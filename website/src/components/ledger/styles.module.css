@@ -1,0 +1,42 @@
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  height: calc(100vh - 60px);
+}
+.terminal {
+  flex: 1 1 480px;
+  min-width: 0;
+  height: 100%;
+  padding: 12px;
+  background: #1a1b26;
+  overflow: hidden;
+}
+.node {
+  flex: 0 1 380px;
+  height: 100%;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border-left: 1px solid var(--ifm-color-emphasis-300);
+}
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.value {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.value code {
+  overflow-wrap: anywhere;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border: 0;
+  padding: 0;
+}
