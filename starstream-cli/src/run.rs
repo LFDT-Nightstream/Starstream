@@ -2,6 +2,7 @@ use core::iter::zip;
 use core::pin::Pin;
 
 use std::collections::{HashMap, HashSet};
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -12,7 +13,6 @@ use starstream_runtime::{
     bindings,
 };
 use starstream_types::encode_digest;
-use tokio::fs;
 use tracing::{debug, info, instrument};
 use wasmtime::component::{Component, Resource, ResourceTable, Val, types};
 use wasmtime::error::Context as _;
@@ -186,18 +186,19 @@ impl Host for Ctx {
     }
 }
 
-pub async fn load(
+pub fn load(
     wasm: &Path,
     imports: &mut dyn Iterator<Item = &Path>,
 ) -> wasmtime::Result<(wasmtime::Engine, Contract<Ctx>)> {
     let mut engine_config = wasmtime::Config::default();
     starstream_runtime::configure_wasmtime(&mut engine_config);
+    #[cfg(target_os = "wasi")]
+    starstream_runtime_web::configure_wasmtime(&mut engine_config)?;
     let engine = wasmtime::Engine::new(&engine_config)?;
 
     let mut lookup = Imports::default();
     for import in imports {
-        let wasm = fs::read(&import)
-            .await
+        let wasm = fs::read(import)
             .with_context(|| format!("failed to read import contract `{}`", import.display()))?;
         let component =
             Component::new(&engine, &wasm).context("failed to compile import contract")?;
@@ -208,7 +209,7 @@ pub async fn load(
         lookup.0.insert(digest, contract);
     }
 
-    let wasm = fs::read(&wasm).await.context("failed to read contract")?;
+    let wasm = fs::read(wasm).context("failed to read contract")?;
     let component = Component::new(&engine, &wasm).context("failed to compile contract")?;
     let contract = Contract::new(&component, None, &lookup).context("failed to load contract")?;
     Ok((engine, contract))
@@ -287,7 +288,7 @@ async fn exec(
         imports,
     }: Run,
 ) -> wasmtime::Result<()> {
-    let (engine, contract) = load(&wasm, &mut imports.iter().map(|p| p.as_path())).await?;
+    let (engine, contract) = load(&wasm, &mut imports.iter().map(|p| p.as_path()))?;
     let results = call(
         &engine,
         &contract,
