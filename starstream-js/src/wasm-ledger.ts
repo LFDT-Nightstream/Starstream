@@ -68,6 +68,10 @@ export interface WasmLedgerOptions {
   cardanoCurrentSlot?: bigint;
 }
 
+function clientImport(): never {
+  throw new Error("ledger called an import of the ledger client");
+}
+
 function latin1(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => String.fromCharCode(b)).join("");
 }
@@ -137,6 +141,9 @@ export class WasmLedger {
         ledger_body_read: (id: number, read: number) => {
           void this.read(id, read);
         },
+        client_error: clientImport,
+        client_result: clientImport,
+        client_fetch: clientImport,
       },
     });
     this.exports = instance.exports as unknown as Exports;

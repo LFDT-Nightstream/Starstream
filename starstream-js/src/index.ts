@@ -11,6 +11,14 @@ export {
   type WasmLedgerOptions,
 } from "./wasm-ledger.ts";
 export { WasmCompiler, type Compiled } from "./wasm-compiler.ts";
+export {
+  WasmClient,
+  type CoordinationScriptCall,
+  type CoordinationScriptOptions,
+  type EnvelopeOptions,
+  type NonceOptions,
+  UtxoOutput,
+} from "./wasm-client.ts";
 export { t, type Type } from "@bytecodealliance/wrpc";
 
 // ----------------------------------------------------------------------------
@@ -22,9 +30,9 @@ export type {
   ModuleState,
   Transaction,
   TransactionEvent,
-  TransactionInput,
   TransactionOutput,
 } from "./bindings/starstream/ledger/types.js";
+export { TransactionInput } from "./bindings/starstream/ledger/types.js";
 
 export { digest, encodeDigest, parseDigest } from "./digest.ts";
 

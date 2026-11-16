@@ -3977,13 +3977,16 @@ dependencies = [
  "http",
  "http-body",
  "http-body-util",
+ "minicbor",
  "serde",
  "serde_json",
  "sha2",
  "starstream-ledger",
  "starstream-runtime",
  "starstream-runtime-web",
+ "tokio-util",
  "wasmtime",
+ "wrpc",
 ]
 
 [[package]]

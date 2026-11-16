@@ -1,9 +1,13 @@
-//! Starstream ledger as a Wasm module.
+//! Starstream ledger and its client as a Wasm module.
 //!
-//! The module runs a single ledger, which handles requests concurrently:
-//! `ledger_handle` queues a request, and the `ledger_wake` import asks the
-//! embedder to call `ledger_poll`, which makes progress on the queued requests,
-//! until they are answered or `ledger_abort` drops them.
+//! An instance of the module runs either the ledger client, through the
+//! `client_*` exports, or a single ledger, through the `ledger_*` exports, and
+//! imports what both need.
+//!
+//! The ledger handles requests concurrently: `ledger_handle` queues a request,
+//! and the `ledger_wake` import asks the embedder to call `ledger_poll`, which
+//! makes progress on the queued requests, until they are answered or
+//! `ledger_abort` drops them.
 //! A call to `ledger_import`, `ledger_start` or `ledger_poll` made while
 //! another of them is in progress, or after one trapped, fails. Those that may
 //! run guest code, `ledger_start` and `ledger_poll`, must be entered through
@@ -38,6 +42,8 @@ use body::*;
 
 mod task;
 use task::*;
+
+mod client;
 
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
