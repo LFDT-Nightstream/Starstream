@@ -287,7 +287,7 @@ payload is a CBOR array `[network, context, message]`:
 | --------- | ----------- | ------------------------------------------------- | --------------------- |
 | `0`       | fund        | `[nonce, account: bytes(32), amount]`             | `200 OK`              |
 | `1`       | publish     | `[nonce, wasm: bytes]`                            | `201 Created`, digest |
-| `2`       | transaction | `[inputs, outputs, events, proof: bytes, nonces]` | `201 Created`, digest |
+| `2`       | transaction | `[inputs, outputs, events, proof: bytes, nonces, required_signers: [u64]]` | `201 Created`, digest |
 
 - **Fund** is signed by the admin alone and creates the account if needed.
 - **Publish** has one signer with an account. The Wasm must be a component
@@ -302,6 +302,8 @@ payload is a CBOR array `[network, context, message]`:
   Spending a genesis output requires the admin's signature. Each input is
   continued by at most one output, which keeps the input's contract and
   instance.
+  Script calls collect required signer IDs during execution. The ledger rejects
+  nonempty requirements until the contract ABI can represent envelope public keys.
 
 Errors are plain text: `400` for a malformed request or another network,
 `401` for a bad signature, `402` for a missing account or insufficient

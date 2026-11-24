@@ -556,6 +556,7 @@ async fn http() {
         inputs,
         outputs,
         events,
+        required_signers,
         proof,
         ..
     } = client
@@ -603,6 +604,7 @@ async fn http() {
                 inputs,
                 outputs: outputs.clone(),
                 events: events.clone(),
+                required_signers: required_signers.clone(),
                 proof: proof.clone(),
                 nonces: BTreeMap::default(),
             },
@@ -625,6 +627,7 @@ async fn http() {
                 inputs: vec![TransactionInput::genesis(0), TransactionInput::genesis(0)],
                 outputs: outputs.clone(),
                 events: events.clone(),
+                required_signers: required_signers.clone(),
                 proof: proof.clone(),
                 nonces: admin_nonce(3),
             },
@@ -637,9 +640,21 @@ async fn http() {
         inputs: vec![TransactionInput::genesis(0)],
         outputs: outputs.clone(),
         events,
+        required_signers,
         proof,
         nonces: admin_nonce(3),
     };
+    let mut requires_signer = tx.clone();
+    requires_signer.required_signers.insert(17);
+    let err = client
+        .transact(ADMIN.clone(), NETWORK, requires_signer)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "the ledger cannot authenticate dummy u64 signer IDs"
+    );
+
     let tx_cbor = minicbor::to_vec(&tx).unwrap();
     let tx_digest: [u8; 32] = Sha256::digest(&tx_cbor).into();
     let digest = client
@@ -760,6 +775,7 @@ async fn http() {
         events: Vec::default(),
         proof: Box::default(),
         nonces: admin_nonce(4),
+        required_signers: Default::default(),
     };
     for output in &mut tx.outputs {
         output.input = Some(1);
@@ -1101,6 +1117,7 @@ utxo Counter {
                 events: Vec::default(),
                 proof: Box::default(),
                 nonces: admin_nonce(3),
+                required_signers: Default::default(),
             },
         )
         .await
