@@ -30,6 +30,19 @@ interface Exports extends RuntimeWebExports {
     script: number,
     scriptLen: number,
   ): number;
+  client_scripts(contract: number, contractLen: number): number;
+  client_contract_scripts(
+    wasm: number,
+    wasmLen: number,
+    imports: number,
+    importsLen: number,
+  ): number;
+  client_utxo_methods(
+    contract: number,
+    contractLen: number,
+    instance: number,
+    instanceLen: number,
+  ): number;
   client_call(
     contract: number,
     contractLen: number,
@@ -90,7 +103,7 @@ type Operation = Exclude<
   "client_alloc" | "client_start" | "client_public_key" | undefined
 >;
 
-/** Type described by `client_script_type`. */
+/** Type described by `client_script_type` or `client_utxo_methods`. */
 type Described =
   | {
       kind:
@@ -152,9 +165,45 @@ function described(ty: Described, utxo: Type): Type {
  */
 export const UtxoOutput: Type = { kind: "u32" };
 
+type DescribedSignature = { name: string } & (
+  | {
+      params: { name: string; ty: Described }[];
+      result: Described | null;
+      unsupported?: undefined;
+    }
+  | { unsupported: string }
+);
+
+function signature(sig: DescribedSignature): Signature {
+  if (sig.unsupported !== undefined) {
+    return { name: sig.name, params: [], unsupported: sig.unsupported };
+  }
+  const { name, params, result } = sig;
+  return {
+    name,
+    params: params.map(({ name, ty }) => ({
+      name,
+      ty: described(ty, TransactionInput),
+    })),
+    result: result ? described(result, UtxoOutput) : undefined,
+  };
+}
+
 interface Outcome {
   value: Uint8Array;
   results: Uint8Array;
+}
+
+/** Coordination script or UTXO method, with the names of its parameters. */
+export interface Signature {
+  name: string;
+  params: { name: string; ty: Type }[];
+  result?: Type;
+  /**
+   * Why the client cannot call it, if it cannot, in which case it lists no
+   * parameters and no result.
+   */
+  unsupported?: string;
 }
 
 /** Options of `WasmClient.callCoordinationScript`. */
@@ -280,6 +329,9 @@ export class WasmClient {
     const { exports } = client;
     client.operations = {
       client_script_type: promising(exports.client_script_type),
+      client_scripts: promising(exports.client_scripts),
+      client_contract_scripts: promising(exports.client_contract_scripts),
+      client_utxo_methods: promising(exports.client_utxo_methods),
       client_call: promising(exports.client_call),
       client_fund: promising(exports.client_fund),
       client_publish: promising(exports.client_publish),
@@ -316,19 +368,70 @@ export class WasmClient {
         "client_script_type",
         [contract, encoder.encode(script)],
       ).then(({ value }) => {
-        const { params, result } = JSON.parse(decoder.decode(value)) as {
-          params: { name: string; ty: Described }[];
-          result: Described | null;
-        };
-        return {
-          params: params.map(({ ty }) => described(ty, TransactionInput)),
-          result: result ? described(result, UtxoOutput) : undefined,
-        };
+        const { params, result } = signature(
+          JSON.parse(decoder.decode(value)) as DescribedSignature,
+        );
+        return { params: params.map(({ ty }) => ty), result };
       });
       this.scriptTypes.set(key, ty);
       ty.catch(() => this.scriptTypes.delete(key));
     }
     return ty;
+  }
+
+  /**
+   * Get the coordination scripts of the published contract with `contract`
+   * digest, typed like by `getCoordinationScriptType`.
+   */
+  async getCoordinationScripts(contract: Uint8Array): Promise<Signature[]> {
+    const { value } = await this.run(
+      "failed to get coordination scripts",
+      "client_scripts",
+      [contract],
+    );
+    return (JSON.parse(decoder.decode(value)) as DescribedSignature[]).map(
+      signature,
+    );
+  }
+
+  /**
+   * Get the coordination scripts of the contract `wasm`, which need not be
+   * published, typed like by `getCoordinationScriptType`. The contracts it
+   * imports are taken from the Wasm components `imports` by their digest, and
+   * must be published otherwise.
+   */
+  async getContractCoordinationScripts(
+    wasm: Uint8Array,
+    imports: Uint8Array[] = [],
+  ): Promise<Signature[]> {
+    const w = new Writer();
+    pack(valueEncoder(t.list(t.list(t.u8))), imports, w);
+    const { value } = await this.run(
+      "failed to get coordination scripts",
+      "client_contract_scripts",
+      [wasm, w.finish()],
+    );
+    return (JSON.parse(decoder.decode(value)) as DescribedSignature[]).map(
+      signature,
+    );
+  }
+
+  /**
+   * Get the methods of the UTXOs of the instance `instance` of the published
+   * contract with `contract` digest, as `Ledger.callUtxoMethod` invokes them.
+   */
+  async getUtxoMethods(
+    contract: Uint8Array,
+    instance: string,
+  ): Promise<Signature[]> {
+    const { value } = await this.run(
+      "failed to get UTXO methods",
+      "client_utxo_methods",
+      [contract, encoder.encode(instance)],
+    );
+    return (JSON.parse(decoder.decode(value)) as DescribedSignature[]).map(
+      signature,
+    );
   }
 
   /**

@@ -28,6 +28,7 @@ use futures::channel::oneshot;
 use futures::try_join;
 use http_body_util::{BodyExt as _, Full};
 use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
 use starstream_ledger::client::http::{Client, ClientBuilder, Transport, TransportService};
 use starstream_ledger::client::runtime::{
     self, CompiledContract, Contract, Ctx, call_coordination_script, compile_contract,
@@ -35,10 +36,11 @@ use starstream_ledger::client::runtime::{
 };
 use starstream_ledger::wrpc::bindings::starstream::ledger::types;
 use starstream_ledger::{CardanoCtx, Transaction, TransactionInput};
-use starstream_runtime::ScriptValueType;
+use starstream_runtime::{CoordinationScriptExport, ScriptValueType};
 use starstream_runtime_web::{block_on, configure_wasmtime, disable_cranelift_profiler};
 use tokio_util::codec::{Decoder as _, Encoder as _};
 use wasmtime::Store;
+use wasmtime::component::types::ComponentExtern;
 use wasmtime::component::{Type, Val};
 use wrpc::wasmtime::{ValDecoder, ValEncoder};
 use wrpc::{Decode, Receive as _};
@@ -294,6 +296,7 @@ fn describe(ty: &Type) -> anyhow::Result<Value> {
             json!({ "kind": "result", "ok": ok, "err": err })
         }
         Type::Flags(ty) => json!({ "kind": "flags", "names": ty.names().collect::<Vec<_>>() }),
+        Type::Own(..) | Type::Borrow(..) => bail!("resources are not supported"),
         ty => bail!("type `{ty:?}` is not supported"),
     };
     Ok(value)
@@ -319,28 +322,165 @@ fn ensure_supported(ty: &ScriptValueType) -> anyhow::Result<()> {
     }
 }
 
+fn signature<'a>(
+    name: &str,
+    params: impl IntoIterator<Item = (&'a str, anyhow::Result<Value>)>,
+    mut results: impl Iterator<Item = anyhow::Result<Value>>,
+) -> anyhow::Result<Value> {
+    let params = params
+        .into_iter()
+        .map(|(name, ty)| {
+            let ty = ty.with_context(|| format!("parameter `{name}`"))?;
+            Ok(json!({ "name": name, "ty": ty }))
+        })
+        .collect::<anyhow::Result<Vec<_>>>()?;
+    let result = results.next().transpose().context("result")?;
+    ensure!(results.next().is_none(), MULTIPLE_RESULTS);
+    Ok(json!({ "name": name, "params": params, "result": result }))
+}
+
+fn script_signature(name: &str, script: &CoordinationScriptExport) -> anyhow::Result<Value> {
+    let ty = script.ty();
+    signature(
+        name,
+        zip(ty.params(), script.params())
+            .map(|((name, ty), script_ty)| (name, describe_script(&ty, script_ty))),
+        zip(ty.results(), script.results()).map(|(ty, script_ty)| describe_script(&ty, script_ty)),
+    )
+}
+
+/// The `signature` of the function `name`, or `{"name", "unsupported": reason}`
+/// if it cannot be described.
+fn listed(name: &str, signature: anyhow::Result<Value>) -> Value {
+    signature.unwrap_or_else(|err| json!({ "name": name, "unsupported": format!("{err:#}") }))
+}
+
 async fn script_type(
     client: &Client<TransportService<FetchTransport>, FetchTransport>,
     contract: Vec<u8>,
     script: Vec<u8>,
 ) -> anyhow::Result<Outcome> {
-    let script = string(script, "script name")?;
+    let name = string(script, "script name")?;
     let compiled = compiled(client, &contract).await?;
-    let script = compiled.contract.get_coordination_script(&script)?;
-    let ty = script.ty();
-    let params = zip(ty.params(), script.params())
-        .map(|((name, ty), script_ty)| {
-            let ty = describe_script(&ty, script_ty)?;
-            Ok(json!({ "name": name, "ty": ty }))
+    let script = compiled.contract.get_coordination_script(&name)?;
+    let signature = script_signature(&name, &script)?;
+    let value = serde_json::to_vec(&signature)?;
+    Ok(Outcome {
+        value,
+        ..Outcome::default()
+    })
+}
+
+/// Whether `export` is a test, which `starstream test` runs.
+fn is_test(export: &ComponentExtern) -> bool {
+    export
+        .external_id
+        .is_some_and(|id| id.starts_with("starstream:test:"))
+}
+
+/// Describe the coordination scripts of `contract` without its tests.
+fn list_scripts(engine: &wasmtime::Engine, contract: &CompiledContract) -> Vec<Value> {
+    let ty = contract.ty();
+    contract
+        .coordination_scripts()
+        .filter(|(name, ..)| {
+            !ty.get_export(engine, name)
+                .is_some_and(|export| is_test(&export))
         })
-        .collect::<anyhow::Result<Vec<_>>>()?;
-    let mut results = zip(ty.results(), script.results());
-    let result = results
-        .next()
-        .map(|(ty, script_ty)| describe_script(&ty, script_ty))
-        .transpose()?;
-    ensure!(results.next().is_none(), MULTIPLE_RESULTS);
-    let value = serde_json::to_vec(&json!({ "params": params, "result": result }))?;
+        .map(|(name, script)| {
+            let signature = script
+                .map_err(anyhow::Error::from)
+                .and_then(|script| script_signature(name, &script));
+            listed(name, signature)
+        })
+        .collect()
+}
+
+async fn scripts(
+    client: &Client<TransportService<FetchTransport>, FetchTransport>,
+    contract: Vec<u8>,
+) -> anyhow::Result<Outcome> {
+    let compiled = compiled(client, &contract).await?;
+    let scripts = list_scripts(client.engine(), &compiled.contract);
+    let value = serde_json::to_vec(&scripts)?;
+    Ok(Outcome {
+        value,
+        ..Outcome::default()
+    })
+}
+
+async fn contract_scripts(
+    client: &Client<TransportService<FetchTransport>, FetchTransport>,
+    wasm: Vec<u8>,
+    imports: Vec<u8>,
+) -> anyhow::Result<Outcome> {
+    let mut imports = BytesMut::from(&imports[..]);
+    let Some(imported) = <Vec<Bytes> as Decode>::Decoder::default()
+        .decode(&mut imports)
+        .context("failed to decode imports")?
+    else {
+        bail!("imports incomplete");
+    };
+    ensure!(imports.is_empty(), "trailing imports");
+    let mut imports = imported
+        .into_iter()
+        .map(|wasm| {
+            let digest = Sha256::digest(&wasm).into();
+            (
+                digest,
+                Contract {
+                    contract: None,
+                    wasm,
+                },
+            )
+        })
+        .collect();
+    let contract = compile_contract(
+        client,
+        client.engine(),
+        client.wizer(),
+        &wasm,
+        None,
+        &mut imports,
+    )
+    .await?;
+    let scripts = list_scripts(client.engine(), &contract);
+    let value = serde_json::to_vec(&scripts)?;
+    Ok(Outcome {
+        value,
+        ..Outcome::default()
+    })
+}
+
+async fn utxo_methods(
+    client: &Client<TransportService<FetchTransport>, FetchTransport>,
+    contract: Vec<u8>,
+    instance: Vec<u8>,
+) -> anyhow::Result<Outcome> {
+    let instance = string(instance, "UTXO instance")?;
+    let compiled = compiled(client, &contract).await?;
+    let utxo = compiled
+        .contract
+        .get_utxo(&instance)
+        .map_err(anyhow::Error::from)
+        .with_context(|| format!("failed to get UTXO instance `{instance}`"))?;
+    let methods = compiled
+        .contract
+        .utxo_methods(&utxo)
+        .map(|(name, method)| {
+            let name = name.strip_prefix("[method]utxo.").unwrap_or(name);
+            let signature = method.map_err(anyhow::Error::from).and_then(|method| {
+                let ty = method.ty();
+                signature(
+                    name,
+                    ty.params().skip(1).map(|(name, ty)| (name, describe(&ty))),
+                    ty.results().map(|ty| describe(&ty)),
+                )
+            });
+            listed(name, signature)
+        })
+        .collect::<Vec<_>>();
+    let value = serde_json::to_vec(&methods)?;
     Ok(Outcome {
         value,
         ..Outcome::default()
@@ -521,10 +661,10 @@ pub unsafe extern "C" fn client_start(url: *mut u8, len: usize) -> i32 {
 
 /// Get the type of the coordination script `script` of the contract with
 /// `contract` digest, as the value of the outcome, JSON-encoded as
-/// `{"params": [{"name", "ty"}...], "result": ty | null}`, each type an object
-/// with a `kind`: a primitive (`bool`, `s8` to `u64`), `record` with `fields`,
-/// `tuple` with `elements`, `variant` with `cases`, `option` with `some`,
-/// `result` with `ok` and `err`, or `utxo` for UTXOs.
+/// `{"name", "params": [{"name", "ty"}...], "result": ty | null}`, each type an
+/// object with a `kind`: a primitive (`bool`, `s8` to `u64`), `record` with
+/// `fields`, `tuple` with `elements`, `variant` with `cases`, `option` with
+/// `some`, `result` with `ok` and `err`, or `utxo` for UTXOs.
 /// The client keeps the contracts it compiles.
 ///
 /// # Safety
@@ -541,6 +681,67 @@ pub unsafe extern "C" fn client_script_type(
     let contract = unsafe { take(contract, contract_len) };
     let script = unsafe { take(script, script_len) };
     run(|client| script_type(client, contract, script))
+}
+
+/// Get the coordination scripts of the contract with `contract` digest, as the
+/// value of the outcome, a JSON-encoded array of
+/// `{"name", "params", "result"}` without the tests of the contract, described
+/// like by `client_script_type`, or
+/// `{"name", "unsupported"}` with the reason the client cannot call it.
+///
+/// # Safety
+///
+/// `contract` must be the result of `client_alloc(len)`, written in full.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn client_scripts(contract: *mut u8, len: usize) -> i32 {
+    let contract = unsafe { take(contract, len) };
+    run(|client| scripts(client, contract))
+}
+
+/// Get the coordination scripts of the contract `wasm`, which need not be
+/// published, compiled with the contracts it imports, described like by
+/// `client_scripts`. Imports are resolved from the components in `imports`,
+/// a wRPC-encoded `list<list<u8>>`, by their SHA-256 digest, and fetched from
+/// the ledger otherwise.
+///
+/// # Safety
+///
+/// `wasm` and `imports` must be results of `client_alloc`, written in full,
+/// with their lengths.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn client_contract_scripts(
+    wasm: *mut u8,
+    wasm_len: usize,
+    imports: *mut u8,
+    imports_len: usize,
+) -> i32 {
+    let wasm = unsafe { take(wasm, wasm_len) };
+    let imports = unsafe { take(imports, imports_len) };
+    run(|client| contract_scripts(client, wasm, imports))
+}
+
+/// Get the methods of the UTXOs of the instance `instance` of the contract with
+/// `contract` digest, as the value of the outcome, a JSON-encoded array of
+/// `{"name", "params", "result"}` without the UTXO itself, described like by
+/// `client_script_type` but without `utxo` and with the primitives `f32`,
+/// `f64`, `char` and `string`, `list` with an `element`, and `enum` or `flags`
+/// with `names`, or `{"name", "unsupported"}` with the reason the client cannot
+/// call it.
+///
+/// # Safety
+///
+/// `contract` and `instance` must be results of `client_alloc`, written in
+/// full, with their lengths.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn client_utxo_methods(
+    contract: *mut u8,
+    contract_len: usize,
+    instance: *mut u8,
+    instance_len: usize,
+) -> i32 {
+    let contract = unsafe { take(contract, contract_len) };
+    let instance = unsafe { take(instance, instance_len) };
+    run(|client| utxo_methods(client, contract, instance))
 }
 
 /// Call the coordination script `script` of the contract with `contract`

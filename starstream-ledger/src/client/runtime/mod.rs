@@ -148,7 +148,8 @@ pub async fn compile_contract(
             None => client
                 .get_contract(digest)
                 .await
-                .map_err(wasmtime::Error::from_anyhow)?,
+                .map_err(wasmtime::Error::from_anyhow)
+                .with_context(|| format!("failed to get contract `{external_id}`"))?,
         };
         let contract = Box::pin(compile_contract(
             client,
