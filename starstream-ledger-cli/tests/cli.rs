@@ -1,5 +1,6 @@
 use core::time::Duration;
 
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::process::{Output, Stdio};
 use std::sync::Arc;
@@ -115,7 +116,7 @@ async fn cli() {
         u64::MAX,
         NETWORK,
         ADMIN.verifying_key(),
-        tx.outputs,
+        [],
         CardanoCtx::default(),
     );
     let ledger = Arc::new(ledger);
@@ -240,7 +241,8 @@ async fn cli() {
         "contract",
         "script",
         "call",
-        "--simulate",
+        "--key",
+        &account_file.path().to_string_lossy(),
         "--output-transaction",
         &tx_file.path().to_string_lossy(),
         &format!("sha256:{}", hex::encode(Sha256::digest(&*SCORE_WASM))),
@@ -250,11 +252,35 @@ async fn cli() {
     .unwrap();
     assert_eq!(stdout, b"()\n");
     let tx = fs::read(&tx_file).await.unwrap();
-    assert_score_transaction(&tx, score_digest);
+    let tx_digest = format!("sha256:{}", hex::encode(Sha256::digest(&tx)));
+    let tx = assert_score_transaction(&tx, score_digest);
+    assert_eq!(
+        tx.nonces,
+        BTreeMap::from([(account.verifying_key().to_bytes(), 2)])
+    );
 
-    let stdout = run_cli(["--url", &format!("http://{addr}"), "utxo", "wit", "0"])
-        .await
-        .unwrap();
+    let stdout = run_cli([
+        "--url",
+        &format!("http://{addr}"),
+        "account",
+        "nonce",
+        &hex::encode(account.verifying_key().to_bytes()),
+    ])
+    .await
+    .unwrap();
+    assert_eq!(stdout, b"2\n");
+
+    let stdout = run_cli([
+        "--url",
+        &format!("http://{addr}"),
+        "utxo",
+        "wit",
+        "--transaction",
+        &tx_digest,
+        "0",
+    ])
+    .await
+    .unwrap();
     assert_eq!(
         str::from_utf8(&stdout).unwrap(),
         r#"package starstream:ledger;
@@ -281,6 +307,8 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
+        "--transaction",
+        &tx_digest,
         "0",
         "get-chips",
     ])
@@ -293,6 +321,8 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
+        "--transaction",
+        &tx_digest,
         "0",
         "plus-chips",
         "1",

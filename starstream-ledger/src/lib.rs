@@ -1,10 +1,11 @@
 //! Starstream ledger
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
 use mediatype::MediaType;
-use minicbor::{Decode, Encode};
+use minicbor::bytes::ByteArray;
+use minicbor::{Decode, Decoder, Encode, Encoder};
 use serde::Serialize;
 use sha2::{Digest as _, Sha256};
 use thiserror::Error;
@@ -131,6 +132,44 @@ pub struct Transaction {
     #[cbor(n(3), with = "minicbor::bytes")]
     #[serde(serialize_with = "serialize_proof")]
     pub proof: Box<[u8]>,
+    #[cbor(n(4), encode_with = "encode_nonces", decode_with = "decode_nonces")]
+    #[serde(serialize_with = "serialize_nonces")]
+    pub nonces: BTreeMap<[u8; 32], u64>,
+}
+
+fn encode_nonces<C, W: minicbor::encode::Write>(
+    nonces: &BTreeMap<[u8; 32], u64>,
+    e: &mut Encoder<W>,
+    _: &mut C,
+) -> Result<(), minicbor::encode::Error<W::Error>> {
+    let len = u64::try_from(nonces.len()).map_err(minicbor::encode::Error::message)?;
+    e.map(len)?;
+    for (key, nonce) in nonces {
+        e.bytes(key)?;
+        e.u64(*nonce)?;
+    }
+    Ok(())
+}
+
+fn decode_nonces<C>(
+    d: &mut Decoder<'_>,
+    _: &mut C,
+) -> Result<BTreeMap<[u8; 32], u64>, minicbor::decode::Error> {
+    let mut nonces = BTreeMap::default();
+    for entry in d.map_iter::<ByteArray<32>, u64>()? {
+        let (key, nonce) = entry?;
+        let key = key.into();
+        if nonces
+            .last_key_value()
+            .is_some_and(|(last, ..)| *last >= key)
+        {
+            return Err(minicbor::decode::Error::message(
+                "nonce keys must be in strictly ascending order",
+            ));
+        }
+        nonces.insert(key, nonce);
+    }
+    Ok(nonces)
 }
 
 fn serialize_bytes<S: serde::Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
@@ -169,6 +208,16 @@ fn serialize_methods<S: serde::Serializer>(
         digest[24..].copy_from_slice(&d.to_le_bytes());
         hex::encode(digest)
     }))
+}
+
+fn serialize_nonces<S: serde::Serializer>(
+    nonces: &BTreeMap<[u8; 32], u64>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    if !serializer.is_human_readable() {
+        return nonces.serialize(serializer);
+    }
+    serializer.collect_map(nonces.iter().map(|(key, nonce)| (hex::encode(key), nonce)))
 }
 
 fn serialize_wasm<S: serde::Serializer>(wasm: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
@@ -341,6 +390,7 @@ mod tests {
             outputs: Vec::new(),
             events: Vec::new(),
             proof: proof.into(),
+            nonces: BTreeMap::from([([1; 32], 1), ([2; 32], 2)]),
         }
     }
 
@@ -367,5 +417,19 @@ mod tests {
         let tx = transaction(&[7; 1000]);
         let decoded: Transaction = minicbor::decode(&minicbor::to_vec(&tx).unwrap()).unwrap();
         assert_eq!(decoded, tx);
+    }
+
+    #[test]
+    fn nonce_keys_must_be_strictly_ascending() {
+        for keys in [[[2; 32], [1; 32]], [[1; 32], [1; 32]]] {
+            let mut e = Encoder::new(Vec::default());
+            e.map(2).unwrap();
+            for key in keys {
+                e.bytes(&key).unwrap();
+                e.u64(1).unwrap();
+            }
+            let mut d = Decoder::new(e.writer());
+            decode_nonces(&mut d, &mut ()).expect_err("unordered keys must be rejected");
+        }
     }
 }

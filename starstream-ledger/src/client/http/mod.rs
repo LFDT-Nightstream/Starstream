@@ -356,7 +356,7 @@ where
         }
     }
 
-    /// Get the last nonce used by the account `key` to publish contracts.
+    /// Get the last nonce used by the account `key` to publish contracts or sign transactions.
     #[instrument(skip_all)]
     pub async fn get_account_nonce(&self, key: &VerifyingKey) -> anyhow::Result<Option<u64>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
@@ -564,6 +564,10 @@ where
             Err(bindings::starstream::ledger::types::GetError::NotFound) => return Ok(None),
             Err(err) => return Err(err).context("failed to get transaction"),
         };
+        ensure!(
+            tx.nonces.is_sorted_by(|(a, ..), (b, ..)| a < b),
+            "transaction nonce keys must be in strictly ascending order"
+        );
         let tx = Transaction::from(tx);
         let tx_digest = tx.digest().context("failed to encode transaction")?;
         ensure!(

@@ -51,6 +51,8 @@ interface types {
         outputs: list<transaction-output>,
         events: list<transaction-event>,
         proof: list<u8>,
+        /// One nonce per signer, sorted by key in strictly ascending order.
+        nonces: list<tuple<list<u8, 32>, u64>>,
     }
 }
 
