@@ -120,21 +120,28 @@ pub async fn verify_transaction_proof(
     let mut input_exports = Vec::with_capacity(transaction.inputs.len());
     for input in &transaction.inputs {
         let utxo = client.get_input_utxo(input).await?;
-        let digest = parse_digest(&utxo.contract)?;
-        let original = if digest == submitted.contract {
+        let original = if utxo.contract == submitted.contract {
             wasm.clone()
         } else {
-            client.get_contract(digest).await?
+            client.get_contract(utxo.contract).await?
         };
         anyhow::ensure!(
-            <[u8; 32]>::from(Sha256::digest(&original)) == digest,
+            <[u8; 32]>::from(Sha256::digest(&original)) == utxo.contract,
             "input contract digest mismatch"
         );
         let snapshot = apply_state(&original, &utxo.state)?;
-        let external_id = (digest != submitted.contract).then_some(utxo.contract.as_ref());
-        let contract =
-            compile_contract(client, engine, wizer, &snapshot, external_id, &mut imports).await?;
-        get_or_insert_program(&mut sources, &contract, &digest)
+        let external_id =
+            (utxo.contract != submitted.contract).then(|| encode_digest(&utxo.contract));
+        let contract = compile_contract(
+            client,
+            engine,
+            wizer,
+            &snapshot,
+            external_id.as_deref(),
+            &mut imports,
+        )
+        .await?;
+        get_or_insert_program(&mut sources, &contract, &utxo.contract)
             .input_utxos
             .push((inputs.len(), utxo.instance.to_string()));
         let storage = storage_root(&contract, &utxo)?;
@@ -146,8 +153,8 @@ pub async fn verify_transaction_proof(
                 .map(|&(a, b, c, d)| MethodHash::from_u64_words([a, b, c, d]))
                 .collect(),
         });
-        input_exports.push((digest, utxo.instance));
-        storage_contracts.entry(digest).or_insert(contract);
+        input_exports.push((utxo.contract, utxo.instance));
+        storage_contracts.entry(utxo.contract).or_insert(contract);
     }
     for (digest, import) in imports {
         anyhow::ensure!(
@@ -163,11 +170,10 @@ pub async fn verify_transaction_proof(
 
     let mut outputs = Vec::with_capacity(transaction.outputs.len());
     for (output, (utxo, registrations)) in transaction.outputs.iter().zip(submitted.outputs) {
-        let digest = parse_digest(&output.contract)?;
         // Input UTXOs receive the first local IDs in transaction order.
         if let Some((original, export)) = input_exports.get(utxo as usize) {
             anyhow::ensure!(
-                *original == digest && export == &output.instance,
+                *original == output.contract && export == &output.instance,
                 "surviving input changed its contract or UTXO export"
             );
             anyhow::ensure!(
@@ -182,14 +188,14 @@ pub async fn verify_transaction_proof(
             // A new output's proof must run a constructor of the contract and
             // UTXO export the ledger will record for it.
             let original = originals
-                .get(&digest)
+                .get(&output.contract)
                 .context("unknown contract of new output")?;
-            get_or_insert_program(&mut sources, original, &digest)
+            get_or_insert_program(&mut sources, original, &output.contract)
                 .new_utxos
                 .push((utxo, output.instance.to_string()));
         }
         let contract = storage_contracts
-            .get(&digest)
+            .get(&output.contract)
             .context("unknown output contract")?;
         let stored_methods: BTreeSet<_> = output
             .methods

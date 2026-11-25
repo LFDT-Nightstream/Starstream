@@ -28,12 +28,12 @@ interface types {
     }
 
     record transaction-input {
-        transaction: string,
+        transaction: option<list<u8, 32>>,
         index: u32,
     }
 
     record transaction-output {
-        contract: string,
+        contract: list<u8, 32>,
         instance: string,
         methods: list<tuple<u64, u64, u64, u64>>,
         storage: list<u8>,
@@ -75,15 +75,15 @@ interface block {
 interface contract {
     use types.{get-error};
 
-    get-envelope: func(digest: string) -> result<list<u8>, get-error>;
-    get-wasm: func(digest: string) -> result<list<u8>, get-error>;
+    get-envelope: func(digest: list<u8, 32>) -> result<list<u8>, get-error>;
+    get-wasm: func(digest: list<u8, 32>) -> result<list<u8>, get-error>;
 }
 
 interface transaction {
     use types.{get-error, transaction};
 
-    get-envelope: func(digest: string) -> result<list<u8>, get-error>;
-    get-transaction: func(digest: string) -> result<transaction, get-error>;
+    get-envelope: func(digest: list<u8, 32>) -> result<list<u8>, get-error>;
+    get-transaction: func(digest: list<u8, 32>) -> result<transaction, get-error>;
 }
 
 interface coroutine {

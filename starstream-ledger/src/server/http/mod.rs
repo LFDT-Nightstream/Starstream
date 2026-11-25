@@ -356,23 +356,10 @@ impl Ledger {
         for TransactionInput { transaction, index } in inputs {
             let index =
                 usize::try_from(*index).map_err(|_| TransactionPostError::InputIndexOverflow)?;
-            let transaction = if transaction.is_empty() {
-                None
-            } else {
-                let digest = parse_digest(transaction).map_err(|err| {
-                    TransactionPostError::InputTransactionDigestParsing(transaction.clone(), err)
-                })?;
-                if encode_digest(&digest) != **transaction {
-                    return Err(TransactionPostError::InputTransactionDigestNotCanonical(
-                        transaction.clone(),
-                    ));
-                }
-                Some(digest)
-            };
-            if !unique_inputs.insert((transaction, index)) {
+            if !unique_inputs.insert((*transaction, index)) {
                 return Err(TransactionPostError::InputDuplicate);
             }
-            resolved_inputs.push((transaction, index));
+            resolved_inputs.push((*transaction, index));
         }
         let mut continued_inputs = HashSet::with_capacity(outputs.len());
         for output in outputs {
@@ -380,14 +367,6 @@ impl Ledger {
                 && !continued_inputs.insert(input)
             {
                 return Err(TransactionPostError::OutputInputDuplicate(input));
-            }
-            let digest = parse_digest(&output.contract).map_err(|err| {
-                TransactionPostError::OutputContractDigestParsing(output.contract.clone(), err)
-            })?;
-            if encode_digest(&digest) != *output.contract {
-                return Err(TransactionPostError::OutputContractDigestNotCanonical(
-                    output.contract.clone(),
-                ));
             }
         }
         let transaction = bindings::starstream::ledger::types::Transaction::from(transaction);
@@ -447,7 +426,7 @@ impl Ledger {
             else {
                 return Err(TransactionPostError::OutputInputNotFound(input));
             };
-            if *output.contract != *spent.output.contract
+            if output.contract != spent.output.contract
                 || *output.instance != *spent.output.instance
             {
                 return Err(TransactionPostError::OutputCoroutineMismatch(input));
@@ -604,11 +583,9 @@ impl Ledger {
                     .get_utxo(transaction, index)
                     .await
                     .ok_or(RpcGetError::UtxoNotFound)?;
-                let contract =
-                    parse_digest(&utxo.contract).map_err(RpcGetError::ContractDigestParsing)?;
                 let contracts = self.contracts.read().await;
                 let contract = contracts
-                    .get(&contract)
+                    .get(&utxo.contract)
                     .ok_or(RpcGetError::ContractNotFound)?;
                 let Some((text, utxo_wasm)) = contract.utxo_wits.get(&utxo.instance) else {
                     return Err(RpcGetError::UtxoInstanceNotFound(utxo.instance.clone()));
@@ -646,14 +623,6 @@ impl Ledger {
         T::Error: Into<Box<dyn Error + Send + Sync>>,
         S: Future<Output = ()> + Send + 'static,
     {
-        fn get_by_digest<'a, T>(
-            vs: &'a HashMap<[u8; 32], T>,
-            digest: &str,
-        ) -> Result<&'a T, GetError> {
-            let digest = parse_digest(digest)?;
-            vs.get(&digest).ok_or(GetError::NotFound)
-        }
-
         fn reject_query(query: Option<&str>) -> Result<(), RpcPostError> {
             if query.is_some() {
                 Err(RpcPostError::UnexpectedQuery)
@@ -668,25 +637,6 @@ impl Ledger {
         ) -> Result<&'a T, GetError> {
             let key = VerifyingKey::from_bytes(key)?;
             vs.get(&key).ok_or(GetError::NotFound)
-        }
-
-        fn get_coroutine_tip(
-            coroutines: &HashMap<OutputRef, OutputRef>,
-            id: &bindings::starstream::ledger::types::TransactionInput,
-        ) -> Result<OutputRef, GetError> {
-            let transaction = if id.transaction.is_empty() {
-                None
-            } else {
-                let transaction = parse_digest(&id.transaction)?;
-                Some(transaction)
-            };
-            coroutines
-                .get(&OutputRef {
-                    transaction,
-                    index: id.index,
-                })
-                .copied()
-                .ok_or(GetError::NotFound)
         }
 
         let content_type = headers
@@ -781,29 +731,36 @@ impl Ledger {
             }
             (LEDGER_CONTRACT_INSTANCE, "get-envelope") => {
                 reject_query(query)?;
-                wrpc::serve(req, async move |(digest,): (String,)| {
+                wrpc::serve(req, async move |(digest,): ([u8; 32],)| {
                     let contracts = self.contracts.read().await;
-                    let envelope = get_by_digest(&contracts, &digest)
-                        .map(|contract| contract.envelope.clone());
+                    let envelope = contracts
+                        .get(&digest)
+                        .map(|contract| contract.envelope.clone())
+                        .ok_or(GetError::NotFound);
                     Ok((envelope,))
                 })
                 .await?
             }
             (LEDGER_CONTRACT_INSTANCE, "get-wasm") => {
                 reject_query(query)?;
-                wrpc::serve(req, async move |(digest,): (String,)| {
+                wrpc::serve(req, async move |(digest,): ([u8; 32],)| {
                     let contracts = self.contracts.read().await;
-                    let wasm =
-                        get_by_digest(&contracts, &digest).map(|contract| contract.wasm.clone());
+                    let wasm = contracts
+                        .get(&digest)
+                        .map(|contract| contract.wasm.clone())
+                        .ok_or(GetError::NotFound);
                     Ok((wasm,))
                 })
                 .await?
             }
             (LEDGER_TRANSACTION_INSTANCE, "get-envelope") => {
                 reject_query(query)?;
-                wrpc::serve(req, async move |(digest,): (String,)| {
+                wrpc::serve(req, async move |(digest,): ([u8; 32],)| {
                     let txs = self.transactions.read().await;
-                    let envelope = get_by_digest(&txs, &digest).map(|tx| tx.envelope.clone());
+                    let envelope = txs
+                        .get(&digest)
+                        .map(|tx| tx.envelope.clone())
+                        .ok_or(GetError::NotFound);
                     Ok((envelope,))
                 })
                 .await?
@@ -814,17 +771,16 @@ impl Ledger {
                     .serve_local_with(
                         Codec {
                             enc: RawCodec,
-                            dec: <(String,) as Decode>::Decoder::default(),
+                            dec: <([u8; 32],) as Decode>::Decoder::default(),
                         },
                         async move |(digest,)| {
                             let txs = self.transactions.read().await;
-                            match get_by_digest(&txs, &digest) {
-                                Ok(tx) => Ok(tx.encoded.clone()),
-                                Err(err) => {
-                                    let mut data = BytesMut::default();
-                                    wrpc::pack((Err::<(), _>(err),), &mut data)?;
-                                    Ok(data.freeze())
-                                }
+                            if let Some(tx) = txs.get(&digest) {
+                                Ok(tx.encoded.clone())
+                            } else {
+                                let mut data = BytesMut::default();
+                                wrpc::pack((Err::<(), _>(GetError::NotFound),), &mut data)?;
+                                Ok(data.freeze())
                             }
                         },
                     )
@@ -837,13 +793,18 @@ impl Ledger {
                     req,
                     async move |(id,): (bindings::starstream::ledger::types::TransactionInput,)| {
                         let coroutines = self.coroutines.read().await;
-                        let tip = get_coroutine_tip(&coroutines, &id).map(|tip| {
-                            let tip = match tip.transaction {
-                                Some(transaction) => TransactionInput::new(transaction, tip.index),
-                                None => TransactionInput::genesis(tip.index),
-                            };
-                            bindings::starstream::ledger::types::TransactionInput::from(tip)
-                        });
+                        let tip = coroutines
+                            .get(&OutputRef {
+                                transaction: id.transaction,
+                                index: id.index,
+                            })
+                            .map(
+                                |tip| bindings::starstream::ledger::types::TransactionInput {
+                                    transaction: tip.transaction,
+                                    index: tip.index,
+                                },
+                            )
+                            .ok_or(GetError::NotFound);
                         Ok((tip,))
                     },
                 )
@@ -877,12 +838,10 @@ impl Ledger {
                     .get_utxo(transaction, index)
                     .await
                     .ok_or(RpcPostError::UtxoNotFound)?;
-                let contract =
-                    parse_digest(&utxo.contract).map_err(RpcPostError::ContractDigestParsing)?;
                 let wasm = {
                     let contracts = self.contracts.read().await;
                     let contract = contracts
-                        .get(&contract)
+                        .get(&utxo.contract)
                         .ok_or(RpcPostError::ContractNotFound)?;
                     contract.wasm.clone()
                 };

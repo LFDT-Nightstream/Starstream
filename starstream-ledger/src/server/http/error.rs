@@ -147,20 +147,12 @@ pub enum TransactionPostError {
     AlreadyExists([u8; 32]),
     #[error("duplicate input")]
     InputDuplicate,
-    #[error("failed to parse input transaction digest `{0}`: {1}")]
-    InputTransactionDigestParsing(Box<str>, DigestParseError),
     #[error("input not found")]
     InputNotFound,
     #[error("input not authorized")]
     InputUnauthorized,
     #[error("transaction input index does not fit in usize")]
     InputIndexOverflow,
-    #[error("failed to parse output contract digest `{0}`: {1}")]
-    OutputContractDigestParsing(Box<str>, DigestParseError),
-    #[error("input transaction digest `{0}` is not in canonical base32-lower form")]
-    InputTransactionDigestNotCanonical(Box<str>),
-    #[error("output contract digest `{0}` is not in canonical base32-lower form")]
-    OutputContractDigestNotCanonical(Box<str>),
     #[error("nonce for `{}`, which did not sign the transaction", hex::encode(.0))]
     NonceUnsigned([u8; 32]),
     #[error("signer `{}` has no nonce", hex::encode(.0))]
@@ -185,11 +177,7 @@ impl TransactionPostError {
     pub fn http_status_code(&self) -> http::StatusCode {
         match self {
             Self::InputDuplicate
-            | Self::InputTransactionDigestParsing(..)
             | Self::InputIndexOverflow
-            | Self::OutputContractDigestParsing(..)
-            | Self::InputTransactionDigestNotCanonical(..)
-            | Self::OutputContractDigestNotCanonical(..)
             | Self::NonceUnsigned(..)
             | Self::NonceMissing(..)
             | Self::OutputInputNotFound(..)
@@ -261,8 +249,6 @@ pub enum RpcPostError {
     UnexpectedQuery,
     #[error("UTXO not found")]
     UtxoNotFound,
-    #[error("failed to parse contract digest: {0}")]
-    ContractDigestParsing(DigestParseError),
     #[error("contract not found")]
     ContractNotFound,
     #[error("failed to merge UTXO state into contract: {0:#}")]
@@ -350,8 +336,7 @@ impl RpcPostError {
             | Self::UtxoInstanceNotFound { .. }
             | Self::UtxoMethodNotFound { .. } => http::StatusCode::NOT_FOUND,
             Self::Trap(..) => http::StatusCode::UNPROCESSABLE_ENTITY,
-            Self::ContractDigestParsing(..)
-            | Self::StateMerge(..)
+            Self::StateMerge(..)
             | Self::StorageDecoding(..)
             | Self::Runtime(..)
             | Self::ParameterConversion(..)
@@ -371,8 +356,6 @@ pub enum RpcGetError {
     UtxoQuery(UtxoQueryError),
     #[error("UTXO not found")]
     UtxoNotFound,
-    #[error("failed to parse contract digest: {0}")]
-    ContractDigestParsing(DigestParseError),
     #[error("contract not found")]
     ContractNotFound,
     #[error("UTXO instance `{0}` not found")]
@@ -389,9 +372,7 @@ impl RpcGetError {
             Self::UtxoNotFound | Self::ContractNotFound | Self::UtxoInstanceNotFound(..) => {
                 http::StatusCode::NOT_FOUND
             }
-            Self::ContractDigestParsing(..) | Self::Http(..) => {
-                http::StatusCode::INTERNAL_SERVER_ERROR
-            }
+            Self::Http(..) => http::StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }

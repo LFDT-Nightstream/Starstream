@@ -160,7 +160,8 @@ as `sha256:HEX`.
 - **`network name`**: print the network the ledger accepts envelopes for.
 - **`genesis`**, **`transaction get <digest>`**, **`transaction show
   <path>`**: print the genesis outputs, a transaction on the ledger, or one
-  written by `--output-transaction`, as TOML.
+  written by `--output-transaction`, as TOML. Genesis inputs have no
+  `transaction` key.
 
 ## Model
 
@@ -168,9 +169,8 @@ as `sha256:HEX`.
   Wasm, transactions by that of the CBOR-encoded transaction message,
   independent of who signed it. Digests are written as a [multibase]
   sha2-256 [multihash], canonically in base32-lower (`b` followed by 55
-  lowercase alphanumeric characters). Lookups accept any base, but
-  transactions must use the canonical form for their input transactions
-  and output contracts.
+  lowercase alphanumeric characters), and accepted in any base. Transactions
+  carry the binary multihash, and the wRPC API the raw 32 bytes.
 - **Accounts.** An Ed25519 public key with a balance and a nonce, credited
   only by the admin. Funding creates an account, and so does signing a
   transaction, with a zero balance. Publishing costs one unit per envelope
@@ -181,8 +181,8 @@ as `sha256:HEX`.
   separately from its account's publish and transaction nonces. A publish
   rejected for an insufficient balance still uses up its nonce; a rejected
   transaction does not.
-- **UTXOs.** Transaction outputs, referenced as `(transaction, index)`; an
-  empty transaction refers to the genesis outputs. Spent outputs are
+- **UTXOs.** Transaction outputs, referenced as `(transaction, index)`; a
+  missing transaction refers to the genesis outputs. Spent outputs are
   removed.
 - **Coroutines.** An output either creates a coroutine, identified by that
   output's reference, or continues the coroutine of the transaction input
@@ -234,8 +234,9 @@ parameters is `400 Bad Request`, and one stalling after them
 | `starstream:ledger/genesis`     | `get-outputs`     | the genesis outputs, including spent ones       |
 | `starstream:ledger/network`     | `get-name`        | the network envelopes must be bound to          |
 
-Accounts are identified by their raw 32-byte public key. Lookups return a
-`get-error` of `not-found`, or `malformed` for an invalid digest or key.
+Accounts are identified by their raw 32-byte public key, contracts and
+transactions by their raw 32-byte digest. Lookups return a `get-error` of
+`not-found`, or `malformed` for an invalid key.
 
 Instance `starstream:ledger/utxo`, function `<method>`, sent to
 `/rpc?index=INDEX[&transaction=DIGEST]`, calls `<method>` with its own
@@ -292,9 +293,12 @@ payload is a CBOR array `[network, context, message]`:
 - **Publish** has one signer with an account. The Wasm must be a component
   whose UTXO methods are synchronous and take and return only booleans,
   integers, and options, results and tuples of them.
-- **Transaction** has any number of unspent inputs, none of them
-  duplicated, and `nonces`, a map from `key: bytes(32)` to nonce, with
-  keys in strictly ascending order and exactly one nonce per signer.
+- **Transaction** has any number of unspent inputs
+  `[transaction: multihash / null, index]`, `null` referring to genesis,
+  none of them duplicated, outputs whose `contract` is a `multihash`, and
+  `nonces`, a map from `key: bytes(32)` to nonce, with keys in strictly
+  ascending order and exactly one nonce per signer. A `multihash` is the
+  bytes of a binary sha2-256 multihash: `0x12 0x20` and the 32-byte digest.
   Spending a genesis output requires the admin's signature. Each input is
   continued by at most one output, which keeps the input's contract and
   instance.

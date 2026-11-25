@@ -106,7 +106,6 @@ async fn http() {
         .map_err(anyhow::Error::from)
         .unwrap();
     let score = starstream_runtime::Contract::new(&score, None, NoopContractLookup).unwrap();
-    let score_digest = encode_digest(&SCORE_WASM_DIGEST);
 
     let score_example_export = score.get_coordination_script("example").unwrap();
     let scope_progress_utxo_export = score.get_utxo("score-progress").unwrap();
@@ -147,7 +146,7 @@ async fn http() {
         .await
         .unwrap();
     let score_progress_genesis_utxo = TransactionOutput {
-        contract: score_digest.as_str().into(),
+        contract: *SCORE_WASM_DIGEST,
         instance: "score-progress".into(),
         methods: SCORE_EXAMPLE_METHODS.clone(),
         storage: score_progress_utxo_storage_buf.to_vec().into(),
@@ -589,7 +588,7 @@ async fn http() {
     else {
         panic!("invalid outputs: {outputs:?}");
     };
-    assert_eq!(contract.as_ref(), score_digest);
+    assert_eq!(*contract, *SCORE_WASM_DIGEST);
     assert_eq!(instance.as_ref(), "score-progress");
     assert_eq!(*methods, *SCORE_EXAMPLE_METHODS);
     assert_eq!(events, []);
@@ -1080,7 +1079,7 @@ utxo Counter {
     .unwrap();
     let digest: [u8; 32] = Sha256::digest(&wasm).into();
     let output = TransactionOutput {
-        contract: encode_digest(&digest).into(),
+        contract: digest,
         instance: "counter".into(),
         methods: Default::default(),
         storage: Box::default(),

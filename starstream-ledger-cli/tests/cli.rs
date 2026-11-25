@@ -10,7 +10,7 @@ use ed25519_dalek::SigningKey;
 use sha2::{Digest as _, Sha256};
 use starstream_ledger::client::build_publish_envelope;
 use starstream_ledger::server::Ledger;
-use starstream_ledger::{CardanoCtx, Publish, Transaction};
+use starstream_ledger::{CardanoCtx, Publish, Transaction, encode_digest};
 use tempfile::NamedTempFile;
 use tokio::fs;
 use tokio::process::Command;
@@ -41,7 +41,7 @@ fn assert_score_transaction(tx: &[u8], digest: &str) -> Transaction {
     let [utxo] = tx.outputs.as_slice() else {
         panic!("invalid outputs: {:?}", tx.outputs)
     };
-    assert_eq!(utxo.contract.as_ref(), digest);
+    assert_eq!(encode_digest(&utxo.contract), digest);
     assert_eq!(utxo.instance.as_ref(), "score-progress");
     tx
 }

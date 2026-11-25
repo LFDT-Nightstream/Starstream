@@ -26,7 +26,7 @@ export type {
   TransactionOutput,
 } from "./bindings/starstream/ledger/types.js";
 
-export { digest } from "./digest.ts";
+export { digest, encodeDigest, parseDigest } from "./digest.ts";
 
 // ----------------------------------------------------------------------------
 // Wasm embedding

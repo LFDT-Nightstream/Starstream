@@ -112,7 +112,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
     let client = TestClient(Some(transaction.outputs[0].clone()));
     let update = contract.get_coordination_script("update")?;
     let input = TransactionInput {
-        transaction: "fixture".into(),
+        transaction: Some([0; 32]),
         index: 0,
     };
     let (transaction, execution) = call_coordination_script(
@@ -217,7 +217,7 @@ async fn coordination_script_calls_utxo_from_another_contract() -> anyhow::Resul
     let execution = execution?.execution;
     assert!(transaction.inputs.is_empty());
     assert_eq!(transaction.outputs.len(), 1);
-    assert_eq!(transaction.outputs[0].contract.as_ref(), digest);
+    assert_eq!(transaction.outputs[0].contract, *SCORE_WASM_DIGEST);
     assert_eq!(execution.traces.len(), 2);
     assert!(execution.traces.iter().all(|trace| !trace.0.is_empty()));
     Ok(())
@@ -239,8 +239,9 @@ impl Client for ProofFixture<'_> {
 
     async fn get_input_utxo(&self, input: &TransactionInput) -> anyhow::Result<TransactionOutput> {
         let previous = self.previous.context("missing previous transaction")?;
+        let digest = previous.digest()?;
         ensure!(
-            input.transaction.as_ref() == encode_digest(&previous.digest()?),
+            input.transaction == Some(digest),
             "unknown fixture transaction"
         );
         previous
@@ -419,8 +420,9 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
     for (script, authorized) in [("denied", false), ("spend", true)] {
         let spend = contract.get_coordination_script(script)?;
         let mut store = Store::new(&engine, Ctx::default());
+        let digest = created.digest()?;
         let input = TransactionInput {
-            transaction: encode_digest(&created.digest()?).into(),
+            transaction: Some(digest),
             index: 0,
         };
         if prove && authorized {
@@ -556,6 +558,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
     let client = TestClient(Some(created.outputs[0].clone()));
     let again = contract.get_coordination_script("again")?;
     let mut store = Store::new(&engine, Ctx::default());
+    let digest = created.digest()?;
     let (transaction, execution) = call_coordination_script(
         &mut store,
         &client,
@@ -565,7 +568,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &again,
         &mut imports,
         vec![CoordinationScriptArg::Utxo(TransactionInput {
-            transaction: encode_digest(&created.digest()?).into(),
+            transaction: Some(digest),
             index: 0,
         })],
         &mut [],
