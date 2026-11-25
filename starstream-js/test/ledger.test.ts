@@ -302,7 +302,7 @@ test("missing", async () => {
   expect(await ledger.getAccountBalance(key)).toBeUndefined();
   expect(await ledger.getAccountNonce(key)).toBeUndefined();
   await expect(ledger.getAccountNonce(key.subarray(1))).rejects.toThrow(
-    "invalid key",
+    "fixed-length list",
   );
 });
 

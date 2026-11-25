@@ -63,8 +63,8 @@ interface admin {
 interface account {
     use types.{get-error};
 
-    get-balance: func(key: list<u8>) -> result<u64, get-error>;
-    get-nonce: func(key: list<u8>) -> result<u64, get-error>;
+    get-balance: func(key: list<u8, 32>) -> result<u64, get-error>;
+    get-nonce: func(key: list<u8, 32>) -> result<u64, get-error>;
 }
 
 interface block {

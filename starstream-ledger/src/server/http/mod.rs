@@ -664,9 +664,9 @@ impl Ledger {
 
         fn get_by_key<'a, T>(
             vs: &'a HashMap<VerifyingKey, T>,
-            key: &[u8],
+            key: &[u8; 32],
         ) -> Result<&'a T, GetError> {
-            let key = VerifyingKey::try_from(key)?;
+            let key = VerifyingKey::from_bytes(key)?;
             vs.get(&key).ok_or(GetError::NotFound)
         }
 
@@ -728,7 +728,7 @@ impl Ledger {
             }
             (LEDGER_ACCOUNT_INSTANCE, "get-balance") => {
                 reject_query(query)?;
-                wrpc::serve(req, async move |(key,): (Bytes,)| {
+                wrpc::serve(req, async move |(key,): ([u8; 32],)| {
                     let accounts = self.accounts.read().await;
                     let balance = get_by_key(&accounts, &key)
                         .map(|account| account.balance.load(Ordering::Relaxed));
@@ -738,7 +738,7 @@ impl Ledger {
             }
             (LEDGER_ACCOUNT_INSTANCE, "get-nonce") => {
                 reject_query(query)?;
-                wrpc::serve(req, async move |(key,): (Bytes,)| {
+                wrpc::serve(req, async move |(key,): ([u8; 32],)| {
                     let accounts = self.accounts.read().await;
                     let nonce = get_by_key(&accounts, &key)
                         .map(|account| account.last_nonce.load(Ordering::Relaxed));

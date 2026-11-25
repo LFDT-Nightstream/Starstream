@@ -347,8 +347,8 @@ where
     #[instrument(skip_all)]
     pub async fn get_account_balance(&self, key: &VerifyingKey) -> anyhow::Result<Option<u64>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let key = Bytes::copy_from_slice(key.as_bytes());
-        let balance = bindings::starstream::ledger::account::get_balance(clt, &key).await?;
+        let balance =
+            bindings::starstream::ledger::account::get_balance(clt, key.as_bytes()).await?;
         match balance {
             Ok(balance) => Ok(Some(balance)),
             Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
@@ -360,8 +360,7 @@ where
     #[instrument(skip_all)]
     pub async fn get_account_nonce(&self, key: &VerifyingKey) -> anyhow::Result<Option<u64>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let key = Bytes::copy_from_slice(key.as_bytes());
-        let nonce = bindings::starstream::ledger::account::get_nonce(clt, &key).await?;
+        let nonce = bindings::starstream::ledger::account::get_nonce(clt, key.as_bytes()).await?;
         match nonce {
             Ok(nonce) => Ok(Some(nonce)),
             Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
