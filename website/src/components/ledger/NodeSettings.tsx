@@ -190,7 +190,7 @@ export function NodeSettings({
   };
 
   return (
-    <div className={styles.node}>
+    <div>
       <div className={styles.segmented} role="tablist">
         {(
           [
