@@ -186,7 +186,7 @@ export async function readEnvelope(
 
 /**
  * Index of a ledger, which decodes each block and fetches each transaction
- * once, as neither change.
+ * once, as neither change until the ledger is replaced by another one.
  */
 export class Explorer {
   private readonly blocks = new Map<bigint, BlockInfo>();
@@ -200,17 +200,41 @@ export class Explorer {
     private readonly admin: string | undefined,
   ) {}
 
+  private async fetchBlock(height: bigint): Promise<BlockInfo> {
+    const envelopes = (await this.ledger.getBlock(height)) ?? [];
+    return {
+      height,
+      envelopes: await Promise.all(envelopes.map(readEnvelope)),
+    };
+  }
+
   private async block(height: bigint): Promise<BlockInfo> {
     let block = this.blocks.get(height);
     if (!block) {
-      const envelopes = (await this.ledger.getBlock(height)) ?? [];
-      block = {
-        height,
-        envelopes: await Promise.all(envelopes.map(readEnvelope)),
-      };
+      block = await this.fetchBlock(height);
       this.blocks.set(height, block);
     }
     return block;
+  }
+
+  /**
+   * Forget the ledger if its last known block changed, which means that
+   * another ledger replaced it at the same URL.
+   */
+  private async validate(): Promise<void> {
+    const known = this.blocks.get(BigInt(this.blocks.size));
+    if (!known) {
+      this.genesis = undefined;
+      return;
+    }
+    const digests = ({ envelopes }: BlockInfo) =>
+      envelopes.map(({ digest }) => digest).join();
+    const block = await this.fetchBlock(known.height);
+    if (digests(block) !== digests(known)) {
+      this.blocks.clear();
+      this.transactions.clear();
+      this.genesis = undefined;
+    }
   }
 
   private async transaction(digest: string): Promise<Transaction> {
@@ -227,6 +251,7 @@ export class Explorer {
 
   async state(): Promise<ExplorerState> {
     const { ledger } = this;
+    await this.validate();
     const [height, adminNonce] = await Promise.all([
       ledger.getBlockHeight(),
       ledger.getAdminNonce(),
