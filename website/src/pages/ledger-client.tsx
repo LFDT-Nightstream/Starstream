@@ -67,6 +67,7 @@ function Explorer() {
   const [funding, setFunding] = useState(false);
   const [error, setError] = useState<string>();
   const [preset, setPreset] = useState<Partial<NodeConfig>>();
+  const [ledgerPath, setLedgerPath] = useState<string>();
   const replies = useRef(
     new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>(),
   );
@@ -75,6 +76,47 @@ function Explorer() {
   const keyPicker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const clientId = async () => {
+      if (!("serviceWorker" in navigator)) {
+        return crypto.randomUUID();
+      }
+      await navigator.serviceWorker.register(serviceWorker, { scope: "/" });
+      const { active } = await navigator.serviceWorker.ready;
+      return new Promise<string>((resolve) => {
+        const ask = (sw: ServiceWorker | null) => {
+          const { port1, port2 } = new MessageChannel();
+          port1.onmessage = ({ data }) => {
+            navigator.serviceWorker.removeEventListener(
+              "controllerchange",
+              onControllerChange,
+            );
+            resolve(data);
+          };
+          sw?.postMessage({ type: "client-id" }, [port2]);
+        };
+        const onControllerChange = () =>
+          ask(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          onControllerChange,
+        );
+        ask(active);
+      });
+    };
+    clientId()
+      .catch((err: unknown) => {
+        setError(`failed to register the service worker: ${String(err)}`);
+        return crypto.randomUUID();
+      })
+      .then((id) =>
+        setLedgerPath(`/ledger-node/${id}/${crypto.randomUUID()}/`),
+      );
+  }, [serviceWorker]);
+
+  useEffect(() => {
+    if (ledgerPath === undefined) {
+      return;
+    }
     const w = new Worker(new URL("../ledger.worker", import.meta.url));
     const onMessage = ({ data }: { data: LedgerWorkerResponse }) => {
       switch (data.type) {
@@ -111,6 +153,7 @@ function Explorer() {
       }
     };
     w.addEventListener("message", onMessage);
+    post(w, { type: "init", path: ledgerPath });
     setWorker(w);
     return () => {
       w.terminate();
@@ -119,7 +162,7 @@ function Explorer() {
       }
       replies.current.clear();
     };
-  }, []);
+  }, [ledgerPath]);
 
   const call: Call = useCallback(
     (request) =>
@@ -142,14 +185,9 @@ function Explorer() {
   };
 
   useEffect(() => {
-    if (!worker || !("serviceWorker" in navigator)) {
+    if (!worker || !ledgerPath || !("serviceWorker" in navigator)) {
       return;
     }
-    navigator.serviceWorker
-      .register(serviceWorker, { scope: "/" })
-      .catch((err: unknown) =>
-        setError(`failed to register the service worker: ${String(err)}`),
-      );
     const pending = new Set<MessagePort>();
     const respond = (port: MessagePort, response: HttpResponse) => {
       pending.delete(port);
@@ -160,6 +198,10 @@ function Explorer() {
         return;
       }
       port.postMessage({ ack: true });
+      if (!new URL(data.request.url).pathname.startsWith(ledgerPath)) {
+        respond(port, unavailable("the ledger at this URL was replaced"));
+        return;
+      }
       pending.add(port);
       const { port1, port2 } = new MessageChannel();
       port1.onmessage = ({ data }) => respond(port, data);
@@ -175,7 +217,7 @@ function Explorer() {
         respond(port, unavailable("the ledger page was closed"));
       }
     };
-  }, [worker, serviceWorker]);
+  }, [worker, ledgerPath]);
 
   useEffect(() => {
     if (!info?.running) {

@@ -1,14 +1,21 @@
-// Serves the in-browser ledger of an open ledger terminal page at
-// `/ledger-node/`, forwarding each request to that page.
+// Serves the in-browser ledger of each open ledger terminal page at
+// `/ledger-node/<id>/`, where `<id>` is the client id of that page, which it
+// asks for with a `client-id` message, forwarding each request to that page.
 
 const LEDGER_PATH = "/ledger-node/";
-const PAGE_PATH = "/ledger-client";
 const PAGE_CHECK_INTERVAL = 1000;
+const ACK_TIMEOUT = 10_000;
 
 self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "client-id") {
+    event.ports[0]?.postMessage(event.source.id);
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -22,15 +29,15 @@ self.addEventListener("fetch", (event) => {
 });
 
 async function forward(request) {
-  const windows = await self.clients.matchAll({
-    type: "window",
-    includeUncontrolled: true,
-  });
-  const page = windows.find(({ url }) =>
-    new URL(url).pathname.startsWith(PAGE_PATH),
-  );
+  const [, id] =
+    new URL(request.url).pathname.match(
+      new RegExp(`^${LEDGER_PATH}([^/]+)/`),
+    ) ?? [];
+  const page = id && (await self.clients.get(id));
   if (!page) {
-    return new Response("no ledger terminal page is open", { status: 503 });
+    return new Response("no open ledger terminal page serves this ledger", {
+      status: 503,
+    });
   }
   const headers = [];
   request.headers.forEach((value, name) => headers.push([name, value]));
@@ -41,17 +48,23 @@ async function forward(request) {
   const { port1, port2 } = new MessageChannel();
   return new Promise((resolve) => {
     let acked = false;
-    const timer = setInterval(async () => {
+    const done = (response) => {
+      clearInterval(timer);
+      clearTimeout(deadline);
+      resolve(response);
+    };
+    const deadline = setTimeout(() => {
       if (!acked) {
-        clearInterval(timer);
-        resolve(
+        done(
           new Response("the ledger terminal page did not answer", {
             status: 503,
           }),
         );
-      } else if (!(await self.clients.get(page.id))) {
-        clearInterval(timer);
-        resolve(
+      }
+    }, ACK_TIMEOUT);
+    const timer = setInterval(async () => {
+      if (!(await self.clients.get(page.id))) {
+        done(
           new Response("the ledger terminal page was closed", { status: 503 }),
         );
       }
@@ -61,8 +74,7 @@ async function forward(request) {
         acked = true;
         return;
       }
-      clearInterval(timer);
-      resolve(
+      done(
         new Response(data.body.byteLength > 0 ? data.body : null, {
           status: data.status,
           headers: data.headers,
@@ -74,7 +86,7 @@ async function forward(request) {
         type: "ledger-request",
         request: { method: request.method, url: request.url, headers, body },
       },
-      body ? [port2, body] : [port2],
+      [port2],
     );
   });
 }

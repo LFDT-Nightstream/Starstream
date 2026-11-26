@@ -92,6 +92,8 @@ export interface HttpResponse {
 }
 
 export type LedgerWorkerRequest =
+  /** Serve the in-browser ledger under `path` of the service worker. */
+  | { type: "init"; path: string }
   | { type: "exec"; line: string }
   | { type: "upload"; files: { path: string; data: Uint8Array }[] }
   | { type: "cancel" }
@@ -125,10 +127,8 @@ export type LedgerWorkerResponse =
     }
   | { type: "reply"; id: number; result?: unknown; error?: string };
 
-/** Path the service worker serves the in-browser ledger under. */
-export const LEDGER_PATH = "/ledger-node/";
-
-const LEDGER_URL = new URL(LEDGER_PATH, self.location.origin).href;
+/** URL of the in-browser ledger, through the service worker. */
+let ledgerUrl = "";
 /** Signing key of the account the page publishes contracts and calls scripts with. */
 const WALLET = "wallet.key";
 const ADMIN = "admin.key";
@@ -351,7 +351,7 @@ let client: WasmClient | undefined;
 let explorer: Explorer | undefined;
 let info: NodeInfo = {
   running: false,
-  url: LEDGER_URL,
+  url: ledgerUrl,
   remote: false,
   config: DEFAULT_CONFIG,
 };
@@ -366,7 +366,7 @@ function stopNode(): void {
   info = {
     ...info,
     running: false,
-    url: LEDGER_URL,
+    url: ledgerUrl,
     remote: false,
     network: undefined,
     adminPublicKey: undefined,
@@ -464,17 +464,17 @@ async function startNode(config: NodeConfig): Promise<void> {
       next.dispose(),
     );
     node = next;
-    info = { ...info, url: LEDGER_URL, remote: false, config };
+    info = { ...info, url: ledgerUrl, remote: false, config };
   } catch (err) {
     info = { ...info, error: errorMessage(err) };
   }
   send({ type: "node", info });
 }
 
-/** Send requests to `LEDGER_URL` to the in-browser ledger, others out. */
+/** Send requests to `ledgerUrl` to the in-browser ledger, others out. */
 const ledgerFetch: typeof fetch = async (input, init) => {
   const request = new Request(input, init);
-  if (!request.url.startsWith(LEDGER_URL)) {
+  if (!request.url.startsWith(ledgerUrl)) {
     return fetch(request);
   }
   if (!node) {
@@ -483,7 +483,7 @@ const ledgerFetch: typeof fetch = async (input, init) => {
     });
   }
   return node.fetch(
-    new Request(`http://ledger/${request.url.slice(LEDGER_URL.length)}`, {
+    new Request(`http://ledger/${request.url.slice(ledgerUrl.length)}`, {
       method: request.method,
       headers: request.headers,
       body:
@@ -1121,6 +1121,11 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
       }
       return;
     }
+    case "init":
+      ledgerUrl = new URL(data.path, self.location.origin).href;
+      info = { ...info, url: ledgerUrl };
+      enqueue(() => startNode(DEFAULT_CONFIG));
+      return;
     case "start":
       enqueue(() => startNode(data.config));
       return;
@@ -1149,5 +1154,3 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
     }
   }
 });
-
-enqueue(() => startNode(DEFAULT_CONFIG));
