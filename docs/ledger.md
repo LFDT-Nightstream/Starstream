@@ -130,6 +130,8 @@ ledger. Digests are given as a base32-lower [multibase] sha2-256
 `--pool-idle-timeout` and the `--prove` flag of `contract script call` need
 the `tcp` and `proving` features, which the WASI build of `starstream` leaves
 out.
+Under WASI, `contract script call` runs the script with 1,000,000,000 units of
+fuel.
 
 - **`key generate`**: print a new private key; the public key is logged.
 - **`digest <path>`**: print the digest of a file.

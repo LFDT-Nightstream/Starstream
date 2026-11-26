@@ -31,6 +31,9 @@ unsafe extern "C" {
     fn fetch_body(dst: *mut u8);
 }
 
+/// Fuel of a coordination script call, which nothing can interrupt.
+pub const FUEL: u64 = 1_000_000_000;
+
 /// [Transport] of the `starstream` `fetch` import.
 #[derive(Clone)]
 struct FetchTransport;
@@ -97,6 +100,7 @@ impl Args {
         let mut config = wasmtime::Config::default();
         starstream_ledger::configure_wasmtime(&mut config);
         starstream_runtime_web::configure_wasmtime(&mut config)?;
+        config.consume_fuel(true);
         let engine = wasmtime::Engine::new(&config)?;
         let client = ClientBuilder::new(FetchTransport, self.url, engine).build();
         exec(self.command, &client).await

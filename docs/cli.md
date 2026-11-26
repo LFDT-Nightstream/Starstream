@@ -106,6 +106,8 @@ starstream ledger [--url URL] [--pool-idle-timeout SECONDS] <COMMAND>
 `starstream` has no `node` subcommand. `--pool-idle-timeout` and the `--prove`
 flag of `ledger contract script call` need the `tcp` and `proving` features of
 `starstream-ledger-cli`, which the WASI build leaves out.
+Under WASI, `run`, `test` and `ledger contract script call` run each script
+with 1,000,000,000 units of fuel.
 
 - **`starstream node`** runs a development ledger node serving the ledger
   HTTP API, optionally with a genesis UTXO set built from coordination

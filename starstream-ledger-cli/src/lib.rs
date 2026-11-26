@@ -599,6 +599,8 @@ where
                 ..Ctx::default()
             };
             let mut store = Store::new(client.engine(), ctx);
+            #[cfg(target_os = "wasi")]
+            store.set_fuel(wasi::FUEL)?;
             #[cfg(feature = "proving")]
             let mut prover = proving::prover(prove);
             #[cfg(not(feature = "proving"))]

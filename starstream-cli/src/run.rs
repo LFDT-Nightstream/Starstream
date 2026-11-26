@@ -18,6 +18,10 @@ use wasmtime::component::{Component, Resource, ResourceTable, Val, types};
 use wasmtime::error::Context as _;
 use wasmtime::{Store, StoreContextMut, bail, ensure};
 
+/// Fuel of a coordination script call on WASI, where nothing can interrupt it.
+#[cfg(target_os = "wasi")]
+const FUEL: u64 = 1_000_000_000;
+
 /// Run a coordination script exported by a Wasm component
 #[derive(Args, Debug)]
 pub struct Run {
@@ -194,6 +198,8 @@ pub fn load(
     starstream_runtime::configure_wasmtime(&mut engine_config);
     #[cfg(target_os = "wasi")]
     starstream_runtime_web::configure_wasmtime(&mut engine_config)?;
+    #[cfg(target_os = "wasi")]
+    engine_config.consume_fuel(true);
     let engine = wasmtime::Engine::new(&engine_config)?;
 
     let mut lookup = Imports::default();
@@ -222,6 +228,8 @@ pub async fn call(
     args: &mut dyn ExactSizeIterator<Item = &str>,
 ) -> wasmtime::Result<String> {
     let mut store = Store::new(engine, Ctx::default());
+    #[cfg(target_os = "wasi")]
+    store.set_fuel(FUEL)?;
     let script = contract.get_coordination_script(script)?;
     ensure!(
         !script.params().iter().any(ScriptValueType::has_handles),
