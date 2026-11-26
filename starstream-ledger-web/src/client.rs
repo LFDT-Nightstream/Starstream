@@ -2,7 +2,9 @@
 //! signs envelopes, sending its requests to a ledger HTTP API through the
 //! embedder.
 //!
-//! `client_start` sets the base URL of the ledger HTTP API. Each operation runs
+//! `client_start` sets the base URL of the ledger HTTP API and the fuel of a
+//! coordination script call, which cannot be interrupted, including loading
+//! its inputs and reading and snapshotting its outputs. Each operation runs
 //! to completion, passes its outcome to the `client_result` import and returns
 //! 0, or returns -1 after passing a message to the `client_error` import. The
 //! requests of an operation go to the `client_fetch` import, which the
@@ -14,7 +16,7 @@
 
 use core::cell::RefCell;
 use core::iter::zip;
-use core::sync::atomic::{AtomicBool, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use std::collections::{BTreeMap, HashMap};
 use std::panic;
@@ -64,6 +66,11 @@ unsafe extern "C" {
     );
 }
 
+/// Fuel of a coordination script call by default, since nothing can interrupt
+/// a call on this platform. It also pays for loading the inputs of the call and
+/// for reading and snapshotting its outputs.
+const DEFAULT_FUEL: u64 = 1_000_000_000;
+
 const MULTIPLE_RESULTS: &str = "multiple results are not supported";
 
 thread_local! {
@@ -71,6 +78,7 @@ thread_local! {
 }
 static CLIENT: OnceLock<Client<TransportService<FetchTransport>, FetchTransport>> = OnceLock::new();
 static ENTERED: AtomicBool = AtomicBool::new(false);
+static FUEL: AtomicU64 = AtomicU64::new(0);
 
 /// Published contract compiled with the contracts it imports.
 struct Compiled {
@@ -188,12 +196,13 @@ fn signing_key(key: &[u8]) -> anyhow::Result<SigningKey> {
     SigningKey::try_from(key).context("signing key is not valid")
 }
 
-fn start(url: Vec<u8>) -> anyhow::Result<Outcome> {
+fn start(url: Vec<u8>, fuel: u64) -> anyhow::Result<Outcome> {
     let url = string(url, "URL")?;
     let url = url.parse::<http::Uri>().context("URL is not valid")?;
     let mut config = wasmtime::Config::default();
     starstream_ledger::configure_wasmtime(&mut config);
     configure_wasmtime(&mut config)?;
+    config.consume_fuel(true);
     let engine = wasmtime::Engine::new(&config)?;
     let client = ClientBuilder::new(
         TransportService(FetchTransport),
@@ -205,6 +214,7 @@ fn start(url: Vec<u8>) -> anyhow::Result<Outcome> {
     if CLIENT.set(client).is_err() {
         bail!("client already started");
     }
+    FUEL.store(fuel, Ordering::Relaxed);
     Ok(Outcome::default())
 }
 
@@ -532,6 +542,7 @@ async fn call(
         ..Ctx::default()
     };
     let mut store = Store::new(client.engine(), ctx);
+    store.set_fuel(FUEL.load(Ordering::Relaxed))?;
     let mut utxos = Vec::default();
     let (tx, ..) = call_coordination_script(
         &mut store,
@@ -647,16 +658,20 @@ pub extern "C" fn client_alloc(len: usize) -> *mut u8 {
     Box::into_raw(Box::<[u8]>::new_uninit_slice(len)).cast()
 }
 
-/// Send requests to the ledger HTTP API at the base `url`.
+/// Send requests to the ledger HTTP API at the base `url` and run each
+/// coordination script call, including loading its inputs and reading and
+/// snapshotting its outputs, with `fuel` units of fuel if `has_fuel` is not 0
+/// and [`DEFAULT_FUEL`] otherwise.
 ///
 /// # Safety
 ///
 /// `url` must be the result of `client_alloc(len)`, written in full.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn client_start(url: *mut u8, len: usize) -> i32 {
+pub unsafe extern "C" fn client_start(url: *mut u8, len: usize, fuel: u64, has_fuel: u32) -> i32 {
     let url = unsafe { take(url, len) };
+    let fuel = if has_fuel != 0 { fuel } else { DEFAULT_FUEL };
     init();
-    report(start(url))
+    report(start(url, fuel))
 }
 
 /// Get the type of the coordination script `script` of the contract with

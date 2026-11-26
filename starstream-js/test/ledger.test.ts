@@ -285,6 +285,7 @@ test("contract and UTXO method calls", async () => {
         }
         return node.fetch(input, init);
       },
+      fuel: 10_000_000n,
     },
   );
   await client.fund(ADMIN_SEED, ADMIN_PUBLIC_KEY, 1000000000n);
@@ -442,6 +443,9 @@ test("contract and UTXO method calls", async () => {
   expect(
     await client.callCoordinationScript(contract, "new-progress", []),
   ).toMatchObject({ result: 0 });
+  await expect(
+    client.callCoordinationScript(contract, "spin", []),
+  ).rejects.toThrow("all fuel consumed");
   const call = await client.callCoordinationScript(contract, "update", [
     genesis,
   ]);

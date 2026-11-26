@@ -15,6 +15,10 @@ script fn new_progress() -> ScoreProgress {
     ScoreProgress::new()
 }
 
+script fn spin() {
+    while (true) { }
+}
+
 script fn attach(t: Token, prog: ScoreProgress) {
     t.attach(prog);
 }

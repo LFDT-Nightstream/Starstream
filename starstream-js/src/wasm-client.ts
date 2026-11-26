@@ -23,7 +23,7 @@ const encoder = new TextEncoder();
 interface Exports extends RuntimeWebExports {
   memory: WebAssembly.Memory;
   client_alloc(len: number): number;
-  client_start(url: number, len: number): number;
+  client_start(url: number, len: number, fuel: bigint, hasFuel: number): number;
   client_script_type(
     contract: number,
     contractLen: number,
@@ -266,12 +266,14 @@ export class WasmClient {
   /**
    * Instantiate the compiled `starstream-ledger-web` module, sending
    * requests to the ledger HTTP API at the base `url` with `options.fetch`,
-   * defaulting to the global `fetch`.
+   * defaulting to the global `fetch`. Each coordination script call, including
+   * loading its inputs and reading and snapshotting its outputs, runs with
+   * `options.fuel` units of fuel, 1000000000 by default.
    */
   static async instantiate(
     module: WebAssembly.Module,
     url: string | URL,
-    options?: { fetch?: typeof fetch },
+    options?: { fetch?: typeof fetch; fuel?: bigint },
   ): Promise<WasmClient> {
     const client = new WasmClient(
       options?.fetch ?? ((input, init) => fetch(input, init)),
@@ -338,7 +340,14 @@ export class WasmClient {
       client_transact: promising(exports.client_transact),
     };
     const encoded = encoder.encode(String(url));
-    if (exports.client_start(client.write(encoded), encoded.length) !== 0) {
+    if (
+      exports.client_start(
+        client.write(encoded),
+        encoded.length,
+        options?.fuel ?? 0n,
+        options?.fuel === undefined ? 0 : 1,
+      ) !== 0
+    ) {
       throw new Error(client.error);
     }
     return client;
