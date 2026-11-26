@@ -36,6 +36,12 @@ unsafe extern "C" {
 struct FetchTransport;
 
 impl Transport for FetchTransport {
+    type Wrpc = TransportService<Self>;
+
+    fn wrpc(&self) -> Self::Wrpc {
+        TransportService(Self)
+    }
+
     async fn request(&self, req: Request<Full<Bytes>>) -> anyhow::Result<(Parts, Bytes)> {
         let (parts, body) = req.into_parts();
         let Ok(body) = body.collect().await;
@@ -92,13 +98,7 @@ impl Args {
         starstream_ledger::configure_wasmtime(&mut config);
         starstream_runtime_web::configure_wasmtime(&mut config)?;
         let engine = wasmtime::Engine::new(&config)?;
-        let client = ClientBuilder::new(
-            TransportService(FetchTransport),
-            FetchTransport,
-            self.url,
-            engine,
-        )
-        .build();
+        let client = ClientBuilder::new(FetchTransport, self.url, engine).build();
         exec(self.command, &client).await
     }
 }
