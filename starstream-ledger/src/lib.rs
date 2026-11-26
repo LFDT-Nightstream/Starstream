@@ -142,7 +142,6 @@ pub struct Transaction {
     #[cbor(n(4), encode_with = "encode_nonces", decode_with = "decode_nonces")]
     #[serde(serialize_with = "serialize_nonces")]
     pub nonces: BTreeMap<[u8; 32], u64>,
-    /// Signer IDs requested by the executed contracts.
     #[n(5)]
     pub required_signers: BTreeSet<u64>,
 }
