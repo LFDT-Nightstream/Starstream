@@ -1051,17 +1051,30 @@ function reply(id: number, f: () => Promise<unknown>): Promise<void> {
 }
 
 let queue = Promise.resolve();
-let refreshing: Promise<ExplorerMessage | undefined> | undefined;
+let refreshing = false;
+let stale = false;
 
 function refresh(): void {
-  refreshing ??= explore().finally(() => {
-    refreshing = undefined;
-  });
-  void refreshing.then((message) => {
-    if (message) {
-      send(message);
-    }
-  });
+  if (refreshing) {
+    stale = true;
+    return;
+  }
+  refreshing = true;
+  stale = false;
+  void explore()
+    .then((message) => {
+      if (message) {
+        send(message);
+      } else {
+        stale = true;
+      }
+    })
+    .finally(() => {
+      refreshing = false;
+      if (stale) {
+        refresh();
+      }
+    });
 }
 
 function enqueue(f: () => Promise<void>): void {
