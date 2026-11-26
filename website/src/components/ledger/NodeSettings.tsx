@@ -225,7 +225,7 @@ export function NodeSettings({
           <Field label="Ledger URL">
             <input
               value={url}
-              placeholder="http://localhost:3000/"
+              placeholder="http://localhost:9000/"
               onChange={(e) => setUrl(e.target.value)}
             />
           </Field>
