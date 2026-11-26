@@ -85,6 +85,7 @@ function Explorer() {
           setInfo(data.info);
           if (!data.info.error) {
             setExplorer(undefined);
+            setSelection(undefined);
           }
           return;
         case "explorer":
