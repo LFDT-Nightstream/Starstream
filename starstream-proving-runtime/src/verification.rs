@@ -26,6 +26,8 @@ pub struct VerificationProgram<'a> {
 pub(crate) struct ProgramVerificationInputs {
     source_index: usize,
     is_original_image: bool,
+    #[cfg(feature = "pgl-proving")]
+    pub(crate) preload: std::sync::Arc<neo_wasm::WasmMemoryPreload>,
     pub program: Program,
     pub allowed_initial_states: Vec<WasmStepState>,
 }
@@ -51,6 +53,17 @@ impl PreparedVerification {
         digest: [u64; 4],
         entry_fref: u32,
     ) -> wasmtime::Result<(&Program, &WasmStepState)> {
+        let (program, initial) = self.resolve_source(coroutine, size, digest, entry_fref)?;
+        Ok((&program.program, initial))
+    }
+
+    pub(crate) fn resolve_source(
+        &self,
+        coroutine: u32,
+        size: WasmSize,
+        digest: [u64; 4],
+        entry_fref: u32,
+    ) -> wasmtime::Result<(&ProgramVerificationInputs, &WasmStepState)> {
         let bound = self.utxo_entries.get(&coroutine);
         let program = self
             .programs
@@ -73,7 +86,7 @@ impl PreparedVerification {
             .iter()
             .find(|s| s.host_callee_fref == entry_fref)
             .context("unknown proof entry")?;
-        Ok((&program.program, initial))
+        Ok((program, initial))
     }
 
     pub(crate) fn instance(
@@ -196,12 +209,16 @@ pub fn prepare_verification(
             )?);
         }
         let limits = WasmLimits::of(&[&preload], &[])?;
+        #[cfg(feature = "pgl-proving")]
+        let preload = std::sync::Arc::new(preload);
         for (&size, app) in &applications {
             if size.limits().holds(&limits) {
                 prepared
                     .entry(size)
                     .or_default()
                     .push(ProgramVerificationInputs {
+                        #[cfg(feature = "pgl-proving")]
+                        preload: preload.clone(),
                         source_index,
                         is_original_image: source.is_original_image,
                         program: app.program(&preload)?,

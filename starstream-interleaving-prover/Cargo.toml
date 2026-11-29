@@ -8,6 +8,7 @@ repository.workspace = true
 license.workspace = true
 
 [features]
+pgl-proving = []
 metal = ["nightstream/metal"]
 
 [dependencies]

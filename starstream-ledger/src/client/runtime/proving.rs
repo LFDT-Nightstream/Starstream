@@ -268,6 +268,16 @@ pub fn prove(
     prover.prove(&store.data().traces, execution)
 }
 
+#[cfg(feature = "pgl-proving")]
+pub fn prove_pgl(
+    store: &Store<Ctx>,
+    execution: &CapturedExecution,
+    prover: &mut starstream_proving_runtime::PglTransactionProver,
+    standalone: bool,
+) -> wasmtime::Result<starstream_proving_runtime::PglProof> {
+    prover.prove(&store.data().traces, execution, standalone)
+}
+
 /// Reprocess the loaded component bytes, independently of the proof's artifacts.
 pub fn prepare_verification(
     sources: &[VerificationSource],

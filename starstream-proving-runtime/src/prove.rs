@@ -5,6 +5,13 @@
 
 mod wire;
 pub use wire::EncodedTransactionProof;
+#[cfg(feature = "pgl-proving")]
+mod pgl;
+#[cfg(feature = "pgl-proving")]
+pub use pgl::{
+    EncodedPglPiecewiseProof, EncodedPglProof, PglPackages, PglPiecewiseProof, PglProof,
+    PglTransactionProver,
+};
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
@@ -110,6 +117,18 @@ impl ProofSizes {
 }
 
 impl TransactionProof {
+    /// Communication roots authenticated by the instance proofs.
+    pub fn trace_roots(&self) -> TraceCommitments {
+        trace_commitments(&self.instances)
+    }
+
+    pub fn commitment(&self, statement: &TransactionStatement) -> wasmtime::Result<[u64; 4]> {
+        Ok(starstream_interleaving_prover::transaction_commitment(
+            statement,
+            &self.trace_roots(),
+        )?)
+    }
+
     /// Round-trip compressed proofs through bytes and report their sizes.
     ///
     /// Programs, Wasm states, coroutine metadata, and the method dictionary
@@ -182,6 +201,8 @@ impl ProofPhaseTimings {
 
 struct WasmInput {
     index: u32,
+    #[cfg(feature = "pgl-proving")]
+    preload: neo_wasm::WasmMemoryPreload,
     size: WasmSize,
     program: nebula::Program,
     initial: WasmStepState,
@@ -190,10 +211,32 @@ struct WasmInput {
 }
 
 impl WasmInput {
-    fn from_capture(
+    fn from_capture<'a>(
         index: u32,
         captured: &WasmtimeTraceState,
-        circuits: &BTreeMap<WasmSize, Arc<WasmCircuit>>,
+        cached_application: impl FnOnce(WasmSize) -> Option<&'a WasmApplication>,
+    ) -> wasmtime::Result<Self> {
+        Self::from_capture_with(
+            index,
+            captured,
+            |size, preload| {
+                Ok(match cached_application(size) {
+                    Some(app) => app.program(preload)?,
+                    None => size.application()?.program(preload)?,
+                })
+            },
+            |preload, trace| Ok(WasmSize::for_run(preload, trace)?),
+        )
+    }
+
+    fn from_capture_with(
+        index: u32,
+        captured: &WasmtimeTraceState,
+        make_program: impl FnOnce(
+            WasmSize,
+            &neo_wasm::WasmMemoryPreload,
+        ) -> wasmtime::Result<nebula::Program>,
+        select: impl FnOnce(&neo_wasm::WasmMemoryPreload, &[WasmVmStep]) -> wasmtime::Result<WasmSize>,
     ) -> wasmtime::Result<Self> {
         let artifacts = captured.artifacts();
         let trace = neo_wasm::traces_from_wasmtime_steps_with_host_events(
@@ -242,14 +285,13 @@ impl WasmInput {
             "instance {index} does not start at its entry function"
         );
 
-        let size = WasmSize::for_run(&preload, &trace)
+        let size = select(&preload, &trace)
             .map_err(|error| wasmtime::format_err!("instance {index}: {error}"))?;
-        let program = match circuits.get(&size) {
-            Some(circuit) => circuit.prover.application().program(&preload)?,
-            None => size.application()?.program(&preload)?,
-        };
+        let program = make_program(size, &preload)?;
         Ok(Self {
             index,
+            #[cfg(feature = "pgl-proving")]
+            preload,
             size,
             program,
             initial,
@@ -412,8 +454,10 @@ impl TransactionProver {
             .interleaving
             .as_ref()
             .filter(|_| {
-                self.engine == nightstream::Engine::Optimized
-                    && !coroutines.is_empty()
+                matches!(
+                    self.engine,
+                    nightstream::Engine::Optimized | nightstream::Engine::Metal
+                ) && !coroutines.is_empty()
                     && rayon::current_thread_index().is_none()
             })
             .cloned();
@@ -433,16 +477,18 @@ impl TransactionProver {
             }
             let context = cached.as_ref().filter(|_| tail && all_reused);
             let started = Instant::now();
-            let pools = context.and_then(|_| {
-                let share = if leading == 0 { 16 } else { 18 };
-                let threads = std::num::NonZeroUsize::new(
-                    rayon::current_num_threads()
-                        .saturating_mul(share)
-                        .div_ceil(30),
-                )?;
-                let pool = || nightstream::CpuProverPool::new(threads).ok();
-                pool().zip(pool())
-            });
+            let pools = context
+                .filter(|_| self.engine == nightstream::Engine::Optimized)
+                .and_then(|_| {
+                    let share = if leading == 0 { 16 } else { 18 };
+                    let threads = std::num::NonZeroUsize::new(
+                        rayon::current_num_threads()
+                            .saturating_mul(share)
+                            .div_ceil(30),
+                    )?;
+                    let pool = || nightstream::CpuProverPool::new(threads).ok();
+                    pool().zip(pool())
+                });
             let pools = pools.as_ref();
             scope(|workers| -> wasmtime::Result<()> {
                 let mut early = context.map(|context| {
@@ -466,7 +512,11 @@ impl TransactionProver {
                         .by_ref()
                         .take(count)
                         .try_for_each(|((index, captured), coroutine)| {
-                            let input = WasmInput::from_capture(index, captured, &self.wasm);
+                            let input = WasmInput::from_capture(index, captured, |size| {
+                                self.wasm
+                                    .get(&size)
+                                    .map(|circuit| circuit.prover.application())
+                            });
                             let circuit_reused = input
                                 .as_ref()
                                 .is_ok_and(|input| self.wasm.contains_key(&input.size));
