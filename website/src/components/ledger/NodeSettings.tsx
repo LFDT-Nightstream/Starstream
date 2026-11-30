@@ -4,6 +4,7 @@ import type { Func, NodeInfo } from "../../ledger.worker";
 import type { Call } from "./Details";
 import styles from "./styles.module.css";
 import {
+  genesisCallable,
   initialDrafts,
   ParamFields,
   signature,
@@ -133,7 +134,7 @@ export function NodeSettings({
           path: contract,
           imports,
           revision,
-          funcs: funcs as Func[],
+          funcs: (funcs as Func[]).filter(genesisCallable),
         }),
       (err: unknown) =>
         current &&
@@ -306,6 +307,12 @@ export function NodeSettings({
                 <p className={styles.hint}>loading…</p>
               ) : scripts.error !== undefined ? (
                 <p className={styles.error}>{scripts.error}</p>
+              ) : scripts.funcs.length === 0 ? (
+                <p className={styles.hint}>
+                  No coordination script of <code>{contract}</code> can run at
+                  genesis, which runs only scripts taking no UTXOs, as none
+                  exist yet, and no parameters this page does not support.
+                </p>
               ) : (
                 <>
                   <Field label="Coordination script">

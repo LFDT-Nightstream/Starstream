@@ -12,7 +12,7 @@ import {
   type Selection,
 } from "./format";
 import styles from "./styles.module.css";
-import { CallForm, signature, toWave } from "./ValueInput";
+import { CallForm, genesisCallable, signature, toWave } from "./ValueInput";
 
 export type Call = (call: LedgerCall) => Promise<unknown>;
 
@@ -255,7 +255,7 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
                     ].join("\n");
                   }}
                 />
-                {published ? (
+                {published && genesisCallable(func) ? (
                   <p className={styles.hint}>
                     <button
                       className={styles.link}

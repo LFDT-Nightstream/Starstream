@@ -506,6 +506,11 @@ export function signature({ name, params, result }: Func): string {
   return `${name}(${list})${result ? ` -> ${typeName(result)}` : ""}`;
 }
 
+/** Whether `func` can run at genesis: the page can call it and it takes no UTXO. */
+export function genesisCallable(func: Func): boolean {
+  return !func.unsupported && func.params.every(({ utxo }) => !utxo);
+}
+
 /** Drafts of the arguments of `func` a form starts with. */
 export function initialDrafts(func: Func): Draft[] {
   return func.params.map(({ ty, utxo }) => (utxo ? "" : initial(ty)));
