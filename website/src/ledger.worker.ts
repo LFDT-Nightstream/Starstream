@@ -835,17 +835,9 @@ async function walletKey(): Promise<string | undefined> {
   return hex(await publicKey(secretKey(WALLET)));
 }
 
-/**
- * Get the secret key of the wallet, generating it if missing on the
- * in-browser ledger.
- */
+/** Get the secret key of the wallet, generating it if missing. */
 function walletSeed(): Uint8Array {
   if (!(lookup(WALLET) instanceof File)) {
-    if (info.remote) {
-      throw new Error(
-        "upload the secret key of a funded account of the remote ledger as your wallet",
-      );
-    }
     const seed = crypto.getRandomValues(new Uint8Array(32));
     writeFile(WALLET, encoder.encode(`${hex(seed)}\n`));
     sendFiles();
@@ -855,14 +847,20 @@ function walletSeed(): Uint8Array {
 
 /**
  * Get the secret key of the wallet, like `walletSeed`, funding its account on
- * the in-browser ledger if it has no balance.
+ * the in-browser ledger if it has no balance. A remote ledger needs an existing
+ * wallet.
  */
 async function wallet(): Promise<Uint8Array> {
   const { ledger, client } = running();
-  const seed = walletSeed();
   if (info.remote) {
-    return seed;
+    if (!(lookup(WALLET) instanceof File)) {
+      throw new Error(
+        "create a wallet, or upload the secret key of a funded account of the remote ledger as your wallet",
+      );
+    }
+    return secretKey(WALLET);
   }
+  const seed = walletSeed();
   const account = await publicKey(seed);
   const balance = await ledger.getAccountBalance(account);
   if (!balance) {
@@ -998,8 +996,9 @@ async function perform(call: LedgerCall): Promise<unknown> {
       return publish([{ name: call.path, data: readFile(call.path) }]);
     case "fund": {
       const { client } = running();
+      const admin = secretKey(ADMIN);
       const account = await publicKey(walletSeed());
-      return client.fund(secretKey(ADMIN), account, call.amount);
+      return client.fund(admin, account, call.amount);
     }
     case "wallet":
       unhex(decoder.decode(call.key).trim(), 32, "wallet key");

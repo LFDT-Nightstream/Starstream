@@ -401,16 +401,15 @@ function Explorer() {
                 }}
               />
             </>
-          ) : (
-            <button
-              className="button button--sm button--secondary"
-              disabled={!info?.running || funding}
-              onClick={() => void topUp()}
-              title={`The ledger admin credits ${amount(WALLET_TOP_UP)} to your wallet, creating it if needed`}
-            >
-              {wallet ? "Add funds" : "Create wallet"}
-            </button>
-          )}
+          ) : null}
+          <button
+            className="button button--sm button--secondary"
+            disabled={!info?.running || funding}
+            onClick={() => void topUp()}
+            title={`The ledger admin, signing with admin.key, credits ${amount(WALLET_TOP_UP)} to your wallet, creating it if needed`}
+          >
+            {wallet ? "Add funds" : "Create wallet"}
+          </button>
         </span>
         <span className={styles.group}>
           <select
