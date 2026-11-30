@@ -58,6 +58,7 @@ function Explorer() {
   const [explorer, setExplorer] = useState<ExplorerMessage>();
   const [files, setFiles] = useState<string[]>([]);
   const [revisions, setRevisions] = useState<Record<string, number>>({});
+  const [libraries, setLibraries] = useState<string[]>([]);
   const [selection, setSelection] = useState<Selection>();
   const [panel, setPanel] = useState<Panel>("details");
   const [terminal, setTerminal] = useState(false);
@@ -140,6 +141,7 @@ function Explorer() {
         case "files":
           setFiles(data.paths);
           setRevisions(data.revisions);
+          setLibraries(data.libraries);
           return;
         case "reply": {
           const reply = replies.current.get(data.id);
@@ -524,7 +526,7 @@ function Explorer() {
               <NodeSettings
                 info={info}
                 preset={preset}
-                files={files}
+                files={files.filter((path) => !libraries.includes(path))}
                 revisions={revisions}
                 call={call}
                 onStart={(config: NodeConfig) => {

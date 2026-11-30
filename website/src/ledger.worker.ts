@@ -126,6 +126,8 @@ export type LedgerWorkerResponse =
       paths: string[];
       /** Revision of each file, which changes whenever the file does. */
       revisions: Record<string, number>;
+      /** Paths of the Wasm libraries sources were published with. */
+      libraries: string[];
     }
   | { type: "reply"; id: number; result?: unknown; error?: string };
 
@@ -165,6 +167,11 @@ function errorMessage(err: unknown): string {
 // Files
 
 const root = new Directory([]);
+/**
+ * Wasm libraries sources were published with, by path, with the data written
+ * then, so that they stop being ones once overwritten.
+ */
+const libraries = new Map<string, Uint8Array>();
 
 /** Components of `path` from the root, which has no parent. */
 function names(path: string): string[] {
@@ -250,6 +257,11 @@ let revision = 0;
 function sendFiles(): void {
   const all = files();
   const current = new Map(all);
+  for (const [path, data] of libraries) {
+    if (current.get(path) !== data) {
+      libraries.delete(path);
+    }
+  }
   for (const [contract, { path, data }] of published) {
     if (current.get(path) !== data) {
       published.delete(contract);
@@ -270,6 +282,9 @@ function sendFiles(): void {
     revisions: Object.fromEntries(
       [...sent].map(([path, { revision }]) => [path, revision]),
     ),
+    libraries: all
+      .filter(([path]) => libraries.has(path))
+      .map(([path]) => path),
   });
 }
 
@@ -868,7 +883,8 @@ async function compile(path: string): Promise<Uint8Array> {
 
 /**
  * Publish `files`, compiling Starstream sources first, and return their
- * digests. Files another of the sources imports are only written.
+ * digests. Files another of the sources imports are only written, where it
+ * imports them from.
  */
 async function publish(
   files: { name: string; data: Uint8Array }[],
@@ -885,15 +901,52 @@ async function publish(
       );
     }
   }
-  const imported = new Set<string>();
-  for (const { path, data } of named) {
-    writeFile(path, data);
-    if (path.endsWith(".star")) {
-      for (const [, from] of decoder
-        .decode(data)
-        .matchAll(/from\s+"([^"]+)"/g)) {
-        imported.add(from.split("/").pop()!);
+  const sources = new Map(named.map(({ path, data }) => [path, data] as const));
+  const imports = (path: string): string[] =>
+    path.endsWith(".star")
+      ? Array.from(
+          decoder.decode(sources.get(path)).matchAll(/from\s+"([^"]+)"/g),
+          ([, from]) => from,
+        )
+      : [];
+  const imported = new Set(
+    named.flatMap(({ path }) =>
+      imports(path).map((from) => from.split("/").pop()!),
+    ),
+  );
+  const written = new Map(
+    named
+      .filter(({ path }) => !imported.has(path))
+      .map(({ path }) => [path, path] as const),
+  );
+  for (const [path, at] of written) {
+    for (const from of imports(path)) {
+      const name = from.split("/").pop()!;
+      if (!sources.has(name)) {
+        continue;
       }
+      const target = names(`${at}/../${from}`).join("/");
+      const previous = written.get(name);
+      if (previous === undefined) {
+        written.set(name, target);
+      } else if (previous !== target) {
+        throw new Error(
+          `\`${name}\` is imported both from \`${previous}\` and \`${target}\``,
+        );
+      }
+    }
+  }
+  const unplaced = named.find(({ path }) => !written.has(path));
+  if (unplaced) {
+    throw new Error(
+      `\`${unplaced.path}\` is imported only by sources it imports itself`,
+    );
+  }
+  for (const { path, data } of named) {
+    const at = written.get(path)!;
+    writeFile(at, data);
+    if (imported.has(path) && path.endsWith(".wasm")) {
+      libraries.set(at, readFile(at));
     }
   }
   sendFiles();
