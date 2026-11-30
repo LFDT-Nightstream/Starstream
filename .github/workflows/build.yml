@@ -51,10 +51,6 @@ jobs:
           -p starstream-ledger-web
           -p starstream-runtime-web
       - run: cargo fmt --check
-      # Mock ledger
-      - name: Mock Ledger - Check formatting
-        run: cargo fmt --check
-        working-directory: mock-ledger/backend
   website:
     name: Website
     runs-on: ubuntu-24.04
