@@ -382,6 +382,7 @@ async function connect(
   url: string,
   fetch: typeof globalThis.fetch,
   admin: Uint8Array | undefined,
+  fuel?: bigint,
   stop = () => {},
 ): Promise<void> {
   const nextLedger = new Ledger(url, { fetch });
@@ -391,7 +392,7 @@ async function connect(
     nextClient = await WasmClient.instantiate(
       await loadModule(starstreamLedgerWasm),
       url,
-      { fetch },
+      { fetch, fuel },
     );
     network = await nextLedger.getNetworkName();
   } catch (err) {
@@ -439,6 +440,7 @@ async function startNode(config: NodeConfig): Promise<void> {
         args: config.genesisArgs,
       });
     }
+    const fuel = optional(config.fuel, (s) => integer(s, "fuel", 64));
     const next = await WasmLedger.start(
       await loadModule(starstreamLedgerWasm),
       {
@@ -446,7 +448,7 @@ async function startNode(config: NodeConfig): Promise<void> {
         admin,
         genesis: { scripts },
         imports,
-        fuel: optional(config.fuel, (s) => integer(s, "fuel", 64)),
+        fuel,
         maxRequests: optional(config.maxRequests, (s) =>
           Number(integer(s, "maximum requests", 32)),
         ),
@@ -458,7 +460,9 @@ async function startNode(config: NodeConfig): Promise<void> {
         ),
       },
     );
-    await connect("http://ledger/", next.fetch, admin, () => next.dispose());
+    await connect("http://ledger/", next.fetch, admin, fuel, () =>
+      next.dispose(),
+    );
     node = next;
     info = { ...info, url: LEDGER_URL, remote: false, config };
   } catch (err) {
