@@ -8,8 +8,9 @@ import { Terminal } from "../components/ledger/Terminal";
 import { amount, key, type Selection } from "../components/ledger/format";
 import styles from "../components/ledger/styles.module.css";
 import type { NodeConfig } from "../ledger-config";
-import payToPublicKey from "file-loader!../../../examples/pay_to_public_key.star";
+import requireHashPreimage from "file-loader!../../../examples/require_hash_preimage.star";
 import score from "file-loader!../../../examples/score.star";
+import sha256lib from "file-loader!../../../target/wasm32-unknown-unknown/release/sha256lib.wasm";
 import type {
   HttpResponse,
   LedgerCall,
@@ -20,10 +21,16 @@ import type {
 
 const REFRESH_INTERVAL = 2000;
 const WALLET_TOP_UP = 1_000_000n;
-/** Examples of the repository that compile on their own, by file name. */
-const EXAMPLES: Record<string, string> = {
-  "score.star": score,
-  "pay_to_public_key.star": payToPublicKey,
+/**
+ * Examples of the repository the page can run, by file name, with the URLs of
+ * their files by name.
+ */
+const EXAMPLES: Record<string, Record<string, string>> = {
+  "score.star": { "score.star": score },
+  "require_hash_preimage.star": {
+    "require_hash_preimage.star": requireHashPreimage,
+    "sha256lib.wasm": sha256lib,
+  },
 };
 
 type ExplorerMessage = Extract<LedgerWorkerResponse, { type: "explorer" }>;
@@ -259,16 +266,24 @@ function Explorer() {
     }
   };
 
-  const publishExample = async (name: string) => {
+  const publishExample = async (example: string) => {
+    setPublishing(true);
+    setError(undefined);
     try {
-      const res = await fetch(EXAMPLES[name]);
-      if (!res.ok) {
-        throw new Error(`failed to fetch \`${name}\`: ${res.status}`);
-      }
-      const data = new Uint8Array(await res.arrayBuffer());
-      await publish([new File([data], name)]);
+      const files = await Promise.all(
+        Object.entries(EXAMPLES[example]).map(async ([name, url]) => {
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`failed to fetch \`${name}\`: ${res.status}`);
+          }
+          return new File([await res.arrayBuffer()], name);
+        }),
+      );
+      await publish(files);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPublishing(false);
     }
   };
 
