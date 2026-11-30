@@ -455,6 +455,21 @@
 .method[open] summary {
   margin-bottom: 10px;
 }
+.unsupported {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--ledger-divider);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.unsupported code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
 .invoke {
   display: flex;
   flex-direction: column;

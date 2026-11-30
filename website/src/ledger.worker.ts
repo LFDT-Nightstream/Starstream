@@ -46,6 +46,8 @@ export interface Func {
   /** Parameters, UTXO ones of type `TransactionInput`. */
   params: { name: string; ty: Type; utxo: boolean }[];
   result?: Type;
+  /** Why the page cannot call it, if it cannot. */
+  unsupported?: string;
 }
 
 /** Key signing on behalf of the page. */
@@ -918,7 +920,7 @@ async function publish(
   return digests;
 }
 
-function func({ name, params, result }: Signature): Func {
+function func({ name, params, result, unsupported }: Signature): Func {
   return {
     name,
     params: params.map(({ name, ty }) => ({
@@ -927,6 +929,7 @@ function func({ name, params, result }: Signature): Func {
       utxo: ty === TransactionInput,
     })),
     result,
+    unsupported,
   };
 }
 

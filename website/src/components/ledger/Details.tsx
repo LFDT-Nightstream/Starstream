@@ -130,14 +130,23 @@ function Funcs({
   }
   return (
     <>
-      {loaded.funcs.map((func) => (
-        <details key={func.name} className={styles.method}>
-          <summary>
-            <code>{signature(func)}</code>
-          </summary>
-          {children(func)}
-        </details>
-      ))}
+      {loaded.funcs.map((func) =>
+        func.unsupported ? (
+          <div key={func.name} className={styles.unsupported}>
+            <code>{func.name}</code>
+            <span className={styles.hint}>
+              cannot be called from this page: {func.unsupported}
+            </span>
+          </div>
+        ) : (
+          <details key={func.name} className={styles.method}>
+            <summary>
+              <code>{signature(func)}</code>
+            </summary>
+            {children(func)}
+          </details>
+        ),
+      )}
     </>
   );
 }
