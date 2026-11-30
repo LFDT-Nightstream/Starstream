@@ -499,11 +499,11 @@ function Field({
   );
 }
 
-export function signature({ name, params, result }: Func): string {
+export function signature({ name, params, result, resultUtxo }: Func): string {
   const list = params
     .map(({ name, ty, utxo }) => `${name}: ${utxo ? "utxo" : typeName(ty)}`)
     .join(", ");
-  return `${name}(${list})${result ? ` -> ${typeName(result)}` : ""}`;
+  return `${name}(${list})${result ? ` -> ${resultUtxo ? "utxo" : typeName(result)}` : ""}`;
 }
 
 /** Whether `func` can run at genesis: the page can call it and it takes no UTXO. */

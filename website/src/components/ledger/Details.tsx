@@ -248,9 +248,11 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
                       result: unknown;
                     };
                     return [
-                      ...(func.result
-                        ? [`returned ${toWave(func.result, result)}`]
-                        : []),
+                      ...(func.resultUtxo
+                        ? [`returned output ${String(result)}`]
+                        : func.result
+                          ? [`returned ${toWave(func.result, result)}`]
+                          : []),
                       `submitted tx ${digest(transaction)}`,
                     ].join("\n");
                   }}

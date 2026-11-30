@@ -11,6 +11,7 @@ import {
   type Signature,
   TransactionInput,
   type Type,
+  UtxoOutput,
   WasmClient,
   WasmCompiler,
   WasmLedger,
@@ -46,6 +47,8 @@ export interface Func {
   /** Parameters, UTXO ones of type `TransactionInput`. */
   params: { name: string; ty: Type; utxo: boolean }[];
   result?: Type;
+  /** Whether the result is a UTXO, of type `UtxoOutput`. */
+  resultUtxo: boolean;
   /** Why the page cannot call it, if it cannot. */
   unsupported?: string;
 }
@@ -982,6 +985,7 @@ function func({ name, params, result, unsupported }: Signature): Func {
       utxo: ty === TransactionInput,
     })),
     result,
+    resultUtxo: result === UtxoOutput,
     unsupported,
   };
 }
