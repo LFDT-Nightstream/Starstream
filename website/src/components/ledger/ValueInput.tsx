@@ -40,6 +40,8 @@ export function typeName(ty: Type): string {
       return `result<${ty.ok ? typeName(ty.ok) : "_"}, ${ty.err ? typeName(ty.err) : "_"}>`;
     case "tuple":
       return `tuple<${ty.elems.map(typeName).join(", ")}>`;
+    case "record":
+      return `{${ty.fields.map(({ name, ty }) => `${name}: ${typeName(ty)}`).join(", ")}}`;
     default:
       return ty.kind;
   }
