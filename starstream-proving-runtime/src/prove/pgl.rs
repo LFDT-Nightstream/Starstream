@@ -34,6 +34,32 @@ impl CircuitProfile {
     }
 }
 
+/// WASM circuit selection for PGL transaction proofs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WasmProfile {
+    /// Use the smallest named circuit that fits each run.
+    #[default]
+    Smallest,
+    Micro,
+    Small,
+    Medium,
+    Large,
+    /// Specialize the joint circuit to the capture, falling back to a fitting named size.
+    Automatic,
+}
+
+impl WasmProfile {
+    fn fixed_size(self) -> Option<WasmSize> {
+        match self {
+            Self::Smallest | Self::Automatic => None,
+            Self::Micro => Some(WasmSize::Micro),
+            Self::Small => Some(WasmSize::Small),
+            Self::Medium => Some(WasmSize::Medium),
+            Self::Large => Some(WasmSize::Large),
+        }
+    }
+}
+
 pub struct PglPackages {
     pub fprime: PathBuf,
     pub wasm: BTreeMap<WasmSize, PathBuf>,
@@ -44,6 +70,7 @@ pub struct PglTransactionProver {
     packages: PglPackages,
     commitment_key_budget: usize,
     applications: BTreeMap<WasmSize, WasmApplication>,
+    wasm_profile: WasmProfile,
     automatic: Option<automatic::Packages>,
     active: Option<automatic::Application>,
     verifying_application: Option<automatic::Application>,
@@ -344,6 +371,7 @@ impl PglTransactionProver {
             packages,
             commitment_key_budget,
             applications,
+            wasm_profile: WasmProfile::default(),
             automatic: None,
             active: None,
             verifying_application: None,
@@ -356,11 +384,23 @@ impl PglTransactionProver {
         })
     }
 
-    /// Derive the WASM circuit from captured memory accesses and trace length. The cache and
+    /// Select the profile for subsequent proofs. A named profile must fit every run.
+    /// Automatic requires a configured package cache and emitter. Piecewise proofs use
+    /// fitting named circuits when the selected profile is Automatic.
+    pub fn set_wasm_profile(&mut self, profile: WasmProfile) -> wasmtime::Result<()> {
+        ensure!(
+            profile != WasmProfile::Automatic || self.automatic.is_some(),
+            "configure the WASM package cache and emitter before selecting Automatic"
+        );
+        self.wasm_profile = profile;
+        Ok(())
+    }
+
+    /// Set the package locations used by the prover and verifier. The cache and
     /// Lean package emitter must both be controlled by the operator. A new shape requires
     /// circuit setup. A verifier with an empty cache can run the emitter in temporary storage
     /// before the final proof check. Call `require_installed_verifier_packages` to disable this.
-    pub fn enable_automatic(&mut self, cache: PathBuf, emitter: PathBuf) {
+    pub fn configure_wasm_packages(&mut self, cache: PathBuf, emitter: PathBuf) {
         self.automatic = Some(automatic::Packages {
             cache,
             emitter,
@@ -371,6 +411,12 @@ impl PglTransactionProver {
         self.verifying_application = None;
         self.prover = None;
         self.verifier = None;
+    }
+
+    /// Configure the WASM packages and select the Automatic profile.
+    pub fn enable_automatic(&mut self, cache: PathBuf, emitter: PathBuf) {
+        self.configure_wasm_packages(cache, emitter);
+        self.wasm_profile = WasmProfile::Automatic;
     }
 
     /// Reject verifier package cache misses, including named fallback profiles. Provers may
@@ -483,7 +529,7 @@ impl PglTransactionProver {
             .map_or(0, |cache| cache.prepared_key_bytes)
     }
 
-    /// Select each Wasm profile from its captured execution, as the native prover does.
+    /// Prove the captured transaction using the configured WASM profile.
     pub fn prove(
         &mut self,
         registry: &neo_wasm::WasmtimeTraceRegistry,
@@ -523,7 +569,8 @@ impl PglTransactionProver {
         use rayon::prelude::*;
         let mut widths = automatic::Widths::default();
         let mut sizing = Duration::ZERO;
-        let choose_automatic = self.automatic.is_some() && !pieces;
+        let profile = self.wasm_profile;
+        let choose_automatic = profile == WasmProfile::Automatic && !pieces;
         let mut inputs = instances
             .into_iter()
             .zip(coroutines)
@@ -546,6 +593,8 @@ impl PglTransactionProver {
                             let (size, observed) = automatic::Widths::for_run(preload, trace)?;
                             widths.include(observed);
                             size
+                        } else if let Some(size) = profile.fixed_size() {
+                            automatic::Widths::require_fit(size, preload, trace)?
                         } else {
                             WasmSize::for_run(preload, trace)?
                         };

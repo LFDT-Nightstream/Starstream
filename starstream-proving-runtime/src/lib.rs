@@ -22,7 +22,7 @@ pub use pgl_starstream::live::VerifyTimings as PglVerifyTimings;
 #[cfg(feature = "pgl-proving")]
 pub use prove::{
     EncodedPglPiecewiseProof, EncodedPglProof, PglPackages, PglPiecewiseProof, PglProof,
-    PglTransactionProver,
+    PglTransactionProver, WasmProfile,
 };
 pub use prove::{
     EncodedTransactionProof, ProofPhaseTimings, ProofSizes, ProofTimings, TransactionProof,

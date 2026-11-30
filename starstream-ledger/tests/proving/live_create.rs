@@ -9,7 +9,7 @@ use starstream_ledger::client::runtime::{
     attach_pgl_proof, attach_proof, prepare_verification, prove, prove_pgl,
     verify_pgl_piecewise_transaction_proof, verify_pgl_transaction_proof,
 };
-use starstream_proving_runtime::{TransactionStatement, WasmSize};
+use starstream_proving_runtime::{TransactionStatement, WasmProfile, WasmSize};
 
 struct CreateFixture {
     engine: Engine,
@@ -445,6 +445,44 @@ fn package(name: &str) -> anyhow::Result<PathBuf> {
 }
 
 #[tokio::test]
+#[ignore = "requires live circuit packages and the trusted WASM package emitter"]
+async fn switch_wasm_profiles_on_one_prover() -> anyhow::Result<()> {
+    let fixture = CreateFixture::new().await?;
+    let mut prover = PglTransactionProver::new(live_packages()?)?;
+    prover.configure_wasm_packages(
+        package("PGL_LIVE_AUTOMATIC_DIR")?,
+        package("PGL_LIVE_MEMORY_EMITTER")?,
+    );
+    let (store, call, _) = fixture.capture().await?;
+    prover.set_wasm_profile(WasmProfile::Micro)?;
+    let too_small = prove_pgl(&store, &call.execution, &mut prover, false)
+        .err()
+        .context("Micro unexpectedly fit the captured transaction")?;
+    ensure!(
+        too_small
+            .to_string()
+            .contains("exceeds the requested Micro profile"),
+        "{too_small}"
+    );
+
+    for profile in [WasmProfile::Automatic, WasmProfile::Small] {
+        prover.set_wasm_profile(profile)?;
+        let proof = prove_pgl(&store, &call.execution, &mut prover, false)?;
+        assert_eq!(
+            proof.automatic_geometry().is_some(),
+            profile == WasmProfile::Automatic
+        );
+        let sizes = proof.circuit_sizes()?;
+        if profile == WasmProfile::Small {
+            assert_eq!(sizes, [WasmSize::Small; 2]);
+        }
+        let expected = prepare_verification(&call.programs, sizes)?;
+        prover.verify(&proof, &expected, &call.execution.transaction.statement)?;
+    }
+    Ok(())
+}
+
+#[tokio::test]
 #[ignore = "release timing of two fresh create captures with the same PGL prover"]
 async fn benchmark_live_pgl_create() -> anyhow::Result<()> {
     let started = Instant::now();
@@ -456,7 +494,7 @@ async fn benchmark_live_pgl_create() -> anyhow::Result<()> {
         .transpose()?
         .unwrap_or(0);
     let mut prover = PglTransactionProver::with_commitment_key_budget(packages, budget)?;
-    configure_automatic(&mut prover)?;
+    configure_wasm_profile(&mut prover)?;
     let cold = pgl_pass(&fixture, &mut prover, "cold", started, false).await?;
     for i in 1..=warm_repeats()? {
         await_warm_turn(i)?;
@@ -793,9 +831,19 @@ async fn piecewise_live_create_rejects_changed_boundaries_and_pieces() -> anyhow
     Ok(())
 }
 
-fn configure_automatic(prover: &mut PglTransactionProver) -> anyhow::Result<()> {
-    if let Some(dir) = std::env::var_os("PGL_LIVE_AUTOMATIC_DIR") {
-        prover.enable_automatic(dir.into(), package("PGL_LIVE_MEMORY_EMITTER")?);
+fn configure_wasm_profile(prover: &mut PglTransactionProver) -> anyhow::Result<()> {
+    let cache = std::env::var_os("PGL_LIVE_AUTOMATIC_DIR");
+    if let Some(dir) = &cache {
+        prover.configure_wasm_packages(dir.into(), package("PGL_LIVE_MEMORY_EMITTER")?);
+    }
+    match std::env::var("PGL_LIVE_WASM_PROFILE").as_deref() {
+        Ok("automatic") => prover.set_wasm_profile(WasmProfile::Automatic)?,
+        Ok("small") => prover.set_wasm_profile(WasmProfile::Small)?,
+        Err(std::env::VarError::NotPresent) if cache.is_some() => {
+            prover.set_wasm_profile(WasmProfile::Automatic)?
+        }
+        Err(std::env::VarError::NotPresent) => (),
+        other => anyhow::bail!("unknown live benchmark WASM profile: {other:?}"),
     }
     Ok(())
 }
@@ -831,7 +879,7 @@ fn linked_packages() -> anyhow::Result<PglPackages> {
 async fn verify_exported_joint_create() -> anyhow::Result<()> {
     let fixture = CreateFixture::new().await?;
     let mut verifier = PglTransactionProver::new(live_packages()?)?;
-    configure_automatic(&mut verifier)?;
+    configure_wasm_profile(&mut verifier)?;
     let wire = std::fs::read(package("PGL_TEST_TRANSACTION")?)?;
     let mut decoder = minicbor::Decoder::new(&wire);
     let tx: Transaction = decoder.decode()?;

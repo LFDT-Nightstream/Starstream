@@ -10,7 +10,7 @@ mod pgl;
 #[cfg(feature = "pgl-proving")]
 pub use pgl::{
     EncodedPglPiecewiseProof, EncodedPglProof, PglPackages, PglPiecewiseProof, PglProof,
-    PglTransactionProver,
+    PglTransactionProver, WasmProfile,
 };
 
 use std::collections::{BTreeMap, VecDeque};

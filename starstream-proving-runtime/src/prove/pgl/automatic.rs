@@ -73,15 +73,38 @@ impl Widths {
         }
     }
 
-    pub fn for_run(
+    fn measure(
         preload: &neo_wasm::WasmMemoryPreload,
         trace: &[WasmVmStep],
-    ) -> wasmtime::Result<(WasmSize, Self)> {
+    ) -> wasmtime::Result<Self> {
         let mut widths = Self::from_limits(WasmLimits::of(&[preload], &[])?);
         for row in trace {
             let witness = neo_wasm::batch::build_batched_witness(std::slice::from_ref(row), 1, 0)?;
             widths.include(Self::from_limits(WasmLimits::of(&[], &[witness])?));
         }
+        Ok(widths)
+    }
+
+    pub fn require_fit(
+        size: WasmSize,
+        preload: &neo_wasm::WasmMemoryPreload,
+        trace: &[WasmVmStep],
+    ) -> wasmtime::Result<WasmSize> {
+        ensure!(
+            trace.len() <= size.max_rows()
+                && size
+                    .limits()
+                    .holds(&Self::measure(preload, trace)?.limits()),
+            "captured WASM run exceeds the requested {size:?} profile"
+        );
+        Ok(size)
+    }
+
+    pub fn for_run(
+        preload: &neo_wasm::WasmMemoryPreload,
+        trace: &[WasmVmStep],
+    ) -> wasmtime::Result<(WasmSize, Self)> {
+        let widths = Self::measure(preload, trace)?;
         let size = WasmSize::smallest(&widths.limits(), trace.len())
             .context("no fixed WASM envelope holds the captured program and run")?;
         Ok((size, widths))
@@ -413,7 +436,12 @@ mod tests {
         })
         .unwrap();
         let emitter = root.path().join("absent");
-        runtime.enable_automatic(root.path().join("first"), emitter.clone());
+        runtime.set_wasm_profile(WasmProfile::Small).unwrap();
+        assert!(runtime.set_wasm_profile(WasmProfile::Automatic).is_err());
+        assert_eq!(runtime.wasm_profile, WasmProfile::Small);
+        runtime.configure_wasm_packages(root.path().join("first"), emitter.clone());
+        assert_eq!(runtime.wasm_profile, WasmProfile::Small);
+        runtime.set_wasm_profile(WasmProfile::Automatic).unwrap();
         let temporary = tempfile::tempdir().unwrap();
         let scratch = temporary.path().to_owned();
         runtime.automatic.as_mut().unwrap().fixed.insert(

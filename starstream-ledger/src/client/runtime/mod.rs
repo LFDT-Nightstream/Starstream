@@ -52,7 +52,7 @@ pub use starstream_proving_runtime::{
 };
 #[cfg(feature = "pgl-proving")]
 pub use starstream_proving_runtime::{
-    PglPackages, PglProof, PglTransactionProver, PglVerifyTimings,
+    PglPackages, PglProof, PglTransactionProver, PglVerifyTimings, WasmProfile,
 };
 
 /// Without the proving backend, callers can only pass `None` as the prover.
