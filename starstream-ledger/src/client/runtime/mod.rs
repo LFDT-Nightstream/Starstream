@@ -10,8 +10,9 @@ use bytes::{Bytes, BytesMut};
 use sha2::{Digest as _, Sha256};
 use starstream_runtime::bindings::starstream;
 use starstream_runtime::{
-    CoordinationScriptExport, CoordinationScriptImport, StarstreamCtx, Token, TokenImport, Utxo,
-    UtxoExport, UtxoImport, get_coordination_script_instance_import, token_imports, utxo_imports,
+    CoordinationScriptExport, CoordinationScriptImport, ScriptValueType, StarstreamCtx, Token,
+    TokenImport, Utxo, UtxoExport, UtxoImport, get_coordination_script_instance_import,
+    token_imports, utxo_imports,
 };
 use tokio_util::codec::Encoder as _;
 use tracing::error;
@@ -176,6 +177,8 @@ pub async fn compile_contract(
 
 /// Call the coordination script `export` exported by `contract` with `args`,
 /// loading UTXO arguments through `client`.
+/// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO
+/// parameter, the same input cannot be passed twice, and token parameters cannot be filled.
 ///
 /// `wasm` must be the original component bytes `contract` was compiled from.
 /// With proving enabled, the tracing result includes the loaded program sources
@@ -204,6 +207,32 @@ pub async fn call_coordination_script(
         args_len == param_len,
         "argument length mismatch, expected: {param_len}, got: {args_len}"
     );
+    let mut utxo_inputs = BTreeSet::default();
+    for (arg, ((name, ..), ty)) in zip(&args, zip(export.ty().params(), export.params())) {
+        match arg {
+            CoordinationScriptArg::Val(..) => match ty {
+                ScriptValueType::Utxo => bail!("parameter `{name}` takes a UTXO"),
+                ScriptValueType::Token => bail!("parameter `{name}` takes a token"),
+                _ => {}
+            },
+            CoordinationScriptArg::Utxo(input) => {
+                ensure!(
+                    *ty == ScriptValueType::Utxo,
+                    "parameter `{name}` does not take a UTXO"
+                );
+                ensure!(
+                    utxo_inputs.insert(input),
+                    "input `{}:{}` is passed to more than one parameter",
+                    input
+                        .transaction
+                        .as_ref()
+                        .map(encode_digest)
+                        .unwrap_or_default(),
+                    input.index,
+                );
+            }
+        }
+    }
 
     let engine = contract.component().engine();
     let digest: [u8; 32] = Sha256::digest(wasm).into();
