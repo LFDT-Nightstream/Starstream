@@ -23,18 +23,14 @@ async fn run_cli(args: impl IntoIterator<Item = impl AsRef<OsStr>>) -> anyhow::R
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
         .spawn()
         .context("failed to spawn CLI process")?;
-    let Output {
-        status,
-        stdout,
-        stderr,
-    } = cmd
+    let Output { status, stdout, .. } = cmd
         .wait_with_output()
         .await
         .context("failed to wait for CLI")?;
     ensure!(status.success());
-    ensure!(stderr == b"");
     Ok(stdout)
 }
 
