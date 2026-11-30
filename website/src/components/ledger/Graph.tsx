@@ -25,6 +25,8 @@ const GAP_Y = 32;
 const HEAD = 26;
 const ROW = 22;
 const PILL = 30;
+/** Characters of a UTXO row that fit before its port. */
+const ROW_CHARS = 25;
 
 interface Point {
   x: number;
@@ -107,7 +109,7 @@ export function Graph({
         <title>{tooltip}</title>
         <rect x={x + 1} y={y} width={WIDTH - 2} height={ROW} />
         <text x={x + 10} y={y + ROW / 2 + 4}>
-          {text}
+          {text.length > ROW_CHARS ? `${text.slice(0, ROW_CHARS - 1)}…` : text}
         </text>
         <Port utxo={utxo} at={{ x: x + WIDTH, y: y + ROW / 2 }} />
       </g>
