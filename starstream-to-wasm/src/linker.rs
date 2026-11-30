@@ -3,7 +3,9 @@ use std::rc::Rc;
 use miette::miette;
 use starstream_compiler::WasmLinkage;
 use wac_graph::{CompositionGraph, EncodeOptions, types::Package};
-use wit_component::{ComponentEncoder, LibraryInfo};
+use wit_component::{
+    ComponentEncoder, LibraryInfo, StringEncoding, embed_component_metadata, metadata,
+};
 
 use crate::CompileResult;
 
@@ -32,10 +34,22 @@ impl CompileResult {
         // Imported core modules are combined into the main component using `ComponentEncoder`.
         for (name, bytes, linkage) in &self.libraries {
             if matches!(linkage, WasmLinkage::Core) {
+                let (module, mut bindgen) = metadata::decode(bytes)
+                    .map_err(|e| miette!("failed to decode library metadata: {e:?}"))?;
+                let mut module = module.unwrap_or_else(|| bytes.to_vec());
+                bindgen.resolve.worlds[bindgen.world].exports.clear();
+                embed_component_metadata(
+                    &mut module,
+                    &bindgen.resolve,
+                    bindgen.world,
+                    StringEncoding::UTF8,
+                    false,
+                )
+                .map_err(|e| miette!("failed to embed library metadata: {e:?}"))?;
                 encoder
                     .library(
                         name,
-                        bytes,
+                        &module,
                         LibraryInfo {
                             arguments: Default::default(),
                         },

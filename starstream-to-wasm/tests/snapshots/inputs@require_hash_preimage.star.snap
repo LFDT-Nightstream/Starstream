@@ -3885,7 +3885,6 @@ world root {
 
     set-storage: func(ctx: s-utxo-context, storage: storage) -> utxo;
   }
-  export sha256-u64: func(input: u64) -> u64;
 }
 package starstream:std {
   interface builtin {
