@@ -22,6 +22,9 @@ pub enum ProvingError {
     Binding(#[from] nebula::CatalogBindingError),
     #[error(transparent)]
     Prove(#[from] nebula::ProveError),
+    #[cfg(feature = "pgl-proving")]
+    #[error(transparent)]
+    Capture(#[from] nebula::SegmentError),
     #[error(transparent)]
     Verification(#[from] nebula::VerifyError),
     #[error(transparent)]
@@ -403,6 +406,99 @@ pub fn method_dictionary(trace: &Trace) -> Vec<MethodHash> {
     crate::step::method_table(trace)
 }
 
+fn prepare_transaction(
+    batch: &Batch,
+    app: &R1csApplication<MemoryId>,
+    geometry: &nebula::Geometry,
+    trace: &Trace,
+    statement: &TransactionStatement,
+    roots: super::Roots<'_>,
+) -> Result<(nebula::Program, PackedWitness, Vec<F>), ProvingError> {
+    let normalized = normalize(trace);
+    let padding = normalized
+        .steps
+        .last()
+        .ok_or(ProvingError::EmptyTrace)?
+        .padding_after();
+    let program = program(app, &normalized.method_table)?;
+    let mut packed = super::check_normalized(batch, normalized, roots, Some(statement))?;
+    let final_state = final_state(batch, &packed);
+    pad_to_segments(batch, &mut packed, padding, geometry)?;
+    Ok((program, packed, final_state))
+}
+
+#[cfg(feature = "pgl-proving")]
+pub struct LiveInterleaving {
+    batch: Batch,
+    config: ProofConfig,
+    app: R1csApplication<MemoryId>,
+}
+
+#[cfg(feature = "pgl-proving")]
+impl LiveInterleaving {
+    pub fn new(config: ProofConfig) -> Result<Self, ProvingError> {
+        let batch = Batch::new(config.batch_size)?;
+        let app = application(&batch, &config)?;
+        Ok(Self { batch, config, app })
+    }
+
+    pub fn circuit(&self) -> Result<nebula::live::Circuit, ProvingError> {
+        Ok(nebula::live::circuit(
+            &self.config.geometry,
+            &self.app,
+            &self.app,
+            self.batch.relation.columns(),
+        )?)
+    }
+
+    pub fn geometry(&self) -> nebula::Geometry {
+        self.config.geometry
+    }
+
+    pub fn program(&self, methods: &[MethodHash]) -> Result<nebula::Program, ProvingError> {
+        program(&self.app, methods)
+    }
+
+    pub fn initial_words(&self) -> Vec<u64> {
+        state_words(&initial_state())
+    }
+
+    pub fn prepare(
+        &self,
+        trace: &Trace,
+        statement: &TransactionStatement,
+        roots: &crate::TraceCommitments,
+    ) -> Result<
+        (
+            nebula::Program,
+            Vec<Vec<nebula::live::Step>>,
+            nebula::live::Statement,
+        ),
+        ProvingError,
+    > {
+        let geometry = &self.config.geometry;
+        let (program, packed, _) = prepare_transaction(
+            &self.batch,
+            &self.app,
+            geometry,
+            trace,
+            statement,
+            super::Roots::Expected(Some(roots)),
+        )?;
+        let mut run = nebula::live::Run::new(self.app.clone(), &program, self.initial_words());
+        let segments = packed
+            .rows
+            .chunks(geometry.n * self.batch.size)
+            .map(|segment| {
+                run.segment(&step_inputs(&self.batch, segment)?)
+                    .map_err(Into::into)
+            })
+            .collect::<Result<_, ProvingError>>()?;
+        let statement = run.statement();
+        Ok((program, segments, statement))
+    }
+}
+
 impl InterleavingProofContext {
     pub fn new(config: ProofConfig) -> Result<Self, ProvingError> {
         let batch = Batch::new(config.batch_size)?;
@@ -448,16 +544,14 @@ impl InterleavingProofContext {
         statement: &TransactionStatement,
         roots: super::Roots<'_>,
     ) -> Result<InterleavingProof, ProvingError> {
-        let normalized = normalize(trace);
-        let padding = normalized
-            .steps
-            .last()
-            .ok_or(ProvingError::EmptyTrace)?
-            .padding_after();
-        let program = program(&self.app, &normalized.method_table)?;
-        let mut packed = super::check_normalized(&self.batch, normalized, roots, Some(statement))?;
-        let final_state = final_state(&self.batch, &packed);
-        pad_to_segments(&self.batch, &mut packed, padding, &self.config.geometry)?;
+        let (program, packed, final_state) = prepare_transaction(
+            &self.batch,
+            &self.app,
+            &self.config.geometry,
+            trace,
+            statement,
+            roots,
+        )?;
         let mut run = self.prover.start(&program, state_words(&initial_state()))?;
         let segment_rows = self.config.geometry.n * self.batch.size;
         for segment in packed.rows.chunks(segment_rows) {

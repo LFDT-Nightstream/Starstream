@@ -97,11 +97,12 @@ wit-parser = { version = "0.263.0", default-features = false }
 wrpc = { version = "0.19.0-rc.3", default-features = false }
 zeroize = { version = "1.8.2", default-features = false }
 
-nightstream = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-math = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-ccs = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-application = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-wasm = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+pgl-starstream = { git = "https://github.com/dcSpark/ProtogaLattice.git", rev = "a5e54fa53c77e637eaeeee4e4fff6dc1899c8e5a" }
+nightstream = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-math = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-ccs = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-application = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-wasm = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
 
 [profile.dev.package]
 insta.opt-level = 3
