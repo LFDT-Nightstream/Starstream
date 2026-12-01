@@ -33,7 +33,7 @@ interface Pending {
 
 /** Coordination script call producing genesis outputs. */
 export interface GenesisScript {
-  /** Digest of the contract exporting the coordination script. */
+  /** Digest of the contract exporting the coordination script, in its text form (see `encodeDigest`). */
   contract: string;
   /** Coordination script to call. */
   script: string;

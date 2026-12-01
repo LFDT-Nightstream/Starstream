@@ -46,7 +46,7 @@ let server: Server;
 let url: string;
 let ledger: starstream.Ledger;
 let wasm: Uint8Array;
-let contract: string;
+let contract: Uint8Array;
 
 async function cli(...args: string[]): Promise<string> {
   const { stdout } = await run(STARSTREAM, ["ledger", "--url", url, ...args]);
@@ -71,7 +71,11 @@ beforeAll(async () => {
   node = await starstream.WasmLedger.start(module, {
     network: "dev",
     admin: ADMIN_PUBLIC_KEY,
-    genesis: { scripts: [{ contract, script: "example" }] },
+    genesis: {
+      scripts: [
+        { contract: starstream.encodeDigest(contract), script: "example" },
+      ],
+    },
     imports: [wasm],
   });
   ledger = new starstream.Ledger("http://ledger", { fetch: node.fetch });
@@ -117,13 +121,17 @@ test("genesis", async () => {
   const outputs = await ledger.getGenesisOutputs();
   expect(outputs).toHaveLength(1);
   const [output] = outputs;
-  expect(output.contract).toBe(contract);
+  expect(output.contract).toEqual(contract);
   expect(output.instance).toBe("score-progress");
   expect(output.methods).toHaveLength(6);
   expect(output.state).not.toHaveLength(0);
 
-  expect(await ledger.getOutput({ transaction: "", index: 0 })).toEqual(output);
-  expect(await ledger.getOutput({ transaction: "", index: 1 })).toBeUndefined();
+  expect(await ledger.getOutput({ transaction: undefined, index: 0 })).toEqual(
+    output,
+  );
+  expect(
+    await ledger.getOutput({ transaction: undefined, index: 1 }),
+  ).toBeUndefined();
 
   expect(await ledger.getWit()).toContain("get-name: func() -> string;");
   const witWasm = await ledger.getWitWasm();
@@ -212,16 +220,26 @@ test("genesis failure", async () => {
     starstream.WasmLedger.start(module, {
       network: "dev",
       admin: ADMIN_PUBLIC_KEY,
-      genesis: { scripts: [{ contract, script: "example" }] },
+      genesis: {
+        scripts: [
+          { contract: starstream.encodeDigest(contract), script: "example" },
+        ],
+      },
     }),
-  ).rejects.toThrow(`contract \`${contract}\` not imported`);
+  ).rejects.toThrow(
+    `contract \`${starstream.encodeDigest(contract)}\` not imported`,
+  );
   await expect(
     starstream.WasmLedger.start(module, {
       network: "dev",
       admin: ADMIN_PUBLIC_KEY,
       genesis: {
         scripts: [
-          { contract, script: "example", arg: [] } as starstream.GenesisScript,
+          {
+            contract: starstream.encodeDigest(contract),
+            script: "example",
+            arg: [],
+          } as starstream.GenesisScript,
         ],
       },
     }),
@@ -250,7 +268,7 @@ test("cancel the body of a missing UTXO WIT", async () => {
       new Response(new ReadableStream({ cancel }), { status: 404 }),
   });
   expect(
-    await client.getUtxoWit({ transaction: "", index: 0 }),
+    await client.getUtxoWit({ transaction: undefined, index: 0 }),
   ).toBeUndefined();
   expect(cancel).toHaveBeenCalledOnce();
 });
@@ -290,18 +308,15 @@ test("missing", async () => {
   expect(
     await ledger.getUtxoWitWasm({ transaction: missing, index: 0 }),
   ).toBeUndefined();
-  await expect(ledger.getTransaction("invalid")).rejects.toThrow(
-    "invalid digest",
+  await expect(ledger.getTransaction(missing.subarray(1))).rejects.toThrow(
+    "fixed-length list",
   );
-  await expect(
-    ledger.getContractWasm(`B${contract.slice(1).toUpperCase()}`),
-  ).rejects.toThrow("is not canonical");
 
   const key = ed25519PublicKey(createHash("sha256").update("missing").digest());
   expect(await ledger.getAccountBalance(key)).toBeUndefined();
   expect(await ledger.getAccountNonce(key)).toBeUndefined();
   await expect(ledger.getAccountNonce(key.subarray(1))).rejects.toThrow(
-    "invalid key",
+    "fixed-length list",
   );
 });
 
@@ -335,7 +350,7 @@ test("contract and UTXO method calls", async () => {
       String(nonce + 1n),
       join(dir, "score.wasm"),
     ),
-  ).toBe(contract);
+  ).toBe(starstream.encodeDigest(contract));
   expect(await ledger.getAccountNonce(ADMIN_PUBLIC_KEY)).toBe(nonce + 1n);
   expect(await ledger.getBlockHeight()).toBe(height + 2n);
   expect(await ledger.getBlock(height + 1n)).toHaveLength(1);
@@ -347,7 +362,7 @@ test("contract and UTXO method calls", async () => {
   try {
     expect(await ledger.getContractWasm(contract)).toEqual(wasm);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
-      `\`crypto.subtle\` is unavailable, skipping validation of contract \`${contract}\``,
+      `\`crypto.subtle\` is unavailable, skipping validation of contract \`${starstream.encodeDigest(contract)}\``,
     );
   } finally {
     vi.unstubAllGlobals();
@@ -357,7 +372,7 @@ test("contract and UTXO method calls", async () => {
   expect(envelope).toBeInstanceOf(Uint8Array);
   expect(await ledger.getBlock(height + 2n)).toEqual([envelope]);
 
-  const genesis = { transaction: "", index: 0 };
+  const genesis = { transaction: undefined, index: 0 };
   expect(await ledger.getUtxoWit(genesis)).toContain(
     "get-chips: func() -> u64;",
   );
@@ -430,7 +445,7 @@ test("contract and UTXO method calls", async () => {
       join(dir, "admin.key"),
       "--output-transaction",
       txPath,
-      contract,
+      starstream.encodeDigest(contract),
       "update",
       ":0",
     ),
@@ -439,7 +454,7 @@ test("contract and UTXO method calls", async () => {
   const tx = await ledger.getTransaction(transaction);
   expect(tx?.inputs).toEqual([genesis]);
   expect(tx?.outputs).toHaveLength(1);
-  expect(tx?.outputs[0].contract).toBe(contract);
+  expect(tx?.outputs[0].contract).toEqual(contract);
   expect(tx?.outputs[0].instance).toBe("score-progress");
   const txEnvelope = await ledger.getTransactionEnvelope(transaction);
   expect(txEnvelope).toBeInstanceOf(Uint8Array);

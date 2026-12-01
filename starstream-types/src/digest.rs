@@ -19,7 +19,12 @@ pub enum DigestParseError {
 
 pub fn parse_digest(s: &str) -> Result<[u8; 32], DigestParseError> {
     let (_, buf) = multibase::decode(s).map_err(DigestParseError::Base)?;
-    let mh = multihash::Multihash::<32>::from_bytes(&buf).map_err(DigestParseError::Hash)?;
+    parse_multihash(&buf)
+}
+
+/// Parse a binary sha2-256 multihash into the raw SHA-256 digest.
+pub fn parse_multihash(buf: &[u8]) -> Result<[u8; 32], DigestParseError> {
+    let mh = multihash::Multihash::<32>::from_bytes(buf).map_err(DigestParseError::Hash)?;
     let (code, digest, size) = mh.into_inner();
     if code != MULTIHASH_SHA2_256 {
         return Err(DigestParseError::Code(code));
@@ -35,8 +40,13 @@ pub fn parse_digest(s: &str) -> Result<[u8; 32], DigestParseError> {
 /// always a 56-character lowercase alphanumeric string starting with `b` — a
 /// valid component-model label and URL path segment.
 pub fn encode_digest(digest: &[u8; 32]) -> String {
+    multibase::encode(multibase::Base::Base32Lower, encode_multihash(digest))
+}
+
+/// Encode a raw SHA-256 digest as a binary sha2-256 multihash.
+pub fn encode_multihash(digest: &[u8; 32]) -> Vec<u8> {
     let Ok(digest) = multihash::Multihash::<32>::wrap(MULTIHASH_SHA2_256, digest) else {
         unreachable!();
     };
-    multibase::encode(multibase::Base::Base32Lower, digest.to_bytes())
+    digest.to_bytes()
 }

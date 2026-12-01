@@ -3,17 +3,11 @@
 use bytes::Bytes;
 
 use crate::runtime::{DataState, GlobalValue, ModuleState};
-use crate::{DigestParseError, Transaction, TransactionEvent, TransactionInput, TransactionOutput};
+use crate::{Transaction, TransactionEvent, TransactionInput, TransactionOutput};
 
 wrpc::generate!();
 
 use starstream::ledger::types;
-
-impl From<DigestParseError> for types::GetError {
-    fn from(err: DigestParseError) -> Self {
-        Self::Malformed(err.to_string())
-    }
-}
 
 impl From<ed25519_dalek::SignatureError> for types::GetError {
     fn from(err: ed25519_dalek::SignatureError) -> Self {
@@ -114,7 +108,7 @@ impl From<TransactionEvent> for types::TransactionEvent {
 impl From<types::TransactionInput> for TransactionInput {
     fn from(v: types::TransactionInput) -> Self {
         Self {
-            transaction: v.transaction.into(),
+            transaction: v.transaction,
             index: v.index,
         }
     }
@@ -123,7 +117,7 @@ impl From<types::TransactionInput> for TransactionInput {
 impl From<TransactionInput> for types::TransactionInput {
     fn from(v: TransactionInput) -> Self {
         Self {
-            transaction: v.transaction.into(),
+            transaction: v.transaction,
             index: v.index,
         }
     }
@@ -132,7 +126,7 @@ impl From<TransactionInput> for types::TransactionInput {
 impl From<types::TransactionOutput> for TransactionOutput {
     fn from(v: types::TransactionOutput) -> Self {
         Self {
-            contract: v.contract.into(),
+            contract: v.contract,
             instance: v.instance.into(),
             methods: v.methods.into_iter().collect(),
             storage: Box::from(&*v.storage),
@@ -145,7 +139,7 @@ impl From<types::TransactionOutput> for TransactionOutput {
 impl From<TransactionOutput> for types::TransactionOutput {
     fn from(v: TransactionOutput) -> Self {
         Self {
-            contract: v.contract.into(),
+            contract: v.contract,
             instance: v.instance.into(),
             methods: v.methods.into_iter().collect(),
             storage: Bytes::from(v.storage),

@@ -1,4 +1,4 @@
-import { digest as computeDigest } from "./digest.ts";
+import { digest as computeDigest, encodeDigest } from "./digest.ts";
 import * as accountRpc from "./bindings/starstream/ledger/account.js";
 import * as adminRpc from "./bindings/starstream/ledger/admin.js";
 import * as blockRpc from "./bindings/starstream/ledger/block.js";
@@ -26,8 +26,6 @@ const APPLICATION_WASM = "application/wasm";
 const TEXT_PLAIN = "text/plain";
 
 const LEDGER_UTXO_INSTANCE = "starstream:ledger/utxo";
-
-const CANONICAL_DIGEST = /^b[a-z2-7]{55}$/;
 
 const MAX_ERROR_BODY_SIZE = 1 << 16;
 
@@ -165,45 +163,45 @@ export class Ledger {
   }
 
   /** Get the Wasm of the published contract with `digest`, if any. */
-  async getContractWasm(digest: string): Promise<Uint8Array | undefined> {
-    if (!CANONICAL_DIGEST.test(digest)) {
-      throw new Error(`invalid digest: \`${digest}\` is not canonical`);
-    }
+  async getContractWasm(digest: Uint8Array): Promise<Uint8Array | undefined> {
     const res = await contractRpc.getWasm(this.transport(), digest);
     const wasm = unwrapGet(res, "digest");
     if (!wasm) {
       return undefined;
     }
+    const want = encodeDigest(digest);
     if (!crypto.subtle) {
       console.warn(
-        `\`crypto.subtle\` is unavailable, skipping validation of contract \`${digest}\``,
+        `\`crypto.subtle\` is unavailable, skipping validation of contract \`${want}\``,
       );
       return wasm;
     }
-    const got = await computeDigest(wasm);
-    if (got !== digest) {
+    const got = encodeDigest(await computeDigest(wasm));
+    if (got !== want) {
       throw new Error(
-        `contract digest mismatch: expected \`${digest}\`, got \`${got}\``,
+        `contract digest mismatch: expected \`${want}\`, got \`${got}\``,
       );
     }
     return wasm;
   }
 
   /** Get the signed envelope the contract with `digest` was published in, if any. */
-  async getContractEnvelope(digest: string): Promise<Uint8Array | undefined> {
+  async getContractEnvelope(
+    digest: Uint8Array,
+  ): Promise<Uint8Array | undefined> {
     const res = await contractRpc.getEnvelope(this.transport(), digest);
     return unwrapGet(res, "digest");
   }
 
   /** Get the transaction with `digest`, if any. */
-  async getTransaction(digest: string): Promise<Transaction | undefined> {
+  async getTransaction(digest: Uint8Array): Promise<Transaction | undefined> {
     const res = await transactionRpc.getTransaction(this.transport(), digest);
     return unwrapGet(res, "digest");
   }
 
   /** Get the signed envelope the transaction with `digest` was submitted in, if any. */
   async getTransactionEnvelope(
-    digest: string,
+    digest: Uint8Array,
   ): Promise<Uint8Array | undefined> {
     const res = await transactionRpc.getEnvelope(this.transport(), digest);
     return unwrapGet(res, "digest");
@@ -216,7 +214,7 @@ export class Ledger {
 
   /**
    * Get the output referenced by `output`, if any, whether or not it has been
-   * spent. An empty `output.transaction` refers to a genesis output.
+   * spent. An undefined `output.transaction` refers to a genesis output.
    */
   async getOutput(
     output: TransactionInput,
@@ -243,7 +241,7 @@ export class Ledger {
   private utxoUrl(output: TransactionInput): string {
     const query = new URLSearchParams({ index: String(output.index) });
     if (output.transaction) {
-      query.set("transaction", output.transaction);
+      query.set("transaction", encodeDigest(output.transaction));
     }
     return `${this.url}?${query}`;
   }

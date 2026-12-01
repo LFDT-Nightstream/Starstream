@@ -135,8 +135,8 @@ pub fn build_transaction_get_request(
 
 fn utxo_endpoint(TransactionInput { transaction, index }: &TransactionInput) -> String {
     let mut query = form_urlencoded::Serializer::new(String::default());
-    if !transaction.is_empty() {
-        query.append_pair("transaction", transaction);
+    if let Some(transaction) = transaction {
+        query.append_pair("transaction", &encode_digest(transaction));
     }
     query.append_pair("index", &index.to_string());
     let query = query.finish();
@@ -273,13 +273,10 @@ where
         TransactionInput { transaction, index }: &TransactionInput,
     ) -> anyhow::Result<TransactionOutput> {
         let index = usize::try_from(*index).context("index does not fit in usize")?;
-        if transaction.is_empty() {
-            self.get_genesis_utxo(index).await
+        if let Some(transaction) = transaction {
+            self.get_transaction_utxo(*transaction, index).await
         } else {
-            let transaction = parse_digest(transaction).with_context(|| {
-                format!("failed to parse `{transaction}` as multibase multihash")
-            })?;
-            self.get_transaction_utxo(transaction, index).await
+            self.get_genesis_utxo(index).await
         }
     }
 }
@@ -347,8 +344,8 @@ where
     #[instrument(skip_all)]
     pub async fn get_account_balance(&self, key: &VerifyingKey) -> anyhow::Result<Option<u64>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let key = Bytes::copy_from_slice(key.as_bytes());
-        let balance = bindings::starstream::ledger::account::get_balance(clt, &key).await?;
+        let balance =
+            bindings::starstream::ledger::account::get_balance(clt, key.as_bytes()).await?;
         match balance {
             Ok(balance) => Ok(Some(balance)),
             Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
@@ -360,8 +357,7 @@ where
     #[instrument(skip_all)]
     pub async fn get_account_nonce(&self, key: &VerifyingKey) -> anyhow::Result<Option<u64>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let key = Bytes::copy_from_slice(key.as_bytes());
-        let nonce = bindings::starstream::ledger::account::get_nonce(clt, &key).await?;
+        let nonce = bindings::starstream::ledger::account::get_nonce(clt, key.as_bytes()).await?;
         match nonce {
             Ok(nonce) => Ok(Some(nonce)),
             Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
@@ -554,11 +550,7 @@ where
     #[instrument(skip_all)]
     pub async fn get_transaction(&self, digest: [u8; 32]) -> anyhow::Result<Option<Transaction>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let tx = bindings::starstream::ledger::transaction::get_transaction(
-            clt,
-            &encode_digest(&digest),
-        )
-        .await?;
+        let tx = bindings::starstream::ledger::transaction::get_transaction(clt, &digest).await?;
         let tx = match tx {
             Ok(tx) => tx,
             Err(bindings::starstream::ledger::types::GetError::NotFound) => return Ok(None),
@@ -585,9 +577,7 @@ where
         digest: &[u8; 32],
     ) -> anyhow::Result<Option<Bytes>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let body =
-            bindings::starstream::ledger::transaction::get_envelope(clt, &encode_digest(digest))
-                .await?;
+        let body = bindings::starstream::ledger::transaction::get_envelope(clt, digest).await?;
         verify_envelope(body, digest, TRANSACTION_CONTEXT)
             .context("failed to get transaction envelope")
     }
@@ -604,8 +594,7 @@ where
     #[instrument(skip_all)]
     pub async fn get_contract(&self, digest: [u8; 32]) -> anyhow::Result<Option<Bytes>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let wasm =
-            bindings::starstream::ledger::contract::get_wasm(clt, &encode_digest(&digest)).await?;
+        let wasm = bindings::starstream::ledger::contract::get_wasm(clt, &digest).await?;
         let wasm = match wasm {
             Ok(wasm) => wasm,
             Err(bindings::starstream::ledger::types::GetError::NotFound) => return Ok(None),
@@ -623,9 +612,7 @@ where
     #[instrument(skip_all)]
     pub async fn get_contract_envelope(&self, digest: &[u8; 32]) -> anyhow::Result<Option<Bytes>> {
         let clt = wrpc_client(&self.api_base, "rpc", &self.wrpc)?;
-        let body =
-            bindings::starstream::ledger::contract::get_envelope(clt, &encode_digest(digest))
-                .await?;
+        let body = bindings::starstream::ledger::contract::get_envelope(clt, digest).await?;
         verify_envelope(body, digest, PUBLISH_CONTEXT).context("failed to get contract envelope")
     }
 }

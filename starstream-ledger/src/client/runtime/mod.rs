@@ -220,24 +220,21 @@ pub async fn call_coordination_script(
                     .get_input_utxo(&input)
                     .await
                     .map_err(wasmtime::Error::from_anyhow)?;
-                let utxo_contract_digest = parse_digest(&utxo.contract).with_context(|| {
-                    format!("failed to parse `{}` as multibase multihash", utxo.contract)
-                })?;
-                let (external_id, wasm) = if utxo_contract_digest == digest {
+                let (external_id, wasm) = if utxo.contract == digest {
                     let wasm =
                         apply_state(wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?;
                     (None, wasm)
-                } else if let Some(Contract { wasm, .. }) = imports.get(&utxo_contract_digest) {
+                } else if let Some(Contract { wasm, .. }) = imports.get(&utxo.contract) {
                     let wasm =
                         apply_state(wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?;
-                    (Some(Arc::from(utxo.contract.as_ref())), wasm)
+                    (Some(Arc::from(encode_digest(&utxo.contract))), wasm)
                 } else {
                     let wasm = client
-                        .get_contract(utxo_contract_digest)
+                        .get_contract(utxo.contract)
                         .await
                         .map_err(wasmtime::Error::from_anyhow)?;
                     imports.insert(
-                        utxo_contract_digest,
+                        utxo.contract,
                         Contract {
                             contract: None,
                             wasm: wasm.clone(),
@@ -245,7 +242,7 @@ pub async fn call_coordination_script(
                     );
                     let wasm =
                         apply_state(&wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?;
-                    (Some(Arc::from(utxo.contract.as_ref())), wasm)
+                    (Some(Arc::from(encode_digest(&utxo.contract))), wasm)
                 };
                 let contract = compile_contract(
                     client,
@@ -260,7 +257,7 @@ pub async fn call_coordination_script(
                 tracing.register_input(
                     store,
                     &contract,
-                    utxo_contract_digest,
+                    utxo.contract,
                     imports,
                     params.len(),
                     &utxo,
@@ -339,11 +336,11 @@ pub async fn call_coordination_script(
                 .with_context(|| format!("`{external_id}` import not found"))?;
             let (wizer_cx, ..) = wizer.instrument_component(wasm)?;
             let wasm = wizer.snapshot_component(&wizer_cx, &mut instance).await?;
-            (encode_digest(&digest).into(), wasm)
+            (digest, wasm)
         } else {
             let (wizer_cx, ..) = wizer.instrument_component(wasm)?;
             let wasm = wizer.snapshot_component(&wizer_cx, &mut instance).await?;
-            (encode_digest(&digest).into(), wasm)
+            (digest, wasm)
         };
         let state = parse_state(&wasm)
             .collect::<anyhow::Result<_>>()

@@ -311,10 +311,7 @@ struct UtxoArgs {
 
 impl From<UtxoArgs> for TransactionInput {
     fn from(UtxoArgs { transaction, index }: UtxoArgs) -> Self {
-        match transaction {
-            Some(transaction) => Self::new(transaction, index),
-            None => Self::genesis(index),
-        }
+        Self { transaction, index }
     }
 }
 
@@ -749,6 +746,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             else {
                 bail!("coroutine not found")
             };
+            let transaction = transaction.as_ref().map(encode_digest).unwrap_or_default();
             stdout()
                 .write_all(format!("{transaction}:{index}\n").as_bytes())
                 .await
