@@ -18,6 +18,9 @@ use tracing::{Instrument as _, debug, error, info, instrument, warn};
 
 use crate::server::Ledger;
 
+mod timeout;
+use timeout::*;
+
 fn is_connection_error(err: &std::io::Error) -> bool {
     matches!(
         err.kind(),
@@ -56,7 +59,8 @@ impl Ledger {
         let ledger = Arc::clone(&self);
         let svc = service_fn(move |req: http::Request<hyper::body::Incoming>| {
             let ledger = Arc::clone(&ledger);
-            async move { ledger.handle_http(req, move || sleep(io_timeout)).await }
+            let req = req.map(|body| TimeoutBody::new(io_timeout, body));
+            async move { ledger.handle_http(req).await }
         });
         let shutdown: Arc<Notify> = Arc::default();
         let mut srv = hyper::server::conn::http1::Builder::new();

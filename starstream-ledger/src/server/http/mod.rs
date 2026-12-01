@@ -24,7 +24,6 @@ use wrpc::{Codec, Decode, Header, RawCodec};
 
 use crate::cose::read_envelope;
 use crate::runtime::apply_state;
-use crate::server::http::timeout::{TimeoutBody, TimeoutError};
 use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, Utxo, UtxoCtx, wit};
 use crate::wrpc::bindings;
 use crate::wrpc::bindings::starstream::ledger::types::GetError;
@@ -42,7 +41,6 @@ use crate::{
 mod accept;
 #[cfg(feature = "tcp")]
 mod tcp;
-mod timeout;
 
 mod error;
 use error::*;
@@ -120,14 +118,6 @@ fn parse_utxo_query(
         }
     }
     Ok((transaction, index))
-}
-
-fn timeout_io_error(err: Box<dyn Error + Send + Sync>) -> std::io::Error {
-    if err.is::<TimeoutError>() {
-        std::io::Error::new(std::io::ErrorKind::TimedOut, err)
-    } else {
-        std::io::Error::other(err)
-    }
 }
 
 fn allow_cross_origin<T>(mut res: http::Response<T>) -> http::Response<T> {
@@ -507,27 +497,27 @@ impl Ledger {
             .map_err(TransactionPostError::Http)
     }
 
-    async fn handle_envelope_post<T, S>(
+    async fn handle_envelope_post<T>(
         &self,
         body: T,
-        timeout: impl Fn() -> S,
     ) -> Result<http::Response<http_body_util::Full<Bytes>>, EnvelopePostError>
     where
         T: http_body::Body<Data = Bytes>,
         T::Error: Into<Box<dyn Error + Send + Sync>>,
-        S: Future<Output = ()>,
     {
         if body.size_hint().lower() > MAX_ENVELOPE_SIZE as u64 {
             return Err(EnvelopePostError::BodyTooLarge(MAX_ENVELOPE_SIZE));
         }
-        let body = TimeoutBody::new(timeout, body);
         let body = http_body_util::Limited::new(body, MAX_ENVELOPE_SIZE)
             .collect()
             .await
             .map_err(|err| {
                 if err.is::<http_body_util::LengthLimitError>() {
                     EnvelopePostError::BodyTooLarge(MAX_ENVELOPE_SIZE)
-                } else if err.is::<TimeoutError>() {
+                } else if err
+                    .downcast_ref::<std::io::Error>()
+                    .is_some_and(|err| err.kind() == std::io::ErrorKind::TimedOut)
+                {
                     EnvelopePostError::BodyTimeout
                 } else {
                     EnvelopePostError::Body(err)
@@ -634,17 +624,15 @@ impl Ledger {
             .map_err(RpcGetError::Http)
     }
 
-    async fn handle_rpc_post<T, S>(
+    async fn handle_rpc_post<T>(
         &self,
         headers: http::HeaderMap,
         query: Option<&str>,
         body: T,
-        timeout: impl Fn() -> S + Send + 'static,
     ) -> Result<http::Response<http_body_util::Full<Bytes>>, RpcPostError>
     where
         T: http_body::Body<Data = Bytes> + Send + 'static,
         T::Error: Into<Box<dyn Error + Send + Sync>>,
-        S: Future<Output = ()> + Send + 'static,
     {
         fn get_by_digest<'a, T>(
             vs: &'a HashMap<[u8; 32], T>,
@@ -702,7 +690,7 @@ impl Ledger {
         if content_type == APPLICATION_COSE {
             reject_query(query)?;
             return self
-                .handle_envelope_post(body, timeout)
+                .handle_envelope_post(body)
                 .await
                 .map_err(RpcPostError::Envelope);
         }
@@ -711,8 +699,7 @@ impl Ledger {
                 content_type.to_string().into(),
             ));
         }
-        let body = Box::pin(TimeoutBody::new(timeout, body)).map_err(timeout_io_error);
-        let (Header { instance, name }, mut req) = wrpc::http::accept(body)
+        let (Header { instance, name }, mut req) = wrpc::http::accept(Box::pin(body))
             .await
             .map_err(RpcPostError::Header)?;
         req.response
@@ -995,17 +982,15 @@ impl Ledger {
     /// Handle a ledger HTTP API request.
     ///
     /// A request is rejected with 503 if `max_requests` requests are already
-    /// being handled, and with 408 if its body sends no chunk before a future
-    /// returned by `timeout` completes.
-    pub async fn handle_http<T, S>(
+    /// being handled, and with 408 if its body fails with an [`std::io::Error`]
+    /// of kind [`std::io::ErrorKind::TimedOut`].
+    pub async fn handle_http<T>(
         &self,
         req: http::Request<T>,
-        timeout: impl Fn() -> S + Send + 'static,
     ) -> http::Result<http::Response<http_body_util::Full<Bytes>>>
     where
         T: http_body::Body<Data = Bytes> + Send + 'static,
         T::Error: Into<Box<dyn Error + Send + Sync>>,
-        S: Future<Output = ()> + Send + 'static,
     {
         async {
             let _permit = match self.permits.try_acquire() {
@@ -1090,10 +1075,7 @@ impl Ledger {
                 }
 
                 ("POST", Some("rpc"), None, ..) => {
-                    match self
-                        .handle_rpc_post(headers, pq.query(), body, timeout)
-                        .await
-                    {
+                    match self.handle_rpc_post(headers, pq.query(), body).await {
                         Ok(res) => Ok(res),
                         Err(err) => build_text_response(err.http_status_code(), err.to_string()),
                     }
