@@ -217,6 +217,10 @@ fuel.
   transaction is consumed and has no such output, which ends its
   coroutine. The ledger tracks the unspent output at the tip of each
   coroutine.
+- **Tokens.** An output lists the tokens attached to it, each with its
+  contract, token instance and storage. Tokens attached to an input carry
+  over to the output that continues it, ahead of those attached in the
+  transaction.
 - **Blocks.** Block `0` is the first block of the initial state, and every
   envelope accepted afterwards is a new block. The block height is that of
   the latest block.
@@ -321,12 +325,12 @@ payload is a CBOR array `[network, context, message]`:
   integers, and options, results and tuples of them.
 - **Transaction** has any number of unspent inputs
   `[transaction: multihash, index]`, none of them duplicated, outputs
-  whose `contract` is a `multihash`, and `nonces`, a map from
-  `key: bytes(32)` to nonce, with keys in strictly ascending order and
-  exactly one nonce per signer. A `multihash` is the bytes of a binary
-  sha2-256 multihash: `0x12 0x20` and the 32-byte digest. Each input is
-  continued by at most one output, which keeps the input's contract and
-  instance.
+  whose `contract`, like that of each of their tokens, is a `multihash`,
+  and `nonces`, a map from `key: bytes(32)` to nonce, with keys in strictly
+  ascending order and exactly one nonce per signer. A `multihash` is the
+  bytes of a binary sha2-256 multihash: `0x12 0x20` and the 32-byte digest.
+  Each input is continued by at most one output, which keeps the input's
+  contract, instance and tokens; an input holding tokens must be continued.
   Script calls collect required signer IDs during execution. The ledger rejects
   nonempty requirements until the contract ABI can represent envelope public keys.
 

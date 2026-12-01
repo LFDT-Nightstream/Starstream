@@ -1,4 +1,5 @@
 use core::error::Error;
+use core::iter::zip;
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use std::collections::{HashMap, HashSet, hash_map};
@@ -417,7 +418,21 @@ impl Ledger {
             {
                 return Err(TransactionPostError::OutputCoroutineMismatch(input));
             }
+            if output.tokens.len() < spent.output.tokens.len()
+                || !zip(&output.tokens, &spent.output.tokens).all(|(token, spent)| {
+                    token.contract == spent.contract
+                        && *token.instance == *spent.instance
+                        && *token.storage == *spent.storage
+                })
+            {
+                return Err(TransactionPostError::InputTokensDropped(input));
+            }
             continued_coroutines.push(Some(spent.coroutine));
+        }
+        for (input, spent) in zip(0.., &spent_outputs) {
+            if !spent.output.tokens.is_empty() && !continued_inputs.contains(&input) {
+                return Err(TransactionPostError::InputTokensDropped(input));
+            }
         }
         // TODO: Verify sum(inputs) >= sum(outputs) + fee
         for (key, nonce) in signer_nonces {

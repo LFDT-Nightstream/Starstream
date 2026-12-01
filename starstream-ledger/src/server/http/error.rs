@@ -169,6 +169,8 @@ pub enum TransactionPostError {
     OutputInputDuplicate(u32),
     #[error("output continues input {0} with a different contract or instance")]
     OutputCoroutineMismatch(u32),
+    #[error("tokens attached to input {0} are not carried over")]
+    InputTokensDropped(u32),
     #[error(transparent)]
     Http(http::Error),
 }
@@ -182,7 +184,8 @@ impl TransactionPostError {
             | Self::NonceMissing(..)
             | Self::OutputInputNotFound(..)
             | Self::OutputInputDuplicate(..)
-            | Self::OutputCoroutineMismatch(..) => http::StatusCode::BAD_REQUEST,
+            | Self::OutputCoroutineMismatch(..)
+            | Self::InputTokensDropped(..) => http::StatusCode::BAD_REQUEST,
             Self::AlreadyExists(..) | Self::NonceTooLow { .. } => http::StatusCode::CONFLICT,
             Self::InputNotFound => http::StatusCode::NOT_FOUND,
             Self::InputUnauthorized => http::StatusCode::FORBIDDEN,
