@@ -968,14 +968,15 @@ fn link_token_mint<T: Host>(
 fn link_token_burn<T: Host>(
     linker: &mut LinkerInstance<T>,
     ty: types::ComponentFunc,
-    idx: ComponentExportIndex,
     name: &str,
 ) -> wasmtime::Result<()> {
     let mut params = ty.params();
     let (Some((_, Type::Own(..))), None) = (params.next(), params.next()) else {
         bail!("function does not take owned resource type as the only parameter");
     };
+    let export_name = Arc::<str>::from(name);
     linker.func_new_async(name, move |mut store, _ty, params, results| {
+        let export_name = Arc::clone(&export_name);
         Box::new(async move {
             let Some(Val::Resource(token)) = params.first() else {
                 bail!("first parameter is not a resource")
@@ -983,9 +984,15 @@ fn link_token_burn<T: Host>(
             let token = token.try_into_resource::<Token>(&mut store)?;
             T::burn_token(store.as_context_mut(), token, |store, token| {
                 Box::pin(async move {
-                    let Token {
-                        instance, resource, ..
-                    } = store.data_mut().table().delete(token)?;
+                    let &Token {
+                        instance,
+                        instance_idx,
+                        ..
+                    } = store.data_mut().table().get(&token)?;
+                    let idx = instance
+                        .get_export_index(&mut *store, Some(&instance_idx), &export_name)
+                        .with_context(|| format!("`{export_name}` export was not found"))?;
+                    let Token { resource, .. } = store.data_mut().table().delete(token)?;
                     let params = {
                         let mut ps = Vec::with_capacity(params.len());
                         ps.push(Val::Resource(resource));
@@ -1004,20 +1011,24 @@ fn link_token_burn<T: Host>(
 
 /// Link the built-in `Token` ABI `attach` method in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
-fn link_token_attach<T: Host>(
-    linker: &mut LinkerInstance<T>,
-    idx: ComponentExportIndex,
-    name: &str,
-) -> wasmtime::Result<()> {
+fn link_token_attach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> wasmtime::Result<()> {
+    let export_name = Arc::<str>::from(name);
     linker.func_wrap_async(
         name,
         move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
+            let export_name = Arc::clone(&export_name);
             Box::new(async move {
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance, resource, ..
+                            instance,
+                            instance_idx,
+                            resource,
+                            ..
                         } = store.data_mut().table().get(&token)?;
+                        let idx = instance
+                            .get_export_index(&mut *store, Some(&instance_idx), &export_name)
+                            .with_context(|| format!("`{export_name}` export was not found"))?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
                         call_func(
                             store,
@@ -1037,20 +1048,24 @@ fn link_token_attach<T: Host>(
 
 /// Link the built-in `Token` ABI `detach` method in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
-fn link_token_detach<T: Host>(
-    linker: &mut LinkerInstance<T>,
-    idx: ComponentExportIndex,
-    name: &str,
-) -> wasmtime::Result<()> {
+fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> wasmtime::Result<()> {
+    let export_name = Arc::<str>::from(name);
     linker.func_wrap_async(
         name,
         move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
+            let export_name = Arc::clone(&export_name);
             Box::new(async move {
                 T::detach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance, resource, ..
+                            instance,
+                            instance_idx,
+                            resource,
+                            ..
                         } = store.data_mut().table().get(&token)?;
+                        let idx = instance
+                            .get_export_index(&mut *store, Some(&instance_idx), &export_name)
+                            .with_context(|| format!("`{export_name}` export was not found"))?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
                         call_func(
                             store,
@@ -1130,12 +1145,12 @@ fn link_typed_token_function<T: Host>(
                 ((..), (Some(Type::Own(..)), None)) => {
                     link_token_mint(target, linker, ty, *instance_idx, instance_name, idx, name)
                 }
-                ((Some(Type::Own(..)), None), (..)) => link_token_burn(linker, ty, idx, name),
+                ((Some(Type::Own(..)), None), (..)) => link_token_burn(linker, ty, name),
                 _ => bail!("failed to classify typed token function"),
             }
         }
-        Some(("[method", "token.attach")) => link_token_attach(linker, idx, name),
-        Some(("[method", "token.detach")) => link_token_detach(linker, idx, name),
+        Some(("[method", "token.attach")) => link_token_attach(linker, name),
+        Some(("[method", "token.detach")) => link_token_detach(linker, name),
         _ => bail!("unexpected typed token instance function import `{name}`"),
     }
 }
