@@ -41,7 +41,7 @@ async fn coordination_script_execution_is_checked() -> anyhow::Result<()> {
         &engine,
         &wizer,
         &SCORE_WASM,
-        None,
+        &SCORE_WASM_DIGEST,
         &mut imports,
     )
     .await?;
@@ -84,7 +84,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
         &engine,
         &wizer,
         &wasm,
-        None,
+        &Sha256::digest(&wasm).into(),
         &mut imports,
     )
     .await?;
@@ -192,7 +192,7 @@ async fn coordination_script_calls_utxo_from_another_contract() -> anyhow::Resul
         &engine,
         &wizer,
         &wasm,
-        None,
+        &Sha256::digest(&wasm).into(),
         &mut imports,
     )
     .await?;
@@ -373,7 +373,7 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
         &engine,
         &wizer,
         &wasm,
-        None,
+        &Sha256::digest(&wasm).into(),
         &mut imports,
     )
     .await?;
@@ -524,7 +524,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &engine,
         &wizer,
         &wasm,
-        None,
+        &Sha256::digest(&wasm).into(),
         &mut imports,
     )
     .await?;
@@ -602,7 +602,7 @@ async fn pay_to_public_key_workflow(prove: bool) -> anyhow::Result<()> {
         &engine,
         &wizer,
         &wasm,
-        None,
+        &Sha256::digest(&wasm).into(),
         &mut imports,
     )
     .await?;

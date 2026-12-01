@@ -335,6 +335,7 @@ enum ContractImportTarget<'a, T: 'static> {
     This {
         contract: &'a Arc<OnceLock<Contract<T>>>,
         component: &'a Component,
+        external_id: Option<&'a Arc<str>>,
     },
     External(Contract<T>),
 }
@@ -344,6 +345,13 @@ impl<T> ContractImportTarget<'_, T> {
         match self {
             Self::This { component, .. } => component,
             Self::External(contract) => contract.pre.component(),
+        }
+    }
+
+    fn external_id(&self) -> Option<&Arc<str>> {
+        match self {
+            Self::This { external_id, .. } => *external_id,
+            Self::External(contract) => contract.external_id.as_ref(),
         }
     }
 }
@@ -601,19 +609,18 @@ fn link_effect_instance<T: Host>(
 /// Link UTXO downcast.
 #[instrument(level = "trace", skip_all)]
 fn link_utxo_downcast<T: Host>(
-    component: Component,
+    target: &ContractImportTarget<'_, T>,
     linker: &mut LinkerInstance<T>,
-    instance_idx: ComponentExportIndex,
+    instance_name: &Arc<str>,
 ) -> wasmtime::Result<()> {
+    let external_id = target.external_id().cloned();
+    let instance_name = Arc::clone(instance_name);
     linker.func_wrap("downcast", move |mut store, (utxo,)| {
         let utxo = store
             .data_mut()
             .table()
             .get::<Utxo<T::UtxoContext>>(&utxo)?;
-        if !Component::same(&utxo.component, &component) {
-            return Ok((None,));
-        }
-        if utxo.instance_idx != instance_idx {
+        if utxo.external_id != external_id || utxo.instance_name != instance_name {
             return Ok((None,));
         }
         let utxo = utxo.clone();
@@ -638,7 +645,6 @@ fn link_utxo_upcast<T: Host>(linker: &mut LinkerInstance<T>) -> wasmtime::Result
 
 /// Link typed UTXO main in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
-#[allow(clippy::too_many_arguments)]
 fn link_typed_utxo_main<T: Host>(
     target: &ContractImportTarget<'_, T>,
     linker: &mut LinkerInstance<T>,
@@ -647,7 +653,6 @@ fn link_typed_utxo_main<T: Host>(
     instance_name: &Arc<str>,
     idx: ComponentExportIndex,
     name: &str,
-    external_id: &Option<Arc<str>>,
 ) -> wasmtime::Result<()> {
     let mut results = ty.results();
     let (Some(Type::Own(..)), None) = (results.next(), results.next()) else {
@@ -655,11 +660,9 @@ fn link_typed_utxo_main<T: Host>(
     };
     let contract = ImportedContract::from(target);
     let instance_name = instance_name.clone();
-    let external_id = external_id.clone();
     linker.func_new_async(name, move |mut store, _ty, params, results| {
         let contract = contract.clone();
         let instance_name = instance_name.clone();
-        let external_id = external_id.clone();
         Box::new(async move {
             let contract = contract
                 .as_contract()
@@ -677,18 +680,21 @@ fn link_typed_utxo_main<T: Host>(
             let utxo = T::call_utxo_main(
                 store.as_context_mut(),
                 &instance_name,
-                external_id.as_ref(),
+                contract.external_id.as_ref(),
                 export,
-                move |store, cx| {
-                    Box::pin(async move {
-                        let instance = contract.instantiate(&mut *store).await?;
-                        let cx_res = store.data_mut().table().push(cx.clone())?;
-                        let cx_res = cx_res.try_into_resource_any(&mut *store)?;
-                        params[0] = Val::Resource(cx_res);
-                        instance
-                            .construct_utxo(store, instance_idx, idx, params, cx)
-                            .await
-                    })
+                {
+                    let instance_name = Arc::clone(&instance_name);
+                    move |store, cx| {
+                        Box::pin(async move {
+                            let instance = contract.instantiate(&mut *store).await?;
+                            let cx_res = store.data_mut().table().push(cx.clone())?;
+                            let cx_res = cx_res.try_into_resource_any(&mut *store)?;
+                            params[0] = Val::Resource(cx_res);
+                            instance
+                                .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
+                                .await
+                        })
+                    }
                 },
             )
             .await?;
@@ -752,7 +758,6 @@ fn link_typed_utxo_function<T: Host>(
     instance_idx: &ComponentExportIndex,
     instance_name: &Arc<str>,
     name: &str,
-    external_id: &Option<Arc<str>>,
 ) -> wasmtime::Result<()> {
     match name.split_once(']') {
         Some(("[static", ..)) => {
@@ -760,16 +765,7 @@ fn link_typed_utxo_function<T: Host>(
                 .component()
                 .get_export_index(Some(instance_idx), name)
                 .with_context(|| format!("`{name}` export was not found"))?;
-            link_typed_utxo_main(
-                target,
-                linker,
-                ty,
-                *instance_idx,
-                instance_name,
-                idx,
-                name,
-                external_id,
-            )
+            link_typed_utxo_main(target, linker, ty, *instance_idx, instance_name, idx, name)
         }
         Some(("[method", ..)) => link_typed_utxo_method(linker, ty, name),
         _ => bail!("unexpected typed UTXO instance function import `{name}`"),
@@ -783,7 +779,6 @@ fn link_typed_utxo_instance<T: Host>(
     linker: &mut LinkerInstance<T>,
     ty: &types::ComponentInstance,
     name: &str,
-    external_id: Option<Arc<str>>,
 ) -> wasmtime::Result<()> {
     let component = target.component();
     let instance_idx = component
@@ -794,21 +789,13 @@ fn link_typed_utxo_instance<T: Host>(
         debug!(name, "linking typed UTXO instance item");
         match ty {
             types::ComponentItem::ComponentFunc(..) if name == "downcast" => {
-                link_utxo_downcast(component.clone(), linker, instance_idx)?;
+                link_utxo_downcast(&target, linker, &instance_name)?;
             }
             types::ComponentItem::ComponentFunc(..) if name == "upcast" => {
                 link_utxo_upcast(linker)?;
             }
             types::ComponentItem::ComponentFunc(ty) => {
-                link_typed_utxo_function(
-                    &target,
-                    linker,
-                    ty,
-                    &instance_idx,
-                    &instance_name,
-                    name,
-                    &external_id,
-                )?;
+                link_typed_utxo_function(&target, linker, ty, &instance_idx, &instance_name, name)?;
             }
             types::ComponentItem::CoreFunc(..) => {
                 bail!("typed UTXO instance core function imports unsupported")
@@ -1084,16 +1071,15 @@ fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
 /// Link token downcast.
 #[instrument(level = "trace", skip_all)]
 fn link_token_downcast<T: Host>(
-    component: Component,
+    target: &ContractImportTarget<'_, T>,
     linker: &mut LinkerInstance<T>,
-    instance_idx: ComponentExportIndex,
+    instance_name: &Arc<str>,
 ) -> wasmtime::Result<()> {
+    let external_id = target.external_id().cloned();
+    let instance_name = Arc::clone(instance_name);
     linker.func_wrap("downcast", move |mut store, (token,)| {
         let token = store.data_mut().table().get::<Token>(&token)?;
-        if !Component::same(&token.component, &component) {
-            return Ok((None,));
-        }
-        if token.instance_idx != instance_idx {
+        if token.external_id != external_id || token.instance_name != instance_name {
             return Ok((None,));
         }
         let token = token.clone();
@@ -1170,7 +1156,7 @@ fn link_typed_token_instance<T: Host>(
         debug!(name, "linking typed token instance item");
         match ty {
             types::ComponentItem::ComponentFunc(..) if name == "downcast" => {
-                link_token_downcast(component.clone(), linker, instance_idx)?;
+                link_token_downcast(&target, linker, &instance_name)?;
             }
             types::ComponentItem::ComponentFunc(..) if name == "upcast" => {
                 link_token_upcast(linker)?;
@@ -1303,13 +1289,7 @@ fn link_instance<T: Host>(
             let contract = contracts.get_contract(external_id).with_context(|| {
                 format!("failed to get contract for typed UTXO import `{name}`")
             })?;
-            link_typed_utxo_instance(
-                ContractImportTarget::External(contract),
-                linker,
-                ty,
-                name,
-                Some(external_id.into()),
-            )
+            link_typed_utxo_instance(ContractImportTarget::External(contract), linker, ty, name)
         }
 
         (Some(("starstream:token", name)), ..) => {
@@ -1333,11 +1313,11 @@ fn link_instance<T: Host>(
             ContractImportTarget::This {
                 contract,
                 component,
+                external_id: self_external_id,
             },
             linker,
             ty,
             name,
-            self_external_id.cloned(),
         ),
 
         (
@@ -1351,6 +1331,7 @@ fn link_instance<T: Host>(
             ContractImportTarget::This {
                 contract,
                 component,
+                external_id: self_external_id,
             },
             linker,
             ty,
@@ -1523,14 +1504,17 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            ref component,
                             instance,
                             instance_idx,
                             resource,
                             ..
                         } = store.data_mut().table().get(&token)?;
-                        let idx = component
-                            .get_export_index(Some(&instance_idx), "[method]token.attach")
+                        let idx = instance
+                            .get_export_index(
+                                &mut *store,
+                                Some(&instance_idx),
+                                "[method]token.attach",
+                            )
                             .context("`[method]token.attach` export was not found")?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
                         call_func(
@@ -1602,6 +1586,12 @@ fn lookup_get_storage_export(
 
 impl<T: Host> Contract<T> {
     /// Pre-instantiate a Starstream [Contract]
+    ///
+    /// `external_id` identifies the contract: `downcast` accepts UTXOs and tokens
+    /// constructed by any [Contract] with the same `external_id` and export name.
+    /// `None` is for a standalone or test root, so all `None` contracts share one
+    /// identity; ledger roots pass the `encode_digest` of their digest, as their
+    /// inputs are loaded with that id.
     #[instrument(level = "trace", skip_all)]
     pub fn new(
         component: &Component,
@@ -1652,6 +1642,11 @@ impl<T: Host> Contract<T> {
 
     pub fn component(&self) -> &Component {
         self.pre.component()
+    }
+
+    #[must_use]
+    pub fn external_id(&self) -> Option<&str> {
+        self.external_id.as_deref()
     }
 
     #[instrument(level = "trace", skip_all)]
@@ -1741,6 +1736,7 @@ impl<T: Host> Contract<T> {
             resource_ty: utxo_ty,
             instance_ty,
             instance_idx,
+            instance_name: name.into(),
             storage,
         })
     }
@@ -2337,15 +2333,17 @@ impl ContractInstance {
         &self,
         store: impl AsContextMut<Data: Host>,
         instance_idx: ComponentExportIndex,
+        instance_name: Arc<str>,
         name: impl ExportLookup,
         params: impl AsRef<[Val]>,
         cx: T,
     ) -> wasmtime::Result<Utxo<T>> {
         let resource = self.call_constructor(store, name, params).await?;
         Ok(Utxo {
-            component: self.component.clone(),
             instance: self.instance,
             instance_idx,
+            instance_name,
+            external_id: self.external_id.clone(),
             resource,
             cx,
         })
@@ -2355,26 +2353,48 @@ impl ContractInstance {
     pub async fn call_utxo_main<T>(
         &self,
         store: impl AsContextMut<Data: Host>,
-        UtxoExport { instance_idx, .. }: &UtxoExport,
+        UtxoExport {
+            instance_idx,
+            instance_name,
+            ..
+        }: &UtxoExport,
         UtxoMainExport { idx, .. }: &UtxoMainExport,
         cx: T,
         params: impl AsRef<[Val]>,
     ) -> wasmtime::Result<Utxo<T>> {
-        self.construct_utxo(store, *instance_idx, idx, params, cx)
-            .await
+        self.construct_utxo(
+            store,
+            *instance_idx,
+            Arc::clone(instance_name),
+            idx,
+            params,
+            cx,
+        )
+        .await
     }
 
     #[instrument(level = "trace", skip_all)]
     pub async fn load_utxo<T>(
         &self,
         store: impl AsContextMut<Data: Host>,
-        UtxoExport { instance_idx, .. }: &UtxoExport,
+        UtxoExport {
+            instance_idx,
+            instance_name,
+            ..
+        }: &UtxoExport,
         StorageExport { set, .. }: &StorageExport,
         cx: T,
         params: impl AsRef<[Val]>,
     ) -> wasmtime::Result<Utxo<T>> {
-        self.construct_utxo(store, *instance_idx, set, params, cx)
-            .await
+        self.construct_utxo(
+            store,
+            *instance_idx,
+            Arc::clone(instance_name),
+            set,
+            params,
+            cx,
+        )
+        .await
     }
 
     #[instrument(level = "trace", skip_all)]
@@ -2388,7 +2408,6 @@ impl ContractInstance {
     ) -> wasmtime::Result<Token> {
         let resource = self.call_constructor(store, name, params).await?;
         Ok(Token {
-            component: self.component.clone(),
             instance: self.instance,
             instance_idx,
             instance_name,
@@ -2475,6 +2494,7 @@ pub struct UtxoExport {
     resource_ty: ResourceType,
     instance_ty: types::ComponentInstance,
     instance_idx: ComponentExportIndex,
+    instance_name: Arc<str>,
     storage: Option<StorageExport>,
 }
 
@@ -2729,9 +2749,10 @@ impl CoordinationScriptExport {
 
 #[derive(Debug, Clone)]
 pub struct Utxo<T> {
-    component: Component,
     instance: Instance,
     instance_idx: ComponentExportIndex,
+    instance_name: Arc<str>,
+    external_id: Option<Arc<str>>,
     resource: ResourceAny,
     cx: T,
 }
@@ -2780,7 +2801,6 @@ impl<T> Utxo<T> {
 
 #[derive(Debug, Clone)]
 pub struct Token {
-    component: Component,
     instance: Instance,
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
