@@ -556,6 +556,7 @@ async fn http() {
         inputs,
         outputs,
         events,
+        required_signers,
         proof,
         ..
     } = client
@@ -603,6 +604,7 @@ async fn http() {
                 inputs,
                 outputs: outputs.clone(),
                 events: events.clone(),
+                required_signers: required_signers.clone(),
                 proof: proof.clone(),
                 nonces: BTreeMap::default(),
             },
@@ -625,6 +627,7 @@ async fn http() {
                 inputs: vec![TransactionInput::genesis(0), TransactionInput::genesis(0)],
                 outputs: outputs.clone(),
                 events: events.clone(),
+                required_signers: required_signers.clone(),
                 proof: proof.clone(),
                 nonces: admin_nonce(3),
             },
@@ -637,6 +640,7 @@ async fn http() {
         inputs: vec![TransactionInput::genesis(0)],
         outputs: outputs.clone(),
         events,
+        required_signers,
         proof,
         nonces: admin_nonce(3),
     };
@@ -760,6 +764,7 @@ async fn http() {
         events: Vec::default(),
         proof: Box::default(),
         nonces: admin_nonce(4),
+        required_signers: Default::default(),
     };
     for output in &mut tx.outputs {
         output.input = Some(1);
@@ -1101,6 +1106,7 @@ utxo Counter {
                 events: Vec::default(),
                 proof: Box::default(),
                 nonces: admin_nonce(3),
+                required_signers: Default::default(),
             },
         )
         .await

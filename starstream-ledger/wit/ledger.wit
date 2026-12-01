@@ -53,6 +53,7 @@ interface types {
         proof: list<u8>,
         /// One nonce per signer, sorted by key in strictly ascending order.
         nonces: list<tuple<list<u8, 32>, u64>>,
+        required-signers: list<u64>,
     }
 }
 

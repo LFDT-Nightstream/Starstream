@@ -329,6 +329,10 @@ impl Ledger {
             nonces,
             ..
         } = &transaction;
+        // TODO: Once required signers carry full keys, check each against the envelope signers.
+        if !transaction.required_signers.is_empty() {
+            return Err(TransactionPostError::InputUnauthorized);
+        }
         let mut signer_nonces = Vec::with_capacity(nonces.len());
         for (key, nonce) in nonces {
             let Some(signer) = signers.iter().find(|signer| signer.as_bytes() == key) else {

@@ -142,6 +142,8 @@ pub struct Transaction {
     #[cbor(n(4), encode_with = "encode_nonces", decode_with = "decode_nonces")]
     #[serde(serialize_with = "serialize_nonces")]
     pub nonces: BTreeMap<[u8; 32], u64>,
+    #[n(5)]
+    pub required_signers: BTreeSet<u64>,
 }
 
 fn encode_nonces<C, W: minicbor::encode::Write>(
@@ -426,6 +428,7 @@ mod tests {
             events: Vec::new(),
             proof: proof.into(),
             nonces: BTreeMap::from([([1; 32], 1), ([2; 32], 2)]),
+            required_signers: Default::default(),
         }
     }
 
