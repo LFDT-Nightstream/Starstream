@@ -3,7 +3,7 @@
 use core::iter::zip;
 use core::time::Duration;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -131,7 +131,7 @@ enum AccountCommand {
         /// Amount to credit the account with.
         amount: u64,
     },
-    /// Get the last nonce used by an account to publish contracts.
+    /// Get the last nonce used by an account to publish contracts or sign transactions.
     Nonce {
         /// Hex-encoded Ed25519 public key of the account.
         #[arg(value_parser = parse_verifying_key)]
@@ -197,6 +197,10 @@ enum ScriptCommand {
         /// Network identifier the envelope is bound to, defaults to the one reported by the ledger.
         #[arg(long, conflicts_with = "simulate")]
         network: Option<String>,
+
+        /// Transaction nonce, defaults to the one following the last nonce used by the key.
+        #[arg(long, conflicts_with = "simulate")]
+        nonce: Option<u64>,
 
         /// Simulate the call instead of submitting the transaction.
         #[arg(long)]
@@ -559,6 +563,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         Command::Contract(ContractCommand::Script(ScriptCommand::Call {
             key,
             network,
+            nonce,
             simulate,
             prove,
             output_transaction,
@@ -642,7 +647,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
                 ProofEngine, TransactionProver, verify_transaction_proof,
             };
             let mut prover = prove.then(|| TransactionProver::new(ProofEngine::Optimized));
-            let (tx, execution) = call_coordination_script(
+            let (mut tx, execution) = call_coordination_script(
                 &mut store,
                 &imports,
                 client.wizer(),
@@ -704,14 +709,30 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             }
             let mut results = wasm_wave::to_string(&Val::Tuple(results))
                 .context("failed to encode result tuple")?;
+            let submit = if let Some(key) = key {
+                let account = key.verifying_key();
+                let (network, nonce) = try_join!(resolve_network(&client, network), async {
+                    match nonce {
+                        Some(nonce) => Ok(nonce),
+                        None => {
+                            let nonce = client.get_account_nonce(&account).await?;
+                            let nonce = nonce.unwrap_or_default();
+                            nonce.checked_add(1).context("account nonce exhausted")
+                        }
+                    }
+                })?;
+                tx.nonces = BTreeMap::from([(account.to_bytes(), nonce)]);
+                Some((key, network))
+            } else {
+                None
+            };
             if let Some(path) = output_transaction {
                 let tx = minicbor::to_vec(&tx).context("failed to encode transaction")?;
                 fs::write(&path, &tx)
                     .await
                     .with_context(|| format!("failed to write `{}`", path.display()))?;
             }
-            if let Some(key) = key {
-                let network = resolve_network(&client, network).await?;
+            if let Some((key, network)) = submit {
                 let digest = client.transact(key, &network, tx).await?;
                 info!(digest = %encode_digest(&digest), "submitted transaction");
             }

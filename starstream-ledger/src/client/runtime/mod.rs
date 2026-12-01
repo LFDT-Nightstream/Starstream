@@ -3,7 +3,7 @@ use core::mem;
 use core::ops::Deref;
 use core::pin::Pin;
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use bytes::{Bytes, BytesMut};
@@ -375,6 +375,7 @@ pub async fn call_coordination_script(
         outputs: tx_outputs,
         events,
         proof: Box::default(),
+        nonces: BTreeMap::default(),
     };
     #[cfg(feature = "proving")]
     if let Some(prover) = prover {

@@ -2,7 +2,7 @@ use core::net::SocketAddr;
 use core::str::FromStr as _;
 use core::time::Duration;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use anyhow::{Context as _, bail};
@@ -88,6 +88,10 @@ async fn post_envelope(
         .unwrap();
     let (parts, body) = http_request(client, req).await.unwrap();
     (parts.status, String::from_utf8_lossy(&body).into_owned())
+}
+
+fn admin_nonce(nonce: u64) -> BTreeMap<[u8; 32], u64> {
+    BTreeMap::from([(ADMIN.verifying_key().to_bytes(), nonce)])
 }
 
 #[tokio::test]
@@ -554,6 +558,7 @@ async fn http() {
         outputs,
         events,
         proof,
+        ..
     } = client
         .call_coordination_script(
             &mut Store::new(
@@ -591,7 +596,7 @@ async fn http() {
     assert_eq!(proof.as_ref(), [0; 0]);
     assert_eq!(storage.as_ref(), score_progress_utxo_storage_buf);
 
-    client
+    let err = client
         .transact(
             ADMIN.clone(),
             NETWORK,
@@ -600,10 +605,18 @@ async fn http() {
                 outputs: outputs.clone(),
                 events: events.clone(),
                 proof: proof.clone(),
+                nonces: BTreeMap::default(),
             },
         )
         .await
-        .expect_err("transactions with no inputs must fail");
+        .expect_err("signers without a nonce must be rejected");
+    assert_eq!(
+        err.to_string(),
+        format!(
+            "signer `{}` has no nonce",
+            hex::encode(ADMIN.verifying_key().as_bytes())
+        )
+    );
 
     let err = client
         .transact(
@@ -614,6 +627,7 @@ async fn http() {
                 outputs: outputs.clone(),
                 events: events.clone(),
                 proof: proof.clone(),
+                nonces: admin_nonce(3),
             },
         )
         .await
@@ -625,6 +639,7 @@ async fn http() {
         outputs: outputs.clone(),
         events,
         proof,
+        nonces: admin_nonce(3),
     };
     let tx_cbor = minicbor::to_vec(&tx).unwrap();
     let tx_digest: [u8; 32] = Sha256::digest(&tx_cbor).into();
@@ -689,6 +704,26 @@ async fn http() {
             NETWORK,
             Transaction {
                 outputs: Vec::default(),
+                ..tx.clone()
+            },
+        )
+        .await
+        .expect_err("used nonces must be rejected");
+    assert_eq!(
+        err.to_string(),
+        format!(
+            "nonce of `{}` must be higher than 3, got 3",
+            hex::encode(ADMIN.verifying_key().as_bytes())
+        )
+    );
+
+    let err = client
+        .transact(
+            ADMIN.clone(),
+            NETWORK,
+            Transaction {
+                outputs: Vec::default(),
+                nonces: admin_nonce(4),
                 ..tx
             },
         )
@@ -725,6 +760,7 @@ async fn http() {
         outputs,
         events: Vec::default(),
         proof: Box::default(),
+        nonces: admin_nonce(4),
     };
     for output in &mut tx.outputs {
         output.input = Some(1);
@@ -786,10 +822,8 @@ impl Client for NoopClient {
     }
 }
 
-/// Serve a ledger with `genesis` outputs and the admin account funded.
-async fn serve(
-    genesis: impl Into<Box<[TransactionOutput]>>,
-) -> (
+/// Serve a ledger with the admin account funded.
+async fn serve() -> (
     starstream_ledger::client::http::tcp::Client<HttpConnector>,
     Arc<tokio::sync::Notify>,
     tokio::task::JoinHandle<()>,
@@ -803,7 +837,7 @@ async fn serve(
         1_000_000,
         NETWORK,
         ADMIN.verifying_key(),
-        genesis,
+        [],
         CardanoCtx::default(),
     );
     let ledger = Arc::new(ledger);
@@ -885,13 +919,24 @@ script fn create() {
     )
     .await
     .unwrap();
-    let (client, shutdown, ledger) = serve(tx.outputs).await;
+    let (client, shutdown, ledger) = serve().await;
     client
         .publish_contract(ADMIN.clone(), NETWORK, 2, wasm)
         .await
         .unwrap();
+    let digest = client
+        .transact(
+            ADMIN.clone(),
+            NETWORK,
+            Transaction {
+                nonces: admin_nonce(3),
+                ..tx
+            },
+        )
+        .await
+        .unwrap();
 
-    let input = TransactionInput::genesis(0);
+    let input = TransactionInput::new(digest, 0);
     let err = client
         .call_utxo_method(&input, "spin", &[])
         .await
@@ -1042,14 +1087,28 @@ utxo Counter {
         state: Vec::default(),
         input: None,
     };
-    let (client, shutdown, ledger) = serve([output]).await;
+    let (client, shutdown, ledger) = serve().await;
     client
         .publish_contract(ADMIN.clone(), NETWORK, 2, wasm)
         .await
         .unwrap();
+    let digest = client
+        .transact(
+            ADMIN.clone(),
+            NETWORK,
+            Transaction {
+                inputs: Vec::default(),
+                outputs: vec![output],
+                events: Vec::default(),
+                proof: Box::default(),
+                nonces: admin_nonce(3),
+            },
+        )
+        .await
+        .unwrap();
 
     let wit = client
-        .get_utxo_wit(&TransactionInput::genesis(0), None)
+        .get_utxo_wit(&TransactionInput::new(digest, 0), None)
         .await
         .unwrap();
     shutdown.notify_one();
@@ -1087,7 +1146,7 @@ utxo Counter {
 "#,
     )
     .unwrap();
-    let (client, shutdown, ledger) = serve([]).await;
+    let (client, shutdown, ledger) = serve().await;
 
     let err = client
         .publish_contract(ADMIN.clone(), NETWORK, 2, wasm)
@@ -1116,7 +1175,7 @@ async fn publish_package_cycle() {
 "#,
     )
     .unwrap();
-    let (client, shutdown, ledger) = serve([]).await;
+    let (client, shutdown, ledger) = serve().await;
 
     client
         .publish_contract(ADMIN.clone(), NETWORK, 2, wasm)

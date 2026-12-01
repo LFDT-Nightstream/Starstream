@@ -334,10 +334,22 @@ impl Ledger {
             .digest()
             .map_err(TransactionPostError::CborEncoding)?;
         let crate::Transaction {
-            inputs, outputs, ..
+            inputs,
+            outputs,
+            nonces,
+            ..
         } = &transaction;
-        if inputs.is_empty() {
-            return Err(TransactionPostError::InputsEmpty);
+        let mut signer_nonces = Vec::with_capacity(nonces.len());
+        for (key, nonce) in nonces {
+            let Some(signer) = signers.iter().find(|signer| signer.as_bytes() == key) else {
+                return Err(TransactionPostError::NonceUnsigned(*key));
+            };
+            signer_nonces.push((*signer, *nonce));
+        }
+        for signer in &signers {
+            if !nonces.contains_key(signer.as_bytes()) {
+                return Err(TransactionPostError::NonceMissing(signer.to_bytes()));
+            }
         }
         let mut resolved_inputs = Vec::with_capacity(inputs.len());
         let mut unique_inputs = HashSet::with_capacity(inputs.len());
@@ -388,8 +400,21 @@ impl Ledger {
             return Err(TransactionPostError::AlreadyExists(digest));
         }
         let mut genesis = self.genesis.outputs.write().await;
+        let mut accounts = self.accounts.write().await;
         let mut coroutines = self.coroutines.write().await;
         let mut blocks = self.blocks.write().await;
+        for &(key, nonce) in &signer_nonces {
+            let last_nonce = accounts
+                .get(&key)
+                .map_or(0, |account| account.last_nonce.load(Ordering::Relaxed));
+            if nonce <= last_nonce {
+                return Err(TransactionPostError::NonceTooLow {
+                    key: key.to_bytes(),
+                    last_nonce,
+                    nonce,
+                });
+            }
+        }
         let mut spent_outputs = Vec::with_capacity(resolved_inputs.len());
         for (tx, i) in &resolved_inputs {
             // TODO: Verify transaction signatures
@@ -430,6 +455,10 @@ impl Ledger {
             continued_coroutines.push(Some(spent.coroutine));
         }
         // TODO: Verify sum(inputs) >= sum(outputs) + fee
+        for (key, nonce) in signer_nonces {
+            let account = accounts.entry(key).or_default();
+            account.last_nonce.store(nonce, Ordering::Relaxed);
+        }
         for (tx, i) in resolved_inputs {
             if let Some(tx) = tx {
                 let Some(Transaction { outputs, .. }) = txs.get_mut(&tx) else {
