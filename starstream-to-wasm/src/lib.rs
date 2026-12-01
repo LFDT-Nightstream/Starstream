@@ -227,6 +227,8 @@ struct ErrorToken;
 
 type Result<T> = std::result::Result<T, ErrorToken>;
 
+type InstructionFn = Box<dyn Fn(InstructionSink)>;
+
 /// Holds the in-progress Wasm sections and other module-wide information
 /// needed to build them.
 #[derive(Default)]
@@ -292,7 +294,7 @@ struct Compiler {
     current_resource: Option<ResourceContext>,
 
     handler_id: i32,
-    on_return_cleanup: Vec<Box<dyn Fn(InstructionSink)>>,
+    on_return_cleanup: Vec<InstructionFn>,
 }
 
 struct ResourceContext {
@@ -3929,9 +3931,8 @@ impl Compiler {
     ) {
         let digest = sha2::Sha256::digest(method.identity());
         assert_eq!(digest.len(), 32);
-        for chunk in digest.chunks_exact(8) {
-            func.instructions(bb)
-                .i64_const(i64::from_le_bytes(<[u8; 8]>::try_from(chunk).unwrap()));
+        for chunk in digest.as_chunks::<8>().0 {
+            func.instructions(bb).i64_const(i64::from_le_bytes(*chunk));
         }
     }
 
@@ -4744,8 +4745,10 @@ impl Effect {
         let identity = format!("{}#{}", self.abi_name, self.effect_name);
         let digest = sha2::Sha256::digest(&identity);
         let mut chunks = digest
-            .chunks_exact(8)
-            .map(|c| i64::from_le_bytes(<[u8; 8]>::try_from(c).unwrap()));
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|c| i64::from_le_bytes(*c));
         [
             chunks.next().unwrap(),
             chunks.next().unwrap(),

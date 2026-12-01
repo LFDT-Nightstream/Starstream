@@ -423,7 +423,7 @@ async fn call_func<T: Host>(
         .starstream()
         .instance_stack
         .pop();
-    let result = result?;
+    result?;
 
     let new_effect_stack_len = store
         .as_context_mut()
@@ -437,7 +437,7 @@ async fn call_func<T: Host>(
         )
     }
 
-    Ok(result)
+    Ok(())
 }
 
 /// Link ABI event [`types::ComponentFunc`] in a [`LinkerInstance`]

@@ -422,7 +422,7 @@ impl Root {
 impl Sequence {
     fn op(discriminant: EventKind) -> Self {
         Self {
-            builder: EventSequenceBuilder::op(u32::from(discriminant.tag())),
+            builder: EventSequenceBuilder::op(discriminant.tag()),
             words: 1,
             root_block: None,
         }
