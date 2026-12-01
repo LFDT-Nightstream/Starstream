@@ -12,7 +12,7 @@ import {
   type Selection,
 } from "./format";
 import styles from "./styles.module.css";
-import { CallForm, formatValue, signature } from "./ValueInput";
+import { CallForm, signature, toWave } from "./ValueInput";
 
 export type Call = (call: LedgerCall) => Promise<unknown>;
 
@@ -240,7 +240,7 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
                     };
                     return [
                       ...(func.result
-                        ? [`returned ${formatValue(func.result, result)}`]
+                        ? [`returned ${toWave(func.result, result)}`]
                         : []),
                       `submitted tx ${digest(transaction)}`,
                     ].join("\n");
@@ -396,9 +396,7 @@ function UtxoDetails({
                       },
                       args,
                     });
-                    return func.result
-                      ? formatValue(func.result, result)
-                      : "done";
+                    return func.result ? toWave(func.result, result) : "done";
                   }}
                 />
               )}
