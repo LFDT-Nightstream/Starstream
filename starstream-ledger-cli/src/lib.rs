@@ -22,7 +22,7 @@ use starstream_ledger::client::runtime::{Client, Ctx, call_coordination_script, 
 use starstream_ledger::{
     APPLICATION_WASM, CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest,
 };
-use starstream_runtime::Utxo;
+use starstream_runtime::{ScriptValueType, Utxo};
 use tokio::fs;
 use tokio::io::{AsyncWriteExt as _, stdout};
 use tokio::try_join;
@@ -30,7 +30,7 @@ use tokio_util::codec::Encoder as _;
 use tracing::{info, warn};
 use wasm_wave::wasm::WasmFunc as _;
 use wasmtime::Store;
-use wasmtime::component::{Val, types};
+use wasmtime::component::Val;
 use zeroize::Zeroizing;
 
 #[derive(Debug, Parser)]
@@ -602,24 +602,35 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             .await?;
 
             let script = contract.get_coordination_script(&script)?;
+            ensure!(
+                script
+                    .results()
+                    .iter()
+                    .all(|ty| *ty == ScriptValueType::Utxo || !ty.has_handles()),
+                "token results and results with nested UTXOs or tokens are not supported"
+            );
 
             let ty = script.ty();
             let params_ty = ty.params();
             let mut params = Vec::with_capacity(params_ty.len());
             let mut args = args.into_iter();
-            for (name, ty) in params_ty {
+            for ((name, ty), script_ty) in zip(params_ty, script.params()) {
                 let v = args
                     .next()
                     .with_context(|| format!("missing value for parameter `{name}`"))?;
                 let v = v.as_ref();
-                let v = match ty {
-                    types::Type::Own(..) | types::Type::Borrow(..) => {
+                let v = match script_ty {
+                    ScriptValueType::Utxo => {
                         let utxo = parse_input(v).with_context(|| {
                             format!("failed to parse UTXO input for parameter `{name}`")
                         })?;
                         utxo.into()
                     }
-                    ty => {
+                    ScriptValueType::Token => bail!("token parameter `{name}` is not supported"),
+                    script_ty if script_ty.has_handles() => {
+                        bail!("parameter `{name}` with nested UTXOs or tokens is not supported")
+                    }
+                    _ => {
                         let v = wasm_wave::from_str::<Val>(&ty, v).with_context(|| {
                             format!("failed to parse value for parameter `{name}`")
                         })?;
@@ -684,8 +695,11 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             } else if let Err(err) = execution {
                 warn!(?err, "failed to check execution trace");
             }
-            'outer: for result in &mut results {
-                if let &mut Val::Resource(utxo) = result {
+            'outer: for (result, ty) in zip(&mut results, script.results()) {
+                if *ty == ScriptValueType::Utxo {
+                    let Val::Resource(utxo) = *result else {
+                        bail!("UTXO result is not a resource")
+                    };
                     let utxo = utxo
                         .try_into_resource(&mut store)
                         .map_err(anyhow::Error::from)
