@@ -1,0 +1,2 @@
+# Preserve intentional \r\n line ending in the lexical whitespace coverage case.
+cases/01_lexical_and_comments.wat -text

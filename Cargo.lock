@@ -2198,6 +2198,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "k-rust-hooks"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "num-bigint",
+ "num-traits",
+]
+
+[[package]]
+name = "k-rust-hooks-abi"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "k-rust-hooks",
+]
+
+[[package]]
+name = "k-rust-hooks-guest"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "k-rust-hooks",
+ "k-rust-hooks-abi",
+]
+
+[[package]]
 name = "keccak"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2215,6 +2241,87 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "hybrid-array",
+]
+
+[[package]]
+name = "krs"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "inventory",
+ "krs-hooks",
+ "krs-ir",
+ "krs-macros",
+]
+
+[[package]]
+name = "krs-diagnostic"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "krs-ir",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "krs-expand"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "krs-diagnostic",
+ "krs-ir",
+ "krs-syntax",
+ "proc-macro2",
+ "quote",
+ "serde_json",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "krs-hooks"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "k-rust-hooks-guest",
+ "krs-macros",
+]
+
+[[package]]
+name = "krs-ir"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "proc-macro2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "krs-macros"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "krs-diagnostic",
+ "krs-expand",
+ "krs-ir",
+ "krs-syntax",
+ "proc-macro-crate",
+ "proc-macro2",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "krs-syntax"
+version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=69d19e5b4ad58098c3338947be32229ab6a20e2c#69d19e5b4ad58098c3338947be32229ab6a20e2c"
+dependencies = [
+ "krs-diagnostic",
+ "krs-ir",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -3056,6 +3163,15 @@ checksum = "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
 dependencies = [
  "proc-macro2",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "proc-macro-crate"
+version = "3.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
+dependencies = [
+ "toml_edit",
 ]
 
 [[package]]
@@ -4290,6 +4406,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "toml_edit"
+version = "0.25.18+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ec6e78bd70db9420d8d212fa9dc97f116448a1ceff5d00eabb991d407e21396"
+dependencies = [
+ "indexmap",
+ "toml_datetime",
+ "toml_parser",
+ "winnow",
+]
+
+[[package]]
 name = "toml_parser"
 version = "1.1.5+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4690,6 +4818,13 @@ checksum = "0b883a26aea02eaabe2d2c3fba7eb039ef5cdcb5d5201ae5551e73d5e251a81f"
 dependencies = [
  "leb128fmt",
  "wasmparser 0.263.0",
+]
+
+[[package]]
+name = "wasm-krs"
+version = "0.0.0"
+dependencies = [
+ "krs",
 ]
 
 [[package]]
@@ -5111,6 +5246,9 @@ name = "winnow"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "23b97319f7b8343df12cc98938e5c3eb436064524c8d2b4e30a1d3a36eecdf81"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "wit-bindgen"

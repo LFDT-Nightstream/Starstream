@@ -1,0 +1,52 @@
+;; Adapted directly from starstream-to-wasm/tests/snapshots/inputs@effect_raise.star.snap
+(module
+  (type (;0;) (func (param i32)))
+  (type (;1;) (func (param i64 i64 i64 i64)))
+  (type (;2;) (func))
+  (type (;3;) (func (param i32) (result i32)))
+  (import "starstream:std/builtin" "push-effect-handler-frame" (func (;0;) (type 0)))
+  (import "starstream:std/builtin" "add-effect-handler" (func (;1;) (type 1)))
+  (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;2;) (type 2)))
+  (import "starstream:effects/foo" "hello" (func (;3;) (type 2)))
+  (import "starstream:events/foo" "log" (func (;4;) (type 0)))
+  (func (;5;) (type 3) (param i32) (result i32)
+    (block ;; label = @1
+      (br_if 0 (;@1;)
+        (i32.ne
+          (local.get 0)
+          (i32.const 1)))
+      (return_call 4))
+    (i32.const 0)
+  )
+  (@custom "component-type"
+    (component
+      (@custom "wit-component-encoding" "\04\00")
+      (type (;0;)
+        (component
+          (type (;0;)
+            (component
+              (type (;0;)
+                (instance
+                  (export (;0;) "utxo" (type (sub resource)))
+                  (type (;1;) (borrow 0))
+                  (type (;2;) (own 0))
+                  (type (;3;) (tuple u64 u64 u64 u64))
+                  (type (;4;) (func (param "self" 1) (param "hash" 3) (result bool)))
+                  (export (;0;) "[method]utxo.has-method" (func (type 4)))
+                )
+              )
+              (import "starstream:std/builtin" (instance (;0;) (type 0)))
+              (alias export 0 "utxo" (type (;1;)))
+              (import "s-utxo" (type (;2;) (eq 1)))
+              (type (;3;) (func))
+              (export (;0;) "main" (func (type 3)))
+              (export (;1;) "test2" (external-id "starstream:test:Test") (func (type 3)))
+            )
+          )
+          (export (;0;) "my-namespace:my-package/my-world" (component (type 0)))
+        )
+      )
+      (export (;1;) "x" (type 0))
+    )
+  )
+)

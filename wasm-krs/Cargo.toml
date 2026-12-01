@@ -1,0 +1,16 @@
+[package]
+name = "wasm-krs"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+k.workspace = true
+
+[package.metadata.krs]
+k-namespace = "WASM"
+
+[package.metadata.krs.definitions.main]
