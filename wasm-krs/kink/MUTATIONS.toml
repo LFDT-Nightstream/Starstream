@@ -1,0 +1,19 @@
+# Grammar mutation sets for verifying full concrete syntax coverage of wasm-krs.
+#
+# - `productions` (`delete-production`): deletes each syntax production in
+#   WASM-SYNTAX one by one. A kill (`mutant-rejects`) proves the positive
+#   corpus exercises that production; a survivor reveals an untested production.
+# - `tokens` (`narrow-regex`): narrows each lexical / token / layout regex
+#   branch in WASM-SYNTAX one by one. A kill (`mutant-rejects`) proves every
+#   lexical form (integers, floats, strings, identifiers, comments, whitespace)
+#   is exercised by the positive corpus.
+
+[[mutation]]
+id = "productions"
+grammar = { forms = ["delete-production"] }
+note = "Delete a single WASM-SYNTAX production to verify positive corpus coverage"
+
+[[mutation]]
+id = "tokens"
+grammar = { forms = ["narrow-regex"] }
+note = "Narrow a single WASM-SYNTAX lexical/token regex to verify lexical coverage"

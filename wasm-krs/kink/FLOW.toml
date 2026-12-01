@@ -1,0 +1,21 @@
+# kink-flow test corpus for wasm-krs concrete WAT + Component Model syntax.
+
+[spec]
+entry = "definition.k"
+main_module = "WASM"
+syntax_module = "WASM-SYNTAX"
+
+[[end]]
+class = "finished"
+function = "endParsed"
+
+[[projection]]
+name = "parse"
+kind = "accepts"
+
+[[program]]
+files = "cases/*.wat"
+
+[[program]]
+files = "malformed/*.wat"
+expect = { rejected = "parse" }

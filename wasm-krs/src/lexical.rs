@@ -1,0 +1,103 @@
+//! WebAssembly Text Format (WAT) lexical grammar: layout, named regex fragments,
+//! and closed token sorts shared by Core Wasm and the Component Model.
+//!
+//! Layout follows WAT §6.2 (whitespace, `;;` line comments, and `(; ... ;)` block
+//! comments; block comments are non-nested because K `#Layout` is regex-based).
+//! Numeric tokens are split into disjoint closed sorts (`NatLit`, `SignedIntLit`,
+//! `FloatLit`) and unified through open sorts (`IntVal`, `FloatVal`, `Index`) to
+//! avoid scanner ambiguity while matching WAT §6.3.
+
+use k::{KItem, KResult};
+
+k::lexical! {
+    /// Decimal digit.
+    Digit = r"[0-9]";
+    /// Hexadecimal digit.
+    HexDigit = r"[0-9a-fA-F]";
+    /// Unsigned decimal integer with optional `_` separators.
+    Num = r"{Digit}(_?{Digit})*";
+    /// Unsigned hexadecimal integer with optional `_` separators.
+    HexNum = r"{HexDigit}(_?{HexDigit})*";
+    /// Explicit numeric sign.
+    Sign = r"[+\-]";
+    /// Decimal exponent.
+    Exp = r"[eE]{Sign}?{Num}";
+    /// Binary exponent for hexadecimal floats.
+    HexExp = r"[pP]{Sign}?{Num}";
+    /// WAT identifier character (`idchar`, Wasm spec §6.3.5), excluding `:` so
+    /// K configuration variables like `$PGM:WasmDocument` are not swallowed by
+    /// longest-match lexing in K's rule/configuration scanner.
+    IdChar = r"[0-9A-Za-z!#$%&'*+\-./<=>?@\\\^_`|~]";
+    /// Single character or escape sequence inside a WAT byte string.
+    StringElem = r#"([^\"\\\n\r\t]|\\[tnr'\"\\]|\\{HexDigit}{HexDigit}|\\u\{{HexNum}\})"#;
+}
+
+k::layout! {
+    r"(;;[^\n\r]*)",
+    r"(\(;([^;]|;[^)])*;\))",
+    r"([\ \n\r\t])",
+}
+
+k::sorts! {
+    // An unsigned or signed WAT integer literal (`i32.const`, `i64.const`).
+    IntVal: KResult;
+    // A WAT floating-point literal, including integer-shaped floats (`f32.const`, `f64.const`).
+    FloatVal: KResult;
+    // A WAT index: either a numeric index (`NatLit`) or a symbolic `$id` (`WasmId`).
+    Index: KResult;
+
+    impl KItem for WasmId, NatLit, SignedIntLit, FloatLit, WasmString;
+    impl KResult for WasmId, NatLit, SignedIntLit, FloatLit, WasmString;
+    impl IntVal for NatLit, SignedIntLit;
+    impl FloatVal for NatLit, SignedIntLit, FloatLit;
+    impl Index for NatLit, WasmId;
+}
+
+/// A symbolic WAT identifier starting with `$` (e.g. `$main`, `$0`).
+#[k::token(regex = r"\${IdChar}+")]
+pub struct WasmId(pub String);
+
+/// An unsigned decimal or hexadecimal WAT integer literal (`42`, `1_000`, `0x1f`).
+#[k::token(regex = r"{Num}")]
+#[k::token(regex = r"0x{HexNum}")]
+pub struct NatLit(pub String);
+
+/// An explicitly signed decimal or hexadecimal WAT integer literal (`+1`, `-42`, `-0xff`).
+#[k::token(regex = r"{Sign}{Num}")]
+#[k::token(regex = r"{Sign}0x{HexNum}")]
+pub struct SignedIntLit(pub String);
+
+/// A WAT floating-point literal with decimal/hex fraction, exponent, `inf`, or `nan`.
+#[k::token(regex = r"{Sign}?{Num}\.{Num}?{Exp}?")]
+#[k::token(regex = r"{Sign}?{Num}{Exp}")]
+#[k::token(regex = r"{Sign}?0x{HexNum}\.{HexNum}?{HexExp}?")]
+#[k::token(regex = r"{Sign}?0x{HexNum}{HexExp}")]
+#[k::token(regex = r"{Sign}?inf")]
+#[k::token(regex = r"{Sign}?nan")]
+#[k::token(regex = r"{Sign}?nan:0x{HexNum}")]
+pub struct FloatLit(pub String);
+
+/// A quoted WAT byte string literal (`"memory"`, `"\04\00"`).
+#[k::token(regex = r#"\"{StringElem}*\""#)]
+pub struct WasmString(pub String);
+
+/// Space-separated list of WAT indices.
+#[k::syntax_list(separator = "")]
+pub enum Indices {
+    Cons { head: Index, tail: Indices },
+    Nil(),
+}
+
+/// Non-empty space-separated list of WAT indices (e.g. `br_table` targets).
+#[k::syntax_list(separator = "", non_empty)]
+pub enum NeIndices {
+    Cons { head: Index, tail: NeIndices },
+    Nil(),
+}
+
+/// Space-separated list of WAT byte strings (e.g. `data` segments, `flags`).
+#[k::syntax_list(separator = "")]
+pub enum WasmStrings {
+    Cons { head: WasmString, tail: WasmStrings },
+    Nil(),
+}

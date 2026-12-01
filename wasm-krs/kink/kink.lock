@@ -1,0 +1,4796 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkElemItemItem/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkElemListFunc/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkElemListTyped/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrDataDrop/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrElemDrop/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrMemoryCopy/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrMemoryCopyMem/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrMemoryFill/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrMemoryFillMem/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrMemoryInit/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrMemoryInitMem/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrTableCopy/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrTableCopyTable/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrTableInit/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryInstrTableInitTable/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldDataPassive/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldDataPassiveNamed/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemActiveList/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemActiveListNamed/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemActiveTableList/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemActiveTableListNamed/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemDeclarative/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemDeclarativeNamed/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemPassive/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/bulkMemoryModuleFieldElemPassiveNamed/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonOptSyntaxLatin1Utf16/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonOptSyntaxMemory/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonOptSyntaxPostReturn/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonOptSyntaxRealloc/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonOptSyntaxUtf16/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonOptSyntaxUtf8/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonicalFieldSyntaxLiftInline/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonicalFieldSyntaxLiftInlineNamed/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonicalFieldSyntaxLiftType/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonicalFieldSyntaxLiftTypeNamed/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonicalFieldSyntaxLower/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/canonicalFieldSyntaxLowerNamed/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasSyntaxCoreExport/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasSyntaxExport/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasSyntaxOuter/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxComponent/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxComponentNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxCoreModule/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxCoreModuleNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxFunc/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxFuncNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxInstance/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxInstanceNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxType/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxValue/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compAliasTargetSyntaxValueNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxEnum/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxFlags/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxList/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxOption/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxRecord/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxResultEmpty/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxResultErr/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxResultOk/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxResultOkErr/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxTuple/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compDefinedTypeSyntaxVariant/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxComponentInline/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxComponentInlineNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxComponentType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxComponentTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxCoreModuleInline/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxCoreModuleInlineNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxCoreModuleType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxCoreModuleTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxFuncInline/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxFuncInlineNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxFuncType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxFuncTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxInstanceInline/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxInstanceInlineNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxInstanceType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxInstanceTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxValue/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternDescSyntaxValueNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternNameAttrSyntaxExternalId/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternNameAttrSyntaxImplements/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternNameAttrSyntaxVersionSuffix/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compExternNameSyntaxExternName/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compFuncTypeSyntaxFunc/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compInstanceExportSyntaxExport/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compInstantiateArgSyntaxWith/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compItemRefSyntaxComponent/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compItemRefSyntaxCoreModule/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compItemRefSyntaxFunc/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compItemRefSyntaxInstance/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compItemRefSyntaxType/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compItemRefSyntaxValue/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compParamSyntaxParam/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compResultSyntaxResult/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compResultSyntaxResultNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compStartArgSyntaxValue/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compStartResultSyntaxResult/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compStartResultSyntaxResultNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compTypeDefSyntaxComponent/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/compTypeDefSyntaxInstance/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreInstanceFromExports/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreInstanceFromExportsNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreInstanceInstantiate/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreInstanceInstantiateNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreModule/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreModuleBinary/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreModuleBinaryNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreModuleNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreModuleQuote/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreModuleQuoteNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxCoreTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxExport/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxExportAscribed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxExportAscribedNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxExportNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxImport/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxInstanceFromExports/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxInstanceFromExportsNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxInstanceInstantiate/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxInstanceInstantiateNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxNestedComponent/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxNestedComponentBinary/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxNestedComponentBinaryNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxNestedComponentNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxStart/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentFieldSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentSyntaxBinary/whole"
+status = "killed"
+killer = "cases/13_component_binary.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/13_component_binary.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentSyntaxBinaryNamed/whole"
+status = "killed"
+killer = "cases/18_component_binary_named.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/18_component_binary_named.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentSyntaxQuote/whole"
+status = "killed"
+killer = "cases/19_component_quote_unnamed.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/19_component_quote_unnamed.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentSyntaxQuoteNamed/whole"
+status = "killed"
+killer = "cases/14_component_quote.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/14_component_quote.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentSyntaxText/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentSyntaxTextNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxCoreType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxCoreTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxExport/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxExportNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxImport/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxImportNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/componentTypeDeclSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxFunc/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxFuncNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxGlobal/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxGlobalNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxMemory/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxMemoryNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxTable/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreAliasTargetSyntaxTableNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreInstanceExportSyntaxExport/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreInstantiateArgSyntaxWithInstance/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreModuleTypeDeclSyntaxAliasOuterType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreModuleTypeDeclSyntaxAliasOuterTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreModuleTypeDeclSyntaxExport/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreModuleTypeDeclSyntaxImport/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreModuleTypeDeclSyntaxType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreModuleTypeDeclSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/coreTypeDefSyntaxModule/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customAnnotationSyntaxCustom/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customAnnotationSyntaxCustomAfter/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customAnnotationSyntaxCustomBefore/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxCode/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxData/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxDataCount/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxElem/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxExport/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxFirst/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxFunc/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxGlobal/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxImport/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxLast/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxMemory/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxStart/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxTable/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/customSectionAnchorSyntaxType/whole"
+status = "killed"
+killer = "cases/07_core_annotations.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/07_core_annotations.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxBlock/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxBlockNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxIf/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxIfElse/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxIfElseNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxIfNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxLoop/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxLoopNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/foldedSyntaxPlain/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/funcTypeSyntaxFunc/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/globalTypeSyntaxMut/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/inlineExportSyntaxExport/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/instanceTypeDeclSyntaxCoreType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/instanceTypeDeclSyntaxCoreTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/instanceTypeDeclSyntaxExport/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/instanceTypeDeclSyntaxExportNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/instanceTypeDeclSyntaxType/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/instanceTypeDeclSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/limitsSyntaxMin/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/limitsSyntaxMinMax/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/localDeclSyntaxAnon/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/localDeclSyntaxNamed/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/memArgAttrSyntaxAlign/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/memArgAttrSyntaxOffset/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/multiValueTypeUseExplicit/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/multiValueTypeUseInline/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrBlock/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrBlockNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrBlockNamedEnd/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIf/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfElse/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfElseNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfElseNamedBoth/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfElseNamedElse/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfElseNamedEnd/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrIfNamedEnd/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrLoop/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrLoopNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpBlockInstrLoopNamedEnd/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpExportDescFunc/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpExportDescGlobal/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpExportDescMemory/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpExportDescTable/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescFunc/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescFuncNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescGlobal/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescGlobalNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescMemory/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescMemoryNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescTable/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpImportDescTableNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrBr/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrBrIf/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrBrTable/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrCall/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrCallIndirect/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrDrop/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Abs/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Add/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Ceil/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Const/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32ConvertI32S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32ConvertI32U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32ConvertI64S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32ConvertI64U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Copysign/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32DemoteF64/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Div/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Eq/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Floor/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Ge/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Gt/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Le/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Load/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Lt/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Max/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Min/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Mul/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Ne/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Nearest/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Neg/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32ReinterpretI32/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Sqrt/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Store/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Sub/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF32Trunc/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Abs/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Add/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Ceil/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Const/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64ConvertI32S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64ConvertI32U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64ConvertI64S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64ConvertI64U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Copysign/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Div/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Eq/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Floor/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Ge/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Gt/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Le/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Load/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Lt/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Max/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Min/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Mul/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Ne/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Nearest/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Neg/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64PromoteF32/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64ReinterpretI64/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Sqrt/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Store/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Sub/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrF64Trunc/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrGlobalGet/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrGlobalSet/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Add/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32And/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Clz/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Const/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Ctz/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32DivS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32DivU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Eq/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Eqz/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32GeS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32GeU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32GtS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32GtU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32LeS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32LeU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Load/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Load16S/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Load16U/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Load8S/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Load8U/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32LtS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32LtU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Mul/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Ne/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Or/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Popcnt/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32ReinterpretF32/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32RemS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32RemU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Rotl/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Rotr/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Shl/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32ShrS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32ShrU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Store/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Store16/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Store8/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Sub/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32TruncF32S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32TruncF32U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32TruncF64S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32TruncF64U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32WrapI64/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI32Xor/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Add/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64And/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Clz/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Const/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Ctz/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64DivS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64DivU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Eq/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Eqz/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64ExtendI32S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64ExtendI32U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64GeS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64GeU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64GtS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64GtU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64LeS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64LeU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load16S/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load16U/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load32S/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load32U/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load8S/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Load8U/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64LtS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64LtU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Mul/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Ne/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Or/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Popcnt/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64ReinterpretF64/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64RemS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64RemU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Rotl/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Rotr/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Shl/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64ShrS/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64ShrU/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Store/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Store16/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Store32/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Store8/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Sub/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64TruncF32S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64TruncF32U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64TruncF64S/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64TruncF64U/whole"
+status = "killed"
+killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/03_core_mvp_numeric_f32_f64_conv.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrI64Xor/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrLocalGet/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrLocalSet/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrLocalTee/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrMemoryGrow/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrMemorySize/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrNop/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrReturn/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrSelect/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpInstrUnreachable/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleBinary/whole"
+status = "killed"
+killer = "cases/08_module_binary.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/08_module_binary.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleBinaryNamed/whole"
+status = "killed"
+killer = "cases/16_module_binary_named.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/16_module_binary_named.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldDataActive/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldDataActiveMem/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldDataActiveMemNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldDataActiveNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldElemActive/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldElemActiveNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldElemActiveTable/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldElemActiveTableNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldExport/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldFunc/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldFuncImport/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldFuncImportNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldFuncNamed/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldGlobal/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldGlobalImport/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldGlobalImportNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldGlobalNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldImport/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldMemory/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldMemoryImport/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldMemoryImportNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldMemoryInlineData/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldMemoryInlineDataNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldMemoryNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldStart/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTable/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTableImport/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTableImportNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTableInlineElem/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTableInlineElemNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTableNamed/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldType/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleFieldTypeNamed/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleQuote/whole"
+status = "killed"
+killer = "cases/17_module_quote_unnamed.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/17_module_quote_unnamed.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleQuoteNamed/whole"
+status = "killed"
+killer = "cases/09_module_quote.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/09_module_quote.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleText/whole"
+status = "killed"
+killer = "cases/00_empty_module.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/00_empty_module.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/mvpModuleTextNamed/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/numTypeSyntaxF32/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/numTypeSyntaxF64/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/numTypeSyntaxI32/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/numTypeSyntaxI64/whole"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/offsetExprSyntaxOffset/whole"
+status = "killed"
+killer = "cases/05_core_mvp_memory_and_sections.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/05_core_mvp_memory_and_sections.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxComponent/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxComponentNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxCoreModule/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxCoreModuleNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxCoreType/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxCoreTypeNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxType/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/outerAliasTargetSyntaxTypeNamed/whole"
+status = "killed"
+killer = "cases/12_component_structure.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/12_component_structure.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/paramDeclSyntaxAnon/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/paramDeclSyntaxNamed/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxBool/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxChar/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxF32/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxF64/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxS16/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxS32/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxS64/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxS8/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxString/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxU16/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxU32/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxU64/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/primValTypeSyntaxU8/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/recordFieldSyntaxField/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/refTypesHeapTypeExtern/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/refTypesHeapTypeFunc/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/refTypesRefTypeExternRef/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/refTypesRefTypeFuncRef/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrCallIndirectTable/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrRefFunc/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrRefIsNull/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrRefNull/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableFill/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableFillDefault/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableGet/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableGetDefault/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableGrow/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableGrowDefault/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableSet/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableSetDefault/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableSize/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTableSizeDefault/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/referenceTypesInstrTypedSelect/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceCanonicalFieldResourceDrop/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceCanonicalFieldResourceDropNamed/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceCanonicalFieldResourceNew/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceCanonicalFieldResourceNewNamed/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceCanonicalFieldResourceRep/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceCanonicalFieldResourceRepNamed/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceHandleTypeBorrow/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceHandleTypeOwn/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceTypeBoundSubResource/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceTypeDefResource/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resourceTypeDefResourceDtor/whole"
+status = "killed"
+killer = "cases/11_component_resources_and_canonicals.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/11_component_resources_and_canonicals.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/resultDeclSyntaxResult/whole"
+status = "killed"
+killer = "cases/02_core_mvp_numeric_i32_i64.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/02_core_mvp_numeric_i32_i64.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI32TruncSatF32S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI32TruncSatF32U/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI32TruncSatF64S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI32TruncSatF64U/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI64TruncSatF32S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI64TruncSatF32U/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI64TruncSatF64S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/saturatingFloatToIntInstrI64TruncSatF64U/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/signExtensionInstrI32Extend16S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/signExtensionInstrI32Extend8S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/signExtensionInstrI64Extend16S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/signExtensionInstrI64Extend32S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/signExtensionInstrI64Extend8S/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/tableTypeSyntaxTable/whole"
+status = "killed"
+killer = "cases/04_core_mvp_control_and_blocks.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/04_core_mvp_control_and_blocks.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/tailCallInstrReturnCall/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/tailCallInstrReturnCallIndirect/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/tailCallInstrReturnCallIndirectTable/whole"
+status = "killed"
+killer = "cases/06_core_extensions.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/06_core_extensions.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/typeBoundEqSyntaxEq/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/variantCaseSyntaxPayload/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "productions/delete-production/WASM-SYNTAX/variantCaseSyntaxUnit/whole"
+status = "killed"
+killer = "cases/10_component_types.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/10_component_types.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-3b348f06/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-0f70862b/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-0f70862b/5.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-0f70862b/7.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-76f64a48/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-76f64a48/7.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-76f64a48/9.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-f22341df/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-58eb17c7/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-c9ce8433/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/FloatLit-token-028c7692/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/WasmString-token-545b22ab/2.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Exp/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Exp/1.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Exp/2.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexDigit/0.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexDigit/0.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexDigit/0.2"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexExp/1.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexExp/1.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexExp/2.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexNum/2.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-HexNum/4.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.2"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.3"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.4"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.5"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.6"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.7"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.8"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.9"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.10"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.11"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.12"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.13"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.14"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.15"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.16"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.17"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.18"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.19"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.20"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.21"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.22"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.23"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-IdChar/0.24"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Num/2.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Num/4.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Sign/0.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-Sign/0.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/0.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/0.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/2.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/2.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/5.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/5.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/5.2"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/5.3"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/5.4"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/5.5"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/6.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/lexical-StringElem/6.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-bc3fb7a7/3.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-bc3fb7a7/4.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-bc3fb7a7/4.1"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-f23eaf9e/3.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-7150a910/0.0"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-7150a910/0.1"
+status = "killed"
+killer = "cases/00_empty_module.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/00_empty_module.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-7150a910/0.2"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+[[run.mutation]]
+id = "tokens/narrow-regex/WASM-SYNTAX/#Layout-token-7150a910/0.3"
+status = "killed"
+killer = "cases/01_lexical_and_comments.wat"
+projections = [
+  { name = "parse", status = "killed", killer = "cases/01_lexical_and_comments.wat" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "parse"
+killed = 590
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "malformed/00_unclosed_module.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/01_unknown_instr.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/02_missing_end.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/03_bad_const_literal.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/04_bad_memarg.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/05_component_missing_field_type.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/06_bad_canon_opt.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/07_named_param_missing_type.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/08_empty_mut_global.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/09_type_def_bare_index.wat"
+expectation = "holds"
