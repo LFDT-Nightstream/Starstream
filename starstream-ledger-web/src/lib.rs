@@ -23,7 +23,6 @@ use std::sync::{Once, OnceLock};
 use anyhow::{Context as _, bail};
 use bytes::Bytes;
 use ed25519_dalek::VerifyingKey;
-use futures::future;
 use http::header::CONTENT_LENGTH;
 use http::{HeaderMap, StatusCode};
 use http_body_util::BodyExt as _;
@@ -203,7 +202,7 @@ fn respond(id: u32, status: StatusCode, headers: &HeaderMap, body: &[u8]) {
 async fn handle(id: u32, head: Vec<u8>) {
     let res = match NODE.get() {
         Some(node) => match parse_request(id, &head) {
-            Ok(req) => node.handle_http(req, future::pending).await,
+            Ok(req) => node.handle_http(req).await,
             Err(err) => build_text_response(StatusCode::BAD_REQUEST, format!("{err:#}")),
         },
         None => build_text_response(StatusCode::SERVICE_UNAVAILABLE, "ledger not started"),
