@@ -454,6 +454,8 @@ where
     /// loading UTXO arguments from the ledger, to build a transaction carrying `nonces`.
     /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO parameter,
     /// the same input cannot be passed twice, and token parameters cannot be filled.
+    /// The call fails if a minted token is neither attached nor burned or a UTXO's coroutine
+    /// ends while it holds tokens.
     /// Contracts in `imports` are used to resolve imports instead of the ledger.
     /// `wasm` must be the original component bytes `contract` was compiled from,
     /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s

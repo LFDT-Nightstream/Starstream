@@ -44,6 +44,8 @@ export interface UtxoInfo {
   instance: string;
   /** Size of its storage in bytes. */
   storage: number;
+  /** Number of tokens attached to it. */
+  tokens: number;
   /** Height of the block that created it. */
   height: bigint;
   /** Digest of the transaction that spent it, if any. */
@@ -271,20 +273,23 @@ export class Explorer {
       outputs: TransactionOutput[],
       height: bigint,
     ) =>
-      outputs.forEach(({ contract: bytes, instance, storage }, index) => {
-        const contract = encodeDigest(bytes);
-        if (!contracts.has(contract)) {
-          contracts.set(contract, { digest: contract });
-        }
-        utxos.set(`${transaction}:${index}`, {
-          transaction,
-          index,
-          contract,
-          instance,
-          storage: storage.length,
-          height,
-        });
-      });
+      outputs.forEach(
+        ({ contract: bytes, instance, storage, tokens }, index) => {
+          const contract = encodeDigest(bytes);
+          if (!contracts.has(contract)) {
+            contracts.set(contract, { digest: contract });
+          }
+          utxos.set(`${transaction}:${index}`, {
+            transaction,
+            index,
+            contract,
+            instance,
+            storage: storage.length,
+            tokens: tokens.length,
+            height,
+          });
+        },
+      );
 
     const admins = new Set(
       blocks.flatMap(({ envelopes }) =>

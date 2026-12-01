@@ -16,7 +16,7 @@ use starstream_runtime::{
 };
 use tokio_util::codec::Encoder as _;
 use tracing::error;
-use wasmtime::component::{Component, Resource, ResourceTable, Type, Val, types};
+use wasmtime::component::{Component, Resource, ResourceAny, ResourceTable, Type, Val, types};
 use wasmtime::error::Context as _;
 use wasmtime::{AsContextMut as _, Engine, Store, StoreContextMut, bail, ensure, format_err};
 use wasmtime_wizer::{WasmtimeWizerComponent, Wizer};
@@ -27,7 +27,7 @@ use crate::runtime::{apply_state, parse_state};
 use crate::wrpc::unpack_val;
 use crate::{
     CardanoCtx, CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput,
-    coroutine_seed, encode_digest, parse_digest,
+    TransactionToken, coroutine_seed, encode_digest, parse_digest,
 };
 
 #[cfg(feature = "proving")]
@@ -181,6 +181,8 @@ pub async fn compile_contract(
 /// loading UTXO arguments through `client`.
 /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO
 /// parameter, the same input cannot be passed twice, and token parameters cannot be filled.
+/// The call fails if a minted token is neither attached nor burned or a UTXO's coroutine ends
+/// while it holds tokens.
 ///
 /// `nonces` are the transaction's, one per signer. The coroutines the call creates are
 /// identified by their [coroutine_seed] and indices continuing from [Ctx::next_coroutine].
@@ -216,6 +218,7 @@ pub async fn call_coordination_script(
     cx.required_signers.clear();
     cx.events.clear();
     cx.outputs.clear();
+    cx.minted_tokens.clear();
     cx.starstream = StarstreamCtx::default();
     #[cfg(feature = "proving")]
     {
@@ -312,6 +315,8 @@ pub async fn call_coordination_script(
                     methods: utxo.methods.into_iter().collect(),
                     input: Some(index),
                     coroutine: utxo.coroutine,
+                    carried_tokens: utxo.tokens,
+                    attached_tokens: Vec::default(),
                     dropped: false,
                 }));
                 let cx_res = store.data_mut().table.push(UtxoContext::new(
@@ -344,20 +349,36 @@ pub async fn call_coordination_script(
         .call_coordination_script(&mut *store, export, &params, results)
         .await?;
     let Ctx {
-        outputs, events, ..
+        outputs,
+        events,
+        minted_tokens,
+        ..
     } = store.data_mut();
+    for token in mem::take(minted_tokens) {
+        let attached = is_attached(&*outputs, token.resource())?;
+        ensure!(
+            attached,
+            "minted `{}` token must be attached to a UTXO or burned",
+            token.instance_name()
+        );
+    }
     let events = mem::take(events);
-    let mut tx_outputs = Vec::with_capacity(outputs.len());
+    // Snapshotting grows memory outside the trace; read all storage first
+    // so the Wasm proof sees no unexplained memory-size change.
+    let mut pending_outputs = Vec::with_capacity(outputs.len());
     for utxo in mem::take(outputs) {
-        let cx = {
+        let mut cx = {
             let cx = lock(utxo.context())?;
             if cx.dropped {
+                ensure!(
+                    cx.carried_tokens.is_empty() && cx.attached_tokens.is_empty(),
+                    "UTXO `{}` ended with tokens attached",
+                    utxo.instance_name()
+                );
                 continue;
             }
             cx.clone()
         };
-        // Snapshotting grows memory outside the trace; read storage first
-        // so the Wasm proof sees no unexplained memory-size change.
         let storage = if let Some(export) = cx.export.storage() {
             let storage = utxo.storage(export).call_get(&mut *store).await?;
             let mut buf = BytesMut::new();
@@ -368,6 +389,28 @@ pub async fn call_coordination_script(
         } else {
             Box::default()
         };
+        let mut tokens = mem::take(&mut cx.carried_tokens);
+        for token in mem::take(&mut cx.attached_tokens) {
+            let token_digest = parse_digest(token.external_id())?;
+            let export = token.export::<Ctx>()?;
+            let storage = token
+                .storage(export.storage())
+                .call_get(&mut *store)
+                .await?;
+            let mut buf = BytesMut::default();
+            ValEncoder::new(Type::Record(export.storage().ty().clone()))
+                .encode(&Val::Record(storage), &mut buf)
+                .context("failed to encode token storage")?;
+            tokens.push(TransactionToken {
+                contract: token_digest,
+                instance: token.instance_name().as_ref().into(),
+                storage: buf.to_vec().into(),
+            });
+        }
+        pending_outputs.push((utxo, cx, storage, tokens));
+    }
+    let mut tx_outputs = Vec::with_capacity(pending_outputs.len());
+    for (utxo, cx, storage, tokens) in pending_outputs {
         let mut instance = WasmtimeWizerComponent {
             store,
             instance: utxo.instance(),
@@ -399,6 +442,7 @@ pub async fn call_coordination_script(
             state,
             input: cx.input,
             coroutine: cx.coroutine,
+            tokens,
         });
         utxos.push(utxo);
     }
@@ -481,6 +525,8 @@ pub struct Ctx {
     pub outputs: Vec<starstream_runtime::Utxo<<Self as starstream_runtime::Host>::UtxoContext>>,
     /// The ID of the next coroutine created.
     pub next_coroutine: CoroutineId,
+    /// Tokens minted in this transaction and not burned.
+    pub minted_tokens: Vec<Token>,
     #[cfg(feature = "proving")]
     pub traces: starstream_proving_runtime::WasmtimeTraceRegistry,
     pub cardano: CardanoCtx,
@@ -492,11 +538,33 @@ pub struct UtxoCtx {
     pub methods: HashSet<(u64, u64, u64, u64)>,
     pub input: Option<u32>,
     pub coroutine: CoroutineId,
+    /// Tokens attached in a previous transaction
+    pub carried_tokens: Vec<TransactionToken>,
+    /// Tokens attached in this transaction
+    pub attached_tokens: Vec<Token>,
     pub dropped: bool,
 }
 
 pub fn lock<T>(mu: &std::sync::Mutex<T>) -> wasmtime::Result<std::sync::MutexGuard<'_, T>> {
     mu.lock().map_err(|err| format_err!("{err}"))
+}
+
+/// Whether `token` is attached to any of the transaction's UTXOs
+fn is_attached<'a>(
+    utxos: impl IntoIterator<Item = &'a Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
+    token: ResourceAny,
+) -> wasmtime::Result<bool> {
+    for utxo in utxos {
+        let cx = lock(utxo.context())?;
+        if cx
+            .attached_tokens
+            .iter()
+            .any(|attached| attached.resource() == token)
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 impl starstream::std::cardano::Host for Ctx {
@@ -550,6 +618,8 @@ impl starstream_runtime::Host for Ctx {
             methods: HashSet::default(),
             input: None,
             coroutine,
+            carried_tokens: Vec::default(),
+            attached_tokens: Vec::default(),
             dropped: false,
         };
         let cx = UtxoContext::new(
@@ -607,12 +677,118 @@ impl starstream_runtime::Host for Ctx {
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.delete(cx)?;
         let mut cx = lock(&cx)?;
+        // TODO: raise `TokenReleased` for each token attached to the ending UTXO,
+        // failing the transaction if the script does not handle it.
         cx.dropped = true;
         Ok(())
     }
 
-    fn drop_token(_store: StoreContextMut<Self>, _token: Resource<Token>) -> wasmtime::Result<()> {
-        bail!("TODO")
+    fn drop_token(
+        mut store: StoreContextMut<Self>,
+        token: Resource<Token>,
+    ) -> wasmtime::Result<()> {
+        store.data_mut().table.delete(token)?;
+        Ok(())
+    }
+
+    async fn mint_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<Token>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<Token> {
+        let token = f(&mut store).await?;
+        store.data_mut().minted_tokens.push(token.clone());
+        Ok(token)
+    }
+
+    async fn burn_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        let data = store.data_mut();
+        let resource = data.table.get(&token)?;
+        let resource = resource.resource();
+        let attached = is_attached(&data.outputs, resource)?;
+        ensure!(!attached, "token must be detached before it is burned");
+        f(&mut store, token).await?;
+        store
+            .data_mut()
+            .minted_tokens
+            .retain(|minted| minted.resource() != resource);
+        Ok(())
+    }
+
+    async fn attach_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+            Resource<Utxo<Self::UtxoContext>>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        let data = store.data_mut();
+        let attached = data.table.get(&token)?;
+        let attached = attached.clone();
+        let already_attached = is_attached(&data.outputs, attached.resource())?;
+        ensure!(!already_attached, "token is already attached to a UTXO");
+        let target = data.table.get(&utxo)?;
+        let cx = Arc::clone(target.context());
+        {
+            let cx = lock(&cx)?;
+            ensure!(
+                !cx.dropped,
+                "cannot attach a token to UTXO `{}`, which has ended",
+                target.instance_name()
+            );
+        }
+        f(&mut store, token, utxo).await?;
+        let mut cx = lock(&cx)?;
+        cx.attached_tokens.push(attached);
+        Ok(())
+    }
+
+    async fn detach_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+            Resource<Utxo<Self::UtxoContext>>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        let data = store.data_mut();
+        let resource = data.table.get(&token)?;
+        let resource = resource.resource();
+        let cx = data.table.get(&utxo)?;
+        let cx = Arc::clone(cx.context());
+        let attached = {
+            let cx = lock(&cx)?;
+            cx.attached_tokens
+                .iter()
+                .any(|attached| attached.resource() == resource)
+        };
+        ensure!(attached, "token is not attached to the UTXO");
+        f(&mut store, token, utxo).await?;
+        let mut cx = lock(&cx)?;
+        cx.attached_tokens
+            .retain(|attached| attached.resource() != resource);
+        Ok(())
     }
 
     fn emit_event(

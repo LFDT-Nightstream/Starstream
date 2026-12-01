@@ -40,6 +40,12 @@ interface types {
         index: u32,
     }
 
+    record transaction-token {
+        contract: list<u8, 32>,
+        instance: string,
+        storage: list<u8>,
+    }
+
     record transaction-output {
         contract: list<u8, 32>,
         instance: string,
@@ -48,6 +54,7 @@ interface types {
         state: list<module-state>,
         input: option<u32>,
         coroutine: coroutine-id,
+        tokens: list<transaction-token>,
     }
 
     variant get-error {

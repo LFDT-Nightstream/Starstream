@@ -175,6 +175,8 @@ pub enum TransactionPostError {
     OutputCoroutineMismatch(u32),
     #[error("output {0} creates a coroutine with another seed or a duplicate index")]
     OutputCoroutineInvalid(u32),
+    #[error("tokens attached to input {0} are not carried over")]
+    InputTokensDropped(u32),
     #[error(transparent)]
     Http(http::Error),
 }
@@ -189,7 +191,8 @@ impl TransactionPostError {
             | Self::OutputInputNotFound(..)
             | Self::OutputInputDuplicate(..)
             | Self::OutputCoroutineMismatch(..)
-            | Self::OutputCoroutineInvalid(..) => http::StatusCode::BAD_REQUEST,
+            | Self::OutputCoroutineInvalid(..)
+            | Self::InputTokensDropped(..) => http::StatusCode::BAD_REQUEST,
             Self::AlreadyExists(..) | Self::NonceTooLow { .. } => http::StatusCode::CONFLICT,
             Self::InputNotFound => http::StatusCode::NOT_FOUND,
             Self::InputUnauthorized => http::StatusCode::FORBIDDEN,

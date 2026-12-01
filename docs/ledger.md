@@ -234,6 +234,10 @@ fuel.
   `coroutine-id-self-seed3` return the seed as four little-endian u64
   words, word 0 holding bytes 0..8, and `coroutine-id-self-index` the
   index.
+- **Tokens.** An output lists the tokens attached to it, each with its
+  contract, token instance and storage. Tokens attached to an input carry
+  over to the output that continues it, ahead of those attached in the
+  transaction.
 - **Blocks.** Every accepted posted envelope is a new block, and every
   block of the initial state is one block holding its envelopes. Block `0`
   is the first one.
@@ -338,14 +342,15 @@ payload is a CBOR array `[network, context, message]`:
   integers, and options, results and tuples of them.
 - **Transaction** has any number of unspent inputs
   `[transaction: multihash, index]`, none of them duplicated, outputs
-  whose `contract` is a `multihash` and whose `coroutine` is
-  `[seed: multihash, index]`, and `nonces`, a map from `key: bytes(32)` to
-  nonce, with keys in strictly ascending order and exactly one nonce per
-  signer. A `multihash` is the bytes of a binary sha2-256 multihash:
-  `0x12 0x20` and the 32-byte digest. Each input is continued by at most
-  one output, which keeps the input's contract, instance and coroutine.
-  The other outputs create coroutines with the transaction's seed, with
-  distinct indices.
+  whose `contract`, like that of each of their tokens, is a `multihash` and
+  whose `coroutine` is `[seed: multihash, index]`, and `nonces`, a map from
+  `key: bytes(32)` to nonce, with keys in strictly ascending order and
+  exactly one nonce per signer. A `multihash` is the bytes of a binary
+  sha2-256 multihash: `0x12 0x20` and the 32-byte digest. Each input is
+  continued by at most one output, which keeps the input's contract,
+  instance, coroutine and tokens; an input holding tokens must be
+  continued. The other outputs create coroutines with the transaction's
+  seed, with distinct indices.
   Script calls collect required signer IDs during execution. The ledger rejects
   nonempty requirements until the contract ABI can represent envelope public keys.
 

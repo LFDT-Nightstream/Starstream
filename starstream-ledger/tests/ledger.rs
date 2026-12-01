@@ -25,12 +25,15 @@ use starstream_ledger::client::http::{
     build_transaction_get_request,
 };
 use starstream_ledger::client::runtime::{Client, call_coordination_script, compile_contract};
-use starstream_ledger::client::{build_fund_envelope, build_publish_envelope};
+use starstream_ledger::client::{
+    CoordinationScriptArg, build_fund_envelope, build_publish_envelope,
+};
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
     APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Fund, Message,
-    Transaction, TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
+    Transaction, TransactionInput, TransactionOutput, TransactionToken, coroutine_seed,
+    encode_digest,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::codec::Encoder as _;
@@ -897,6 +900,250 @@ async fn serve() -> (
 }
 
 #[tokio::test]
+async fn attached_tokens() {
+    let wasm = common::runtime::compile_contract(&format!(
+        "{}
+script fn create() {{
+    let holder = Holder::new();
+    let t = MyToken::my_mint();
+    t.attach(holder);
+}}
+
+script fn keep(holder: Holder) {{ }}
+
+script fn attach_twice() {{
+    let t = MyToken::my_mint();
+    t.attach(Holder::new());
+    t.attach(Holder::new());
+}}
+
+script fn drop_minted() {{
+    let t = MyToken::my_mint();
+}}
+
+abi Mint {{
+    fn mint();
+}}
+
+utxo Minter {{
+    main fn new() {{
+        yield(Mint);
+    }}
+
+    impl Mint {{
+        fn mint() {{
+            let t = MyToken::my_mint();
+            t.attach(Holder::new());
+        }}
+    }}
+}}
+
+script fn create_minter() {{
+    Minter::new();
+}}
+
+script fn mint(minter: Minter) {{
+    minter.mint();
+}}
+",
+        include_str!("../../starstream-to-wasm/tests/inputs/token_attach.star")
+    ))
+    .unwrap();
+    let digest: [u8; 32] = Sha256::digest(&wasm).into();
+
+    let mut engine_config = wasmtime::Config::default();
+    starstream_ledger::configure_wasmtime(&mut engine_config);
+    let engine = wasmtime::Engine::new(&engine_config).unwrap();
+    let wizer = wasmtime_wizer::Wizer::new();
+    let mut imports = HashMap::default();
+    let contract = compile_contract(&NoopClient, &engine, &wizer, &wasm, &digest, &mut imports)
+        .await
+        .unwrap();
+    let create = contract.get_coordination_script("create").unwrap();
+    let (tx, ..) = call_coordination_script(
+        &mut Store::new(&engine, starstream_ledger::client::runtime::Ctx::default()),
+        &NoopClient,
+        &wizer,
+        &contract,
+        &wasm,
+        &create,
+        &mut imports,
+        Vec::default(),
+        admin_nonce(3),
+        &mut [],
+        &mut Vec::default(),
+        None,
+    )
+    .await
+    .unwrap();
+    let [ref output] = *tx.outputs else {
+        panic!("invalid outputs: {:?}", tx.outputs);
+    };
+    let tokens = [TransactionToken {
+        contract: digest,
+        instance: "my-token".into(),
+        storage: Box::from([1]),
+    }];
+    assert_eq!(output.tokens, tokens);
+
+    let attach_twice = contract.get_coordination_script("attach-twice").unwrap();
+    let Err(err) = call_coordination_script(
+        &mut Store::new(&engine, starstream_ledger::client::runtime::Ctx::default()),
+        &NoopClient,
+        &wizer,
+        &contract,
+        &wasm,
+        &attach_twice,
+        &mut imports,
+        Vec::default(),
+        BTreeMap::default(),
+        &mut [],
+        &mut Vec::default(),
+        None,
+    )
+    .await
+    else {
+        panic!("attaching a token twice succeeded");
+    };
+    assert!(
+        format!("{err:?}").contains("token is already attached to a UTXO"),
+        "{err:?}"
+    );
+
+    let drop_minted = contract.get_coordination_script("drop-minted").unwrap();
+    let Err(err) = call_coordination_script(
+        &mut Store::new(&engine, starstream_ledger::client::runtime::Ctx::default()),
+        &NoopClient,
+        &wizer,
+        &contract,
+        &wasm,
+        &drop_minted,
+        &mut imports,
+        Vec::default(),
+        BTreeMap::default(),
+        &mut [],
+        &mut Vec::default(),
+        None,
+    )
+    .await
+    else {
+        panic!("dropping an unattached token succeeded");
+    };
+    assert!(
+        format!("{err:?}").contains("minted `my-token` token must be attached to a UTXO or burned"),
+        "{err:?}"
+    );
+
+    let (client, shutdown, ledger) = serve().await;
+    client
+        .publish_contract(ADMIN.clone(), NETWORK, 2, wasm.clone())
+        .await
+        .unwrap();
+    let transaction = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let input = TransactionInput::new(transaction, 0);
+    let mut imports = HashMap::default();
+    let contract = compile_contract(
+        &client,
+        client.engine(),
+        client.wizer(),
+        &wasm,
+        &digest,
+        &mut imports,
+    )
+    .await
+    .unwrap();
+    let keep = contract.get_coordination_script("keep").unwrap();
+    let tx = client
+        .call_coordination_script(
+            &mut Store::new(
+                client.engine(),
+                starstream_ledger::client::runtime::Ctx::default(),
+            ),
+            &contract,
+            &wasm,
+            &keep,
+            &mut imports,
+            vec![CoordinationScriptArg::Utxo(input)],
+            admin_nonce(4),
+            &mut [],
+            &mut Vec::default(),
+            None,
+        )
+        .await
+        .unwrap();
+    let [ref output] = *tx.outputs else {
+        panic!("invalid outputs: {:?}", tx.outputs);
+    };
+    assert_eq!(output.input, Some(0));
+    assert_eq!(output.tokens, tokens);
+
+    let mut dropped = tx.clone();
+    dropped.outputs[0].tokens.clear();
+    let err = client
+        .transact(ADMIN.clone(), NETWORK, dropped)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "tokens attached to input 0 are not carried over"
+    );
+
+    let digest = client
+        .transact(ADMIN.clone(), NETWORK, tx.clone())
+        .await
+        .unwrap();
+    let got = client.get_transaction(digest).await.unwrap();
+    assert_eq!(got, Some(tx));
+
+    let create_minter = contract.get_coordination_script("create-minter").unwrap();
+    let tx = client
+        .call_coordination_script(
+            &mut Store::new(
+                client.engine(),
+                starstream_ledger::client::runtime::Ctx::default(),
+            ),
+            &contract,
+            &wasm,
+            &create_minter,
+            &mut imports,
+            Vec::default(),
+            admin_nonce(5),
+            &mut [],
+            &mut Vec::default(),
+            None,
+        )
+        .await
+        .unwrap();
+    let digest = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let mint = contract.get_coordination_script("mint").unwrap();
+    let tx = client
+        .call_coordination_script(
+            &mut Store::new(
+                client.engine(),
+                starstream_ledger::client::runtime::Ctx::default(),
+            ),
+            &contract,
+            &wasm,
+            &mint,
+            &mut imports,
+            vec![CoordinationScriptArg::Utxo(TransactionInput::new(
+                digest, 0,
+            ))],
+            admin_nonce(6),
+            &mut [],
+            &mut Vec::default(),
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(tx.outputs[1].tokens, tokens);
+    client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+
+    shutdown.notify_one();
+    ledger.await.expect("ledger task panicked")
+}
+
+#[tokio::test]
 async fn rpc_trap() {
     let wasm = common::runtime::compile_contract(
         r#"
@@ -1199,6 +1446,7 @@ utxo Counter {
             seed: coroutine_seed(&admin_nonce(3)),
             index: 0,
         },
+        tokens: Vec::default(),
     };
     let (client, shutdown, ledger) = serve().await;
     client

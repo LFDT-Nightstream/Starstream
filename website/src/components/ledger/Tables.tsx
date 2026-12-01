@@ -144,6 +144,7 @@ export function Tables({
                     <th>Instance</th>
                     <th>Contract</th>
                     <th>Storage</th>
+                    <th>Tokens</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -167,6 +168,7 @@ export function Tables({
                         <code>{digest(u.contract)}</code>
                       </td>
                       <td>{u.storage} B</td>
+                      <td>{u.tokens}</td>
                       <td>
                         {u.spentBy ? (
                           "spent"
