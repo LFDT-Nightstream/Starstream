@@ -36,10 +36,12 @@
           # symbols end up as `(import "env" ...)` in the final Wasm. Use
           # llvm-ar for wasm32 builds everywhere instead.
           env.AR_wasm32_unknown_unknown = "${pkgs.llvmPackages.bintools-unwrapped}/bin/llvm-ar";
+          env.AR_wasm32_wasip1 = "${pkgs.llvmPackages.bintools-unwrapped}/bin/llvm-ar";
 
           # Compile `psm`'s wasm32 shim with an unwrapped clang; the nix cc
           # wrapper injects host-specific flags that break wasm32 targets.
           env.CC_wasm32_unknown_unknown = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
+          env.CC_wasm32_wasip1 = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
         } devShells;
     };
 }
