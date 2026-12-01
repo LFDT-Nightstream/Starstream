@@ -32,7 +32,7 @@ interface Pending {
   abort: () => void;
 }
 
-/** Coordination script call producing genesis outputs. */
+/** Coordination script call producing a genesis transaction. */
 export interface GenesisScript {
   /** Digest of the contract exporting the coordination script. */
   contract: Uint8Array;
@@ -44,7 +44,7 @@ export interface GenesisScript {
 
 /** Definition of a ledger's genesis. */
 export interface Genesis {
-  /** Coordination script calls producing the genesis outputs. */
+  /** Coordination script calls, each producing a genesis transaction. */
   scripts?: GenesisScript[];
 }
 
@@ -56,6 +56,11 @@ export interface WasmLedgerOptions {
   admin: Uint8Array;
   /** Genesis of the ledger, checked by the ledger. */
   genesis?: Genesis;
+  /**
+   * 32-byte Ed25519 private key (seed) signing the genesis transactions,
+   * required if `genesis` has scripts and rejected otherwise.
+   */
+  genesisKey?: Uint8Array;
   /** Contracts the genesis scripts refer to. */
   imports?: Uint8Array[];
   /** Maximum amount of concurrent requests. */
@@ -155,6 +160,7 @@ export class WasmLedger {
       network,
       admin,
       genesis,
+      genesisKey,
       imports,
       maxRequests,
       fuel,
@@ -184,6 +190,12 @@ export class WasmLedger {
             contract: encodeDigest(script.contract),
           })),
         },
+        genesis_key:
+          genesisKey === undefined
+            ? undefined
+            : Array.from(genesisKey)
+                .map((b) => b.toString(16).padStart(2, "0"))
+                .join(""),
         max_requests: maxRequests,
         fuel: fuel === undefined ? undefined : rawJSON(String(fuel)),
         cardano_block_height:

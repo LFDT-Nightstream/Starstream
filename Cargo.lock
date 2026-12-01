@@ -3912,6 +3912,7 @@ dependencies = [
  "wit-component 0.263.0",
  "wit-parser 0.263.0",
  "wrpc",
+ "zeroize",
 ]
 
 [[package]]
@@ -3963,6 +3964,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "wasmtime",
+ "zeroize",
 ]
 
 [[package]]
@@ -3984,6 +3986,7 @@ dependencies = [
  "starstream-runtime",
  "starstream-runtime-web",
  "wasmtime",
+ "zeroize",
 ]
 
 [[package]]

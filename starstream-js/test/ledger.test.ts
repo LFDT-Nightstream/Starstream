@@ -74,6 +74,7 @@ beforeAll(async () => {
     genesis: {
       scripts: [{ contract, script: "example" }],
     },
+    genesisKey: ADMIN_SEED,
     imports: [wasm],
   });
   ledger = new starstream.Ledger("http://ledger", { fetch: node.fetch });
@@ -114,22 +115,23 @@ afterAll(async () => {
 
 test("genesis", async () => {
   expect(await ledger.getNetworkName()).toBe("dev");
-  expect(await ledger.getBlock(0n)).toBeUndefined();
 
-  const outputs = await ledger.getGenesisOutputs();
-  expect(outputs).toHaveLength(1);
-  const [output] = outputs;
+  const [transaction, ...rest] = await ledger.getGenesisTransactions();
+  expect(rest).toEqual([]);
+  const envelope = await ledger.getTransactionEnvelope(transaction);
+  expect(envelope).toBeDefined();
+  expect(await ledger.getBlock(0n)).toEqual([envelope]);
+  const tx = await ledger.getTransaction(transaction);
+  expect(tx?.inputs).toEqual([]);
+  expect(tx?.outputs).toHaveLength(1);
+  const [output] = tx!.outputs;
   expect(output.contract).toEqual(contract);
   expect(output.instance).toBe("score-progress");
   expect(output.methods).toHaveLength(6);
   expect(output.state).not.toHaveLength(0);
 
-  expect(await ledger.getOutput({ transaction: undefined, index: 0 })).toEqual(
-    output,
-  );
-  expect(
-    await ledger.getOutput({ transaction: undefined, index: 1 }),
-  ).toBeUndefined();
+  expect(await ledger.getOutput({ transaction, index: 0 })).toEqual(output);
+  expect(await ledger.getOutput({ transaction, index: 1 })).toBeUndefined();
 
   expect(await ledger.getWit()).toContain("get-name: func() -> string;");
   const witWasm = await ledger.getWitWasm();
@@ -221,6 +223,7 @@ test("genesis failure", async () => {
       genesis: {
         scripts: [{ contract, script: "example" }],
       },
+      genesisKey: ADMIN_SEED,
     }),
   ).rejects.toThrow(
     `contract \`${starstream.encodeDigest(contract)}\` not imported`,
@@ -238,6 +241,7 @@ test("genesis failure", async () => {
           } as starstream.GenesisScript,
         ],
       },
+      genesisKey: ADMIN_SEED,
     }),
   ).rejects.toThrow("unknown field `arg`");
 });
@@ -264,7 +268,7 @@ test("cancel the body of a missing UTXO WIT", async () => {
       new Response(new ReadableStream({ cancel }), { status: 404 }),
   });
   expect(
-    await client.getUtxoWit({ transaction: undefined, index: 0 }),
+    await client.getUtxoWit({ transaction: new Uint8Array(32), index: 0 }),
   ).toBeUndefined();
   expect(cancel).toHaveBeenCalledOnce();
 });
@@ -368,7 +372,8 @@ test("contract and UTXO method calls", async () => {
   expect(envelope).toBeInstanceOf(Uint8Array);
   expect(await ledger.getBlock(height + 2n)).toEqual([envelope]);
 
-  const genesis = { transaction: undefined, index: 0 };
+  const [genesisTransaction] = await ledger.getGenesisTransactions();
+  const genesis = { transaction: genesisTransaction, index: 0 };
   expect(await ledger.getUtxoWit(genesis)).toContain(
     "get-chips: func() -> u64;",
   );
@@ -443,7 +448,7 @@ test("contract and UTXO method calls", async () => {
       txPath,
       starstream.encodeDigest(contract),
       "update",
-      ":0",
+      `${starstream.encodeDigest(genesisTransaction)}:0`,
     ),
   ).toBe("()");
   const transaction = await starstream.digest(await readFile(txPath));

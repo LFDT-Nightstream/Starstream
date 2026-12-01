@@ -2,13 +2,13 @@ use core::net::SocketAddr;
 use core::str::FromStr as _;
 use core::time::Duration;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use anyhow::{Context as _, bail};
 use bytes::{Bytes, BytesMut};
 use coset::{CoseSign1Builder, HeaderBuilder, TaggedCborSerializable as _, iana};
-use ed25519_dalek::Signer as _;
+use ed25519_dalek::{Signer as _, SigningKey};
 use http::header::{
     ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS, ACCESS_CONTROL_ALLOW_ORIGIN,
     ACCESS_CONTROL_MAX_AGE, ACCESS_CONTROL_REQUEST_HEADERS, ACCESS_CONTROL_REQUEST_METHOD, ALLOW,
@@ -24,7 +24,9 @@ use starstream_ledger::client::http::{
     build_transaction_get_request,
 };
 use starstream_ledger::client::runtime::{Client, call_coordination_script, compile_contract};
-use starstream_ledger::client::{build_fund_envelope, build_publish_envelope};
+use starstream_ledger::client::{
+    build_fund_envelope, build_publish_envelope, build_transaction_envelope,
+};
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
@@ -155,10 +157,22 @@ async fn http() {
             .unwrap(),
         input: None,
     };
-    let genesis = [
-        score_progress_genesis_utxo.clone(),
-        score_progress_genesis_utxo,
-    ];
+    let genesis_key = SigningKey::from_bytes(&[0x47; 32]);
+    let genesis = Transaction {
+        inputs: Vec::default(),
+        outputs: vec![
+            score_progress_genesis_utxo.clone(),
+            score_progress_genesis_utxo,
+        ],
+        events: Vec::default(),
+        proof: Box::default(),
+        nonces: BTreeMap::from([(genesis_key.verifying_key().to_bytes(), 1)]),
+        required_signers: BTreeSet::default(),
+    };
+    let genesis_digest = genesis.digest().unwrap();
+    let genesis_envelope =
+        build_transaction_envelope(genesis_key.clone(), NETWORK, genesis.clone()).unwrap();
+    let genesis_envelope = Bytes::from(genesis_envelope);
 
     let mut engine_config = wasmtime::Config::default();
     starstream_ledger::server::configure_wasmtime(&mut engine_config);
@@ -169,7 +183,7 @@ async fn http() {
         u64::MAX,
         NETWORK,
         ADMIN.verifying_key(),
-        genesis.clone(),
+        [genesis_envelope.clone()],
         CardanoCtx::default(),
     );
     let ledger = Arc::new(ledger);
@@ -322,14 +336,30 @@ async fn http() {
         .await
         .unwrap();
     assert_eq!(nonce, None);
+    let nonce = client
+        .get_account_nonce(&genesis_key.verifying_key())
+        .await
+        .unwrap();
+    assert_eq!(nonce, Some(1));
 
     let block = client.get_block(0).await.unwrap();
-    assert_eq!(block, None);
+    assert_eq!(block, Some(vec![genesis_envelope.clone()]));
     let block = client.get_block(1).await.unwrap();
     assert_eq!(block, None);
 
-    let outputs = client.get_genesis().await.unwrap();
-    assert_eq!(outputs, genesis);
+    let digests = client.get_genesis_transactions().await.unwrap();
+    assert_eq!(digests, [genesis_digest]);
+    let got = client.get_transaction(genesis_digest).await.unwrap();
+    assert_eq!(got, Some(genesis));
+    let envelope = client
+        .get_transaction_envelope(&genesis_digest)
+        .await
+        .unwrap();
+    assert_eq!(envelope, Some(genesis_envelope.clone()));
+    let req = build_transaction_get_request(&api_base, &genesis_digest, None).unwrap();
+    let (parts, body) = http_request(&http, req).await.unwrap();
+    assert_eq!(parts.status, StatusCode::OK);
+    assert_eq!(body, genesis_envelope);
 
     let score_publish_envelope = build_publish_envelope(
         ADMIN.clone(),
@@ -624,7 +654,10 @@ async fn http() {
             ADMIN.clone(),
             NETWORK,
             Transaction {
-                inputs: vec![TransactionInput::genesis(0), TransactionInput::genesis(0)],
+                inputs: vec![
+                    TransactionInput::new(genesis_digest, 0),
+                    TransactionInput::new(genesis_digest, 0),
+                ],
                 outputs: outputs.clone(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
@@ -637,7 +670,7 @@ async fn http() {
     assert_eq!(err.to_string(), "duplicate input");
 
     let tx = Transaction {
-        inputs: vec![TransactionInput::genesis(0)],
+        inputs: vec![TransactionInput::new(genesis_digest, 0)],
         outputs: outputs.clone(),
         events,
         required_signers,
@@ -656,7 +689,7 @@ async fn http() {
     let got = client.get_transaction(tx_digest).await.unwrap();
     assert_eq!(got.unwrap(), tx);
     let tip = client
-        .get_coroutine_tip(&TransactionInput::genesis(0))
+        .get_coroutine_tip(&TransactionInput::new(genesis_digest, 0))
         .await
         .unwrap();
     assert_eq!(tip, None);
@@ -747,7 +780,7 @@ async fn http() {
     assert_eq!(body, include_str!("../wit/ledger.wit"));
 
     let rx = client
-        .call_utxo_method(&TransactionInput::genesis(1), "get-chips", &[])
+        .call_utxo_method(&TransactionInput::new(genesis_digest, 1), "get-chips", &[])
         .await
         .expect("genesis output must remain callable");
     assert_eq!(rx, [42].as_slice());
@@ -759,7 +792,7 @@ async fn http() {
     assert_eq!(rx, [42].as_slice());
 
     let mut tx = Transaction {
-        inputs: vec![TransactionInput::genesis(1)],
+        inputs: vec![TransactionInput::new(genesis_digest, 1)],
         outputs,
         events: Vec::default(),
         proof: Box::default(),
@@ -805,7 +838,7 @@ async fn http() {
     let got = client.get_transaction(tx_digest).await.unwrap();
     assert_eq!(got.unwrap(), tx);
     let tip = client
-        .get_coroutine_tip(&TransactionInput::genesis(1))
+        .get_coroutine_tip(&TransactionInput::new(genesis_digest, 1))
         .await
         .unwrap();
     assert_eq!(tip, Some(TransactionInput::new(tx_digest, 0)));

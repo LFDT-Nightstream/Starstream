@@ -101,7 +101,7 @@ starstream ledger [--url URL] [--pool-idle-timeout SECONDS] <COMMAND>
 ```
 
 - **`starstream node`** runs a development ledger node serving the ledger
-  HTTP API, optionally with a genesis UTXO set built from coordination
+  HTTP API, optionally with genesis transactions produced by coordination
   scripts. Also available as the standalone `starstream-ledger-node`
   binary.
 - **`starstream ledger`** is the client: it manages keys and accounts,

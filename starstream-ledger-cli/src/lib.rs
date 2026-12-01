@@ -17,6 +17,7 @@ use hyper_util::rt::{TokioExecutor, TokioTimer};
 use rand_core::OsRng;
 use sha2::{Digest as _, Sha256};
 use starstream_ledger::client::http::ClientBuilder;
+use starstream_ledger::client::parse_signing_key;
 use starstream_ledger::client::runtime::UtxoCtx;
 use starstream_ledger::client::runtime::{Client, Ctx, call_coordination_script, compile_contract};
 use starstream_ledger::{
@@ -82,7 +83,7 @@ enum Command {
         path: PathBuf,
     },
 
-    /// Print the genesis outputs.
+    /// Print the digests of the genesis transactions, one per line.
     Genesis,
 
     /// Manage signing keys.
@@ -235,9 +236,8 @@ enum ScriptCommand {
         /// Script to call.
         script: Box<str>,
 
-        /// Script arguments. UTXO parameters are given as `[TRANSACTION]:INDEX` input
-        /// references, where `TRANSACTION` is a digest as multibase multihash or `sha256:HEX`
-        /// and an empty `TRANSACTION` refers to the genesis block.
+        /// Script arguments. UTXO parameters are given as `TRANSACTION:INDEX` input
+        /// references, where `TRANSACTION` is a digest as multibase multihash or `sha256:HEX`.
         /// All other parameters are WAVE-encoded.
         args: Vec<Box<str>>,
     },
@@ -264,7 +264,7 @@ impl<T: Client> Client for ImportClient<'_, T> {
 #[derive(Debug, Subcommand)]
 enum CoroutineCommand {
     /// Print the unspent output at the tip of the coroutine created by a UTXO,
-    /// as `[TRANSACTION]:INDEX`.
+    /// as `TRANSACTION:INDEX`.
     Tip {
         #[command(flatten)]
         utxo: UtxoArgs,
@@ -301,9 +301,9 @@ enum TransactionCommand {
 #[derive(Debug, clap::Args)]
 struct UtxoArgs {
     /// Digest of the transaction that produced the UTXO, either as multibase multihash
-    /// or `sha256:HEX`, defaults to the genesis block.
-    #[arg(long, value_name = "DIGEST", value_parser = parse_digest)]
-    transaction: Option<[u8; 32]>,
+    /// or `sha256:HEX`.
+    #[arg(value_parser = parse_digest)]
+    transaction: [u8; 32],
 
     /// Index of the UTXO in the transaction outputs.
     index: u32,
@@ -379,9 +379,7 @@ async fn read_signing_key(path: &Path) -> anyhow::Result<SigningKey> {
         .await
         .with_context(|| format!("failed to read signing key from `{}`", path.display()))?;
     let key = Zeroizing::new(key);
-    let mut buf = Zeroizing::new([0u8; 32]);
-    hex::decode_to_slice(key.trim(), &mut *buf).context("key hex is not valid")?;
-    Ok(SigningKey::from_bytes(&buf))
+    parse_signing_key(&key).with_context(|| format!("failed to parse `{}`", path.display()))
 }
 
 fn parse_digest(s: &str) -> anyhow::Result<[u8; 32]> {
@@ -398,11 +396,8 @@ fn parse_digest(s: &str) -> anyhow::Result<[u8; 32]> {
 fn parse_input(s: &str) -> anyhow::Result<TransactionInput> {
     let (transaction, index) = s
         .rsplit_once(':')
-        .context("input must be formatted as `[TRANSACTION]:INDEX`")?;
+        .context("input must be formatted as `TRANSACTION:INDEX`")?;
     let index = index.parse().context("input index is not valid")?;
-    if transaction.is_empty() {
-        return Ok(TransactionInput::genesis(index));
-    }
     let transaction = parse_digest(transaction).context("transaction digest is not valid")?;
     Ok(TransactionInput::new(transaction, index))
 }
@@ -519,14 +514,15 @@ async fn exec(args: Args) -> anyhow::Result<()> {
                 .context("failed to write digest to stdout")
         }
         Command::Genesis => {
-            let outputs = client.get_genesis().await?;
-            let outputs = toml::Value::try_from(outputs).context("failed to encode TOML")?;
-            let genesis = toml::Table::from_iter([("outputs".to_string(), outputs)]);
-            let genesis = toml::to_string_pretty(&genesis).context("failed to encode TOML")?;
+            let digests = client.get_genesis_transactions().await?;
+            let digests = digests
+                .iter()
+                .map(|digest| format!("{}\n", encode_digest(digest)))
+                .collect::<String>();
             stdout()
-                .write_all(genesis.as_bytes())
+                .write_all(digests.as_bytes())
                 .await
-                .context("failed to write genesis to stdout")
+                .context("failed to write genesis transaction digests to stdout")
         }
         Command::Contract(ContractCommand::Publish {
             key,
@@ -760,7 +756,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             else {
                 bail!("coroutine not found")
             };
-            let transaction = transaction.as_ref().map(encode_digest).unwrap_or_default();
+            let transaction = encode_digest(&transaction);
             stdout()
                 .write_all(format!("{transaction}:{index}\n").as_bytes())
                 .await

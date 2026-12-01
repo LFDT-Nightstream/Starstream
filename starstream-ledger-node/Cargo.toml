@@ -48,3 +48,4 @@ tracing-subscriber = { workspace = true, features = [
     "tracing-log",
 ] }
 wasmtime = { workspace = true }
+zeroize = { workspace = true, features = ["alloc"] }

@@ -28,7 +28,7 @@ interface types {
     }
 
     record transaction-input {
-        transaction: option<list<u8, 32>>,
+        transaction: list<u8, 32>,
         index: u32,
     }
 
@@ -94,9 +94,7 @@ interface coroutine {
 }
 
 interface genesis {
-    use types.{transaction-output};
-
-    get-outputs: func() -> list<transaction-output>;
+    get-transactions: func() -> list<list<u8, 32>>;
 }
 
 interface network {

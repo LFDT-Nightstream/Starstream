@@ -19,8 +19,10 @@ use tracing::error;
 use wasmtime::component::{Component, ResourceTable};
 use wasmtime::error::Context as _;
 
+use crate::cose::read_envelope;
 use crate::wrpc::bindings;
-use crate::{Block, CardanoCtx, TransactionOutput, parse_digest};
+use crate::wrpc::bindings::starstream::ledger::types::GetError;
+use crate::{Action, Block, CardanoCtx, Message, TransactionOutput, parse_digest};
 
 #[cfg(feature = "genesis")]
 mod genesis;
@@ -85,10 +87,10 @@ struct Contract {
     utxo_wits: HashMap<Box<str>, (Bytes, Bytes)>,
 }
 
-/// Reference to a transaction output, `transaction` is `None` for genesis.
+/// Reference to a transaction output.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 struct OutputRef {
-    transaction: Option<[u8; 32]>,
+    transaction: [u8; 32],
     index: u32,
 }
 
@@ -106,14 +108,10 @@ struct Transaction {
     encoded: Bytes,
 }
 
-struct Genesis {
-    outputs: RwLock<Box<[Option<Utxo>]>>,
-    encoded: Bytes,
-}
-
 /// Starstream ledger
 pub struct Ledger {
     engine: wasmtime::Engine,
+    /// Blocks by height, the first of which, at height `0`, is genesis.
     blocks: RwLock<Vec<Block>>,
     contracts: RwLock<HashMap<[u8; 32], Arc<Contract>>>,
     accounts: RwLock<HashMap<VerifyingKey, Account>>,
@@ -121,7 +119,8 @@ pub struct Ledger {
     /// Tips of the unspent coroutines, keyed by the output that created them.
     coroutines: RwLock<HashMap<OutputRef, OutputRef>>,
     admin: AdminAccount,
-    genesis: Genesis,
+    /// Digests of the genesis transactions, in order.
+    genesis: Box<[[u8; 32]]>,
     network: Arc<str>,
     cardano: CardanoCtx,
     max_requests: u32,
@@ -134,13 +133,22 @@ impl Ledger {
     ///
     /// Each UTXO method call over `/rpc` runs with `fuel` units of fuel.
     /// `engine` must be configured with [`configure_wasmtime`].
+    ///
+    /// `genesis` are the envelopes of the genesis transactions, which make up
+    /// block `0`. Their nonces are recorded like those of any transaction.
+    ///
+    /// Panics if a genesis envelope is invalid, is bound to another network or
+    /// does not hold a transaction, or if a genesis transaction has inputs,
+    /// requires signers, does not carry exactly one nonce per signer, each
+    /// higher than the signer's last one, or has an output that continues an
+    /// input.
     pub fn new(
         engine: wasmtime::Engine,
         max_requests: u32,
         fuel: u64,
         network: impl Into<Arc<str>>,
         admin: VerifyingKey,
-        genesis: impl Into<Box<[TransactionOutput]>>,
+        genesis: impl IntoIterator<Item = Bytes>,
         cardano: CardanoCtx,
     ) -> Self {
         let max_requests = usize::try_from(max_requests)
@@ -150,38 +158,93 @@ impl Ledger {
             key: admin,
             last_nonce: AtomicU64::default(),
         };
-        let genesis: Vec<bindings::starstream::ledger::types::TransactionOutput> =
-            genesis.into().into_iter().map(Into::into).collect();
-        let mut encoded = BytesMut::new();
-        wrpc::pack(&genesis, &mut encoded).expect("failed to encode genesis");
-        let mut coroutines = HashMap::with_capacity(genesis.len());
-        let outputs = (0..)
-            .zip(genesis)
-            .map(|(index, output)| {
-                let coroutine = OutputRef {
-                    transaction: None,
-                    index,
-                };
-                coroutines.insert(coroutine, coroutine);
-                Some(Utxo {
-                    coroutine,
-                    output: Arc::new(output.into()),
+        let mut accounts: HashMap<VerifyingKey, Account> = HashMap::default();
+        let mut transactions = HashMap::default();
+        let mut coroutines = HashMap::default();
+        let mut digests = Vec::default();
+        let mut actions = Vec::default();
+        let network = network.into();
+        for envelope in genesis {
+            let (signers, payload) =
+                read_envelope(&envelope).expect("failed to read genesis envelope");
+            assert_eq!(
+                *payload.network, *network,
+                "genesis envelope is bound to another network"
+            );
+            let Message::Transaction(transaction) = payload.message else {
+                panic!("genesis envelope does not hold a transaction");
+            };
+            assert!(
+                transaction.inputs.is_empty(),
+                "genesis transaction has inputs"
+            );
+            assert!(
+                transaction.required_signers.is_empty(),
+                "genesis transaction requires signers"
+            );
+            for (key, nonce) in &transaction.nonces {
+                let signer = signers
+                    .iter()
+                    .find(|signer| signer.as_bytes() == key)
+                    .expect("genesis transaction nonce has no signer");
+                let last_nonce = accounts.entry(*signer).or_default().last_nonce.get_mut();
+                assert!(
+                    nonce > last_nonce,
+                    "genesis transaction nonce is not higher than its signer's last one"
+                );
+                *last_nonce = *nonce;
+            }
+            for signer in &signers {
+                assert!(
+                    transaction.nonces.contains_key(signer.as_bytes()),
+                    "genesis transaction signer has no nonce"
+                );
+            }
+            for output in &transaction.outputs {
+                assert_eq!(output.input, None, "genesis output continues an input");
+            }
+            let digest = transaction
+                .digest()
+                .expect("failed to compute genesis transaction digest");
+            let transaction = bindings::starstream::ledger::types::Transaction::from(transaction);
+            let mut encoded = BytesMut::default();
+            wrpc::pack((Ok::<_, GetError>(&transaction),), &mut encoded)
+                .expect("failed to encode genesis transaction");
+            let outputs = (0..)
+                .zip(transaction.outputs)
+                .map(|(index, output)| {
+                    let coroutine = OutputRef {
+                        transaction: digest,
+                        index,
+                    };
+                    coroutines.insert(coroutine, coroutine);
+                    Some(Utxo {
+                        coroutine,
+                        output: Arc::new(output.into()),
+                    })
                 })
-            })
-            .collect();
+                .collect();
+            let transaction = Transaction {
+                outputs,
+                envelope: envelope.clone(),
+                encoded: encoded.freeze(),
+            };
+            transactions.insert(digest, transaction);
+            digests.push(digest);
+            actions.push(Action::Transaction(envelope));
+        }
         Self {
             engine,
-            blocks: RwLock::default(),
+            blocks: RwLock::new(vec![Block {
+                actions: actions.into(),
+            }]),
             contracts: RwLock::default(),
-            accounts: RwLock::default(),
-            transactions: RwLock::default(),
+            accounts: RwLock::new(accounts),
+            transactions: RwLock::new(transactions),
             coroutines: RwLock::new(coroutines),
             admin,
-            genesis: Genesis {
-                outputs: RwLock::new(outputs),
-                encoded: encoded.freeze(),
-            },
-            network: network.into(),
+            genesis: digests.into(),
+            network,
             cardano,
             max_requests: max_requests as _,
             permits: Semaphore::new(max_requests),

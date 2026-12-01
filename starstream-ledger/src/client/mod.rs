@@ -1,17 +1,27 @@
 //! Starstream ledger client.
 
-use anyhow::Context as _;
+use anyhow::{Context as _, bail};
 use coset::{
     CoseSign1Builder, CoseSignBuilder, CoseSignatureBuilder, TaggedCborSerializable as _, iana,
 };
 use ed25519_dalek::{Signer as _, SigningKey};
 use wasmtime::component::Val;
+use zeroize::Zeroizing;
 
 use crate::{Envelope, Fund, Message, Publish, Transaction, TransactionInput};
 
 #[cfg(feature = "http")]
 pub mod http;
 pub mod runtime;
+
+/// Parse a hex-encoded Ed25519 signing key, ignoring surrounding whitespace.
+pub fn parse_signing_key(key: &str) -> anyhow::Result<SigningKey> {
+    let mut buf = Zeroizing::new([0u8; 32]);
+    if hex::decode_to_slice(key.trim(), &mut *buf).is_err() {
+        bail!("invalid signing key: expected 64 hex characters");
+    }
+    Ok(SigningKey::from_bytes(&buf))
+}
 
 /// Build a signed `COSE_Sign` envelope.
 fn build_sign_envelope(key: SigningKey, payload: impl Into<Vec<u8>>) -> anyhow::Result<Vec<u8>> {

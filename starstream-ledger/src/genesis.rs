@@ -11,9 +11,11 @@ use wasmtime::{Engine, Store};
 use wasmtime_wizer::Wizer;
 
 use crate::client::runtime::{Client, Contract, Ctx, call_coordination_script, compile_contract};
-use crate::{CardanoCtx, TransactionInput, TransactionOutput, encode_digest, parse_digest};
+use crate::{
+    CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest, parse_digest,
+};
 
-/// Coordination script call producing genesis outputs.
+/// Coordination script call producing a genesis transaction.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GenesisScript {
@@ -56,7 +58,7 @@ impl Client for GenesisClient<'_> {
 }
 
 /// Run the scripts of `genesis` using `engine`, resolving contracts in `imported`
-/// by their digest, and return the outputs they create.
+/// by their digest, and return the transaction each one produces, in order.
 ///
 /// `engine` must be configured with [`crate::configure_wasmtime`].
 pub async fn build_genesis(
@@ -64,10 +66,10 @@ pub async fn build_genesis(
     genesis: Genesis,
     imported: &HashMap<[u8; 32], Bytes>,
     cardano: CardanoCtx,
-) -> anyhow::Result<Vec<TransactionOutput>> {
+) -> anyhow::Result<Vec<Transaction>> {
     let wizer = Wizer::new();
     let mut contracts: HashMap<_, Contract> = HashMap::with_capacity(imported.len());
-    let mut outputs = Vec::default();
+    let mut transactions = Vec::with_capacity(genesis.scripts.len());
     for GenesisScript {
         contract,
         script,
@@ -115,6 +117,7 @@ pub async fn build_genesis(
             cardano,
             ..Ctx::default()
         };
+        // TODO: Prove genesis transactions
         let (tx, execution) = call_coordination_script(
             &mut Store::new(engine, ctx),
             &GenesisClient(imported),
@@ -132,7 +135,7 @@ pub async fn build_genesis(
         if let Err(err) = execution {
             warn!(?err, "failed to check execution trace");
         }
-        outputs.extend(tx.outputs);
+        transactions.push(tx);
     }
-    Ok(outputs)
+    Ok(transactions)
 }

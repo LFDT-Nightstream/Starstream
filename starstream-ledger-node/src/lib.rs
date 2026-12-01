@@ -11,9 +11,10 @@ use std::sync::Arc;
 use anyhow::{Context as _, anyhow};
 use bytes::Bytes;
 use clap::Parser;
-use ed25519_dalek::VerifyingKey;
+use ed25519_dalek::{SigningKey, VerifyingKey};
 use sha2::{Digest as _, Sha256};
 use starstream_ledger::CardanoCtx;
+use starstream_ledger::client::parse_signing_key;
 use starstream_ledger::genesis::Genesis;
 use starstream_ledger::server::{DEFAULT_FUEL, DEFAULT_IO_TIMEOUT, DEFAULT_MAX_REQUESTS, Ledger};
 use tokio::fs;
@@ -21,6 +22,7 @@ use tokio::net::TcpSocket;
 use tokio::signal;
 use tokio::time::timeout;
 use tracing::{debug, error, info, warn};
+use zeroize::Zeroizing;
 
 #[derive(Debug, Parser)]
 #[command(version, about)]
@@ -57,6 +59,10 @@ pub struct Args {
     /// Path to the genesis file.
     #[arg(long, value_name = "PATH")]
     genesis: Option<PathBuf>,
+
+    /// Path to a file containing the hex-encoded Ed25519 key signing the genesis transactions.
+    #[arg(long, value_name = "PATH", requires = "genesis")]
+    genesis_key: Option<PathBuf>,
 
     /// Paths to contracts used to resolve genesis coordination script calls.
     #[arg(long = "import", value_name = "PATH", requires = "genesis")]
@@ -113,7 +119,7 @@ async fn read_genesis(
 }
 
 fn default_admin_key() -> String {
-    let key = ed25519_dalek::SigningKey::from_bytes(&Sha256::digest("admin").into());
+    let key = SigningKey::from_bytes(&Sha256::digest("admin").into());
     hex::encode(key.verifying_key())
 }
 
@@ -141,6 +147,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         shutdown_timeout,
         io_timeout,
         genesis,
+        genesis_key,
         imports,
         cardano_block_height,
         cardano_current_slot,
@@ -157,6 +164,17 @@ async fn exec(args: Args) -> anyhow::Result<()> {
     } else {
         (Genesis::default(), HashMap::default())
     };
+    let genesis_key = if let Some(path) = genesis_key {
+        let key = fs::read_to_string(&path)
+            .await
+            .with_context(|| format!("failed to read signing key from `{}`", path.display()))?;
+        let key = Zeroizing::new(key);
+        let key = parse_signing_key(&key)
+            .with_context(|| format!("failed to parse `{}`", path.display()))?;
+        Some(key)
+    } else {
+        None
+    };
 
     let ledger = Ledger::with_genesis(
         wasmtime::Config::default(),
@@ -164,6 +182,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         fuel,
         network,
         admin,
+        genesis_key,
         genesis,
         &imported,
         cardano,

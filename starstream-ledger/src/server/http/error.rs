@@ -379,10 +379,14 @@ impl RpcGetError {
 
 #[derive(Debug, Error)]
 pub enum UtxoQueryError {
-    #[error("unknown query parameter `{0}`, expected `index` and optionally `transaction`")]
+    #[error("unknown query parameter `{0}`, expected `transaction` and `index`")]
     UnknownParameter(Box<str>),
     #[error("query parameter `{0}` specified more than once")]
     DuplicateParameter(Box<str>),
+    #[error("`transaction` and `index` query parameters missing")]
+    Missing,
+    #[error("`transaction` query parameter missing")]
+    TransactionMissing,
     #[error("`index` query parameter missing")]
     IndexMissing,
     #[error("failed to parse transaction digest: {0}")]

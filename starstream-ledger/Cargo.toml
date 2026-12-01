@@ -17,7 +17,7 @@ required-features = ["client", "http", "server", "tcp"]
 
 [features]
 default = ["client", "genesis", "http", "proving", "server", "tcp"]
-client = ["dep:wasmtime-wizer"]
+client = ["dep:wasmtime-wizer", "dep:zeroize"]
 http = [
     "dep:form_urlencoded",
     "dep:http-body",
@@ -89,6 +89,7 @@ wasmtime-wizer = { workspace = true, optional = true, features = [
 wit-component = { workspace = true, optional = true }
 wit-parser = { workspace = true, optional = true }
 wrpc = { workspace = true, features = ["wasmtime"] }
+zeroize = { workspace = true, optional = true }
 
 [build-dependencies]
 anyhow = { workspace = true, optional = true }

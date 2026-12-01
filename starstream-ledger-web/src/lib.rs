@@ -22,16 +22,19 @@ use std::sync::{Once, OnceLock};
 
 use anyhow::{Context as _, bail};
 use bytes::Bytes;
-use ed25519_dalek::VerifyingKey;
+use ed25519_dalek::{SigningKey, VerifyingKey};
 use http::header::CONTENT_LENGTH;
 use http::{HeaderMap, StatusCode};
 use http_body_util::BodyExt as _;
-use serde::Deserialize;
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer};
 use sha2::{Digest as _, Sha256};
 use starstream_ledger::CardanoCtx;
+use starstream_ledger::client::parse_signing_key;
 use starstream_ledger::genesis::Genesis;
 use starstream_ledger::server::{DEFAULT_FUEL, DEFAULT_MAX_REQUESTS, Ledger, build_text_response};
 use starstream_runtime_web::{block_on, configure_wasmtime, disable_cranelift_profiler};
+use zeroize::Zeroizing;
 
 mod body;
 use body::*;
@@ -66,12 +69,25 @@ struct Config {
     admin: [u8; 32],
     #[serde(default)]
     genesis: Genesis,
+    #[serde(default, deserialize_with = "deserialize_genesis_key")]
+    genesis_key: Option<SigningKey>,
     max_requests: Option<u32>,
     fuel: Option<u64>,
     #[serde(default)]
     cardano_block_height: i64,
     #[serde(default)]
     cardano_current_slot: i64,
+}
+
+fn deserialize_genesis_key<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<SigningKey>, D::Error> {
+    let Some(key) = Option::<String>::deserialize(deserializer)? else {
+        return Ok(None);
+    };
+    let key = Zeroizing::new(key);
+    let key = parse_signing_key(&key).map_err(D::Error::custom)?;
+    Ok(Some(key))
 }
 
 fn report_error(err: &str) {
@@ -116,6 +132,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
         network,
         admin,
         genesis,
+        genesis_key,
         max_requests,
         fuel,
         cardano_block_height,
@@ -135,6 +152,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
             fuel.unwrap_or(DEFAULT_FUEL),
             network,
             admin,
+            genesis_key,
             genesis,
             imports,
             cardano,
@@ -252,16 +270,16 @@ pub unsafe extern "C" fn ledger_import(wasm: *mut u8, len: usize) -> i32 {
 }
 
 /// Start the ledger with a JSON-encoded config: the `network`, the
-/// hex-encoded `admin` key and optionally the `genesis`, `max_requests`,
-/// `fuel`, `cardano_block_height` and `cardano_current_slot`, defaulting to
-/// those of `starstream-ledger-node`.
+/// hex-encoded `admin` key and optionally the `genesis` with the hex-encoded
+/// `genesis_key` signing it, `max_requests`, `fuel`, `cardano_block_height`
+/// and `cardano_current_slot`, defaulting to those of `starstream-ledger-node`.
 ///
 /// # Safety
 ///
 /// `config` must be the result of `ledger_alloc(len)`, written in full.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ledger_start(config: *mut u8, len: usize) -> i32 {
-    let config = unsafe { take(config, len) };
+    let config = Zeroizing::new(unsafe { take(config, len) });
     report(|| start(&config))
 }
 

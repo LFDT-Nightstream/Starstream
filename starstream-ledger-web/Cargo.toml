@@ -30,3 +30,4 @@ starstream-runtime = { workspace = true, features = [
 ] }
 starstream-runtime-web = { workspace = true }
 wasmtime = { workspace = true }
+zeroize = { workspace = true, features = ["alloc"] }

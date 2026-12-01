@@ -271,7 +271,6 @@ async fn cli() {
         &format!("http://{addr}"),
         "utxo",
         "wit",
-        "--transaction",
         &tx_digest,
         "0",
     ])
@@ -303,7 +302,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "get-chips",
@@ -317,7 +315,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "plus-chips",
