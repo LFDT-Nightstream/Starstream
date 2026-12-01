@@ -64,24 +64,23 @@ impl Stackified<'_> {
         let sink = &mut self.code;
 
         // Basic function header
-        let locals;
-        match self.mode {
+        let locals = match self.mode {
             AsyncMode::Sync => {
                 self.ty = FuncType::new(func.params.iter().copied(), func.results.iter().copied());
-                locals = crate::RleLocals::from_iter(func.locals.iter().copied());
+                crate::RleLocals::from_iter(func.locals.iter().copied())
             }
             AsyncMode::AsyncStart { .. } => {
                 // TODO: conform to wasm-component async ABI...?
                 // For now, our async functions always have no returns anyways, so we don't have to deal with that yet.
                 assert!(func.results.is_empty());
                 self.ty = FuncType::new(func.params.iter().copied(), [ValType::I32]);
-                locals = crate::RleLocals::from_iter(func.locals.iter().copied());
+                crate::RleLocals::from_iter(func.locals.iter().copied())
             }
             AsyncMode::AsyncContinuation => {
                 // Erase all parameters and turn them into normal locals (written by the resume code).
-                locals = crate::RleLocals::from_iter(func.params_and_locals());
+                crate::RleLocals::from_iter(func.params_and_locals())
             }
-        }
+        };
         locals.encode(sink);
 
         // Simultaneously SCC split (loop detect) & toposort with Tarjan's algorithm.
