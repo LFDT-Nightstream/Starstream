@@ -61,7 +61,7 @@ fn check_files(files: Vec<String>) -> miette::Result<()> {
             "failed to format {} file{}",
             style::INFO.bold().apply_to(total),
             style::r_if_then(total > 1, "s")
-        )
+        );
     }
 }
 
