@@ -20,7 +20,7 @@ export interface RuntimeWebImports extends WebAssembly.ModuleImports {
 }
 
 /**
- * Imports for an instance that never runs guest code, sleeps or blocks, so
+ * Imports for an instance that never runs guest code or blocks, so
  * never calls them. Unlike `RuntimeWeb`, they do not require JSPI.
  */
 export const unusedImports: RuntimeWebImports = {
