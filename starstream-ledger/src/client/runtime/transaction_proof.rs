@@ -10,7 +10,11 @@ use super::*;
 
 #[derive(Encode, Decode)]
 struct SubmittedProof {
-    #[n(0)]
+    #[cbor(
+        n(0),
+        encode_with = "crate::encode_cbor_digest",
+        decode_with = "crate::decode_cbor_digest"
+    )]
     contract: [u8; 32],
     #[n(1)]
     script: String,
