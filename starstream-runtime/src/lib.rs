@@ -2189,10 +2189,23 @@ impl<T: Host> Contract<T> {
             .component()
             .get_export_index(None, name)
             .context("export not found")?;
+        let params = ty
+            .params()
+            .map(|(name, ty)| {
+                ScriptValueType::new::<T>(ty)
+                    .with_context(|| format!("unsupported parameter `{name}`"))
+            })
+            .collect::<wasmtime::Result<_>>()?;
+        let results = ty
+            .results()
+            .map(|ty| ScriptValueType::new::<T>(ty).context("unsupported result"))
+            .collect::<wasmtime::Result<_>>()?;
         Ok(CoordinationScriptExport {
             ty,
             idx,
             name: name.into(),
+            params,
+            results,
         })
     }
 
@@ -2529,11 +2542,152 @@ impl MethodExport {
     }
 }
 
+/// Type of a value a coordination script takes or returns.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ScriptValueType {
+    Bool,
+    S8,
+    U8,
+    S16,
+    U16,
+    S32,
+    U32,
+    S64,
+    U64,
+    Record(Vec<(Box<str>, ScriptValueType)>),
+    Tuple(Vec<ScriptValueType>),
+    Variant(Vec<(Box<str>, Option<ScriptValueType>)>),
+    Option(Box<ScriptValueType>),
+    Result {
+        ok: Option<Box<ScriptValueType>>,
+        err: Option<Box<ScriptValueType>>,
+    },
+    /// An owned or borrowed UTXO handle.
+    Utxo,
+    /// An owned or borrowed token handle.
+    Token,
+}
+
+impl ScriptValueType {
+    fn new<T: Host>(ty: Type) -> wasmtime::Result<Self> {
+        match ty {
+            Type::Bool => Ok(Self::Bool),
+            Type::S8 => Ok(Self::S8),
+            Type::U8 => Ok(Self::U8),
+            Type::S16 => Ok(Self::S16),
+            Type::U16 => Ok(Self::U16),
+            Type::S32 => Ok(Self::S32),
+            Type::U32 => Ok(Self::U32),
+            Type::S64 => Ok(Self::S64),
+            Type::U64 => Ok(Self::U64),
+            Type::Record(ty) => {
+                let fields = ty
+                    .fields()
+                    .map(|field| {
+                        let ty = Self::new::<T>(field.ty)
+                            .with_context(|| format!("unsupported field `{}`", field.name))?;
+                        Ok((field.name.into(), ty))
+                    })
+                    .collect::<wasmtime::Result<_>>()?;
+                Ok(Self::Record(fields))
+            }
+            Type::Tuple(ty) => {
+                let types = ty
+                    .types()
+                    .enumerate()
+                    .map(|(i, ty)| {
+                        Self::new::<T>(ty).with_context(|| format!("unsupported element {i}"))
+                    })
+                    .collect::<wasmtime::Result<_>>()?;
+                Ok(Self::Tuple(types))
+            }
+            Type::Variant(ty) => {
+                let cases = ty
+                    .cases()
+                    .map(|case| {
+                        let ty = case
+                            .ty
+                            .map(Self::new::<T>)
+                            .transpose()
+                            .with_context(|| format!("unsupported case `{}`", case.name))?;
+                        Ok((case.name.into(), ty))
+                    })
+                    .collect::<wasmtime::Result<_>>()?;
+                Ok(Self::Variant(cases))
+            }
+            Type::Option(ty) => {
+                let ty = Self::new::<T>(ty.ty()).context("unsupported case `some`")?;
+                Ok(Self::Option(Box::new(ty)))
+            }
+            Type::Result(ty) => {
+                let ok = ty
+                    .ok()
+                    .map(Self::new::<T>)
+                    .transpose()
+                    .context("unsupported case `ok`")?;
+                let err = ty
+                    .err()
+                    .map(Self::new::<T>)
+                    .transpose()
+                    .context("unsupported case `err`")?;
+                Ok(Self::Result {
+                    ok: ok.map(Box::new),
+                    err: err.map(Box::new),
+                })
+            }
+            Type::Own(ty) | Type::Borrow(ty)
+                if ty == ResourceType::host::<Utxo<T::UtxoContext>>() =>
+            {
+                Ok(Self::Utxo)
+            }
+            Type::Own(ty) | Type::Borrow(ty) if ty == ResourceType::host::<Token>() => {
+                Ok(Self::Token)
+            }
+            Type::Own(..) | Type::Borrow(..) => bail!("resource is neither a UTXO nor a token"),
+            Type::Float32 => bail!("unsupported type `f32`"),
+            Type::Float64 => bail!("unsupported type `f64`"),
+            Type::Char => bail!("unsupported type `char`"),
+            Type::String => bail!("unsupported type `string`"),
+            Type::List(..) | Type::FixedLengthList(..) => bail!("unsupported type `list`"),
+            Type::Map(..) => bail!("unsupported type `map`"),
+            Type::Enum(..) => bail!("unsupported type `enum`"),
+            Type::Flags(..) => bail!("unsupported type `flags`"),
+            Type::Future(..) => bail!("unsupported type `future`"),
+            Type::Stream(..) => bail!("unsupported type `stream`"),
+            Type::ErrorContext => bail!("unsupported type `error-context`"),
+        }
+    }
+
+    /// Whether this is or contains a UTXO or token handle.
+    #[must_use]
+    pub fn has_handles(&self) -> bool {
+        match self {
+            Self::Utxo | Self::Token => true,
+            Self::Record(fields) => fields.iter().any(|(.., ty)| ty.has_handles()),
+            Self::Tuple(types) => types.iter().any(Self::has_handles),
+            Self::Variant(cases) => cases.iter().flat_map(|(.., ty)| ty).any(Self::has_handles),
+            Self::Option(ty) => ty.has_handles(),
+            Self::Result { ok, err } => ok.iter().chain(err).any(|ty| ty.has_handles()),
+            Self::Bool
+            | Self::S8
+            | Self::U8
+            | Self::S16
+            | Self::U16
+            | Self::S32
+            | Self::U32
+            | Self::S64
+            | Self::U64 => false,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CoordinationScriptExport {
     ty: types::ComponentFunc,
     idx: ComponentExportIndex,
     name: Arc<str>,
+    params: Arc<[ScriptValueType]>,
+    results: Arc<[ScriptValueType]>,
 }
 
 impl CoordinationScriptExport {
@@ -2545,6 +2699,18 @@ impl CoordinationScriptExport {
     #[must_use]
     pub fn name(&self) -> &Arc<str> {
         &self.name
+    }
+
+    /// Types of the parameters, in the order of [`Self::ty`].
+    #[must_use]
+    pub fn params(&self) -> &[ScriptValueType] {
+        &self.params
+    }
+
+    /// Types of the results, in the order of [`Self::ty`].
+    #[must_use]
+    pub fn results(&self) -> &[ScriptValueType] {
+        &self.results
     }
 }
 

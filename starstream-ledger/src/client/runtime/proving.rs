@@ -155,9 +155,6 @@ impl Tracing {
                                 | Type::U32
                                 | Type::S64
                                 | Type::U64
-                                | Type::Float32
-                                | Type::Float64
-                                | Type::Char
                                 | Type::Own(_)
                                 | Type::Borrow(_)
                         )),
