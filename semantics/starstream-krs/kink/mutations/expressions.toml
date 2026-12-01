@@ -1,0 +1,231 @@
+[[mutation]]
+id = "exclusive-upper-bound"
+misunderstanding = "Boolean less-than-or-equal excludes equality."
+expect = "kill"
+[[mutation.edit]]
+rule = "less-equal"
+find = "(notBool Lhs:Bool) orBool Rhs:Bool"
+replace = "(notBool Lhs:Bool) andBool Rhs:Bool"
+
+[[mutation]]
+id = "negation-is-identity"
+misunderstanding = "Logical negation preserves its operand."
+expect = "kill"
+[[mutation.edit]]
+rule = "negate"
+find = "=> notBool Value:Bool"
+replace = "=> Value:Bool"
+
+[[mutation]]
+id = "skip-required-rhs"
+misunderstanding = "Disjunction also short-circuits when its left operand is false."
+expect = "kill"
+[[mutation.edit]]
+rule = "or-false"
+find = "=> Rhs:Expr"
+replace = "=> false"
+
+[[mutation]]
+id = "skip-else-if-chain"
+misunderstanding = "An else-if chain can continue without a rule for a false condition."
+expect = "kill"
+[[mutation.edit]]
+rule = "else-if-false"
+delete = true
+
+[[mutation]]
+id = "skip-while-body"
+misunderstanding = "A while loop needs no transition when its condition is true."
+expect = "kill"
+[[mutation.edit]]
+rule = "while-continue"
+delete = true
+
+[[mutation]]
+id = "bind-only-first-argument"
+misunderstanding = "Entry needs no continuation after binding the first argument."
+expect = "kill"
+[[mutation.edit]]
+rule = "after-parameter"
+delete = true
+
+[[mutation]]
+id = "forget-evaluated-call-argument"
+misunderstanding = "Calls need no continuation after evaluating an argument before the last one."
+expect = "kill"
+[[mutation.edit]]
+rule = "save-argument"
+delete = true
+
+[[mutation]]
+id = "skip-imported-script-abi-check"
+misunderstanding = "The compiler can emit a dependency script without checking its flat parameter limit."
+expect = "kill"
+[[mutation.edit]]
+rule = "reject-wide-dependency-script"
+delete = true
+
+[[mutation]]
+id = "skip-imported-boolean-parameter-check"
+misunderstanding = "An integer argument needs no type diagnostic when its imported parameter expects a Boolean."
+expect = "kill"
+[[mutation.edit]]
+rule = "reject-integer-argument-to-imported-bool"
+delete = true
+
+[[mutation]]
+id = "treat-contract-import-as-internal"
+misunderstanding = "A separately compiled contract can be linked without resolving an external component."
+expect = "kill"
+[[mutation.edit]]
+rule = "resolve-contract-import"
+find = "=> 1"
+replace = "=> 0"
+
+[[mutation]]
+id = "skip-anonymous-test"
+misunderstanding = "A selected anonymous test needs no evaluation rule."
+expect = "kill"
+[[mutation.edit]]
+rule = "select-anonymous-test"
+delete = true
+
+[[mutation]]
+id = "public-method-defaults-to-zero"
+misunderstanding = "Calling a public method returns zero without evaluating its body."
+expect = "kill"
+[[mutation.edit]]
+rule = "call-suspended-public-method"
+find = "=> Body:Block ~>"
+replace = "=> 0 ~>"
+
+[[mutation]]
+id = "emit-in-reverse-order"
+misunderstanding = "An event can be inserted before earlier emissions instead of appended."
+expect = "kill"
+[[mutation.edit]]
+rule = "record-event"
+find = "Events:List ListItem(Record:String)"
+replace = "ListItem(Record:String) Events:List"
+
+[[mutation]]
+id = "omit-leading-event-argument"
+misunderstanding = "Only the last argument needs to be recorded when emitting an event."
+expect = "kill"
+[[mutation.edit]]
+rule = "append-event-argument"
+find = "Record:String +String eventArgument ( Parameter:Parameter , Value:Value )"
+replace = "Record:String"
+
+[[mutation]]
+id = "look-up-first-named-test-only"
+misunderstanding = "A test selector never needs to search beyond the first named test."
+expect = "kill"
+[[mutation.edit]]
+rule = "skip-named-test"
+delete = true
+
+[[mutation]]
+id = "swap-empty-event-identifiers"
+misunderstanding = "For an event without arguments, the ABI and event identifiers can be exchanged."
+expect = "kill"
+[[mutation.edit]]
+rule = "emit-empty-event"
+find = "eventName ( Abi:Id , Event:Id )"
+replace = "eventName ( Event:Id , Abi:Id )"
+
+[[mutation]]
+id = "hide-constructor-private-function"
+misunderstanding = "A UTXO constructor can only call functions outside its UTXO declaration."
+expect = "kill"
+[[mutation.edit]]
+rule = "invoke-constructor-with-private-function"
+find = "# localScript ( Function:Id , Helper:Block )"
+replace = "# unlinked"
+[[mutation]]
+id = "omit-implemented-method-export"
+misunderstanding = "An ABI implementation can compile without exporting its method."
+expect = "kill"
+[[mutation.edit]]
+rule = "accept-abi-implementations"
+find = "<utxoMethodExports> _:Int => Count:Int </utxoMethodExports>"
+replace = "<utxoMethodExports> _:Int => 0 </utxoMethodExports>"
+
+[[mutation]]
+id = "collapse-abi-implementation-diagnostics"
+misunderstanding = "One unclassified error is sufficient for an invalid set of ABI implementations."
+expect = "kill"
+[[mutation.edit]]
+rule = "reject-abi-implementations"
+find = "# reject ( Diagnostics:String )"
+replace = '# reject ( "type:unclassified" )'
+[[mutation]]
+id = "omit-annotated-literal-check"
+misunderstanding = "An oversized integer in a typed local can be checked only when control reaches the declaration."
+expect = "kill"
+[[mutation.edit]]
+rule = "reject-annotated-unit-literal"
+delete = true
+
+[[mutation]]
+id = "ignore-overflow-in-annotated-initializer"
+misunderstanding = "A discarded narrow integer initializer can overflow without trapping."
+expect = "kill"
+[[mutation.edit]]
+rule = "annotated-arithmetic-overflow"
+find = "=> error"
+replace = "=> # unit"
+
+[[mutation]]
+id = "ignore-overflow-in-annotated-assignment"
+misunderstanding = "Integer widths constrain a local's initializer only."
+expect = "kill"
+[[mutation.edit]]
+rule = "annotated-assignment-overflow"
+find = "=> error"
+replace = "=> # unit"
+
+[[mutation]]
+id = "multiply-as-addition"
+misunderstanding = "The product of two fields can be computed by adding them."
+expect = "kill"
+[[mutation.edit]]
+rule = "multiply-int"
+find = "=> Lhs:Int *Int Rhs:Int"
+replace = "=> Lhs:Int +Int Rhs:Int"
+
+[[mutation]]
+id = "omit-record-schema"
+misunderstanding = "A record declaration needs no WIT schema."
+expect = "kill"
+[[mutation.edit]]
+rule = "register-record"
+find = "RecordTypes:Map [ WitName:String <- Schema:List ]"
+replace = "RecordTypes:Map"
+
+[[mutation]]
+id = "omit-block-height-host-call"
+misunderstanding = "Reading the default block height has no observable host call."
+expect = "kill"
+[[mutation.edit]]
+rule = "read-block-height"
+find = "=> BlockHeightCalls:Int +Int 1"
+replace = "=> BlockHeightCalls:Int"
+
+[[mutation]]
+id = "omit-variant-schema"
+misunderstanding = "An enum declaration needs no WIT case schema."
+expect = "kill"
+[[mutation.edit]]
+rule = "register-variant"
+find = "VariantTypes:Map [ WitName:String <- Schema:List ]"
+replace = "VariantTypes:Map"
+
+[[mutation]]
+id = "lose-active-handlers-after-raise"
+misunderstanding = "Returning from an effect handler can discard the raiser's active handlers."
+expect = "kill"
+[[mutation.edit]]
+rule = "finish-unit-effect-handler"
+find = "=> SavedFrames:List"
+replace = "=> .List"

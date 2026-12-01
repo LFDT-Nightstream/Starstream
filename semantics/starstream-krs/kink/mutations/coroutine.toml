@@ -1,0 +1,70 @@
+[[mutation]]
+id = "resume-restarts-at-yield"
+misunderstanding = "Resuming re-executes the yield that suspended the constructor."
+expect = "kill"
+[[mutation.edit]]
+rule = "resume"
+find = "=> # run ( Body:MainBody"
+replace = "=> # run ( yield ( ) ; Body:MainBody"
+
+[[mutation]]
+id = "return-keeps-handle-live"
+misunderstanding = "A constructor that returns leaves a suspended UTXO."
+expect = "kill"
+[[mutation.edit]]
+rule = "consume"
+find = "=> # consumed"
+replace = "=> # live ( return ; )"
+
+[[mutation]]
+id = "storage-write-resets-to-zero"
+misunderstanding = "Writing the storage field stores its initial value."
+expect = "kill"
+[[mutation.edit]]
+rule = "write-storage"
+find = "Slot:Int <- Value:Int"
+replace = "Slot:Int <- 0"
+
+[[mutation]]
+id = "yield-omits-explicit-abi-method"
+misunderstanding = "An explicit ABI yield only registers public methods."
+expect = "kill"
+[[mutation.edit]]
+rule = "yield-with-abi"
+find = "PublicMethods:Int +Int 1"
+replace = "PublicMethods:Int"
+
+[[mutation]]
+id = "abi-method-leaves-continuation-suspended"
+misunderstanding = "Calling the yielded ABI method leaves the continuation suspended despite its resume statement."
+expect = "kill"
+[[mutation.edit]]
+rule = "resume-from-yielded-abi-method"
+find = "# run ( Body:MainBody , return ; , Handle:Id , Method:Id )"
+replace = "# live ( Body:MainBody )"
+
+[[mutation]]
+id = "discard-public-method-storage-write"
+misunderstanding = "A public method's storage assignments do not persist on the suspended UTXO."
+expect = "kill"
+[[mutation.edit]]
+rule = "write-public-storage"
+find = "Storage:Map [ Slot:Int <- Value:Int ]"
+replace = "Storage:Map"
+
+[[mutation]]
+id = "restart-yield-numbering-in-later-constructor"
+misunderstanding = "Yield sites are numbered independently in each constructor."
+expect = "kill"
+[[mutation.edit]]
+rule = "skip-other-test-constructor"
+find = "YieldIndex:Int +Int countYields ( Body:MainBody )"
+replace = "YieldIndex:Int"
+[[mutation]]
+id = "always-deny-borrowed-abi-capability"
+misunderstanding = "A borrowed UTXO cannot satisfy a dynamic ABI check."
+expect = "kill"
+[[mutation.edit]]
+rule = "check-borrowed-abi-capability"
+find = "borrowedProvidesMethod ( BorrowedUtxo:BorrowedUtxoSpec , Method:Id )"
+replace = "false"

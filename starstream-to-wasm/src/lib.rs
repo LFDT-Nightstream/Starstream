@@ -4964,7 +4964,8 @@ fn remove_col(col_locals: &[(u32, Type)], col: usize) -> Vec<(u32, Type)> {
     result
 }
 
-fn to_kebab_case(name: &str) -> String {
+/// Convert a Starstream identifier to its name in generated WIT.
+pub fn to_kebab_case(name: &str) -> String {
     // ^A -> a
     // AB -> ab
     // AbC -> ab-c

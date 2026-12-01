@@ -1,0 +1,1364 @@
+# Dispositions for obligations in open-coverage-baseline.toml.
+# Each baseline obligation without a disposition remains open.
+# The baseline has 295 open obligations and two additional refused flips.
+# current_id records the generated name when KINK groups a baseline flip with a new rule.
+schema = 1
+baseline = "open-coverage-baseline.toml"
+
+[[disposition]]
+status = "unreachable-from-source"
+ids = ["requirement:crate::accumulate_radix_digit:position >= 0:false"]
+reason = "RadixMagnitude initializes the scan at 2 or 3, depending on the sign prefix. AccumulateRadixDigits can only increment the position."
+definition = "src/lib.rs#RadixMagnitude"
+
+[[disposition]]
+status = "unreachable-from-source"
+ids = ["requirement:crate::read_name_character:position >= 0:false"]
+reason = "The WIT naming rules start the scan at index zero. WitNameCharacter can only advance the index by one."
+definition = "src/lib.rs#WitName"
+
+[[disposition]]
+status = "tooling-limited"
+ids = [
+  "flip--trim--IntGreater",
+  "flip--run_ledger_record_script--atom",
+]
+reason = "KINK refuses the generated condition flips during definedness admission. The two refused mutations have a reproducer and an explanation of the missing premises."
+report = "kink-condition-flips-definedness.md"
+
+[[disposition]]
+status = "defensive-abi-input"
+ids = [
+  "requirement:crate::signed32_argument:refuted",
+  "requirement:crate::signed32_argument:value >= -2147483648:false",
+  "requirement:crate::signed32_argument:value <= 2147483647:false",
+  "requirement:crate::signed64_argument:refuted",
+  "requirement:crate::unsigned8_argument:refuted",
+  "requirement:crate::unsigned8_argument:value >= 0:false",
+  "requirement:crate::unsigned8_argument:value <= 255:false",
+  "requirement:crate::wasm_imports::bind_u64_argument:refuted",
+]
+reason = "The native adapter constructs Wasmtime component values of the declared width before invocation. It rejects out-of-range inputs during conversion, so these branches have no execution witness for well-formed component invocations."
+definition = "src/bin/starstream-native-oracle.rs#argument"
+
+[[disposition]]
+status = "defensive-abi-input"
+ids = [
+  "requirement:crate::wasm_imports::run_ledger_record_script:refuted",
+  "requirement:crate::wasm_imports::run_ledger_record_script:map::size(fields) == 1:false",
+  "requirement:crate::wasm_imports::run_ledger_record_script:map::in_keys(\"dummy\", fields):false",
+  "requirement:crate::wasm_imports::run_ledger_record_script:RecordMemberFits(LocalType::U64(), map::get(fields, \"dummy\")):false",
+]
+reason = "The compiled record parameter has a single required dummy field of type u64. The native adapter checks shape and field conversion before the call. The last baseline identifier uses the former LocalType spelling for the same u64 range check."
+definition = "src/wasm_imports.rs#run_ledger_record_script"
+
+[[disposition]]
+status = "defensive-abi-input"
+ids = [
+  "requirement:crate::record_argument:refuted",
+  "requirement:crate::record_argument:RecordFieldCount(definition) == map::size(fields):false",
+  "requirement:crate::record_argument:RecordFieldsFit(definition, fields):false",
+  "requirement:crate::composed_argument:refuted",
+]
+reason = "The native adapter matches the record fields and their types against the declared schema before invocation. It also checks tuple elements and Option and Result tags and payloads during conversion. The negative guards represent inputs outside a valid component call."
+definition = "src/bin/starstream-native-oracle.rs#argument"
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::Expression::Subtract:heat:rhs"]
+evidence = ["semantics/starstream-krs/kink/parameterized/i64-subtract.star#below-minimum"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::signed32_annotation_range"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-maximum-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned8_annotation_name"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-add-maximum-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned16_annotation_name"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-add-maximum-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned64_annotation"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-add-maximum"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned64_annotation_name"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-add-maximum-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::unsigned32_argument"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::subtract_token_integers:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/i64-subtract.star#below-minimum"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::subtract_token_integers:width > 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/i64-subtract.star#below-minimum"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::trap_token_subtraction:width > 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/i64-subtract.star#below-minimum"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::effects::unsigned32_argument:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::Expression::Divide"]
+evidence = ["semantics/starstream-krs/kink/parameterized/i64-divide.star#positive-positive"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::search_unsigned_method"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::select_effect_unit_script"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_single_script"]
+evidence = ["semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star#matched"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::match_integer_literal"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-hit"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::token_custom_mint_name"]
+evidence = ["starstream-to-wasm/tests/inputs/token_mint_burn.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::divide_unsigned_1"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::evaluate_unsigned_literal"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::u64_divide"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::unsigned_literal_1"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::effects::select_effect_unit_script:held"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::token_storage_word_1:width == 32:false"]
+evidence = ["starstream-to-wasm/tests/inputs/token_mint_burn.star#host-mint-burn"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::token_storage_word_2:width == 32:false"]
+evidence = ["starstream-to-wasm/tests/inputs/token_mint_burn.star#host-mint-burn"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_1:held"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_1:lhs >= 0:true"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_2:refuted"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_2:lhs >= 0:true"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::unsigned_literal_1:held"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::unsigned_literal_2:refuted"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::uppercase_after_lowercase:code >= 65:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-hit"]
+
+[[disposition]]
+status = "duplicate"
+ids = [
+  "rule:crate::reject_unsigned_negation_in_entry",
+  "rule:crate::reject_unsigned_overflow_in_entry",
+  "requirement:crate::reject_unsigned_negation_in_entry:held",
+  "requirement:crate::reject_unsigned_overflow_in_entry:held",
+]
+reason = "The higher-priority reject_script_result_literal uses the same direct Int expression and u8 annotation. It classifies negative values as unsigned negation and values above 255 as range errors before these two narrower rules are eligible."
+definition = "src/lib.rs#reject_script_result_literal"
+evidence = ["semantics/starstream-krs/kink/diagnostics/unsigned-negation.star", "semantics/starstream-krs/kink/diagnostics/unsigned-literal-out-of-range.star"]
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::signed32_event_argument:refuted",
+  "requirement:crate::signed32_event_argument:value >= -2147483648:false",
+  "requirement:crate::signed32_event_argument:value <= 2147483647:false",
+  "requirement:crate::signed64_event_argument:refuted",
+  "requirement:crate::unsigned8_event_argument:refuted",
+  "requirement:crate::unsigned8_event_argument:value >= 0:false",
+  "requirement:crate::unsigned8_event_argument:value <= 255:false",
+  "requirement:crate::unsigned64_event_argument:refuted",
+  "requirement:crate::effects::unsigned32_event_argument:refuted",
+]
+reason = "The compiled event signature fixes the integer width. A valid payload is a WIT value of that width, and evaluation must trap before emitting if checked arithmetic overflows. These obligations ask for payloads that cannot reach a valid native emission."
+definition = "src/lib.rs#EventArgument"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::effects::unsigned32_argument:refuted",
+  "requirement:crate::wasm_imports::apply_sha256_import:refuted",
+  "requirement:crate::wasm_imports::construct_hash_utxo:refuted",
+  "requirement:crate::wasm_imports::enter_hash_method:refuted",
+]
+reason = "These runtime dispatch guards protect inputs already constrained by the declared unsigned parameter type. Wasmtime argument conversion and Starstream typechecking reject out-of-domain arguments before dispatch."
+definition = "src/wasm_imports.rs#apply_sha256_import"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::construct_none:refuted",
+  "requirement:crate::construct_some:refuted",
+  "requirement:crate::construct_result:refuted",
+  "requirement:crate::construct_unit_variant:refuted",
+  "requirement:crate::construct_variant:refuted",
+  "requirement:crate::field_access:refuted",
+]
+reason = "The checked AST permits only constructors belonging to the nominal enum or built-in Option or Result, with the declared payload, and record access only for declared fields. This concerns constructing values or accessing fields. A mismatch of valid cases in a match remains observable."
+definition = "src/lib.rs#VariantCaseFits"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::match_let_variant:refuted",
+  "requirement:crate::mismatch_let_variant:refuted",
+  "requirement:crate::structured::match_payload_variant:refuted",
+  "requirement:crate::structured::match_record_variant:refuted",
+  "requirement:crate::structured::match_unit_variant:refuted",
+  "requirement:crate::structured::match_record_field_1:refuted",
+]
+reason = "These refutations ask for a different nominal tag after the constructor case already matches, or a field missing from the checked pattern payload. The typechecker pairs the pattern with the subject type and checks field existence. Different valid constructor cases still reach the ordinary mismatch path."
+definition = "src/structured.rs#MatchValue"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::annotated_arithmetic_overflow:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::annotated_assignment_overflow:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::literal_range_diagnostic_2:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::literal_range_diagnostic_3:IsIntegerAnnotation(annotation):false",
+]
+reason = "These positions have an integer runtime value or integer literal. A Boolean annotation on such a value is a type mismatch. The native compiler rejects it before integer overflow handling. The KRS diagnostic subset does not model general type mismatches."
+definition = "src/lib.rs#LiteralRangeDiagnostic"
+
+[[disposition]]
+status = "implementation-initial-state"
+ids = [
+  "syntax:crate::ImportedScript::Unlinked",
+  "syntax:crate::resources::MissingBorrowedUtxo::NoBorrowedUtxo",
+]
+reason = "KRS constructs these sentinels while initializing a run with no linked script and no borrowed argument. The syntax coverage report counts reached productions through executions, so source programs do not construct these internal sentinels."
+definition = "src/lib.rs#Machine"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "rule:crate::unsigned_utxo::unsigned_literal_2",
+  "requirement:crate::unsigned_utxo::unsigned_literal_1:refuted",
+  "requirement:crate::unsigned_utxo::unsigned_literal_2:held",
+]
+reason = "UnsignedLiteral decodes an Int source literal already assigned type u64. Negative or oversized literals are rejected by the Starstream compiler. A negative intermediate result may still represent a real arithmetic trap and is handled by the evaluator instead."
+definition = "src/unsigned_utxo.rs#UnsignedLiteral"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::token::construct_token_holder:refuted",
+]
+reason = "The registered Holder definition has one constructor. A different constructor name cannot resolve in the modeled declaration. The compiler rejects an unknown constructor before runtime."
+definition = "src/token.rs#construct_token_holder"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::read_block_height:refuted",
+]
+reason = "This rule represents the Cardano standard-library import. The supported source route registers its coordination script before evaluation. A missing import is rejected during name resolution."
+definition = "src/lib.rs#read_block_height"
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::resume_unsigned_handle"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#continuation-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::add_unsigned_2"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::divide_unsigned_2"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#divide-by-zero"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::multiply_unsigned_2"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#multiply-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::read_unsigned_storage_1"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#read-high-bit"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::write_unsigned_storage_1"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#store-high-bit"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::trap_unsigned_constructor"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#continuation-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::unsigned_utxo::trap_unsigned_storage"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::complete_unsigned_constructor:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#continuation-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::resume_unsigned_handle:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#continuation-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_1:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_1:FitsUnsigned64(lhs + rhs):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_2:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_2:FitsUnsigned64(lhs + rhs):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_1:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#divide-by-zero"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_1:rhs > 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#divide-by-zero"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_2:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#divide-by-zero"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_2:rhs > 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#divide-by-zero"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_1:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#multiply-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_1:FitsUnsigned64(lhs * rhs):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#multiply-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_2:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#multiply-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_2:FitsUnsigned64(lhs * rhs):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#multiply-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::read_unsigned_storage_1:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#read-high-bit"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::read_unsigned_storage_2:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#read-high-bit"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::write_unsigned_storage_1:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#store-high-bit"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::write_unsigned_storage_2:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#store-high-bit"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::trap_unsigned_constructor:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#continuation-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::trap_unsigned_storage:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::write_unsigned_storage:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#add-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::bind_annotated_boolean"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#some-and-ok"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::construct_none"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::reject_annotated_script_literal"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::select_last_arm"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::first_diagnostic_2"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::match_unit_variant"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::construct_none:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::construct_result:string::eq(IdentifierText(case), \"Ok\"):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::construct_result:string::eq(IdentifierText(case), \"Err\"):true"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::reject_annotated_script_literal:held"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::first_diagnostic_1:refuted"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::first_diagnostic_2:held"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::structured::match_unit_variant:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::structured::Arms::Last"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#some-and-ok"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::start_standalone_token_prefix"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::trap_token_addition"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::trap_token_subtraction"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-underflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::add_token_integers:FitsTokenWidth(width, lhs + rhs):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::subtract_token_integers:FitsTokenWidth(width, lhs - rhs):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-underflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::trap_token_addition:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-overflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::trap_token_subtraction:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-underflow.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::reject_unsigned_overflow_in_helper"]
+evidence = ["semantics/starstream-krs/kink/multifile/helper-literal-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::check_last_field"]
+evidence = ["semantics/starstream-krs/kink/parameterized/non-trailing-record-variant.star#paid"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_last_field"]
+evidence = ["semantics/starstream-krs/kink/parameterized/non-trailing-record-variant.star#paid"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::schema_last_field"]
+evidence = ["semantics/starstream-krs/kink/parameterized/non-trailing-record-variant.star#paid"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::variant_last_fits"]
+evidence = ["semantics/starstream-krs/kink/parameterized/non-trailing-record-variant.star#paid"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::variant_schema_last"]
+evidence = ["semantics/starstream-krs/kink/parameterized/non-trailing-record-variant.star#paid"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::reject_unsigned_overflow_in_helper:held"]
+evidence = ["semantics/starstream-krs/kink/multifile/helper-literal-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::VariantCaseList::Last"]
+evidence = ["semantics/starstream-krs/kink/parameterized/non-trailing-record-variant.star#paid"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--construct_none--IdentifierText"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--construct_result--IdentifierText-2"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--first_diagnostic_1+first_diagnostic_2--StringEqual"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--reject_annotated_script_literal--BindingDiagnostic"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--match_unit_variant--VariantPatternMatches"]
+evidence = ["semantics/starstream-krs/kink/parameterized/construct-option-result.star#none-and-err"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--trap_token_subtraction--IntGreater"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-attachment-underflow.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--divide_unsigned_1+divide_unsigned_2--IntGreaterEqual"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#read-high-bit"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--divide_unsigned_1+divide_unsigned_2--IntGreater"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#read-high-bit"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--resume_unsigned_handle--IsUnsignedResumeMethod"]
+current_id = "flip--read_unsigned_handle_getter+resume_unsigned_handle--IsUnsignedResumeMethod"
+reason = "The added getter handles the complementary method lookup. KINK now flips the shared condition across both rules."
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-boundaries.star#continuation-overflow"]
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "rule:crate::boolean_annotation_has_no_integer_range",
+  "rule:crate::record_unsupported_member",
+  "rule:crate::structured::invalid_shape",
+  "rule:crate::record_field_fits_2",
+  "requirement:crate::record_field_fits_1:refuted",
+  "requirement:crate::record_field_fits_2:held",
+  "requirement:crate::variant_argument:refuted",
+]
+reason = "These branches reject mismatched types at scalar, tuple, enum, and record boundaries. Valid component values have the declared shape and every declared record key. In source programs, typechecking prevents constructing these mismatches or binding them to the declared type."
+definition = "src/lib.rs#RecordFieldFits"
+
+[[disposition]]
+status = "defensive-abi-input"
+ids = [
+  "requirement:crate::resources::invoke_script_with_borrowed_utxo:refuted",
+  "rule:crate::resources::no_input_method",
+]
+reason = "A caller must supply provider source to construct the borrowed UTXO. The adapter validates its presence and constructs that output before invoking the one-argument script. An empty provider input has no borrowed handle whose methods this rule can query."
+definition = "src/resources.rs#invoke_script_with_borrowed_utxo"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "requirement:crate::wasm_imports::hash_constructor_yield:refuted",
+]
+reason = "The guarded initializer is the u64 result of sha256_u64 in the hash-import route. The linked function and the native component import return a u64 before storage can be set. An invalid initializer has no successful typed yield."
+definition = "src/wasm_imports.rs#hash_constructor_yield"
+
+[[disposition]]
+status = "unreachable-from-source"
+ids = [
+  "requirement:crate::lowercase:code <= 122:false",
+]
+reason = "The KRS name-normalization entry points receive identifiers from the supported ASCII source grammar. Its letters, digits, and underscores are all at most ASCII z. This does not classify characters outside that lexical subset as accepted."
+definition = "src/lib.rs#WitNameCharacter"
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::Expression::RaiseWithInput:heat:value"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::call_private_unit_main"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#empty-handler"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::evaluate_empty_handler"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#empty-handler"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::first_unsigned32_effect_handler"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::inspect_local_function_without_parameters"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-scalar-function.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::inspect_local_functions_with_parameters"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-parameterized-function.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::inspect_unit_function"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-unit-function.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::no_matching_effect_clause"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::overflowing_effect_result"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::return_from_handler"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-return"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::return_from_routine"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#empty-handler"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::private_function_prefix"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-scalar-functions.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::private_parameterized_function_prefix"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-scalar-functions.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::private_unit_function"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-scalar-functions.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::radix_digit_3"]
+evidence = ["semantics/starstream-krs/kink/parameterized/lowercase-radix.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::match_final_field"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::match_more_fields"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::match_record_field_1"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::match_record_variant"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::token_storage_word_1"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-indexed-storage-high-bit.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::variant_named_fields_member_fits"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::effects::finish_unsigned32_effect_handler:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::effects::overflowing_effect_result:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-overflow"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::radix_digit_2:code <= 70:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/lowercase-radix.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::radix_digit_3:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/lowercase-radix.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::structured::match_record_field_1:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::structured::match_record_variant:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::token_storage_word_1:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-indexed-storage-high-bit.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::token_storage_word_2:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-indexed-storage-high-bit.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_1:lhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#add-left"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_1:rhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#add-right"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_2:lhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#add-left"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::add_unsigned_2:rhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#add-right"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_1:lhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#div-left"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::divide_unsigned_2:lhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#div-left"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_1:lhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#mul-left"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_1:rhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#mul-right"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_2:lhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#mul-left"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::multiply_unsigned_2:rhs >= 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-trap-propagation.star#mul-right"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::Declaration::UnitFunctionWithoutParameters"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-unit-function.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::structured::FieldPatterns::FinalField"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::structured::FieldPatterns::MoreFields"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::effects::HandlerBody::EmptyHandler"]
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#empty-handler"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::structured::StructuredExpression::NamedFieldPattern"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = [
+  "rule:crate::structured::match_record_field_2",
+  "requirement:crate::structured::match_record_field_2:held",
+]
+reason = "The second equation is entered only if the named field is absent. The compiler validates destructured field names and the payload map is built from the same declared fields. The invoice case exercises the complementary test with both fields present."
+definition = "src/structured.rs#MatchRecordField"
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "syntax-parsed"
+ids = [
+  "syntax:crate::effects::EffectDeclaration::UnitEffect",
+  "syntax:crate::effects::EffectDeclaration::Unsigned32Effect",
+]
+reason = "The effect fixture contains both declarations. The registration rules discard the declaration term with a wildcard and the executor dispatches on the typed raise and handler shapes. Tier-one syntax coverage has no runtime dereference of either declaration production."
+definition = "src/effects.rs#register_effect_abi"
+evidence = ["semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search"]
+
+[[disposition]]
+status = "defensive-abi-input"
+ids = [
+  "requirement:crate::select_last_named_test:refuted",
+  "requirement:crate::select_last_unit_script:refuted",
+  "requirement:crate::effects::select_effect_unit_script:refuted",
+]
+reason = "At the final selection clause a different name means that the requested entry does not exist in that program. Earlier prefixes have already been checked. The native adapter looks up the requested script or test export before executing it."
+definition = "src/lib.rs#select_last_named_test"
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::structured::match_record_field_2:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::join_diagnostics_1"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::join_diagnostics_2"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::join_diagnostics_1:held"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::join_diagnostics_2:held"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::join_diagnostics_2:string::eq(first, \"\"):true"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::join_diagnostics_3:refuted"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::join_diagnostics_3:string::eq(first, \"\"):true"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::join_diagnostics_3:string::eq(rest, \"\"):true"]
+evidence = ["semantics/starstream-krs/kink/diagnostics/mixed-abi-implementations.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::inspect_stored_utxo"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-stored-constructor.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::add_holder_summary_3"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-third-holder.star#third"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::token_method_empty"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-third-holder.star#third"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::add_holder_summary_2:id == 1:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-third-holder.star#third"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::token::add_holder_summary_3:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-third-holder.star#third"]
+
+[[disposition]]
+status = "covered"
+ids = ["syntax:crate::token::TokenMethodBody::Empty"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-third-holder.star#third"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::constructor_branch_false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/constructor-branch-return.star#false-branch"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::find_parameterized_prefix"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#parameter"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::find_private_prefix"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#no-parameter"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::link_private_function"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#no-parameter"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::return_consumed_handle"]
+evidence = ["semantics/starstream-krs/kink/parameterized/constructor-branch-return.star#already-done"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::search_after_parameterized_prefix"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#parameter"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_branch_yields"]
+evidence = ["semantics/starstream-krs/kink/parameterized/constructor-branch-return.star#already-done"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_trailing_abi_yield"]
+evidence = ["semantics/starstream-krs/kink/parameterized/constructor-branch-return.star#already-done"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_unit_script_prefix"]
+evidence = ["semantics/starstream-krs/kink/parameterized/three-unit-scripts.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::dependency_script_with_parameters"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#parameter"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::finish_abi_constructor_without_suspension"]
+evidence = ["semantics/starstream-krs/kink/parameterized/abi-constructor-early-exit.star#returns"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::effects::finish_abi_script_without_utxo"]
+evidence = ["semantics/starstream-krs/kink/parameterized/abi-entry-without-utxo.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_after_effect_abi"]
+evidence = ["semantics/starstream-krs/kink/parameterized/multiple-effect-abis.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::count_return"]
+evidence = ["semantics/starstream-krs/kink/parameterized/abi-constructor-early-exit.star#yields"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::leading_digit"]
+evidence = ["semantics/starstream-krs/kink/parameterized/leading-underscore-field.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::main_script_wit_name"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-main-resource-signature.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::skip_character"]
+evidence = ["semantics/starstream-krs/kink/parameterized/leading-underscore-field.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::nominal_record_shape_fits"]
+evidence = ["semantics/starstream-krs/kink/parameterized/nominal-record-member.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::nominal_variant_shape_fits"]
+evidence = ["semantics/starstream-krs/kink/parameterized/nominal-variant-member.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::result_shape"]
+evidence = ["semantics/starstream-krs/kink/parameterized/nested-exported-schemas.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::structured::tuple_shape"]
+evidence = ["semantics/starstream-krs/kink/parameterized/nested-exported-schemas.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::token::count_token_exports_only"]
+evidence = ["semantics/starstream-krs/kink/parameterized/event-abi-token-only.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::trailing_record_tuple_type"]
+evidence = ["semantics/starstream-krs/kink/parameterized/nested-exported-schemas.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::digit:string::ne(DropTrailingDash(result), \"\"):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/leading-underscore-field.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::leading_digit:held"]
+evidence = ["semantics/starstream-krs/kink/parameterized/leading-underscore-field.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::separator:string::ne(result, \"\"):false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/leading-underscore-field.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::trim:string::length(name) > 0:false"]
+evidence = ["semantics/starstream-krs/kink/parameterized/leading-underscore-field.star"]
+
+[[disposition]]
+status = "duplicate-source-spelling"
+ids = ["rule:crate::structured::match_wildcard"]
+reason = "The source parser in this corpus delivers a bare underscore through the identifier expression. The match_identifier_wildcard equation handles that spelling without installing a binding. The original equation handles the alternate explicit wildcard-token representation. The source witness reaches the expected result with nextSlot still zero."
+definition = "src/structured.rs#MatchValue"
+evidence = ["semantics/starstream-krs/kink/parameterized/wildcard-does-not-bind.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--radix_prefix_base_2+radix_prefix_base_3--StringEqual"]
+evidence = ["semantics/starstream-krs/kink/parameterized/lowercase-radix.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--select_effect_unit_script--ScriptEntryName"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--unsigned32_argument--FitsUnsigned32"]
+evidence = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--match_record_variant--VariantPatternMatches"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--match_record_field_1+match_record_field_2--atom"]
+evidence = ["semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--token_storage_word_1+token_storage_word_2--IntEqual"]
+evidence = ["semantics/starstream-krs/kink/parameterized/token-indexed-storage-high-bit.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--unsigned_literal_1+unsigned_literal_2--FitsUnsigned64"]
+evidence = ["examples/score.star#example-inspected"]
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--signed32_event_argument--IntGreaterEqual"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["starstream-to-wasm/tests/inputs/events.star#main"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--signed32_event_argument--IntLessEqual"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["starstream-to-wasm/tests/inputs/events.star#main"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--signed64_event_argument--FitsSigned64"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["semantics/starstream-krs/kink/parameterized/ordered-events.star"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--unsigned64_event_argument--FitsTokenWidth"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["starstream-to-wasm/tests/inputs/token_mint_burn.star"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--unsigned8_event_argument--IntGreaterEqual"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["semantics/starstream-krs/kink/parameterized/ordered-events.star"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--unsigned8_event_argument--IntLessEqual"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["semantics/starstream-krs/kink/parameterized/ordered-events.star"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "tooling-limited"
+ids = ["flip--unsigned32_event_argument--FitsUnsigned32"]
+reason = "The mutant leaves a concrete event argument application unreduced. KINK reports an open application with no comparable final projection."
+evidence = ["starstream-to-wasm/tests/inputs/effect_raise_params.star#test"]
+report = "kink-event-flips-open-application.md"
+
+[[disposition]]
+status = "unreachable-success-path"
+ids = ["rule:crate::count_empty_abi_implementation"]
+reason = "Every ABI declaration supported by this implementation-validation route requires one method. An empty implementation produces a missing-method diagnostic, and the rejection discards the count. The upstream fixture exercises that diagnostic."
+definition = "src/lib.rs#AbiDiagnosticSequence"
+evidence = ["starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star"]
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = ["requirement:crate::token::finish_token_body:refuted"]
+reason = "Mint, attach, detach and burn operate on a storage word of the declared unsigned width. A completed native operation provides a value of that width. An arithmetic fault ends the operation before the post-call storage check."
+definition = "src/token.rs#finish_token_body"
+
+[[disposition]]
+status = "defensive-well-typed-execution"
+ids = ["requirement:crate::effects::raise_unsigned32_effect:refuted"]
+reason = "The declared effect argument has type u32. A native invocation carries an integer in that range. Checked arithmetic can trap while computing the argument before invoking the effect handler."
+definition = "src/effects.rs#raise_unsigned32_effect"
+
+[[disposition]]
+status = "unreachable-from-source"
+ids = ["requirement:crate::digit:code >= 48:false", "requirement:crate::leading_digit:code >= 48:false"]
+reason = "The WIT-name walker receives source identifier characters. Letters, digits and underscores all have ASCII code at least 48. Internal identifiers containing a dollar prefix are separate from the source identifiers passed to these rules."
+definition = "src/lib.rs#WitNameCharacter"
+
+[[disposition]]
+status = "modeled-import-boundary"
+ids = ["requirement:crate::wasm_imports::declare_imported_public_key:refuted"]
+reason = "The direct ledger type-import rule describes the shipped PublicKey schema fixture. Resolving other ledger imports would require additional schemas and is outside this modeled entry."
+definition = "src/wasm_imports.rs#declare_imported_public_key"
+evidence = ["starstream-to-wasm/tests/inputs/import_public_key.star#inspect"]
+
+[[disposition]]
+status = "modeled-import-boundary"
+ids = ["requirement:crate::wasm_imports::load_sha256_import:refuted"]
+reason = "This route binds the sha256_u64 export of the fixture module with a specific signature. A different Wasm import requires loading and modeling that export separately."
+definition = "src/wasm_imports.rs#load_sha256_import"
+evidence = ["starstream-to-wasm/tests/inputs/require_hash_preimage.star#matching"]
+
+[[disposition]]
+status = "modeled-entry-boundary"
+ids = ["rule:crate::resources::is_other_argument", "requirement:crate::resources::check_borrowed_abi_capability:refuted"]
+reason = "The borrowed ABI operation is entered with the InputUtxo handle built from an explicitly supplied provider. Both supported provider outcomes are exercised. ABI tests on other live handles would require their own method-set lookup instead of using the borrowed provider metadata."
+definition = "src/resources.rs#check_borrowed_abi_capability"
+evidence = ["starstream-to-wasm/tests/inputs/if_abi.star#present", "starstream-to-wasm/tests/inputs/if_abi.star#absent"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::dependency_private_no_parameters"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#private-tail"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::dependency_script"]
+evidence = ["semantics/starstream-krs/kink/multifile/private-prefixes#plain-export"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::private_function"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-unit-prefixes.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::private_unit_function_prefix"]
+evidence = ["semantics/starstream-krs/kink/parameterized/inspect-private-unit-prefixes.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["rule:crate::public_module"]
+evidence = ["semantics/starstream-krs/kink/parameterized/private-unit-and-public-script.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::inspect_private_functions:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/private-unit-and-public-script.star"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::resume_unsigned_direct:refuted"]
+evidence = ["examples/score.star#direct-getter"]
+
+[[disposition]]
+status = "covered"
+ids = ["requirement:crate::unsigned_utxo::resume_unsigned_handle:refuted"]
+evidence = ["semantics/starstream-krs/kink/parameterized/unsigned-utxo-script-getter.star"]
+
+[[disposition]]
+status = "shadowed-by-priority"
+ids = ["requirement:crate::wasm_imports::read_hash_storage:refuted"]
+reason = "A local binding for the field name makes the earlier read_local rule applicable. Source bindings populate both the local-name map and its value slot, so the storage rule's guard is never refuted by a source execution at that priority. The hash method in the witness shadows the field and succeeds with a preimage different from the stored hash."
+definition = "src/wasm_imports.rs#read_hash_storage"
+evidence = ["semantics/starstream-krs/kink/multifile/hash-storage/hash-storage-shadowed.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--add_token_integers--IntGreater"]
+reason = "In the token attach handler, adding one to 2^63 is valid u64 arithmetic and emits 9223372036854775809. Negating the width guard bypasses the unsigned token rule and the signed fallback traps."
+definition = "src/token.rs#add_token_integers"
+evidence = ["semantics/starstream-krs/kink/parameterized/token-addition-high-bit.star"]
+
+[[disposition]]
+status = "distinguished"
+ids = ["flip--read_hash_storage--atom"]
+reason = "The folded SHA-256 value for input 2 is 17826543805918870588 and its saved word is negative when interpreted as i64. Negating the local-absence guard bypasses the unsigned decode, so the matching preimage fails to consume the UTXO."
+definition = "src/wasm_imports.rs#read_hash_storage"
+evidence = ["semantics/starstream-krs/kink/multifile/hash-storage/hash-unsigned-storage-high-bit.star"]
