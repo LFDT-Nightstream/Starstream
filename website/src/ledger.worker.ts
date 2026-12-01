@@ -1,17 +1,23 @@
 import starstreamWasm from "file-loader!../starstream.wasm";
 import starstreamLedgerWasm from "file-loader!../starstream_ledger_web.wasm";
+import starstreamCompilerWasm from "file-loader!../starstream_compiler_web.wasm";
 import { Directory, File, type Inode } from "@bjorn3/browser_wasi_shim";
 import {
   digest,
   encodeDigest,
+  type FuncType,
   Ledger,
   parseDigest,
-  type TransactionInput,
+  type Signature,
+  TransactionInput,
+  type Type,
+  WasmClient,
+  WasmCompiler,
   WasmLedger,
 } from "../../starstream-js/src/index";
 import { runStarstream } from "./starstream";
 import { DEFAULT_CONFIG, type NodeConfig } from "./ledger-config";
-import { Explorer, type ExplorerState, type UtxoRef } from "./ledger-explorer";
+import { Explorer, type ExplorerState } from "./ledger-explorer";
 
 /** Status of the in-browser ledger. */
 export interface NodeInfo {
@@ -28,30 +34,40 @@ export interface NodeInfo {
 export interface Published {
   /** Path of the component. */
   path: string;
-  /** WIT of the component, if compiled from a Starstream source. */
-  wit?: string;
 }
 
-/** Action of the page, run like the corresponding `starstream` commands. */
+/** Coordination script or UTXO method. */
+export interface Func {
+  name: string;
+  /** Parameters, UTXO ones of type `TransactionInput`. */
+  params: { name: string; ty: Type; utxo: boolean }[];
+  result?: Type;
+}
+
+/** Key signing on behalf of the page. */
+export type Signer = "wallet" | "admin";
+
+/** Action of the page. */
 export type LedgerCall =
   | { op: "publish"; files: { name: string; data: Uint8Array }[] }
   | { op: "publishFile"; path: string }
-  | { op: "fund"; amount: string }
+  | { op: "fund"; amount: bigint }
   | {
       op: "script";
       contract: string;
       script: string;
-      args: string;
-      /** Path of the signing key. */
-      key: string;
+      args: unknown[];
+      signer: Signer;
     }
+  | { op: "scripts"; contract: string }
+  | { op: "utxoMethods"; contract: string; instance: string }
   | {
       op: "utxo";
-      utxo: UtxoRef;
+      utxo: TransactionInput;
       method: string;
-      args: string;
+      ty: FuncType;
+      args: unknown[];
     }
-  | { op: "utxoWit"; utxo: UtxoRef }
   | { op: "download"; contract: string };
 
 /** Request forwarded from the service worker. */
@@ -88,7 +104,7 @@ export type LedgerWorkerResponse =
   | {
       type: "explorer";
       state: ExplorerState | undefined;
-      /** Hex-encoded public key of `user.key`, if any. */
+      /** Hex-encoded public key of the wallet, if any. */
       wallet: string | undefined;
       /** Contracts published from the page, by digest. */
       published: Record<string, Published>;
@@ -102,9 +118,10 @@ export const LEDGER_PATH = "/ledger-node/";
 
 const LEDGER_URL = new URL(LEDGER_PATH, self.location.origin).href;
 /** Signing key of the account the page publishes contracts and calls scripts with. */
-const WALLET = "user.key";
+const WALLET = "wallet.key";
+const ADMIN = "admin.key";
 /** Amount the page funds a new wallet with. */
-const WALLET_FUNDS = "1000000";
+const WALLET_FUNDS = 1_000_000n;
 
 function send(r: LedgerWorkerResponse, transfer?: Transferable[]): void {
   self.postMessage(r, { transfer });
@@ -182,10 +199,13 @@ function writeFile(path: string, data: Uint8Array): void {
     }
     dir = child;
   }
-  if (dir.contents.get(name) instanceof Directory) {
+  const file = dir.contents.get(name);
+  if (file instanceof Directory) {
     throw new Error(`\`${path}\` is a directory`);
   }
-  dir.contents.set(name, new File(data));
+  if (!(file instanceof File && file.data === data)) {
+    dir.contents.set(name, new File(data));
+  }
 }
 
 function removeFile(path: string): void {
@@ -210,7 +230,14 @@ function files(dir = root, prefix = ""): [string, Uint8Array][] {
 }
 
 function sendFiles(): void {
-  send({ type: "files", paths: files().map(([path]) => path) });
+  const all = files();
+  const current = new Map(all);
+  for (const [contract, { path, data }] of published) {
+    if (current.get(path) !== data) {
+      published.delete(contract);
+    }
+  }
+  send({ type: "files", paths: all.map(([path]) => path) });
 }
 
 // ----------------------------------------------------------------------------
@@ -261,14 +288,14 @@ async function publicKey(seed: Uint8Array): Promise<Uint8Array> {
 
 /** Get the public key of `admin.key`, generating it if missing. */
 async function adminKey(): Promise<Uint8Array> {
-  const file = lookup("admin.key");
+  const file = lookup(ADMIN);
   if (file instanceof File) {
     return publicKey(
       unhex(decoder.decode(file.data).trim(), 32, "key in `admin.key`"),
     );
   }
   const seed = crypto.getRandomValues(new Uint8Array(32));
-  writeFile("admin.key", encoder.encode(`${hex(seed)}\n`));
+  writeFile(ADMIN, encoder.encode(`${hex(seed)}\n`));
   sendFiles();
   return publicKey(seed);
 }
@@ -315,6 +342,7 @@ function optional<T>(s: string, f: (s: string) => T): T | undefined {
 }
 
 let node: WasmLedger | undefined;
+let client: WasmClient | undefined;
 let explorer: Explorer | undefined;
 let info: NodeInfo = {
   running: false,
@@ -328,7 +356,9 @@ function api(node: WasmLedger): Ledger {
 
 function stopNode(): void {
   node?.dispose();
+  client?.dispose();
   node = undefined;
+  client = undefined;
   explorer = undefined;
   info = { ...info, running: false, error: undefined };
 }
@@ -370,14 +400,23 @@ async function startNode(config: NodeConfig): Promise<void> {
         ),
       },
     );
-    const network = await api(next)
-      .getNetworkName()
-      .catch((err: unknown) => {
-        next.dispose();
-        throw err;
-      });
+    let nextClient: WasmClient | undefined;
+    let network: string;
+    try {
+      nextClient = await WasmClient.instantiate(
+        await loadModule(starstreamLedgerWasm),
+        "http://ledger/",
+        { fetch: next.fetch },
+      );
+      network = await api(next).getNetworkName();
+    } catch (err) {
+      nextClient?.dispose();
+      next.dispose();
+      throw err;
+    }
     stopNode();
     node = next;
+    client = nextClient;
     explorer = new Explorer(api(next), network, hex(admin));
     info = {
       running: true,
@@ -678,9 +717,11 @@ async function handle(f: () => Promise<void>, exec?: number): Promise<void> {
 
 type ExplorerMessage = Extract<LedgerWorkerResponse, { type: "explorer" }>;
 
-const ANSI = /\x1b\[[0-9;]*m/g;
-
-const published: Record<string, Published> = {};
+/**
+ * Contracts published from the page, by digest, with the data of their
+ * component then, so that they stop being ones once overwritten.
+ */
+const published = new Map<string, Published & { data: Uint8Array }>();
 
 function args(line: string): string[] {
   return tokenize(line).map((token) => {
@@ -691,85 +732,59 @@ function args(line: string): string[] {
   });
 }
 
-/**
- * Run `argv` like the terminal does and return what it wrote to stdout, or
- * write that to `redirect`.
- */
-async function command(argv: string[], redirect?: string): Promise<string> {
-  let stdout = "";
-  let output = "";
-  const text = new TextDecoder();
-  try {
-    await run(
-      argv,
-      (data) => {
-        const s = text.decode(data, { stream: true });
-        stdout += s;
-        if (!redirect) {
-          output += s;
-        }
-      },
-      (s) => {
-        output += s.replace(ANSI, "");
-      },
-      ledgerFetch,
-    );
-    stdout += text.decode();
-  } catch (err) {
-    if (!(err instanceof Exit)) {
-      output += `error: ${errorMessage(err)}\n`;
-    }
-    throw new Error(output.trim() || errorMessage(err));
+function running(): { node: WasmLedger; client: WasmClient } {
+  if (!node || !client) {
+    throw new Error("the in-browser ledger is not running");
   }
-  if (redirect) {
-    writeFile(redirect, encoder.encode(stdout));
-    sendFiles();
+  return { node, client };
+}
+
+function secretKey(path: string): Uint8Array {
+  const file = lookup(path);
+  if (!(file instanceof File)) {
+    throw new Error(`\`${path}\` is missing`);
   }
-  return stdout;
+  return unhex(decoder.decode(file.data).trim(), 32, `key in \`${path}\``);
 }
 
 async function walletKey(): Promise<string | undefined> {
-  const file = lookup(WALLET);
-  if (!(file instanceof File)) {
+  if (!(lookup(WALLET) instanceof File)) {
     return undefined;
   }
-  const seed = unhex(
-    decoder.decode(file.data).trim(),
-    32,
-    `key in \`${WALLET}\``,
-  );
-  return hex(await publicKey(seed));
-}
-
-function fund(account: string, amount: string): Promise<string> {
-  return command([
-    "starstream",
-    "ledger",
-    "account",
-    "fund",
-    "--key",
-    "admin.key",
-    account,
-    amount,
-  ]);
+  return hex(await publicKey(secretKey(WALLET)));
 }
 
 /**
- * Get the public key of `WALLET`, generating it if missing, and funding it if
- * the ledger does not know the account.
+ * Get the secret key of the wallet, generating it if missing, and funding it
+ * if the ledger does not know the account.
  */
-async function wallet(): Promise<string> {
-  let account = await walletKey();
-  if (!account) {
-    await command(["starstream", "ledger", "key", "generate"], WALLET);
-    account = (await walletKey())!;
+async function wallet(): Promise<Uint8Array> {
+  const { node, client } = running();
+  if (!(lookup(WALLET) instanceof File)) {
+    const seed = crypto.getRandomValues(new Uint8Array(32));
+    writeFile(WALLET, encoder.encode(`${hex(seed)}\n`));
+    sendFiles();
   }
-  const nonce =
-    node && (await api(node).getAccountNonce(unhex(account, 32, "wallet key")));
+  const seed = secretKey(WALLET);
+  const account = await publicKey(seed);
+  const nonce = await api(node).getAccountNonce(account);
   if (nonce === undefined) {
-    await fund(account, WALLET_FUNDS);
+    await client.fund(secretKey(ADMIN), account, WALLET_FUNDS);
   }
-  return account;
+  return seed;
+}
+
+async function compile(path: string): Promise<Uint8Array> {
+  const compiler = await WasmCompiler.instantiate(
+    await loadModule(starstreamCompilerWasm),
+  );
+  const sources = Object.fromEntries(
+    files().filter(
+      ([path]) => path.endsWith(".star") || path.endsWith(".wasm"),
+    ),
+  );
+  const { component } = compiler.compile(path, sources);
+  return component;
 }
 
 /**
@@ -779,6 +794,7 @@ async function wallet(): Promise<string> {
 async function publish(
   files: { name: string; data: Uint8Array }[],
 ): Promise<string[]> {
+  const { client } = running();
   const named = files.map(({ name, data }) => ({
     path: name.split("/").pop()!,
     data,
@@ -803,107 +819,98 @@ async function publish(
   }
   sendFiles();
   const digests = [];
-  for (const { path } of named.filter(({ path }) => !imported.has(path))) {
+  for (const { path, data } of named.filter(
+    ({ path }) => !imported.has(path),
+  )) {
     let wasm = path;
-    let wit: string | undefined;
+    let component = data;
     if (path.endsWith(".star")) {
-      const stem = path.slice(0, -".star".length);
-      wasm = `${stem}.wasm`;
-      await command([
-        "starstream",
-        "wasm",
-        "-c",
-        path,
-        "--output-component",
-        wasm,
-        "--output-wit",
-        `${stem}.wit`,
-      ]);
-      wit = decoder.decode(readFile(`${stem}.wit`));
+      wasm = `${path.slice(0, -".star".length)}.wasm`;
+      component = await compile(path);
+      writeFile(wasm, component);
+      sendFiles();
     }
-    await wallet();
-    const out = await command([
-      "starstream",
-      "ledger",
-      "contract",
-      "publish",
-      "--key",
-      WALLET,
-      wasm,
-    ]);
-    const contract = out.trim();
-    published[contract] = { path: wasm, wit };
+    let bytes = await digest(component);
+    if (!(await api(running().node).getContractEnvelope(bytes))) {
+      bytes = await client.publishContract(await wallet(), component);
+    }
+    const contract = encodeDigest(bytes);
+    published.set(contract, { path: wasm, data: readFile(wasm) });
     digests.push(contract);
   }
-  sendFiles();
   return digests;
 }
 
-type ReadCall = Extract<LedgerCall, { op: "utxoWit" | "download" }>;
-
-function isRead(call: LedgerCall): call is ReadCall {
-  return call.op === "utxoWit" || call.op === "download";
+function func({ name, params, result }: Signature): Func {
+  return {
+    name,
+    params: params.map(({ name, ty }) => ({
+      name,
+      ty,
+      utxo: ty === TransactionInput,
+    })),
+    result,
+  };
 }
 
-async function perform(call: Exclude<LedgerCall, ReadCall>): Promise<unknown> {
+async function perform(call: LedgerCall): Promise<unknown> {
   switch (call.op) {
     case "publish":
       return publish(call.files);
     case "publishFile":
       return publish([{ name: call.path, data: readFile(call.path) }]);
-    case "fund":
-      return fund(await wallet(), call.amount);
-    case "script":
-      if (call.key === WALLET) {
-        await wallet();
-      }
-      return command([
-        "starstream",
-        "ledger",
-        "contract",
-        "script",
-        "call",
-        "--key",
-        call.key,
-        call.contract,
+    case "fund": {
+      const { client } = running();
+      const account = await publicKey(await wallet());
+      return client.fund(secretKey(ADMIN), account, call.amount);
+    }
+    case "script": {
+      const { client } = running();
+      const key = call.signer === "admin" ? secretKey(ADMIN) : await wallet();
+      const { transaction, result } = await client.callCoordinationScript(
+        parseDigest(call.contract),
         call.script,
-        "--",
-        ...args(call.args),
-      ]);
+        call.args,
+        {
+          cardanoBlockHeight: optional(info.config.cardanoBlockHeight, (s) =>
+            integer(s, "Cardano block height", 64, true),
+          ),
+          cardanoCurrentSlot: optional(info.config.cardanoCurrentSlot, (s) =>
+            integer(s, "Cardano current slot", 64, true),
+          ),
+        },
+      );
+      return {
+        transaction: encodeDigest(
+          await client.submitTransaction(key, transaction),
+        ),
+        result,
+      };
+    }
+    case "scripts": {
+      const scripts = await running().client.getCoordinationScripts(
+        parseDigest(call.contract),
+      );
+      return scripts.map(func);
+    }
+    case "utxoMethods": {
+      const methods = await running().client.getUtxoMethods(
+        parseDigest(call.contract),
+        call.instance,
+      );
+      return methods.map(func);
+    }
     case "utxo":
-      return command([
-        "starstream",
-        "ledger",
-        "utxo",
-        "call",
-        ...(call.utxo.transaction
-          ? ["--transaction", call.utxo.transaction]
-          : []),
-        String(call.utxo.index),
+      return api(running().node).callUtxoMethod(
+        call.utxo,
         call.method,
-        "--",
-        ...args(call.args),
-      ]);
-  }
-}
-
-function input({ transaction, index }: UtxoRef): TransactionInput {
-  return {
-    transaction: transaction ? parseDigest(transaction) : undefined,
-    index,
-  };
-}
-
-/** Answer `call` without waiting for running commands. */
-async function read(call: ReadCall): Promise<unknown> {
-  if (!node) {
-    throw new Error("the in-browser ledger is not running");
-  }
-  switch (call.op) {
-    case "utxoWit":
-      return api(node).getUtxoWit(input(call.utxo));
+        call.ty,
+        call.args,
+      );
     case "download": {
-      const data = await api(node).getContractWasm(parseDigest(call.contract));
+      const data = await api(running().node).getContractWasm(
+        parseDigest(call.contract),
+      );
       if (!data) {
         throw new Error(`contract \`${call.contract}\` not found`);
       }
@@ -916,12 +923,23 @@ async function read(call: ReadCall): Promise<unknown> {
   }
 }
 
+function isWrite(call: LedgerCall): boolean {
+  return (
+    call.op === "publish" ||
+    call.op === "publishFile" ||
+    call.op === "fund" ||
+    call.op === "script"
+  );
+}
+
 async function explore(): Promise<ExplorerMessage | undefined> {
   const message: ExplorerMessage = {
     type: "explorer",
     state: undefined,
     wallet: undefined,
-    published,
+    published: Object.fromEntries(
+      [...published].map(([contract, { path }]) => [contract, { path }]),
+    ),
   };
   const current = explorer;
   try {
@@ -962,7 +980,9 @@ function refresh(): void {
 }
 
 function enqueue(f: () => Promise<void>): void {
-  queue = queue.then(f);
+  queue = queue.then(f).catch((err: unknown) => {
+    stderr(`error: ${errorMessage(err)}`);
+  });
 }
 
 self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
@@ -989,15 +1009,13 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
       return;
     case "call": {
       const { id, call } = data;
-      if (isRead(call)) {
-        void reply(id, () => read(call));
-      } else {
+      if (isWrite(call)) {
         enqueue(async () => {
           await reply(id, () => perform(call));
-          if (call.op !== "utxo") {
-            refresh();
-          }
+          refresh();
         });
+      } else {
+        void reply(id, () => perform(call));
       }
       return;
     }

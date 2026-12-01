@@ -1,4 +1,6 @@
-import type { ExplorerState, UtxoInfo } from "../../ledger-explorer";
+import type { TransactionInput } from "../../../../starstream-js/src/index";
+import { parseDigest } from "../../../../starstream-js/src/digest";
+import type { ExplorerState, UtxoInfo, UtxoRef } from "../../ledger-explorer";
 
 /** What the explorer shows the details of. */
 export type Selection =
@@ -45,6 +47,14 @@ export function utxoLabel(utxo: { transaction: string; index: number }) {
     : `genesis:${utxo.index}`;
 }
 
+/** The input spending `utxo`. */
+export function input({ transaction, index }: UtxoRef): TransactionInput {
+  return {
+    transaction: transaction ? parseDigest(transaction) : undefined,
+    index,
+  };
+}
+
 export function amount(n: bigint | undefined): string {
   return n === undefined ? "-" : n.toLocaleString("en-US");
 }
@@ -60,30 +70,4 @@ export function color(digest: string): string {
 
 export function liveUtxos(state: ExplorerState): UtxoInfo[] {
   return state.utxos.filter(({ spentBy }) => !spentBy);
-}
-
-export interface WitFunc {
-  name: string;
-  params: string;
-  result?: string;
-}
-
-const FUNC = String.raw`(%?[a-z][a-z0-9-]*): func\(([^)]*)\)(?:\s*->\s*([^;{]+))?;`;
-
-function funcs(wit: string, pattern: RegExp): WitFunc[] {
-  return Array.from(wit.matchAll(pattern), ([, name, params, result]) => ({
-    name: name.replace(/^%/, ""),
-    params,
-    result: result?.trim(),
-  }));
-}
-
-/** List the functions of a WIT interface, without parsing it fully. */
-export function witFuncs(wit: string): WitFunc[] {
-  return funcs(wit, new RegExp(`^\\s*${FUNC}`, "gm"));
-}
-
-/** List the functions a WIT world exports, the coordination scripts of a contract. */
-export function witExports(wit: string): WitFunc[] {
-  return funcs(wit, new RegExp(`^\\s*export ${FUNC}`, "gm"));
 }
