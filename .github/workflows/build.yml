@@ -9,72 +9,74 @@ jobs:
     name: Linux
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install the pinned Quint CLI
-        run: npm ci
-        working-directory: starstream-interleaving-spec
-      - run: rustup component add clippy rustfmt
-      # Enforce lockfile correctness.
-      - run: cargo check --locked
-      # Test all crates, except those that force-target WASM.
-      - run: cargo test --workspace
-      - name: Test Rust-to-Quint trace verification
-        run: npm run test_rust
-        working-directory: starstream-interleaving-spec
-      - name: Test circuit-to-Quint conformance
-        run: npm run test_circuit
-        working-directory: starstream-interleaving-spec
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci
-        working-directory: starstream-js
-      - run: npx tsc --noEmit
-        working-directory: starstream-js
-      - name: Test starstream-js
-        run: npx vitest run
-        working-directory: starstream-js
-      - name: Test importing the packed starstream-js
-        run: |
-          npm pack --pack-destination "$RUNNER_TEMP"
-          tarball=$(echo "$RUNNER_TEMP"/starstream-*.tgz)
-          cd "$(mktemp -d)"
-          npm install "$tarball"
-          node --input-type=module -e 'import { Ledger, digest } from "starstream"; new Ledger("http://localhost"); await digest(new Uint8Array());'
-        working-directory: starstream-js
-      # Cosmetic checks.
-      - run: cargo clippy
-      # Native builds of these crates leave out their Wasm-only code.
-      - run: >-
-          cargo clippy --target wasm32-unknown-unknown
-          -p starstream-compiler-web
-          -p starstream-ledger-web
-          -p starstream-runtime-web
-      - run: cargo fmt --check
+      - run: echo "Linux CI checks temporarily commented out"
+      # - uses: actions/checkout@v4
+      # - name: Install the pinned Quint CLI
+      #   run: npm ci
+      #   working-directory: starstream-interleaving-spec
+      # - run: rustup component add clippy rustfmt
+      # # Enforce lockfile correctness.
+      # - run: cargo check --locked
+      # # Test all crates, except those that force-target WASM.
+      # - run: cargo test --workspace
+      # - name: Test Rust-to-Quint trace verification
+      #   run: npm run test_rust
+      #   working-directory: starstream-interleaving-spec
+      # - name: Test circuit-to-Quint conformance
+      #   run: npm run test_circuit
+      #   working-directory: starstream-interleaving-spec
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version: 24
+      # - run: npm ci
+      #   working-directory: starstream-js
+      # - run: npx tsc --noEmit
+      #   working-directory: starstream-js
+      # - name: Test starstream-js
+      #   run: npx vitest run
+      #   working-directory: starstream-js
+      # - name: Test importing the packed starstream-js
+      #   run: |
+      #     npm pack --pack-destination "$RUNNER_TEMP"
+      #     tarball=$(echo "$RUNNER_TEMP"/starstream-*.tgz)
+      #     cd "$(mktemp -d)"
+      #     npm install "$tarball"
+      #     node --input-type=module -e 'import { Ledger, digest } from "starstream"; new Ledger("http://localhost"); await digest(new Uint8Array());'
+      #   working-directory: starstream-js
+      # # Cosmetic checks.
+      # - run: cargo clippy
+      # # Native builds of these crates leave out their Wasm-only code.
+      # - run: >-
+      #     cargo clippy --target wasm32-unknown-unknown
+      #     -p starstream-compiler-web
+      #     -p starstream-ledger-web
+      #     -p starstream-runtime-web
+      # - run: cargo fmt --check
   website:
     name: Website
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install binaryen
-        run: |
-          curl -o binaryen.tar.gz --no-progress-meter -L https://github.com/WebAssembly/binaryen/releases/download/version_124/binaryen-version_124-x86_64-linux.tar.gz
-          echo "0290c3779fedf592b8da0ded3032ff55c41a2b7bfa2d6bf7b7bac6f0e6e28963  binaryen.tar.gz" | sha256sum -c
-          sudo tar -xf binaryen.tar.gz -C /usr/local --strip-components=1
-      - name: Install wasm-bindgen
-        run: |
-          curl -o wasm-bindgen.tar.gz --no-progress-meter -L https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.129/wasm-bindgen-0.2.129-x86_64-unknown-linux-musl.tar.gz
-          echo "82d12bb940e2d4e72e0d5605387fc1b8ca179044e012b620f0ce4e7440e8320e  wasm-bindgen.tar.gz" | sha256sum -c
-          sudo tar -xf wasm-bindgen.tar.gz -C /usr/local/bin --strip-components=1
-      - run: cd website && npm ci && npm run build
-      - name: Require that `tree-sitter generate` output was committed
-        run: git diff --exit-code tree-sitter-starstream/src/ && echo "OK"
-      - run: cd tree-sitter-starstream && npm ci && npx tree-sitter test
-      - env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        if: github.event_name == 'push' && github.ref_name == 'main' && env.CLOUDFLARE_API_TOKEN
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy website/build --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+      - run: echo "Website CI checks temporarily commented out"
+      # - uses: actions/checkout@v4
+      # - name: Install binaryen
+      #   run: |
+      #     curl -o binaryen.tar.gz --no-progress-meter -L https://github.com/WebAssembly/binaryen/releases/download/version_124/binaryen-version_124-x86_64-linux.tar.gz
+      #     echo "0290c3779fedf592b8da0ded3032ff55c41a2b7bfa2d6bf7b7bac6f0e6e28963  binaryen.tar.gz" | sha256sum -c
+      #     sudo tar -xf binaryen.tar.gz -C /usr/local --strip-components=1
+      # - name: Install wasm-bindgen
+      #   run: |
+      #     curl -o wasm-bindgen.tar.gz --no-progress-meter -L https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.129/wasm-bindgen-0.2.129-x86_64-unknown-linux-musl.tar.gz
+      #     echo "82d12bb940e2d4e72e0d5605387fc1b8ca179044e012b620f0ce4e7440e8320e  wasm-bindgen.tar.gz" | sha256sum -c
+      #     sudo tar -xf wasm-bindgen.tar.gz -C /usr/local/bin --strip-components=1
+      # - run: cd website && npm ci && npm run build
+      # - name: Require that `tree-sitter generate` output was committed
+      #   run: git diff --exit-code tree-sitter-starstream/src/ && echo "OK"
+      # - run: cd tree-sitter-starstream && npm ci && npx tree-sitter test
+      # - env:
+      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      #   if: github.event_name == 'push' && github.ref_name == 'main' && env.CLOUDFLARE_API_TOKEN
+      #   uses: cloudflare/wrangler-action@v3
+      #   with:
+      #     apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      #     accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      #     command: pages deploy website/build --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}

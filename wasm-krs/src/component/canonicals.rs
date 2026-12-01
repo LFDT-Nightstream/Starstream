@@ -4,7 +4,9 @@
 //! (`string-encoding=utf8|utf16|latin1+utf16`, `(memory ...)`, `(realloc ...)`,
 //! `(post-return ...)`).
 
-use crate::component::{CanonOpt, CanonOpts, CompParams, CompResults, ComponentField};
+use crate::component::{
+    CanonLiftExpr, CanonLowerExpr, CanonOpt, CanonOpts, CompFuncSig, ComponentField,
+};
 use crate::lexical::{Index, WasmId};
 
 /// Canonical ABI options for `canon lift` and `canon lower`.
@@ -25,47 +27,58 @@ pub enum CanonOptSyntax {
     PostReturn { func: Index },
 }
 
+/// `(canon lift (core func <idx>) <opt>*)` clause.
+#[k::constructors(sort = CanonLiftExpr, result = k::KResult)]
+#[rustfmt::skip]
+pub enum CanonLiftExprSyntax {
+    #[k::syntax("(canon lift (core func {func}))")]
+    Plain { func: Index },
+    #[k::syntax("(canon lift (core func {func}) {opts})")]
+    WithOpts { func: Index, opts: CanonOpts },
+}
+
+/// `(canon lower (func <idx>) <opt>*)` clause.
+#[k::constructors(sort = CanonLowerExpr, result = k::KResult)]
+#[rustfmt::skip]
+pub enum CanonLowerExprSyntax {
+    #[k::syntax("(canon lower (func {func}))")]
+    Plain { func: Index },
+    #[k::syntax("(canon lower (func {func}) {opts})")]
+    WithOpts { func: Index, opts: CanonOpts },
+}
+
 /// `canon lift` and `canon lower` component fields (both explicit and inline-type forms).
 #[k::constructors(sort = ComponentField, result = k::KResult)]
 #[rustfmt::skip]
 pub enum CanonicalFieldSyntax {
     // -- canon lift (lifting a core func to a component func) --
-    #[k::syntax("(func (type {ty}) (canon lift (core func {func}) {opts}))")]
-    LiftType {
-        ty: Index,
-        func: Index,
-        opts: CanonOpts,
-    },
-    #[k::syntax("(func {id} (type {ty}) (canon lift (core func {func}) {opts}))")]
+    #[k::syntax("(func (type {ty}) {lift})")]
+    LiftType { ty: Index, lift: CanonLiftExpr },
+    #[k::syntax("(func {id} (type {ty}) {lift})")]
     LiftTypeNamed {
         id: WasmId,
         ty: Index,
-        func: Index,
-        opts: CanonOpts,
+        lift: CanonLiftExpr,
     },
-    #[k::syntax("(func {params} {results} (canon lift (core func {func}) {opts}))")]
+    #[k::syntax("(func {lift})")]
+    LiftInlineEmpty { lift: CanonLiftExpr },
+    #[k::syntax("(func {id} {lift})")]
+    LiftInlineNamedEmpty { id: WasmId, lift: CanonLiftExpr },
+    #[k::syntax("(func {sig} {lift})")]
     LiftInline {
-        params: CompParams,
-        results: CompResults,
-        func: Index,
-        opts: CanonOpts,
+        sig: CompFuncSig,
+        lift: CanonLiftExpr,
     },
-    #[k::syntax("(func {id} {params} {results} (canon lift (core func {func}) {opts}))")]
+    #[k::syntax("(func {id} {sig} {lift})")]
     LiftInlineNamed {
         id: WasmId,
-        params: CompParams,
-        results: CompResults,
-        func: Index,
-        opts: CanonOpts,
+        sig: CompFuncSig,
+        lift: CanonLiftExpr,
     },
 
     // -- canon lower (lowering a component func to a core func) --
-    #[k::syntax("(core func (canon lower (func {func}) {opts}))")]
-    Lower { func: Index, opts: CanonOpts },
-    #[k::syntax("(core func {id} (canon lower (func {func}) {opts}))")]
-    LowerNamed {
-        id: WasmId,
-        func: Index,
-        opts: CanonOpts,
-    },
+    #[k::syntax("(core func {lower})")]
+    Lower { lower: CanonLowerExpr },
+    #[k::syntax("(core func {id} {lower})")]
+    LowerNamed { id: WasmId, lower: CanonLowerExpr },
 }

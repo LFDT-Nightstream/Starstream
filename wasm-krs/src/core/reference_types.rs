@@ -4,7 +4,7 @@
 //! instructions (`table.get`, `table.set`, `table.size`, `table.grow`,
 //! `table.fill`), typed `select`, and explicit table-index `call_indirect`.
 
-use crate::core::{HeapType, NeResults, PlainInstr, RefType, TypeUse};
+use crate::core::{HeapType, PlainInstr, RefType, Results, TypeUse};
 use crate::lexical::Index;
 
 /// Reference-types heap types (`func`, `extern`).
@@ -43,9 +43,11 @@ pub enum ReferenceTypesInstr {
     #[k::syntax("table.fill {table}")] TableFill { table: Index },
 
     /// Typed `select` with one or more explicit `(result ...)` clauses.
-    #[k::syntax("select {results}")] TypedSelect { results: NeResults },
+    #[k::syntax("select {results}")] TypedSelect { results: Results },
 
     /// `call_indirect` targeting an explicit table index.
+    #[k::syntax("call_indirect {table}")]
+    CallIndirectTableEmpty { table: Index },
     #[k::syntax("call_indirect {table} {ty}")]
     CallIndirectTable { table: Index, ty: TypeUse },
 }

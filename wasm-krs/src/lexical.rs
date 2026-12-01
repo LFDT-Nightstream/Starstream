@@ -39,18 +39,23 @@ k::layout! {
 }
 
 k::sorts! {
+    // Non-empty space-separated sequence of WAT indices.
+    Indices: KResult;
+    // Non-empty space-separated sequence of WAT byte strings.
+    WasmStrings: KResult;
     // An unsigned or signed WAT integer literal (`i32.const`, `i64.const`).
     IntVal: KResult;
     // A WAT floating-point literal, including integer-shaped floats (`f32.const`, `f64.const`).
     FloatVal: KResult;
     // A WAT index: either a numeric index (`NatLit`) or a symbolic `$id` (`WasmId`).
-    Index: KResult;
+    Index: Indices;
 
     impl KItem for WasmId, NatLit, SignedIntLit, FloatLit, WasmString;
     impl KResult for WasmId, NatLit, SignedIntLit, FloatLit, WasmString;
     impl IntVal for NatLit, SignedIntLit;
     impl FloatVal for NatLit, SignedIntLit, FloatLit;
     impl Index for NatLit, WasmId;
+    impl WasmStrings for WasmString;
 }
 
 /// A symbolic WAT identifier starting with `$` (e.g. `$main`, `$0`).
@@ -81,23 +86,20 @@ pub struct FloatLit(pub String);
 #[k::token(regex = r#"\"{StringElem}*\""#)]
 pub struct WasmString(pub String);
 
-/// Space-separated list of WAT indices.
-#[k::syntax_list(separator = "")]
-pub enum Indices {
+/// Non-empty space-separated sequence of WAT indices (`Index+`).
+#[k::constructors(sort = Indices, result = k::KResult)]
+#[k::precedence(right (Cons))]
+#[rustfmt::skip]
+pub enum IndicesSeq {
+    #[k::syntax("{head} {tail}")]
     Cons { head: Index, tail: Indices },
-    Nil(),
 }
 
-/// Non-empty space-separated list of WAT indices (e.g. `br_table` targets).
-#[k::syntax_list(separator = "", non_empty)]
-pub enum NeIndices {
-    Cons { head: Index, tail: NeIndices },
-    Nil(),
-}
-
-/// Space-separated list of WAT byte strings (e.g. `data` segments, `flags`).
-#[k::syntax_list(separator = "")]
-pub enum WasmStrings {
+/// Non-empty space-separated sequence of WAT byte strings (`WasmString+`).
+#[k::constructors(sort = WasmStrings, result = k::KResult)]
+#[k::precedence(right (Cons))]
+#[rustfmt::skip]
+pub enum WasmStringsSeq {
+    #[k::syntax("{head} {tail}")]
     Cons { head: WasmString, tail: WasmStrings },
-    Nil(),
 }

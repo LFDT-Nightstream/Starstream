@@ -54,20 +54,21 @@ Proposals not currently needed by Starstream (`threads`, `simd`, `relaxed_simd`,
    - `k::layout!` defines whitespace, `;;...` line comments, and `(;...;)` block comments. Note that K's `#Layout` is regex-based, so block comments are matched non-nested (the same trade-off KWasm uses).
    - WAT identifiers start with `$` (`WasmId`), so they never collide with K's `#LowerId` or configuration cell names. Note that `:` is excluded from `IdChar` (matching KWasm's K-lexer trade-off) so K's `$PGM:WasmDocument` configuration variable is not swallowed as a single `WasmId` token.
    - Numeric literals (`NatLit`, `SignedIntLit`, `FloatLit`) support WAT decimal/hex forms with `_` separators, signs, and `inf`/`nan`/`nan:0x...`; `WasmString` covers quoted byte strings with escapes (`\t`, `\n`, `\r`, `\"`, `\'`, `\\`, `\xx`, `\u{...}`).
-   - No `#[k::syntax]` template uses K's six reserved sentence keywords (`syntax`, `rule`, `claim`, `context`, `configuration`, `endmodule`) as a bare terminal, and no template is empty (KRS rejects empty templates; optionality is expressed with `#[k::syntax_list]` for 0-or-more sequences or explicit variants for optional slots).
-4. **Component value vs. defined types (`src/component/mod.rs`):** `CompDefinedType` is a subsort of both `CompTypeDef` and `CompValType`, while `Index` is only a subsort of `CompValType`. This matches `wast` and keeps `(instance (type $idx))` / `(component (type $idx))` unambiguous (since `(type $idx)` is not a valid `InstanceTypeDecl` / `ComponentTypeDecl`).
-5. **Precedence:** KRS requires an exhaustive `#[k::precedence(...)]` chain on any `#[k::constructors]` enum whose variant begins or ends with a field admitting the family's own sort (or a supersort); parenthesized / keyword-delimited WAT families need no chain and omit it.
+   - No `#[k::syntax]` template uses K's six reserved sentence keywords (`syntax`, `rule`, `claim`, `context`, `configuration`, `endmodule`) as a bare terminal, and no template is empty (KRS rejects empty templates).
+4. **Clean `krs-unparse` round-tripping (`parse → unparse → parse`):** Space-separated WAT sequences use right-recursive non-empty constructors (`Elem: Elems` + `#[k::precedence(right (Cons))] #[k::syntax("{head} {tail}")] Cons`) with explicit empty variants or telescoping non-empty helper sorts (`FuncBody`/`FuncContent`/`FuncSpec`/`FuncInner`, `BlockBody`/`BlockTail`, `ParamsResults`, `CompFuncSig`, etc.) instead of `#[k::syntax_list(separator = "")]`. This avoids `krs-unparse`'s `Warning::EmptyList` (`.SortName` fallback on adjacent or non-terminal-delimited empty-separator lists) so every corpus document round-trips through `krs_exec::Semantics::unparse_program` with 0 warnings and an identical KORE AST.
+5. **Component value vs. defined types (`src/component/mod.rs`):** `CompDefinedType` is a subsort of both `CompTypeDef` and `CompValType`, while `Index` is only a subsort of `CompValType`. This matches `wast` and keeps `(instance (type $idx))` / `(component (type $idx))` unambiguous (since `(type $idx)` is not a valid `InstanceTypeDecl` / `ComponentTypeDecl`).
+6. **Precedence:** KRS requires an exhaustive `#[k::precedence(...)]` chain on any `#[k::constructors]` enum whose variant begins or ends with a field admitting the family's own sort (or a supersort); parenthesized / keyword-delimited WAT families need no chain and omit it, while non-empty right-recursive sequence enums declare `#[k::precedence(right (Cons))]`.
 
 ## `kink` Syntax Test Corpus (`kink/`)
 
 The `kink/` directory holds a `kink-flow` test corpus exercising 100% of the authored syntax productions and lexical regex branches in `WASM-SYNTAX`:
 
 - `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`) generated from `wasm-krs` descriptors.
-- `kink/FLOW.toml` — `kink-flow` manifest declaring the `parse` (`accepts`) projection over `cases/*.wat` (20 positive documents covering Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, Component Model types/resources/canonicals/structure, and a real `starstream-to-wasm` snapshot) and `malformed/*.wat` (10 parse-negative documents with `expect = { rejected = "parse" }`).
+- `kink/FLOW.toml` — `kink-flow` manifest declaring the `parse` (`accepts`) projection over `cases/*.wat` (25 positive documents covering Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, Component Model types/resources/canonicals/structure, and a real `starstream-to-wasm` snapshot) and `malformed/*.wat` (10 parse-negative documents with `expect = { rejected = "parse" }`).
 - `kink/MUTATIONS.toml` — generated grammar mutation sets:
-  - `productions` (`delete-production`): deletes each of the 518 authored `WASM-SYNTAX` productions one by one; every kill (`mutant-rejects`) proves the positive corpus exercises that production.
+  - `productions` (`delete-production`): deletes each of the 628 authored `WASM-SYNTAX` productions one by one; every kill (`mutant-rejects`) proves the positive corpus exercises that production.
   - `tokens` (`narrow-regex`): narrows each of the 72 lexical, token, and layout regex branches one by one; every kill proves every lexical branch (integer/float forms, string escapes, `IdChar`, comments, whitespace) is exercised.
-- `kink/kink.lock` — locked killer verdicts for all 590 grammar mutations (590/590 killed) and all 10 parse-negative expectations.
+- `kink/kink.lock` — locked killer verdicts for all 700 grammar mutations (700/700 killed) and all 10 parse-negative expectations.
 
 To validate the corpus with `kink-flow` (built from `k-rust`):
 
@@ -75,7 +76,7 @@ To validate the corpus with `kink-flow` (built from `k-rust`):
 # Admit definition.k and parse-check all positive and malformed cases
 kink-flow check wasm-krs/kink/FLOW.toml
 
-# Verify all 590 delete-production + narrow-regex grammar mutations against kink.lock
+# Verify all 700 delete-production + narrow-regex grammar mutations against kink.lock
 kink-flow run wasm-krs/kink/FLOW.toml wasm-krs/kink/MUTATIONS.toml \
   --lock wasm-krs/kink/kink.lock --locked --compile-workers 8 --jobs auto
 ```

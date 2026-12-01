@@ -12,8 +12,14 @@ pub enum TailCallInstr {
     #[k::syntax("return_call {func}")]
     ReturnCall { func: Index },
 
+    #[k::syntax("return_call_indirect")]
+    ReturnCallIndirectEmpty(),
+
     #[k::syntax("return_call_indirect {ty}")]
     ReturnCallIndirect { ty: TypeUse },
+
+    #[k::syntax("return_call_indirect {table}")]
+    ReturnCallIndirectTableEmpty { table: Index },
 
     #[k::syntax("return_call_indirect {table} {ty}")]
     ReturnCallIndirectTable { table: Index, ty: TypeUse },

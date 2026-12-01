@@ -2,11 +2,10 @@
 //! component `func`/`instance`/`component` types, and `core type`).
 
 use crate::component::{
-    CompDefinedType, CompExternDesc, CompExternName, CompFuncType, CompParam, CompParams,
-    CompResult, CompResults, CompTypeDef, CompValType, CompValTypes, ComponentTypeDecl,
-    ComponentTypeDecls, CoreModuleTypeDecl, CoreModuleTypeDecls, CoreTypeDef, InstanceTypeDecl,
-    InstanceTypeDecls, PrimValType, RecordField, RecordFields, TypeBound, VariantCase,
-    VariantCases,
+    CompDefinedType, CompExternDesc, CompExternName, CompFuncSig, CompFuncType, CompParam,
+    CompResult, CompTypeDef, CompValType, CompValTypes, ComponentTypeDecl, ComponentTypeDecls,
+    CoreModuleTypeDecl, CoreModuleTypeDecls, CoreTypeDef, InstanceTypeDecl, InstanceTypeDecls,
+    PrimValType, RecordField, RecordFields, TypeBound, VariantCase, VariantCases,
 };
 use crate::core::{FuncType, ImportDesc};
 use crate::lexical::{Index, WasmId, WasmString, WasmStrings};
@@ -105,11 +104,10 @@ pub enum CompResultSyntax {
 #[k::constructors(sort = CompFuncType, result = k::KResult)]
 #[rustfmt::skip]
 pub enum CompFuncTypeSyntax {
-    #[k::syntax("(func {params} {results})")]
-    Func {
-        params: CompParams,
-        results: CompResults,
-    },
+    #[k::syntax("(func)")]
+    FuncEmpty(),
+    #[k::syntax("(func {sig})")]
+    Func { sig: CompFuncSig },
 }
 
 /// Core module type declarations inside `(core type (module ...))`.
@@ -145,6 +143,8 @@ pub enum CoreModuleTypeDeclSyntax {
 #[k::constructors(sort = CoreTypeDef, result = k::KResult)]
 #[rustfmt::skip]
 pub enum CoreTypeDefSyntax {
+    #[k::syntax("(module)")]
+    ModuleEmpty(),
     #[k::syntax("(module {decls})")]
     Module { decls: CoreModuleTypeDecls },
 }
@@ -219,9 +219,13 @@ pub enum ComponentTypeDeclSyntax {
 #[k::constructors(sort = CompTypeDef, result = k::KResult)]
 #[rustfmt::skip]
 pub enum CompTypeDefSyntax {
+    #[k::syntax("(instance)")]
+    InstanceEmpty(),
     #[k::syntax("(instance {decls})")]
     Instance { decls: InstanceTypeDecls },
 
+    #[k::syntax("(component)")]
+    ComponentEmpty(),
     #[k::syntax("(component {decls})")]
     Component { decls: ComponentTypeDecls },
 }
@@ -242,6 +246,10 @@ pub enum CompExternDescSyntax {
     CoreModuleType { idx: Index },
     #[k::syntax("(core module {id} (type {idx}))")]
     CoreModuleTypeNamed { id: WasmId, idx: Index },
+    #[k::syntax("(core module)")]
+    CoreModuleInlineEmpty(),
+    #[k::syntax("(core module {id})")]
+    CoreModuleInlineNamedEmpty { id: WasmId },
     #[k::syntax("(core module {decls})")]
     CoreModuleInline { decls: CoreModuleTypeDecls },
     #[k::syntax("(core module {id} {decls})")]
@@ -254,17 +262,14 @@ pub enum CompExternDescSyntax {
     FuncType { idx: Index },
     #[k::syntax("(func {id} (type {idx}))")]
     FuncTypeNamed { id: WasmId, idx: Index },
-    #[k::syntax("(func {params} {results})")]
-    FuncInline {
-        params: CompParams,
-        results: CompResults,
-    },
-    #[k::syntax("(func {id} {params} {results})")]
-    FuncInlineNamed {
-        id: WasmId,
-        params: CompParams,
-        results: CompResults,
-    },
+    #[k::syntax("(func)")]
+    FuncInlineEmpty(),
+    #[k::syntax("(func {id})")]
+    FuncInlineNamedEmpty { id: WasmId },
+    #[k::syntax("(func {sig})")]
+    FuncInline { sig: CompFuncSig },
+    #[k::syntax("(func {id} {sig})")]
+    FuncInlineNamed { id: WasmId, sig: CompFuncSig },
 
     #[k::syntax("(value {ty})")]
     Value { ty: CompValType },
@@ -280,6 +285,10 @@ pub enum CompExternDescSyntax {
     InstanceType { idx: Index },
     #[k::syntax("(instance {id} (type {idx}))")]
     InstanceTypeNamed { id: WasmId, idx: Index },
+    #[k::syntax("(instance)")]
+    InstanceInlineEmpty(),
+    #[k::syntax("(instance {id})")]
+    InstanceInlineNamedEmpty { id: WasmId },
     #[k::syntax("(instance {decls})")]
     InstanceInline { decls: InstanceTypeDecls },
     #[k::syntax("(instance {id} {decls})")]
@@ -292,6 +301,10 @@ pub enum CompExternDescSyntax {
     ComponentType { idx: Index },
     #[k::syntax("(component {id} (type {idx}))")]
     ComponentTypeNamed { id: WasmId, idx: Index },
+    #[k::syntax("(component)")]
+    ComponentInlineEmpty(),
+    #[k::syntax("(component {id})")]
+    ComponentInlineNamedEmpty { id: WasmId },
     #[k::syntax("(component {decls})")]
     ComponentInline { decls: ComponentTypeDecls },
     #[k::syntax("(component {id} {decls})")]
