@@ -37,6 +37,7 @@ pub(crate) fn schema(op: Opcode) -> Vec<(usize, F)> {
             COL_METHOD_HASH_VALUE
                 .into_iter()
                 .chain(COL_ARGUMENT_ROOT)
+                .chain(COL_PENDING_RESOURCES_AFTER)
                 .collect(),
         ),
         Opcode::GetStorage => (
@@ -162,6 +163,14 @@ pub fn transaction_commitment(
                 .collect(),
         );
     }
+    for &id in &statement.entry.resource_ids {
+        match CoroutineId::from_packed(id) {
+            _ if id == 0 => {}
+            Some(CoroutineId::Utxo(i)) if (i as usize) < statement.inputs.len() => {}
+            Some(CoroutineId::Token(i)) if (i as usize) < statement.input_tokens.len() => {}
+            _ => return Err(reject()),
+        }
+    }
     record(
         ENTRY,
         statement
@@ -171,6 +180,7 @@ pub fn transaction_commitment(
             .map(|x| F::new(u64::from(x)))
             .into_iter()
             .chain(canonical(&statement.entry.arguments.0)?)
+            .chain(statement.entry.resource_ids.map(F::from_u32))
             .collect(),
     );
     let mut outputs = statement.outputs.iter().peekable();
@@ -261,6 +271,7 @@ mod tests {
             output_tokens: Vec::new(),
             signers: Default::default(),
             entry: starstream_interleaving_spec::EntryCall {
+                resource_ids: [0; 4],
                 script: MethodHash([1, 2, 3, 4, 5, 6, 7, 8]),
                 arguments: StarstreamValue([21, 22, 23, 24]),
             },
@@ -275,6 +286,7 @@ mod tests {
             chain,
             [8, 21, 22, 23, 24, 0, 0, 0].map(F::new),
         );
+        let chain = neo_application::event_commitment::commit_block(chain, [0; 8].map(F::new));
         let chain = neo_application::event_commitment::commit_block(
             chain,
             [COORDINATOR, 4, 11, 12, 13, 14, 0, 0].map(F::new),
@@ -302,6 +314,7 @@ mod tests {
             output_tokens: Vec::new(),
             signers: Default::default(),
             entry: starstream_interleaving_spec::EntryCall {
+                resource_ids: [0; 4],
                 script: a,
                 arguments: StarstreamValue::UNIT_VALUE,
             },

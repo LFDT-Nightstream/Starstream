@@ -80,7 +80,42 @@ module starstream {
   type OutputUtxo = { utxo: int, storage: StarstreamValue, methods: List[MethodSelector] }
   type InputToken = { owner: int, storage: StarstreamValue }
   type OutputToken = { token: int, owner: int, storage: StarstreamValue }
-  type EntryCall = { script: ScriptIdentity, arguments: StarstreamValue }
+  type ResourceArguments = List[{ kind: int, handle: int }]
+  pure val no_resources: ResourceArguments = List({kind: 0, handle: 0}, {kind: 0, handle: 0}, {kind: 0, handle: 0}, {kind: 0, handle: 0})
+  pure val empty_pending_resources: List[Option[CoroutineId]] = List(None, None, None, None)
+
+  // Public entry words are unsigned 32-bit integers. The low two bits tag the
+  // coroutine kind and the remaining bits hold its transaction-local index.
+  pure val ID_TAG_STRIDE = 4
+  pure val UTXO_TAG = 1
+  pure val TOKEN_TAG = 2
+  pure val EMPTY_ENTRY_SLOT = 0
+  pure val RESOURCE_SLOTS = 4
+  pure def is_u32(word: int): bool = 0 <= word and word < 2^32
+
+  pure def encode_coroutine_id(id: CoroutineId): int = match id {
+    | Coord(index) => index * ID_TAG_STRIDE
+    | Utxo(index) => index * ID_TAG_STRIDE + UTXO_TAG
+    | Token(index) => index * ID_TAG_STRIDE + TOKEN_TAG
+  }
+
+  // Only UTXOs and tokens are valid entry resources. The caller checks that
+  // a word with no decoded resource is exactly EMPTY_ENTRY_SLOT.
+  pure def decode_entry_resource(word: int): Option[CoroutineId] = {
+    val tag = word % ID_TAG_STRIDE
+    val index = word / ID_TAG_STRIDE
+    if (not(is_u32(word))) None
+    else if (tag == UTXO_TAG) Some(Utxo(index))
+    else if (tag == TOKEN_TAG) Some(Token(index))
+    else None
+  }
+
+  pure def entry_resource_ids(resources: List[CoroutineId]): List[int] = {
+    val words = resources.foldl(List(), (acc, id) => acc.append(encode_coroutine_id(id)))
+    range(words.length(), RESOURCE_SLOTS).foldl(words, (acc, _) => acc.append(EMPTY_ENTRY_SLOT))
+  }
+
+  type EntryCall = { script: ScriptIdentity, arguments: StarstreamValue, resource_ids: List[int] }
 
   // just a tagged type so that the action signature reflects what's input and
   // output (in the corresponding wasm function)
@@ -90,6 +125,7 @@ module starstream {
     tx_phase: TxPhase,
     // The entry script call of the statement; execution-only replay has none.
     tx_entry: Option[EntryCall],
+    pending_resources: List[Option[CoroutineId]],
     tx_signers: Set[int],
     input_tokens: List[InputToken],
     output_tokens: List[OutputToken],
@@ -223,7 +259,7 @@ module starstream {
       | Token(_) => false
     }
 
-  pure def is_valid(value: StarstreamValue): bool =
+  pure def valid_value(value: StarstreamValue): bool =
     value.length() == 4 and
       value.foldl(true, (valid, word) => valid and -FIELD_HALF <= word and word <= FIELD_HALF)
 
@@ -236,6 +272,7 @@ module starstream {
   pure def new_tx(): State = {
     tx_phase: Loading,
     tx_entry: None,
+    pending_resources: empty_pending_resources,
     tx_signers: Set(),
     input_tokens: List(),
     output_tokens: List(),
@@ -274,16 +311,12 @@ module starstream {
   def last_input_has_abi: bool = state.next_utxo_id == 0 or
     not(state.enabled_methods.get(Utxo(state.next_utxo_id - 1)).is_empty_set())
 
-  // entry_utxo_handle is host metadata, not a return value of the UTXO export.
-  // Inputs are bound to the entry coordinator, which is always Coord(1).
-  // TODO: Replace with resource translation of the entry arguments.
-  action set_storage(storage: StarstreamValue, entry_utxo_handle: ResourceHandle): bool = all {
+  action set_storage(storage: StarstreamValue): bool = all {
     state.tx_phase == Loading,
     state.next_token_id == 0,
-    not(state.resource_resolver.keys().contains({ holder: ENTRY_COORDINATOR, handle: entry_utxo_handle })),
     last_input_has_abi,
     state.next_utxo_id < state.tx_inputs.length(),
-    storage.is_valid(),
+    valid_value(storage),
     // Keep statement binding local for simulation. The circuit needs no per-step
     // equality to tx_inputs: the transaction IO commitment binds this storage.
     // TODO(proof): Authenticate the digest endpoints through the proof statement.
@@ -296,28 +329,21 @@ module starstream {
       abi_method_count: state.abi_method_count.put(target, 0),
       abi_registrations: state.abi_registrations.put(target, List()),
       loaded_input_methods: state.loaded_input_methods.append(List()),
-      resource_resolver: state.resource_resolver.put({
-        holder: ENTRY_COORDINATOR,
-        handle: entry_utxo_handle
-      }, target),
       ...state
     }
   }
 
-  action set_token_storage(storage: StarstreamValue, handle: ResourceHandle, interface_id: int): bool = all {
+  action set_token_storage(storage: StarstreamValue, interface_id: int): bool = all {
     state.tx_phase == Loading,
-    storage.is_valid(),
+    valid_value(storage),
     match state.tx_entry {
       | None => true // Execution-only fixtures may supply a detached token.
       | Some(_) => state.next_token_id < state.input_tokens.length() and
                    storage == state.input_tokens[state.next_token_id].storage
     },
-    val key = {holder: ENTRY_COORDINATOR, handle: handle}
     all {
-      not(state.resource_resolver.keys().contains(key)),
       state' = {
         next_token_id: state.next_token_id + 1,
-        resource_resolver: state.resource_resolver.put(key, Token(state.next_token_id)),
         token_interfaces: state.token_interfaces.put(Token(state.next_token_id), interface_id),
         token_owners: match state.tx_entry {
           | None => state.token_owners
@@ -367,7 +393,7 @@ module starstream {
     state.utxo_lifecycle.get(Utxo(state.output_cursor)) == Live,
     state.outputs_seen < state.tx_outputs.length(),
     state.tx_outputs[state.outputs_seen].utxo == state.output_cursor,
-    storage.value.is_valid(),
+    valid_value(storage.value),
     storage.value == state.tx_outputs[state.outputs_seen].storage,
     state.tx_outputs[state.outputs_seen].methods.length() == state.abi_method_count.get(Utxo(state.output_cursor)),
     state' = { output_cursor: state.output_cursor + 1, outputs_seen: state.outputs_seen + 1,
@@ -385,7 +411,7 @@ module starstream {
       state.token_interfaces.get(Token(i)) == interface_id,
       state.token_owners.keys().contains(Token(i)),
       state.token_owners.get(Token(i)) == Utxo(state.output_tokens[i].owner),
-      storage.value.is_valid(),
+      valid_value(storage.value),
       storage.value == state.output_tokens[i].storage,
       state' = { output_cursor: state.output_cursor + 1, ...state }
     }
@@ -441,7 +467,7 @@ module starstream {
       val output = state.output_tokens[i]
       all {
         output.token == i,
-        is_valid(output.storage),
+        valid_value(output.storage),
         state.tx_outputs.indices().exists(j => state.tx_outputs[j].utxo == output.owner),
       }
     }),
@@ -473,31 +499,79 @@ module starstream {
     }
   }
 
-  // Host-synthesized call from the transaction context into the entry script,
-  // once the inputs are loaded. The script identity and arguments are part of
-  // the transaction statement; the entry coordinator's own enter_call event
-  // must match them, exactly as for an imported script call.
-  action begin_execution(script: ScriptIdentity, arguments: StarstreamValue): bool = all {
-    state.tx_phase == Loading,
-    inputs_loaded,
-    arguments.is_valid(),
-    // Keep statement binding local for simulation, as for input storage. The
-    // circuit binds the entry call through the transaction IO commitment.
-    match state.tx_entry {
-      | Some(entry) => entry.script == script and entry.arguments == arguments
-      | None => true
-    },
-    state' = { tx_phase: Running, ...enter_fresh_coordinator(state, script, arguments) },
+  pure def valid_resources(resources: ResourceArguments): bool = resources.length() == RESOURCE_SLOTS and
+    resources.indices().forall(i => {
+      val arg = resources[i]
+      all {
+        is_u32(arg.handle),
+        0 <= arg.kind and arg.kind <= 2,
+        arg.kind != 0 or arg.handle == 0,
+        i == 0 or arg.kind == 0 or resources[i-1].kind != 0,
+      }
+    })
+
+  def has_resource(holder: CoroutineId, kind: int, handle: int): bool = {
+    val key = { holder: holder, handle: handle }
+    if (not(state.resource_resolver.keys().contains(key))) false
+    else resource_argument_kind(Some(state.resource_resolver.get(key))) == kind
   }
 
-  // A script identity binds the target contract and exported scalar signature.
+  pure def resource_argument_kind(id: Option[CoroutineId]): int = match id {
+    | None => 0
+    | Some(cid) => match cid {
+      | Utxo(_) => 1
+      | Token(_) => 2
+      | Coord(_) => -1 // Coordinators cannot be resource arguments.
+    }
+  }
+
+  def is_loaded_input(id: CoroutineId): bool = match id {
+    | Utxo(index) => index < state.next_utxo_id
+    | Token(index) => index < state.next_token_id
+    | Coord(_) => false
+  }
+
+  pure def padding_is_trailing(words: List[int]): bool =
+    words.indices().forall(i => (i > 0 and words[i] != EMPTY_ENTRY_SLOT) implies words[i-1] != EMPTY_ENTRY_SLOT)
+
+  // Transaction IO supplies the resolved resource IDs directly.
+  action begin_execution(script: ScriptIdentity, arguments: StarstreamValue): bool =
+    begin_execution_resources(script, arguments, entry_resource_ids(List()))
+  action begin_execution_resources(script: ScriptIdentity, arguments: StarstreamValue, ids: List[int]): bool = all {
+    valid_value(arguments),
+    state.tx_phase == Loading,
+    inputs_loaded,
+    ids.length() == RESOURCE_SLOTS,
+    padding_is_trailing(ids),
+    match state.tx_entry {
+      | Some(entry) => entry.script == script and entry.arguments == arguments and entry.resource_ids == ids
+      | None => true
+    },
+    val pending = ids.foldl(List(), (slots, word) => slots.append(decode_entry_resource(word)))
+    all {
+      ids.indices().forall(i => match pending[i] {
+        | Some(resource) => is_loaded_input(resource)
+        | None => ids[i] == EMPTY_ENTRY_SLOT
+      }),
+      state' = { pending_resources: pending, tx_phase: Running, ...enter_fresh_coordinator(state, script, arguments) },
+    }
+  }
+
+  // A script identity binds the target contract and exported signature.
   // Fresh instances are allocated on every imported call, even for the same script.
-  // Resource arguments/results and their cross-instance translation are deferred.
-  action call_coordinator(script: ScriptIdentity, arguments: StarstreamValue): bool = all {
+  action call_coordinator(script: ScriptIdentity, arguments: StarstreamValue): bool = call_coordinator_resources(script, arguments, no_resources)
+  action call_coordinator_resources(script: ScriptIdentity, arguments: StarstreamValue, resources: ResourceArguments): bool = all {
+    valid_value(arguments),
+    valid_resources(resources),
     action_allowed(CallCoordinator),
     state.curr.is_coord(),
-    arguments.is_valid(),
-    state' = enter_fresh_coordinator(state, script, arguments),
+    resources.indices().forall(i => resources[i].kind == 0 or has_resource(state.curr, resources[i].kind, resources[i].handle)),
+    val ids = resources.foldl(List(), (acc, arg) => {
+      val id = if (arg.kind == 0) None
+        else Some(state.resource_resolver.get({ holder: state.curr, handle: arg.handle }))
+      acc.append(id)
+    })
+    state' = { pending_resources: ids, ...enter_fresh_coordinator(state, script, arguments) },
   }
 
   // triggers on a call to a utxo main function, in a coord script context
@@ -511,7 +585,7 @@ module starstream {
 
     all {
       action_allowed(NewUtxo),
-      arguments.is_valid(),
+      valid_value(arguments),
       caller.is_coord(),
       val allocated = if (minting) { {next_token_id: state.next_token_id + 1, ...state} }
       else {
@@ -555,7 +629,7 @@ module starstream {
   action enter_mint(constructor: ConstructorIdentity, arguments: StarstreamValue, interface_id: int): bool = all {
     action_allowed(EnterConstructor),
     match state.curr { | Token(_) => true | _ => false },
-    arguments.is_valid(),
+    valid_value(arguments),
     state.call_stack.last().kind == ConstructorCall,
     state.call_stack.last().expected_arguments == arguments,
     state.call_stack.last().expected_identity == Some(constructor),
@@ -567,7 +641,7 @@ module starstream {
     all {
       action_allowed(EnterConstructor),
       state.curr.is_utxo(),
-      arguments.is_valid(),
+      valid_value(arguments),
       state.call_stack.last().kind == ConstructorCall,
       state.call_stack.last().expected_arguments == arguments,
       state.call_stack.last().expected_identity == Some(constructor),
@@ -621,7 +695,7 @@ module starstream {
   // need different semantics
   action return(result: Output[StarstreamValue]): bool = all {
     action_allowed(Return),
-    result.value.is_valid(),
+    valid_value(result.value),
     val frame = state.call_stack.last()
 
     val utxo_lifecycle = if (state.curr.is_utxo()) {
@@ -698,7 +772,7 @@ module starstream {
 
     all {
       action_allowed(CallMethod),
-      arguments.is_valid(),
+      valid_value(arguments),
       // utxos can't call utxos
       state.curr.is_coord(),
       state.resource_resolver.keys().contains({ holder: state.curr, handle: resource }),
@@ -790,7 +864,7 @@ module starstream {
     val frame = state.call_stack.last()
     all {
       action_allowed(ReceiveCallResult),
-      result.value.is_valid(),
+      valid_value(result.value),
       frame.caller == state.curr,
       frame.expected_result == result.value,
       state' = {
@@ -807,28 +881,47 @@ module starstream {
   // method, an imported coordination script, or the transaction's entry script
   //
   // A UTXO enters with its method selector; a coordinator enters with its script identity.
-  action enter_call(
-    identity: EventIdentity,
-    arguments: StarstreamValue
-  ): bool = all {
+  action enter_call(identity: EventIdentity, arguments: StarstreamValue): bool = enter_call_resources(identity, arguments, no_resources)
+  action enter_call_resources(identity: EventIdentity, arguments: StarstreamValue, resources: ResourceArguments): bool = all {
+    valid_value(arguments),
+    valid_resources(resources),
     action_allowed(EnterCall),
-    arguments.is_valid(),
 
     state.call_stack.last().kind == ProgramCall,
     state.call_stack.last().expected_arguments == arguments,
     state.call_stack.last().expected_identity == Some(identity),
 
-    state' = {
-      curr_cid_phase: Executing,
-
-      ...state
+    val ids = state.pending_resources
+    all {
+      resources.indices().forall(i => {
+        val arg = resources[i]
+        val key = { holder: state.curr, handle: arg.handle }
+        all {
+          arg.kind == resource_argument_kind(ids[i]),
+          if (arg.kind == 0) true
+          else all {
+            not(state.resource_resolver.keys().contains(key)),
+            resources.indices().forall(j => j == i or resources[j].kind == 0 or resources[j].handle != arg.handle),
+          },
+        }
+      }),
+      state' = {
+        curr_cid_phase: Executing,
+        pending_resources: empty_pending_resources,
+        resource_resolver: range(0, RESOURCE_SLOTS).foldl(state.resource_resolver, (bindings, i) =>
+          match ids[i] {
+            | None => bindings
+            | Some(cid) => bindings.put({holder: state.curr, handle: resources[i].handle}, cid)
+          }),
+        ...state
+      }
     }
   }
 
   // These three actions correspond to the explicit builtin host calls.
   action push_effect_handler_frame(frame_id: int): bool = all {
     action_allowed(PushEffectHandlerFrame),
-    0 <= frame_id and frame_id < 4294967296,
+    is_u32(frame_id),
     state' = {
       effect_head: Some(state.effect_arena.length()),
       effect_arena: state.effect_arena.append({
@@ -887,7 +980,7 @@ module starstream {
   // A raise saves the visible head and local depth; search follows parent links.
   action raise_effect(effect: EffectIdentity, arguments: StarstreamValue): bool = all {
     action_allowed(RaiseEffect),
-    arguments.is_valid(),
+    valid_value(arguments),
     state' = {
       call_stack: state.call_stack.append({
         kind: EffectCall,
@@ -930,7 +1023,7 @@ module starstream {
     val frame = state.call_stack.last()
     all {
       action_allowed(EnterEffectHandler),
-      arguments.is_valid(),
+      valid_value(arguments),
       frame.kind == EffectCall,
       frame.expected_identity == Some(effect),
       frame.expected_arguments == arguments,
@@ -961,7 +1054,7 @@ module starstream {
     val frame = state.call_stack.last()
     all {
       action_allowed(ExitEffectHandler),
-      result.value.is_valid(),
+      valid_value(result.value),
       frame.kind == EffectCall,
       // The handler popped every scope it pushed, so the head is back at the
       // selected scope's parent: the next search candidate on decline.
@@ -984,7 +1077,7 @@ module starstream {
     val frame = state.call_stack.last()
     all {
       action_allowed(ResumeEffect),
-      result.value.is_valid(),
+      valid_value(result.value),
       frame.kind == EffectCall,
       frame.expected_result == result.value,
       state' = {

@@ -73,6 +73,8 @@ fn output_columns(block_count: usize) -> [usize; 4] {
 
 fn source(word: Word) -> (usize, F) {
     match word {
+        Word::ResourceKinds => (COL_CALL_RESOURCE_KINDS, F::ONE),
+        Word::ArgumentHandle(i) => (COL_CALL_HANDLE[i], F::ONE),
         Word::Constant(x) => (COL_ONE, F::new(u64::from(x))),
         Word::SourceHandle | Word::Destination => {
             (COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE, F::ONE)

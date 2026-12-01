@@ -12,6 +12,11 @@ define_column_region! {
     indices: pub,
     columns: [
         COL_ONE: Field => "",
+        COL_CALL_RESOURCE_KINDS: (Bits(8)) => "two kind bits per direct resource argument",
+        COL_CALL_HANDLE: [U32; 4] => "caller or callee local handle in WIT order",
+        COL_CALL_RESOURCE_ID: [U32; 4] => "resolved resource coroutine per argument",
+        COL_CALL_HANDLE_READ: [Boolean; 4] => "resolve a resource argument",
+        COL_CALL_HANDLE_WRITE: [Boolean; 4] => "bind a callee argument",
         COL_SEL_MINT: Boolean => "call a fresh token mint",
         COL_SEL_ENTER_MINT: Boolean => "enter the minted token",
         COL_SEL_NEW_UTXO: Boolean => "selector for the NewUtxo action",
@@ -143,6 +148,8 @@ define_column_region! {
     families: pub IVC_COLUMN_FAMILIES,
     indices: pub,
     columns: [
+        COL_PENDING_RESOURCES_BEFORE: [Field; 4] => "resource handoff before the row",
+        COL_PENDING_RESOURCES_AFTER: [Field; 4] => "resource handoff after the row",
         COL_TX_PHASE_BEFORE: (Bits(2)) => "Loading=0, Running (including output processing)=1, Finished=2",
         COL_TX_PHASE_AFTER: (Bits(2)) => "transaction phase after this row",
         COL_LAST_INPUT_HAS_ABI_BEFORE: Boolean => "last loaded UTXO has a nonempty ABI (or none has been loaded yet)",

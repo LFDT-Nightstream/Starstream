@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use neo_math::F;
 use p3_field::PrimeCharacteristicRing;
 use starstream_interleaving_spec::{
-    EventIdentity, MethodHash, ResourceHandle, StarstreamValue, Step, Trace,
+    EventIdentity, MethodHash, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
 };
 
 use crate::{
@@ -99,6 +99,7 @@ pub(crate) fn normalize_with_inputs(
 
     // Hand-off registers: what a call, return or handler exit leaves for the
     // step that must follow it.
+    let mut pending_resources = [0; 4];
     let mut pending_value = [F::ZERO; 4];
     let mut pending_method = [F::ZERO; 8];
 
@@ -184,11 +185,50 @@ pub(crate) fn normalize_with_inputs(
         let mut saved_effect_head = 0;
         let mut saved_effect_depth = 0;
 
+        let incoming_resources = pending_resources;
+        let resources = match step {
+            Step::CallCoordinator { resources, .. } | Step::EnterCall { resources, .. } => {
+                *resources
+            }
+            _ => ResourceArguments::EMPTY,
+        };
+        let mut resource_ids = [0; 4];
+        pending_resources = match step {
+            Step::BeginExecution { resource_ids, .. } => *resource_ids,
+            _ => [0; 4],
+        };
+        for (i, id) in resource_ids.iter_mut().enumerate() {
+            if resources.kind(i) == 0 {
+                continue;
+            }
+            let address = (
+                curr_before,
+                starstream_interleaving_spec::ResourceHandle(resources.handles[i]),
+            );
+            if opcode == Opcode::CallCoordinator {
+                *id = resource_resolver
+                    .get(&address)
+                    .copied()
+                    .unwrap_or(CoroutineId::Coord(0))
+                    .encoded();
+                pending_resources[i] = *id;
+            } else if opcode == Opcode::EnterCall {
+                *id = incoming_resources[i];
+                if let Some(cid) = CoroutineId::from_packed(*id) {
+                    resource_resolver.insert(address, cid);
+                }
+            }
+        }
+
         match step {
             // Both call a script as the next fresh coordinator; only the
             // entry call leaves loading, and its callee has no receiver.
-            Step::BeginExecution { script, arguments }
-            | Step::CallCoordinator { script, arguments } => {
+            Step::BeginExecution {
+                script, arguments, ..
+            }
+            | Step::CallCoordinator {
+                script, arguments, ..
+            } => {
                 expected_arguments =
                     Some(arguments.words32().map(|x| F::new(u64::from(x))).to_vec());
                 event_identity = Some(identity_limbs(*script));
@@ -236,11 +276,7 @@ pub(crate) fn normalize_with_inputs(
                 tx.abi_read_ordinal = tx.abi_read_ordinal.wrapping_add(1);
                 tx.abi_read_remaining = tx.abi_read_remaining.wrapping_sub(1);
             }
-            Step::SetStorage {
-                kind,
-                storage,
-                entry_handle,
-            } => {
+            Step::SetStorage { kind, storage, .. } => {
                 expected_arguments = Some(storage.words32().map(|x| F::new(u64::from(x))).to_vec());
                 match kind {
                     starstream_interleaving_spec::StorageKind::Token { interface } => {
@@ -256,10 +292,6 @@ pub(crate) fn normalize_with_inputs(
                         tx.last_input_has_abi = false;
                     }
                 }
-                resolver_address = (CoroutineId::Coord(1), *entry_handle);
-                resolver_value = boundary_coroutine_id;
-                resolver_write = true;
-                resource_resolver.insert(resolver_address, resolver_value);
             }
             Step::FinishTransaction => tx.phase = TxPhase::Finished,
             Step::GetTokenStorage { storage, interface } => {
@@ -531,7 +563,9 @@ pub(crate) fn normalize_with_inputs(
                     .copied()
                     .unwrap_or(enabled_method_log_len_before);
             }
-            Step::EnterCall { method, arguments } => {
+            Step::EnterCall {
+                method, arguments, ..
+            } => {
                 expected_arguments.replace(
                     arguments
                         .words32()
@@ -767,6 +801,10 @@ pub(crate) fn normalize_with_inputs(
             _ => {}
         }
         let mut row = Wit {
+            resources,
+            resource_ids,
+            incoming_resources,
+            outgoing_resources: pending_resources,
             pending_value_before,
             pending_value_after: pending_value,
             pending_method_before,
@@ -911,6 +949,10 @@ impl CallFrame {
 }
 
 pub(crate) struct Wit {
+    pub(crate) resources: ResourceArguments,
+    pub(crate) resource_ids: [u32; 4],
+    pub(crate) incoming_resources: [u32; 4],
+    pub(crate) outgoing_resources: [u32; 4],
     pub(crate) pending_value_before: [F; 4],
     pub(crate) pending_value_after: [F; 4],
     pub(crate) pending_method_before: [F; 8],
@@ -991,6 +1033,10 @@ impl Wit {
     /// assigned zero. It goes through the same column assigner as execution.
     pub(crate) fn padding_after(&self) -> Self {
         Self {
+            resources: Default::default(),
+            resource_ids: [0; 4],
+            incoming_resources: self.outgoing_resources,
+            outgoing_resources: self.outgoing_resources,
             pending_value_before: self.pending_value_after,
             pending_value_after: self.pending_value_after,
             pending_method_before: self.pending_method_after,

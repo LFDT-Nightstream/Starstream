@@ -96,10 +96,7 @@ impl From<&starstream_interleaving_spec::Step> for Opcode {
             starstream_interleaving_spec::Step::ReceiveCallResult { .. } => {
                 Opcode::ReceiveCallResult
             }
-            starstream_interleaving_spec::Step::EnterCall {
-                method: _,
-                arguments: _,
-            } => Opcode::EnterCall,
+            starstream_interleaving_spec::Step::EnterCall { .. } => Opcode::EnterCall,
             starstream_interleaving_spec::Step::RaiseEffect { .. } => Opcode::RaiseEffect,
             starstream_interleaving_spec::Step::EnterEffectHandler { .. } => {
                 Opcode::EnterEffectHandler

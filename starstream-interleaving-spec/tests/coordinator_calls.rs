@@ -1,5 +1,5 @@
 use starstream_interleaving_spec::{
-    MethodHash, Out, StarstreamValue, Step, Trace, events,
+    MethodHash, Out, ResourceArguments, StarstreamValue, Step, Trace, events,
     interleaver::{InterleavingError, interleave_transaction},
 };
 
@@ -12,10 +12,12 @@ fn traces() -> Vec<Trace> {
     vec![
         Trace::new([
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: ENTRY,
                 arguments: StarstreamValue::UNIT_VALUE,
             },
             Step::CallCoordinator {
+                resources: ResourceArguments::EMPTY,
                 script,
                 arguments: arguments.clone(),
             },
@@ -29,6 +31,7 @@ fn traces() -> Vec<Trace> {
         // The callee enters and returns exactly like a called UTXO method.
         Trace::new([
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: script,
                 arguments,
             },
@@ -60,6 +63,7 @@ fn coordinator_events_roundtrip_and_finalization_covers_both_instances() {
         transaction.execution.0,
         vec![
             Step::BeginExecution {
+                resource_ids: [0; 4],
                 script: ENTRY,
                 arguments: StarstreamValue::UNIT_VALUE,
             },
@@ -81,10 +85,12 @@ fn effect_traces() -> Vec<Trace> {
     let helper = MethodHash([43; 8]);
     let unit = StarstreamValue::UNIT_VALUE;
     let enter = |method| Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
         method,
         arguments: unit.clone(),
     };
     let call = |script| Step::CallCoordinator {
+        resources: ResourceArguments::EMPTY,
         script,
         arguments: unit.clone(),
     };

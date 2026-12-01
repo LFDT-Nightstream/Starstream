@@ -9,8 +9,8 @@
 //! object-internal hashing is excluded, and unit is four literal zero words.
 
 use crate::{
-    BLOCK_SIZE, EventIdentity, FIELD_MODULUS, METHOD_WORDS, Out, ResourceHandle, StarstreamValue,
-    Step,
+    BLOCK_SIZE, EventIdentity, FIELD_MODULUS, METHOD_WORDS, Out, ResourceArguments, ResourceHandle,
+    StarstreamValue, Step,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +46,8 @@ pub enum EventKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Word {
     Constant(u32),
+    ResourceKinds,
+    ArgumentHandle(usize),
     Resource,
     Method(usize),
     Argument(usize),
@@ -222,6 +224,10 @@ impl EventKind {
                 root(&mut words, &mut last_root_block, false);
             }
         }
+        if matches!(self, Self::EnterCall | Self::CallCoordinator) {
+            words.push(ResourceKinds);
+            words.extend((0..4).map(ArgumentHandle));
+        }
         if self == Self::EnterMint {
             words.push(TokenInterface);
         }
@@ -250,6 +256,7 @@ impl EventKind {
         let mut interface = 0;
         let mut source = 0;
         let mut destination = 0;
+        let mut resources = ResourceArguments::EMPTY;
         let mut resource = 0_u32;
         let mut frame_id = 0_u32;
         let mut method = [0_u32; METHOD_WORDS];
@@ -316,6 +323,17 @@ impl EventKind {
                             });
                         }
                     }
+                    Word::ArgumentHandle(i) => resources.handles[i] = named("argument handle")?,
+                    Word::ResourceKinds => {
+                        resources.kinds = u8::try_from(value).map_err(|_| {
+                            EventCodecError::NamedArgumentOutOfRange {
+                                block: block_index,
+                                word: word_index,
+                                name: "resource kinds",
+                                value,
+                            }
+                        })?
+                    }
                     Word::SourceHandle => source = named("source")?,
                     Word::Destination => destination = named("destination")?,
                     Word::Resource => resource = named("resource")?,
@@ -373,6 +391,7 @@ impl EventKind {
                 key: u64::from(method.0[0]) | (u64::from(method.0[1]) << 32),
             },
             EventKind::CallCoordinator => Step::CallCoordinator {
+                resources,
                 script: method,
                 arguments: argument,
             },
@@ -441,6 +460,7 @@ impl EventKind {
                 result: Out(result),
             },
             EventKind::EnterCall => Step::EnterCall {
+                resources,
                 method,
                 arguments: argument,
             },
@@ -475,6 +495,10 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         }
         _ => 0,
     };
+    let resources = match step {
+        Step::CallCoordinator { resources, .. } | Step::EnterCall { resources, .. } => *resources,
+        _ => ResourceArguments::EMPTY,
+    };
     let signer;
     let (resource, method, argument, result) = match step {
         Step::AssertSignedBy { key } => {
@@ -484,7 +508,9 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         Step::Upcast { result, .. } => (result.0.0, None, None, None),
         Step::Attach { token, .. } => (token.0, None, None, None),
         Step::EnterAttach { destination, .. } => (destination.0, None, None, None),
-        Step::CallCoordinator { script, arguments } => (0, Some(script), Some(arguments), None),
+        Step::CallCoordinator {
+            script, arguments, ..
+        } => (0, Some(script), Some(arguments), None),
         Step::SetStorage { storage, .. } => (0, None, Some(storage), None),
         Step::GetTokenStorage { storage, .. } | Step::GetStorage { storage } => {
             (0, None, None, Some(&storage.0))
@@ -525,7 +551,9 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
             arguments,
         } => (resource.0, Some(method), Some(arguments), None),
         Step::ReceiveCallResult { result } => (0, None, None, Some(&result.0)),
-        Step::EnterCall { method, arguments } => (0, Some(method), Some(arguments), None),
+        Step::EnterCall {
+            method, arguments, ..
+        } => (0, Some(method), Some(arguments), None),
         Step::RaiseEffect { effect, arguments }
         | Step::EnterEffectHandler {
             effect, arguments, ..
@@ -537,6 +565,8 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         .into_iter()
         .map(|block| {
             block.map(|word| match word {
+                Word::ResourceKinds => u64::from(resources.kinds),
+                Word::ArgumentHandle(i) => u64::from(resources.handles[i]),
                 Word::Constant(x) => u64::from(x),
                 Word::IsToken => u64::from(matches!(
                     step,
@@ -621,7 +651,8 @@ pub enum EventCodecError {
 #[cfg(test)]
 mod test {
     use crate::{
-        EventIdentity, FIELD_MODULUS, MethodHash, Out, ResourceHandle, StarstreamValue, Step,
+        EventIdentity, FIELD_MODULUS, MethodHash, Out, ResourceArguments, ResourceHandle,
+        StarstreamValue, Step,
         events::{EventCodecError, EventKind, encode},
     };
 
@@ -679,6 +710,7 @@ mod test {
             },
             Step::ReceiveCallResult { result: Out(OTHER) },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: METHOD,
                 arguments: ROOT,
             },
@@ -805,6 +837,7 @@ mod test {
     #[test]
     fn rejects_the_wrong_number_of_blocks() {
         let step = Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: METHOD,
             arguments: ROOT,
         };
@@ -814,7 +847,7 @@ mod test {
                 .unwrap()
                 .decode(&encoded[..1], None, None),
             Err(EventCodecError::WrongBlockCount {
-                expected: 2,
+                expected: 3,
                 actual: 1
             })
         );
@@ -879,6 +912,7 @@ mod test {
     #[test]
     fn rejects_committed_methods_that_differ_from_the_template() {
         let step = Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: METHOD,
             arguments: ROOT,
         };

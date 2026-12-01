@@ -17,6 +17,17 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
     let mut wit = vec![F::ZERO; range_checks.base_column_count()];
 
     wit[COL_ONE] = F::ONE;
+    wit[COL_CALL_RESOURCE_KINDS] = F::from_u8(input.resources.kinds);
+    for i in 0..4 {
+        let active = input.resources.kind(i) != 0;
+        wit[COL_CALL_HANDLE[i]] = F::from_u32(input.resources.handles[i]);
+        wit[COL_CALL_RESOURCE_ID[i]] = F::from_u32(input.resource_ids[i]);
+        wit[COL_CALL_HANDLE_READ[i]] =
+            F::from_bool(active && input.opcode == Opcode::CallCoordinator);
+        wit[COL_CALL_HANDLE_WRITE[i]] = F::from_bool(active && input.opcode == Opcode::EnterCall);
+        wit[COL_PENDING_RESOURCES_BEFORE[i]] = F::from_u32(input.incoming_resources[i]);
+        wit[COL_PENDING_RESOURCES_AFTER[i]] = F::from_u32(input.outgoing_resources[i]);
+    }
     wit[COL_INSTANCE_DEPTH_BEFORE] = F::new(u64::from(input.instance_depth_before));
     wit[COL_INSTANCE_DEPTH_AFTER] = F::new(u64::from(input.instance_depth_after));
     wit[COL_INSTANCE_PUSH] = F::from_bool(input.opcode.pushes_instance());
