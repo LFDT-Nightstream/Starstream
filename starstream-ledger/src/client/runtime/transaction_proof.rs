@@ -106,7 +106,15 @@ pub async fn verify_transaction_proof(
         "entry contract digest mismatch"
     );
     let mut imports = HashMap::new();
-    let root = compile_contract(client, engine, wizer, &wasm, None, &mut imports).await?;
+    let root = compile_contract(
+        client,
+        engine,
+        wizer,
+        &wasm,
+        &submitted.contract,
+        &mut imports,
+    )
+    .await?;
     root.get_coordination_script(&submitted.script)?;
     let entry = EntryCall {
         script: coordination_script_identity(
@@ -135,14 +143,12 @@ pub async fn verify_transaction_proof(
             "input contract digest mismatch"
         );
         let snapshot = apply_state(&original, &utxo.state)?;
-        let external_id =
-            (utxo.contract != submitted.contract).then(|| encode_digest(&utxo.contract));
         let contract = compile_contract(
             client,
             engine,
             wizer,
             &snapshot,
-            external_id.as_deref(),
+            &utxo.contract,
             &mut imports,
         )
         .await?;

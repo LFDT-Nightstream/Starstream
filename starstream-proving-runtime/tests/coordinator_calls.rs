@@ -74,7 +74,7 @@ async fn execute_with(
             .hash
             .clone();
         let component = Component::from_binary(&engine, &wasm)?;
-        let contract = Contract::new(&component, None, &contracts)?;
+        let contract = Contract::new(&component, Some(&hash), &contracts)?;
         let names: Vec<_> = contract.coordination_script_names().collect();
         let templates = build_component_templates(&wasm, &names, &Sha256::digest(&wasm).into())?;
         register_tracing_component(store.data_mut(), &wasm, &templates.bindings)?;

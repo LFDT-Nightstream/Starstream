@@ -544,7 +544,7 @@ where
                 client.engine(),
                 client.wizer(),
                 &wasm,
-                None,
+                &digest,
                 &mut contracts,
             )
             .await?;

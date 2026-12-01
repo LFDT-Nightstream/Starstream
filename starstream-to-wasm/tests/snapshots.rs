@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::Command;
 
 use miette::{Diagnostic, GraphicalReportHandler, GraphicalTheme, Report, SourceCode};
-use sha2::Digest;
+use sha2::{Digest, Sha256};
 use starstream_compiler::typecheck::TypedModuleContents;
 use starstream_compiler::{ModuleGraph, TypecheckOptions, typecheck_modules};
 use starstream_runtime::{Contract, ContractLookup};
@@ -336,8 +336,9 @@ fn run_tests(
         }
     }
 
-    let contract =
-        Contract::<Ctx>::new(&component, None, &*contracts).expect("failed to create contract");
+    let external_id = encode_digest(&Sha256::digest(component_wasm).into());
+    let contract = Contract::<Ctx>::new(&component, Some(&external_id), &*contracts)
+        .expect("failed to create contract");
 
     let rt = tokio::runtime::Runtime::new().unwrap();
     for (name, description) in tests {
@@ -381,10 +382,7 @@ fn run_tests(
         writeln!(output).unwrap();
     }
 
-    contracts.0.insert(
-        encode_digest(&sha2::Sha256::digest(component_wasm).into()),
-        contract,
-    );
+    contracts.0.insert(external_id, contract);
 }
 
 fn format_panic(output: &mut String, error: &Box<dyn std::any::Any + Send + 'static>) {

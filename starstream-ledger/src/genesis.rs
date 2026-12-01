@@ -85,7 +85,7 @@ pub async fn build_genesis(
                 engine,
                 &wizer,
                 wasm,
-                None,
+                &digest,
                 &mut contracts,
             )
             .await?;

@@ -217,7 +217,9 @@ pub fn load(
 
     let wasm = fs::read(wasm).context("failed to read contract")?;
     let component = Component::new(&engine, &wasm).context("failed to compile contract")?;
-    let contract = Contract::new(&component, None, &lookup).context("failed to load contract")?;
+    let digest = encode_digest(&Sha256::digest(&wasm).into());
+    let contract =
+        Contract::new(&component, Some(&digest), &lookup).context("failed to load contract")?;
     Ok((engine, contract))
 }
 

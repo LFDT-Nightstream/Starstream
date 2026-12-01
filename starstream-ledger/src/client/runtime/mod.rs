@@ -86,12 +86,15 @@ pub trait Client {
 }
 
 /// Instrument and compile `wasm`, compiling the imports missing from `imports` via `client`
+///
+/// `digest` is the contract's digest, encoded into its `external_id`; it is not checked against
+/// `wasm`, which may carry applied state.
 pub async fn compile_contract(
     client: &(impl Client + ?Sized),
     engine: &Engine,
     wizer: &Wizer,
     wasm: &[u8],
-    external_id: Option<&str>,
+    digest: &[u8; 32],
     imports: &mut HashMap<[u8; 32], Contract>,
 ) -> wasmtime::Result<CompiledContract> {
     struct ContractLookup<'a>(pub &'a HashMap<[u8; 32], Contract>);
@@ -152,12 +155,7 @@ pub async fn compile_contract(
                 .with_context(|| format!("failed to get contract `{external_id}`"))?,
         };
         let contract = Box::pin(compile_contract(
-            client,
-            engine,
-            wizer,
-            &wasm,
-            Some(external_id),
-            imports,
+            client, engine, wizer, &wasm, &digest, imports,
         ))
         .await?;
         imports.insert(
@@ -168,8 +166,11 @@ pub async fn compile_contract(
             },
         );
     }
-    let contract =
-        starstream_runtime::Contract::new(&component, external_id, ContractLookup(imports))?;
+    let contract = starstream_runtime::Contract::new(
+        &component,
+        Some(&encode_digest(digest)),
+        ContractLookup(imports),
+    )?;
     Ok(CompiledContract {
         contract,
         instrumented: instrumented.into(),
@@ -181,7 +182,9 @@ pub async fn compile_contract(
 /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO
 /// parameter, the same input cannot be passed twice, and token parameters cannot be filled.
 ///
-/// `wasm` must be the original component bytes `contract` was compiled from.
+/// `wasm` must be the original component bytes `contract` was compiled from,
+/// and `contract` must have been compiled with the [encode_digest] of `wasm`'s
+/// digest as `external_id`.
 /// With proving enabled, the tracing result includes the loaded program sources
 /// needed for independent verification preparation.
 ///
@@ -248,6 +251,12 @@ pub async fn call_coordination_script(
 
     let engine = contract.component().engine();
     let digest: [u8; 32] = Sha256::digest(wasm).into();
+    let external_id = encode_digest(&digest);
+    ensure!(
+        contract.external_id() == Some(external_id.as_str()),
+        "contract external id mismatch, expected: {external_id}, got: {:?}",
+        contract.external_id()
+    );
     #[cfg(feature = "proving")]
     let mut tracing = proving::Tracing::new(store, contract, digest, export, imports, &args);
     let instance = contract.instantiate(&mut *store).await?;
@@ -262,14 +271,10 @@ pub async fn call_coordination_script(
                     .get_input_utxo(&input)
                     .await
                     .map_err(wasmtime::Error::from_anyhow)?;
-                let (external_id, wasm) = if utxo.contract == digest {
-                    let wasm =
-                        apply_state(wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?;
-                    (None, wasm)
+                let wasm = if utxo.contract == digest {
+                    apply_state(wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?
                 } else if let Some(Contract { wasm, .. }) = imports.get(&utxo.contract) {
-                    let wasm =
-                        apply_state(wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?;
-                    (Some(Arc::from(encode_digest(&utxo.contract))), wasm)
+                    apply_state(wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?
                 } else {
                     let wasm = client
                         .get_contract(utxo.contract)
@@ -282,19 +287,11 @@ pub async fn call_coordination_script(
                             wasm: wasm.clone(),
                         },
                     );
-                    let wasm =
-                        apply_state(&wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?;
-                    (Some(Arc::from(encode_digest(&utxo.contract))), wasm)
+                    apply_state(&wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?
                 };
-                let contract = compile_contract(
-                    client,
-                    engine,
-                    wizer,
-                    &wasm,
-                    external_id.as_deref(),
-                    &mut *imports,
-                )
-                .await?;
+                let contract =
+                    compile_contract(client, engine, wizer, &wasm, &utxo.contract, &mut *imports)
+                        .await?;
                 #[cfg(feature = "proving")]
                 tracing.register_input(
                     store,
@@ -312,7 +309,7 @@ pub async fn call_coordination_script(
                 let cx = Arc::new(std::sync::Mutex::new(UtxoCtx {
                     export: utxo_export.clone(),
                     instance: utxo.instance.into(),
-                    external_id,
+                    external_id: contract.external_id().map(Arc::from),
                     methods: utxo.methods.into_iter().collect(),
                     input: Some(index),
                     dropped: false,
@@ -371,19 +368,21 @@ pub async fn call_coordination_script(
             store,
             instance: utxo.instance(),
         };
-        let (contract, wasm) = if let Some(external_id) = cx.external_id.as_deref() {
-            let digest = parse_digest(external_id)?;
-            let Contract { wasm, .. } = imports
-                .get(&digest)
-                .with_context(|| format!("`{external_id}` import not found"))?;
-            let (wizer_cx, ..) = wizer.instrument_component(wasm)?;
-            let wasm = wizer.snapshot_component(&wizer_cx, &mut instance).await?;
-            (digest, wasm)
+        let external_id = cx
+            .external_id
+            .as_deref()
+            .context("UTXO context has no external id")?;
+        let utxo_digest = parse_digest(external_id)?;
+        let wasm = if utxo_digest == digest {
+            wasm
         } else {
-            let (wizer_cx, ..) = wizer.instrument_component(wasm)?;
-            let wasm = wizer.snapshot_component(&wizer_cx, &mut instance).await?;
-            (digest, wasm)
+            let Contract { wasm, .. } = imports
+                .get(&utxo_digest)
+                .with_context(|| format!("`{}` import not found", encode_digest(&utxo_digest)))?;
+            wasm
         };
+        let (wizer_cx, ..) = wizer.instrument_component(wasm)?;
+        let wasm = wizer.snapshot_component(&wizer_cx, &mut instance).await?;
         let state = parse_state(&wasm)
             .collect::<anyhow::Result<_>>()
             .map_err(wasmtime::Error::from_anyhow)
@@ -394,7 +393,7 @@ pub async fn call_coordination_script(
         }
         utxos.push(utxo);
         tx_outputs.push(TransactionOutput {
-            contract,
+            contract: utxo_digest,
             instance: cx.instance.as_ref().into(),
             methods,
             storage,
