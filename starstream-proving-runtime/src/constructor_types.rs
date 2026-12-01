@@ -1,4 +1,4 @@
-//! Structural component types used in constructor signatures. Each child type
+//! Structural component types used in constructor and coordinator signatures. Each child type
 //! contributes a fixed-size digest so repeated uses of a type share the work.
 use std::collections::{BTreeMap, HashMap};
 
@@ -83,7 +83,7 @@ impl<'a> ConstructorTypes<'a> {
         Ok(signatures)
     }
 
-    fn digest(&mut self, ty: Type) -> Result<[u8; 32], TemplateBuildError> {
+    pub(super) fn digest(&mut self, ty: Type) -> Result<[u8; 32], TemplateBuildError> {
         if let Some(digest) = self.cache.get(&ty) {
             return Ok(*digest);
         }
@@ -112,7 +112,7 @@ impl<'a> ConstructorTypes<'a> {
                     TypeDefKind::Variant(variant) => {
                         for case in &variant.cases {
                             text(&mut hash, &case.name);
-                            self.optional(&mut hash, case.ty)?;
+                            self.hash_optional_type(&mut hash, case.ty)?;
                         }
                     }
                     TypeDefKind::Enum(e) => {
@@ -137,11 +137,11 @@ impl<'a> ConstructorTypes<'a> {
                         hash.update(self.digest(*v)?);
                     }
                     TypeDefKind::Result(result) => {
-                        self.optional(&mut hash, result.ok)?;
-                        self.optional(&mut hash, result.err)?;
+                        self.hash_optional_type(&mut hash, result.ok)?;
+                        self.hash_optional_type(&mut hash, result.err)?;
                     }
                     TypeDefKind::Future(ty) | TypeDefKind::Stream(ty) => {
-                        self.optional(&mut hash, *ty)?
+                        self.hash_optional_type(&mut hash, *ty)?
                     }
                     TypeDefKind::Handle(Handle::Own(id) | Handle::Borrow(id)) => {
                         hash.update(self.digest(Type::Id(*id))?)
@@ -235,7 +235,11 @@ impl<'a> ConstructorTypes<'a> {
         Ok(())
     }
 
-    fn optional(&mut self, hash: &mut Sha256, ty: Option<Type>) -> Result<(), TemplateBuildError> {
+    pub(super) fn hash_optional_type(
+        &mut self,
+        hash: &mut Sha256,
+        ty: Option<Type>,
+    ) -> Result<(), TemplateBuildError> {
         hash.update([u8::from(ty.is_some())]);
         if let Some(ty) = ty {
             hash.update(self.digest(ty)?);

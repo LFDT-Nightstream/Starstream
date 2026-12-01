@@ -103,7 +103,7 @@ pub fn interleave_transaction_with_inputs(
     let Scheduled {
         mut merged,
         cursors,
-        allocation_order,
+        utxo_processes,
         coordinators,
         registrations,
         inputs,
@@ -126,7 +126,7 @@ pub fn interleave_transaction_with_inputs(
     }
     let execution = Trace(merged.clone());
     let mut outputs = Vec::new();
-    for (utxo, &process) in allocation_order.iter().enumerate() {
+    for (utxo, &process) in utxo_processes.iter().enumerate() {
         let remaining = &traces[process].0[cursors[process]..];
         let methods = &registrations[process];
         if methods.is_empty() {
@@ -215,7 +215,7 @@ pub fn interleave_transaction_with_inputs(
             outputs,
         },
         tokens: token_processes.into_iter().map(ProcessIndex).collect(),
-        utxos: allocation_order.into_iter().map(ProcessIndex).collect(),
+        utxos: utxo_processes.into_iter().map(ProcessIndex).collect(),
         coordinators: coordinators.into_iter().map(ProcessIndex).collect(),
     })
 }
@@ -226,7 +226,7 @@ struct Scheduled {
     merged: Vec<Step>,
     cursors: Vec<usize>,
     /// Process index of each allocated UTXO, by UTXO id.
-    allocation_order: Vec<usize>,
+    utxo_processes: Vec<usize>,
     coordinators: Vec<usize>,
     /// Final-generation method registrations of each process.
     registrations: Vec<Vec<MethodHash>>,
@@ -266,7 +266,7 @@ fn schedule_execution(
 
     let mut cursors = vec![0_usize; traces.len()];
     let mut registrations = vec![Vec::new(); traces.len()];
-    let mut allocation_order = Vec::with_capacity(traces.len().saturating_sub(1));
+    let mut utxo_processes = Vec::with_capacity(traces.len().saturating_sub(1));
     let mut coordinators = vec![0];
     let mut current = 0_usize;
     let mut next_process = 1_usize;
@@ -284,6 +284,7 @@ fn schedule_execution(
     let mut pending_attach_destinations = HashMap::new();
     let mut resource_targets = HashMap::<(usize, ResourceHandle), usize>::new();
 
+    let mut input_handles = HashMap::new();
     let mut inputs = Vec::with_capacity(input_methods.len());
     for methods in input_methods {
         let process = next_process;
@@ -306,8 +307,8 @@ fn schedule_execution(
         });
         registrations[process] = methods.clone();
         cursors[process] = 1;
-        allocation_order.push(process);
-        bind_resource(&mut resource_targets, 0, *entry_handle, process)?;
+        utxo_processes.push(process);
+        bind_resource(&mut input_handles, 0, *entry_handle, process)?;
         // SetStorage takes the role of NewUtxo for inputs
         // so new coroutines get ids after the inputs
         next_process += 1;
@@ -322,7 +323,7 @@ fn schedule_execution(
     {
         merged.push(traces[next_process].0[0].clone());
         cursors[next_process] = 1;
-        bind_resource(&mut resource_targets, 0, *entry_handle, next_process)?;
+        bind_resource(&mut input_handles, 0, *entry_handle, next_process)?;
         next_process += 1;
     }
     let mut token_processes = (first_token..next_process).collect::<Vec<_>>();
@@ -331,14 +332,47 @@ fn schedule_execution(
 
     // The transaction context calls the entry script with the identity and
     // arguments its own entry event commits to; the statement binds them.
-    let Some(Step::EnterCall { method, arguments }) = traces[0].0.first() else {
+    let Some(Step::EnterCall {
+        resources,
+        method,
+        arguments,
+    }) = traces[0].0.first()
+    else {
         return Err(InterleavingError::MissingEntry);
     };
+    let mut resource_ids = [0; 4];
+    for (lane, id) in resource_ids.iter_mut().enumerate() {
+        let inputs = match resources.kind(lane) {
+            0 => continue,
+            1 => &utxo_processes,
+            2 => &token_processes,
+            _ => return Err(InterleavingError::InvalidCallResources),
+        };
+        let handle = ResourceHandle(resources.handles[lane]);
+        let target = input_handles
+            .get(&(0, handle))
+            .ok_or(InterleavingError::UnknownResource {
+                holder: ProcessIndex(0),
+                resource: handle,
+            })?;
+        let pos = inputs
+            .iter()
+            .position(|p| p == target)
+            .ok_or(InterleavingError::InvalidCallResources)?;
+        *id = u32::try_from(pos)
+            .ok()
+            .and_then(|idx| idx.checked_mul(4))
+            .ok_or(InterleavingError::InvalidCallResources)?
+            | u32::from(resources.kind(lane));
+        bind_resource(&mut resource_targets, 0, handle, *target)?;
+    }
     let entry = EntryCall {
+        resource_ids,
         script: *method,
         arguments: arguments.clone(),
     };
     merged.push(Step::BeginExecution {
+        resource_ids: entry.resource_ids,
         script: entry.script,
         arguments: entry.arguments.clone(),
     });
@@ -353,7 +387,7 @@ fn schedule_execution(
         cursors[current] += 1;
 
         match step {
-            Step::CallCoordinator { .. } => {
+            Step::CallCoordinator { resources, .. } => {
                 if next_process >= traces.len() {
                     return Err(InterleavingError::MissingCoordinatorTrace {
                         caller: ProcessIndex(current),
@@ -362,6 +396,44 @@ fn schedule_execution(
                 }
                 let target = next_process;
                 next_process += 1;
+                let Some(Step::EnterCall {
+                    resources: incoming,
+                    ..
+                }) = traces[target].0.first()
+                else {
+                    return Err(InterleavingError::MissingEntry);
+                };
+                if resources.kinds != incoming.kinds {
+                    return Err(InterleavingError::InvalidCallResources);
+                }
+                for lane in 0..4 {
+                    if resources.kind(lane) == 0 {
+                        continue;
+                    }
+                    let handle = ResourceHandle(resources.handles[lane]);
+                    let process = *resource_targets.get(&(current, handle)).ok_or(
+                        InterleavingError::UnknownResource {
+                            holder: ProcessIndex(current),
+                            resource: handle,
+                        },
+                    )?;
+                    let kind = if token_processes.contains(&process) {
+                        2
+                    } else if utxo_processes.contains(&process) {
+                        1
+                    } else {
+                        0
+                    };
+                    if resources.kind(lane) != kind {
+                        return Err(InterleavingError::InvalidCallResources);
+                    }
+                    bind_resource(
+                        &mut resource_targets,
+                        target,
+                        ResourceHandle(incoming.handles[lane]),
+                        process,
+                    )?;
+                }
                 coordinators.push(target);
                 instance_stack.push(target);
                 call_stack.push(current);
@@ -392,7 +464,7 @@ fn schedule_execution(
                     token_processes.push(target);
                     token_destinations.push(None);
                 } else {
-                    allocation_order.push(target);
+                    utxo_processes.push(target);
                 }
                 pending_constructors
                     .entry(current)
@@ -422,7 +494,7 @@ fn schedule_execution(
                             resource: destination,
                         },
                     )?;
-                    let Some(utxo) = allocation_order
+                    let Some(utxo) = utxo_processes
                         .iter()
                         .position(|process| process == destination_process)
                     else {
@@ -602,7 +674,7 @@ fn schedule_execution(
         inputs,
         merged,
         cursors,
-        allocation_order,
+        utxo_processes,
         coordinators,
         registrations,
     })
@@ -710,11 +782,13 @@ pub enum InterleavingError {
 
     #[error("more UTXOs were allocated than the statement can number")]
     TooManyUtxos,
+    #[error("coordinator resource arguments do not match their WIT kinds")]
+    InvalidCallResources,
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::{Out, StarstreamValue};
+    use crate::{Out, ResourceArguments, StarstreamValue};
 
     use super::*;
 
@@ -737,6 +811,7 @@ mod tests {
     /// The host-synthesized call that the entry event answers.
     fn begin() -> Step {
         Step::BeginExecution {
+            resource_ids: [0; 4],
             script: ENTRY,
             arguments: value([]),
         }
@@ -750,6 +825,7 @@ mod tests {
 
     fn enter_call(method: MethodHash, arguments: impl Into<Vec<u32>>) -> Step {
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method,
             arguments: value(arguments),
         }
@@ -837,7 +913,14 @@ mod tests {
         interleave_transaction_with_inputs(
             &[
                 Trace::new([
-                    entry(),
+                    Step::EnterCall {
+                        method: ENTRY,
+                        arguments: value([]),
+                        resources: ResourceArguments {
+                            kinds: 1,
+                            handles: [handle.0, 0, 0, 0],
+                        },
+                    },
                     call_method(handle, method(9), [13]),
                     receive_call_result(),
                     ret(),
@@ -922,6 +1005,7 @@ mod tests {
                 output_tokens: Vec::new(),
                 signers: Default::default(),
                 entry: EntryCall {
+                    resource_ids: [0; 4],
                     script: ENTRY,
                     arguments: value([]),
                 },
@@ -1273,6 +1357,7 @@ mod tests {
         assert_eq!(
             transaction.execution.0[0],
             Step::BeginExecution {
+                resource_ids: [0; 4],
                 script: method(5),
                 arguments: value(arguments),
             }
@@ -1281,6 +1366,7 @@ mod tests {
         assert_eq!(
             transaction.statement.entry,
             EntryCall {
+                resource_ids: [0; 4],
                 script: method(5),
                 arguments: value(arguments),
             }

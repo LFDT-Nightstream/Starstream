@@ -23,8 +23,7 @@ module starstream_sim_core {
   action simulate_set_storage: bool = all {
     last_input_loaded,
     state.next_utxo_id < state.tx_inputs.length(),
-    nondet resource = SIM_RESOURCE_HANDLES.oneOf()
-    set_storage(state.tx_inputs[state.next_utxo_id].storage, resource),
+    set_storage(state.tx_inputs[state.next_utxo_id].storage),
   }
 
   action simulate_preload_method: bool = all {
@@ -72,7 +71,7 @@ module starstream_sim_core {
 
   action simulate_begin_execution: bool =
     match state.tx_entry {
-      | Some(entry) => begin_execution(entry.script, entry.arguments)
+      | Some(entry) => begin_execution_resources(entry.script, entry.arguments, entry.resource_ids)
       | None => all { false, state' = state }
     }
 
@@ -148,7 +147,12 @@ module starstream_sim_core {
 
     nondet arguments = Set(expected_arguments).oneOf()
     nondet identity = SIM_IDENTITIES.oneOf()
-    enter_call(identity, arguments)
+    nondet handles = 0.to(RESOURCE_SLOTS - 1).setOfMaps(SIM_RESOURCE_HANDLES).oneOf()
+    val resources = range(0, RESOURCE_SLOTS).foldl(List(), (args, i) => args.append({
+      kind: resource_argument_kind(state.pending_resources[i]),
+      handle: if (state.pending_resources[i] == None) 0 else handles.get(i),
+    }))
+    enter_call_resources(identity, arguments, resources)
   }
 
   // Bounded exploration of the explicit effect scopes. The scope limit bounds
@@ -259,7 +263,9 @@ module starstream_sim_core {
       if (i < input_count) inputs.append(candidates.get(i)) else inputs)
     nondet script = SIM_IDENTITIES.oneOf()
     nondet arguments = SIM_VALUES.oneOf()
-    val fresh_state = new_transaction({ script: script, arguments: arguments }, inputs, List())
+    val resources = range(0, RESOURCE_SLOTS).foldl(List(), (acc, i) =>
+      if (i < input_count) acc.append(Utxo(i)) else acc)
+    val fresh_state = new_transaction({ script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) }, inputs, List())
     all {
       state' = fresh_state,
       prev_lifecycle' = fresh_state.utxo_lifecycle,

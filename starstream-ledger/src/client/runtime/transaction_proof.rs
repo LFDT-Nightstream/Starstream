@@ -24,6 +24,8 @@ struct SubmittedProof {
     outputs: Vec<(u32, Vec<[u32; 8]>)>,
     #[n(4)]
     proof: EncodedTransactionProof,
+    #[n(5)]
+    resource_ids: [u32; 4],
 }
 
 pub fn attach_proof(
@@ -37,6 +39,7 @@ pub fn attach_proof(
         contract,
         script: script.into(),
         arguments: statement.entry.arguments.0,
+        resource_ids: statement.entry.resource_ids,
         outputs: statement
             .outputs
             .iter()
@@ -109,6 +112,7 @@ pub async fn verify_transaction_proof(
     let root = compile_contract(client, engine, wizer, &wasm, None, &mut imports).await?;
     root.get_coordination_script(&submitted.script)?;
     let entry = EntryCall {
+        resource_ids: submitted.resource_ids,
         script: coordination_script_identity(
             &root.instrumented,
             &submitted.contract,
