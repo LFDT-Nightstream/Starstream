@@ -177,8 +177,7 @@ async fn coordination_script_calls_utxo_from_another_contract() -> anyhow::Resul
         .replacen(
             "(import \"starstream:utxo/score-progress\" (instance",
             &format!(
-                "(import \"starstream:utxo/score-progress\" (external-id \"{}\") (instance",
-                digest.to_uppercase()
+                "(import \"starstream:utxo/score-progress\" (external-id \"{digest}\") (instance"
             ),
             1,
         );

@@ -134,7 +134,7 @@ pub async fn compile_contract(
     {
         let external_id = external_id?;
         let digest = parse_digest(external_id).with_context(|| {
-            format!("failed to parse `external-id` `{external_id}` as multibase multihash")
+            format!("failed to parse `external-id` `{external_id}` as a digest")
         })?;
         let wasm = match imports.get(&digest) {
             Some(Contract {

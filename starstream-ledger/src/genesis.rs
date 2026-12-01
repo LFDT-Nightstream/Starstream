@@ -75,7 +75,7 @@ pub async fn build_genesis(
     } in genesis.scripts
     {
         let digest = parse_digest(&contract)
-            .with_context(|| format!("failed to parse `{contract}` as multibase multihash"))?;
+            .with_context(|| format!("failed to parse `{contract}` as a digest"))?;
         let Contract { contract, wasm } = if let Some(contract) = contracts.get(&digest) {
             contract.clone()
         } else {

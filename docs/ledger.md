@@ -122,8 +122,8 @@ sets the log filter, `info` by default.
 idle connection is kept for reuse, shorter than the node's `--io-timeout`)
 options. `--key PATH` is a file containing a hex-encoded Ed25519 private
 key. `--network` binds a signed envelope to a network and defaults to the
-one reported by the ledger. Digests are accepted in any [multibase] base or
-as `sha256:HEX`.
+one reported by the ledger. Digests are given as a base32-lower [multibase]
+sha2-256 [multihash].
 
 - **`key generate`**: print a new private key; the public key is logged.
 - **`digest <path>`**: print the digest of a file.
@@ -168,9 +168,10 @@ as `sha256:HEX`.
 - **Digests.** Contracts are identified by the SHA-256 digest of their
   Wasm, transactions by that of the CBOR-encoded transaction message,
   independent of who signed it. Digests are written as a [multibase]
-  sha2-256 [multihash], canonically in base32-lower (`b` followed by 55
-  lowercase alphanumeric characters), and accepted in any base. Transactions
-  carry the binary multihash, and the wRPC API the raw 32 bytes.
+  sha2-256 [multihash] in base32-lower (`b` followed by 55 characters
+  from a–z and 2–7), and the ledger accepts no other spelling.
+  Transactions carry the binary multihash, and the wRPC API the raw 32
+  bytes.
 - **Accounts.** An Ed25519 public key with a balance and a nonce, credited
   only by the admin. Funding creates an account, and so does signing a
   transaction, with a zero balance. Publishing costs one unit per envelope
