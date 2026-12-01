@@ -72,9 +72,7 @@ beforeAll(async () => {
     network: "dev",
     admin: ADMIN_PUBLIC_KEY,
     genesis: {
-      scripts: [
-        { contract: starstream.encodeDigest(contract), script: "example" },
-      ],
+      scripts: [{ contract, script: "example" }],
     },
     imports: [wasm],
   });
@@ -221,9 +219,7 @@ test("genesis failure", async () => {
       network: "dev",
       admin: ADMIN_PUBLIC_KEY,
       genesis: {
-        scripts: [
-          { contract: starstream.encodeDigest(contract), script: "example" },
-        ],
+        scripts: [{ contract, script: "example" }],
       },
     }),
   ).rejects.toThrow(
@@ -236,7 +232,7 @@ test("genesis failure", async () => {
       genesis: {
         scripts: [
           {
-            contract: starstream.encodeDigest(contract),
+            contract,
             script: "example",
             arg: [],
           } as starstream.GenesisScript,
