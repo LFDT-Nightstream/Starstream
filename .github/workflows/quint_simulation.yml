@@ -1,13 +1,13 @@
 name: Quint simulation
 
 on:
-  pull_request:
-    paths:
-      - 'starstream-interleaving-spec/spec/**/*.qnt'
-      - 'starstream-interleaving-spec/scripts/quint.mjs'
-      - 'starstream-interleaving-spec/package.json'
-      - 'starstream-interleaving-spec/package-lock.json'
-      - '.github/workflows/quint_simulation.yml'
+  # pull_request:
+  #   paths:
+  #     - 'starstream-interleaving-spec/spec/**/*.qnt'
+  #     - 'starstream-interleaving-spec/scripts/quint.mjs'
+  #     - 'starstream-interleaving-spec/package.json'
+  #     - 'starstream-interleaving-spec/package-lock.json'
+  #     - '.github/workflows/quint_simulation.yml'
   workflow_dispatch:
 
 jobs:

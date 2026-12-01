@@ -22,8 +22,12 @@ pub enum BulkElemItem {
 #[k::constructors(sort = ElemList, result = k::KResult)]
 #[rustfmt::skip]
 pub enum BulkElemList {
+    #[k::syntax("func")]
+    FuncEmpty(),
     #[k::syntax("func {funcs}")]
     Func { funcs: Indices },
+    #[k::syntax("{reftype}")]
+    TypedEmpty { reftype: RefType },
     #[k::syntax("{reftype} {items}")]
     Typed { reftype: RefType, items: ElemItems },
 }
@@ -52,8 +56,12 @@ pub enum BulkMemoryInstr {
 #[rustfmt::skip]
 pub enum BulkMemoryModuleField {
     // -- Passive data segments --
+    #[k::syntax("(data)")]
+    DataPassiveEmpty(),
     #[k::syntax("(data {bytes})")]
     DataPassive { bytes: WasmStrings },
+    #[k::syntax("(data {id})")]
+    DataPassiveNamedEmpty { id: WasmId },
     #[k::syntax("(data {id} {bytes})")]
     DataPassiveNamed { id: WasmId, bytes: WasmStrings },
 

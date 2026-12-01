@@ -16,7 +16,12 @@ module WASM-SYNTAX
 
   syntax AnnotationPayload
   syntax AnnotationPayloads
+  syntax BlockBody
+  syntax BlockEnd
   syntax BlockInstr
+  syntax BlockTail
+  syntax CanonLiftExpr
+  syntax CanonLowerExpr
   syntax CanonOpt
   syntax CanonOpts
   syntax CompAlias
@@ -26,11 +31,13 @@ module WASM-SYNTAX
   syntax CompExternName
   syntax CompExternNameAttr
   syntax CompExternNameAttrs
+  syntax CompFuncSig
   syntax CompFuncType
   syntax CompInstanceExport
   syntax CompInstanceExports
   syntax CompInstantiateArg
   syntax CompInstantiateArgs
+  syntax CompInstantiateExpr
   syntax CompItemRef
   syntax CompParam
   syntax CompParams
@@ -40,6 +47,7 @@ module WASM-SYNTAX
   syntax CompStartArgs
   syntax CompStartResult
   syntax CompStartResults
+  syntax CompStartTail
   syntax CompTypeDef
   syntax CompValType
   syntax CompValTypes
@@ -53,6 +61,7 @@ module WASM-SYNTAX
   syntax CoreInstanceExports
   syntax CoreInstantiateArg
   syntax CoreInstantiateArgs
+  syntax CoreInstantiateExpr
   syntax CoreModuleTypeDecl
   syntax CoreModuleTypeDecls
   syntax CoreTypeDef
@@ -61,14 +70,27 @@ module WASM-SYNTAX
   syntax ElemItem
   syntax ElemItems
   syntax ElemList
+  syntax ElsePart
   syntax ExportDesc
   syntax FloatLit
   syntax FloatVal
+  syntax FoldedElse
+  syntax FoldedIfPrefix
+  syntax FoldedIfTail
   syntax FoldedInstr
   syntax FoldedInstrs
+  syntax FoldedThen
+  syntax FuncBody
+  syntax FuncContent
+  syntax FuncInner
+  syntax FuncSpec
   syntax FuncType
+  syntax GlobalInner
+  syntax GlobalSpec
   syntax GlobalType
   syntax HeapType
+  syntax IfEnd
+  syntax IfTail
   syntax ImportDesc
   syntax Index
   syntax Indices
@@ -80,22 +102,24 @@ module WASM-SYNTAX
   syntax Instrs
   syntax IntVal
   syntax Limits
+  syntax LoadStoreOp
   syntax LocalDecl
   syntax Locals
   syntax MemArg
   syntax MemArgAttr
   syntax MemType
+  syntax MemoryInner
+  syntax MemorySpec
   syntax Module
   syntax ModuleField
   syntax ModuleFields
   syntax NatLit
-  syntax NeIndices
-  syntax NeResults
   syntax NumType
   syntax OffsetExpr
   syntax OuterAliasTarget
   syntax ParamDecl
   syntax Params
+  syntax ParamsResults
   syntax PlainInstr
   syntax PrimValType
   syntax RecordField
@@ -104,6 +128,8 @@ module WASM-SYNTAX
   syntax ResultDecl
   syntax Results
   syntax SignedIntLit
+  syntax TableInner
+  syntax TableSpec
   syntax TableType
   syntax TypeBound
   syntax TypeUse
@@ -116,13 +142,26 @@ module WASM-SYNTAX
   syntax WasmString
   syntax WasmStrings
 
-  syntax AnnotationPayloads ::= List{AnnotationPayload, ""} [symbol(annotationPayloadsCons), terminator-symbol(annotationPayloadsNil)]
+  // KRS wasm-krs/src/core/mod.rs: AnnotationPayloadsSeq::Cons { head, tail }
+  syntax AnnotationPayloads ::= AnnotationPayload AnnotationPayloads [symbol(annotationPayloadsSeqCons), group(krsgroup-db6fca7f7301ace33254566f), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: BlockBodySyntax::Typed { ty, body }
+  syntax BlockBody ::= TypeUse Instrs [symbol(blockBodySyntaxTyped), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: BlockEndSyntax::End
+  syntax BlockEnd ::= "end" [symbol(blockEndSyntaxEnd), format(%1)]
+  // KRS wasm-krs/src/core/mvp.rs: BlockEndSyntax::EndNamed { label }
+  syntax BlockEnd ::= "end" WasmId [symbol(blockEndSyntaxEndNamed), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: BlockTailSyntax::Body { body, end }
+  syntax BlockTail ::= BlockBody BlockEnd [symbol(blockTailSyntaxBody), format(%1 %2)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkElemItem::Item { expr }
   syntax ElemItem ::= "(" "item" Instrs ")" [symbol(bulkElemItemItem), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkElemList::Func { funcs }
   syntax ElemList ::= "func" Indices [symbol(bulkElemListFunc), format(%1 %2)]
+  // KRS wasm-krs/src/core/bulk_memory.rs: BulkElemList::FuncEmpty
+  syntax ElemList ::= "func" [symbol(bulkElemListFuncEmpty), format(%1)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkElemList::Typed { reftype, items }
   syntax ElemList ::= RefType ElemItems [symbol(bulkElemListTyped), format(%1 %2)]
+  // KRS wasm-krs/src/core/bulk_memory.rs: BulkElemList::TypedEmpty { reftype }
+  syntax ElemList ::= RefType [symbol(bulkElemListTypedEmpty), format(%1)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryInstr::DataDrop { data }
   syntax PlainInstr ::= "data" "." "drop" Index [symbol(bulkMemoryInstrDataDrop), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryInstr::ElemDrop { elem }
@@ -149,8 +188,12 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "table" "." "init" Index Index [symbol(bulkMemoryInstrTableInitTable), format(%1%2%3 %4 %5)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::DataPassive { bytes }
   syntax ModuleField ::= "(" "data" WasmStrings ")" [symbol(bulkMemoryModuleFieldDataPassive), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::DataPassiveEmpty
+  syntax ModuleField ::= "(" "data" ")" [symbol(bulkMemoryModuleFieldDataPassiveEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::DataPassiveNamed { id, bytes }
   syntax ModuleField ::= "(" "data" WasmId WasmStrings ")" [symbol(bulkMemoryModuleFieldDataPassiveNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::DataPassiveNamedEmpty { id }
+  syntax ModuleField ::= "(" "data" WasmId ")" [symbol(bulkMemoryModuleFieldDataPassiveNamedEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::ElemActiveList { offset, list }
   syntax ModuleField ::= "(" "elem" OffsetExpr ElemList ")" [symbol(bulkMemoryModuleFieldElemActiveList), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::ElemActiveListNamed { id, offset, list }
@@ -167,6 +210,14 @@ module WASM-SYNTAX
   syntax ModuleField ::= "(" "elem" ElemList ")" [symbol(bulkMemoryModuleFieldElemPassive), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::ElemPassiveNamed { id, list }
   syntax ModuleField ::= "(" "elem" WasmId ElemList ")" [symbol(bulkMemoryModuleFieldElemPassiveNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonLiftExprSyntax::Plain { func }
+  syntax CanonLiftExpr ::= "(" "canon" "lift" "(" "core" "func" Index ")" ")" [symbol(canonLiftExprSyntaxPlain), format(%1%2 %3 %4%5 %6 %7%8%9)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonLiftExprSyntax::WithOpts { func, opts }
+  syntax CanonLiftExpr ::= "(" "canon" "lift" "(" "core" "func" Index ")" CanonOpts ")" [symbol(canonLiftExprSyntaxWithOpts), format(%1%2 %3 %4%5 %6 %7%8 %9%10)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonLowerExprSyntax::Plain { func }
+  syntax CanonLowerExpr ::= "(" "canon" "lower" "(" "func" Index ")" ")" [symbol(canonLowerExprSyntaxPlain), format(%1%2 %3 %4%5 %6%7%8)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonLowerExprSyntax::WithOpts { func, opts }
+  syntax CanonLowerExpr ::= "(" "canon" "lower" "(" "func" Index ")" CanonOpts ")" [symbol(canonLowerExprSyntaxWithOpts), format(%1%2 %3 %4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Latin1Utf16
   syntax CanonOpt ::= "string" "-" "encoding" "=" "latin1" "+" "utf16" [symbol(canonOptSyntaxLatin1Utf16), format(%1%2%3%4%5%6%7)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Memory { mem }
@@ -179,19 +230,24 @@ module WASM-SYNTAX
   syntax CanonOpt ::= "string" "-" "encoding" "=" "utf16" [symbol(canonOptSyntaxUtf16), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Utf8
   syntax CanonOpt ::= "string" "-" "encoding" "=" "utf8" [symbol(canonOptSyntaxUtf8), format(%1%2%3%4%5)]
-  syntax CanonOpts ::= List{CanonOpt, ""} [symbol(canonOptsCons), terminator-symbol(canonOptsNil)]
-  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInline { params, results, func, opts }
-  syntax ComponentField ::= "(" "func" CompParams CompResults "(" "canon" "lift" "(" "core" "func" Index ")" CanonOpts ")" ")" [symbol(canonicalFieldSyntaxLiftInline), format(%1%2 %3 %4 %5%6 %7 %8%9 %10 %11%12 %13%14%15)]
-  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamed { id, params, results, func, opts }
-  syntax ComponentField ::= "(" "func" WasmId CompParams CompResults "(" "canon" "lift" "(" "core" "func" Index ")" CanonOpts ")" ")" [symbol(canonicalFieldSyntaxLiftInlineNamed), format(%1%2 %3 %4 %5 %6%7 %8 %9%10 %11 %12%13 %14%15%16)]
-  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftType { ty, func, opts }
-  syntax ComponentField ::= "(" "func" "(" "type" Index ")" "(" "canon" "lift" "(" "core" "func" Index ")" CanonOpts ")" ")" [symbol(canonicalFieldSyntaxLiftType), format(%1%2 %3%4 %5%6 %7%8 %9 %10%11 %12 %13%14 %15%16%17)]
-  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftTypeNamed { id, ty, func, opts }
-  syntax ComponentField ::= "(" "func" WasmId "(" "type" Index ")" "(" "canon" "lift" "(" "core" "func" Index ")" CanonOpts ")" ")" [symbol(canonicalFieldSyntaxLiftTypeNamed), format(%1%2 %3 %4%5 %6%7 %8%9 %10 %11%12 %13 %14%15 %16%17%18)]
-  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::Lower { func, opts }
-  syntax ComponentField ::= "(" "core" "func" "(" "canon" "lower" "(" "func" Index ")" CanonOpts ")" ")" [symbol(canonicalFieldSyntaxLower), format(%1%2 %3 %4%5 %6 %7%8 %9%10 %11%12%13)]
-  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LowerNamed { id, func, opts }
-  syntax ComponentField ::= "(" "core" "func" WasmId "(" "canon" "lower" "(" "func" Index ")" CanonOpts ")" ")" [symbol(canonicalFieldSyntaxLowerNamed), format(%1%2 %3 %4 %5%6 %7 %8%9 %10%11 %12%13%14)]
+  // KRS wasm-krs/src/component/mod.rs: CanonOptsSeq::Cons { head, tail }
+  syntax CanonOpts ::= CanonOpt CanonOpts [symbol(canonOptsSeqCons), group(krsgroup-54fc4f8ae138c23459189bd3), format(%1 %2)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInline { sig, lift }
+  syntax ComponentField ::= "(" "func" CompFuncSig CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInline), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineEmpty { lift }
+  syntax ComponentField ::= "(" "func" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamed { id, sig, lift }
+  syntax ComponentField ::= "(" "func" WasmId CompFuncSig CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamedEmpty { id, lift }
+  syntax ComponentField ::= "(" "func" WasmId CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineNamedEmpty), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftType { ty, lift }
+  syntax ComponentField ::= "(" "func" "(" "type" Index ")" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftType), format(%1%2 %3%4 %5%6 %7%8)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftTypeNamed { id, ty, lift }
+  syntax ComponentField ::= "(" "func" WasmId "(" "type" Index ")" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftTypeNamed), format(%1%2 %3 %4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::Lower { lower }
+  syntax ComponentField ::= "(" "core" "func" CanonLowerExpr ")" [symbol(canonicalFieldSyntaxLower), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LowerNamed { id, lower }
+  syntax ComponentField ::= "(" "core" "func" WasmId CanonLowerExpr ")" [symbol(canonicalFieldSyntaxLowerNamed), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: CompAliasSyntax::CoreExport { instance, name, target }
   syntax CompAlias ::= "(" "alias" "core" "export" Index WasmString CoreAliasTarget ")" [symbol(compAliasSyntaxCoreExport), format(%1%2 %3 %4 %5 %6 %7%8)]
   // KRS wasm-krs/src/component/structure.rs: CompAliasSyntax::Export { instance, name, target }
@@ -246,32 +302,48 @@ module WASM-SYNTAX
   syntax CompDefinedType ::= "(" "variant" VariantCases ")" [symbol(compDefinedTypeSyntaxVariant), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ComponentInline { decls }
   syntax CompExternDesc ::= "(" "component" ComponentTypeDecls ")" [symbol(compExternDescSyntaxComponentInline), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ComponentInlineEmpty
+  syntax CompExternDesc ::= "(" "component" ")" [symbol(compExternDescSyntaxComponentInlineEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ComponentInlineNamed { id, decls }
   syntax CompExternDesc ::= "(" "component" WasmId ComponentTypeDecls ")" [symbol(compExternDescSyntaxComponentInlineNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ComponentInlineNamedEmpty { id }
+  syntax CompExternDesc ::= "(" "component" WasmId ")" [symbol(compExternDescSyntaxComponentInlineNamedEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ComponentType { idx }
   syntax CompExternDesc ::= "(" "component" "(" "type" Index ")" ")" [symbol(compExternDescSyntaxComponentType), format(%1%2 %3%4 %5%6%7)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ComponentTypeNamed { id, idx }
   syntax CompExternDesc ::= "(" "component" WasmId "(" "type" Index ")" ")" [symbol(compExternDescSyntaxComponentTypeNamed), format(%1%2 %3 %4%5 %6%7%8)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::CoreModuleInline { decls }
   syntax CompExternDesc ::= "(" "core" "module" CoreModuleTypeDecls ")" [symbol(compExternDescSyntaxCoreModuleInline), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::CoreModuleInlineEmpty
+  syntax CompExternDesc ::= "(" "core" "module" ")" [symbol(compExternDescSyntaxCoreModuleInlineEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::CoreModuleInlineNamed { id, decls }
   syntax CompExternDesc ::= "(" "core" "module" WasmId CoreModuleTypeDecls ")" [symbol(compExternDescSyntaxCoreModuleInlineNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::CoreModuleInlineNamedEmpty { id }
+  syntax CompExternDesc ::= "(" "core" "module" WasmId ")" [symbol(compExternDescSyntaxCoreModuleInlineNamedEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::CoreModuleType { idx }
   syntax CompExternDesc ::= "(" "core" "module" "(" "type" Index ")" ")" [symbol(compExternDescSyntaxCoreModuleType), format(%1%2 %3 %4%5 %6%7%8)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::CoreModuleTypeNamed { id, idx }
   syntax CompExternDesc ::= "(" "core" "module" WasmId "(" "type" Index ")" ")" [symbol(compExternDescSyntaxCoreModuleTypeNamed), format(%1%2 %3 %4 %5%6 %7%8%9)]
-  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncInline { params, results }
-  syntax CompExternDesc ::= "(" "func" CompParams CompResults ")" [symbol(compExternDescSyntaxFuncInline), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncInlineNamed { id, params, results }
-  syntax CompExternDesc ::= "(" "func" WasmId CompParams CompResults ")" [symbol(compExternDescSyntaxFuncInlineNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncInline { sig }
+  syntax CompExternDesc ::= "(" "func" CompFuncSig ")" [symbol(compExternDescSyntaxFuncInline), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncInlineEmpty
+  syntax CompExternDesc ::= "(" "func" ")" [symbol(compExternDescSyntaxFuncInlineEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncInlineNamed { id, sig }
+  syntax CompExternDesc ::= "(" "func" WasmId CompFuncSig ")" [symbol(compExternDescSyntaxFuncInlineNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncInlineNamedEmpty { id }
+  syntax CompExternDesc ::= "(" "func" WasmId ")" [symbol(compExternDescSyntaxFuncInlineNamedEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncType { idx }
   syntax CompExternDesc ::= "(" "func" "(" "type" Index ")" ")" [symbol(compExternDescSyntaxFuncType), format(%1%2 %3%4 %5%6%7)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::FuncTypeNamed { id, idx }
   syntax CompExternDesc ::= "(" "func" WasmId "(" "type" Index ")" ")" [symbol(compExternDescSyntaxFuncTypeNamed), format(%1%2 %3 %4%5 %6%7%8)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::InstanceInline { decls }
   syntax CompExternDesc ::= "(" "instance" InstanceTypeDecls ")" [symbol(compExternDescSyntaxInstanceInline), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::InstanceInlineEmpty
+  syntax CompExternDesc ::= "(" "instance" ")" [symbol(compExternDescSyntaxInstanceInlineEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::InstanceInlineNamed { id, decls }
   syntax CompExternDesc ::= "(" "instance" WasmId InstanceTypeDecls ")" [symbol(compExternDescSyntaxInstanceInlineNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::InstanceInlineNamedEmpty { id }
+  syntax CompExternDesc ::= "(" "instance" WasmId ")" [symbol(compExternDescSyntaxInstanceInlineNamedEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::InstanceType { idx }
   syntax CompExternDesc ::= "(" "instance" "(" "type" Index ")" ")" [symbol(compExternDescSyntaxInstanceType), format(%1%2 %3%4 %5%6%7)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::InstanceTypeNamed { id, idx }
@@ -293,17 +365,28 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/component/structure.rs: CompExternNameAttrSyntax::VersionSuffix { suffix }
   // Component Model `version-suffix` qualifier (`(version-suffix "...")`).
   syntax CompExternNameAttr ::= "(" "version" "-" "suffix" WasmString ")" [symbol(compExternNameAttrSyntaxVersionSuffix), format(%1%2%3%4 %5%6)]
-  syntax CompExternNameAttrs ::= List{CompExternNameAttr, ""} [symbol(compExternNameAttrsCons), terminator-symbol(compExternNameAttrsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompExternNameAttrsSeq::Cons { head, tail }
+  syntax CompExternNameAttrs ::= CompExternNameAttr CompExternNameAttrs [symbol(compExternNameAttrsSeqCons), group(krsgroup-858cbd76c9484808c4d9ece6), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CompExternNameSyntax::ExternName { name, attrs }
   syntax CompExternName ::= WasmString CompExternNameAttrs [symbol(compExternNameSyntaxExternName), format(%1 %2)]
-  // KRS wasm-krs/src/component/types.rs: CompFuncTypeSyntax::Func { params, results }
-  syntax CompFuncType ::= "(" "func" CompParams CompResults ")" [symbol(compFuncTypeSyntaxFunc), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/mod.rs: CompFuncSigSyntax::Both { params, results }
+  syntax CompFuncSig ::= CompParams CompResults [symbol(compFuncSigSyntaxBoth), format(%1 %2)]
+  // KRS wasm-krs/src/component/types.rs: CompFuncTypeSyntax::Func { sig }
+  syntax CompFuncType ::= "(" "func" CompFuncSig ")" [symbol(compFuncTypeSyntaxFunc), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/types.rs: CompFuncTypeSyntax::FuncEmpty
+  syntax CompFuncType ::= "(" "func" ")" [symbol(compFuncTypeSyntaxFuncEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/component/structure.rs: CompInstanceExportSyntax::Export { name, item }
   syntax CompInstanceExport ::= "(" "export" CompExternName CompItemRef ")" [symbol(compInstanceExportSyntaxExport), format(%1%2 %3 %4%5)]
-  syntax CompInstanceExports ::= List{CompInstanceExport, ""} [symbol(compInstanceExportsCons), terminator-symbol(compInstanceExportsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompInstanceExportsSeq::Cons { head, tail }
+  syntax CompInstanceExports ::= CompInstanceExport CompInstanceExports [symbol(compInstanceExportsSeqCons), group(krsgroup-e19479e531a40f66774a5439), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CompInstantiateArgSyntax::With { name, item }
   syntax CompInstantiateArg ::= "(" "with" WasmString CompItemRef ")" [symbol(compInstantiateArgSyntaxWith), format(%1%2 %3 %4%5)]
-  syntax CompInstantiateArgs ::= List{CompInstantiateArg, ""} [symbol(compInstantiateArgsCons), terminator-symbol(compInstantiateArgsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompInstantiateArgsSeq::Cons { head, tail }
+  syntax CompInstantiateArgs ::= CompInstantiateArg CompInstantiateArgs [symbol(compInstantiateArgsSeqCons), group(krsgroup-d79ec0bfcffdf150adf41e3b), format(%1 %2)]
+  // KRS wasm-krs/src/component/structure.rs: CompInstantiateExprSyntax::Empty { component }
+  syntax CompInstantiateExpr ::= "(" "instantiate" Index ")" [symbol(compInstantiateExprSyntaxEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CompInstantiateExprSyntax::WithArgs { component, args }
+  syntax CompInstantiateExpr ::= "(" "instantiate" Index CompInstantiateArgs ")" [symbol(compInstantiateExprSyntaxWithArgs), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::Component { idx }
   syntax CompItemRef ::= "(" "component" Index ")" [symbol(compItemRefSyntaxComponent), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::CoreModule { idx }
@@ -318,41 +401,60 @@ module WASM-SYNTAX
   syntax CompItemRef ::= "(" "value" Index ")" [symbol(compItemRefSyntaxValue), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompParamSyntax::Param { name, ty }
   syntax CompParam ::= "(" "param" WasmString CompValType ")" [symbol(compParamSyntaxParam), format(%1%2 %3 %4%5)]
-  syntax CompParams ::= List{CompParam, ""} [symbol(compParamsCons), terminator-symbol(compParamsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompParamsSeq::Cons { head, tail }
+  syntax CompParams ::= CompParam CompParams [symbol(compParamsSeqCons), group(krsgroup-4bcd3259bc6389051eb92a4e), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: CompResultSyntax::Result { ty }
   syntax CompResult ::= "(" "result" CompValType ")" [symbol(compResultSyntaxResult), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompResultSyntax::ResultNamed { name, ty }
   syntax CompResult ::= "(" "result" WasmString CompValType ")" [symbol(compResultSyntaxResultNamed), format(%1%2 %3 %4%5)]
-  syntax CompResults ::= List{CompResult, ""} [symbol(compResultsCons), terminator-symbol(compResultsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompResultsSeq::Cons { head, tail }
+  syntax CompResults ::= CompResult CompResults [symbol(compResultsSeqCons), group(krsgroup-efff6b25c7e7e0018e6cef76), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CompStartArgSyntax::Value { idx }
   syntax CompStartArg ::= "(" "value" Index ")" [symbol(compStartArgSyntaxValue), format(%1%2 %3%4)]
-  syntax CompStartArgs ::= List{CompStartArg, ""} [symbol(compStartArgsCons), terminator-symbol(compStartArgsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompStartArgsSeq::Cons { head, tail }
+  syntax CompStartArgs ::= CompStartArg CompStartArgs [symbol(compStartArgsSeqCons), group(krsgroup-856060290f693c6705e452ca), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CompStartResultSyntax::Result
   syntax CompStartResult ::= "(" "result" "(" "value" ")" ")" [symbol(compStartResultSyntaxResult), format(%1%2 %3%4%5%6)]
   // KRS wasm-krs/src/component/structure.rs: CompStartResultSyntax::ResultNamed { id }
   syntax CompStartResult ::= "(" "result" "(" "value" WasmId ")" ")" [symbol(compStartResultSyntaxResultNamed), format(%1%2 %3%4 %5%6%7)]
-  syntax CompStartResults ::= List{CompStartResult, ""} [symbol(compStartResultsCons), terminator-symbol(compStartResultsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CompStartResultsSeq::Cons { head, tail }
+  syntax CompStartResults ::= CompStartResult CompStartResults [symbol(compStartResultsSeqCons), group(krsgroup-6d26c1fecdfe366b77d28297), format(%1 %2)]
+  // KRS wasm-krs/src/component/mod.rs: CompStartTailSyntax::Both { args, results }
+  syntax CompStartTail ::= CompStartArgs CompStartResults [symbol(compStartTailSyntaxBoth), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: CompTypeDefSyntax::Component { decls }
   syntax CompTypeDef ::= "(" "component" ComponentTypeDecls ")" [symbol(compTypeDefSyntaxComponent), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/types.rs: CompTypeDefSyntax::ComponentEmpty
+  syntax CompTypeDef ::= "(" "component" ")" [symbol(compTypeDefSyntaxComponentEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/component/types.rs: CompTypeDefSyntax::Instance { decls }
   syntax CompTypeDef ::= "(" "instance" InstanceTypeDecls ")" [symbol(compTypeDefSyntaxInstance), format(%1%2 %3%4)]
-  syntax CompValTypes ::= List{CompValType, ""} [symbol(compValTypesCons), terminator-symbol(compValTypesNil)]
+  // KRS wasm-krs/src/component/types.rs: CompTypeDefSyntax::InstanceEmpty
+  syntax CompTypeDef ::= "(" "instance" ")" [symbol(compTypeDefSyntaxInstanceEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/component/mod.rs: CompValTypesSeq::Cons { head, tail }
+  syntax CompValTypes ::= CompValType CompValTypes [symbol(compValTypesSeqCons), group(krsgroup-46bcc32485850ea2696cfb6a), format(%1 %2)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceEmpty
+  syntax ComponentField ::= "(" "core" "instance" ")" [symbol(componentFieldSyntaxCoreInstanceEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceFromExports { exports }
   syntax ComponentField ::= "(" "core" "instance" CoreInstanceExports ")" [symbol(componentFieldSyntaxCoreInstanceFromExports), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceFromExportsNamed { id, exports }
   syntax ComponentField ::= "(" "core" "instance" WasmId CoreInstanceExports ")" [symbol(componentFieldSyntaxCoreInstanceFromExportsNamed), format(%1%2 %3 %4 %5%6)]
-  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceInstantiate { module, args }
-  syntax ComponentField ::= "(" "core" "instance" "(" "instantiate" Index CoreInstantiateArgs ")" ")" [symbol(componentFieldSyntaxCoreInstanceInstantiate), format(%1%2 %3 %4%5 %6 %7%8%9)]
-  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceInstantiateNamed { id, module, args }
-  syntax ComponentField ::= "(" "core" "instance" WasmId "(" "instantiate" Index CoreInstantiateArgs ")" ")" [symbol(componentFieldSyntaxCoreInstanceInstantiateNamed), format(%1%2 %3 %4 %5%6 %7 %8%9%10)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceInstantiate { inst }
+  syntax ComponentField ::= "(" "core" "instance" CoreInstantiateExpr ")" [symbol(componentFieldSyntaxCoreInstanceInstantiate), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceInstantiateNamed { id, inst }
+  syntax ComponentField ::= "(" "core" "instance" WasmId CoreInstantiateExpr ")" [symbol(componentFieldSyntaxCoreInstanceInstantiateNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreInstanceNamedEmpty { id }
+  syntax ComponentField ::= "(" "core" "instance" WasmId ")" [symbol(componentFieldSyntaxCoreInstanceNamedEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModule { fields }
   syntax ComponentField ::= "(" "core" "module" ModuleFields ")" [symbol(componentFieldSyntaxCoreModule), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleBinary { bytes }
   syntax ComponentField ::= "(" "core" "module" "binary" WasmStrings ")" [symbol(componentFieldSyntaxCoreModuleBinary), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleBinaryNamed { id, bytes }
   syntax ComponentField ::= "(" "core" "module" WasmId "binary" WasmStrings ")" [symbol(componentFieldSyntaxCoreModuleBinaryNamed), format(%1%2 %3 %4 %5 %6%7)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleEmpty
+  syntax ComponentField ::= "(" "core" "module" ")" [symbol(componentFieldSyntaxCoreModuleEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleNamed { id, fields }
   syntax ComponentField ::= "(" "core" "module" WasmId ModuleFields ")" [symbol(componentFieldSyntaxCoreModuleNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleNamedEmpty { id }
+  syntax ComponentField ::= "(" "core" "module" WasmId ")" [symbol(componentFieldSyntaxCoreModuleNamedEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleQuote { strings }
   syntax ComponentField ::= "(" "core" "module" "quote" WasmStrings ")" [symbol(componentFieldSyntaxCoreModuleQuote), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleQuoteNamed { id, strings }
@@ -371,33 +473,48 @@ module WASM-SYNTAX
   syntax ComponentField ::= "(" "export" WasmId CompExternName CompItemRef ")" [symbol(componentFieldSyntaxExportNamed), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::Import { name, desc }
   syntax ComponentField ::= "(" "import" CompExternName CompExternDesc ")" [symbol(componentFieldSyntaxImport), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceEmpty
+  syntax ComponentField ::= "(" "instance" ")" [symbol(componentFieldSyntaxInstanceEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceFromExports { exports }
   syntax ComponentField ::= "(" "instance" CompInstanceExports ")" [symbol(componentFieldSyntaxInstanceFromExports), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceFromExportsNamed { id, exports }
   syntax ComponentField ::= "(" "instance" WasmId CompInstanceExports ")" [symbol(componentFieldSyntaxInstanceFromExportsNamed), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiate { component, args }
-  syntax ComponentField ::= "(" "instance" "(" "instantiate" Index CompInstantiateArgs ")" ")" [symbol(componentFieldSyntaxInstanceInstantiate), format(%1%2 %3%4 %5 %6%7%8)]
-  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiateNamed { id, component, args }
-  syntax ComponentField ::= "(" "instance" WasmId "(" "instantiate" Index CompInstantiateArgs ")" ")" [symbol(componentFieldSyntaxInstanceInstantiateNamed), format(%1%2 %3 %4%5 %6 %7%8%9)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiate { inst }
+  syntax ComponentField ::= "(" "instance" CompInstantiateExpr ")" [symbol(componentFieldSyntaxInstanceInstantiate), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiateNamed { id, inst }
+  syntax ComponentField ::= "(" "instance" WasmId CompInstantiateExpr ")" [symbol(componentFieldSyntaxInstanceInstantiateNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceNamedEmpty { id }
+  syntax ComponentField ::= "(" "instance" WasmId ")" [symbol(componentFieldSyntaxInstanceNamedEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponent { fields }
   syntax ComponentField ::= "(" "component" ComponentFields ")" [symbol(componentFieldSyntaxNestedComponent), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentBinary { bytes }
   syntax ComponentField ::= "(" "component" "binary" WasmStrings ")" [symbol(componentFieldSyntaxNestedComponentBinary), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentBinaryNamed { id, bytes }
   syntax ComponentField ::= "(" "component" WasmId "binary" WasmStrings ")" [symbol(componentFieldSyntaxNestedComponentBinaryNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentEmpty
+  syntax ComponentField ::= "(" "component" ")" [symbol(componentFieldSyntaxNestedComponentEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentNamed { id, fields }
   syntax ComponentField ::= "(" "component" WasmId ComponentFields ")" [symbol(componentFieldSyntaxNestedComponentNamed), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::Start { func, args, results }
-  syntax ComponentField ::= "(" "start" Index CompStartArgs CompStartResults ")" [symbol(componentFieldSyntaxStart), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentNamedEmpty { id }
+  syntax ComponentField ::= "(" "component" WasmId ")" [symbol(componentFieldSyntaxNestedComponentNamedEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::Start { func, tail }
+  syntax ComponentField ::= "(" "start" Index CompStartTail ")" [symbol(componentFieldSyntaxStart), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::StartEmpty { func }
+  syntax ComponentField ::= "(" "start" Index ")" [symbol(componentFieldSyntaxStartEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::Type { ty }
   syntax ComponentField ::= "(" "type" CompTypeDef ")" [symbol(componentFieldSyntaxType), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::TypeNamed { id, ty }
   syntax ComponentField ::= "(" "type" WasmId CompTypeDef ")" [symbol(componentFieldSyntaxTypeNamed), format(%1%2 %3 %4%5)]
-  syntax ComponentFields ::= List{ComponentField, ""} [symbol(componentFieldsCons), terminator-symbol(componentFieldsNil)]
+  // KRS wasm-krs/src/component/mod.rs: ComponentFieldsSeq::Cons { head, tail }
+  syntax ComponentFields ::= ComponentField ComponentFields [symbol(componentFieldsSeqCons), group(krsgroup-627d20baa993d714f5af7a60), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::Binary { bytes }
   syntax Component ::= "(" "component" "binary" WasmStrings ")" [symbol(componentSyntaxBinary), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::BinaryNamed { id, bytes }
   syntax Component ::= "(" "component" WasmId "binary" WasmStrings ")" [symbol(componentSyntaxBinaryNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::Empty
+  syntax Component ::= "(" "component" ")" [symbol(componentSyntaxEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::EmptyNamed { id }
+  syntax Component ::= "(" "component" WasmId ")" [symbol(componentSyntaxEmptyNamed), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::Quote { strings }
   syntax Component ::= "(" "component" "quote" WasmStrings ")" [symbol(componentSyntaxQuote), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::QuoteNamed { id, strings }
@@ -422,7 +539,8 @@ module WASM-SYNTAX
   syntax ComponentTypeDecl ::= "(" "type" CompTypeDef ")" [symbol(componentTypeDeclSyntaxType), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: ComponentTypeDeclSyntax::TypeNamed { id, ty }
   syntax ComponentTypeDecl ::= "(" "type" WasmId CompTypeDef ")" [symbol(componentTypeDeclSyntaxTypeNamed), format(%1%2 %3 %4%5)]
-  syntax ComponentTypeDecls ::= List{ComponentTypeDecl, ""} [symbol(componentTypeDeclsCons), terminator-symbol(componentTypeDeclsNil)]
+  // KRS wasm-krs/src/component/mod.rs: ComponentTypeDeclsSeq::Cons { head, tail }
+  syntax ComponentTypeDecls ::= ComponentTypeDecl ComponentTypeDecls [symbol(componentTypeDeclsSeqCons), group(krsgroup-c21c0532ae1f46d3594f7b8e), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CoreAliasTargetSyntax::Func
   syntax CoreAliasTarget ::= "(" "core" "func" ")" [symbol(coreAliasTargetSyntaxFunc), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: CoreAliasTargetSyntax::FuncNamed { id }
@@ -441,10 +559,16 @@ module WASM-SYNTAX
   syntax CoreAliasTarget ::= "(" "core" "table" WasmId ")" [symbol(coreAliasTargetSyntaxTableNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CoreInstanceExportSyntax::Export { name, desc }
   syntax CoreInstanceExport ::= "(" "export" WasmString ExportDesc ")" [symbol(coreInstanceExportSyntaxExport), format(%1%2 %3 %4%5)]
-  syntax CoreInstanceExports ::= List{CoreInstanceExport, ""} [symbol(coreInstanceExportsCons), terminator-symbol(coreInstanceExportsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CoreInstanceExportsSeq::Cons { head, tail }
+  syntax CoreInstanceExports ::= CoreInstanceExport CoreInstanceExports [symbol(coreInstanceExportsSeqCons), group(krsgroup-da89453b7b730d38ce5724ab), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CoreInstantiateArgSyntax::WithInstance { name, instance }
   syntax CoreInstantiateArg ::= "(" "with" WasmString "(" "instance" Index ")" ")" [symbol(coreInstantiateArgSyntaxWithInstance), format(%1%2 %3 %4%5 %6%7%8)]
-  syntax CoreInstantiateArgs ::= List{CoreInstantiateArg, ""} [symbol(coreInstantiateArgsCons), terminator-symbol(coreInstantiateArgsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CoreInstantiateArgsSeq::Cons { head, tail }
+  syntax CoreInstantiateArgs ::= CoreInstantiateArg CoreInstantiateArgs [symbol(coreInstantiateArgsSeqCons), group(krsgroup-a35a4acea5bcca858d976e45), format(%1 %2)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstantiateExprSyntax::Empty { module }
+  syntax CoreInstantiateExpr ::= "(" "instantiate" Index ")" [symbol(coreInstantiateExprSyntaxEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstantiateExprSyntax::WithArgs { module, args }
+  syntax CoreInstantiateExpr ::= "(" "instantiate" Index CoreInstantiateArgs ")" [symbol(coreInstantiateExprSyntaxWithArgs), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/types.rs: CoreModuleTypeDeclSyntax::AliasOuterType { count, idx }
   syntax CoreModuleTypeDecl ::= "(" "alias" "outer" Index Index "(" "type" ")" ")" [symbol(coreModuleTypeDeclSyntaxAliasOuterType), format(%1%2 %3 %4 %5 %6%7%8%9)]
   // KRS wasm-krs/src/component/types.rs: CoreModuleTypeDeclSyntax::AliasOuterTypeNamed { count, idx, id }
@@ -457,18 +581,24 @@ module WASM-SYNTAX
   syntax CoreModuleTypeDecl ::= "(" "type" FuncType ")" [symbol(coreModuleTypeDeclSyntaxType), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CoreModuleTypeDeclSyntax::TypeNamed { id, ty }
   syntax CoreModuleTypeDecl ::= "(" "type" WasmId FuncType ")" [symbol(coreModuleTypeDeclSyntaxTypeNamed), format(%1%2 %3 %4%5)]
-  syntax CoreModuleTypeDecls ::= List{CoreModuleTypeDecl, ""} [symbol(coreModuleTypeDeclsCons), terminator-symbol(coreModuleTypeDeclsNil)]
+  // KRS wasm-krs/src/component/mod.rs: CoreModuleTypeDeclsSeq::Cons { head, tail }
+  syntax CoreModuleTypeDecls ::= CoreModuleTypeDecl CoreModuleTypeDecls [symbol(coreModuleTypeDeclsSeqCons), group(krsgroup-87592d75abbd9c48bfab2cdd), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: CoreTypeDefSyntax::Module { decls }
   syntax CoreTypeDef ::= "(" "module" CoreModuleTypeDecls ")" [symbol(coreTypeDefSyntaxModule), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/types.rs: CoreTypeDefSyntax::ModuleEmpty
+  syntax CoreTypeDef ::= "(" "module" ")" [symbol(coreTypeDefSyntaxModuleEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/core/annotations.rs: CustomAnnotationSyntax::Custom { name, payloads }
-  // Unplaced custom section: `(@custom "name" <payload>*)`.
+  // Unplaced custom section: `(@custom "name" <payload>+)`.
   syntax CustomAnnotation ::= "(" "@" "custom" WasmString AnnotationPayloads ")" [symbol(customAnnotationSyntaxCustom), format(%1%2%3 %4 %5%6)]
   // KRS wasm-krs/src/core/annotations.rs: CustomAnnotationSyntax::CustomAfter { name, anchor, payloads }
-  // Placed after a section: `(@custom "name" (after <section>) <payload>*)`.
+  // Placed after a section: `(@custom "name" (after <section>) <payload>+)`.
   syntax CustomAnnotation ::= "(" "@" "custom" WasmString "(" "after" CustomSectionAnchor ")" AnnotationPayloads ")" [symbol(customAnnotationSyntaxCustomAfter), format(%1%2%3 %4 %5%6 %7%8 %9%10)]
   // KRS wasm-krs/src/core/annotations.rs: CustomAnnotationSyntax::CustomBefore { name, anchor, payloads }
-  // Placed before a section: `(@custom "name" (before <section>) <payload>*)`.
+  // Placed before a section: `(@custom "name" (before <section>) <payload>+)`.
   syntax CustomAnnotation ::= "(" "@" "custom" WasmString "(" "before" CustomSectionAnchor ")" AnnotationPayloads ")" [symbol(customAnnotationSyntaxCustomBefore), format(%1%2%3 %4 %5%6 %7%8 %9%10)]
+  // KRS wasm-krs/src/core/annotations.rs: CustomAnnotationSyntax::CustomEmpty { name }
+  // Empty unplaced custom section: `(@custom "name")`.
+  syntax CustomAnnotation ::= "(" "@" "custom" WasmString ")" [symbol(customAnnotationSyntaxCustomEmpty), format(%1%2%3 %4%5)]
   // KRS wasm-krs/src/core/annotations.rs: CustomSectionAnchorSyntax::Code
   syntax CustomSectionAnchor ::= "code" [symbol(customSectionAnchorSyntaxCode), format(%1)]
   // KRS wasm-krs/src/core/annotations.rs: CustomSectionAnchorSyntax::Data
@@ -497,48 +627,96 @@ module WASM-SYNTAX
   syntax CustomSectionAnchor ::= "table" [symbol(customSectionAnchorSyntaxTable), format(%1)]
   // KRS wasm-krs/src/core/annotations.rs: CustomSectionAnchorSyntax::Type
   syntax CustomSectionAnchor ::= "type" [symbol(customSectionAnchorSyntaxType), format(%1)]
-  syntax ElemItems ::= List{ElemItem, ""} [symbol(elemItemsCons), terminator-symbol(elemItemsNil)]
-  syntax FoldedInstrs ::= List{FoldedInstr, ""} [symbol(foldedInstrsCons), terminator-symbol(foldedInstrsNil)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::Block { ty, body }
-  // Folded unnamed `block`: `(block <typeuse> <instr>*)`.
-  syntax FoldedInstr ::= "(" "block" TypeUse Instrs ")" [symbol(foldedSyntaxBlock), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::BlockNamed { label, ty, body }
-  // Folded labeled `block`: `(block $label <typeuse> <instr>*)`.
-  syntax FoldedInstr ::= "(" "block" WasmId TypeUse Instrs ")" [symbol(foldedSyntaxBlockNamed), format(%1%2 %3 %4 %5%6)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::If { ty, cond, then_body }
-  // Folded `if` without `else`:
-  // `(if <typeuse> <foldedinstr>* (then <instr>*))`.
-  syntax FoldedInstr ::= "(" "if" TypeUse FoldedInstrs "(" "then" Instrs ")" ")" [symbol(foldedSyntaxIf), format(%1%2 %3 %4 %5%6 %7%8%9)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::IfElse { ty, cond, then_body, else_body }
-  // Folded `if`/`else`:
-  // `(if <typeuse> <foldedinstr>* (then <instr>*) (else <instr>*))`.
-  syntax FoldedInstr ::= "(" "if" TypeUse FoldedInstrs "(" "then" Instrs ")" "(" "else" Instrs ")" ")" [symbol(foldedSyntaxIfElse), format(%1%2 %3 %4 %5%6 %7%8 %9%10 %11%12%13)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::IfElseNamed { label, ty, cond, then_body, else_body }
-  // Folded labeled `if`/`else`:
-  // `(if $label <typeuse> <foldedinstr>* (then <instr>*) (else <instr>*))`.
-  syntax FoldedInstr ::= "(" "if" WasmId TypeUse FoldedInstrs "(" "then" Instrs ")" "(" "else" Instrs ")" ")" [symbol(foldedSyntaxIfElseNamed), format(%1%2 %3 %4 %5 %6%7 %8%9 %10%11 %12%13%14)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::IfNamed { label, ty, cond, then_body }
-  // Folded labeled `if` without `else`:
-  // `(if $label <typeuse> <foldedinstr>* (then <instr>*))`.
-  syntax FoldedInstr ::= "(" "if" WasmId TypeUse FoldedInstrs "(" "then" Instrs ")" ")" [symbol(foldedSyntaxIfNamed), format(%1%2 %3 %4 %5 %6%7 %8%9%10)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::Loop { ty, body }
-  // Folded unnamed `loop`: `(loop <typeuse> <instr>*)`.
-  syntax FoldedInstr ::= "(" "loop" TypeUse Instrs ")" [symbol(foldedSyntaxLoop), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::LoopNamed { label, ty, body }
-  // Folded labeled `loop`: `(loop $label <typeuse> <instr>*)`.
-  syntax FoldedInstr ::= "(" "loop" WasmId TypeUse Instrs ")" [symbol(foldedSyntaxLoopNamed), format(%1%2 %3 %4 %5%6)]
-  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::Plain { instr, args }
-  // Folded plain instruction: `(<plaininstr> <foldedinstr>*)`.
-  syntax FoldedInstr ::= "(" PlainInstr FoldedInstrs ")" [symbol(foldedSyntaxPlain), format(%1%2 %3%4)]
-  // KRS wasm-krs/src/core/mvp.rs: FuncTypeSyntax::Func { params, results }
-  syntax FuncType ::= "(" "func" Params Results ")" [symbol(funcTypeSyntaxFunc), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/mod.rs: ElemItemsSeq::Cons { head, tail }
+  syntax ElemItems ::= ElemItem ElemItems [symbol(elemItemsSeqCons), group(krsgroup-0c59077839a5ca65a21b6b0a), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: ElsePartSyntax::Body { body, end }
+  syntax ElsePart ::= "else" Instrs BlockEnd [symbol(elsePartSyntaxBody), format(%1 %2 %3)]
+  // KRS wasm-krs/src/core/mvp.rs: ElsePartSyntax::Empty { end }
+  syntax ElsePart ::= "else" BlockEnd [symbol(elsePartSyntaxEmpty), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: ElsePartSyntax::NamedBody { label, body, end }
+  syntax ElsePart ::= "else" WasmId Instrs BlockEnd [symbol(elsePartSyntaxNamedBody), format(%1 %2 %3 %4)]
+  // KRS wasm-krs/src/core/mvp.rs: ElsePartSyntax::NamedEmpty { label, end }
+  syntax ElsePart ::= "else" WasmId BlockEnd [symbol(elsePartSyntaxNamedEmpty), format(%1 %2 %3)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedElseSyntax::Body { body }
+  syntax FoldedElse ::= "(" "else" Instrs ")" [symbol(foldedElseSyntaxBody), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedElseSyntax::Empty
+  syntax FoldedElse ::= "(" "else" ")" [symbol(foldedElseSyntaxEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedIfPrefixSyntax::TypedCond { ty, cond }
+  syntax FoldedIfPrefix ::= TypeUse FoldedInstrs [symbol(foldedIfPrefixSyntaxTypedCond), format(%1 %2)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedIfTailSyntax::ThenElse { then_branch, else_branch }
+  syntax FoldedIfTail ::= FoldedThen FoldedElse [symbol(foldedIfTailSyntaxThenElse), format(%1 %2)]
+  // KRS wasm-krs/src/core/mod.rs: FoldedInstrsSeq::Cons { head, tail }
+  syntax FoldedInstrs ::= FoldedInstr FoldedInstrs [symbol(foldedInstrsSeqCons), group(krsgroup-6fe857c9bbb2239f17c396b5), format(%1 %2)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::Block { body }
+  syntax FoldedInstr ::= "(" "block" BlockBody ")" [symbol(foldedSyntaxBlock), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::BlockEmpty
+  // Folded unnamed `block`: `(block)` or `(block <typeuse>? <instr>*)`.
+  syntax FoldedInstr ::= "(" "block" ")" [symbol(foldedSyntaxBlockEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::BlockNamed { label, body }
+  syntax FoldedInstr ::= "(" "block" WasmId BlockBody ")" [symbol(foldedSyntaxBlockNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::BlockNamedEmpty { label }
+  // Folded labeled `block`: `(block $label)` or `(block $label <typeuse>? <instr>*)`.
+  syntax FoldedInstr ::= "(" "block" WasmId ")" [symbol(foldedSyntaxBlockNamedEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::If { tail }
+  // Folded `if`: `(if $label? <typeuse>? <foldedinstr>* (then ...) (else ...)?)`.
+  syntax FoldedInstr ::= "(" "if" FoldedIfTail ")" [symbol(foldedSyntaxIf), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::IfNamed { label, tail }
+  syntax FoldedInstr ::= "(" "if" WasmId FoldedIfTail ")" [symbol(foldedSyntaxIfNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::IfNamedPrefix { label, prefix, tail }
+  syntax FoldedInstr ::= "(" "if" WasmId FoldedIfPrefix FoldedIfTail ")" [symbol(foldedSyntaxIfNamedPrefix), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::IfPrefix { prefix, tail }
+  syntax FoldedInstr ::= "(" "if" FoldedIfPrefix FoldedIfTail ")" [symbol(foldedSyntaxIfPrefix), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::Loop { body }
+  syntax FoldedInstr ::= "(" "loop" BlockBody ")" [symbol(foldedSyntaxLoop), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::LoopEmpty
+  // Folded unnamed `loop`: `(loop)` or `(loop <typeuse>? <instr>*)`.
+  syntax FoldedInstr ::= "(" "loop" ")" [symbol(foldedSyntaxLoopEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::LoopNamed { label, body }
+  syntax FoldedInstr ::= "(" "loop" WasmId BlockBody ")" [symbol(foldedSyntaxLoopNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::LoopNamedEmpty { label }
+  // Folded labeled `loop`: `(loop $label)` or `(loop $label <typeuse>? <instr>*)`.
+  syntax FoldedInstr ::= "(" "loop" WasmId ")" [symbol(foldedSyntaxLoopNamedEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::Plain { instr }
+  // Folded plain instruction with no folded operands: `(i32.const 0)`.
+  syntax FoldedInstr ::= "(" PlainInstr ")" [symbol(foldedSyntaxPlain), format(%1%2%3)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedSyntax::PlainArgs { instr, args }
+  // Folded plain instruction with folded operands: `(i32.add (i32.const 1) (i32.const 2))`.
+  syntax FoldedInstr ::= "(" PlainInstr FoldedInstrs ")" [symbol(foldedSyntaxPlainArgs), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedThenSyntax::Body { body }
+  syntax FoldedThen ::= "(" "then" Instrs ")" [symbol(foldedThenSyntaxBody), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/folded.rs: FoldedThenSyntax::Empty
+  syntax FoldedThen ::= "(" "then" ")" [symbol(foldedThenSyntaxEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncBodySyntax::LocalsBody { locals, body }
+  syntax FuncBody ::= Locals Instrs [symbol(funcBodySyntaxLocalsBody), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncContentSyntax::TypedBody { ty, body }
+  syntax FuncContent ::= TypeUse FuncBody [symbol(funcContentSyntaxTypedBody), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncInnerSyntax::ExportsSpec { exports, spec }
+  syntax FuncInner ::= InlineExports FuncSpec [symbol(funcInnerSyntaxExportsSpec), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncSpecSyntax::Import { module, name, ty }
+  syntax FuncSpec ::= "(" "import" WasmString WasmString ")" TypeUse [symbol(funcSpecSyntaxImport), format(%1%2 %3 %4%5 %6)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncSpecSyntax::ImportEmpty { module, name }
+  syntax FuncSpec ::= "(" "import" WasmString WasmString ")" [symbol(funcSpecSyntaxImportEmpty), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncTypeSyntax::Func { sig }
+  syntax FuncType ::= "(" "func" ParamsResults ")" [symbol(funcTypeSyntaxFunc), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: FuncTypeSyntax::FuncEmpty
+  syntax FuncType ::= "(" "func" ")" [symbol(funcTypeSyntaxFuncEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: GlobalInnerSyntax::ExportsSpec { exports, spec }
+  syntax GlobalInner ::= InlineExports GlobalSpec [symbol(globalInnerSyntaxExportsSpec), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: GlobalSpecSyntax::Defined { ty, init }
+  syntax GlobalSpec ::= GlobalType Instrs [symbol(globalSpecSyntaxDefined), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: GlobalSpecSyntax::Import { module, name, ty }
+  syntax GlobalSpec ::= "(" "import" WasmString WasmString ")" GlobalType [symbol(globalSpecSyntaxImport), format(%1%2 %3 %4%5 %6)]
   // KRS wasm-krs/src/core/mvp.rs: GlobalTypeSyntax::Mut { ty }
   syntax GlobalType ::= "(" "mut" ValType ")" [symbol(globalTypeSyntaxMut), format(%1%2 %3%4)]
-  syntax Indices ::= List{Index, ""} [symbol(indicesCons), terminator-symbol(indicesNil)]
+  // KRS wasm-krs/src/core/mvp.rs: IfTailSyntax::Body { body, end }
+  syntax IfTail ::= BlockBody IfEnd [symbol(ifTailSyntaxBody), format(%1 %2)]
+  // KRS wasm-krs/src/lexical.rs: IndicesSeq::Cons { head, tail }
+  syntax Indices ::= Index Indices [symbol(indicesSeqCons), group(krsgroup-f913c32ac523c80eb00d9535), format(%1 %2)]
   // KRS wasm-krs/src/core/mod.rs: InlineExportSyntax::Export { name }
   // Inline export abbreviation: `(export "name")`.
   syntax InlineExport ::= "(" "export" WasmString ")" [symbol(inlineExportSyntaxExport), format(%1%2 %3%4)]
-  syntax InlineExports ::= List{InlineExport, ""} [symbol(inlineExportsCons), terminator-symbol(inlineExportsNil)]
+  // KRS wasm-krs/src/core/mod.rs: InlineExportsSeq::Cons { head, tail }
+  syntax InlineExports ::= InlineExport InlineExports [symbol(inlineExportsSeqCons), group(krsgroup-0b46d09f4bab5a43333fa091), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: InstanceTypeDeclSyntax::CoreType { ty }
   syntax InstanceTypeDecl ::= "(" "core" "type" CoreTypeDef ")" [symbol(instanceTypeDeclSyntaxCoreType), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/types.rs: InstanceTypeDeclSyntax::CoreTypeNamed { id, ty }
@@ -551,8 +729,10 @@ module WASM-SYNTAX
   syntax InstanceTypeDecl ::= "(" "type" CompTypeDef ")" [symbol(instanceTypeDeclSyntaxType), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: InstanceTypeDeclSyntax::TypeNamed { id, ty }
   syntax InstanceTypeDecl ::= "(" "type" WasmId CompTypeDef ")" [symbol(instanceTypeDeclSyntaxTypeNamed), format(%1%2 %3 %4%5)]
-  syntax InstanceTypeDecls ::= List{InstanceTypeDecl, ""} [symbol(instanceTypeDeclsCons), terminator-symbol(instanceTypeDeclsNil)]
-  syntax Instrs ::= List{Instr, ""} [symbol(instrsCons), terminator-symbol(instrsNil)]
+  // KRS wasm-krs/src/component/mod.rs: InstanceTypeDeclsSeq::Cons { head, tail }
+  syntax InstanceTypeDecls ::= InstanceTypeDecl InstanceTypeDecls [symbol(instanceTypeDeclsSeqCons), group(krsgroup-d5020dfe9751866ba57e1c60), format(%1 %2)]
+  // KRS wasm-krs/src/core/mod.rs: InstrsSeq::Cons { head, tail }
+  syntax Instrs ::= Instr Instrs [symbol(instrsSeqCons), group(krsgroup-36e8919bc96064a0fdf76631), format(%1 %2)]
   syntax NatLit ::= r"{Num}" [token]
   syntax FloatLit ::= r"{Sign}?0x{HexNum}{HexExp}" [token]
   syntax SignedIntLit ::= r"{Sign}0x{HexNum}" [token]
@@ -570,55 +750,97 @@ module WASM-SYNTAX
   syntax Limits ::= NatLit [symbol(limitsSyntaxMin), format(%1)]
   // KRS wasm-krs/src/core/mvp.rs: LimitsSyntax::MinMax { min, max }
   syntax Limits ::= NatLit NatLit [symbol(limitsSyntaxMinMax), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::F32Load
+  syntax LoadStoreOp ::= "f32" "." "load" [symbol(loadStoreOpSyntaxF32Load), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::F32Store
+  syntax LoadStoreOp ::= "f32" "." "store" [symbol(loadStoreOpSyntaxF32Store), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::F64Load
+  syntax LoadStoreOp ::= "f64" "." "load" [symbol(loadStoreOpSyntaxF64Load), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::F64Store
+  syntax LoadStoreOp ::= "f64" "." "store" [symbol(loadStoreOpSyntaxF64Store), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Load
+  syntax LoadStoreOp ::= "i32" "." "load" [symbol(loadStoreOpSyntaxI32Load), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Load16S
+  syntax LoadStoreOp ::= "i32" "." "load16_s" [symbol(loadStoreOpSyntaxI32Load16S), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Load16U
+  syntax LoadStoreOp ::= "i32" "." "load16_u" [symbol(loadStoreOpSyntaxI32Load16U), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Load8S
+  syntax LoadStoreOp ::= "i32" "." "load8_s" [symbol(loadStoreOpSyntaxI32Load8S), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Load8U
+  syntax LoadStoreOp ::= "i32" "." "load8_u" [symbol(loadStoreOpSyntaxI32Load8U), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Store
+  syntax LoadStoreOp ::= "i32" "." "store" [symbol(loadStoreOpSyntaxI32Store), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Store16
+  syntax LoadStoreOp ::= "i32" "." "store16" [symbol(loadStoreOpSyntaxI32Store16), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I32Store8
+  syntax LoadStoreOp ::= "i32" "." "store8" [symbol(loadStoreOpSyntaxI32Store8), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load
+  syntax LoadStoreOp ::= "i64" "." "load" [symbol(loadStoreOpSyntaxI64Load), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load16S
+  syntax LoadStoreOp ::= "i64" "." "load16_s" [symbol(loadStoreOpSyntaxI64Load16S), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load16U
+  syntax LoadStoreOp ::= "i64" "." "load16_u" [symbol(loadStoreOpSyntaxI64Load16U), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load32S
+  syntax LoadStoreOp ::= "i64" "." "load32_s" [symbol(loadStoreOpSyntaxI64Load32S), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load32U
+  syntax LoadStoreOp ::= "i64" "." "load32_u" [symbol(loadStoreOpSyntaxI64Load32U), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load8S
+  syntax LoadStoreOp ::= "i64" "." "load8_s" [symbol(loadStoreOpSyntaxI64Load8S), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Load8U
+  syntax LoadStoreOp ::= "i64" "." "load8_u" [symbol(loadStoreOpSyntaxI64Load8U), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Store
+  syntax LoadStoreOp ::= "i64" "." "store" [symbol(loadStoreOpSyntaxI64Store), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Store16
+  syntax LoadStoreOp ::= "i64" "." "store16" [symbol(loadStoreOpSyntaxI64Store16), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Store32
+  syntax LoadStoreOp ::= "i64" "." "store32" [symbol(loadStoreOpSyntaxI64Store32), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: LoadStoreOpSyntax::I64Store8
+  syntax LoadStoreOp ::= "i64" "." "store8" [symbol(loadStoreOpSyntaxI64Store8), format(%1%2%3)]
   // KRS wasm-krs/src/core/mod.rs: LocalDeclSyntax::Anon { tys }
   // Anonymous local list: `(local i32 i64)`.
   syntax LocalDecl ::= "(" "local" ValTypes ")" [symbol(localDeclSyntaxAnon), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mod.rs: LocalDeclSyntax::Named { id, ty }
   // Named single local: `(local $tmp i32)`.
   syntax LocalDecl ::= "(" "local" WasmId ValType ")" [symbol(localDeclSyntaxNamed), format(%1%2 %3 %4%5)]
-  syntax Locals ::= List{LocalDecl, ""} [symbol(localsCons), terminator-symbol(localsNil)]
+  // KRS wasm-krs/src/core/mod.rs: LocalsSeq::Cons { head, tail }
+  syntax Locals ::= LocalDecl Locals [symbol(localsSeqCons), group(krsgroup-ef141bb15dde1bce0ed0cbe2), format(%1 %2)]
   // KRS wasm-krs/src/core/mod.rs: MemArgAttrSyntax::Align { align }
   syntax MemArgAttr ::= "align" "=" NatLit [symbol(memArgAttrSyntaxAlign), format(%1%2%3)]
   // KRS wasm-krs/src/core/mod.rs: MemArgAttrSyntax::Offset { offset }
   syntax MemArgAttr ::= "offset" "=" NatLit [symbol(memArgAttrSyntaxOffset), format(%1%2%3)]
-  syntax MemArg ::= List{MemArgAttr, ""} [symbol(memArgCons), terminator-symbol(memArgNil)]
-  syntax ModuleFields ::= List{ModuleField, ""} [symbol(moduleFieldsCons), terminator-symbol(moduleFieldsNil)]
-  // KRS wasm-krs/src/core/multi_value.rs: MultiValueTypeUse::Explicit { ty, params, results }
-  // Explicit type reference with optional inline params/results:
-  // `(type 0)`, `(type $t) (param i32) (result i32 i64)`.
-  syntax TypeUse ::= "(" "type" Index ")" Params Results [symbol(multiValueTypeUseExplicit), format(%1%2 %3%4 %5 %6)]
-  // KRS wasm-krs/src/core/multi_value.rs: MultiValueTypeUse::Inline { params, results }
-  // Inline signature without an explicit `(type ...)`:
-  // empty, `(result i32)`, `(param i32 i64) (result i32 i64)`, etc.
-  syntax TypeUse ::= Params Results [symbol(multiValueTypeUseInline), format(%1 %2)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::Block { ty, body }
-  syntax BlockInstr ::= "block" TypeUse Instrs "end" [symbol(mvpBlockInstrBlock), format(%1 %2 %3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::BlockNamed { label, ty, body }
-  syntax BlockInstr ::= "block" WasmId TypeUse Instrs "end" [symbol(mvpBlockInstrBlockNamed), format(%1 %2 %3 %4 %5)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::BlockNamedEnd { label, ty, body, end_label }
-  syntax BlockInstr ::= "block" WasmId TypeUse Instrs "end" WasmId [symbol(mvpBlockInstrBlockNamedEnd), format(%1 %2 %3 %4 %5 %6)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::If { ty, then_body }
-  syntax BlockInstr ::= "if" TypeUse Instrs "end" [symbol(mvpBlockInstrIf), format(%1 %2 %3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfElse { ty, then_body, else_body }
-  syntax BlockInstr ::= "if" TypeUse Instrs "else" Instrs "end" [symbol(mvpBlockInstrIfElse), format(%1 %2 %3 %4 %5 %6)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfElseNamed { label, ty, then_body, else_body }
-  syntax BlockInstr ::= "if" WasmId TypeUse Instrs "else" Instrs "end" [symbol(mvpBlockInstrIfElseNamed), format(%1 %2 %3 %4 %5 %6 %7)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfElseNamedBoth { label, ty, then_body, else_label, else_body, end_label }
-  syntax BlockInstr ::= "if" WasmId TypeUse Instrs "else" WasmId Instrs "end" WasmId [symbol(mvpBlockInstrIfElseNamedBoth), format(%1 %2 %3 %4 %5 %6 %7 %8 %9)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfElseNamedElse { label, ty, then_body, else_label, else_body }
-  syntax BlockInstr ::= "if" WasmId TypeUse Instrs "else" WasmId Instrs "end" [symbol(mvpBlockInstrIfElseNamedElse), format(%1 %2 %3 %4 %5 %6 %7 %8)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfElseNamedEnd { label, ty, then_body, else_body, end_label }
-  syntax BlockInstr ::= "if" WasmId TypeUse Instrs "else" Instrs "end" WasmId [symbol(mvpBlockInstrIfElseNamedEnd), format(%1 %2 %3 %4 %5 %6 %7 %8)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfNamed { label, ty, then_body }
-  syntax BlockInstr ::= "if" WasmId TypeUse Instrs "end" [symbol(mvpBlockInstrIfNamed), format(%1 %2 %3 %4 %5)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfNamedEnd { label, ty, then_body, end_label }
-  syntax BlockInstr ::= "if" WasmId TypeUse Instrs "end" WasmId [symbol(mvpBlockInstrIfNamedEnd), format(%1 %2 %3 %4 %5 %6)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::Loop { ty, body }
-  syntax BlockInstr ::= "loop" TypeUse Instrs "end" [symbol(mvpBlockInstrLoop), format(%1 %2 %3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::LoopNamed { label, ty, body }
-  syntax BlockInstr ::= "loop" WasmId TypeUse Instrs "end" [symbol(mvpBlockInstrLoopNamed), format(%1 %2 %3 %4 %5)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::LoopNamedEnd { label, ty, body, end_label }
-  syntax BlockInstr ::= "loop" WasmId TypeUse Instrs "end" WasmId [symbol(mvpBlockInstrLoopNamedEnd), format(%1 %2 %3 %4 %5 %6)]
+  // KRS wasm-krs/src/core/mod.rs: MemArgSeq::Cons { head, tail }
+  syntax MemArg ::= MemArgAttr MemArg [symbol(memArgSeqCons), group(krsgroup-69f89c8518da61a1178c05c8), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: MemoryInnerSyntax::ExportsSpec { exports, spec }
+  syntax MemoryInner ::= InlineExports MemorySpec [symbol(memoryInnerSyntaxExportsSpec), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: MemorySpecSyntax::Defined { ty }
+  syntax MemorySpec ::= MemType [symbol(memorySpecSyntaxDefined), format(%1)]
+  // KRS wasm-krs/src/core/mvp.rs: MemorySpecSyntax::Import { module, name, ty }
+  syntax MemorySpec ::= "(" "import" WasmString WasmString ")" MemType [symbol(memorySpecSyntaxImport), format(%1%2 %3 %4%5 %6)]
+  // KRS wasm-krs/src/core/mvp.rs: MemorySpecSyntax::InlineData { data }
+  syntax MemorySpec ::= "(" "data" WasmStrings ")" [symbol(memorySpecSyntaxInlineData), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MemorySpecSyntax::InlineDataEmpty
+  syntax MemorySpec ::= "(" "data" ")" [symbol(memorySpecSyntaxInlineDataEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mod.rs: ModuleFieldsSeq::Cons { head, tail }
+  syntax ModuleFields ::= ModuleField ModuleFields [symbol(moduleFieldsSeqCons), group(krsgroup-4cf95942bb0d589dfd73c4e6), format(%1 %2)]
+  // KRS wasm-krs/src/core/multi_value.rs: MultiValueTypeUse::Explicit { ty }
+  // Explicit type reference alone: `(type 0)`, `(type $t)`.
+  syntax TypeUse ::= "(" "type" Index ")" [symbol(multiValueTypeUseExplicit), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/multi_value.rs: MultiValueTypeUse::ExplicitSig { ty, sig }
+  // Explicit type reference with inline params and/or results:
+  // `(type $t) (param i32) (result i32 i64)`.
+  syntax TypeUse ::= "(" "type" Index ")" ParamsResults [symbol(multiValueTypeUseExplicitSig), format(%1%2 %3%4 %5)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::Block { tail }
+  syntax BlockInstr ::= "block" BlockTail [symbol(mvpBlockInstrBlock), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::BlockNamed { label, tail }
+  syntax BlockInstr ::= "block" WasmId BlockTail [symbol(mvpBlockInstrBlockNamed), format(%1 %2 %3)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::If { tail }
+  syntax BlockInstr ::= "if" IfTail [symbol(mvpBlockInstrIf), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::IfNamed { label, tail }
+  syntax BlockInstr ::= "if" WasmId IfTail [symbol(mvpBlockInstrIfNamed), format(%1 %2 %3)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::Loop { tail }
+  syntax BlockInstr ::= "loop" BlockTail [symbol(mvpBlockInstrLoop), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpBlockInstr::LoopNamed { label, tail }
+  syntax BlockInstr ::= "loop" WasmId BlockTail [symbol(mvpBlockInstrLoopNamed), format(%1 %2 %3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpExportDesc::Func { idx }
   syntax ExportDesc ::= "(" "func" Index ")" [symbol(mvpExportDescFunc), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpExportDesc::Global { idx }
@@ -629,8 +851,12 @@ module WASM-SYNTAX
   syntax ExportDesc ::= "(" "table" Index ")" [symbol(mvpExportDescTable), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpImportDesc::Func { ty }
   syntax ImportDesc ::= "(" "func" TypeUse ")" [symbol(mvpImportDescFunc), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpImportDesc::FuncEmpty
+  syntax ImportDesc ::= "(" "func" ")" [symbol(mvpImportDescFuncEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpImportDesc::FuncNamed { id, ty }
   syntax ImportDesc ::= "(" "func" WasmId TypeUse ")" [symbol(mvpImportDescFuncNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpImportDesc::FuncNamedEmpty { id }
+  syntax ImportDesc ::= "(" "func" WasmId ")" [symbol(mvpImportDescFuncNamedEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpImportDesc::Global { ty }
   syntax ImportDesc ::= "(" "global" GlobalType ")" [symbol(mvpImportDescGlobal), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpImportDesc::GlobalNamed { id, ty }
@@ -648,11 +874,13 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::BrIf { label }
   syntax PlainInstr ::= "br_if" Index [symbol(mvpInstrBrIf), format(%1 %2)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::BrTable { targets }
-  syntax PlainInstr ::= "br_table" NeIndices [symbol(mvpInstrBrTable), format(%1 %2)]
+  syntax PlainInstr ::= "br_table" Indices [symbol(mvpInstrBrTable), format(%1 %2)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::Call { func }
   syntax PlainInstr ::= "call" Index [symbol(mvpInstrCall), format(%1 %2)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::CallIndirect { ty }
   syntax PlainInstr ::= "call_indirect" TypeUse [symbol(mvpInstrCallIndirect), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::CallIndirectEmpty
+  syntax PlainInstr ::= "call_indirect" [symbol(mvpInstrCallIndirectEmpty), format(%1)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::Drop
   syntax PlainInstr ::= "drop" [symbol(mvpInstrDrop), format(%1)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Abs
@@ -687,8 +915,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "f32" "." "gt" [symbol(mvpInstrF32Gt), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Le
   syntax PlainInstr ::= "f32" "." "le" [symbol(mvpInstrF32Le), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Load { memarg }
-  syntax PlainInstr ::= "f32" "." "load" MemArg [symbol(mvpInstrF32Load), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Lt
   syntax PlainInstr ::= "f32" "." "lt" [symbol(mvpInstrF32Lt), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Max
@@ -707,8 +933,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "f32" "." "reinterpret_i32" [symbol(mvpInstrF32ReinterpretI32), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Sqrt
   syntax PlainInstr ::= "f32" "." "sqrt" [symbol(mvpInstrF32Sqrt), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Store { memarg }
-  syntax PlainInstr ::= "f32" "." "store" MemArg [symbol(mvpInstrF32Store), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Sub
   syntax PlainInstr ::= "f32" "." "sub" [symbol(mvpInstrF32Sub), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F32Trunc
@@ -743,8 +967,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "f64" "." "gt" [symbol(mvpInstrF64Gt), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Le
   syntax PlainInstr ::= "f64" "." "le" [symbol(mvpInstrF64Le), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Load { memarg }
-  syntax PlainInstr ::= "f64" "." "load" MemArg [symbol(mvpInstrF64Load), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Lt
   syntax PlainInstr ::= "f64" "." "lt" [symbol(mvpInstrF64Lt), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Max
@@ -765,8 +987,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "f64" "." "reinterpret_i64" [symbol(mvpInstrF64ReinterpretI64), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Sqrt
   syntax PlainInstr ::= "f64" "." "sqrt" [symbol(mvpInstrF64Sqrt), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Store { memarg }
-  syntax PlainInstr ::= "f64" "." "store" MemArg [symbol(mvpInstrF64Store), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Sub
   syntax PlainInstr ::= "f64" "." "sub" [symbol(mvpInstrF64Sub), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::F64Trunc
@@ -805,16 +1025,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "i32" "." "le_s" [symbol(mvpInstrI32LeS), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32LeU
   syntax PlainInstr ::= "i32" "." "le_u" [symbol(mvpInstrI32LeU), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Load { memarg }
-  syntax PlainInstr ::= "i32" "." "load" MemArg [symbol(mvpInstrI32Load), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Load16S { memarg }
-  syntax PlainInstr ::= "i32" "." "load16_s" MemArg [symbol(mvpInstrI32Load16S), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Load16U { memarg }
-  syntax PlainInstr ::= "i32" "." "load16_u" MemArg [symbol(mvpInstrI32Load16U), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Load8S { memarg }
-  syntax PlainInstr ::= "i32" "." "load8_s" MemArg [symbol(mvpInstrI32Load8S), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Load8U { memarg }
-  syntax PlainInstr ::= "i32" "." "load8_u" MemArg [symbol(mvpInstrI32Load8U), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32LtS
   syntax PlainInstr ::= "i32" "." "lt_s" [symbol(mvpInstrI32LtS), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32LtU
@@ -843,12 +1053,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "i32" "." "shr_s" [symbol(mvpInstrI32ShrS), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32ShrU
   syntax PlainInstr ::= "i32" "." "shr_u" [symbol(mvpInstrI32ShrU), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Store { memarg }
-  syntax PlainInstr ::= "i32" "." "store" MemArg [symbol(mvpInstrI32Store), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Store16 { memarg }
-  syntax PlainInstr ::= "i32" "." "store16" MemArg [symbol(mvpInstrI32Store16), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Store8 { memarg }
-  syntax PlainInstr ::= "i32" "." "store8" MemArg [symbol(mvpInstrI32Store8), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32Sub
   syntax PlainInstr ::= "i32" "." "sub" [symbol(mvpInstrI32Sub), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I32TruncF32S
@@ -897,20 +1101,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "i64" "." "le_s" [symbol(mvpInstrI64LeS), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64LeU
   syntax PlainInstr ::= "i64" "." "le_u" [symbol(mvpInstrI64LeU), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load { memarg }
-  syntax PlainInstr ::= "i64" "." "load" MemArg [symbol(mvpInstrI64Load), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load16S { memarg }
-  syntax PlainInstr ::= "i64" "." "load16_s" MemArg [symbol(mvpInstrI64Load16S), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load16U { memarg }
-  syntax PlainInstr ::= "i64" "." "load16_u" MemArg [symbol(mvpInstrI64Load16U), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load32S { memarg }
-  syntax PlainInstr ::= "i64" "." "load32_s" MemArg [symbol(mvpInstrI64Load32S), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load32U { memarg }
-  syntax PlainInstr ::= "i64" "." "load32_u" MemArg [symbol(mvpInstrI64Load32U), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load8S { memarg }
-  syntax PlainInstr ::= "i64" "." "load8_s" MemArg [symbol(mvpInstrI64Load8S), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Load8U { memarg }
-  syntax PlainInstr ::= "i64" "." "load8_u" MemArg [symbol(mvpInstrI64Load8U), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64LtS
   syntax PlainInstr ::= "i64" "." "lt_s" [symbol(mvpInstrI64LtS), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64LtU
@@ -939,14 +1129,6 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "i64" "." "shr_s" [symbol(mvpInstrI64ShrS), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64ShrU
   syntax PlainInstr ::= "i64" "." "shr_u" [symbol(mvpInstrI64ShrU), format(%1%2%3)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Store { memarg }
-  syntax PlainInstr ::= "i64" "." "store" MemArg [symbol(mvpInstrI64Store), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Store16 { memarg }
-  syntax PlainInstr ::= "i64" "." "store16" MemArg [symbol(mvpInstrI64Store16), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Store32 { memarg }
-  syntax PlainInstr ::= "i64" "." "store32" MemArg [symbol(mvpInstrI64Store32), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Store8 { memarg }
-  syntax PlainInstr ::= "i64" "." "store8" MemArg [symbol(mvpInstrI64Store8), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64Sub
   syntax PlainInstr ::= "i64" "." "sub" [symbol(mvpInstrI64Sub), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::I64TruncF32S
@@ -965,6 +1147,10 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "local" "." "set" Index [symbol(mvpInstrLocalSet), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::LocalTee { local }
   syntax PlainInstr ::= "local" "." "tee" Index [symbol(mvpInstrLocalTee), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::MemOp { op }
+  syntax PlainInstr ::= LoadStoreOp [symbol(mvpInstrMemOp), format(%1)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpInstr::MemOpArg { op, memarg }
+  syntax PlainInstr ::= LoadStoreOp MemArg [symbol(mvpInstrMemOpArg), format(%1 %2)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::MemoryGrow
   syntax PlainInstr ::= "memory" "." "grow" [symbol(mvpInstrMemoryGrow), format(%1%2%3)]
   // KRS wasm-krs/src/core/mvp.rs: MvpInstr::MemorySize
@@ -981,68 +1167,68 @@ module WASM-SYNTAX
   syntax Module ::= "(" "module" "binary" WasmStrings ")" [symbol(mvpModuleBinary), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModule::BinaryNamed { id, bytes }
   syntax Module ::= "(" "module" WasmId "binary" WasmStrings ")" [symbol(mvpModuleBinaryNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModule::Empty
+  syntax Module ::= "(" "module" ")" [symbol(mvpModuleEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModule::EmptyNamed { id }
+  syntax Module ::= "(" "module" WasmId ")" [symbol(mvpModuleEmptyNamed), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActive { offset, bytes }
   syntax ModuleField ::= "(" "data" OffsetExpr WasmStrings ")" [symbol(mvpModuleFieldDataActive), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveEmpty { offset }
+  syntax ModuleField ::= "(" "data" OffsetExpr ")" [symbol(mvpModuleFieldDataActiveEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveMem { mem, offset, bytes }
   syntax ModuleField ::= "(" "data" "(" "memory" Index ")" OffsetExpr WasmStrings ")" [symbol(mvpModuleFieldDataActiveMem), format(%1%2 %3%4 %5%6 %7 %8%9)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveMemEmpty { mem, offset }
+  syntax ModuleField ::= "(" "data" "(" "memory" Index ")" OffsetExpr ")" [symbol(mvpModuleFieldDataActiveMemEmpty), format(%1%2 %3%4 %5%6 %7%8)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveMemNamed { id, mem, offset, bytes }
   syntax ModuleField ::= "(" "data" WasmId "(" "memory" Index ")" OffsetExpr WasmStrings ")" [symbol(mvpModuleFieldDataActiveMemNamed), format(%1%2 %3 %4%5 %6%7 %8 %9%10)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveMemNamedEmpty { id, mem, offset }
+  syntax ModuleField ::= "(" "data" WasmId "(" "memory" Index ")" OffsetExpr ")" [symbol(mvpModuleFieldDataActiveMemNamedEmpty), format(%1%2 %3 %4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveNamed { id, offset, bytes }
   syntax ModuleField ::= "(" "data" WasmId OffsetExpr WasmStrings ")" [symbol(mvpModuleFieldDataActiveNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::DataActiveNamedEmpty { id, offset }
+  syntax ModuleField ::= "(" "data" WasmId OffsetExpr ")" [symbol(mvpModuleFieldDataActiveNamedEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActive { offset, funcs }
   syntax ModuleField ::= "(" "elem" OffsetExpr Indices ")" [symbol(mvpModuleFieldElemActive), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveEmpty { offset }
+  syntax ModuleField ::= "(" "elem" OffsetExpr ")" [symbol(mvpModuleFieldElemActiveEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveNamed { id, offset, funcs }
   syntax ModuleField ::= "(" "elem" WasmId OffsetExpr Indices ")" [symbol(mvpModuleFieldElemActiveNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveNamedEmpty { id, offset }
+  syntax ModuleField ::= "(" "elem" WasmId OffsetExpr ")" [symbol(mvpModuleFieldElemActiveNamedEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveTable { table, offset, funcs }
   syntax ModuleField ::= "(" "elem" "(" "table" Index ")" OffsetExpr Indices ")" [symbol(mvpModuleFieldElemActiveTable), format(%1%2 %3%4 %5%6 %7 %8%9)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveTableEmpty { table, offset }
+  syntax ModuleField ::= "(" "elem" "(" "table" Index ")" OffsetExpr ")" [symbol(mvpModuleFieldElemActiveTableEmpty), format(%1%2 %3%4 %5%6 %7%8)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveTableNamed { id, table, offset, funcs }
   syntax ModuleField ::= "(" "elem" WasmId "(" "table" Index ")" OffsetExpr Indices ")" [symbol(mvpModuleFieldElemActiveTableNamed), format(%1%2 %3 %4%5 %6%7 %8 %9%10)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::ElemActiveTableNamedEmpty { id, table, offset }
+  syntax ModuleField ::= "(" "elem" WasmId "(" "table" Index ")" OffsetExpr ")" [symbol(mvpModuleFieldElemActiveTableNamedEmpty), format(%1%2 %3 %4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Export { name, desc }
   syntax ModuleField ::= "(" "export" WasmString ExportDesc ")" [symbol(mvpModuleFieldExport), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Func { exports, ty, locals, body }
-  syntax ModuleField ::= "(" "func" InlineExports TypeUse Locals Instrs ")" [symbol(mvpModuleFieldFunc), format(%1%2 %3 %4 %5 %6%7)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::FuncImport { exports, module, name, ty }
-  syntax ModuleField ::= "(" "func" InlineExports "(" "import" WasmString WasmString ")" TypeUse ")" [symbol(mvpModuleFieldFuncImport), format(%1%2 %3 %4%5 %6 %7%8 %9%10)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::FuncImportNamed { id, exports, module, name, ty }
-  syntax ModuleField ::= "(" "func" WasmId InlineExports "(" "import" WasmString WasmString ")" TypeUse ")" [symbol(mvpModuleFieldFuncImportNamed), format(%1%2 %3 %4 %5%6 %7 %8%9 %10%11)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::FuncNamed { id, exports, ty, locals, body }
-  syntax ModuleField ::= "(" "func" WasmId InlineExports TypeUse Locals Instrs ")" [symbol(mvpModuleFieldFuncNamed), format(%1%2 %3 %4 %5 %6 %7%8)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Global { exports, ty, init }
-  syntax ModuleField ::= "(" "global" InlineExports GlobalType Instrs ")" [symbol(mvpModuleFieldGlobal), format(%1%2 %3 %4 %5%6)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::GlobalImport { exports, module, name, ty }
-  syntax ModuleField ::= "(" "global" InlineExports "(" "import" WasmString WasmString ")" GlobalType ")" [symbol(mvpModuleFieldGlobalImport), format(%1%2 %3 %4%5 %6 %7%8 %9%10)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::GlobalImportNamed { id, exports, module, name, ty }
-  syntax ModuleField ::= "(" "global" WasmId InlineExports "(" "import" WasmString WasmString ")" GlobalType ")" [symbol(mvpModuleFieldGlobalImportNamed), format(%1%2 %3 %4 %5%6 %7 %8%9 %10%11)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::GlobalNamed { id, exports, ty, init }
-  syntax ModuleField ::= "(" "global" WasmId InlineExports GlobalType Instrs ")" [symbol(mvpModuleFieldGlobalNamed), format(%1%2 %3 %4 %5 %6%7)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Func { inner }
+  syntax ModuleField ::= "(" "func" FuncInner ")" [symbol(mvpModuleFieldFunc), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::FuncEmpty
+  syntax ModuleField ::= "(" "func" ")" [symbol(mvpModuleFieldFuncEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::FuncNamed { id, inner }
+  syntax ModuleField ::= "(" "func" WasmId FuncInner ")" [symbol(mvpModuleFieldFuncNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::FuncNamedEmpty { id }
+  syntax ModuleField ::= "(" "func" WasmId ")" [symbol(mvpModuleFieldFuncNamedEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Global { inner }
+  syntax ModuleField ::= "(" "global" GlobalInner ")" [symbol(mvpModuleFieldGlobal), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::GlobalNamed { id, inner }
+  syntax ModuleField ::= "(" "global" WasmId GlobalInner ")" [symbol(mvpModuleFieldGlobalNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Import { module, name, desc }
   syntax ModuleField ::= "(" "import" WasmString WasmString ImportDesc ")" [symbol(mvpModuleFieldImport), format(%1%2 %3 %4 %5%6)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Memory { exports, ty }
-  syntax ModuleField ::= "(" "memory" InlineExports MemType ")" [symbol(mvpModuleFieldMemory), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::MemoryImport { exports, module, name, ty }
-  syntax ModuleField ::= "(" "memory" InlineExports "(" "import" WasmString WasmString ")" MemType ")" [symbol(mvpModuleFieldMemoryImport), format(%1%2 %3 %4%5 %6 %7%8 %9%10)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::MemoryImportNamed { id, exports, module, name, ty }
-  syntax ModuleField ::= "(" "memory" WasmId InlineExports "(" "import" WasmString WasmString ")" MemType ")" [symbol(mvpModuleFieldMemoryImportNamed), format(%1%2 %3 %4 %5%6 %7 %8%9 %10%11)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::MemoryInlineData { exports, data }
-  syntax ModuleField ::= "(" "memory" InlineExports "(" "data" WasmStrings ")" ")" [symbol(mvpModuleFieldMemoryInlineData), format(%1%2 %3 %4%5 %6%7%8)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::MemoryInlineDataNamed { id, exports, data }
-  syntax ModuleField ::= "(" "memory" WasmId InlineExports "(" "data" WasmStrings ")" ")" [symbol(mvpModuleFieldMemoryInlineDataNamed), format(%1%2 %3 %4 %5%6 %7%8%9)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::MemoryNamed { id, exports, ty }
-  syntax ModuleField ::= "(" "memory" WasmId InlineExports MemType ")" [symbol(mvpModuleFieldMemoryNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Memory { inner }
+  syntax ModuleField ::= "(" "memory" MemoryInner ")" [symbol(mvpModuleFieldMemory), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::MemoryNamed { id, inner }
+  syntax ModuleField ::= "(" "memory" WasmId MemoryInner ")" [symbol(mvpModuleFieldMemoryNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Start { func }
   syntax ModuleField ::= "(" "start" Index ")" [symbol(mvpModuleFieldStart), format(%1%2 %3%4)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Table { exports, ty }
-  syntax ModuleField ::= "(" "table" InlineExports TableType ")" [symbol(mvpModuleFieldTable), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TableImport { exports, module, name, ty }
-  syntax ModuleField ::= "(" "table" InlineExports "(" "import" WasmString WasmString ")" TableType ")" [symbol(mvpModuleFieldTableImport), format(%1%2 %3 %4%5 %6 %7%8 %9%10)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TableImportNamed { id, exports, module, name, ty }
-  syntax ModuleField ::= "(" "table" WasmId InlineExports "(" "import" WasmString WasmString ")" TableType ")" [symbol(mvpModuleFieldTableImportNamed), format(%1%2 %3 %4 %5%6 %7 %8%9 %10%11)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TableInlineElem { exports, reftype, funcs }
-  syntax ModuleField ::= "(" "table" InlineExports RefType "(" "elem" Indices ")" ")" [symbol(mvpModuleFieldTableInlineElem), format(%1%2 %3 %4 %5%6 %7%8%9)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TableInlineElemNamed { id, exports, reftype, funcs }
-  syntax ModuleField ::= "(" "table" WasmId InlineExports RefType "(" "elem" Indices ")" ")" [symbol(mvpModuleFieldTableInlineElemNamed), format(%1%2 %3 %4 %5 %6%7 %8%9%10)]
-  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TableNamed { id, exports, ty }
-  syntax ModuleField ::= "(" "table" WasmId InlineExports TableType ")" [symbol(mvpModuleFieldTableNamed), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Table { inner }
+  syntax ModuleField ::= "(" "table" TableInner ")" [symbol(mvpModuleFieldTable), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TableNamed { id, inner }
+  syntax ModuleField ::= "(" "table" WasmId TableInner ")" [symbol(mvpModuleFieldTableNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::Type { ty }
   syntax ModuleField ::= "(" "type" FuncType ")" [symbol(mvpModuleFieldType), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModuleField::TypeNamed { id, ty }
@@ -1055,8 +1241,6 @@ module WASM-SYNTAX
   syntax Module ::= "(" "module" ModuleFields ")" [symbol(mvpModuleText), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mvp.rs: MvpModule::TextNamed { id, fields }
   syntax Module ::= "(" "module" WasmId ModuleFields ")" [symbol(mvpModuleTextNamed), format(%1%2 %3 %4%5)]
-  syntax NeIndices ::= NeList{Index, ""} [symbol(neIndicesCons), terminator-symbol(neIndicesNil)]
-  syntax NeResults ::= NeList{ResultDecl, ""} [symbol(neResultsCons), terminator-symbol(neResultsNil)]
   // KRS wasm-krs/src/core/mvp.rs: NumTypeSyntax::F32
   syntax NumType ::= "f32" [symbol(numTypeSyntaxF32), format(%1)]
   // KRS wasm-krs/src/core/mvp.rs: NumTypeSyntax::F64
@@ -1084,12 +1268,15 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/component/structure.rs: OuterAliasTargetSyntax::TypeNamed { id }
   syntax OuterAliasTarget ::= "(" "type" WasmId ")" [symbol(outerAliasTargetSyntaxTypeNamed), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mod.rs: ParamDeclSyntax::Anon { tys }
-  // Anonymous parameter list: `(param i32 i64)` or `(param)`.
+  // Anonymous parameter list: `(param i32 i64)`.
   syntax ParamDecl ::= "(" "param" ValTypes ")" [symbol(paramDeclSyntaxAnon), format(%1%2 %3%4)]
   // KRS wasm-krs/src/core/mod.rs: ParamDeclSyntax::Named { id, ty }
   // Named single parameter: `(param $x i32)`.
   syntax ParamDecl ::= "(" "param" WasmId ValType ")" [symbol(paramDeclSyntaxNamed), format(%1%2 %3 %4%5)]
-  syntax Params ::= List{ParamDecl, ""} [symbol(paramsCons), terminator-symbol(paramsNil)]
+  // KRS wasm-krs/src/core/mod.rs: ParamsResultsSyntax::Both { params, results }
+  syntax ParamsResults ::= Params Results [symbol(paramsResultsSyntaxBoth), format(%1 %2)]
+  // KRS wasm-krs/src/core/mod.rs: ParamsSeq::Cons { head, tail }
+  syntax Params ::= ParamDecl Params [symbol(paramsSeqCons), group(krsgroup-be6f1a1ff97085fb9c00ef12), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: PrimValTypeSyntax::Bool
   syntax PrimValType ::= "bool" [symbol(primValTypeSyntaxBool), format(%1)]
   // KRS wasm-krs/src/component/types.rs: PrimValTypeSyntax::Char
@@ -1118,7 +1305,8 @@ module WASM-SYNTAX
   syntax PrimValType ::= "u8" [symbol(primValTypeSyntaxU8), format(%1)]
   // KRS wasm-krs/src/component/types.rs: RecordFieldSyntax::Field { name, ty }
   syntax RecordField ::= "(" "field" WasmString CompValType ")" [symbol(recordFieldSyntaxField), format(%1%2 %3 %4%5)]
-  syntax RecordFields ::= List{RecordField, ""} [symbol(recordFieldsCons), terminator-symbol(recordFieldsNil)]
+  // KRS wasm-krs/src/component/mod.rs: RecordFieldsSeq::Cons { head, tail }
+  syntax RecordFields ::= RecordField RecordFields [symbol(recordFieldsSeqCons), group(krsgroup-24d0e1e65339d5bdc14021c7), format(%1 %2)]
   // KRS wasm-krs/src/core/reference_types.rs: RefTypesHeapType::Extern
   syntax HeapType ::= "extern" [symbol(refTypesHeapTypeExtern), format(%1)]
   // KRS wasm-krs/src/core/reference_types.rs: RefTypesHeapType::Func
@@ -1128,8 +1316,10 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/core/reference_types.rs: RefTypesRefType::FuncRef
   syntax RefType ::= "funcref" [symbol(refTypesRefTypeFuncRef), format(%1)]
   // KRS wasm-krs/src/core/reference_types.rs: ReferenceTypesInstr::CallIndirectTable { table, ty }
-  // `call_indirect` targeting an explicit table index.
   syntax PlainInstr ::= "call_indirect" Index TypeUse [symbol(referenceTypesInstrCallIndirectTable), format(%1 %2 %3)]
+  // KRS wasm-krs/src/core/reference_types.rs: ReferenceTypesInstr::CallIndirectTableEmpty { table }
+  // `call_indirect` targeting an explicit table index.
+  syntax PlainInstr ::= "call_indirect" Index [symbol(referenceTypesInstrCallIndirectTableEmpty), format(%1 %2)]
   // KRS wasm-krs/src/core/reference_types.rs: ReferenceTypesInstr::RefFunc { func }
   syntax PlainInstr ::= "ref" "." "func" Index [symbol(referenceTypesInstrRefFunc), format(%1%2%3 %4)]
   // KRS wasm-krs/src/core/reference_types.rs: ReferenceTypesInstr::RefIsNull
@@ -1158,7 +1348,7 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "table" "." "size" [symbol(referenceTypesInstrTableSizeDefault), format(%1%2%3)]
   // KRS wasm-krs/src/core/reference_types.rs: ReferenceTypesInstr::TypedSelect { results }
   // Typed `select` with one or more explicit `(result ...)` clauses.
-  syntax PlainInstr ::= "select" NeResults [symbol(referenceTypesInstrTypedSelect), format(%1 %2)]
+  syntax PlainInstr ::= "select" Results [symbol(referenceTypesInstrTypedSelect), format(%1 %2)]
   // KRS wasm-krs/src/component/resources.rs: ResourceCanonicalField::ResourceDrop { resource }
   syntax ComponentField ::= "(" "core" "func" "(" "canon" "resource" "." "drop" Index ")" ")" [symbol(resourceCanonicalFieldResourceDrop), format(%1%2 %3 %4%5 %6%7%8 %9%10%11)]
   // KRS wasm-krs/src/component/resources.rs: ResourceCanonicalField::ResourceDropNamed { id, resource }
@@ -1184,7 +1374,8 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/core/mod.rs: ResultDeclSyntax::Result { tys }
   // Result type list: `(result i32)` or `(result i32 i64)`.
   syntax ResultDecl ::= "(" "result" ValTypes ")" [symbol(resultDeclSyntaxResult), format(%1%2 %3%4)]
-  syntax Results ::= List{ResultDecl, ""} [symbol(resultsCons), terminator-symbol(resultsNil)]
+  // KRS wasm-krs/src/core/mod.rs: ResultsSeq::Cons { head, tail }
+  syntax Results ::= ResultDecl Results [symbol(resultsSeqCons), group(krsgroup-dbd8a595293151dcd642e6a1), format(%1 %2)]
   // KRS wasm-krs/src/core/saturating_f2i.rs: SaturatingFloatToIntInstr::I32TruncSatF32S
   syntax PlainInstr ::= "i32" "." "trunc_sat_f32_s" [symbol(saturatingFloatToIntInstrI32TruncSatF32S), format(%1%2%3)]
   // KRS wasm-krs/src/core/saturating_f2i.rs: SaturatingFloatToIntInstr::I32TruncSatF32U
@@ -1211,58 +1402,166 @@ module WASM-SYNTAX
   syntax PlainInstr ::= "i64" "." "extend32_s" [symbol(signExtensionInstrI64Extend32S), format(%1%2%3)]
   // KRS wasm-krs/src/core/sign_extension.rs: SignExtensionInstr::I64Extend8S
   syntax PlainInstr ::= "i64" "." "extend8_s" [symbol(signExtensionInstrI64Extend8S), format(%1%2%3)]
+  // KRS wasm-krs/src/core/mvp.rs: TableInnerSyntax::ExportsSpec { exports, spec }
+  syntax TableInner ::= InlineExports TableSpec [symbol(tableInnerSyntaxExportsSpec), format(%1 %2)]
+  // KRS wasm-krs/src/core/mvp.rs: TableSpecSyntax::Defined { ty }
+  syntax TableSpec ::= TableType [symbol(tableSpecSyntaxDefined), format(%1)]
+  // KRS wasm-krs/src/core/mvp.rs: TableSpecSyntax::Import { module, name, ty }
+  syntax TableSpec ::= "(" "import" WasmString WasmString ")" TableType [symbol(tableSpecSyntaxImport), format(%1%2 %3 %4%5 %6)]
+  // KRS wasm-krs/src/core/mvp.rs: TableSpecSyntax::InlineElem { reftype, funcs }
+  syntax TableSpec ::= RefType "(" "elem" Indices ")" [symbol(tableSpecSyntaxInlineElem), format(%1 %2%3 %4%5)]
+  // KRS wasm-krs/src/core/mvp.rs: TableSpecSyntax::InlineElemEmpty { reftype }
+  syntax TableSpec ::= RefType "(" "elem" ")" [symbol(tableSpecSyntaxInlineElemEmpty), format(%1 %2%3%4)]
   // KRS wasm-krs/src/core/mvp.rs: TableTypeSyntax::Table { limits, reftype }
   syntax TableType ::= Limits RefType [symbol(tableTypeSyntaxTable), format(%1 %2)]
   // KRS wasm-krs/src/core/tail_call.rs: TailCallInstr::ReturnCall { func }
   syntax PlainInstr ::= "return_call" Index [symbol(tailCallInstrReturnCall), format(%1 %2)]
   // KRS wasm-krs/src/core/tail_call.rs: TailCallInstr::ReturnCallIndirect { ty }
   syntax PlainInstr ::= "return_call_indirect" TypeUse [symbol(tailCallInstrReturnCallIndirect), format(%1 %2)]
+  // KRS wasm-krs/src/core/tail_call.rs: TailCallInstr::ReturnCallIndirectEmpty
+  syntax PlainInstr ::= "return_call_indirect" [symbol(tailCallInstrReturnCallIndirectEmpty), format(%1)]
   // KRS wasm-krs/src/core/tail_call.rs: TailCallInstr::ReturnCallIndirectTable { table, ty }
   syntax PlainInstr ::= "return_call_indirect" Index TypeUse [symbol(tailCallInstrReturnCallIndirectTable), format(%1 %2 %3)]
+  // KRS wasm-krs/src/core/tail_call.rs: TailCallInstr::ReturnCallIndirectTableEmpty { table }
+  syntax PlainInstr ::= "return_call_indirect" Index [symbol(tailCallInstrReturnCallIndirectTableEmpty), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: TypeBoundEqSyntax::Eq { idx }
   syntax TypeBound ::= "(" "eq" Index ")" [symbol(typeBoundEqSyntaxEq), format(%1%2 %3%4)]
-  syntax ValTypes ::= List{ValType, ""} [symbol(valTypesCons), terminator-symbol(valTypesNil)]
+  // KRS wasm-krs/src/core/mod.rs: ValTypesSeq::Cons { head, tail }
+  syntax ValTypes ::= ValType ValTypes [symbol(valTypesSeqCons), group(krsgroup-739254ca57476362102db3f7), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: VariantCaseSyntax::Payload { name, ty }
   syntax VariantCase ::= "(" "case" WasmString CompValType ")" [symbol(variantCaseSyntaxPayload), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/types.rs: VariantCaseSyntax::Unit { name }
   syntax VariantCase ::= "(" "case" WasmString ")" [symbol(variantCaseSyntaxUnit), format(%1%2 %3%4)]
-  syntax VariantCases ::= List{VariantCase, ""} [symbol(variantCasesCons), terminator-symbol(variantCasesNil)]
-  syntax WasmStrings ::= List{WasmString, ""} [symbol(wasmStringsCons), terminator-symbol(wasmStringsNil)]
+  // KRS wasm-krs/src/component/mod.rs: VariantCasesSeq::Cons { head, tail }
+  syntax VariantCases ::= VariantCase VariantCases [symbol(variantCasesSeqCons), group(krsgroup-081bc12da75e7ec8d3d714ab), format(%1 %2)]
+  // KRS wasm-krs/src/lexical.rs: WasmStringsSeq::Cons { head, tail }
+  syntax WasmStrings ::= WasmString WasmStrings [symbol(wasmStringsSeqCons), group(krsgroup-2137c8cbeedbb5d1e6b8fa3e), format(%1 %2)]
 
   syntax WasmDocument ::= Module
   syntax WasmDocument ::= Component
   syntax GlobalType ::= ValType
   syntax OffsetExpr ::= FoldedInstr
+  syntax TableInner ::= TableSpec
+  syntax FuncContent ::= TypeUse
+  syntax FuncContent ::= FuncBody
+  syntax GlobalInner ::= GlobalSpec
+  syntax MemoryInner ::= MemorySpec
   syntax ModuleField ::= CustomAnnotation
+  syntax FoldedIfTail ::= FoldedThen
+  syntax FoldedInstrs ::= FoldedInstr
+  syntax ModuleFields ::= ModuleField
+  syntax InlineExports ::= InlineExport
+  syntax ParamsResults ::= Params
+  syntax ParamsResults ::= Results
+  syntax FoldedIfPrefix ::= FoldedInstrs
+  syntax FoldedIfPrefix ::= TypeUse
   syntax AnnotationPayload ::= Module
   syntax AnnotationPayload ::= WasmString
   syntax AnnotationPayload ::= NatLit
   syntax AnnotationPayload ::= WasmId
   syntax AnnotationPayload ::= Component
+  syntax AnnotationPayloads ::= AnnotationPayload
+  syntax AnnotationPayloads ::= WasmString
+  syntax AnnotationPayloads ::= NatLit
+  syntax AnnotationPayloads ::= WasmId
+  syntax IfEnd ::= BlockEnd
+  syntax IfEnd ::= ElsePart
   syntax Instr ::= BlockInstr
   syntax Instr ::= PlainInstr
   syntax Instr ::= FoldedInstr
+  syntax IfTail ::= IfEnd
+  syntax Instrs ::= Instr
+  syntax Locals ::= LocalDecl
+  syntax MemArg ::= MemArgAttr
+  syntax Params ::= ParamDecl
   syntax MemType ::= Limits
+  syntax Results ::= ResultDecl
+  syntax TypeUse ::= ParamsResults
   syntax ValType ::= NumType
   syntax ValType ::= RefType
   syntax ElemItem ::= FoldedInstr
+  syntax FuncBody ::= Instrs
+  syntax FuncBody ::= Locals
+  syntax FuncSpec ::= FuncContent
+  syntax ValTypes ::= ValType
+  syntax BlockBody ::= Instrs
+  syntax BlockBody ::= TypeUse
+  syntax BlockTail ::= BlockEnd
+  syntax ElemItems ::= ElemItem
+  syntax FuncInner ::= InlineExports
+  syntax FuncInner ::= FuncSpec
+  syntax WasmStrings ::= WasmString
   syntax Index ::= NatLit
   syntax Index ::= WasmId
   syntax IntVal ::= SignedIntLit
   syntax IntVal ::= NatLit
+  syntax Indices ::= Index
   syntax FloatVal ::= SignedIntLit
   syntax FloatVal ::= NatLit
   syntax FloatVal ::= FloatLit
+  syntax CompParams ::= CompParam
+  syntax CompFuncSig ::= CompParams
+  syntax CompFuncSig ::= CompResults
+  syntax CompResults ::= CompResult
   syntax CompTypeDef ::= CompFuncType
   syntax CompTypeDef ::= CompDefinedType
   syntax CompValType ::= Index
   syntax CompValType ::= CompDefinedType
   syntax CoreTypeDef ::= FuncType
+  syntax CompValTypes ::= CompValType
+  syntax RecordFields ::= RecordField
+  syntax VariantCases ::= VariantCase
+  syntax CompStartArgs ::= CompStartArg
+  syntax CompStartTail ::= CompStartArgs
+  syntax CompStartTail ::= CompStartResults
+  syntax CompExternName ::= WasmString
   syntax ComponentField ::= CustomAnnotation
   syntax ComponentField ::= CompAlias
   syntax CompDefinedType ::= PrimValType
+  syntax ComponentFields ::= ComponentField
+  syntax CompStartResults ::= CompStartResult
   syntax InstanceTypeDecl ::= CompAlias
   syntax ComponentTypeDecl ::= CompAlias
+  syntax InstanceTypeDecls ::= InstanceTypeDecl
+  syntax ComponentTypeDecls ::= ComponentTypeDecl
+  syntax CompExternNameAttrs ::= CompExternNameAttr
+  syntax CompInstanceExports ::= CompInstanceExport
+  syntax CompInstantiateArgs ::= CompInstantiateArg
+  syntax CoreInstanceExports ::= CoreInstanceExport
+  syntax CoreInstantiateArgs ::= CoreInstantiateArg
+  syntax CoreModuleTypeDecls ::= CoreModuleTypeDecl
+  syntax CanonOpts ::= CanonOpt
+
+  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
+  syntax right krsgroup-0c59077839a5ca65a21b6b0a
+  syntax right krsgroup-739254ca57476362102db3f7
+  syntax right krsgroup-54fc4f8ae138c23459189bd3
+  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
+  syntax right krsgroup-46bcc32485850ea2696cfb6a
+  syntax right krsgroup-e19479e531a40f66774a5439
+  syntax right krsgroup-f913c32ac523c80eb00d9535
+  syntax right krsgroup-d5020dfe9751866ba57e1c60
+  syntax right krsgroup-858cbd76c9484808c4d9ece6
+  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
+  syntax right krsgroup-24d0e1e65339d5bdc14021c7
+  syntax right krsgroup-dbd8a595293151dcd642e6a1
+  syntax right krsgroup-6d26c1fecdfe366b77d28297
+  syntax right krsgroup-627d20baa993d714f5af7a60
+  syntax right krsgroup-081bc12da75e7ec8d3d714ab
+  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
+  syntax right krsgroup-da89453b7b730d38ce5724ab
+  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
+  syntax right krsgroup-db6fca7f7301ace33254566f
+  syntax right krsgroup-36e8919bc96064a0fdf76631
+  syntax right krsgroup-87592d75abbd9c48bfab2cdd
+  syntax right krsgroup-69f89c8518da61a1178c05c8
+  syntax right krsgroup-856060290f693c6705e452ca
+  syntax right krsgroup-a35a4acea5bcca858d976e45
+  syntax right krsgroup-4bcd3259bc6389051eb92a4e
+  syntax right krsgroup-0b46d09f4bab5a43333fa091
+  syntax right krsgroup-efff6b25c7e7e0018e6cef76
+  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
+  syntax right krsgroup-6fe857c9bbb2239f17c396b5
 
   syntax lexical Digit = r"[0-9]"
   syntax lexical Exp = r"[eE]{Sign}?{Num}"
@@ -1294,11 +1593,12 @@ module WASM
   syntax KItem ::= WasmId
   syntax KItem ::= FloatLit
   syntax KResult ::= WasmString
+  syntax KResult ::= WasmStrings
   syntax KResult ::= SignedIntLit
-  syntax KResult ::= Index
   syntax KResult ::= IntVal
   syntax KResult ::= NatLit
   syntax KResult ::= WasmId
+  syntax KResult ::= Indices
   syntax KResult ::= FloatLit
   syntax KResult ::= FloatVal
 

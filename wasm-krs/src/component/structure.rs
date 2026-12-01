@@ -10,10 +10,10 @@
 use crate::component::{
     CompAlias, CompAliasTarget, CompExternDesc, CompExternName, CompExternNameAttr,
     CompExternNameAttrs, CompInstanceExport, CompInstanceExports, CompInstantiateArg,
-    CompInstantiateArgs, CompItemRef, CompStartArg, CompStartArgs, CompStartResult,
-    CompStartResults, CompTypeDef, Component, ComponentField, ComponentFields, CoreAliasTarget,
-    CoreInstanceExport, CoreInstanceExports, CoreInstantiateArg, CoreInstantiateArgs, CoreTypeDef,
-    OuterAliasTarget,
+    CompInstantiateArgs, CompInstantiateExpr, CompItemRef, CompStartArg, CompStartResult,
+    CompStartTail, CompTypeDef, Component, ComponentField, ComponentFields, CoreAliasTarget,
+    CoreInstanceExport, CoreInstanceExports, CoreInstantiateArg, CoreInstantiateArgs,
+    CoreInstantiateExpr, CoreTypeDef, OuterAliasTarget,
 };
 use crate::core::{ExportDesc, ModuleFields};
 use crate::lexical::{Index, WasmId, WasmString, WasmStrings};
@@ -33,7 +33,8 @@ pub enum CompExternNameAttrSyntax {
     ExternalId { id: WasmString },
 }
 
-/// Component extern name (`"name"` plus zero or more extern-name qualifiers).
+/// Component extern name with one or more qualifiers (bare `"name"` is a
+/// `CompExternName` via `impl CompExternName for WasmString`).
 #[k::constructors(sort = CompExternName, result = k::KResult)]
 #[rustfmt::skip]
 pub enum CompExternNameSyntax {
@@ -179,11 +180,41 @@ pub enum CompStartResultSyntax {
     ResultNamed { id: WasmId },
 }
 
+/// `(instantiate <module> <arg>*)` clause for core module instantiation.
+#[k::constructors(sort = CoreInstantiateExpr, result = k::KResult)]
+#[rustfmt::skip]
+pub enum CoreInstantiateExprSyntax {
+    #[k::syntax("(instantiate {module})")]
+    Empty { module: Index },
+    #[k::syntax("(instantiate {module} {args})")]
+    WithArgs {
+        module: Index,
+        args: CoreInstantiateArgs,
+    },
+}
+
+/// `(instantiate <component> <arg>*)` clause for component instantiation.
+#[k::constructors(sort = CompInstantiateExpr, result = k::KResult)]
+#[rustfmt::skip]
+pub enum CompInstantiateExprSyntax {
+    #[k::syntax("(instantiate {component})")]
+    Empty { component: Index },
+    #[k::syntax("(instantiate {component} {args})")]
+    WithArgs {
+        component: Index,
+        args: CompInstantiateArgs,
+    },
+}
+
 /// Component Model fields inside `(component ...)`.
 #[k::constructors(sort = ComponentField, result = k::KResult)]
 #[rustfmt::skip]
 pub enum ComponentFieldSyntax {
     // -- Embedded Core Modules --
+    #[k::syntax("(core module)")]
+    CoreModuleEmpty(),
+    #[k::syntax("(core module {id})")]
+    CoreModuleNamedEmpty { id: WasmId },
     #[k::syntax("(core module {fields})")]
     CoreModule { fields: ModuleFields },
     #[k::syntax("(core module {id} {fields})")]
@@ -204,17 +235,17 @@ pub enum ComponentFieldSyntax {
     CoreTypeNamed { id: WasmId, ty: CoreTypeDef },
 
     // -- Core Instances --
-    #[k::syntax("(core instance (instantiate {module} {args}))")]
-    CoreInstanceInstantiate {
-        module: Index,
-        args: CoreInstantiateArgs,
-    },
-    #[k::syntax("(core instance {id} (instantiate {module} {args}))")]
+    #[k::syntax("(core instance {inst})")]
+    CoreInstanceInstantiate { inst: CoreInstantiateExpr },
+    #[k::syntax("(core instance {id} {inst})")]
     CoreInstanceInstantiateNamed {
         id: WasmId,
-        module: Index,
-        args: CoreInstantiateArgs,
+        inst: CoreInstantiateExpr,
     },
+    #[k::syntax("(core instance)")]
+    CoreInstanceEmpty(),
+    #[k::syntax("(core instance {id})")]
+    CoreInstanceNamedEmpty { id: WasmId },
     #[k::syntax("(core instance {exports})")]
     CoreInstanceFromExports { exports: CoreInstanceExports },
     #[k::syntax("(core instance {id} {exports})")]
@@ -224,6 +255,10 @@ pub enum ComponentFieldSyntax {
     },
 
     // -- Nested Components --
+    #[k::syntax("(component)")]
+    NestedComponentEmpty(),
+    #[k::syntax("(component {id})")]
+    NestedComponentNamedEmpty { id: WasmId },
     #[k::syntax("(component {fields})")]
     NestedComponent { fields: ComponentFields },
     #[k::syntax("(component {id} {fields})")]
@@ -243,17 +278,17 @@ pub enum ComponentFieldSyntax {
     TypeNamed { id: WasmId, ty: CompTypeDef },
 
     // -- Component Instances --
-    #[k::syntax("(instance (instantiate {component} {args}))")]
-    InstanceInstantiate {
-        component: Index,
-        args: CompInstantiateArgs,
-    },
-    #[k::syntax("(instance {id} (instantiate {component} {args}))")]
+    #[k::syntax("(instance {inst})")]
+    InstanceInstantiate { inst: CompInstantiateExpr },
+    #[k::syntax("(instance {id} {inst})")]
     InstanceInstantiateNamed {
         id: WasmId,
-        component: Index,
-        args: CompInstantiateArgs,
+        inst: CompInstantiateExpr,
     },
+    #[k::syntax("(instance)")]
+    InstanceEmpty(),
+    #[k::syntax("(instance {id})")]
+    InstanceNamedEmpty { id: WasmId },
     #[k::syntax("(instance {exports})")]
     InstanceFromExports { exports: CompInstanceExports },
     #[k::syntax("(instance {id} {exports})")]
@@ -296,18 +331,20 @@ pub enum ComponentFieldSyntax {
     },
 
     // -- Start --
-    #[k::syntax("(start {func} {args} {results})")]
-    Start {
-        func: Index,
-        args: CompStartArgs,
-        results: CompStartResults,
-    },
+    #[k::syntax("(start {func})")]
+    StartEmpty { func: Index },
+    #[k::syntax("(start {func} {tail})")]
+    Start { func: Index, tail: CompStartTail },
 }
 
 /// Top-level WebAssembly Component forms.
 #[k::constructors(sort = Component, result = k::KResult)]
 #[rustfmt::skip]
 pub enum ComponentSyntax {
+    #[k::syntax("(component)")]
+    Empty(),
+    #[k::syntax("(component {id})")]
+    EmptyNamed { id: WasmId },
     #[k::syntax("(component {fields})")]
     Text { fields: ComponentFields },
     #[k::syntax("(component {id} {fields})")]

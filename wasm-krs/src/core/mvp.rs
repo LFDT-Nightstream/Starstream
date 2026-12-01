@@ -7,13 +7,13 @@
 //! instructions.
 
 use crate::core::{
-    BlockInstr, ExportDesc, FuncType, GlobalType, ImportDesc, InlineExports, Instrs, Limits,
-    Locals, MemArg, MemType, Module, ModuleField, ModuleFields, NumType, OffsetExpr, Params,
-    PlainInstr, RefType, Results, TableType, TypeUse, ValType,
+    BlockBody, BlockEnd, BlockInstr, BlockTail, ElsePart, ExportDesc, FuncBody, FuncContent,
+    FuncInner, FuncSpec, FuncType, GlobalInner, GlobalSpec, GlobalType, IfEnd, IfTail, ImportDesc,
+    InlineExports, Instrs, Limits, LoadStoreOp, Locals, MemArg, MemType, MemoryInner, MemorySpec,
+    Module, ModuleField, ModuleFields, NumType, OffsetExpr, ParamsResults, PlainInstr, RefType,
+    TableInner, TableSpec, TableType, TypeUse, ValType,
 };
-use crate::lexical::{
-    FloatVal, Index, Indices, IntVal, NatLit, NeIndices, WasmId, WasmString, WasmStrings,
-};
+use crate::lexical::{FloatVal, Index, Indices, IntVal, NatLit, WasmId, WasmString, WasmStrings};
 
 /// Core Wasm numeric value types.
 #[k::constructors(sort = NumType, result = k::KResult)]
@@ -55,88 +55,112 @@ pub enum TableTypeSyntax {
 #[k::constructors(sort = FuncType, result = k::KResult)]
 #[rustfmt::skip]
 pub enum FuncTypeSyntax {
-    #[k::syntax("(func {params} {results})")]
-    Func { params: Params, results: Results },
+    #[k::syntax("(func)")]
+    FuncEmpty(),
+    #[k::syntax("(func {sig})")]
+    Func { sig: ParamsResults },
+}
+
+/// Combined `<typeuse> <instr>+` body inside `block`/`loop`/`if`.
+#[k::constructors(sort = BlockBody, result = k::KResult)]
+#[rustfmt::skip]
+pub enum BlockBodySyntax {
+    #[k::syntax("{ty} {body}")]
+    Typed { ty: TypeUse, body: Instrs },
+}
+
+/// Closing `end` or `end $label` of a linear structured block.
+#[k::constructors(sort = BlockEnd, result = k::KResult)]
+#[rustfmt::skip]
+pub enum BlockEndSyntax {
+    #[k::syntax("end")]
+    End(),
+    #[k::syntax("end {label}")]
+    EndNamed { label: WasmId },
+}
+
+/// Non-empty body followed by `end [$label]` inside `block`/`loop`.
+#[k::constructors(sort = BlockTail, result = k::KResult)]
+#[rustfmt::skip]
+pub enum BlockTailSyntax {
+    #[k::syntax("{body} {end}")]
+    Body { body: BlockBody, end: BlockEnd },
+}
+
+/// `else [$label] <instr>* end [$label]` tail of a linear `if`.
+#[k::constructors(sort = ElsePart, result = k::KResult)]
+#[rustfmt::skip]
+pub enum ElsePartSyntax {
+    #[k::syntax("else {end}")]
+    Empty { end: BlockEnd },
+    #[k::syntax("else {body} {end}")]
+    Body { body: Instrs, end: BlockEnd },
+    #[k::syntax("else {label} {end}")]
+    NamedEmpty { label: WasmId, end: BlockEnd },
+    #[k::syntax("else {label} {body} {end}")]
+    NamedBody {
+        label: WasmId,
+        body: Instrs,
+        end: BlockEnd,
+    },
+}
+
+/// Non-empty `then` body followed by `IfEnd` (`end` or `else ... end`).
+#[k::constructors(sort = IfTail, result = k::KResult)]
+#[rustfmt::skip]
+pub enum IfTailSyntax {
+    #[k::syntax("{body} {end}")]
+    Body { body: BlockBody, end: IfEnd },
 }
 
 /// Structured linear control instructions (`block`, `loop`, `if`/`else`/`end`).
 #[k::constructors(sort = BlockInstr, result = k::KResult)]
 #[rustfmt::skip]
 pub enum MvpBlockInstr {
-    #[k::syntax("block {ty} {body} end")]
-    Block { ty: TypeUse, body: Instrs },
-    #[k::syntax("block {label} {ty} {body} end")]
-    BlockNamed { label: WasmId, ty: TypeUse, body: Instrs },
-    #[k::syntax("block {label} {ty} {body} end {end_label}")]
-    BlockNamedEnd {
-        label: WasmId,
-        ty: TypeUse,
-        body: Instrs,
-        end_label: WasmId,
-    },
+    #[k::syntax("block {tail}")]
+    Block { tail: BlockTail },
+    #[k::syntax("block {label} {tail}")]
+    BlockNamed { label: WasmId, tail: BlockTail },
 
-    #[k::syntax("loop {ty} {body} end")]
-    Loop { ty: TypeUse, body: Instrs },
-    #[k::syntax("loop {label} {ty} {body} end")]
-    LoopNamed { label: WasmId, ty: TypeUse, body: Instrs },
-    #[k::syntax("loop {label} {ty} {body} end {end_label}")]
-    LoopNamedEnd {
-        label: WasmId,
-        ty: TypeUse,
-        body: Instrs,
-        end_label: WasmId,
-    },
+    #[k::syntax("loop {tail}")]
+    Loop { tail: BlockTail },
+    #[k::syntax("loop {label} {tail}")]
+    LoopNamed { label: WasmId, tail: BlockTail },
 
-    #[k::syntax("if {ty} {then_body} end")]
-    If { ty: TypeUse, then_body: Instrs },
-    #[k::syntax("if {label} {ty} {then_body} end")]
-    IfNamed { label: WasmId, ty: TypeUse, then_body: Instrs },
-    #[k::syntax("if {label} {ty} {then_body} end {end_label}")]
-    IfNamedEnd {
-        label: WasmId,
-        ty: TypeUse,
-        then_body: Instrs,
-        end_label: WasmId,
-    },
+    #[k::syntax("if {tail}")]
+    If { tail: IfTail },
+    #[k::syntax("if {label} {tail}")]
+    IfNamed { label: WasmId, tail: IfTail },
+}
 
-    #[k::syntax("if {ty} {then_body} else {else_body} end")]
-    IfElse {
-        ty: TypeUse,
-        then_body: Instrs,
-        else_body: Instrs,
-    },
-    #[k::syntax("if {label} {ty} {then_body} else {else_body} end")]
-    IfElseNamed {
-        label: WasmId,
-        ty: TypeUse,
-        then_body: Instrs,
-        else_body: Instrs,
-    },
-    #[k::syntax("if {label} {ty} {then_body} else {else_label} {else_body} end")]
-    IfElseNamedElse {
-        label: WasmId,
-        ty: TypeUse,
-        then_body: Instrs,
-        else_label: WasmId,
-        else_body: Instrs,
-    },
-    #[k::syntax("if {label} {ty} {then_body} else {else_body} end {end_label}")]
-    IfElseNamedEnd {
-        label: WasmId,
-        ty: TypeUse,
-        then_body: Instrs,
-        else_body: Instrs,
-        end_label: WasmId,
-    },
-    #[k::syntax("if {label} {ty} {then_body} else {else_label} {else_body} end {end_label}")]
-    IfElseNamedBoth {
-        label: WasmId,
-        ty: TypeUse,
-        then_body: Instrs,
-        else_label: WasmId,
-        else_body: Instrs,
-        end_label: WasmId,
-    },
+/// Memory load/store opcodes paired with optional `MemArg` in `MvpInstr`.
+#[k::constructors(sort = LoadStoreOp, result = k::KResult)]
+#[rustfmt::skip]
+pub enum LoadStoreOpSyntax {
+    #[k::syntax("i32.load")] I32Load(),
+    #[k::syntax("i64.load")] I64Load(),
+    #[k::syntax("f32.load")] F32Load(),
+    #[k::syntax("f64.load")] F64Load(),
+    #[k::syntax("i32.load8_s")] I32Load8S(),
+    #[k::syntax("i32.load8_u")] I32Load8U(),
+    #[k::syntax("i32.load16_s")] I32Load16S(),
+    #[k::syntax("i32.load16_u")] I32Load16U(),
+    #[k::syntax("i64.load8_s")] I64Load8S(),
+    #[k::syntax("i64.load8_u")] I64Load8U(),
+    #[k::syntax("i64.load16_s")] I64Load16S(),
+    #[k::syntax("i64.load16_u")] I64Load16U(),
+    #[k::syntax("i64.load32_s")] I64Load32S(),
+    #[k::syntax("i64.load32_u")] I64Load32U(),
+
+    #[k::syntax("i32.store")] I32Store(),
+    #[k::syntax("i64.store")] I64Store(),
+    #[k::syntax("f32.store")] F32Store(),
+    #[k::syntax("f64.store")] F64Store(),
+    #[k::syntax("i32.store8")] I32Store8(),
+    #[k::syntax("i32.store16")] I32Store16(),
+    #[k::syntax("i64.store8")] I64Store8(),
+    #[k::syntax("i64.store16")] I64Store16(),
+    #[k::syntax("i64.store32")] I64Store32(),
 }
 
 /// Core Wasm 1.0 MVP plain instructions.
@@ -148,9 +172,10 @@ pub enum MvpInstr {
     #[k::syntax("nop")] Nop(),
     #[k::syntax("br {label}")] Br { label: Index },
     #[k::syntax("br_if {label}")] BrIf { label: Index },
-    #[k::syntax("br_table {targets}")] BrTable { targets: NeIndices },
+    #[k::syntax("br_table {targets}")] BrTable { targets: Indices },
     #[k::syntax("return")] Return(),
     #[k::syntax("call {func}")] Call { func: Index },
+    #[k::syntax("call_indirect")] CallIndirectEmpty(),
     #[k::syntax("call_indirect {ty}")] CallIndirect { ty: TypeUse },
 
     // -- Parametric --
@@ -165,30 +190,8 @@ pub enum MvpInstr {
     #[k::syntax("global.set {global}")] GlobalSet { global: Index },
 
     // -- Memory --
-    #[k::syntax("i32.load {memarg}")] I32Load { memarg: MemArg },
-    #[k::syntax("i64.load {memarg}")] I64Load { memarg: MemArg },
-    #[k::syntax("f32.load {memarg}")] F32Load { memarg: MemArg },
-    #[k::syntax("f64.load {memarg}")] F64Load { memarg: MemArg },
-    #[k::syntax("i32.load8_s {memarg}")] I32Load8S { memarg: MemArg },
-    #[k::syntax("i32.load8_u {memarg}")] I32Load8U { memarg: MemArg },
-    #[k::syntax("i32.load16_s {memarg}")] I32Load16S { memarg: MemArg },
-    #[k::syntax("i32.load16_u {memarg}")] I32Load16U { memarg: MemArg },
-    #[k::syntax("i64.load8_s {memarg}")] I64Load8S { memarg: MemArg },
-    #[k::syntax("i64.load8_u {memarg}")] I64Load8U { memarg: MemArg },
-    #[k::syntax("i64.load16_s {memarg}")] I64Load16S { memarg: MemArg },
-    #[k::syntax("i64.load16_u {memarg}")] I64Load16U { memarg: MemArg },
-    #[k::syntax("i64.load32_s {memarg}")] I64Load32S { memarg: MemArg },
-    #[k::syntax("i64.load32_u {memarg}")] I64Load32U { memarg: MemArg },
-
-    #[k::syntax("i32.store {memarg}")] I32Store { memarg: MemArg },
-    #[k::syntax("i64.store {memarg}")] I64Store { memarg: MemArg },
-    #[k::syntax("f32.store {memarg}")] F32Store { memarg: MemArg },
-    #[k::syntax("f64.store {memarg}")] F64Store { memarg: MemArg },
-    #[k::syntax("i32.store8 {memarg}")] I32Store8 { memarg: MemArg },
-    #[k::syntax("i32.store16 {memarg}")] I32Store16 { memarg: MemArg },
-    #[k::syntax("i64.store8 {memarg}")] I64Store8 { memarg: MemArg },
-    #[k::syntax("i64.store16 {memarg}")] I64Store16 { memarg: MemArg },
-    #[k::syntax("i64.store32 {memarg}")] I64Store32 { memarg: MemArg },
+    #[k::syntax("{op}")] MemOp { op: LoadStoreOp },
+    #[k::syntax("{op} {memarg}")] MemOpArg { op: LoadStoreOp, memarg: MemArg },
 
     #[k::syntax("memory.size")] MemorySize(),
     #[k::syntax("memory.grow")] MemoryGrow(),
@@ -345,8 +348,12 @@ pub enum MvpInstr {
 #[k::constructors(sort = ImportDesc, result = k::KResult)]
 #[rustfmt::skip]
 pub enum MvpImportDesc {
+    #[k::syntax("(func)")]
+    FuncEmpty(),
     #[k::syntax("(func {ty})")]
     Func { ty: TypeUse },
+    #[k::syntax("(func {id})")]
+    FuncNamedEmpty { id: WasmId },
     #[k::syntax("(func {id} {ty})")]
     FuncNamed { id: WasmId, ty: TypeUse },
 
@@ -380,13 +387,131 @@ pub enum MvpExportDesc {
     Global { idx: Index },
 }
 
-/// Explicit offset expression: `(offset <instr>*)`.
-/// Folded instructions are also `OffsetExpr` via `impl OffsetExpr for FoldedInstr`.
+/// Explicit offset expression: `(offset <instr>+)`.
+/// Folded instructions are also `OffsetExpr` via `FoldedInstr: OffsetExpr`.
 #[k::constructors(sort = OffsetExpr, result = k::KResult)]
 #[rustfmt::skip]
 pub enum OffsetExprSyntax {
     #[k::syntax("(offset {expr})")]
     Offset { expr: Instrs },
+}
+
+/// Telescoping function body / content / spec / inner helpers for `(func ...)`.
+#[k::constructors(sort = FuncBody, result = k::KResult)]
+#[rustfmt::skip]
+pub enum FuncBodySyntax {
+    #[k::syntax("{locals} {body}")]
+    LocalsBody { locals: Locals, body: Instrs },
+}
+
+#[k::constructors(sort = FuncContent, result = k::KResult)]
+#[rustfmt::skip]
+pub enum FuncContentSyntax {
+    #[k::syntax("{ty} {body}")]
+    TypedBody { ty: TypeUse, body: FuncBody },
+}
+
+#[k::constructors(sort = FuncSpec, result = k::KResult)]
+#[rustfmt::skip]
+pub enum FuncSpecSyntax {
+    #[k::syntax("(import {module} {name})")]
+    ImportEmpty { module: WasmString, name: WasmString },
+    #[k::syntax("(import {module} {name}) {ty}")]
+    Import {
+        module: WasmString,
+        name: WasmString,
+        ty: TypeUse,
+    },
+}
+
+#[k::constructors(sort = FuncInner, result = k::KResult)]
+#[rustfmt::skip]
+pub enum FuncInnerSyntax {
+    #[k::syntax("{exports} {spec}")]
+    ExportsSpec {
+        exports: InlineExports,
+        spec: FuncSpec,
+    },
+}
+
+/// Telescoping table spec / inner helpers for `(table ...)`.
+#[k::constructors(sort = TableSpec, result = k::KResult)]
+#[rustfmt::skip]
+pub enum TableSpecSyntax {
+    #[k::syntax("{ty}")]
+    Defined { ty: TableType },
+    #[k::syntax("(import {module} {name}) {ty}")]
+    Import {
+        module: WasmString,
+        name: WasmString,
+        ty: TableType,
+    },
+    #[k::syntax("{reftype} (elem)")]
+    InlineElemEmpty { reftype: RefType },
+    #[k::syntax("{reftype} (elem {funcs})")]
+    InlineElem { reftype: RefType, funcs: Indices },
+}
+
+#[k::constructors(sort = TableInner, result = k::KResult)]
+#[rustfmt::skip]
+pub enum TableInnerSyntax {
+    #[k::syntax("{exports} {spec}")]
+    ExportsSpec {
+        exports: InlineExports,
+        spec: TableSpec,
+    },
+}
+
+/// Telescoping memory spec / inner helpers for `(memory ...)`.
+#[k::constructors(sort = MemorySpec, result = k::KResult)]
+#[rustfmt::skip]
+pub enum MemorySpecSyntax {
+    #[k::syntax("{ty}")]
+    Defined { ty: MemType },
+    #[k::syntax("(import {module} {name}) {ty}")]
+    Import {
+        module: WasmString,
+        name: WasmString,
+        ty: MemType,
+    },
+    #[k::syntax("(data)")]
+    InlineDataEmpty(),
+    #[k::syntax("(data {data})")]
+    InlineData { data: WasmStrings },
+}
+
+#[k::constructors(sort = MemoryInner, result = k::KResult)]
+#[rustfmt::skip]
+pub enum MemoryInnerSyntax {
+    #[k::syntax("{exports} {spec}")]
+    ExportsSpec {
+        exports: InlineExports,
+        spec: MemorySpec,
+    },
+}
+
+/// Telescoping global spec / inner helpers for `(global ...)`.
+#[k::constructors(sort = GlobalSpec, result = k::KResult)]
+#[rustfmt::skip]
+pub enum GlobalSpecSyntax {
+    #[k::syntax("{ty} {init}")]
+    Defined { ty: GlobalType, init: Instrs },
+    #[k::syntax("(import {module} {name}) {ty}")]
+    Import {
+        module: WasmString,
+        name: WasmString,
+        ty: GlobalType,
+    },
+}
+
+#[k::constructors(sort = GlobalInner, result = k::KResult)]
+#[rustfmt::skip]
+pub enum GlobalInnerSyntax {
+    #[k::syntax("{exports} {spec}")]
+    ExportsSpec {
+        exports: InlineExports,
+        spec: GlobalSpec,
+    },
 }
 
 /// Core Wasm 1.0 MVP module fields (including concrete WAT inline abbreviations).
@@ -408,146 +533,32 @@ pub enum MvpModuleField {
     },
 
     // -- Functions (defined and inline-imported) --
-    #[k::syntax("(func {exports} {ty} {locals} {body})")]
-    Func {
-        exports: InlineExports,
-        ty: TypeUse,
-        locals: Locals,
-        body: Instrs,
-    },
-    #[k::syntax("(func {id} {exports} {ty} {locals} {body})")]
-    FuncNamed {
-        id: WasmId,
-        exports: InlineExports,
-        ty: TypeUse,
-        locals: Locals,
-        body: Instrs,
-    },
-    #[k::syntax("(func {exports} (import {module} {name}) {ty})")]
-    FuncImport {
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: TypeUse,
-    },
-    #[k::syntax("(func {id} {exports} (import {module} {name}) {ty})")]
-    FuncImportNamed {
-        id: WasmId,
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: TypeUse,
-    },
+    #[k::syntax("(func)")]
+    FuncEmpty(),
+    #[k::syntax("(func {id})")]
+    FuncNamedEmpty { id: WasmId },
+    #[k::syntax("(func {inner})")]
+    Func { inner: FuncInner },
+    #[k::syntax("(func {id} {inner})")]
+    FuncNamed { id: WasmId, inner: FuncInner },
 
     // -- Tables (defined, inline-imported, and inline-elem) --
-    #[k::syntax("(table {exports} {ty})")]
-    Table {
-        exports: InlineExports,
-        ty: TableType,
-    },
-    #[k::syntax("(table {id} {exports} {ty})")]
-    TableNamed {
-        id: WasmId,
-        exports: InlineExports,
-        ty: TableType,
-    },
-    #[k::syntax("(table {exports} (import {module} {name}) {ty})")]
-    TableImport {
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: TableType,
-    },
-    #[k::syntax("(table {id} {exports} (import {module} {name}) {ty})")]
-    TableImportNamed {
-        id: WasmId,
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: TableType,
-    },
-    #[k::syntax("(table {exports} {reftype} (elem {funcs}))")]
-    TableInlineElem {
-        exports: InlineExports,
-        reftype: RefType,
-        funcs: Indices,
-    },
-    #[k::syntax("(table {id} {exports} {reftype} (elem {funcs}))")]
-    TableInlineElemNamed {
-        id: WasmId,
-        exports: InlineExports,
-        reftype: RefType,
-        funcs: Indices,
-    },
+    #[k::syntax("(table {inner})")]
+    Table { inner: TableInner },
+    #[k::syntax("(table {id} {inner})")]
+    TableNamed { id: WasmId, inner: TableInner },
 
     // -- Memories (defined, inline-imported, and inline-data) --
-    #[k::syntax("(memory {exports} {ty})")]
-    Memory {
-        exports: InlineExports,
-        ty: MemType,
-    },
-    #[k::syntax("(memory {id} {exports} {ty})")]
-    MemoryNamed {
-        id: WasmId,
-        exports: InlineExports,
-        ty: MemType,
-    },
-    #[k::syntax("(memory {exports} (import {module} {name}) {ty})")]
-    MemoryImport {
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: MemType,
-    },
-    #[k::syntax("(memory {id} {exports} (import {module} {name}) {ty})")]
-    MemoryImportNamed {
-        id: WasmId,
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: MemType,
-    },
-    #[k::syntax("(memory {exports} (data {data}))")]
-    MemoryInlineData {
-        exports: InlineExports,
-        data: WasmStrings,
-    },
-    #[k::syntax("(memory {id} {exports} (data {data}))")]
-    MemoryInlineDataNamed {
-        id: WasmId,
-        exports: InlineExports,
-        data: WasmStrings,
-    },
+    #[k::syntax("(memory {inner})")]
+    Memory { inner: MemoryInner },
+    #[k::syntax("(memory {id} {inner})")]
+    MemoryNamed { id: WasmId, inner: MemoryInner },
 
     // -- Globals (defined and inline-imported) --
-    #[k::syntax("(global {exports} {ty} {init})")]
-    Global {
-        exports: InlineExports,
-        ty: GlobalType,
-        init: Instrs,
-    },
-    #[k::syntax("(global {id} {exports} {ty} {init})")]
-    GlobalNamed {
-        id: WasmId,
-        exports: InlineExports,
-        ty: GlobalType,
-        init: Instrs,
-    },
-    #[k::syntax("(global {exports} (import {module} {name}) {ty})")]
-    GlobalImport {
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: GlobalType,
-    },
-    #[k::syntax("(global {id} {exports} (import {module} {name}) {ty})")]
-    GlobalImportNamed {
-        id: WasmId,
-        exports: InlineExports,
-        module: WasmString,
-        name: WasmString,
-        ty: GlobalType,
-    },
+    #[k::syntax("(global {inner})")]
+    Global { inner: GlobalInner },
+    #[k::syntax("(global {id} {inner})")]
+    GlobalNamed { id: WasmId, inner: GlobalInner },
 
     // -- Exports & Start --
     #[k::syntax("(export {name} {desc})")]
@@ -556,19 +567,31 @@ pub enum MvpModuleField {
     Start { func: Index },
 
     // -- Active element segments (MVP forms) --
+    #[k::syntax("(elem {offset})")]
+    ElemActiveEmpty { offset: OffsetExpr },
     #[k::syntax("(elem {offset} {funcs})")]
     ElemActive { offset: OffsetExpr, funcs: Indices },
+    #[k::syntax("(elem {id} {offset})")]
+    ElemActiveNamedEmpty { id: WasmId, offset: OffsetExpr },
     #[k::syntax("(elem {id} {offset} {funcs})")]
     ElemActiveNamed {
         id: WasmId,
         offset: OffsetExpr,
         funcs: Indices,
     },
+    #[k::syntax("(elem (table {table}) {offset})")]
+    ElemActiveTableEmpty { table: Index, offset: OffsetExpr },
     #[k::syntax("(elem (table {table}) {offset} {funcs})")]
     ElemActiveTable {
         table: Index,
         offset: OffsetExpr,
         funcs: Indices,
+    },
+    #[k::syntax("(elem {id} (table {table}) {offset})")]
+    ElemActiveTableNamedEmpty {
+        id: WasmId,
+        table: Index,
+        offset: OffsetExpr,
     },
     #[k::syntax("(elem {id} (table {table}) {offset} {funcs})")]
     ElemActiveTableNamed {
@@ -579,22 +602,34 @@ pub enum MvpModuleField {
     },
 
     // -- Active data segments (MVP forms) --
+    #[k::syntax("(data {offset})")]
+    DataActiveEmpty { offset: OffsetExpr },
     #[k::syntax("(data {offset} {bytes})")]
     DataActive {
         offset: OffsetExpr,
         bytes: WasmStrings,
     },
+    #[k::syntax("(data {id} {offset})")]
+    DataActiveNamedEmpty { id: WasmId, offset: OffsetExpr },
     #[k::syntax("(data {id} {offset} {bytes})")]
     DataActiveNamed {
         id: WasmId,
         offset: OffsetExpr,
         bytes: WasmStrings,
     },
+    #[k::syntax("(data (memory {mem}) {offset})")]
+    DataActiveMemEmpty { mem: Index, offset: OffsetExpr },
     #[k::syntax("(data (memory {mem}) {offset} {bytes})")]
     DataActiveMem {
         mem: Index,
         offset: OffsetExpr,
         bytes: WasmStrings,
+    },
+    #[k::syntax("(data {id} (memory {mem}) {offset})")]
+    DataActiveMemNamedEmpty {
+        id: WasmId,
+        mem: Index,
+        offset: OffsetExpr,
     },
     #[k::syntax("(data {id} (memory {mem}) {offset} {bytes})")]
     DataActiveMemNamed {
@@ -609,6 +644,10 @@ pub enum MvpModuleField {
 #[k::constructors(sort = Module, result = k::KResult)]
 #[rustfmt::skip]
 pub enum MvpModule {
+    #[k::syntax("(module)")]
+    Empty(),
+    #[k::syntax("(module {id})")]
+    EmptyNamed { id: WasmId },
     #[k::syntax("(module {fields})")]
     Text { fields: ModuleFields },
     #[k::syntax("(module {id} {fields})")]

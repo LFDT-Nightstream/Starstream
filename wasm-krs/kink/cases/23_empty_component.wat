@@ -1,0 +1,2 @@
+;; Unnamed empty component.
+(component)
