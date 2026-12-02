@@ -297,8 +297,6 @@ pub async fn call_coordination_script(
                 let index = u32::try_from(inputs.len())?;
                 let cx = Arc::new(std::sync::Mutex::new(UtxoCtx {
                     export: utxo_export.clone(),
-                    instance: utxo.instance.into(),
-                    external_id: Arc::from(contract.external_id()),
                     methods: utxo.methods.into_iter().collect(),
                     input: Some(index),
                     dropped: false,
@@ -357,7 +355,7 @@ pub async fn call_coordination_script(
             store,
             instance: utxo.instance(),
         };
-        let utxo_digest = parse_digest(&cx.external_id)?;
+        let utxo_digest = parse_digest(utxo.external_id())?;
         let wasm = if utxo_digest == digest {
             wasm
         } else {
@@ -376,15 +374,15 @@ pub async fn call_coordination_script(
         for &(a, b, c, d) in &cx.methods {
             methods.insert((a, b, c, d));
         }
-        utxos.push(utxo);
         tx_outputs.push(TransactionOutput {
             contract: utxo_digest,
-            instance: cx.instance.as_ref().into(),
+            instance: utxo.instance_name().as_ref().into(),
             methods,
             storage,
             state,
             input: cx.input,
         });
+        utxos.push(utxo);
     }
     #[cfg(not(feature = "proving"))]
     let execution = {
@@ -471,8 +469,6 @@ pub struct Ctx {
 #[derive(Clone, Debug)]
 pub struct UtxoCtx {
     pub export: UtxoExport,
-    pub instance: Arc<str>,
-    pub external_id: Arc<str>,
     pub methods: HashSet<(u64, u64, u64, u64)>,
     pub input: Option<u32>,
     pub dropped: bool,
@@ -515,8 +511,7 @@ impl starstream_runtime::Host for Ctx {
 
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
-        instance_name: &Arc<str>,
-        external_id: &Arc<str>,
+        _instance_name: &Arc<str>,
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -527,8 +522,6 @@ impl starstream_runtime::Host for Ctx {
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
         let cx = UtxoCtx {
             export,
-            instance: Arc::clone(instance_name),
-            external_id: Arc::clone(external_id),
             methods: HashSet::default(),
             input: None,
             dropped: false,
