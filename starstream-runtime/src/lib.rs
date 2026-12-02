@@ -219,7 +219,7 @@ pub trait Host:
     fn call_utxo_main<'a>(
         store: StoreContextMut<'a, Self>,
         instance_name: &Arc<str>,
-        external_id: Option<&Arc<str>>,
+        external_id: &Arc<str>,
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -264,7 +264,7 @@ pub trait Host:
     fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
         _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
+        _external_id: &Arc<str>,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )
@@ -335,7 +335,7 @@ enum ContractImportTarget<'a, T: 'static> {
     This {
         contract: &'a Arc<OnceLock<Contract<T>>>,
         component: &'a Component,
-        external_id: Option<&'a Arc<str>>,
+        external_id: &'a Arc<str>,
     },
     External(Contract<T>),
 }
@@ -348,10 +348,10 @@ impl<T> ContractImportTarget<'_, T> {
         }
     }
 
-    fn external_id(&self) -> Option<&Arc<str>> {
+    fn external_id(&self) -> &Arc<str> {
         match self {
-            Self::This { external_id, .. } => *external_id,
-            Self::External(contract) => contract.external_id.as_ref(),
+            Self::This { external_id, .. } => external_id,
+            Self::External(contract) => &contract.external_id,
         }
     }
 }
@@ -613,7 +613,7 @@ fn link_utxo_downcast<T: Host>(
     linker: &mut LinkerInstance<T>,
     instance_name: &Arc<str>,
 ) -> wasmtime::Result<()> {
-    let external_id = target.external_id().cloned();
+    let external_id = Arc::clone(target.external_id());
     let instance_name = Arc::clone(instance_name);
     linker.func_wrap("downcast", move |mut store, (utxo,)| {
         let utxo = store
@@ -680,7 +680,7 @@ fn link_typed_utxo_main<T: Host>(
             let utxo = T::call_utxo_main(
                 store.as_context_mut(),
                 &instance_name,
-                contract.external_id.as_ref(),
+                &contract.external_id,
                 export,
                 {
                     let instance_name = Arc::clone(&instance_name);
@@ -928,7 +928,7 @@ fn link_token_mint<T: Host>(
             let token = T::mint_token(
                 store.as_context_mut(),
                 &instance_name,
-                contract.external_id.as_ref(),
+                &contract.external_id,
                 |store| {
                     let instance_name = Arc::clone(&instance_name);
                     Box::pin(async move {
@@ -1075,7 +1075,7 @@ fn link_token_downcast<T: Host>(
     linker: &mut LinkerInstance<T>,
     instance_name: &Arc<str>,
 ) -> wasmtime::Result<()> {
-    let external_id = target.external_id().cloned();
+    let external_id = Arc::clone(target.external_id());
     let instance_name = Arc::clone(instance_name);
     linker.func_wrap("downcast", move |mut store, (token,)| {
         let token = store.data_mut().table().get::<Token>(&token)?;
@@ -1268,7 +1268,7 @@ fn link_coordination_script_instance<T: Host>(
 fn link_instance<T: Host>(
     contract: &Arc<OnceLock<Contract<T>>>,
     component: &Component,
-    self_external_id: Option<&Arc<str>>,
+    self_external_id: &Arc<str>,
     linker: &mut LinkerInstance<T>,
     contracts: &impl ContractLookup<T>,
     ty: &types::ComponentInstance,
@@ -1375,7 +1375,7 @@ fn link_instance<T: Host>(
 fn link_imports<T: Host>(
     contract: &Arc<OnceLock<Contract<T>>>,
     component: &Component,
-    self_external_id: Option<&Arc<str>>,
+    self_external_id: &Arc<str>,
     linker: &mut Linker<T>,
     contracts: &impl ContractLookup<T>,
 ) -> wasmtime::Result<()> {
@@ -1428,7 +1428,7 @@ fn link_imports<T: Host>(
 pub struct Contract<T: 'static> {
     pre: InstancePre<T>,
     ty: types::Component,
-    external_id: Option<Arc<str>>,
+    external_id: Arc<str>,
 }
 
 impl<T: 'static> Clone for Contract<T> {
@@ -1436,7 +1436,7 @@ impl<T: 'static> Clone for Contract<T> {
         Self {
             pre: self.pre.clone(),
             ty: self.ty.clone(),
-            external_id: self.external_id.clone(),
+            external_id: Arc::clone(&self.external_id),
         }
     }
 }
@@ -1589,17 +1589,15 @@ impl<T: Host> Contract<T> {
     ///
     /// `external_id` identifies the contract: `downcast` accepts UTXOs and tokens
     /// constructed by any [Contract] with the same `external_id` and export name.
-    /// `None` is for a standalone or test root, so all `None` contracts share one
-    /// identity; ledger roots pass the `encode_digest` of their digest, as their
-    /// inputs are loaded with that id.
+    /// The ledger identifies a contract by the `encode_digest` of the sha2-256 digest of its original component Wasm.
     #[instrument(level = "trace", skip_all)]
     pub fn new(
         component: &Component,
-        external_id: Option<&str>,
+        external_id: &str,
         contracts: impl ContractLookup<T>,
     ) -> wasmtime::Result<Self> {
         let contract = Arc::default();
-        let external_id = external_id.map(Arc::from);
+        let external_id = Arc::from(external_id);
 
         let mut linker = Linker::new(component.engine());
 
@@ -1608,13 +1606,7 @@ impl<T: Host> Contract<T> {
             .context("failed to link generated bindings")?;
         link_builtin(&mut linker).context("failed to link `starstream:std/builtin`")?;
         link_utxo_context(&mut linker).context("failed to link `starstream:std/utxo-context`")?;
-        link_imports(
-            &contract,
-            component,
-            external_id.as_ref(),
-            &mut linker,
-            &contracts,
-        )?;
+        link_imports(&contract, component, &external_id, &mut linker, &contracts)?;
 
         let ty = linker
             .substituted_component_type(component)
@@ -1645,8 +1637,8 @@ impl<T: Host> Contract<T> {
     }
 
     #[must_use]
-    pub fn external_id(&self) -> Option<&str> {
-        self.external_id.as_deref()
+    pub fn external_id(&self) -> &str {
+        &self.external_id
     }
 
     #[instrument(level = "trace", skip_all)]
@@ -2289,7 +2281,7 @@ impl<T: Host> Contract<T> {
         Ok(ContractInstance {
             component: self.pre.component().clone(),
             instance,
-            external_id: self.external_id.clone(),
+            external_id: Arc::clone(&self.external_id),
         })
     }
 }
@@ -2299,7 +2291,7 @@ impl<T: Host> Contract<T> {
 pub struct ContractInstance {
     component: Component,
     instance: Instance,
-    external_id: Option<Arc<str>>,
+    external_id: Arc<str>,
 }
 
 impl ContractInstance {
@@ -2343,7 +2335,7 @@ impl ContractInstance {
             instance: self.instance,
             instance_idx,
             instance_name,
-            external_id: self.external_id.clone(),
+            external_id: Arc::clone(&self.external_id),
             resource,
             cx,
         })
@@ -2411,7 +2403,7 @@ impl ContractInstance {
             instance: self.instance,
             instance_idx,
             instance_name,
-            external_id: self.external_id.clone(),
+            external_id: Arc::clone(&self.external_id),
             resource,
         })
     }
@@ -2752,7 +2744,7 @@ pub struct Utxo<T> {
     instance: Instance,
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
-    external_id: Option<Arc<str>>,
+    external_id: Arc<str>,
     resource: ResourceAny,
     cx: T,
 }
@@ -2804,7 +2796,7 @@ pub struct Token {
     instance: Instance,
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
-    external_id: Option<Arc<str>>,
+    external_id: Arc<str>,
     resource: ResourceAny,
 }
 
@@ -2817,8 +2809,8 @@ impl Token {
 
     /// `external-id` the token's contract was compiled with
     #[must_use]
-    pub fn external_id(&self) -> Option<&Arc<str>> {
-        self.external_id.as_ref()
+    pub fn external_id(&self) -> &Arc<str> {
+        &self.external_id
     }
 
     #[must_use]

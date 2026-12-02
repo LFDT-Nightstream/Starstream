@@ -337,7 +337,7 @@ fn run_tests(
     }
 
     let external_id = encode_digest(&Sha256::digest(component_wasm).into());
-    let contract = Contract::<Ctx>::new(&component, Some(&external_id), &*contracts)
+    let contract = Contract::<Ctx>::new(&component, &external_id, &*contracts)
         .expect("failed to create contract");
 
     let rt = tokio::runtime::Runtime::new().unwrap();

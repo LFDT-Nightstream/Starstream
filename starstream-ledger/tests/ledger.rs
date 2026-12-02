@@ -105,7 +105,12 @@ async fn http() {
     let score = Component::from_binary(&engine, &score)
         .map_err(anyhow::Error::from)
         .unwrap();
-    let score = starstream_runtime::Contract::new(&score, None, NoopContractLookup).unwrap();
+    let score = starstream_runtime::Contract::new(
+        &score,
+        &encode_digest(&SCORE_WASM_DIGEST),
+        NoopContractLookup,
+    )
+    .unwrap();
 
     let score_example_export = score.get_coordination_script("example").unwrap();
     let scope_progress_utxo_export = score.get_utxo("score-progress").unwrap();
