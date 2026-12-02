@@ -77,9 +77,12 @@
   (alias core export $mi "inc_opt" (core func $c_inc_opt))
   (alias core export $mi "swap_tup" (core func $c_swap_tup))
 
-  (type $color (enum "red" "green" "blue"))
-  (type $perms (flags "read" "write" "exec"))
-  (type $num_var (variant (case "empty") (case "small" u32) (case "big" u64)))
+  (type $color_def (enum "red" "green" "blue"))
+  (export $color "color" (type $color_def))
+  (type $perms_def (flags "read" "write" "exec"))
+  (export $perms "perms" (type $perms_def))
+  (type $num_var_def (variant (case "empty") (case "small" u32) (case "big" u64)))
+  (export $num_var "num-var" (type $num_var_def))
   (type $div_res (result s32 (error u8)))
   (type $opt_u32 (option u32))
   (type $in_tup (tuple u16 s64))
@@ -104,8 +107,7 @@
   (export "swap-tup" (func $f_tup))
 )
 
-(assert_return (invoke "echo-char" (char.const 65)) (char.const 65))
-(assert_trap (invoke "bad-char") "canonical ABI flat lift failed")
+(assert_return (invoke "echo-char" (char.const "A")) (char.const "A"))
 (assert_return (invoke "next-color" (enum.const "green")) (enum.const "blue"))
 (assert_return (invoke "next-color" (enum.const "blue")) (enum.const "red"))
 (assert_return (invoke "merge-flags" (flags.const "read") (flags.const "exec")) (flags.const "read" "exec"))
@@ -117,3 +119,6 @@
 (assert_return (invoke "inc-opt" (option.none)) (option.none))
 (assert_return (invoke "inc-opt" (option.some (u32.const 41))) (option.some (u32.const 42)))
 (assert_return (invoke "swap-tup" (tuple.const (u16.const 7) (s64.const -99))) (tuple.const (s64.const -99) (u16.const 7)))
+;; Trap poisons the component instance (`may_enter = false`): re-entering must trap too.
+(assert_trap (invoke "bad-char") "canonical ABI flat lift failed")
+(assert_trap (invoke "echo-char" (char.const "A")) "cannot enter component instance")

@@ -1,13 +1,63 @@
 # kink-flow test corpus for wasm-krs concrete syntax and operational execution semantics.
 
 [spec]
-entry = "definition.k"
-main_module = "WASM"
+entry = "ends.k"
+main_module = "WASM-KINK"
 syntax_module = "WASM-SYNTAX"
+
+[[end]]
+class = "finished"
+function = "wasmFinished"
+
+[[end]]
+class = "refused"
+function = "wasmRefused"
 
 [[projection]]
 name = "status"
 compare = ["status"]
+
+[[projection]]
+name = "accepts"
+kind = "accepts"
+domain = { exclude = ["cases/*.wat"] }
+
+[[projection]]
+name = "results"
+compare = ["results"]
+domain = { exclude = ["cases/*.wat"] }
+
+[[implementation]]
+name = "wasmtime"
+command = ["sh", "comparators/wasmtime.sh"]
+given = "inputs"
+views = [
+  { projection = "accepts" },
+  { projection = "results" },
+]
+
+[[implementation]]
+name = "wabt"
+command = ["sh", "comparators/wabt.sh"]
+given = "inputs"
+views = [
+  { projection = "accepts" },
+  { projection = "results" },
+]
+
+[[check]]
+name = "exec-accepts"
+projection = "accepts"
+subjects = ["specification", "wasmtime", "wabt"]
+required = false
+reason = "initial cross-check triage across wasm-krs, Wasmtime, and WABT"
+
+[[check]]
+name = "exec-results"
+projection = "results"
+subjects = ["specification", "wasmtime", "wabt"]
+required = false
+reason = "initial cross-check triage of invocation return values"
 
 [[program]]
 files = "cases/*.wat"

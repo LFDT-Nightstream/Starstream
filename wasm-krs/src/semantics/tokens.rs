@@ -323,3 +323,48 @@ pub fn DecodeWasmBytesRaw(raw: Term<string::String>) -> Term<Bytes> {
 pub fn DecodeWasmString(tok: Term<WasmString>) -> Term<string::String> {
     bytes::BytesToString(DecodeWasmBytes(tok))
 }
+
+/// Decode a single-character UTF-8 `WasmString` token (as in `(char.const "A")`)
+/// into its Unicode scalar codepoint `Int`.
+#[k::function(
+    total,
+    assumed = "char.const string contains a valid 1-scalar UTF-8 sequence",
+    internal
+)]
+pub fn DecodeWasmChar(tok: Term<WasmString>) -> Term<Int> {
+    DecodeUtf8FirstCodepoint(DecodeWasmBytes(tok))
+}
+
+#[k::function(
+    total,
+    assumed = "valid non-empty UTF-8 byte sequence for one char",
+    internal
+)]
+pub fn DecodeUtf8FirstCodepoint(bs: Term<Bytes>) -> Term<Int> {
+    if bytes::length(bs) == 0 {
+        0
+    } else if bytes::get(bs, 0) < 0x80 {
+        bytes::get(bs, 0)
+    } else if bytes::get(bs, 0) < 0xE0 {
+        if bytes::length(bs) >= 2 {
+            (bytes::get(bs, 0) - 0xC0) * 64 + (bytes::get(bs, 1) - 0x80)
+        } else {
+            0
+        }
+    } else if bytes::get(bs, 0) < 0xF0 {
+        if bytes::length(bs) >= 3 {
+            (bytes::get(bs, 0) - 0xE0) * 4096
+                + (bytes::get(bs, 1) - 0x80) * 64
+                + (bytes::get(bs, 2) - 0x80)
+        } else {
+            0
+        }
+    } else if bytes::length(bs) >= 4 {
+        (bytes::get(bs, 0) - 0xF0) * 262144
+            + (bytes::get(bs, 1) - 0x80) * 4096
+            + (bytes::get(bs, 2) - 0x80) * 64
+            + (bytes::get(bs, 3) - 0x80)
+    } else {
+        0
+    }
+}

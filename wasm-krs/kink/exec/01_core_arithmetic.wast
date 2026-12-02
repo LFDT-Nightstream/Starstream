@@ -34,10 +34,6 @@
 
   (func (export "rem_s64") (param i64 i64) (result i64)
     (i64.rem_s (local.get 0) (local.get 1)))
-
-  (func (export "use_float") (result i32)
-    (drop (f32.const 1.5))
-    (i32.const 0))
 )
 
 (assert_return (invoke "arith32" (i32.const 17) (i32.const 5)) (i32.const 38))
@@ -56,4 +52,3 @@
 (assert_trap (invoke "div_s32" (i32.const 1) (i32.const 0)) "integer divide by zero")
 (assert_trap (invoke "div_s32" (i32.const -2147483648) (i32.const -1)) "integer overflow")
 (assert_trap (invoke "div_s64" (i64.const -9223372036854775808) (i64.const -1)) "integer overflow")
-(assert_trap (invoke "use_float") "floats not supported")

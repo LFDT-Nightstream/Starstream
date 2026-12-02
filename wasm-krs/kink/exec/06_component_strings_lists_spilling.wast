@@ -84,7 +84,8 @@
   (alias core export $mi "weighted_sum" (core func $c_wsum))
   (alias core export $mi "sum17" (core func $c_sum17))
 
-  (type $item (record (field "weight" u8) (field "value" u32)))
+  (type $item_def (record (field "weight" u8) (field "value" u32)))
+  (export $item "item" (type $item_def))
   (type $items (list $item))
 
   (func $f_echo (param "s" string) (result string)
@@ -111,14 +112,13 @@
   (export "sum17" (func $f_sum17))
 )
 
-(assert_return (invoke "echo-str" (string.const "hello \u{2605} starstream")) (string.const "hello \u{2605} starstream"))
+(assert_return (invoke "echo-str" (str.const "hello \u{2605} starstream")) (str.const "hello \u{2605} starstream"))
 (assert_return (invoke "post-calls") (u32.const 1))
-(assert_trap (invoke "bad-utf8") "canonical ABI load failed")
 (assert_return
   (invoke "weighted-sum"
     (list.const
-      (record.const (field "weight" (u8.const 2)) (field "value" (u32.const 10)))
-      (record.const (field "weight" (u8.const 3)) (field "value" (u32.const 7)))))
+      (record.const (field "weight" u8.const 2) (field "value" u32.const 10))
+      (record.const (field "weight" u8.const 3) (field "value" u32.const 7))))
   (u32.const 41))
 (assert_return
   (invoke "sum17"
@@ -128,3 +128,6 @@
     (u32.const 13) (u32.const 14) (u32.const 15) (u32.const 16)
     (u32.const 17))
   (u32.const 153))
+;; Invalid UTF-8 traps and poisons the component instance.
+(assert_trap (invoke "bad-utf8") "canonical ABI load failed")
+(assert_trap (invoke "post-calls") "cannot enter component instance")
