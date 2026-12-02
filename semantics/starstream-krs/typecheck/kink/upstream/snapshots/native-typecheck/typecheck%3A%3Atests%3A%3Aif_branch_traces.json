@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let mut score = 10; ⇒ i64\n    T-Int: {test: fn() -> ()} ⊢ 10 ⇒ i64\n  T-ReturnTail: if (score > 5) {\n    score = score + 1;\n} => ()\n    T-If: {score: i64, test: fn() -> ()} ⊢ if (score > 5) {\n    score = score + 1;\n} ⇒ ()\n      T-Bin-Gt: {score: i64, test: fn() -> ()} ⊢ score > 5 ⇒ bool\n        T-Var: {score: i64, test: fn() -> ()} ⊢ score ⇒ i64\n        T-Int: {score: i64, test: fn() -> ()} ⊢ 5 ⇒ i64\n        Check-Compare: i64 vs i64 => ok (int)\n          Unify-Var: i64 ~ i64 => {i64/t3}\n      Check-Bool: bool => ok\n      T-Assign: {score: i64, test: fn() -> ()} ⊢ score = score + 1; ⇒ i64\n        T-Bin-Add: {score: i64, test: fn() -> ()} ⊢ score + 1 ⇒ i64\n          T-Var: {score: i64, test: fn() -> ()} ⊢ score ⇒ i64\n          T-Int: {score: i64, test: fn() -> ()} ⊢ 1 ⇒ i64\n          Unify-Var: i64 ~ i64 => {i64/t4}\n        Unify-Var: i64 ~ i64 => {}\n      Unify-Const: () ~ () => {}\n    Unify-Const: () ~ () => {}"
+  },
+  "end": "final"
+}

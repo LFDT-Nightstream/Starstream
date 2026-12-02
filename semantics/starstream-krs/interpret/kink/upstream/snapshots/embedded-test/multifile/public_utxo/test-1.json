@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "outcome": "returned",
+    "events": "[\n    Event {\n        abi_name: \"observations\",\n        name: \"value\",\n        params: [\n            S64(\n                42,\n            ),\n        ],\n    },\n]",
+    "outputs": "[\n    Ok(\n        UtxoCtx {\n            methods: [\n                (\n                    14723865125752685261,\n                    11928490445703387898,\n                    2262953834422274688,\n                    1803183780567105468,\n                ),\n            ],\n            dropped: false,\n        },\n    ),\n]"
+  },
+  "end": "final"
+}

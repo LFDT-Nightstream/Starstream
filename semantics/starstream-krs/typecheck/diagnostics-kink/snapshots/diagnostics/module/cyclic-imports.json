@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x cyclic path import detected:\n  |   - /fixture/main.star\n  |   - /fixture/helper.star\n  |   - /fixture/main.star",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "module:cycle"
+  }
+}

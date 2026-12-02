@@ -1,0 +1,8 @@
+{
+  "name": "starstream-krs-tooling",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "smol-toml": "1.9.0"
+  }
+}

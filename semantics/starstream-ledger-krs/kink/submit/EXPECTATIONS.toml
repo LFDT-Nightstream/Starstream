@@ -1,0 +1,109 @@
+[[pattern]]
+id = "continued-output-keeps-its-coroutine-identity"
+programs = ["cases/continue.toml"]
+pattern = '''
+<outcome> "accepted" </outcome>
+<live>
+  transactionOutput(D:Bytes, 0) |-> liveOutput(genesisOutput(0),
+    snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, continuedInput(0)))
+</live>
+<tips> genesisOutput(0) |-> transactionOutput(D:Bytes, 0) </tips>
+'''
+
+[[pattern]]
+id = "invalid-continuation-leaves-published-and-live-state-intact"
+programs = ["cases/bad-continuation.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "output-coroutine-mismatch" </reason>
+<published> .Map </published>
+<live>
+  genesisOutput(0) |-> liveOutput(genesisOutput(0),
+    snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, newCoroutine))
+</live>
+<tips> genesisOutput(0) |-> genesisOutput(0) </tips>
+'''
+
+[[pattern]]
+id = "http-new-output-establishes-its-own-coroutine"
+programs = ["cases/http-new-output.toml"]
+pattern = '''
+<outcome> "accepted" </outcome>
+<published> D:Bytes |-> ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine)) </published>
+<live>
+  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+</live>
+<tips>
+  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
+</tips>
+'''
+
+[[pattern]]
+id = "http-continued-output-updates-the-existing-genesis-tip"
+programs = ["cases/http-continued-output.toml"]
+pattern = '''
+<outcome> "accepted" </outcome>
+<published>
+  D:Bytes |-> ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  E:Bytes |-> ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, continuedInput(0)))
+</published>
+<live>
+  transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(E:Bytes, 0) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, continuedInput(0)))
+</live>
+<tips>
+  transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
+  genesisOutput(1) |-> transactionOutput(E:Bytes, 0)
+</tips>
+'''
+
+[[pattern]]
+id = "http-rejected-initial-submission-preserves-both-genesis-outputs"
+programs = ["cases/http-empty-inputs.toml", "cases/http-duplicate-input.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<published> .Map </published>
+<live>
+  genesisOutput(0) |-> liveOutput(genesisOutput(0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+</live>
+<tips>
+  genesisOutput(0) |-> genesisOutput(0)
+  genesisOutput(1) |-> genesisOutput(1)
+</tips>
+'''
+
+[[pattern]]
+id = "http-rejected-submission-preserves-the-preceding-transaction"
+programs = [
+  "cases/http-spent-input.toml",
+  "cases/http-missing-continuation-input.toml",
+  "cases/http-different-continuation-instance.toml",
+]
+pattern = '''
+<outcome> "rejected" </outcome>
+<published> D:Bytes |-> ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine)) </published>
+<live>
+  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+</live>
+<tips>
+  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
+</tips>
+'''
+
+[[pattern]]
+id = "authorized-amount-spend-consumes-the-only-output-without-continuing-it"
+programs = ["cases/authorized-amount-spend.toml"]
+pattern = '''
+<outcome> "accepted" </outcome>
+<published>
+  D:Bytes |-> ListItem(snapshot(_:Bytes, "stored-amount", .Set, _:Bytes, .List, newCoroutine))
+  E:Bytes |-> .List
+</published>
+<live> .Map </live>
+<tips> .Map </tips>
+'''

@@ -1,0 +1,594 @@
+[[pattern]]
+id = "per-instance-storage"
+programs = ["independent-methods"]
+pattern = '''
+<observations>
+  ListItem("state:a:0:suspended:1:stored_count:10")
+  ListItem("state:b:1:suspended:1:stored_count:20")
+  ListItem("result:0:17")
+  ListItem("state:a:0:suspended:1:stored_count:17")
+  ListItem("state:b:1:suspended:1:stored_count:20")
+  ListItem("result:1:17")
+  ListItem("state:a:0:suspended:1:stored_count:17")
+  ListItem("state:b:1:suspended:1:stored_count:17")
+</observations>
+'''
+
+[[pattern]]
+id = "independent-resumption-and-retirement"
+programs = ["interleaved-retirement"]
+pattern = '''
+<observations>
+  ListItem("method:a:special:false")
+  ListItem("result:0:13")
+  ListItem("state:a:0:suspended:2:stored_count:23")
+  ListItem("method:a:special:true")
+  ListItem("method:b:special:false")
+  ListItem("state:b:1:suspended:1:stored_count:20")
+  ListItem("state:b:1:suspended:2:stored_count:40")
+  ListItem("method:b:special:true")
+  ListItem("state:a:0:retired:0:stored_count:33")
+  ListItem("method:a:advance:false")
+  ListItem("method:a:special:false")
+  ListItem("result:1:36")
+  ListItem("state:b:1:suspended:2:stored_count:36")
+  ListItem("method:b:special:true")
+</observations>
+'''
+
+[[pattern]]
+id = "resume-first-snapshot"
+programs = ["reload-first-yield"]
+pattern = '''
+<observations>
+  ListItem("result:0:13")
+  ListItem("state:a:0:suspended:2:stored_count:23")
+  ListItem("state:a:2:suspended:1:stored_count:13")
+  ListItem("method:a:advance:true")
+  ListItem("method:a:special:false")
+  ListItem("state:b:1:suspended:1:stored_count:20")
+  ListItem("state:a:2:suspended:2:stored_count:23")
+  ListItem("result:2:23")
+  ListItem("state:b:1:suspended:1:stored_count:20")
+</observations>
+'''
+
+[[pattern]]
+id = "resume-second-snapshot"
+programs = ["reload-second-yield"]
+pattern = '''
+<observations>
+  ListItem("result:1:42")
+  ListItem("state:b:2:suspended:2:stored_count:40")
+  ListItem("method:b:special:true")
+  ListItem("result:2:40")
+  ListItem("result:2:39")
+  ListItem("state:b:2:retired:0:stored_count:59")
+  ListItem("method:b:special:false")
+  ListItem("state:a:0:suspended:1:stored_count:10")
+</observations>
+'''
+
+[[pattern]]
+id = "shared-public-method-result"
+programs = ["legacy-public-method"]
+pattern = '''
+<observations>
+  ListItem("result:0:15")
+  ListItem("state:counter:0:suspended:1:count:15")
+  ListItem("method:counter:add:true")
+  ListItem("method:counter:advance:true")
+  ListItem("method:counter:extra:false")
+</observations>
+'''
+
+[[pattern]]
+id = "checked-overflow-before-next-action"
+programs = ["checked-overflow-stops-driver"]
+pattern = '''
+<outcome> "trap" </outcome>
+<observations> ListItem("state:a:0:suspended:1:stored_count:9223372036854775807") </observations>
+'''
+
+[[pattern]]
+id = "independent-zero-initialization"
+programs = ["legacy-initial-storage"]
+pattern = '''
+<observations>
+  ListItem("state:a:0:retired:0:counter:1")
+  ListItem("state:a:0:retired:0:multiplier:0")
+  ListItem("state:b:1:retired:0:counter:0")
+  ListItem("state:b:1:retired:0:multiplier:1")
+</observations>
+'''
+
+[[pattern]]
+id = "shared-call-frames-preserve-caller-locals"
+programs = ["shared-script-and-method-frames"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:local_branch:i64:13")
+  ListItem("result:0:17")
+  ListItem("script:local_branch:i64:8")
+  ListItem("state:a:0:suspended:1:stored_count:17")
+</observations>
+'''
+
+[[pattern]]
+id = "mixed-u8-wrapping-result"
+programs = ["mixed-u8-wrapping-result"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:run:u8:0") </observations>'
+
+[[pattern]]
+id = "mixed-u8-checked-intermediate"
+programs = ["mixed-u8-checked-intermediate"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "mixed-u32-wrapping-result"
+programs = ["mixed-u32-wrapping-result"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:run:u32:0") </observations>'
+
+[[pattern]]
+id = "mixed-u32-checked-intermediate"
+programs = ["mixed-u32-checked-intermediate"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "source-unbound-name-diagnostic"
+programs = ["source-reject-unbound-name"]
+pattern = '<outcome> "unbound-name" </outcome>'
+
+[[pattern]]
+id = "source-branch-condition-type-diagnostic"
+programs = ["source-reject-non-boolean-condition"]
+pattern = '<outcome> "condition-not-bool" </outcome>'
+
+[[pattern]]
+id = "source-integer-literal-range-diagnostic"
+programs = ["source-reject-integer-literal-out-of-range"]
+pattern = '<outcome> "literal-out-of-range" </outcome>'
+
+[[pattern]]
+id = "local-narrow-result-observation"
+programs = ["local-narrow-result"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:narrow:u8:255") </observations>'
+
+[[pattern]]
+id = "local-narrow-trap-observation"
+programs = ["local-narrow-trap"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "local-child-shadow-observation"
+programs = ["local-child-shadow"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:shadow:i16:10") </observations>'
+
+[[pattern]]
+id = "local-child-reassign-observation"
+programs = ["local-child-reassign"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:shadow:i16:21") </observations>'
+
+[[pattern]]
+id = "local-later-assignment-observation"
+programs = ["local-later-assignment"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:later_assignment:bool:false") </observations>'
+
+[[pattern]]
+id = "local-default-integer-observation"
+programs = ["local-default-integer"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:default_integer:bool:true") </observations>'
+
+[[pattern]]
+id = "local-grouped-negation-observation"
+programs = ["local-grouped-negation"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:grouped_negation:i8:-127") </observations>'
+
+[[pattern]]
+id = "local-parameter-shadow-observation"
+programs = ["local-parameter-shadow"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:parameter_shadow:i8:2") </observations>'
+
+[[pattern]]
+id = "parenthesized-negation-reason"
+programs = ["source-reject-parenthesized-negation"]
+pattern = '<outcome> "literal-out-of-range" </outcome>'
+
+[[pattern]]
+id = "local-sibling-scope-reason"
+programs = ["source-reject-local-sibling-scope"]
+pattern = '<outcome> "unbound-name" </outcome>'
+
+[[pattern]]
+id = "local-type-conflict-reason"
+programs = ["source-reject-local-type-conflict"]
+pattern = '<outcome> "type-mismatch" </outcome>'
+
+[[pattern]]
+id = "immutable-assignment-reason"
+programs = ["source-reject-immutable-assignment"]
+pattern = '<outcome> "immutable-assignment" </outcome>'
+
+[[pattern]]
+id = "duplicate-local-reason"
+programs = ["source-reject-duplicate-local"]
+pattern = '<outcome> "duplicate-local" </outcome>'
+
+[[pattern]]
+id = "local-literal-out-of-range-reason"
+programs = ["source-reject-local-literal-out-of-range"]
+pattern = '<outcome> "literal-out-of-range" </outcome>'
+
+[[pattern]]
+id = "unsigned-negative-zero-reason"
+programs = ["source-reject-unsigned-negative-zero"]
+pattern = '<outcome> "unsigned-negation" </outcome>'
+
+[[pattern]]
+id = "local-radix-values-observation"
+programs = ["local-radix-values"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:radix_values:u16:251") </observations>'
+
+[[pattern]]
+id = "local-signed-radix-min-observation"
+programs = ["local-signed-radix-min"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:signed_radix_min:i8:-128") </observations>'
+
+[[pattern]]
+id = "local-nested-group-observation"
+programs = ["local-nested-group"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:nested_group:i8:-66") </observations>'
+
+[[pattern]]
+id = "integer-radix-upstream-result"
+programs = ["starstream-to-wasm/tests/inputs/integer_radix.star"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:main:i64:288") </observations>'
+
+[[pattern]]
+id = "signed-radices-in-mutable-local"
+programs = ["semantics/starstream-krs/kink/parameterized/radix-signed-binding.star"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:main:i64:-119") </observations>'
+
+[[pattern]]
+id = "lowercase-radix"
+programs = ["semantics/starstream-krs/kink/parameterized/lowercase-radix.star"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:example:i64:186") </observations>'
+
+[[pattern]]
+id = "tail-returns-branches-0"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#branches-0"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:branches:i64:10") </observations>'
+
+[[pattern]]
+id = "tail-returns-branches-1"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#branches-1"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:branches:i64:20") </observations>'
+
+[[pattern]]
+id = "tail-returns-chain-0"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#chain-0"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:chain:i64:10") </observations>'
+
+[[pattern]]
+id = "tail-returns-chain-1"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#chain-1"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:chain:i64:20") </observations>'
+
+[[pattern]]
+id = "tail-returns-chain-2"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#chain-2"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:chain:i64:30") </observations>'
+
+[[pattern]]
+id = "tail-returns-arms-0"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#arms-0"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:arms:i64:10") </observations>'
+
+[[pattern]]
+id = "tail-returns-arms-5"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#arms-5"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:arms:i64:20") </observations>'
+
+[[pattern]]
+id = "tail-returns-block-41"
+programs = ["semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#block-41"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:block:i64:42") </observations>'
+
+[[pattern]]
+id = "return-skips-remainder"
+programs = ["native-defect-return-unreachable-tail"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:skip_remainder:i64:42") </observations>'
+
+[[pattern]]
+id = "match-unsigned-first"
+programs = ["match-unsigned-first"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:match_integer:u8:10") </observations>'
+
+[[pattern]]
+id = "match-unsigned-hex"
+programs = ["match-unsigned-hex"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:match_integer:u8:20") </observations>'
+
+[[pattern]]
+id = "match-unsigned-binding"
+programs = ["native-defect-scalar-pattern-binding"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:match_integer:u8:39") </observations>'
+
+[[pattern]]
+id = "match-subject-traps"
+programs = ["match-subject-traps"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "match-true"
+programs = ["match-true"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:match_bool:i64:10") </observations>'
+
+[[pattern]]
+id = "match-false"
+programs = ["match-false"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:match_bool:i64:20") </observations>'
+
+[[pattern]]
+id = "match-missing-pattern-reason"
+programs = ["source-reject-match-missing-pattern"]
+pattern = '<outcome> "non-exhaustive-match" </outcome>'
+
+[[pattern]]
+id = "match-duplicate-pattern-reason"
+programs = ["source-reject-match-duplicate-pattern"]
+pattern = '<outcome> "unreachable-pattern" </outcome>'
+
+[[pattern]]
+id = "match-pattern-out-of-range-reason"
+programs = ["source-reject-match-pattern-out-of-range"]
+pattern = '<outcome> "literal-out-of-range" </outcome>'
+
+[[pattern]]
+id = "pattern-matched"
+programs = ["semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star#matched"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:matched:i64:42") </observations>'
+
+[[pattern]]
+id = "pattern-unmatched"
+programs = ["semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star#unmatched"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:unmatched:i64:7") </observations>'
+
+[[pattern]]
+id = "pattern-u8-hit"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-hit"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:u8_hit:i64:1") </observations>'
+
+[[pattern]]
+id = "pattern-u8-miss"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-miss"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:u8_miss:i64:0") </observations>'
+
+[[pattern]]
+id = "pattern-u32-above-i32-max"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u32-above-i32-max"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:u32_above_i32_max:i64:1") </observations>'
+
+[[pattern]]
+id = "pattern-u8-let-else"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-let-else"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:u8_let_else:i64:1") </observations>'
+
+[[pattern]]
+id = "let-else-fallthrough-reason"
+programs = ["source-reject-let-else-fallthrough"]
+pattern = '<outcome> "let-else-fallthrough" </outcome>'
+
+
+[[pattern]]
+id = "match-unsigned-default"
+programs = ["match-unsigned-default"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:match_integer:u8:0") </observations>'
+
+[[pattern]]
+id = "conditional-return-value-tail-rejected"
+programs = ["source-reject-conditional-return-with-value-tail"]
+pattern = '<outcome> "type-mismatch" </outcome>'
+
+[[pattern]]
+id = "upstream-tuple-sum"
+programs = ["semantics/starstream-krs/kink/parameterized/destructures-irrefutable-tuple.star#tuple-sum"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:tuple_sum:i64:42") </observations>'
+
+[[pattern]]
+id = "upstream-unit-match"
+programs = ["semantics/starstream-krs/kink/parameterized/unit-pattern-matches.star#unit-match"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:unit_match:i64:42") </observations>'
+
+[[pattern]]
+id = "nested-product-update"
+programs = ["nested-product-update"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:update_tuple:u8:15") </observations>'
+
+[[pattern]]
+id = "tuple-member-checked-trap"
+programs = ["tuple-member-checked-trap"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "tuple-member-checked-success"
+programs = ["tuple-member-checked-success"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:ignore_trapping_member:u8:10") </observations>'
+
+[[pattern]]
+id = "tuple-unit-member"
+programs = ["tuple-unit-member"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:tuple_contains_unit:i64:42") </observations>'
+
+[[pattern]]
+id = "tuple-pattern-arity-reason"
+programs = ["source-reject-tuple-pattern-arity"]
+pattern = '<outcome> "type-mismatch" </outcome>'
+
+[[pattern]]
+id = "tuple-equality-reason"
+programs = ["source-reject-tuple-equality"]
+pattern = '<outcome> "type-mismatch" </outcome>'
+
+[[pattern]]
+id = "unit-script-true"
+programs = ["unit-script-true"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:unit_result:unit") </observations>'
+
+[[pattern]]
+id = "unit-script-false"
+programs = ["unit-script-false"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:unit_result:unit") </observations>'
+
+[[pattern]]
+id = "tuple-script-boundary"
+programs = ["tuple-script-boundary"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rotated:tuple:[bool:true,u8:200]") </observations>'
+
+[[pattern]]
+id = "nested-tuple-script-boundary"
+programs = ["nested-tuple-script-boundary"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:nested_tuple:tuple:[tuple:[u32:4000000000,bool:true],i16:-16]") </observations>'
+
+[[pattern]]
+id = "legacy-add-mixed-sign"
+programs = ["starstream-to-wasm/tests/inputs/add.star#mixed-sign"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i64:5") </observations>'
+
+[[pattern]]
+id = "legacy-add-overflow"
+programs = ["starstream-to-wasm/tests/inputs/add.star#overflow"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "legacy-constant-overflow"
+programs = ["semantics/starstream-krs/kink/cases/add-overflow.star"]
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+
+[[pattern]]
+id = "legacy-unsigned-return"
+programs = ["semantics/starstream-krs/kink/cases/unsigned-return.star"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:example:u8:255") </observations>'
+
+[[pattern]]
+id = "legacy-if-expression"
+programs = ["starstream-to-wasm/tests/inputs/if_expression.star"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:main:i64:2") </observations>'
+
+[[pattern]]
+id = "legacy-if-elseif-else"
+programs = ["starstream-to-wasm/tests/inputs/if_elseif_else.star"]
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:main:unit") </observations>'
+
+[[pattern]]
+id = "constructor-increment-initial-storage"
+programs = ["starstream-to-wasm/tests/inputs/utxo_storage.star#increment"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("state:v:0:retired:0:counter:1")
+  ListItem("state:v:0:retired:0:multiplier:0")
+</observations>
+'''
+
+[[pattern]]
+id = "constructor-increment-initial-multiplier"
+programs = ["starstream-to-wasm/tests/inputs/utxo_storage.star#increment-mult"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("state:v:0:retired:0:counter:0")
+  ListItem("state:v:0:retired:0:multiplier:1")
+</observations>
+'''
+
+[[pattern]]
+id = "later-constructor-keeps-resource-wide-yield-number"
+programs = ["semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star#later"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("state:v:0:suspended:3:count:7") </observations>
+'''
+
+[[pattern]]
+id = "source-resource-resumes-and-retires-with-storage"
+programs = ["source-utxo-continuation"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("state:v:0:suspended:1:count:40")
+  ListItem("method:v:advance:true")
+  ListItem("result:0:41")
+  ListItem("state:v:0:suspended:2:count:43")
+  ListItem("method:v:read:true")
+  ListItem("state:v:0:retired:0:count:46")
+  ListItem("method:v:advance:false")
+</observations>
+'''
+
+[[pattern]]
+id = "source-resource-reload-restores-its-first-continuation"
+programs = ["source-utxo-replay"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("state:v:1:suspended:1:count:41")
+  ListItem("method:v:advance:true")
+  ListItem("result:1:41")
+  ListItem("state:v:1:suspended:2:count:43")
+</observations>
+'''
+
+[[pattern]]
+id = "resume-overflow-stops-before-the-next-inspection"
+programs = ["source-utxo-resume-overflow"]
+pattern = '''
+<outcome> "trap" </outcome>
+<observations> ListItem("state:v:0:suspended:1:count:9223372036854775807") </observations>
+'''
+
+[[pattern]]
+id = "storage-write-requires-the-declared-type"
+programs = ["source-reject-utxo-storage-type"]
+pattern = '<outcome> "type-mismatch" </outcome>'
+
+[[pattern]]
+id = "storage-write-requires-explicit-disclosure-of-a-private-constructor-argument"
+programs = ["source-reject-utxo-private-storage"]
+pattern = '<outcome> "explicit-disclosure-required" </outcome>'
+
+[[pattern]]
+id = "explicit-yield-advertises-its-abi-method"
+programs = ["starstream-to-wasm/tests/inputs/yield.star#suspend"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("lifecycle:v:0:suspended:1")
+  ListItem("method:v:foo:true")
+</observations>
+'''
+
+[[pattern]]
+id = "abi-resume-retires-and-clears-capabilities"
+programs = ["starstream-to-wasm/tests/inputs/yield.star#resume"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("method:v:foo:true")
+  ListItem("lifecycle:v:0:retired:0")
+  ListItem("method:v:foo:false")
+</observations>
+'''
+
+[[pattern]]
+id = "bare-yield-drops-the-explicit-abi-method"
+programs = ["semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("method:v:tick:true")
+  ListItem("lifecycle:v:0:suspended:2")
+  ListItem("method:v:tick:false")
+</observations>
+'''

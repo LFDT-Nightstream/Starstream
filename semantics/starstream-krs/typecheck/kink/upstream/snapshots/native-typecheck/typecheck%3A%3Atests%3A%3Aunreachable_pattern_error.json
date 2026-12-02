@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0028 (https://starstream.nightstream.dev/errors/E0028)\n\n  x unreachable pattern\n   ,-[test.star:6:9]\n 5 |         },\n 6 |         Option::None => {\n   :         ^^^^^^^^^^^^\n 7 |             1\n   `----\n  help: this pattern is already covered by previous patterns"
+  },
+  "end": "final"
+}

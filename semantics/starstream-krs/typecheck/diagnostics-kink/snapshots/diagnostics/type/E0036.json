@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0036 (https://starstream.nightstream.dev/errors/E0036)\n\n  x unknown interface `starstream:std/nonexistent`\n   ,-[/fixture/main.star:1:42]\n 1 | import { something } from starstream:std/nonexistent;\n   :                                          ^^^^^^^^^^^\n 2 | \n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0036"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "W0001 (https://starstream.nightstream.dev/warnings/W0001)\n\n  ! `disclose(...)` is unnecessary because the wrapped value is already public\n   ,-[test.star:7:19]\n 6 |     main fn update() {\n 7 |         counter = disclose(counter + 1);\n   :                   ^^^^^^^^^^^^^^^^^^^^^\n 8 |     }\n   `----\n  help: `disclose(...)` is redundant because the wrapped value is already public."
+  },
+  "end": "final"
+}

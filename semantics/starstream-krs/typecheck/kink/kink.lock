@@ -1,0 +1,194 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-krs:typed"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "starstream-to-wasm/tests/inputs/add.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "214f80f3044182f7a64491482a2f2aece1c0ecdc66801a633f14f703fab48376"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "starstream-to-wasm/tests/inputs/if_expression.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb47b42c1ed20a57af1aa8adfa3686cd690e5602092980e63c958f6db50c7105"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "45e7ed0b5498213c2fcfe909f35b6917cd9f7263c30195a8a9c029ae02f42e0f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5579fcea17180bf87952c607eaad4c0f974b565f999f46a2446d0da1c441abc7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f3eac5927f03b51ca24dba05cb82bf7021576f6e8d401cb14d7c3f2a2d8858a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5dc8fa6a2e23b2621f85621caaacc89c89edcc10190a05b56ac25d4efc258780"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "semantics/starstream-krs/kink/programs/scalar-locals.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "451b88b6040ab01bc189d066a1844a7c41e5d4e6998d2d2e1532b14452558062"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af525caefa7924aa61b1a41a2bcf5be29938b1f8ecfc76bcd205c798ca698a97"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "143a82ab539390392132f0069ae45ffc10689848d6b12dfa204700d8c8c6d53a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "native-defect-return-unreachable-tail"
+view = "typed-program"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edc9ae9821ccc3692d85148d68082c6da2781d47d2d9bcbd53d5bd5c62a27884"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typed-ast"
+view = "typed-program"
+required = true
+compared = 10
+agreeing = 10
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "addition-resolves-the-two-parameter-slots"
+status = "hit"
+witness = "starstream-to-wasm/tests/inputs/add.star"
+
+[[query.pattern]]
+id = "conditional-keeps-both-branches-and-else-if"
+status = "hit"
+witness = "starstream-to-wasm/tests/inputs/if_expression.star"
+
+[[query.pattern]]
+id = "overflowing-addition-retains-the-operation-and-exact-literals"
+status = "hit"
+witness = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
+
+[[query.pattern]]
+id = "unsigned-addition-retains-its-64-bit-width"
+status = "hit"
+witness = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+
+[[query.pattern]]
+id = "signed-negation-retains-its-operand-and-width"
+status = "hit"
+witness = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+
+[[query.pattern]]
+id = "signed-literal-retains-the-exact-minimum"
+status = "hit"
+witness = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+
+[[query.pattern]]
+id = "local-inference-and-assignment-resolve-to-the-same-slot"
+status = "hit"
+witness = "semantics/starstream-krs/kink/programs/scalar-locals.star"
+
+[[query.pattern]]
+id = "discarded-arithmetic-is-preserved-in-the-checked-body"
+status = "hit"
+witness = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+
+[[query.pattern]]
+id = "unit-branch-discards-the-expression-and-returns-unit"
+status = "hit"
+witness = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+
+[[query.pattern]]
+id = "return-ends-the-executable-body"
+status = "hit"
+witness = "native-defect-return-unreachable-tail"

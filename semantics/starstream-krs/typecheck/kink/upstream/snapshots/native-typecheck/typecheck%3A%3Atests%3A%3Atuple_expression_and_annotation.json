@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: swap => (bool, i64)\n  T-ReturnTail: match pair {\n    (a, b) => {\n        (b, a)\n    },\n} => (bool, i64)\n    T-Match: {pair: (i64, bool), swap: fn(pair: (i64, bool)) -> (bool, i64)} ⊢ match pair {\n    (a, b) => {\n        (b, a)\n    },\n} ⇒ (bool, i64)\n      T-Var: {pair: (i64, bool), swap: fn(pair: (i64, bool)) -> (bool, i64)} ⊢ pair ⇒ (i64, bool)\n      Unify-Tuple: (i64, bool) ~ (t3, t4) => {bool/t4, i64/t3}\n        Unify-Var: i64 ~ t3 => {i64/t3}\n        Unify-Var: bool ~ t4 => {bool/t4}\n      T-Tail: (b, a) => (bool, i64)\n        T-Tuple: {a: i64, b: bool, pair: (i64, bool), swap: fn(pair: (i64, bool)) -> (bool, i64)} ⊢ (b, a) ⇒ (bool, i64)\n          T-Var: {a: i64, b: bool, pair: (i64, bool), swap: fn(pair: (i64, bool)) -> (bool, i64)} ⊢ b ⇒ bool\n          T-Var: {a: i64, b: bool, pair: (i64, bool), swap: fn(pair: (i64, bool)) -> (bool, i64)} ⊢ a ⇒ i64\n    Unify-Tuple: (bool, i64) ~ (bool, i64) => {}\n      Unify-Const: bool ~ bool => {}\n      Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

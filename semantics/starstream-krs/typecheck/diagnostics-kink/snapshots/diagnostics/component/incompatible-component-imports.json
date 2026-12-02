@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x CompositionGraph::encode failed: ImportTypeMergeConflict { import: \"dep\",\n  | first: NodeId(NodeIndex(1)), second: NodeId(NodeIndex(2)), source:\n  | mismatched type for function result\n  | \n  | Caused by:\n  |     expected u32, found bool }",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "component:entry:composition-encoder"
+  }
+}

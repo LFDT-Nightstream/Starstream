@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0030 (https://starstream.nightstream.dev/errors/E0030)\n\n  x function expects 1 argument but 0 were provided\n   ,-[/fixture/main.star:6:5]\n 5 | fn test() {\n 6 |     Message::Ping();\n   :     ^^^^^^^^^^^^^^^\n 7 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0030"
+  }
+}

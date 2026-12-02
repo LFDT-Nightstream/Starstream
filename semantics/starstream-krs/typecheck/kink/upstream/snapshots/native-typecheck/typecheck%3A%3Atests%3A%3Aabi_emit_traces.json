@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: transfer => ()\n  T-Expr: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ emit Transfer(sender, to, amount); ⇒ ()\n    T-Call: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ emit Transfer(sender, to, amount) ⇒ ()\n      T-Var: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ Transfer ⇒ event(sender: i64, to: i64, amount: i64) -> ()\n      T-Var: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ sender ⇒ i64\n      Unify-Const: i64 ~ i64 => {}\n      T-Var: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ to ⇒ i64\n      Unify-Const: i64 ~ i64 => {}\n      T-Var: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ amount ⇒ i64\n      Unify-Const: i64 ~ i64 => {}\n  T-Expr: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ emit Log(amount); ⇒ ()\n    T-Call: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ emit Log(amount) ⇒ ()\n      T-Var: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ Log ⇒ event(message: i64) -> ()\n      T-Var: {amount: i64, sender: i64, to: i64, transfer: fn(sender: i64, to: i64, amount: i64) -> ()} ⊢ amount ⇒ i64\n      Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

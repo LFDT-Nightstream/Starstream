@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0049 (https://starstream.nightstream.dev/errors/E0049)\n\n  x only one method call is allowed on narrowed variable `x` (ABI `MyAbi`)\n    ,-[/fixture/main.star:9:9]\n  7 |     if x is MyAbi {\n  8 |         x.transfer(100);\n    :         ^^^^^^^|^^^^^^^\n    :                `-- first method call here\n  9 |         x.balance();\n    :         ^^^^^^^^^^^\n 10 |     }\n    `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0049"
+  }
+}

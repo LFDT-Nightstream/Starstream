@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: pick => A\n  T-ReturnTail: if (c) {\n    a\n} else {\n    b\n} => A\n    T-If: {a: A, b: B, c: bool, pick: fn(c: bool, a: A, b: B) -> A} ⊢ if (c) {\n    a\n} else {\n    b\n} ⇒ ()\n      T-Var: {a: A, b: B, c: bool, pick: fn(c: bool, a: A, b: B) -> A} ⊢ c ⇒ bool\n      Check-Bool: bool => ok\n      T-Tail: a => A\n        T-Var: {a: A, b: B, c: bool, pick: fn(c: bool, a: A, b: B) -> A} ⊢ a ⇒ A\n      T-Tail: b => B\n        T-Var: {a: A, b: B, c: bool, pick: fn(c: bool, a: A, b: B) -> A} ⊢ b ⇒ B\n      Unify-Record: A ~ B => {}\n        Unify-Const: i64 ~ i64 => {}\n        Unify-Const: bool ~ bool => {}\n    Unify-Const: A ~ A => {}"
+  },
+  "end": "final"
+}

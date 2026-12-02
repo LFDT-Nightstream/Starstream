@@ -1,5 +1,7 @@
 # KINK condition flips for Boolean parameters
 
+The reproducer below uses the former Starstream source definition. [Archived verdicts](legacy-execution.lock)
+
 The automatic condition-flip front end refuses a Boolean parameter used as both a function argument and its guard.
 The refusal is `not-judged`, with detail that no node holding the edited occurrences appears once in the equation text.
 

@@ -1,229 +1,274 @@
 # Starstream KRS semantics
 
-This package defines an executable fragment of Starstream in Rust using KRS.
-KINK builds the `main` definition, parses the corpus's `.star` files with its grammar, and searches for programs that distinguish the definition from mutations of its rules.
-The language rules come from the [Starstream specification](../../docs/language-spec.md#expressions).
+[Target architecture for review](docs/architecture.html#review) defines package ownership, handoffs, and the decisions to make before fan-out. [Transaction composition](docs/architecture.html#composition) shows the proposed shared fixture. [Traces and refinement](docs/architecture.html#traces) distinguishes KRS observations, interleaving replay, and native proving. [Editor tooling](docs/architecture.html#editor-tooling) covers the compiler AST and Tree-sitter grammars.
 
-## Scope
+The [Starstream integration machine](integration/src/lib.rs) embeds the interpreter’s guest state and drives execution cases.
+Its shared [evaluator](interpret/src/runtime.rs) runs scripts, helper functions, and UTXO methods with the same instructions and call frames.
+The [UTXO rules](interpret/src/runtime/utxo.rs) define instance storage and suspended activations.
+The [fixture driver](integration/src/testing/driver.rs) resolves test handles, saves snapshots, and records ordered observations.
 
-Each case invokes one coordination script, one test, or one exported UTXO constructor, or inspects a declaration-only component.
-The source may start with `contract;`.
+## Artifact pipeline
 
-- A script can return a Boolean, an integer, or unit.
-  The grammar covers Boolean literals, decimal, hexadecimal, octal, and binary integers, parentheses, checked `i64` addition, subtraction, multiplication and negation, floored division and remainder, comparison and equality, Boolean negation and short-circuit operators, conditional expressions with optional `else if` and `else`, and `error`.
-  Scripts bind scalar parameters from positional KINK inputs.
-  A script can accept a named record with scalar and composed fields and read those fields by name.
-  In `inputs.arguments`, a record argument uses `{ RecordValue = { fields = { amount = 6, price = -7 } } }`, with keys using the WIT field names.
-  Enum declarations include payload-free cases, single positional payloads, and named-field payloads.
-  Private functions can pass and return pairs, options, and results.
-  A `match` expression chooses the first matching arm and scopes its bindings to that arm.
-  Patterns cover integer and Boolean literals, wildcards, pairs, and nested variants.
-  A `let … else` block can bind a variant payload or return a fallback expression.
-  An optional argument uses `{ VariantValue = { ty = "Option", case = "Some", payload = -5 } }` for a present value and `{ VariantValue = { ty = "Option", case = "None", payload = "Unit" } }` for an absent one.
-  A result argument uses the same `VariantValue` representation with type `"Result"` and case `"Ok"` or `"Err"`.
-  A pair argument uses `{ TupleValue = { left = 22, right = true } }` and either member may itself be a pair.
-  Blocks support expression statements, `let` and `let mut` bindings, local assignment, and `while` loops.
-  Local annotations cover `bool`, `i32`, `i64`, `u8`, and `u16`, including range checks for integer initializers and updates to annotated slots.
-  Lexical scopes restore shadowed bindings while preserving writes to outer variables.
-  An evaluated error discards the pending computation.
-- A coroutine program declares one UTXO with a parameterless constructor and a public method whose body is `resume;`.
-  The constructor can read and write declared `i64` storage fields and suspend with `yield();`.
-  Each yield saves the remaining body, and each resume continues with the same storage.
-  The script binds the constructor's handle, can call the method repeatedly, and returns.
-  The final configuration distinguishes a live UTXO and its continuation, a consumed UTXO, and a call on a consumed handle.
-  A named test can also bind a constructor's handle, call its scalar public method with an argument, and resume the saved constructor more than once.
-  Public method calls use fresh locals and retain updates to UTXO storage.
-  A scalar public method can still access storage after its constructor returns, and a further resume produces a spent-handle outcome.
-  Constructor selection and terminal `if` branches preserve yield numbers assigned in source order.
-  Runtime evaluation of `disclose` returns the value of its operand.
-  See [UTXO methods and coroutine lifetimes](../../docs/language-spec.md#utxo-methods-and-coroutine-lifetimes).
-- A case can select a constructor in a standalone UTXO declaration via `inputs.constructor_entry`.
-  An ABI-yielding constructor can take an `i32` argument from `inputs.arguments`.
-  A case can call its yielded, parameterless ABI method via `inputs.method_entry`.
-  Resuming clears the active methods, and the next yield registers the methods available at that point.
-  Each invocation starts with zero-initialized `i64` storage.
-  The suspension index counts yield sites across the constructors in source order.
-  A constructor without storage can run a block that emits events or calls a private parameterless function.
-  A non-suspending constructor consumes the UTXO on completion.
-  A declaration-only case can compare a UTXO export without instantiating a UTXO.
-  `inputs.inspect_module = true` compares the script signatures that borrow generic or concrete UTXO resources.
-  The Score fixture models one UTXO with `u64` storage, assignment methods, suspension, and a method that emits a result and resumes the constructor.
-- A contract can use one named import from a relative `.star` path.
-  The helper can be a parameterless exported script, a private scalar function with parameters, or a UTXO with a parameterless constructor and a scalar public method.
-  The chain `Type::constructor().method()` runs the method in a fresh scope after the constructor yields.
-  Named lookup can scan a dependency with several private function declarations.
-  Calls evaluate arguments in caller scope and bind them in the helper's own scope.
-  A dependency that declares `contract;` is linked as an external component.
-  The entry can separately select its anonymous test with `inputs.script_entry = "$anonymous_test"`.
-  A named test is selected by its `starstream:test:` export ID.
-- An event ABI can declare an event with no parameters or with `bool`, `i32`, `i64`, `u8`, and `u32` parameters.
-  Emission evaluates each argument from left to right before recording the complete payload under its ABI and event names.
-  A trap during argument evaluation preserves earlier emissions and leaves the current event unrecorded.
-- A `try` block can handle a unit effect or an effect with one `u32` input and result. A handler can re-raise to an outer handler, including across a UTXO method call.
-  An explicit unit return unwinds its active `try` blocks. An effect with no matching handler ends with an `unhandled-effect` outcome.
-- A module can import `blockHeight` from `starstream:std/cardano`, call it in a script, and call a named script from another script in the module.
-  The corpus uses the Starstream runtime test host with height zero and observes each host invocation.
-- Token programs can mint, burn, and move a token between suspended UTXOs.
-  The KRS model and Wasmtime test host each assign run-local IDs in creation order.
-  The projection compares operations in order, final token holders and storage, and the state of each output when a script produces multiple UTXOs.
-  Attachment tracking follows the design of the fetched ledger token branch at the test-host boundary.
+For the scalar and unit-returning subset, each stage can be run separately from this directory.
 
-The corpus assumes well-typed names, calls, and assignments.
-Parameterized integer scripts with homogeneous signatures cover all eight integer widths in checked and wrapping mode.
-The cases compare signed floor division, unsigned truncating division, remainder, negation, minimum literals, and arithmetic whose result is discarded.
-Selected checked local bindings, parameterized effects, Score operations, and the hash-preimage fixture also exercise unsigned arithmetic.
-Internal functions can return pairs and variant values.
-The corpus exercises selected match and destructuring patterns, single ABI yields, and a single import per entry.
-The pattern cases include irrefutable tuple bindings, unit patterns, and integer literal matches and let-else.
-The return cases cover conditional branches, match arms, scoped blocks, and a return from a private function used as an operand in its caller.
-General Starstream typechecking and component-valued script results remain outside the definition.
-The resource observations come from the Starstream test host.
-Ledger transaction execution and proving remain outside the corpus.
-The model also checks selected compile-time errors.
-It checks direct `u8` return literals, a bare unbound name in a parameterless entry script, and the Wasm limit of 16 flat parameters for a scalar script in an imported helper module.
-For standalone scripts it also checks literal ranges and unsigned negation in typed local initializers and direct results.
-It also checks a direct call that passes an integer literal to a Boolean parameter in a dependency.
-For declaration-only UTXOs implementing a parameterless ABI method, it checks method names, arity, and unit or `i32` result types.
-It records one diagnostic per failing implementation in source order.
-The Rust integration tests pass the source cases through the repository's Starstream parser and typechecker and check the parse negatives with the same parser.
+```sh
+export KRS
+bun syntax/run.ts ../../starstream-to-wasm/tests/inputs/add.star |
+  bun typecheck/run.ts --ast |
+  bun interpret/run.ts '[{"CallScript":{"name":"add","arguments":[7,5]}}]'
+```
 
-## Compare with Starstream
+| Stage | Artifact or observation | Corpus |
+| --- | --- | --- |
+| `syntax/` | Source AST | [Parser comparison](syntax/kink/FLOW.toml) |
+| `typecheck/` | Shared `TypedProgram` terms defined in `typed-ast/` | [Typed artifact comparison](typecheck/kink/FLOW.toml) and [acceptance comparison](typecheck/acceptance-kink/FLOW.toml) |
+| `interpret/` | Results, traps, and ordered observations from checked artifacts | [Program comparison](interpret/kink/FLOW.toml) and [module graph comparison](interpret/kink/graph/FLOW.toml) |
 
-The required KINK `execution` projection compares the observable outcome, UTXO yield index, active methods and storage, export counts, resolved external contracts, record and variant schemas, inspected resource signatures, and ordered events with their typed payloads.
-Schemas and inspected script signatures come from the compiler's binary WIT metadata. The projection preserves declaration order and WIT names.
-The block-height observation counts calls made to the Wasmtime test host during script execution.
-For modeled rejections it compares the compiler phase, whether the error originates in the entry or dependency, and the diagnostic class.
-For multiple errors, the projection compares the ordered sequence of diagnostics joined by `|`.
-For the multifile type and Wasm code generation rejections, it includes the dependency's relative path and the source text selected by the primary label or compiler span.
-The native adapter records the compiler's original message alongside that comparison.
-The storage projection uses field positions in declaration order.
-Trapping executions leave no storage in the projection.
-The native adapter receives the source from KINK and runs Starstream's parser, typechecker, Wasm compiler, and Wasmtime runtime.
-It returns a parser or compiler rejection, a scalar return value, a trap, or a UTXO lifetime outcome.
-The suspended yield index comes from the native component's saved continuation.
+The interpreter corpus regenerates its input artifacts from the same source fixtures through the first two stages.
+The checked artifact comparison and interpreter comparison are separate from the root integration corpus.
 
-The corpus uses paths relative to the repository root so it can run upstream fixtures directly.
-The Wasm snapshot suite contains [40 standalone fixtures](../../starstream-to-wasm/tests/inputs/) and [8 multifile scenarios](../../starstream-to-wasm/tests/multifile/).
-The upstream suites check expected compiler diagnostics and generated Wasm alongside runtime results for declared tests.
-The differential corpus includes **all 40 standalone fixtures** and **all 8 multifile scenarios**.
-The [upstream integration assertion map](docs/upstream-assertions.toml) links the assertions in 80 Wasm integration tests and seven runtime tests to their corpus evidence.
-It records the argument matrices, diagnostic locations, and resource transitions exercised by each test.
-The [coverage audit](docs/open-coverage-audit.toml) records witnesses and dispositions against the original list of 295 open obligations.
-The [condition-flip report](docs/kink-condition-flips-definedness.md) gives reproducers for two additionally refused mutants.
-[`if_expression.star`](../../starstream-to-wasm/tests/inputs/if_expression.star) checks that an `else if` chain returns `2` as an `i64`.
-[`empty.star`](../../starstream-to-wasm/tests/inputs/empty.star), [`if_elseif_else.star`](../../starstream-to-wasm/tests/inputs/if_elseif_else.star), and [`while_simple.star`](../../starstream-to-wasm/tests/inputs/while_simple.star) check unit completion for an empty script, statement branches, and a loop with assignment.
-[`add.star`](../../starstream-to-wasm/tests/inputs/add.star) checks a mixed-sign sum and an overflow trap.
-[`error.star`](../../starstream-to-wasm/tests/inputs/error.star) checks unit completion below the threshold and a trap at the threshold.
-[`utxo_storage.star`](../../starstream-to-wasm/tests/inputs/utxo_storage.star) runs both exported constructors and compares the two-field storage record after each returns.
-[`utxo_storage_err.star`](../../starstream-to-wasm/tests/inputs/utxo_storage_err.star) checks the type error for reading UTXO storage from an unrelated entry script.
-[`utxo_nothing.star`](../../starstream-to-wasm/tests/inputs/utxo_nothing.star) checks that an empty declaration exports one UTXO type.
-[`events.star`](../../starstream-to-wasm/tests/inputs/events.star) runs the unit script and both named tests, including a test that calls the script, and compares both `i32` arguments of each emitted event.
-[`utxo_main_fn.star`](../../starstream-to-wasm/tests/inputs/utxo_main_fn.star) and [`utxo_fn.star`](../../starstream-to-wasm/tests/inputs/utxo_fn.star) run constructors that emit the same event directly and through a private function, respectively.
-Both consume their UTXO on completion.
-A metadata-only case for `utxo_fn.star` checks its exports and empty event log.
-[`yield.star`](../../starstream-to-wasm/tests/inputs/yield.star) checks constructor arguments, method registration at `yield(Foo)`, and consumption after calling `foo`.
-A local case resumes from an explicit ABI yield into a plain yield and checks that the ABI method is inactive at the second suspension.
-[`utxo_public.star`](../../starstream-to-wasm/tests/inputs/utxo_public.star) runs all five named tests for plain and explicit ABI yields, persistent storage across three yields, a nested yield in the second constructor, and constructor call chaining.
-[`utxo_impl_abi.star`](../../starstream-to-wasm/tests/inputs/utxo_impl_abi.star) checks that a valid implementation exports one UTXO method.
-[`utxo_impl_abi_err.star`](../../starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star) compares all four ordered diagnostics, including the method names, expected and actual arity, and result type mismatch.
-[`integer_radix.star`](../../starstream-to-wasm/tests/inputs/integer_radix.star) compares the result `288` from mixed-base literals and typed local initializers.
-Local cases also cover signed radix arithmetic, overflow in `u16` initialization and reassignment, and compile-time literal diagnostics.
-[`struct_definition.star`](../../starstream-to-wasm/tests/inputs/struct_definition.star) checks the declaration's record schema, including the WIT spelling of `w_z`.
-[`struct_param.star`](../../starstream-to-wasm/tests/inputs/struct_param.star) checks field reads through a record argument, a mixed-sign product, and a multiplication overflow trap.
-A local record case checks named lookup with asymmetric arithmetic and a Boolean field.
-[`blockheight.star`](../../starstream-to-wasm/tests/inputs/blockheight.star) selects each exported script and compares the height and the two host calls made by each entry point.
-[`enum_simple.star`](../../starstream-to-wasm/tests/inputs/enum_simple.star) checks the WIT case schema, and [`enum.star`](../../starstream-to-wasm/tests/inputs/enum.star) runs both original exports and compares their variant schema.
-[`let_else.star`](../../starstream-to-wasm/tests/inputs/let_else.star) runs with a present and an absent option. A local enum case also observes the selected branch and its payload.
-[`match_expression.star`](../../starstream-to-wasm/tests/inputs/match_expression.star) invokes its exported case and compares nested record and variant schemas from compiled WIT.
-[`option_result.star`](../../starstream-to-wasm/tests/inputs/option_result.star) runs with both incoming variants and exercises internal constructors, function calls, and matches.
-[`tuple.star`](../../starstream-to-wasm/tests/inputs/tuple.star) exercises tuples returned by private calls, nested tuple patterns, and literal and wildcard patterns.
-A local fixture observes both a swapped tuple return combined with a Result payload and the fallback branches.
-The five effect fixtures check ordered emissions, early return, parameterized results, an unhandled effect, nested re-raise, and handler lookup from a UTXO method to its caller.
-[`utxo_types.star`](../../starstream-to-wasm/tests/inputs/utxo_types.star) and [`if_abi.star`](../../starstream-to-wasm/tests/inputs/if_abi.star) check compile-time WIT signatures.
-The two `if_abi.star` execution cases give the original export a caller-created UTXO with or without the requested active method and compare the resulting `i32`.
-The provider files are in [`kink/support`](kink/support).
-The corpus checks that KRS and Wasmtime receive the same provider source. See the [file-backed source input request](docs/kink-file-backed-source-inputs.md).
-[`score.star`](../../starstream-to-wasm/tests/inputs/score.star) runs its named test, its exported script, a constructor suspension, and a finish/resume sequence. Its storage projection uses the Wasm signed bit pattern for each `u64` field.
-[`multiple_functions.star`](../../starstream-to-wasm/tests/inputs/multiple_functions.star) checks compilation of private declarations with zero coordination script exports.
-[`import_public_key.star`](../../starstream-to-wasm/tests/inputs/import_public_key.star) compares the imported record's compiled WIT and passes a public-key value to the original script.
-[`require_hash_preimage.star`](../../starstream-to-wasm/tests/inputs/require_hash_preimage.star) links the compiled SHA example and runs all three original tests.
-The comparison covers successful consumption, the mismatched preimage trap, and the suspended UTXO's storage and active method count.
-[`token_mint.star`](../../starstream-to-wasm/tests/inputs/token_mint.star) checks exported mint functions and executes a mint to observe token storage.
-[`token_mint_burn.star`](../../starstream-to-wasm/tests/inputs/token_mint_burn.star) compares the order of mint and burn and the emitted values.
-The host mint and reload cases read the token's storage before burning it, then compare the typed burn result and emitted event.
-Those cases and the cleanup check on the coordination script require an empty Wasmtime resource table, instance stack, and effect stack at the end of the call.
-[`token_attach.star`](../../starstream-to-wasm/tests/inputs/token_attach.star) runs the original named test and compares both suspended outputs and the identity of the token moved between them.
-Its host-input cases construct UTXOs and mint tokens before the script call, pass their handles as arguments, and check the instance and effect stacks afterward.
-A local regression moves one of two independently minted tokens and verifies both final holders.
-[`examples/score.star`](../../examples/score.star) compares the complete ordered storage record, continuation words, and active method hashes.
-Its replay case restores each pre-call snapshot in a fresh Wasmtime store, invokes the same method, and checks the restored result, storage, events, and cleanup against the live execution.
-The unsigned UTXO boundary cases compare signed storage words and unsigned arithmetic across the high bit.
-They also check faults in updates and in a resumed constructor.
-The flow passes each argument vector as `inputs.arguments` while reading the original source file.
-Local cases observe the final loop value and shadowing, integer comparisons, addition overflow, Boolean evaluation, UTXO lifetimes, and parse rejection.
+```sh
+KRS="$KRS" bun interpret/kink/generate.ts
+"$KRS" kink compare --corpus interpret/kink --locked --output text
+"$KRS" kink query --corpus interpret/kink --locked
+```
 
-The multifile cases compare [`entry_imports_helper`](../../starstream-to-wasm/tests/multifile/entry_imports_helper/) and [`importer_relative`](../../starstream-to-wasm/tests/multifile/importer_relative/) by invoking the entry script.
-They also invoke both exported scripts in [`helper_script_exported`](../../starstream-to-wasm/tests/multifile/helper_script_exported/).
-[`helper_type_error`](../../starstream-to-wasm/tests/multifile/helper_type_error/) checks an unsigned-negation error in the dependency.
-[`helper_codegen_error`](../../starstream-to-wasm/tests/multifile/helper_codegen_error/) checks the dependency's Wasm parameter-limit error after typechecking succeeds.
-[`cross_file_argument_label`](../../starstream-to-wasm/tests/multifile/cross_file_argument_label/) checks that the primary argument error belongs to the caller and that the secondary label points to the dependency's `bool` parameter.
-[`cross_contract`](../../starstream-to-wasm/tests/multifile/cross_contract/) checks the entry script's scalar result, the anonymous test's completion, and resolution of the separately compiled dependency.
-[`public_utxo`](../../starstream-to-wasm/tests/multifile/public_utxo/) checks a chained call to a public method on an imported UTXO, the constructor's saved yield index, and the event emitted by the named test.
-Local cases check emission order, WIT names, and event retention across traps in argument evaluation and constructors.
-A local dependency script with exactly 16 scalar parameters checks the supported Wasm ABI boundary.
-The pinned KINK version binds helper grammar text through `variables` and forwards the original helper file to the native adapter as typed bytes.
-A Rust corpus test checks that the grammar text matches the file byte for byte and that the configured path resolves to that file relative to the importer.
+`typecheck/` owns scalar source planning, type constraints, and construction of the shared typed AST.
+`interpret/` owns typed-input execution, guest state, and lowering to its internal instruction representation.
+The root integration definition combines those guest rules with fixture actions for resource lifecycle and native comparisons.
+The standalone interpreter takes invocations, while its KINK comparison uses the root adapter to carry source bytes alongside the generated typed input.
+The standalone checker emits typed ABI declarations and UTXOs for the slice with `i64` storage, linear constructors, bare and ABI-qualified yields, and scalar or unit methods.
+The typed interpreter lowers those terms to guest instructions and assigns continuation numbers.
+Resource KINK cases feed the generated typed input to the integration wrapper, which uses the same guest rules and adds fixture actions and native source transport.
+The existing direct source-to-image adapter still handles the wider historical corpus during migration.
+The graph checker now preserves module identities, dependency-only imports, and selected contract entries in `TypedModuleGraph`.
+The interpreter accepts the graph directly and selects a declared entry.
+It exposes scripts from the selected module and its reachable helper modules.
+Named linking for cross-module calls and resource types, and graph input to the Wasm backend, remain open.
+The [module graph execution flow](interpret/kink/graph/FLOW.toml) compares the generated graph’s execution with the native compiler’s multi-file path.
+The [KINK implementation fixture input request](docs/kink-implementation-fixture-inputs.md) describes how to pair the native source bundle with a checked artifact without adding it to the checker or interpreter’s inputs.
+Use `bun typecheck/run.ts --entry <entry.star>` for the source-to-graph entry point or `bun typecheck/run.ts --graph` for the serialized source graph.
+Use `bun syntax/module-graph.ts --workspace <directory>` to produce a source graph with every declared contract entry before checking that graph.
+Pipe the result to `bun interpret/run.ts --entry <module-id> '<actions-json>'`.
+The entry argument is optional for a graph with one declared entry.
 
-Parameterized `i64` cases compare checked subtraction and negation at the signed limits, quotient and remainder across operand signs, and a zero-divisor trap in a discarded expression.
+The interpreter’s [host rules](interpret/src/host.rs) publish a WIT function identity, evaluated arguments, the expected result type, and a request ID.
+The continuation stays with the guest while it waits.
+The standalone interpreter accepts scripted `HOST_REPLIES`.
+The [host KINK cases](interpret/kink/host/FLOW.toml) exercise pause, resume, and an invalid reply against a hand-authored typed artifact.
+The source checker resolves WIT imports against the supplied `WIT_BINDINGS` catalog and sends direct scalar runtime calls through the request/reply interface.
+Pass a catalog with `bun typecheck/run.ts --wit <catalog.json> <source.star>`.
+The [Cardano binding catalog](../cardano-ledger-krs/starstream-wit-bindings.json) lives beside the Starstream language workspace.
+Each embedding supplies its own catalog and host replies.
+The handoff includes an aliased import, a discarded host result, and a returned host result.
+The generated execution comparison pairs the source-backed Cardano case with Wasmtime and compares the ordered host calls and script result using the same replies.
+Nested host calls and broader WIT signatures remain open.
+The ledger client owns input reference lookup and transaction construction.
+The ledger server owns submission and persistent state.
+See the [client boundary](docs/architecture.html#transaction-mode).
 
-## Run the corpus
+## Syntax corpus
 
-From this directory, configure the local k-rust checkout at the commit pinned in `Cargo.toml` (Python 3.11+ and Cargo).
-The configure script builds the portable KINK-enabled CLI and writes a local Cargo patch so the KRS collector and the definition use the same facade crate.
-The hash-preimage cases read the same `sha256lib.wasm` artifact used by the upstream Wasm snapshot suite.
+The [syntax package](syntax/) owns the source grammar.
+The execution definition imports its `ast` facet.
+The standalone `parse` facet exposes the AST as an end cell and has a [KINK flow](syntax/kink/FLOW.toml) for comparing AST shape and parser rejection with the native compiler.
+
+After configuring KRS and building the native oracle as described below, run:
+
+```sh
+"$KRS" kink compare --corpus syntax/kink --locked --output text
+"$KRS" cases --package starstream-syntax --definition parse syntax/kink/cases/*.toml
+```
+
+## Source-to-image acceptance during migration
+
+The `starstream-krs:check` facet elaborates source or a serialized source AST using the same rules as `main`.
+Its [KINK flow](typecheck/acceptance-kink/FLOW.toml) compares acceptance and rejection with native type checking before Wasm lowering.
+Its successful result is still the execution image.
+
+```sh
+"$KRS" kink compare --corpus typecheck/acceptance-kink --locked --output text
+KRS="$KRS" bun typecheck/test-handoff.ts
+```
+
+## Typed artifact
+
+The [typed AST package](typed-ast/) owns the shared typed vocabulary.
+`starstream-typecheck:main` takes a parsed AST, solves types, and produces a `TypedProgram` for the scalar and UTXO slices.
+The artifact includes parameter and local slots, inferred widths, mutable bindings, assignments, expression statements, and scalar and unit return paths.
+The [typed artifact comparison](typecheck/kink/FLOW.toml) projects those fields, UTXO members, storage, and ABI names from the native typed AST.
+The checker reports forms outside the current artifact vocabulary as unsupported.
+`starstream-interpret:run` consumes the artifact directly.
+The scalar Wasm backend consumes the same artifact.
+
+```sh
+"$KRS" kink compare --corpus typecheck/kink --locked --output text
+"$KRS" kink query --corpus typecheck/kink --locked
+KRS="$KRS" bun typecheck/test-handoff.ts
+```
+
+## Wasm output
+
+The [Wasm package](emit-wasm/) consumes the shared scalar `TypedProgram` and emits core WebAssembly text and a WIT world.
+The Bun entry point uses `wasm-tools` to package and validate the component.
+The scalar backend lowers branches directly to structured Wasm and supports checked and wrapping arithmetic at all eight integer widths.
+The module graph, resource ABI, imports, and effects remain open in the Wasm backend.
+
+```sh
+KRS="$KRS" bun emit-wasm/build.ts ../../starstream-to-wasm/tests/inputs/add.star -o /tmp/add.wasm
+wasmtime run --invoke 'add(-8, 13)' /tmp/add.wasm
+bun install --frozen-lockfile
+KRS="$KRS" bun emit-wasm/kink/compare-execution.ts
+```
+
+The backend comparison reuses calls from existing KINK cases and their locked interpreter expectations. The current run has 223 native agreements and one separately reported unreachable-tail defect witness.
+It runs the emitted components with Wasmtime and compares the results and traps to the native compiler and runtime. [KINK component observer request](docs/kink-component-execution-observer.md)
+Run it after building the native oracle. The Bun script reads KINK’s TOML with BigInt support to preserve full-width integer arguments on both execution paths.
+
+## Upstream test migration
+
+The [architecture handoff cases](integration/kink/handoffs/README.md) use committed source inputs and provisional native oracles to review static, guest, ledger, and interleaving interfaces before package fan-out.
+
+The [native test census](docs/native-test-census.toml) is the baseline for the [KINK migration map](docs/kink-upstream-migration.toml).
+The map records applicable upstream selectors, their KINK observations, and pending projections independently of pass status.
+The [upstream syntax corpus](syntax/kink/upstream/FLOW.toml) includes parser acceptance cases, negative parser cases, and native parser snapshots.
+The [Bun importer](syntax/kink/upstream/generate-snapshots.ts) extracts source from upstream snapshots and places fragment tests inside a script so they can use the whole-file parser.
+The [upstream module-loader corpus](syntax/kink/module-graph-upstream/FLOW.toml) pins canonical imports, graph membership, contract entries, reachability, and resolution errors prior to typechecking.
+The [Tree-sitter sources](syntax/kink/tree-sitter-upstream/FLOW.toml) also exercise parser acceptance and rejection. The original concrete syntax trees remain linked from the migration map.
+The [upstream typecheck corpus](typecheck/kink/upstream/FLOW.toml) compares acceptance and pins the native single-file inference reports, diagnostics, and warnings.
+The [typechecking algorithm cases](typecheck/kink/algorithm-upstream/FLOW.toml) expose builtin package resolution, runtime signatures, and exhaustiveness through source-level witnesses.
+The [upstream workspace diagnostics corpus](typecheck/diagnostics-kink/upstream/FLOW.toml) preserves the native module-graph test workspaces. Its native observer stops after typechecking and records acceptance or the emitted diagnostics.
+The [upstream Wasm corpus](emit-wasm/kink/upstream/FLOW.toml) pins component WIT, core Wasm, expanded component metadata, and the codegen rejection from the native snapshots.
+The Wasm harness's [parser corpus](syntax/kink/wasm-upstream/FLOW.toml) pins the whole-program AST. Its [typechecker corpus](typecheck/diagnostics-kink/wasm-upstream/FLOW.toml) pins typed ASTs, inference traces, and type diagnostics.
+The [workspace graph corpus](syntax/kink/wasm-workspace-upstream/FLOW.toml) compares the recorded module count, topological order, contract entries, and import edges with their source spans.
+The [embedded test corpus](interpret/kink/upstream/FLOW.toml) pins ordered events, UTXO outputs, and runtime failures from the native snapshots. The migration map links these expectations to the corresponding source and test entry.
+The hash-preimage cases take the prebuilt `target/wasm32-unknown-unknown/release/sha256lib.wasm` from the repository, with an optional `STARSTREAM_UPSTREAM_SHA256LIB` override. The native observer reports `could-not-apply` if the library is unavailable.
+The [native interpreter unit cases](interpret/kink/native-interpreter/FLOW.toml) encode the original typed arithmetic and local-assignment assertions as interpreter inputs.
+The [native host and proof corpus](interpret/kink/native-upstream/FLOW.toml) preserves upstream assertions by invoking individual Rust harness selectors through a KINK snapshot projection.
+Each case resolves its inputs inside the original Rust test, including trace mutations, typed argument matrices, and nested workspace fixtures.
+This projection observes the native assertion verdict. Direct comparisons with KRS host state and interleaved traces still need semantic observers.
+
+The native harness projection reads a JSON manifest named by `STARSTREAM_NATIVE_TEST_BINARIES`.
+The manifest supplies `revision` and a `binaries` map from suite IDs to entries with the compiled test binary's absolute `path`.
+An entry's optional `allow_ignored` flag enables its ignored proof or Quint cases.
+The observer uses supplied binaries from the pinned revision. A missing suite or an unselected test yields `could-not-apply`.
+The migration map records the original snapshot and wrapper by native test selector.
+
+## Original corpus migration
+
+The [migration inventory](corpus-migration.ts) reads the exact `fbb7afd` manifest, assertions, and comparison lock from Git.
+It groups cases by their primary workstream and lists every stage that needs evidence for each case.
+
+```sh
+bun corpus-migration.ts
+bun corpus-migration.ts --workstream host-and-replay
+bun corpus-migration.ts --json
+```
+
+Reuse the source paths in the syntax corpus.
+Keep argument variants, expected observations, and dependency bindings from the original manifest for downstream flows.
+Use the manifest entry numbers in the inventory to locate those bindings.
+The inventory does not re-encode numeric inputs, since JavaScript numbers cannot represent every Starstream integer or resource identifier exactly.
+Use lossless typed input encodings when transporting these values through Bun.
+A comparison with the same case ID is a lead for auditing the migrated assertions.
+
+## Integration corpus
+
+The integration crate is the workspace member named `starstream-krs`.
+Its `kink/` flow covers cross-stage execution and retains earlier case IDs, including IDs that contain former fixture paths.
+The parser and checker own their source fixtures. The interpreter owns execution programs and authored resource images. The Wasm backend owns component shape fixtures.
+The native diagnostic corpus, its input definition, its observer and inventory audit live together under `typecheck/diagnostics-kink/`.
+The parser and typed-AST observers live in the KINK folders they serve. The shared oracle executable assembles those observers.
+The existing locks are preserved as recorded evidence. This layout move did not refresh them.
+
+The [KINK execution flow](integration/kink/FLOW.toml) runs the scalar arithmetic cases from Starstream source through independent KRS parsing and elaboration.
+The [UTXO frontend](integration/src/source/utxo.rs) builds storage and bare-yield continuations directly from source for the source-backed resource cases. The existing counter cases also exercise the evaluator from authored images.
+It covers checked and wrapping arithmetic at all eight integer widths, helper calls and caller locals, and interleaved execution, retirement, and reload of two UTXOs.
+The cases compare completion and ordered observations from the same driver actions.
+The [execution patterns](integration/kink/PATTERNS.toml) and [integer patterns](integration/kink/INTEGER-PATTERNS.toml) assert the expected outcomes independently of differential agreement.
+
+From the Starstream KRS workspace, configure the local k-rust checkout at the revision pinned in Cargo.toml. Configuration requires Bun and Cargo.
 
 ```sh
 K_RUST=../../../k-rust
-./configure "$K_RUST"
+bun configure.ts "$K_RUST"
 KRS="$K_RUST/target/debug/krs"
-
-cargo build --locked --manifest-path ../../Cargo.toml -p sha256lib --target wasm32-unknown-unknown --release
-cargo test --locked --test corpus
-cargo build --locked --features native-oracle --bin starstream-native-oracle --target-dir target
-"$KRS" kink check --corpus kink
-"$KRS" kink compare --corpus kink --locked --output text
-"$KRS" kink coverage --corpus kink --locked --output text
-"$KRS" kink query --corpus kink --lock kink/kink.lock --locked
-"$KRS" kink run --corpus kink --full --locked --output verdicts
+cargo test --locked -p starstream-krs --test corpus
+cargo build --locked -p starstream-krs --features native-oracle --bin starstream-native-oracle
+"$KRS" kink check --corpus integration/kink
+"$KRS" kink compare --corpus integration/kink --locked --output text
+"$KRS" kink query --corpus integration/kink --lock integration/kink/kink.lock --locked
+bun parity-status.ts
 ```
 
-Use `krs kink compare --corpus kink --locked --output json` to inspect per-case verdicts and the first difference for each mismatching projection.
-Use `krs kink coverage --corpus kink --tier 1 --output text` to check rule, guard, and syntax witnesses during development.
-`krs kink coverage --corpus kink` also runs automatic condition flips and refreshes the coverage lock.
-The pinned KRS compiler emits a signature-check warning for the `STRING.token2string` hook used by named test selection, event name conversion, and radix literal decoding.
+Source-backed UTXO execution covers mutable `i64` storage, constructor arguments, bare and explicit ABI yields, and public methods with zero parameters and unit or `i64` results.
+The driver compares zero-initialized fields, yield numbering across a resource’s constructors, method availability, retirement, and save/reload across stores.
+This UTXO frontend currently lowers to the interpreter image. The checker resolves zero-parameter ABI method declarations and implementations and attaches their capabilities only at yields that name the ABI. The standalone artifact pipeline now models this linear resource slice. Richer ABI signatures, resource operations inside coordination scripts, and component emission remain open.
 
-From the repository root, run the upstream suites covered by the assertion map with these commands.
+When changing execution behavior, update the corresponding source case and any authored image in the flow, assert the expected observations, and regenerate the comparison and query locks by running those commands without `--locked`.
+Use `kink coverage --corpus integration/kink --tier 1` to inspect rule, guard, and syntax reachability.
+
+Independent KRS parsing and source elaboration cover positional parameters, lexical locals, width inference, typed arithmetic, equality, discarded expressions, conditional branches, and explicit returns.
+Tail-position matches cover scalar literals and unit. Bindings cover nested irrefutable tuples and scalar literal `let … else`.
+KINK compares nested tuple arguments and results through the Wasm component script interface.
+The source-acceptance projection checks malformed syntax and static rejection separately from execution.
+The arithmetic corpus exercises all 287 mapped cases across the 70 native overflow tests.
+The current cases exercise all eight native return-path assertions and all eight assertions from the four native `let` pattern tests. [Upstream assertion map](docs/upstream-assertions.toml)
+The scalar-source milestone also requires correct tokenization of compact binary expressions and unary plus. [Native overflow tests](../../starstream-to-wasm/tests/overflow.rs) · [Assertion map](docs/upstream-assertions.toml) · [Numeric lexing](docs/semantics-review.md#numeric-lexing)
+
+The [upstream assertion audit](audit-upstream-assertions.ts) checks mapped case IDs against current locked comparisons, explicit expectations, and native harness passes.
+For a confirmed native failure, the same case supplies a native defect snapshot and an explicit KRS expectation for the specified behavior.
 
 ```sh
-cargo test --locked -p starstream-to-wasm --test overflow --test let_patterns --test return_paths --test multifile
-cargo test --locked -p starstream-runtime --test score --test token_attach --test token_mint_burn
+"$KRS" kink compare --corpus integration/kink --locked --output json > /tmp/starstream-compare.json
+"$KRS" kink query --corpus integration/kink --lock integration/kink/kink.lock --locked --no-explain > /tmp/starstream-query.json
+bun audit-upstream-assertions.ts /tmp/starstream-compare.json /tmp/starstream-query.json
 ```
 
-To trace a single execution and inspect its saved continuation, run:
+The [parity inventory](docs/parity-inventory.toml) records canonical evidence and pending obligations. Historical cases remain available as source fixtures. [Archived verdicts](docs/legacy-execution.lock) · [Dependency roadmap](docs/semantics-roadmap.toml) · [Semantics review](docs/semantics-review.md)
+Run `bun parity-status.ts --missing-historical` to list historical execution case IDs that lack a matching current execution verdict.
+
+The native baseline records how the scoped upstream suites ran at the pinned revision. Its census lists Rust harness outcomes, Wasm snapshot fixtures, and the embedded Starstream test entries they exercise. [Native baseline](docs/native-baseline.toml) · [Native test census](docs/native-test-census.toml)
+Run `bun native-census.ts <static-log> <runtime-log> [--boundary-log <path>]` to reconstruct the census from saved native test logs and the snapshot files.
+
+## Compiler diagnostic snapshots
+
+The [diagnostic inventory](docs/compiler-diagnostic-inventory.toml) records compiler error families and their fixtures.
+The [compiler diagnostic flow](typecheck/diagnostics-kink/FLOW.toml) sends fixture bytes to the native compiler through a typed KRS input definition.
+The oracle runs the normal module loading, typechecking, Wasm code generation, and component build pipeline.
+Fixtures with `workspace = true` compile contract entries in dependency order, as the workspace build does.
+The snapshot records the compiler's ordered diagnostic identifiers and its rendered text, including emitted labels, help, and related diagnostics.
+The renderer uses fixed-width, uncolored output and fixture paths rooted at `/fixture`.
+
+The compiler diagnostic inventory has the following results.
+
+| Phase | Covered / reachable | Excluded |
+| --- | ---: | ---: |
+| Parser | 17 / 17 | 1 |
+| Module loading | 5 / 5 | 0 |
+| Typechecking | 77 / 77 | 4 |
+| Wasm imports | 5 / 5 | 0 |
+| Wasm code generation | 11 / 11 | 21 |
+| Component build | 8 / 8 | 3 |
+
+The typechecking count includes 57 emitted codes and twenty additional obligations for diagnostic context, ordering, and source attribution.
+One Wasm import fixture covers both its type error code and its underlying import diagnostic, so 122 snapshots cover 123 obligations.
+The inventory groups payload substitutions under the same error code or message template.
+It records additional obligations where a change of phase, reported span, error order, or reported cause changes what the user can learn from the error.
+The exclusions cover unconstructed error kinds, defensive lowering checks, and failures that occur before an internal diagnostic can reach the compiler's output.
+Warnings, CLI usage and filesystem environment errors, compiler panics, runtime traps, and the validator's full message catalogue are outside the inventory.
+
+From the workspace, build the native oracle and run the locked diagnostic comparison.
 
 ```sh
-"$KRS" run --package starstream-krs --definition main --trace kink/cases/resume-once.star
+cargo build --locked -p starstream-krs --features native-oracle --bin starstream-native-oracle
+"$KRS" kink compare --corpus typecheck/diagnostics-kink --locked --output text
+bun typecheck/diagnostics-kink/audit.ts
 ```
 
-## Extend the specification and corpus
-
-1. Edit the grammar and rewrite rules in [src/lib.rs](src/lib.rs). Add a source program under [kink/cases](kink/cases) or a parse negative under [kink/invalid](kink/invalid). The file globs in [FLOW.toml](kink/FLOW.toml) pick them up. For an upstream fixture, list its repository-relative path in the flow.
-2. Add the program to a claim in [PATTERNS.toml](kink/PATTERNS.toml). For example, `resume-once.star` must reach a configuration holding a live UTXO with only `return;` left in its constructor.
-3. Add a plausible rule edit under [kink/mutations](kink/mutations). Use the emitted rule label and K text from [definition.k](kink/definition.k). Each mutation states the misunderstanding it represents and the verdict the corpus must produce.
-4. Run the checks above without `--locked`. Inspect open coverage obligations, refuted claims, and surviving mutations. Keep the regenerated `kink/definition.k` and [kink.lock](kink/kink.lock) with the change.
-5. Use `--locked` to check the recorded verdicts. To rerun the mutations from scratch, give `kink run` an empty `--cache` directory. The pinned KINK version's mutation `--verify` mode leaves projection verdicts undecided.
-
-KINK coverage counts obligations of this definition at the selected depth.
-The pattern queries check the semantic results of individual source programs, and the mutation run records which programs distinguish each edited rule.
-The [event condition-flip report](docs/kink-event-flips-open-application.md) describes concrete mutant executions that stop at an application with no matching equation.
-The [Boolean guard report](docs/kink-condition-flips-boolean-guards.md) records a front-end refusal when a Boolean parameter also serves as a guard.
+The audit checks declared type error codes, parser test and custom-error coverage, module and Wasm-import error kinds, and code generation and component diagnostic templates against the compiler source.
+It validates each recorded witness, snapshot, and locked rejection.
+During the inventory buildout, `bun typecheck/diagnostics-kink/audit.ts --progress` reports open entries and still checks recorded evidence.
+After adding or intentionally changing a fixture, capture its snapshot with `"$KRS" kink accept --corpus typecheck/diagnostics-kink --projection diagnostics --only CASE_ID`.
+Review the rendered output and then run the comparison without `--locked` to refresh its lock.
+For Wasm fixture changes, keep the source beside the binary and regenerate with `wasm-tools parse` for component text or `wasm-tools component embed` for a core WAT module plus WIT metadata.

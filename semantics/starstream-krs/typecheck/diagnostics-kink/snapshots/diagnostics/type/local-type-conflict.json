@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0006 (https://starstream.nightstream.dev/errors/E0006)\n\n  x binary `+` operands must match; found `u16` and `u8`\n   ,-[/fixture/main.star:4:5]\n 3 |     value = word;\n 4 |     value + byte\n   :     ^^|^^   ^^|^\n   :       |       `-- has type `u8`\n   :       `-- has type `u16`\n 5 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0006"
+  }
+}

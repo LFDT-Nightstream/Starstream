@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0043 (https://starstream.nightstream.dev/errors/E0043)\n\n  x return type not allowed on this function\n   ,-[/fixture/main.star:2:13]\n 1 | token MyToken {\n 2 |     mint fn mint() -> u32 {\n   :             ^^^^\n 3 |         0\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0043"
+  }
+}

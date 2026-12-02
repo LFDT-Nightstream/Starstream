@@ -1,5 +1,7 @@
 # KINK condition flips and derived definedness guards
 
+The reproducer below uses the former Starstream source definition. [Archived verdicts](legacy-execution.lock)
+
 KINK's automatic condition flips can propose a mutant whose definedness guards differ from the guards KRS derives for the edited rule.
 The judge refuses those candidates as `derived-mismatch`.
 Both refusals from the Starstream fixture parity baseline reproduce with the pinned k-rust revision `69d19e5b4a`.

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0002 (https://starstream.nightstream.dev/errors/E0002)\n\n  x variable `value` is already defined in this scope\n   ,-[/fixture/main.star:3:9]\n 1 | fn test() {\n 2 |     let value = 1;\n   :         ^^|^^\n   :           `-- previously defined here\n 3 |     let value = 2;\n   :         ^^^^^\n 4 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0002"
+  }
+}

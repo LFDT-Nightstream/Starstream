@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0051 (https://starstream.nightstream.dev/errors/E0051)\n\n  x `yield` can only be used inside a `main fn`\n   ,-[/fixture/main.star:3:22]\n 2 |     main fn new() { yield(); }\n 3 |     pub fn value() { yield(); }\n   :                      ^^^^^^^\n 4 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0051"
+  }
+}

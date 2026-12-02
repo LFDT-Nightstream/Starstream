@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "program.json" }
+ACTIONS = [
+  { CallScript = { name = "divide", arguments = [-3,16] } },
+  { CallScript = { name = "remainder", arguments = [-3,16] } },
+]

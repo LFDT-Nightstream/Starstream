@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0004 (https://starstream.nightstream.dev/errors/E0004)\n\n  x cannot assign to immutable variable `flag`\n   ,-[test.star:3:5]\n 1 | fn test() {\n 2 |     let flag = true;\n   :         ^^|^\n   :           `-- declared without `mut` here\n 3 |     flag = false;\n   :     ^^|^\n   :       `-- assigned here\n 4 | }\n   `----\n  help: consider changing `let` to `let mut`"
+  },
+  "end": "final"
+}

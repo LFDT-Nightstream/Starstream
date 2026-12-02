@@ -1,0 +1,136 @@
+[spec]
+krs = { package = "starstream-krs", definition = "check" }
+
+[corpus]
+root = "../../../.."
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/add.star"
+file = "starstream-to-wasm/tests/inputs/add.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/if_expression.star"
+file = "starstream-to-wasm/tests/inputs/if_expression.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+file = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+
+[[program]]
+id = "native-defect-return-unreachable-tail"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-unreachable-tail.star"
+
+[[program]]
+id = "native-defect-scalar-pattern-binding"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-pattern-binding.star"
+
+[[program]]
+id = "source-reject-unbound-name"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/unbound-name.star"
+
+[[program]]
+id = "source-reject-non-boolean-condition"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/non-boolean-condition.star"
+
+[[program]]
+id = "source-reject-integer-literal-out-of-range"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-literal-out-of-range.star"
+
+[[program]]
+id = "source-reject-parenthesized-negation"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/parenthesized-negation.star"
+
+[[program]]
+id = "source-reject-local-sibling-scope"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/local-sibling-scope.star"
+
+[[program]]
+id = "source-reject-local-type-conflict"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/local-type-conflict.star"
+
+[[program]]
+id = "source-reject-immutable-assignment"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/immutable-assignment.star"
+
+[[program]]
+id = "source-reject-duplicate-local"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/duplicate-local.star"
+
+[[program]]
+id = "source-reject-local-literal-out-of-range"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/local-literal-out-of-range.star"
+
+[[program]]
+id = "source-reject-unsigned-negative-zero"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/unsigned-negative-zero.star"
+
+[[program]]
+id = "source-reject-match-missing-pattern"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/match-missing-pattern.star"
+
+[[program]]
+id = "source-reject-match-duplicate-pattern"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/match-duplicate-pattern.star"
+
+[[program]]
+id = "source-reject-match-pattern-out-of-range"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/match-pattern-out-of-range.star"
+
+[[program]]
+id = "source-reject-let-else-fallthrough"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/let-else-fallthrough.star"
+
+[[program]]
+id = "source-reject-conditional-return-with-value-tail"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/conditional-return-with-value-tail.star"
+
+[[program]]
+id = "source-reject-tuple-pattern-arity"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/tuple-pattern-arity.star"
+
+[[program]]
+id = "source-reject-tuple-equality"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/tuple-equality.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+file = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/two-yielding-constructors.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/programs/source-utxo-continuation.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
+
+[[program]]
+id = "source-reject-utxo-storage-type"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/utxo-storage-type-mismatch.star"
+
+[[program]]
+id = "source-reject-utxo-private-storage"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/utxo-private-storage.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/yield.star"
+file = "starstream-to-wasm/tests/inputs/yield.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+file = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/abi-then-plain-yield.star"
+
+[[projection]]
+name = "source-acceptance"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["../../target/debug/starstream-native-oracle", "--check"]
+given = "inputs"
+omits = ["k", "image", "outcome"]
+views = [{ projection = "source-acceptance", required = true }]

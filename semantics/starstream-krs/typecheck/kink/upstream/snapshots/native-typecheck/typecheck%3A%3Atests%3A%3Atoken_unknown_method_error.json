@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0048 (https://starstream.nightstream.dev/errors/E0048)\n\n  x ABI `MyToken` has no method named `transfer`\n    ,-[test.star:12:7]\n 11 |     let t = MyToken::mint();\n 12 |     t.transfer(to);\n    :       ^^^^^^^^\n 13 | }\n    `----"
+  },
+  "end": "final"
+}

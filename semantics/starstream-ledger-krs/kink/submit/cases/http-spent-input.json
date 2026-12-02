@@ -1,0 +1,16 @@
+{
+  "Submit": {
+    "digest": {
+      "$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "inputs": [
+      {
+        "Genesis": {
+          "index": 0
+        }
+      }
+    ],
+    "outputs": [],
+    "genesis_authorized": true
+  }
+}

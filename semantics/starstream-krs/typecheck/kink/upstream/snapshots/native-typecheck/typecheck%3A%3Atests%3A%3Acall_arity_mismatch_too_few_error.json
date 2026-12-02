@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0030 (https://starstream.nightstream.dev/errors/E0030)\n\n  x function expects 2 arguments but 1 was provided\n   ,-[test.star:6:5]\n 5 | fn test() {\n 6 |     add(1);\n   :     ^^^^^^\n 7 | }\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "outcome": "returned",
+    "events": "[]",
+    "outputs": "[\n    Ok(\n        UtxoCtx {\n            methods: [\n                (\n                    10270437411857036182,\n                    11521531740810906571,\n                    17538181920428761180,\n                    16061404310442802309,\n                ),\n            ],\n            dropped: false,\n        },\n    ),\n]"
+  },
+  "end": "final"
+}

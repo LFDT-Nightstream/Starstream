@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0027 (https://starstream.nightstream.dev/errors/E0027)\n\n  x non-exhaustive match\n   ,-[test.star:2:5]\n 1 |     fn test(pair: (bool, bool)) -> i64 {\n 2 | ,->     match pair {\n 3 | |           (true, true) => {\n 4 | |               1\n 5 | |           },\n 6 | `->     }\n 7 |     }\n   `----\n  help: missing patterns:\n        - `(false, _)`\n        ensure all cases are covered or add a wildcard `_` pattern"
+  },
+  "end": "final"
+}

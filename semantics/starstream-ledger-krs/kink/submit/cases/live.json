@@ -1,0 +1,22 @@
+{
+  "$map": [
+    [
+      {"Genesis": {"index": 0}},
+      {
+        "Output": {
+          "coroutine": {"Genesis": {"index": 0}},
+          "output": {
+            "Snapshot": {
+              "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+              "instance": "meter",
+              "methods": {"$set": []},
+              "storage": {"$hex": "2a"},
+              "modules": [],
+              "input": "New"
+            }
+          }
+        }
+      }
+    ]
+  ]
+}

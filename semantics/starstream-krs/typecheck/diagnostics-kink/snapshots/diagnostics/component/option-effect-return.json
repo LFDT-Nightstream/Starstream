@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x ComponentEncoder::encode failed: failed to decode world from module\n  | \n  | Caused by:\n  |     0: module was not valid\n  |     1: failed to resolve import `starstream:effects/events::probe`\n  |     2: failed to validate import interface `starstream:effects/events`\n  |     3: type mismatch for function `probe`: expected `[I32] -> []` but\n  | found `[] -> [I32, I64]`",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "component:entry:component-encoder"
+  }
+}

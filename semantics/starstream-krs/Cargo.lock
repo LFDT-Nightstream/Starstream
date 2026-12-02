@@ -1495,23 +1495,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "starstream-diagnostic-input"
+version = "0.1.0"
+dependencies = [
+ "krs",
+]
+
+[[package]]
+name = "starstream-emit-wasm"
+version = "0.1.0"
+dependencies = [
+ "krs",
+ "starstream-syntax",
+ "starstream-typed-ast",
+]
+
+[[package]]
+name = "starstream-interpret"
+version = "0.1.0"
+dependencies = [
+ "krs",
+ "starstream-syntax",
+ "starstream-typed-ast",
+]
+
+[[package]]
 name = "starstream-krs"
 version = "0.1.0"
 dependencies = [
  "hex",
  "krs",
  "miette",
+ "serde",
  "serde_json",
  "sha2",
  "starstream-compiler",
+ "starstream-interpret",
  "starstream-runtime",
+ "starstream-syntax",
  "starstream-to-wasm",
+ "starstream-typecheck",
+ "starstream-typed-ast",
  "starstream-types",
  "tokio",
  "toml_edit",
  "tracing",
  "wasmtime",
- "wit-parser",
 ]
 
 [[package]]
@@ -1521,6 +1550,13 @@ dependencies = [
  "sha2",
  "tracing",
  "wasmtime",
+]
+
+[[package]]
+name = "starstream-syntax"
+version = "0.1.0"
+dependencies = [
+ "krs",
 ]
 
 [[package]]
@@ -1537,6 +1573,23 @@ dependencies = [
  "wasm-encoder 0.263.0",
  "wasmparser 0.263.0",
  "wit-component",
+]
+
+[[package]]
+name = "starstream-typecheck"
+version = "0.1.0"
+dependencies = [
+ "krs",
+ "starstream-syntax",
+ "starstream-typed-ast",
+]
+
+[[package]]
+name = "starstream-typed-ast"
+version = "0.1.0"
+dependencies = [
+ "krs",
+ "starstream-syntax",
 ]
 
 [[package]]

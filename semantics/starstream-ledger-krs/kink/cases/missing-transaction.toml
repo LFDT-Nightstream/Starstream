@@ -1,0 +1,6 @@
+[inputs]
+PGM = { GetInput = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } } } }
+
+[expect]
+halt = "stuck"
+class = "refused"

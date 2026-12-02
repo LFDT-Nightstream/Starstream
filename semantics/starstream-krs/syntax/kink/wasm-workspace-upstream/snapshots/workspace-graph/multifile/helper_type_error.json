@@ -1,0 +1,25 @@
+{
+  "cells": {
+    "module_count": 2,
+    "topological_order": [
+      0,
+      1
+    ],
+    "contract_entries": [
+      1
+    ],
+    "edges": {
+      "1": [
+        {
+          "definition": 1,
+          "target": 0,
+          "span": [
+            37,
+            60
+          ]
+        }
+      ]
+    }
+  },
+  "end": "final"
+}

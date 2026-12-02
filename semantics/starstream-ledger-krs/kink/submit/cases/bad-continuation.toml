@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "$data-file" = "bad-continuation.json" }
+LIVE = { "$data-file" = "live.json" }
+TIPS = { "$data-file" = "tips.json" }
+
+[expect]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+reason = "output-coroutine-mismatch"

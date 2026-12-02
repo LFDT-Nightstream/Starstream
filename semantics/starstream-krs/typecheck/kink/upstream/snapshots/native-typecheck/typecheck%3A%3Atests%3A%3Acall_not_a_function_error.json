@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0029 (https://starstream.nightstream.dev/errors/E0029)\n\n  x cannot call value of type `i64` as a function\n   ,-[test.star:3:5]\n 2 |     let value = 42;\n 3 |     value();\n   :     ^^^^^\n 4 | }\n   `----"
+  },
+  "end": "final"
+}

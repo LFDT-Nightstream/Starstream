@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "http-different-continuation-instance.json" }
+LIVE = { "$data-file" = "http-after-create-live.json" }
+TIPS = { "$data-file" = "http-after-create-tips.json" }
+PUBLISHED = { "$data-file" = "http-published.json" }
+
+[expect]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "output-coroutine-mismatch"

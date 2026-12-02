@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "outcome": "unhandled-effect",
+    "error": "effect not handled: foo::basic[]"
+  },
+  "end": "final"
+}

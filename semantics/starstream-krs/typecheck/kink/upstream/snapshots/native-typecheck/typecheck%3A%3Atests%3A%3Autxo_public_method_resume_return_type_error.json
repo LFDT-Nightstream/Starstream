@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0009 (https://starstream.nightstream.dev/errors/E0009)\n\n  x return type `()` does not match function signature `i64`\n   ,-[test.star:3:23]\n 2 |     main fn new() { yield(); }\n 3 |     pub fn value() -> i64 { resume; }\n   :                       ^^^\n 4 | }\n   `----"
+  },
+  "end": "final"
+}

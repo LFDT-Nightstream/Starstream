@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found 'l' expected '.', '(', '*', '/', '%', '+', '-', '<', '>', '=',\n        | '!', '&', '|', ';', or '}'\n         ,-[/fixture/main.star:1:27]\n       1 | script fn main() { call() let x = 1; }\n         :                           |\n         :                           `-- found 'l'\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "wit": {
+      "match_expression.star": "package root:component;\n\nworld root {\n  import starstream:std/builtin;\n  use starstream:std/builtin.{utxo as s-utxo, token as s-token};\n\n  record ctx {\n    x: s64,\n  }\n\n  variant thing {\n    wow(tuple<ctx>),\n    who,\n  }\n\n  variant foo {\n    bar(tuple<bool>),\n    baz(tuple<s64>),\n    thing(tuple<thing>),\n  }\n\n  variant message {\n    ping,\n    point(tuple<s64, s64>),\n  }\n\n  export get-bar: func();\n}\npackage starstream:std {\n  interface builtin {\n    resource utxo {\n      has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;\n    }\n\n    resource token;\n\n    attach: func(t: borrow<token>, u: borrow<utxo>);\n\n    push-effect-handler-frame: func(frame-id: u32);\n\n    add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);\n\n    pop-effect-handler-frame: func();\n  }\n}"
+    }
+  },
+  "end": "final"
+}

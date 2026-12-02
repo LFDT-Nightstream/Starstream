@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => i64\n  T-ReturnTail: match s {\n    Shape::Circle(radius) => {\n        radius\n    },\n    Shape::Rectangle { width, height } => {\n        width + height\n    },\n} => i64\n    T-Match: {s: Shape, test: fn(s: Shape) -> i64} ⊢ match s {\n    Shape::Circle(radius) => {\n        radius\n    },\n    Shape::Rectangle { width, height } => {\n        width + height\n    },\n} ⇒ i64\n      T-Var: {s: Shape, test: fn(s: Shape) -> i64} ⊢ s ⇒ Shape\n      Unify-Const: Shape ~ Shape => {}\n      T-Tail: radius => i64\n        T-Var: {radius: i64, s: Shape, test: fn(s: Shape) -> i64} ⊢ radius ⇒ i64\n      Unify-Const: Shape ~ Shape => {}\n      T-Tail: width + height => i64\n        T-Bin-Add: {height: i64, s: Shape, test: fn(s: Shape) -> i64, width: i64} ⊢ width + height ⇒ i64\n          T-Var: {height: i64, s: Shape, test: fn(s: Shape) -> i64, width: i64} ⊢ width ⇒ i64\n          T-Var: {height: i64, s: Shape, test: fn(s: Shape) -> i64, width: i64} ⊢ height ⇒ i64\n          Unify-Const: i64 ~ i64 => {}\n      Unify-Const: i64 ~ i64 => i64\n    Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

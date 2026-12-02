@@ -1,0 +1,27 @@
+{
+  "$map": [
+    [
+      {
+        "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      [
+        {
+          "Snapshot": {
+            "contract": {
+              "$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "instance": "stored-amount",
+            "methods": {
+              "$set": []
+            },
+            "storage": {
+              "$hex": "642a"
+            },
+            "modules": [],
+            "input": "New"
+          }
+        }
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+[inputs.PGM]
+"$text-file" = "../../../kink/parameterized/destructures-irrefutable-tuple.star"
+
+[expect]
+halt = "stuck"
+class = "finished"
+
+[expect.cells.k]
+"$seq" = []
+
+[expect.cells.ast.ScriptWithoutParameters]
+name = { "$token" = { "sort" = "Id", "text" = "tuple_sum" } }
+ty = "I64"
+
+[expect.cells.ast.ScriptWithoutParameters.body.LetProduct]
+pattern.Tuple = { first = { "$token" = { sort = "Id", text = "left" } }, rest = { "$token" = { sort = "Id", text = "right" } } }
+value.Tuple = { first = 20, rest = 22 }
+next.Add = { lhs = { "$token" = { sort = "Id", text = "left" } }, rhs = { "$token" = { sort = "Id", text = "right" } } }

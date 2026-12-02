@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let answer = 42; ⇒ i64\n    T-Int: {test: fn() -> ()} ⊢ 42 ⇒ i64\n  T-Let: {answer: i64, test: fn() -> ()} ⊢ let foo: i64 = 10; ⇒ i64\n    T-Int: {answer: i64, test: fn() -> ()} ⊢ 10 ⇒ i64\n    Unify-Var: i64 ~ i64 => {i64/t4}\n  T-Let: {answer: i64, foo: i64, test: fn() -> ()} ⊢ let bar: bool = false; ⇒ bool\n    T-Bool: {answer: i64, foo: i64, test: fn() -> ()} ⊢ false ⇒ bool\n    Unify-Const: bool ~ bool => {}\n  T-Let: {answer: i64, bar: bool, foo: i64, test: fn() -> ()} ⊢ let baz: i8 = 2; ⇒ i8\n    T-Int: {answer: i64, bar: bool, foo: i64, test: fn() -> ()} ⊢ 2 ⇒ i64\n    Unify-Var: i8 ~ i64 => {i8/t5}"
+  },
+  "end": "final"
+}

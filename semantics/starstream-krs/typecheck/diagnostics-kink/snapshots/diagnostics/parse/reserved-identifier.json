@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x keyword `while` cannot be used as an identifier\n         ,-[/fixture/main.star:1:24]\n       1 | script fn main() { let while = true; }\n         :                        ^^|^^\n         :                          `-- keyword `while` cannot be used as an\n      identifier\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:reserved-identifier"
+  }
+}

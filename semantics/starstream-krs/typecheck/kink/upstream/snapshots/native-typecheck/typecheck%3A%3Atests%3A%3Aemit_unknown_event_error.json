@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0001 (https://starstream.nightstream.dev/errors/E0001)\n\n  x unknown name `UnknownEvent`\n   ,-[test.star:2:10]\n 1 | fn main() {\n 2 |     emit UnknownEvent(42);\n   :          ^^^^^^^^^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

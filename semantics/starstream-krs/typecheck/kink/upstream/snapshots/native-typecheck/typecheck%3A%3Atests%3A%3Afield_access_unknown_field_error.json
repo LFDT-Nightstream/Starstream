@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0022 (https://starstream.nightstream.dev/errors/E0022)\n\n  x struct `Point` has no field named `y`\n    ,-[test.star:10:11]\n  9 | \n 10 |     point.y;\n    :           ^\n 11 | }\n    `----"
+  },
+  "end": "final"
+}

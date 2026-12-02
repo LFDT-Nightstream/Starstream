@@ -1,0 +1,465 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "parser::definition::import::tests::import_named"
+text = "import { blockHeight } from starstream:std/cardano;"
+
+[[program]]
+id = "parser::definition::import::tests::import_named_multiple"
+text = "import { blockHeight, now } from starstream:std/cardano;"
+
+[[program]]
+id = "parser::definition::import::tests::import_named_with_alias"
+text = "import { blockHeight as height } from starstream:std/cardano;"
+
+[[program]]
+id = "parser::definition::import::tests::import_namespace"
+text = "import context from starstream:std;"
+
+[[program]]
+id = "parser::definition::import::tests::import_path_named"
+text = 'import { add } from "./helpers/math.star";'
+
+[[program]]
+id = "parser::definition::import::tests::import_path_named_alias"
+text = 'import { add as plus } from "./helpers/math.star";'
+
+[[program]]
+id = "parser::definition::import::tests::import_named_trailing_comma"
+text = 'import { add, sub, } from "./helpers/math.star";'
+
+[[program]]
+id = "parser::definition::import::tests::import_path_namespace"
+text = 'import math from "./helpers/math.star";'
+
+[[program]]
+id = "parser::definition::import::tests::import_path_parent_relative"
+text = 'import { foo } from "../shared/util.star";'
+
+[[program]]
+id = "parser::definition::contract::tests::bare_contract"
+text = "contract;"
+
+[[program]]
+id = "parser::definition::contract::tests::contract_with_whitespace"
+text = "contract ;"
+
+[[program]]
+id = "parser::definition::contract::tests::rejects_missing_semicolon"
+text = "contract"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "parser::definition::abi::tests::public_function_modifier_rejected"
+text = "abi Extra { pub fn value(); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "parser::definition::function::tests::public_function_modifier_rejected"
+text = "pub fn value() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "parser::definition::utxo::tests::public_modifier_rejected_inside_abi_impl"
+text = "utxo Foo { impl Extra { pub fn value() {} } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "parser::definition::utxo::tests::public_modifier_rejected_on_main_function"
+text = "utxo Foo { pub main fn new() {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "parser::definition::token::tests::public_function_modifier_rejected"
+text = "token Foo { pub fn value() {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "parser::comment::tests::comment_span_includes_full_text"
+text = "/// This is a doc comment\ncontract;\n"
+
+[[program]]
+id = "parser::comment::tests::regular_comment_does_not_start_with_triple_slash"
+text = "// Regular comment\ncontract;\n"
+
+# BEGIN GENERATED PARSER SNAPSHOTS
+[[program]]
+id = "parser::definition::abi::tests::abi_empty"
+text = "abi Events {}"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_event_no_params"
+text = "abi Events {\n    event Ping();\n}\n"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_event_with_public_param"
+text = "abi Events {\n    event Transfer(pub sender: i64, to: i64);\n}\n"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_method_no_return_type"
+text = "abi MyAbi {\n    fn doSomething(x: i64);\n}\n"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_mixed_events_and_methods"
+text = "abi TokenAbi {\n    event Transfer(sender: i64, to: i64, amount: i64);\n    fn transfer(amount: i64) -> bool;\n    fn balance() -> i64;\n}\n"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_multiple_events"
+text = "abi Events {\n    event Transfer(sender: i64, to: i64, amount: i64);\n    event Log(message: i64);\n}\n"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_single_event"
+text = "abi Events {\n    event Transfer(sender: i64, to: i64);\n}\n"
+
+[[program]]
+id = "parser::definition::abi::tests::abi_with_method"
+text = "abi TokenAbi {\n    fn transfer(amount: i64) -> bool;\n}\n"
+
+[[program]]
+id = "parser::definition::enum_def::tests::enum_struct_variants"
+text = "enum Result { Ok { value: i64 }, Err { msg: i64 } }"
+
+[[program]]
+id = "parser::definition::enum_def::tests::enum_tuple_variants"
+text = "enum Option { Some(i64), None }"
+
+[[program]]
+id = "parser::definition::enum_def::tests::enum_unit_variants"
+text = "enum Color { Red, Green, Blue }"
+
+[[program]]
+id = "parser::definition::function::tests::function_script_export"
+text = "script fn main() {}"
+
+[[program]]
+id = "parser::definition::function::tests::function_simple"
+text = "fn foo() {}"
+
+[[program]]
+id = "parser::definition::function::tests::function_with_params"
+text = "fn add(a: i64, b: i64) -> i64 { a }"
+
+[[program]]
+id = "parser::definition::function::tests::function_with_public_param"
+text = "fn reveal(pub value: i64) -> i64 { value }"
+
+[[program]]
+id = "parser::definition::function::tests::function_with_tuple_types"
+text = "fn pair(input: (i64, bool)) -> (bool, i64) { input }"
+
+[[program]]
+id = "parser::definition::struct_def::tests::struct_multiple_fields"
+text = "struct Point { x: i64, y: i64 }"
+
+[[program]]
+id = "parser::definition::struct_def::tests::struct_single_field"
+text = "struct Point { x: i64 }"
+
+[[program]]
+id = "parser::definition::token::tests::token_empty"
+text = "token MyToken {}"
+
+[[program]]
+id = "parser::definition::token::tests::token_full"
+text = "token MyToken {\n    storage {\n        indexed let mut my_arbitrary_variable: u32;\n    }\n    mint fn my_mint_fn() {}\n    burn fn my_burn_fn() {}\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n    fn helper() {}\n}\n"
+
+[[program]]
+id = "parser::definition::token::tests::token_with_impl"
+text = "token MyToken {\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+
+[[program]]
+id = "parser::definition::token::tests::token_with_indexed_storage"
+text = "token MyToken {\n    storage {\n        indexed let mut my_arbitrary_variable: u32;\n        let mut plain_variable: u8;\n    }\n}\n"
+
+[[program]]
+id = "parser::definition::token::tests::token_with_mint_burn"
+text = "token MyToken {\n    mint fn my_mint_fn() {}\n    burn fn my_burn_fn() {}\n}\n"
+
+[[program]]
+id = "parser::definition::utxo::tests::utxo_empty"
+text = "utxo Counter {}"
+
+[[program]]
+id = "parser::definition::utxo::tests::utxo_with_public_methods"
+text = "utxo Foo {\n    main fn new() { yield(); }\n    pub fn value(pub x: i64) -> i64 { x }\n    pub fn advance() { resume; }\n}\n"
+
+[[program]]
+id = "parser::definition::utxo::tests::utxo_with_storage"
+text = "utxo Counter {\n    storage {\n        let mut count: i64;\n    }\n}\n"
+
+[[program]]
+id = "parser::expression::primary::disclose::tests::disclose_binary_expression"
+text = "script fn upstream_fixture() {\ndisclose(a + b)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::disclose::tests::disclose_identifier"
+text = "script fn upstream_fixture() {\ndisclose(x)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::emit_raise_runtime::tests::emit_no_args"
+text = "script fn upstream_fixture() {\n// Emit ping\nemit Ping()\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::emit_raise_runtime::tests::emit_with_args"
+text = "script fn upstream_fixture() {\n// Transfer event\nemit Transfer(sender, to, amount)\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::emit_raise_runtime::tests::raise_call"
+text = "script fn upstream_fixture() {\nraise blockHeight()\n}\n"
+
+[[program]]
+id = "parser::expression::primary::emit_raise_runtime::tests::raise_namespaced_call"
+text = "script fn upstream_fixture() {\nraise context::blockHeight()\n}\n"
+
+[[program]]
+id = "parser::expression::primary::emit_raise_runtime::tests::runtime_call"
+text = "script fn upstream_fixture() {\nruntime blockHeight()\n}\n"
+
+[[program]]
+id = "parser::expression::primary::emit_raise_runtime::tests::runtime_namespaced_call"
+text = "script fn upstream_fixture() {\nruntime context::blockHeight()\n}\n"
+
+[[program]]
+id = "parser::expression::primary::if_expr::tests::if_else"
+text = "script fn upstream_fixture() {\nif (flag) { let a = 1; } else { value = value + 1; }\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::if_expr::tests::if_else_if"
+text = "script fn upstream_fixture() {\nif (a) { 1 } else if (b) { 2 } else { 3 }\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::if_expr::tests::if_is_basic"
+text = "script fn upstream_fixture() {\nif x is MyAbi { 1 } else { 2 }\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::if_expr::tests::if_is_chain"
+text = "script fn upstream_fixture() {\nif x is AbiA { 1 } else if x is AbiB { 2 } else { 3 }\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::if_expr::tests::if_is_mixed"
+text = "script fn upstream_fixture() {\nif x is AbiA { 1 } else if (flag) { 2 } else { 3 }\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::boolean_literal"
+text = "script fn upstream_fixture() {\ntrue\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::identifier"
+text = "script fn upstream_fixture() {\nfoo\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::integer_literal"
+text = "script fn upstream_fixture() {\n42\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::integer_literal_binary"
+text = "script fn upstream_fixture() {\n0b1010\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::integer_literal_hex"
+text = "script fn upstream_fixture() {\n0xDeadBeef\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::integer_literal_huge_does_not_panic"
+text = "script fn upstream_fixture() {\n170141183460469231731687303715884105728\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::integer_literal_octal"
+text = "script fn upstream_fixture() {\n0o755\n}\n"
+
+[[program]]
+id = "parser::expression::primary::literal::tests::unit_literal"
+text = "script fn upstream_fixture() {\n()\n}\n"
+
+[[program]]
+id = "parser::expression::primary::match_expr::tests::match_anonymous_tuple_pattern"
+text = "script fn upstream_fixture() {\nmatch pair {\n    (a, (b, _)) => {\n        a\n    },\n}\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::match_expr::tests::match_expression"
+text = "script fn upstream_fixture() {\nmatch value {\n    Result::Ok(inner) => {\n        inner\n    },\n    Result::Err(reason) => {\n        reason\n    },\n}\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::struct_constructor::tests::struct_literal_expression"
+text = "script fn upstream_fixture() {\nPoint {\n    x: 10,\n    y: value + 1,\n}\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::block"
+text = "script fn upstream_fixture() {\n{ let mut a = 1; a = a + 1; }\n\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::enum_constructor_expression"
+text = "script fn upstream_fixture() {\nResult::Ok(answer)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::enum_constructor_unit"
+text = "script fn upstream_fixture() {\nOption::None\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::grouping"
+text = "script fn upstream_fixture() {\n(1 + 2)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::nested_tuple_expression"
+text = "script fn upstream_fixture() {\n((1, 2), 3)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::tuple_expression"
+text = "script fn upstream_fixture() {\n(1, true)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::tests::tuple_expression_trailing_comma"
+text = "script fn upstream_fixture() {\n(1, 2,)\n}\n"
+
+[[program]]
+id = "parser::expression::primary::yield_::tests::yield_no_abis"
+text = "script fn upstream_fixture() {\nyield()\n}\n"
+
+[[program]]
+id = "parser::expression::primary::yield_::tests::yield_trailing_comma"
+text = "script fn upstream_fixture() {\nyield(AbiA, AbiB,)\n}\n"
+
+[[program]]
+id = "parser::expression::tests::arithmetic_precedence"
+text = "script fn upstream_fixture() {\n1 + 2 * 3 - 4\n}\n"
+
+[[program]]
+id = "parser::expression::tests::field_access_chain"
+text = "script fn upstream_fixture() {\nstate.position.x\n}\n"
+
+[[program]]
+id = "parser::expression::tests::field_access_then_call"
+text = "script fn upstream_fixture() {\nobj.method(x)\n}\n"
+
+[[program]]
+id = "parser::expression::tests::function_call_chained_with_field"
+text = "script fn upstream_fixture() {\nfoo().bar\n}\n"
+
+[[program]]
+id = "parser::expression::tests::function_call_no_args"
+text = "script fn upstream_fixture() {\nfoo()\n}\n"
+
+[[program]]
+id = "parser::expression::tests::function_call_with_args"
+text = "script fn upstream_fixture() {\nadd(1, 2)\n}\n"
+
+[[program]]
+id = "parser::expression::tests::logical_chaining"
+text = "script fn upstream_fixture() {\n(1 < 2) && false || true\n}\n"
+
+[[program]]
+id = "parser::statement::tests::assignment"
+text = "script fn upstream_fixture() {\nvalue = value + 1;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::assignment_to_identifier_starting_with_let"
+text = "script fn upstream_fixture() {\nletter = 5;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::call_starting_with_emit"
+text = "script fn upstream_fixture() {\nemitter(1);\n}\n"
+
+[[program]]
+id = "parser::statement::tests::expression_statement"
+text = "script fn upstream_fixture() {\nvalue + 1;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::identifier_starting_with_return"
+text = "script fn upstream_fixture() {\nreturned;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::identifier_starting_with_true"
+text = "script fn upstream_fixture() {\ntrueish;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::let_binding"
+text = "script fn upstream_fixture() {\nlet answer = 42;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::let_else_pattern"
+text = "script fn upstream_fixture() {\nlet Result::Ok(value) = result else { return; };\n}\n"
+
+[[program]]
+id = "parser::statement::tests::let_mut_binding"
+text = "script fn upstream_fixture() {\nlet mut answer = 42;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::let_pattern"
+text = "script fn upstream_fixture() {\nlet (left, right) = pair;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::let_pub_binding"
+text = "script fn upstream_fixture() {\nlet pub answer = 42;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::let_pub_mut_binding"
+text = "script fn upstream_fixture() {\nlet pub mut answer = 42;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::return_with_value"
+text = "script fn upstream_fixture() {\nreturn flag;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::return_without_value"
+text = "script fn upstream_fixture() {\nreturn;\n}\n"
+
+[[program]]
+id = "parser::statement::tests::while_loop"
+text = "script fn upstream_fixture() {\nwhile (count < 10) { count = count + 1; }\n\n}\n"
+# END GENERATED PARSER SNAPSHOTS
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { include = [
+  "parser::definition::import::tests::import_named",
+  "parser::definition::import::tests::import_named_multiple",
+  "parser::definition::import::tests::import_named_with_alias",
+  "parser::definition::import::tests::import_path_named",
+  "parser::definition::import::tests::import_path_named_alias",
+  "parser::definition::import::tests::import_path_namespace",
+  "parser::definition::import::tests::import_path_parent_relative",
+  "parser::expression::primary::disclose::tests::disclose_binary_expression",
+  "parser::expression::primary::disclose::tests::disclose_identifier",
+  "parser::expression::primary::emit_raise_runtime::tests::runtime_call",
+  "parser::expression::primary::if_expr::tests::if_else_if",
+  "parser::expression::primary::literal::tests::boolean_literal",
+  "parser::expression::primary::literal::tests::identifier",
+  "parser::expression::primary::literal::tests::integer_literal",
+  "parser::expression::primary::literal::tests::integer_literal_binary",
+  "parser::expression::primary::literal::tests::integer_literal_hex",
+  "parser::expression::primary::literal::tests::integer_literal_octal",
+  "parser::expression::primary::literal::tests::unit_literal",
+  "parser::expression::primary::tests::grouping",
+  "parser::expression::primary::tests::nested_tuple_expression",
+  "parser::expression::primary::tests::tuple_expression",
+  "parser::expression::tests::arithmetic_precedence",
+  "parser::expression::tests::function_call_no_args",
+  "parser::statement::tests::assignment",
+  "parser::statement::tests::assignment_to_identifier_starting_with_let",
+  "parser::statement::tests::expression_statement",
+  "parser::statement::tests::identifier_starting_with_return",
+  "parser::statement::tests::identifier_starting_with_true",
+  "parser::statement::tests::return_with_value",
+  "parser::statement::tests::return_without_value",
+] }
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "acceptance", required = true }]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

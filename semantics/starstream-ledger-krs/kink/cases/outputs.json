@@ -1,0 +1,12 @@
+[
+  {
+    "Snapshot": {
+      "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "instance": "meter",
+      "methods": {"$set": []},
+      "storage": {"$hex": "2a"},
+      "modules": [],
+      "input": "New"
+    }
+  }
+]

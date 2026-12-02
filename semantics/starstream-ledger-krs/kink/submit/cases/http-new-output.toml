@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "$data-file" = "http-new-output.json" }
+LIVE = { "$data-file" = "http-fresh-live.json" }
+TIPS = { "$data-file" = "http-fresh-tips.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"

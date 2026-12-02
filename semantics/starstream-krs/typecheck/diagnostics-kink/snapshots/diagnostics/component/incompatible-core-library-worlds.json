@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x ComponentEncoder::library failed: failed to merge WIT packages of adapter\n  | `b` into main packages\n  | \n  | Caused by:\n  |     0: failed to merge WIT package sets together\n  |     1: failed to merge package `fixture:library` into existing copy\n  |     2: failed to merge interface `common`\n  |     3: mismatch in function `kind`\n  |     4: different function result types\n  |     5: different kinds of types",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "component:entry:library-encoder"
+  }
+}

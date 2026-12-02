@@ -1,0 +1,1189 @@
+# Expected results from the direct assertions in starstream-to-wasm/tests/overflow.rs.
+
+[[pattern]]
+id = "native-integer-001"
+pattern = '<outcome> "trap" </outcome> <observations> .List </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-max.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-min-minus-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-min-plus-min.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-large-positives.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-large-negatives.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-with-parameters.star#9223372036854775807,1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-with-parameters.star#-9223372036854775808,-1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#9223372036854775807,1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#-9223372036854775808,-1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-i64-min-minus-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-i64-min-minus-positive.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-i64-max-minus-negative.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-positive-minus-large-negative.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-negative-minus-positive.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-with-parameters.star#-9223372036854775808,1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-with-parameters.star#9223372036854775807,-1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-with-parameters.star#0,-9223372036854775808",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#9223372036854775807,-1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#-9223372036854775808,1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-i64-max-times-two.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-i64-min-times-neg-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-neg-one-times-i64-min.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-large-positive-values.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-large-negative-values.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-positive-negative-large.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-max-times-max.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-min-times-two.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-with-parameters.star#9223372036854775807,2",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-with-parameters.star#-9223372036854775808,-1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-with-parameters.star#-9223372036854775808,2",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#9223372036854775807,2",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#4611686018427387904,3",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#-9223372036854775808,-1",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#-1,-9223372036854775808",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-sub-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-sub-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-div-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-neg-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-sub-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-sub-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-div-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-neg-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-sub-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-sub-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-div-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-neg-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-sub-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-sub-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-div-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-neg-minimum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-sub-underflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-square-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-sub-underflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-square-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-sub-underflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-square-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-add-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-maximum-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-sub-underflow",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-square-overflow",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-add-trap",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-sub-trap",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-mul-trap",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-div-trap",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-rem-trap",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-neg-trap",
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-compare-trap",
+]
+
+[[pattern]]
+id = "native-integer-002"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-max-plus-zero.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-with-parameters.star#9223372036854775807,0",
+]
+
+[[pattern]]
+id = "native-integer-003"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-min-plus-zero.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-boundary-negative.star",
+]
+
+[[pattern]]
+id = "native-integer-004"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:-1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-max-plus-min.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-with-parameters.star#9223372036854775807,-9223372036854775808",
+]
+
+[[pattern]]
+id = "native-integer-005"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:9223372036854775806") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-max-minus-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-boundary-positive.star",
+]
+
+[[pattern]]
+id = "native-integer-006"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:-9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-min-plus-one.star",
+]
+
+[[pattern]]
+id = "native-integer-007"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:2000000000000000000") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mixed-signs.star",
+]
+
+[[pattern]]
+id = "native-integer-008"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-zero-plus-zero.star",
+]
+
+[[pattern]]
+id = "native-integer-009"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:300") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-small-positive.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-with-parameters.star#100,200",
+]
+
+[[pattern]]
+id = "native-integer-010"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_test:i64:-300") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-small-negative.star",
+]
+
+[[pattern]]
+id = "native-integer-011"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:check_add:i64:9223372036854775806") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#9223372036854775807,-1",
+]
+
+[[pattern]]
+id = "native-integer-012"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:check_add:i64:-9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#-9223372036854775808,1",
+]
+
+[[pattern]]
+id = "native-integer-013"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:check_add:i64:-1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#9223372036854775807,-9223372036854775808",
+]
+
+[[pattern]]
+id = "native-integer-014"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-max-minus-zero.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#9223372036854775807,0",
+]
+
+[[pattern]]
+id = "native-integer-015"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-zero-minus-zero.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-max-minus-max.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-min-minus-min.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#9223372036854775807,9223372036854775807",
+]
+
+[[pattern]]
+id = "native-integer-016"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:300") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-positive-minus-positive.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-negative-minus-negative.star",
+]
+
+[[pattern]]
+id = "native-integer-017"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:9223372036854775806") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-max-minus-positive.star",
+]
+
+[[pattern]]
+id = "native-integer-018"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:200") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#300,100",
+]
+
+[[pattern]]
+id = "native-integer-019"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:-100") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#0,100",
+]
+
+[[pattern]]
+id = "native-integer-020"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:test_sub:i64:9223372036854775806") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#9223372036854775807,1",
+]
+
+[[pattern]]
+id = "native-integer-021"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:test_sub:i64:-9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#-9223372036854775808,-1",
+]
+
+[[pattern]]
+id = "native-integer-022"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:test_sub:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#9223372036854775807,9223372036854775807",
+]
+
+[[pattern]]
+id = "native-integer-023"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:56088") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-small-values.star",
+]
+
+[[pattern]]
+id = "native-integer-024"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-zero-times-max.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-max-times-zero.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-min-times-zero.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#9223372036854775807,0",
+]
+
+[[pattern]]
+id = "native-integer-025"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-one-times-max.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-max-times-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#9223372036854775807,1",
+]
+
+[[pattern]]
+id = "native-integer-026"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:-1000") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-negative-one-times-positive.star",
+]
+
+[[pattern]]
+id = "native-integer-027"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:9223372030926249001") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-boundary-sqrt-max.star",
+]
+
+[[pattern]]
+id = "native-integer-028"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:5000") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-negative-times-negative.star",
+]
+
+[[pattern]]
+id = "native-integer-029"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:200") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#10,20",
+]
+
+[[pattern]]
+id = "native-integer-030"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_mul_test:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-min-times-one.star",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#-9223372036854775808,1",
+]
+
+[[pattern]]
+id = "native-integer-031"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:test_mul:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#9223372036854775807,0",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#0,9223372036854775807",
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#-9223372036854775808,0",
+]
+
+[[pattern]]
+id = "native-integer-032"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i8:127") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-033"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i8:127") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-maximum",
+]
+
+[[pattern]]
+id = "native-integer-034"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i8:127") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-035"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i8:-128") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-minimum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-036"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i8:-128") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-037"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i8:-127") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-negative-maximum",
+]
+
+[[pattern]]
+id = "native-integer-038"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i8:-128") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-div-minimum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-div-minimum",
+]
+
+[[pattern]]
+id = "native-integer-039"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i8:-127") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-neg-maximum",
+]
+
+[[pattern]]
+id = "native-integer-040"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i16:32767") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-041"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i16:32767") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-maximum",
+]
+
+[[pattern]]
+id = "native-integer-042"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i16:32767") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-043"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i16:-32768") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-minimum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-044"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i16:-32768") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-045"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i16:-32767") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-negative-maximum",
+]
+
+[[pattern]]
+id = "native-integer-046"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i16:-32768") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-div-minimum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-div-minimum",
+]
+
+[[pattern]]
+id = "native-integer-047"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i16:-32767") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-neg-maximum",
+]
+
+[[pattern]]
+id = "native-integer-048"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i32:2147483647") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-049"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i32:2147483647") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-maximum",
+]
+
+[[pattern]]
+id = "native-integer-050"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i32:2147483647") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-051"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i32:-2147483648") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-minimum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-052"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i32:-2147483648") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-053"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i32:-2147483647") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-negative-maximum",
+]
+
+[[pattern]]
+id = "native-integer-054"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i32:-2147483648") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-div-minimum",
+]
+
+[[pattern]]
+id = "native-integer-055"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i32:-2147483647") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-neg-maximum",
+]
+
+[[pattern]]
+id = "native-integer-056"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-057"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-maximum",
+]
+
+[[pattern]]
+id = "native-integer-058"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-059"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-minimum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-060"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-061"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:i64:-9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-negative-maximum",
+]
+
+[[pattern]]
+id = "native-integer-062"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-div-minimum",
+]
+
+[[pattern]]
+id = "native-integer-063"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i64:-9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-neg-maximum",
+]
+
+[[pattern]]
+id = "native-integer-064"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u8:255") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-065"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:u8:255") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-maximum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-maximum-product",
+]
+
+[[pattern]]
+id = "native-integer-066"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u8:255") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-067"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u8:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-sub-zero",
+]
+
+[[pattern]]
+id = "native-integer-068"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u16:65535") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-069"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:u16:65535") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-maximum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-maximum-product",
+]
+
+[[pattern]]
+id = "native-integer-070"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u16:65535") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-071"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u16:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-sub-zero",
+]
+
+[[pattern]]
+id = "native-integer-072"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u32:4294967295") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-073"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:u32:4294967295") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-maximum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-maximum-product",
+]
+
+[[pattern]]
+id = "native-integer-074"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u32:4294967295") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-075"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u32:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-sub-zero",
+]
+
+[[pattern]]
+id = "native-integer-076"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u64:18446744073709551615") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-077"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:mul:u64:18446744073709551615") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-maximum",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-maximum-product",
+]
+
+[[pattern]]
+id = "native-integer-078"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u64:18446744073709551615") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-079"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-sub-zero",
+]
+
+[[pattern]]
+id = "native-integer-080"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:min:i8:-128") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-min-i8.star#literal-min-minimum",
+]
+
+[[pattern]]
+id = "native-integer-081"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:min:i16:-32768") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-min-i16.star#literal-min-minimum",
+]
+
+[[pattern]]
+id = "native-integer-082"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:min:i32:-2147483648") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-min-i32.star#literal-min-minimum",
+]
+
+[[pattern]]
+id = "native-integer-083"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:min:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-min-i64.star#literal-min-minimum",
+]
+
+[[pattern]]
+id = "native-integer-084"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i8:127") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-085"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i8:-128") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-neg-minimum",
+]
+
+[[pattern]]
+id = "native-integer-086"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i8:-1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-div-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-negative-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-087"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i8:13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-rem-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-negative-positive",
+]
+
+[[pattern]]
+id = "native-integer-088"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i16:32767") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-089"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i16:-32768") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-neg-minimum",
+]
+
+[[pattern]]
+id = "native-integer-090"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i16:-1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-div-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-negative-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-091"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i16:13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-rem-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-negative-positive",
+]
+
+[[pattern]]
+id = "native-integer-092"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i32:2147483647") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-093"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i32:-2147483648") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-neg-minimum",
+]
+
+[[pattern]]
+id = "native-integer-094"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i32:-1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-div-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-negative-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-095"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i32:13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-rem-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-negative-positive",
+]
+
+[[pattern]]
+id = "native-integer-096"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:i64:9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-097"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:neg:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-neg-minimum",
+]
+
+[[pattern]]
+id = "native-integer-098"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i64:-1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-div-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-negative-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-099"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i64:13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-rem-floor",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-negative-positive",
+]
+
+[[pattern]]
+id = "native-integer-100"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u8:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-101"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u8:255") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-102"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u16:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-103"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u16:65535") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-104"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u32:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-105"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u32:4294967295") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-106"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:u64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#wrapping-add-maximum",
+]
+
+[[pattern]]
+id = "native-integer-107"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:sub:u64:18446744073709551615") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#wrapping-sub-minimum",
+]
+
+[[pattern]]
+id = "native-integer-108"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i8:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-positive-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-109"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i8:3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-positive-positive",
+]
+
+[[pattern]]
+id = "native-integer-110"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i8:-13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-111"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i8:-3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-112"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i8:-2") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-exact",
+]
+
+[[pattern]]
+id = "native-integer-113"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i8:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-exact",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-minimum",
+]
+
+[[pattern]]
+id = "native-integer-114"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i8:-64") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-115"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i8:1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-116"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i16:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-positive-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-117"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i16:3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-positive-positive",
+]
+
+[[pattern]]
+id = "native-integer-118"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i16:-13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-119"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i16:-3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-120"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i16:-2") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-exact",
+]
+
+[[pattern]]
+id = "native-integer-121"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i16:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-exact",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-minimum",
+]
+
+[[pattern]]
+id = "native-integer-122"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i16:-16384") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-123"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i16:1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-124"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i32:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-positive-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-125"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i32:3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-positive-positive",
+]
+
+[[pattern]]
+id = "native-integer-126"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i32:-13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-127"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i32:-3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-128"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i32:-2") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-exact",
+]
+
+[[pattern]]
+id = "native-integer-129"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i32:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-exact",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-minimum",
+]
+
+[[pattern]]
+id = "native-integer-130"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i32:-1073741824") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-131"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i32:1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-132"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-positive-positive",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-133"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i64:3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-positive-positive",
+]
+
+[[pattern]]
+id = "native-integer-134"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i64:-13") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-positive-negative",
+]
+
+[[pattern]]
+id = "native-integer-135"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i64:-3") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-negative-negative",
+]
+
+[[pattern]]
+id = "native-integer-136"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i64:-2") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-exact",
+]
+
+[[pattern]]
+id = "native-integer-137"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-exact",
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-minimum",
+]
+
+[[pattern]]
+id = "native-integer-138"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:i64:-4611686018427387904") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-139"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:i64:1") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-near-minimum",
+]
+
+[[pattern]]
+id = "native-integer-140"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u8:15") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#truncating-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-141"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:u8:15") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#truncating-rem-maximum",
+]
+
+[[pattern]]
+id = "native-integer-142"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u16:4095") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#truncating-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-143"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:u16:15") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#truncating-rem-maximum",
+]
+
+[[pattern]]
+id = "native-integer-144"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u32:268435455") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#truncating-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-145"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:u32:15") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#truncating-rem-maximum",
+]
+
+[[pattern]]
+id = "native-integer-146"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:div:u64:1152921504606846975") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#truncating-div-maximum",
+]
+
+[[pattern]]
+id = "native-integer-147"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:rem:u64:15") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#truncating-rem-maximum",
+]
+
+[[pattern]]
+id = "native-integer-148"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:add:i64:0") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-add-ordinary",
+]
+
+[[pattern]]
+id = "native-integer-149"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:-9223372036854775808") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-min-minus-zero.star",
+]
+
+[[pattern]]
+id = "native-integer-150"
+pattern = '<outcome> "completed" </outcome> <observations> ListItem("script:no_overflow_sub_test:i64:-9223372036854775807") </observations>'
+programs = [
+  "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-min-minus-negative.star",
+]
+

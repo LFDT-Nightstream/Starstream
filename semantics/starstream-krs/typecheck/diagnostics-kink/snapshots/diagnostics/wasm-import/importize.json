@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0060 (https://starstream.nightstream.dev/errors/E0060)\n\n  x error importing \"/fixture/conflict.wasm\"\n  |->   x error importizing WIT world: world export `value` conflicts with\n  |     | import of same name\n  |   \n  `-> world export `value` conflicts with import of same name\n   ,-[/fixture/conflict.wasm:1:1]\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:dependency:E0060:importize"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0002 (https://starstream.nightstream.dev/errors/E0002)\n\n  x variable `value` is already defined in this scope\n   ,-[test.star:4:12]\n 3 |     main fn new() { yield(); }\n 4 |     pub fn value() {}\n   :            ^^^^^\n 5 |     impl Extra { fn value() {} }\n   :                     ^^|^^\n   :                       `-- also defined here\n 6 | }\n   `----"
+  },
+  "end": "final"
+}

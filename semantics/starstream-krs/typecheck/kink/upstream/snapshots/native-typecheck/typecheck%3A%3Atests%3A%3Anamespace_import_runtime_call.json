@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: main => ()\n  T-Let: {main: fn() -> ()} ⊢ let x = runtime cardano::blockHeight(); ⇒ i64\n    T-Call: {main: fn() -> ()} ⊢ runtime cardano::blockHeight() ⇒ i64\n      T-Var: {main: fn() -> ()} ⊢ cardano::blockHeight ⇒ runtime fn() -> i64"
+  },
+  "end": "final"
+}

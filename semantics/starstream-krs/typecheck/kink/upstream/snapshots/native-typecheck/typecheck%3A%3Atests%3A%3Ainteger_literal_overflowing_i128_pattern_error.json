@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0044 (https://starstream.nightstream.dev/errors/E0044)\n\n  x integer literal `170141183460469231731687303715884105728` does not fit in type `i64`\n   ,-[test.star:3:9]\n 2 |     match x {\n 3 |         170141183460469231731687303715884105728 => { 1 },\n   :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 4 |         _ => { 0 },\n   `----"
+  },
+  "end": "final"
+}

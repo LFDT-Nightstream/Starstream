@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0044 (https://starstream.nightstream.dev/errors/E0044)\n\n  x integer literal `-129` does not fit in type `i8`\n   ,-[test.star:2:17]\n 1 | fn test() {\n 2 |     let x: i8 = -129;\n   :                 ^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

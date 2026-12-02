@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0061 (https://starstream.nightstream.dev/errors/E0061)\n\n  x `resume` can only be used inside a `utxo`\n   ,-[test.star:2:5]\n 1 | test \"resumes\" {\n 2 |     resume;\n   :     ^^^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

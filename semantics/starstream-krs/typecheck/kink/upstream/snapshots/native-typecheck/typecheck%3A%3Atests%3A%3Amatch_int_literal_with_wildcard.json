@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => i64\n  T-ReturnTail: match n {\n    0 => {\n        100\n    },\n    1 => {\n        200\n    },\n    _ => {\n        0\n    },\n} => i64\n    T-Match: {n: i64, test: fn(n: i64) -> i64} ⊢ match n {\n    0 => {\n        100\n    },\n    1 => {\n        200\n    },\n    _ => {\n        0\n    },\n} ⇒ i64\n      T-Var: {n: i64, test: fn(n: i64) -> i64} ⊢ n ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t3}\n      T-Tail: 100 => i64\n        T-Int: {n: i64, test: fn(n: i64) -> i64} ⊢ 100 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t5}\n      T-Tail: 200 => i64\n        T-Int: {n: i64, test: fn(n: i64) -> i64} ⊢ 200 ⇒ i64\n      Unify-Var: i64 ~ i64 => i64\n      T-Tail: 0 => i64\n        T-Int: {n: i64, test: fn(n: i64) -> i64} ⊢ 0 ⇒ i64\n      Unify-Var: i64 ~ i64 => i64\n    Unify-Var: i64 ~ i64 => {i64/t4}"
+  },
+  "end": "final"
+}

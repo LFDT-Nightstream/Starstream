@@ -1,0 +1,22 @@
+{
+  "$map": [
+    [
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "index": 0
+        }
+      },
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "index": 0
+        }
+      }
+    ]
+  ]
+}

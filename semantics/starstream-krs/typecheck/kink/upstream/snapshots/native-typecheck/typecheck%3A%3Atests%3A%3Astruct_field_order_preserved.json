@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let u = User {\n    name: 1,\n    age: 2,\n    email: 3,\n}; ⇒ User\n    T-StructLit: {test: fn() -> ()} ⊢ User {\n    name: 1,\n    age: 2,\n    email: 3,\n} ⇒ User\n      T-Int: {test: fn() -> ()} ⊢ 1 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t3}\n      T-Int: {test: fn() -> ()} ⊢ 2 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t4}\n      T-Int: {test: fn() -> ()} ⊢ 3 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t5}\n  T-Let: {test: fn() -> (), u: User} ⊢ let z = ZOrder {\n    z: 1,\n    a: 2,\n}; ⇒ ZOrder\n    T-StructLit: {test: fn() -> (), u: User} ⊢ ZOrder {\n    z: 1,\n    a: 2,\n} ⇒ ZOrder\n      T-Int: {test: fn() -> (), u: User} ⊢ 1 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t6}\n      T-Int: {test: fn() -> (), u: User} ⊢ 2 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t7}"
+  },
+  "end": "final"
+}

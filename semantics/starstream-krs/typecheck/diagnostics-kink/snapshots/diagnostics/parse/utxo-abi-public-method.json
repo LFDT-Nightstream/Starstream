@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found 'p' expected fn, or '}'\n         ,-[/fixture/main.star:3:25]\n       2 |\n       3 | utxo Foo { impl Extra { pub fn value() {} } }\n         :                         ^|^\n         :                          `-- found 'p'\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0060 (https://starstream.nightstream.dev/errors/E0060)\n\n  x error importing \"/fixture/types-only.wasm\"\n  `->   x cannot import `.wasm` file containing binary WIT only\n      \n   ,-[/fixture/types-only.wasm:1:1]\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:dependency:E0060:types-only"
+  }
+}

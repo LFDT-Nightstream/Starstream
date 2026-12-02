@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0019 (https://starstream.nightstream.dev/errors/E0019)\n\n  x field `x` is specified more than once\n   ,-[test.star:8:9]\n 6 |     Point {\n 7 |         x: 1,\n   :         |\n   :         `-- first used here\n 8 |         x: 2,\n   :         |\n   :         `-- duplicate\n 9 |     };\n   `----"
+  },
+  "end": "final"
+}

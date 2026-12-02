@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0005 (https://starstream.nightstream.dev/errors/E0005)\n\n  x unary `-` expects a signed integer type but found `bool`\n   ,-[test.star:2:16]\n 1 | fn test() {\n 2 |     let bad = -true;\n   :                ^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

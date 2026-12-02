@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x no callable found for function 5\n   ,-[/fixture/main.star:2:5]\n 1 | script fn run() -> i64 {\n 2 |     later()\n   :     ^^|^^\n   :       `-- no callable found for function 5\n 3 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:no callable found for function 5"
+  }
+}

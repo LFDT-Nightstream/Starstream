@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0008 (https://starstream.nightstream.dev/errors/E0008)\n\n  x expected type `i64`, found `bool`\n   ,-[/fixture/main.star:7:12]\n 6 |     Point {\n 7 |         x: true,\n   :         |  ^^|^\n   :         |    `-- has type `bool`\n   :         `-- has type `i64`\n 8 |     };\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0008"
+  }
+}

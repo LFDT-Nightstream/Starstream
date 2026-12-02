@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0001 (https://starstream.nightstream.dev/errors/E0001)\n\n  x unknown name `nonexistent`\n   ,-[test.star:4:22]\n 3 | fn main() {\n 4 |     let x = cardano::nonexistent();\n   :                      ^^^^^^^^^^^\n 5 | }\n   `----"
+  },
+  "end": "final"
+}

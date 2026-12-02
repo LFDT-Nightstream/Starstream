@@ -1,0 +1,79 @@
+# Provisional native references for review. Baselines are accepted after inspecting the captures.
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "checked/workspace"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }] }
+
+[[program]]
+id = "checked/incompatible-argument"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/rejected/root.star" }, entry_path = "rejected/root.star", workspace = true, fixture_paths = ["fixtures/callee.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }] }
+
+[[program]]
+id = "transaction/continue-a"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [7, 20, 40] }
+
+[[program]]
+id = "transaction/continue-b"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [8, 20, 40] }
+
+[[program]]
+id = "transaction/trap-after-update"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [10, 20, 40] }
+
+[[projection]]
+name = "source-graph"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["checked/workspace"] }
+
+[[implementation]]
+name = "native-source-graph"
+command = ["../../../target/debug/starstream-native-oracle", "--module-graph"]
+given = "inputs"
+views = [{ projection = "source-graph", required = true }]
+
+[[projection]]
+name = "checked-program"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["checked/*"] }
+
+[[implementation]]
+name = "native-checked-program"
+command = ["../../../target/debug/starstream-native-oracle", "--module-typecheck-snapshot"]
+given = "inputs"
+views = [{ projection = "checked-program", required = true }]
+
+[[projection]]
+name = "component-interface"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["checked/workspace"] }
+
+[[implementation]]
+name = "native-component-interface"
+command = ["../../../target/debug/starstream-native-oracle", "--component-wit"]
+given = "inputs"
+views = [{ projection = "component-interface", required = true }]
+
+[[projection]]
+name = "transaction-handoff"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["transaction/*"] }
+
+[[implementation]]
+name = "native-transaction-handoff"
+command = ["../../../target/debug/starstream-native-oracle", "--transaction-handoff"]
+given = "inputs"
+views = [{ projection = "transaction-handoff", required = true }]

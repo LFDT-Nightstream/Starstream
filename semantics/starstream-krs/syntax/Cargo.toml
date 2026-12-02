@@ -1,0 +1,20 @@
+[package]
+name = "starstream-syntax"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+
+[package.metadata.krs]
+k-namespace = "STARSTREAM-SYNTAX-TERMS"
+allow-raw-k = true
+
+[package.metadata.krs.definitions.ast]
+
+[package.metadata.krs.definitions.parse]
+cfg = ["syntax_mode=parse"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(syntax_mode, values("parse"))'] }

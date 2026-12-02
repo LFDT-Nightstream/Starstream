@@ -1,0 +1,626 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../.."
+
+[[program]]
+id = "parse/condition-without-parentheses"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/missing-condition-parens.star" } }
+
+[[program]]
+id = "type/E0044/unsigned-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-literal-out-of-range.star" } }
+
+[[program]]
+id = "type/E0001"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0001.star" } }
+
+[[program]]
+id = "type/E0002"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0002.star" } }
+
+[[program]]
+id = "type/E0003"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0003.star" } }
+
+[[program]]
+id = "type/E0004"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0004.star" } }
+
+[[program]]
+id = "type/E0005"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0005.star" } }
+
+[[program]]
+id = "type/E0006"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0006.star" } }
+
+[[program]]
+id = "type/E0007"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0007.star" } }
+
+[[program]]
+id = "type/E0008"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0008.star" } }
+
+[[program]]
+id = "type/E0009"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0009.star" } }
+
+[[program]]
+id = "type/E0010"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0010.star" } }
+
+[[program]]
+id = "type/E0011"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0011.star" } }
+
+[[program]]
+id = "type/E0012"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0012.star" } }
+
+[[program]]
+id = "type/E0013"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0013.star" } }
+
+[[program]]
+id = "type/E0014"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0014.star" } }
+
+[[program]]
+id = "type/E0015"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0015.star" } }
+
+[[program]]
+id = "type/E0016"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0016.star" } }
+
+[[program]]
+id = "type/E0017"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0017.star" } }
+
+[[program]]
+id = "type/E0018"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0018.star" } }
+
+[[program]]
+id = "type/E0019"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0019.star" } }
+
+[[program]]
+id = "type/E0020"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0020.star" } }
+
+[[program]]
+id = "type/E0021"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0021.star" } }
+
+[[program]]
+id = "type/E0022"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0022.star" } }
+
+[[program]]
+id = "type/E0025"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0025.star" } }
+
+[[program]]
+id = "type/E0027"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0027.star" } }
+
+[[program]]
+id = "type/E0028"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0028.star" } }
+
+[[program]]
+id = "type/E0029"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0029.star" } }
+
+[[program]]
+id = "type/E0030"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0030.star" } }
+
+[[program]]
+id = "type/E0031"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0031.star" } }
+
+[[program]]
+id = "type/E0035"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0035.star" } }
+
+[[program]]
+id = "type/E0036"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0036.star" } }
+
+[[program]]
+id = "type/E0037"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0037.star" } }
+
+[[program]]
+id = "type/E0038"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0038.star" } }
+
+[[program]]
+id = "type/E0039"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0039.star" } }
+
+[[program]]
+id = "type/E0042"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0042.star" } }
+
+[[program]]
+id = "type/E0043"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0043.star" } }
+
+[[program]]
+id = "type/E0045"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0045.star" } }
+
+[[program]]
+id = "type/E0046"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0046.star" } }
+
+[[program]]
+id = "type/E0047"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0047.star" } }
+
+[[program]]
+id = "type/E0048"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0048.star" } }
+
+[[program]]
+id = "type/E0049"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0049.star" } }
+
+[[program]]
+id = "type/E0051"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0051.star" } }
+
+[[program]]
+id = "type/E0052"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0052.star" } }
+
+[[program]]
+id = "type/E0053"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0053.star" } }
+
+[[program]]
+id = "type/E0054"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0054.star" } }
+
+[[program]]
+id = "type/E0055"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0055.star" } }
+
+[[program]]
+id = "type/E0056"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0056.star" } }
+
+[[program]]
+id = "type/E0057"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0057.star" } }
+
+[[program]]
+id = "type/E0058"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0058.star" } }
+
+[[program]]
+id = "type/E0061"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0061.star" } }
+
+[[program]]
+id = "type/E0063"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0063.star" } }
+
+[[program]]
+id = "type/E0023"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0023.star" } }
+
+[[program]]
+id = "type/E0024"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0024.star" } }
+
+[[program]]
+id = "type/E0040"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0040.star" } }
+
+[[program]]
+id = "type/E0041"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0041.star" } }
+
+[[program]]
+id = "type/E0062"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0062.star" } }
+
+[[program]]
+id = "type/E0060"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/main.star" }, fixture_paths = ["untyped.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/untyped.wasm" }] }
+
+[[program]]
+id = "module/missing-dependency"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/missing-dependency.star" } }
+
+[[program]]
+id = "module/non-relative-path"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/non-relative-path.star" } }
+
+[[program]]
+id = "module/unknown-extension"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/unknown-extension/main.star" }, fixture_paths = ["helper.txt"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/unknown-extension/helper.txt" }] }
+
+[[program]]
+id = "module/cyclic-imports"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/cyclic-imports/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/cyclic-imports/helper.star" }] }
+
+[[program]]
+id = "parse/dependency-syntax"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/parse/dependency-syntax/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/parse/dependency-syntax/helper.star" }] }
+
+[[program]]
+id = "parse/top-level-public-function"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/top-level-public-function.star" } }
+
+[[program]]
+id = "parse/abi-public-method"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/abi-public-method.star" } }
+
+[[program]]
+id = "parse/token-public-function"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/parse/token-public-function.star" } }
+
+[[program]]
+id = "parse/utxo-abi-public-method"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/utxo-abi-public-method.star" } }
+
+[[program]]
+id = "parse/utxo-public-constructor"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/parse/utxo-public-constructor.star" } }
+
+[[program]]
+id = "parse/contract-missing-semicolon"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/parse/contract-missing-semicolon.star" } }
+
+[[program]]
+id = "parse/reserved-identifier"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/reserved-identifier.star" } }
+
+[[program]]
+id = "parse/statement-missing-semicolon"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/statement-missing-semicolon.star" } }
+
+[[program]]
+id = "parse/unterminated-block"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/unterminated-block.star" } }
+
+[[program]]
+id = "parse/invalid-radix-digit"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/invalid-radix-digit.star" } }
+
+[[program]]
+id = "parse/unterminated-import-string"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/unterminated-import-string.star" } }
+
+[[program]]
+id = "codegen/dependency-abi-parameter-limit"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/main.star" }, fixture_paths = ["helpers/wide.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/helpers/wide.star" }] }
+
+[[program]]
+id = "type/E0060/decode-core"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/decode-core/main.star" }, fixture_paths = ["broken.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/decode-core/broken.wasm" }] }
+
+[[program]]
+id = "type/E0060/decode-component"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/decode-component/main.star" }, fixture_paths = ["broken.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/decode-component/broken.wasm" }] }
+
+[[program]]
+id = "type/cross-file-argument-label"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/main.star" }, fixture_paths = ["helpers/flags.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/helpers/flags.star" }] }
+
+[[program]]
+id = "type/E0060/types-only"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/types-only/main.star" }, fixture_paths = ["types-only.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0060/types-only/types-only.wasm" }] }
+
+[[program]]
+id = "wasm-import/importize"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/wasm-import/importize/main.star" }, fixture_paths = ["conflict.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/wasm-import/importize/conflict.wasm" }] }
+
+[[program]]
+id = "codegen/unknown-core-lowering"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/unknown-core-lowering.star" } }
+
+[[program]]
+id = "codegen/expression-unknown-name"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/expression-unknown-name.star" } }
+
+[[program]]
+id = "codegen/unsupported-function-pointer"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/unsupported-function-pointer.star" } }
+
+[[program]]
+id = "codegen/entry-abi-parameter-limit"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/helpers/wide.star" } }
+
+[[program]]
+id = "component/duplicate-export-name"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/duplicate-export-name.star" } }
+
+[[program]]
+id = "component/empty-variant"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/empty-variant.star" } }
+
+[[program]]
+id = "component/missing-library-export"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/missing-library-export/main.star" }, fixture_paths = ["library.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/missing-library-export/library.wasm" }] }
+
+[[program]]
+id = "component/incompatible-core-library-worlds"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/incompatible-core-library-worlds/main.star" }, fixture_paths = ["a.wasm", "b.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/incompatible-core-library-worlds/a.wasm" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/incompatible-core-library-worlds/b.wasm" }] }
+
+[[program]]
+id = "component/incompatible-component-imports"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/incompatible-component-imports/main.star" }, fixture_paths = ["a.wasm", "b.wasm"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/incompatible-component-imports/a.wasm" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/incompatible-component-imports/b.wasm" }] }
+
+[[program]]
+id = "codegen/invalid-field-target"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/invalid-field-target.star" } }
+
+[[program]]
+id = "component/resume-in-constructor"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/resume-in-constructor.star" } }
+
+[[program]]
+id = "codegen/assignment-unknown-name"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/assignment-unknown-name.star" } }
+
+[[program]]
+id = "codegen/forward-function-call"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/forward-function-call.star" } }
+
+[[program]]
+id = "component/option-effect-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/option-effect-return.star" } }
+
+[[program]]
+id = "type/unsigned-negation"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-negation.star" } }
+
+[[program]]
+id = "type/ordered-abi-errors"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star" } }
+
+[[program]]
+id = "type/dependency-unsigned-negation"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/main.star" }, fixture_paths = ["helpers/negate.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/helpers/negate.star" }] }
+
+[[program]]
+id = "codegen/imported-effect-handler"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/imported-effect-handler.star" } }
+
+[[program]]
+id = "codegen/generic-token-detach"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/generic-token-detach.star" } }
+
+[[program]]
+id = "codegen/cross-contract-upcast"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/cross-contract-upcast/main.star" }, workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/codegen/cross-contract-upcast/provider.star" }] }
+
+[[program]]
+id = "component/dependency-duplicate-export"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/dependency-duplicate-export/main.star" }, workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/dependency-duplicate-export/provider.star" }] }
+
+[[program]]
+id = "parse/contract-missing-semicolon-before-script"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/contract-missing-semicolon-before-script.star" } }
+
+[[program]]
+id = "parse/token-public-mint"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/token-public-mint.star" } }
+
+[[program]]
+id = "parse/utxo-public-main-with-yield"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/fixtures/invalid/utxo-public-main-with-yield.star" } }
+
+[[program]]
+id = "module/invalid-utf8"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/invalid-utf8/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/module/invalid-utf8/helper.star" }] }
+
+[[program]]
+id = "type/parenthesized-negation"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/parenthesized-negation.star" } }
+
+[[program]]
+id = "type/local-sibling-scope"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/local-sibling-scope.star" } }
+
+[[program]]
+id = "type/local-type-conflict"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/local-type-conflict.star" } }
+
+[[program]]
+id = "type/immutable-assignment"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/immutable-assignment.star" } }
+
+[[program]]
+id = "type/duplicate-local"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/duplicate-local.star" } }
+
+[[program]]
+id = "type/local-literal-out-of-range"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/local-literal-out-of-range.star" } }
+
+[[program]]
+id = "type/unsigned-negative-zero"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/unsigned-negative-zero.star" } }
+
+[[program]]
+id = "type/match-missing-pattern"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/match-missing-pattern.star" } }
+
+[[program]]
+id = "type/match-duplicate-pattern"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/match-duplicate-pattern.star" } }
+
+[[program]]
+id = "type/match-pattern-out-of-range"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/match-pattern-out-of-range.star" } }
+
+[[program]]
+id = "type/let-else-fallthrough"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/execution/let-else-fallthrough.star" } }
+
+[[program]]
+id = "type/conditional-return-with-value-tail"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/execution/conditional-return-with-value-tail.star" } }
+
+[[program]]
+id = "type/tuple-pattern-arity"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/tuple-pattern-arity.star" } }
+
+[[program]]
+id = "type/tuple-equality"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/tuple-equality.star" } }
+
+[[program]]
+id = "parse/internal-tuple-type"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/internal-tuple-type.star" } }
+
+[[program]]
+id = "type/utxo-storage-type-mismatch"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/utxo-storage-type-mismatch.star" } }
+
+[[program]]
+id = "type/utxo-private-storage"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/fixtures/utxo-private-storage.star" } }
+
+[[projection]]
+name = "diagnostics"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "starstream-compiler"
+command = ["../../target/debug/starstream-native-oracle", "--diagnostics"]
+given = "inputs"
+views = [{ projection = "diagnostics", required = true }]

@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "$data-file" = "continue.json" }
+LIVE = { "$data-file" = "live.json" }
+TIPS = { "$data-file" = "tips.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"

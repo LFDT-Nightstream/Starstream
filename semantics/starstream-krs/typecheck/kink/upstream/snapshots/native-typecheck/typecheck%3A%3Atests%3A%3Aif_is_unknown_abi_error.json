@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0047 (https://starstream.nightstream.dev/errors/E0047)\n\n  x unknown ABI type `NonExistentAbi`\n   ,-[test.star:2:13]\n 1 | fn test(x: Utxo) {\n 2 |     if x is NonExistentAbi {\n   :             ^^^^^^^^^^^^^^\n 3 |     }\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0037 (https://starstream.nightstream.dev/errors/E0037)\n\n  x unknown function `nonexistent` in `starstream:std/cardano`\n   ,-[test.star:1:10]\n 1 | import { nonexistent } from starstream:std/cardano;\n   :          ^^^^^^^^^^^\n 2 | \n   `----"
+  },
+  "end": "final"
+}

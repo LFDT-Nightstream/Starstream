@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: main => ()\n  T-Let: {main: fn() -> ()} ⊢ let x = 1; ⇒ i64\n    T-Int: {main: fn() -> ()} ⊢ 1 ⇒ i64\n  T-Let: {main: fn() -> (), x: i64} ⊢ let _y = disclose(x); ⇒ i64\n    T-Disclose: {main: fn() -> (), x: i64} ⊢ disclose(x) ⇒ i64\n      T-Var: {main: fn() -> (), x: i64} ⊢ x ⇒ i64"
+  },
+  "end": "final"
+}

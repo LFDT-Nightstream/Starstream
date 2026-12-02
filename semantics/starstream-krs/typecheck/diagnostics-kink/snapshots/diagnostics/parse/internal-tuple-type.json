@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found '(' expected identifier, ':', '<', or '{'\n         ,-[/fixture/main.star:1:33]\n       1 | script fn inspect() -> tupleType(memberType(i64, memberType(i64,\n      noMemberTypes))) {\n         :                                 |\n         :                                 `-- found '('\n       2 |     (1, 2)\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

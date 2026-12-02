@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0052 (https://starstream.nightstream.dev/errors/E0052)\n\n  x token `MyToken` must have at least one `mint fn`\n   ,-[test.star:1:7]\n 1 | token MyToken {\n   :       ^^^^^^^\n 2 |     impl Token {\n   `----"
+  },
+  "end": "final"
+}

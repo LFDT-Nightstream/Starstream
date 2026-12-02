@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x unknown name one\n   ,-[/fixture/main.star:6:13]\n 5 | script fn run() {\n 6 |     let f = one;\n   :             ^|^\n   :              `-- unknown name one\n 7 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:unknown name one"
+  }
+}

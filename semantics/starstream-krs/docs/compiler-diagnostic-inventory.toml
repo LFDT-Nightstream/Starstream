@@ -1,0 +1,843 @@
+# Diagnostic inventory for the pinned Starstream compiler baseline.
+# Entries without evidence or an exclusion remain open.
+schema = 1
+baseline = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+
+[[diagnostic]]
+id = "type:E0001"
+kind = "UnknownName"
+evidence = { case = "type/E0001", reason = "type:entry:E0001" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_variable_error.snap"
+
+[[diagnostic]]
+id = "type:E0002"
+kind = "Redeclaration"
+evidence = { case = "type/E0002", reason = "type:entry:E0002" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__redeclaration_error.snap"
+
+[[diagnostic]]
+id = "type:E0003"
+kind = "AssignmentMismatch"
+evidence = { case = "type/E0003", reason = "type:entry:E0003" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_let_annotation_error.snap"
+
+[[diagnostic]]
+id = "type:E0004"
+kind = "AssignmentToImmutable"
+evidence = { case = "type/E0004", reason = "type:entry:E0004" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_immutable_error.snap"
+
+[[diagnostic]]
+id = "type:E0005"
+kind = "UnaryMismatch"
+evidence = { case = "type/E0005", reason = "type:entry:E0005" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__negate_literal_inferred_unsigned_from_return_error.snap"
+
+[[diagnostic]]
+id = "type:E0006"
+kind = "BinaryOperandMismatch"
+evidence = { case = "type/E0006", reason = "type:entry:E0006" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_type_error.snap"
+
+[[diagnostic]]
+id = "type:E0007"
+kind = "ConditionNotBool"
+evidence = { case = "type/E0007", reason = "type:entry:E0007" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__condition_not_bool_error.snap"
+
+[[diagnostic]]
+id = "type:E0008"
+kind = "GeneralMismatch"
+evidence = { case = "type/E0008", reason = "type:entry:E0008" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__struct_literal_field_type_mismatch_error.snap"
+
+[[diagnostic]]
+id = "type:E0009"
+kind = "ReturnMismatch"
+evidence = { case = "type/E0009", reason = "type:entry:E0009" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__return_mismatch_error.snap"
+
+[[diagnostic]]
+id = "type:E0010"
+kind = "MissingReturn"
+evidence = { case = "type/E0010", reason = "type:entry:E0010" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__missing_return_error.snap"
+
+[[diagnostic]]
+id = "type:E0011"
+kind = "UnknownTypeAnnotation"
+evidence = { case = "type/E0011", reason = "type:entry:E0011" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_type_annotation_error.snap"
+
+[[diagnostic]]
+id = "type:E0012"
+kind = "TypeAlreadyDefined"
+evidence = { case = "type/E0012", reason = "type:entry:E0012" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__user_type_cannot_shadow_prelude.snap"
+
+[[diagnostic]]
+id = "type:E0013"
+kind = "FunctionAlreadyDefined"
+evidence = { case = "type/E0013", reason = "type:entry:E0013" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_function_error.snap"
+
+[[diagnostic]]
+id = "type:E0014"
+kind = "DuplicateStructField"
+evidence = { case = "type/E0014", reason = "type:entry:E0014" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_struct_field_error.snap"
+
+[[diagnostic]]
+id = "type:E0015"
+kind = "DuplicateEnumVariant"
+evidence = { case = "type/E0015", reason = "type:entry:E0015" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_enum_variant_error.snap"
+
+[[diagnostic]]
+id = "type:E0016"
+kind = "UnknownStruct"
+evidence = { case = "type/E0016", reason = "type:entry:E0016" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_struct_error.snap"
+
+[[diagnostic]]
+id = "type:E0017"
+kind = "UnknownNamespace"
+evidence = { case = "type/E0017", reason = "type:entry:E0017" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_enum_error.snap"
+
+[[diagnostic]]
+id = "type:E0018"
+kind = "UnknownStructField"
+evidence = { case = "type/E0018", reason = "type:entry:E0018" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_struct_field_error.snap"
+
+[[diagnostic]]
+id = "type:E0019"
+kind = "DuplicateStructLiteralField"
+evidence = { case = "type/E0019", reason = "type:entry:E0019" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_struct_literal_field_error.snap"
+
+[[diagnostic]]
+id = "type:E0020"
+kind = "MissingStructField"
+evidence = { case = "type/E0020", reason = "type:entry:E0020" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__struct_literal_missing_field_error.snap"
+
+[[diagnostic]]
+id = "type:E0021"
+kind = "FieldAccessNotStruct"
+evidence = { case = "type/E0021", reason = "type:entry:E0021" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__field_access_not_struct_error.snap"
+
+[[diagnostic]]
+id = "type:E0022"
+kind = "FieldAccessUnknownField"
+evidence = { case = "type/E0022", reason = "type:entry:E0022" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__field_access_unknown_field_error.snap"
+
+[[diagnostic]]
+id = "type:E0023"
+kind = "UnknownEnumVariant"
+evidence = { case = "type/E0023", reason = "type:entry:E0023" }
+
+[[diagnostic]]
+id = "type:E0024"
+kind = "EnumPayloadMismatch"
+evidence = { case = "type/E0024", reason = "type:entry:E0024" }
+
+[[diagnostic]]
+id = "type:E0025"
+kind = "PatternEnumMismatch"
+evidence = { case = "type/E0025", reason = "type:entry:E0025" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__pattern_enum_mismatch_error.snap"
+
+[[diagnostic]]
+id = "type:E0027"
+kind = "NonExhaustiveMatch"
+evidence = { case = "type/E0027", reason = "type:entry:E0027" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_bool_literal_non_exhaustive.snap"
+
+[[diagnostic]]
+id = "type:E0028"
+kind = "UnreachablePattern"
+evidence = { case = "type/E0028", reason = "type:entry:E0028" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_unit_then_wildcard_unreachable_error.snap"
+
+[[diagnostic]]
+id = "type:E0029"
+kind = "NotAFunction"
+evidence = { case = "type/E0029", reason = "type:entry:E0029" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_not_a_function_error.snap"
+
+[[diagnostic]]
+id = "type:E0030"
+kind = "ArityMismatch"
+evidence = { case = "type/E0030", reason = "type:entry:E0030" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_payload_mismatch_error.snap"
+
+[[diagnostic]]
+id = "type:E0031"
+kind = "ArgumentTypeMismatch"
+evidence = { case = "type/E0031", reason = "type:entry:E0031" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_argument_type_mismatch_error.snap"
+
+[[diagnostic]]
+id = "type:E0032"
+kind = "UnknownEvent"
+exclusion = "The compiler does not construct UnknownEvent. Event calls use shared function lookup, which emits E0001 for the same source failure."
+
+[[diagnostic]]
+id = "type:E0033"
+kind = "EventArityMismatch"
+exclusion = "The compiler does not construct EventArityMismatch. Event calls use the shared argument-count check and emit E0030."
+
+[[diagnostic]]
+id = "type:E0034"
+kind = "EventArgumentTypeMismatch"
+exclusion = "The compiler does not construct EventArgumentTypeMismatch. Event calls use shared argument unification and emit E0031."
+
+[[diagnostic]]
+id = "type:E0035"
+kind = "UnknownImportPackage"
+evidence = { case = "type/E0035", reason = "type:entry:E0035" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_import_package_error.snap"
+
+[[diagnostic]]
+id = "type:E0036"
+kind = "UnknownImportInterface"
+evidence = { case = "type/E0036", reason = "type:entry:E0036" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_import_interface_error.snap"
+
+[[diagnostic]]
+id = "type:E0037"
+kind = "UnknownImportFunction"
+evidence = { case = "type/E0037", reason = "type:entry:E0037" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_import_function_error.snap"
+
+[[diagnostic]]
+id = "type:E0038"
+kind = "EmitRaiseRuntimeUnneeded"
+evidence = { case = "type/E0038", reason = "type:entry:E0038" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__runtime_requires_runtime_error.snap"
+
+[[diagnostic]]
+id = "type:E0039"
+kind = "EmitRaiseRuntimeNeeded"
+evidence = { case = "type/E0039", reason = "type:entry:E0039" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__runtime_without_keyword_error.snap"
+
+[[diagnostic]]
+id = "type:E0040"
+kind = "EmitRaiseRuntimeMismatch"
+evidence = { case = "type/E0040", reason = "type:entry:E0040" }
+
+[[diagnostic]]
+id = "type:E0041"
+kind = "WithRequiresEffect"
+evidence = { case = "type/E0041", reason = "type:entry:E0041" }
+
+[[diagnostic]]
+id = "type:E0042"
+kind = "WrongGenericArity"
+evidence = { case = "type/E0042", reason = "type:entry:E0042" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_missing_generic_args_error.snap"
+
+[[diagnostic]]
+id = "type:E0043"
+kind = "ReturnTypeNotAllowed"
+evidence = { case = "type/E0043", reason = "type:entry:E0043" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_mint_return_type_error.snap"
+
+[[diagnostic]]
+id = "type:E0044"
+kind = "LiteralOutOfRange"
+evidence = { case = "type/E0044/unsigned-return", reason = "type:entry:E0044" }
+
+[[diagnostic]]
+id = "type:E0045"
+kind = "ExplicitDisclosureRequiredForPublicBinding"
+evidence = { case = "type/E0045", reason = "type:entry:E0045" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__public_local_requires_public_initializer_error.snap"
+
+[[diagnostic]]
+id = "type:E0046"
+kind = "IsCheckRequiresUtxo"
+evidence = { case = "type/E0046", reason = "type:entry:E0046" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_non_utxo_error.snap"
+
+[[diagnostic]]
+id = "type:E0047"
+kind = "UnknownAbi"
+evidence = { case = "type/E0047", reason = "type:entry:E0047" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_unknown_abi_error.snap"
+
+[[diagnostic]]
+id = "type:E0048"
+kind = "AbiMethodNotFound"
+evidence = { case = "type/E0048", reason = "type:entry:E0048" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_private_method_access_error.snap"
+
+[[diagnostic]]
+id = "type:E0049"
+kind = "LinearMethodCallViolation"
+evidence = { case = "type/E0049", reason = "type:entry:E0049" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_linear_violation_error.snap"
+
+[[diagnostic]]
+id = "type:E0050"
+kind = "UnknownPathExport"
+exclusion = "The compiler does not construct UnknownPathExport. Resolved modules register namespaces, and missing imports use the shared name or function diagnostics."
+
+[[diagnostic]]
+id = "type:E0051"
+kind = "YieldOutsideMainFn"
+evidence = { case = "type/E0051", reason = "type:entry:E0051" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_yield_error.snap"
+
+[[diagnostic]]
+id = "type:E0052"
+kind = "TokenMissingMintFn"
+evidence = { case = "type/E0052", reason = "type:entry:E0052" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_missing_mint_error.snap"
+
+[[diagnostic]]
+id = "type:E0053"
+kind = "TokenMissingImpl"
+evidence = { case = "type/E0053", reason = "type:entry:E0053" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_missing_impl_error.snap"
+
+[[diagnostic]]
+id = "type:E0054"
+kind = "TokenDuplicateImpl"
+evidence = { case = "type/E0054", reason = "type:entry:E0054" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_duplicate_impl_error.snap"
+
+[[diagnostic]]
+id = "type:E0055"
+kind = "ReservedAbiName"
+evidence = { case = "type/E0055", reason = "type:entry:E0055" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_reserved_abi_name_error.snap"
+
+[[diagnostic]]
+id = "type:E0056"
+kind = "PatternTupleMismatch"
+evidence = { case = "type/E0056", reason = "type:entry:E0056" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__tuple_pattern_on_non_tuple.snap"
+
+[[diagnostic]]
+id = "type:E0057"
+kind = "RefutableLetPattern"
+evidence = { case = "type/E0057", reason = "type:entry:E0057" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__refutable_let_pattern_requires_else.snap"
+
+[[diagnostic]]
+id = "type:E0058"
+kind = "LetElseDoesNotDiverge"
+evidence = { case = "type/E0058", reason = "type:entry:E0058" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__let_else_must_diverge.snap"
+
+[[diagnostic]]
+id = "type:E0060"
+kind = "ImportWasm"
+evidence = { case = "type/E0060", reason = "type:dependency:E0060:untyped-core|type:entry:E0037" }
+
+[[diagnostic]]
+id = "type:E0061"
+kind = "ResumeOutsideUtxo"
+evidence = { case = "type/E0061", reason = "type:entry:E0061" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__resume_outside_utxo_error.snap"
+
+[[diagnostic]]
+id = "type:E0062"
+kind = "IfWithoutElseValue"
+evidence = { case = "type/E0062", reason = "type:entry:E0062" }
+
+[[diagnostic]]
+id = "type:E0063"
+kind = "NamespaceAlreadyDefined"
+evidence = { case = "type/E0063", reason = "type:entry:E0063" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_cannot_collide_with_namespace_import_error.snap"
+
+[[diagnostic]]
+id = "parse:missing-condition-parentheses"
+evidence = { case = "parse/condition-without-parentheses", reason = "parse:entry:reserved-identifier" }
+parse_parity = "semantics/starstream-krs/kink/invalid/missing-condition-parens.star"
+current_parse_parity = "source-reject-missing-condition-parens"
+
+[[diagnostic]]
+id = "module:missing-dependency"
+evidence = { case = "module/missing-dependency", reason = "module:read" }
+variant = "Io"
+
+[[diagnostic]]
+id = "module:non-relative-path"
+evidence = { case = "module/non-relative-path", reason = "module:non-relative-path" }
+variant = "NonRelativePath"
+
+[[diagnostic]]
+id = "module:unknown-extension"
+evidence = { case = "module/unknown-extension", reason = "module:unknown-extension" }
+variant = "UnknownExtension"
+
+[[diagnostic]]
+id = "module:cyclic-imports"
+evidence = { case = "module/cyclic-imports", reason = "module:cycle" }
+variant = "Cycle"
+
+[[diagnostic]]
+id = "parse:dependency-syntax"
+evidence = { case = "parse/dependency-syntax", reason = "parse:dependency:unexpected-token" }
+parse_parity = "parse/dependency-syntax"
+variant = "Parse"
+
+[[diagnostic]]
+id = "parse:top-level-public-function"
+evidence = { case = "parse/top-level-public-function", reason = "parse:entry:unexpected-token" }
+upstream = "starstream-compiler/src/parser/definition/function.rs"
+parse_parity = "semantics/starstream-krs/kink/invalid/top-level-public-function.star"
+upstream_test = "public_function_modifier_rejected"
+
+[[diagnostic]]
+id = "parse:abi-public-method"
+evidence = { case = "parse/abi-public-method", reason = "parse:entry:unexpected-token" }
+upstream = "starstream-compiler/src/parser/definition/abi.rs"
+parse_parity = "semantics/starstream-krs/kink/invalid/abi-public-method.star"
+upstream_test = "public_function_modifier_rejected"
+
+[[diagnostic]]
+id = "parse:token-public-function"
+evidence = { case = "parse/token-public-function", reason = "parse:entry:unexpected-token" }
+upstream = "starstream-compiler/src/parser/definition/token.rs"
+parity_limit = "The valid private-only token body is outside the grammar subset. The public mint fixture covers the modifier in a supported token context."
+upstream_test = "public_function_modifier_rejected"
+
+[[diagnostic]]
+id = "parse:utxo-abi-public-method"
+evidence = { case = "parse/utxo-abi-public-method", reason = "parse:entry:unexpected-token" }
+upstream = "starstream-compiler/src/parser/definition/utxo.rs"
+parse_parity = "semantics/starstream-krs/kink/invalid/utxo-abi-public-method.star"
+upstream_test = "public_modifier_rejected_inside_abi_impl"
+
+[[diagnostic]]
+id = "parse:utxo-public-constructor"
+evidence = { case = "parse/utxo-public-constructor", reason = "parse:entry:unexpected-eof" }
+upstream = "starstream-compiler/src/parser/definition/utxo.rs"
+parity_limit = "The valid standalone constructor body without a yield or script is outside this grammar shape. The yielding counterpart with a script has a separate parity case."
+upstream_test = "public_modifier_rejected_on_main_function"
+
+[[diagnostic]]
+id = "parse:contract-missing-semicolon"
+evidence = { case = "parse/contract-missing-semicolon", reason = "parse:entry:unexpected-eof" }
+upstream = "starstream-compiler/src/parser/definition/contract.rs"
+parity_limit = "The KRS contract marker introduces a following program. A contract marker without a following declaration is covered by the native snapshot, and a missing semicolon with a following script has a separate parity case."
+upstream_test = "rejects_missing_semicolon"
+
+[[diagnostic]]
+id = "parse:reserved-identifier"
+evidence = { case = "parse/reserved-identifier", reason = "parse:entry:reserved-identifier" }
+parse_parity = "semantics/starstream-krs/kink/invalid/reserved-identifier.star"
+parser_template = "keyword `{ident}` cannot be used as an identifier"
+
+[[diagnostic]]
+id = "parse:statement-missing-semicolon"
+evidence = { case = "parse/statement-missing-semicolon", reason = "parse:entry:unexpected-token" }
+parse_parity = "semantics/starstream-krs/kink/invalid/statement-missing-semicolon.star"
+
+[[diagnostic]]
+id = "parse:unterminated-block"
+evidence = { case = "parse/unterminated-block", reason = "parse:entry:unexpected-eof" }
+parse_parity = "semantics/starstream-krs/kink/invalid/unterminated-block.star"
+
+[[diagnostic]]
+id = "parse:invalid-radix-digit"
+evidence = { case = "parse/invalid-radix-digit", reason = "parse:entry:unexpected-token" }
+parse_parity = "semantics/starstream-krs/kink/invalid/invalid-radix-digit.star"
+
+[[diagnostic]]
+id = "parse:unterminated-import-string"
+evidence = { case = "parse/unterminated-import-string", reason = "parse:entry:unexpected-eof" }
+parse_parity = "semantics/starstream-krs/kink/invalid/unterminated-import-string.star"
+
+[[diagnostic]]
+id = "codegen:dependency-abi-parameter-limit"
+template = "TODO: Component ABI for function with too many params"
+evidence = { case = "codegen/dependency-abi-parameter-limit", reason = "codegen:dependency:TODO: Component ABI for function with too many params" }
+
+[[diagnostic]]
+id = "wasm-import:decode-core"
+evidence = { case = "type/E0060/decode-core", reason = "type:dependency:E0060:decode-core" }
+variant = "DecodeCore"
+
+[[diagnostic]]
+id = "wasm-import:decode-component"
+evidence = { case = "type/E0060/decode-component", reason = "type:dependency:E0060:decode-component" }
+variant = "DecodeComponent"
+
+[[diagnostic]]
+id = "type:cross-file-argument-label"
+evidence = { case = "type/cross-file-argument-label", reason = "type:entry:E0031" }
+
+[[diagnostic]]
+id = "wasm-import:types-only"
+evidence = { case = "type/E0060/types-only", reason = "type:dependency:E0060:types-only" }
+variant = "TypesOnly"
+
+[[diagnostic]]
+id = "wasm-import:untyped-core"
+evidence = { case = "type/E0060", reason = "type:dependency:E0060:untyped-core|type:entry:E0037" }
+variant = "UntypedCore"
+
+[[diagnostic]]
+id = "wasm-import:importize"
+evidence = { case = "wasm-import/importize", reason = "type:dependency:E0060:importize" }
+variant = "Importize"
+
+[[diagnostic]]
+id = "parse:custom-statement-semicolon"
+exclusion = "The custom error is attached at the start of the expression by Chumsky TryMap. The preceding expression-statement branch parses the same nonempty expression and fails at the later semicolon position. Chumsky keeps that later error. With a semicolon, the preceding branch succeeds. The ordinary rendered rejection is captured by parse/statement-missing-semicolon."
+source = "starstream-compiler/src/parser/statement.rs#statement"
+parser_template = "expected ';'"
+
+[[diagnostic]]
+id = "codegen:unknown-core-lowering"
+template = "unknown core lowering for {ty:?}"
+evidence = { case = "codegen/unknown-core-lowering", reason = "codegen:entry:unknown core lowering for Function(FunctionType { kind: Normal, name_span: 3..8, params: [], result: Int(I64), callee: None })" }
+
+[[diagnostic]]
+id = "codegen:unknown-component-lowering"
+template = "unknown component lowering for {ty:?}"
+exclusion = "The ABI lowering receives scalar, record, tuple, variant and resource shapes. Option and Result do reach the fallback from a spilled export result, but get_store_fns then panics before CompileResult can expose the error. Core Wasm imports admit only supported scalar and recursive tuple signatures. A backend panic is outside the rendered diagnostic inventory."
+source = "starstream-to-wasm/src/lib.rs#component_store"
+
+[[diagnostic]]
+id = "codegen:unresolved-path-import"
+template = "path import was not resolved to a module"
+exclusion = "ModuleGraph::finish rejects failed path resolution before inference. register_imports supplies a module ID for every resolved path import and skips untyped fallback path imports, so no normal typed path import has a missing module ID."
+source = "starstream-compiler/src/typecheck/infer.rs#register_imports"
+
+[[diagnostic]]
+id = "codegen:effect-handler-pointer"
+template = "effect handler name cannot be a function pointer"
+exclusion = "Typed effect declarations and imported effects carry Named callees. Source function annotations have no function or effect pointer type. The only way to erase a callee is by unifying distinct effect function values inside an inferred expression or binding, which first errors during value lowering. The handler visitor runs after lowering the enclosing value declarations."
+source = "starstream-compiler/src/typecheck/infer.rs#unify"
+
+[[diagnostic]]
+id = "codegen:unknown-effect-handler"
+template = "effect handler unknown"
+evidence = { case = "codegen/imported-effect-handler", reason = "codegen:entry:effect handler unknown" }
+
+[[diagnostic]]
+id = "codegen:assignment-unknown-name"
+template = "unknown name {:?}"
+evidence = { case = "codegen/assignment-unknown-name", reason = "codegen:entry:unknown name \"count\"" }
+
+[[diagnostic]]
+id = "codegen:resume-context"
+template = "`resume;` can only be used in a utxo method"
+exclusion = "Typechecking emits E0061 unless inference is inside a UTXO. visit_utxo installs current_resource before lowering its constructor, functions, and ABI method bodies. The constructor can instead fail later in component validation, covered by component/resume-in-constructor."
+source = "starstream-to-wasm/src/lib.rs#visit_utxo"
+
+[[diagnostic]]
+id = "codegen:integer-literal-out-of-range"
+template = "integer literal `{literal}` out of range"
+exclusion = "Type inference checks the literal magnitude through PendingIntLiteral::value and emits E0044 before successful lowering. emit_int_literal checks the same parsed i128 magnitude after typechecking."
+source = "starstream-compiler/src/typecheck/infer.rs#settle_int_vars"
+
+[[diagnostic]]
+id = "codegen:literal-type"
+template = "unknown type for integer literal: {:?}"
+exclusion = "Integer literal inference creates an integer-constrained variable. Typechecking settles it to Int before a successful compile. emit_int_literal handles all eight Int widths."
+source = "starstream-compiler/src/typecheck/infer.rs#settle_int_vars"
+
+[[diagnostic]]
+id = "codegen:expression-unknown-name"
+template = "unknown name {}"
+evidence = { case = "codegen/expression-unknown-name", reason = "codegen:entry:unknown name one" }
+
+[[diagnostic]]
+id = "codegen:add"
+template = "TODO: Add({lhs:?}, {rhs:?})"
+exclusion = "Typechecking admits only integer operands, unifies their widths, and settles literal variables before emitting a typed program. Both operands reach the Type::Int lowering arm for every supported integer width."
+source = "starstream-compiler/src/typecheck/infer.rs#is_int_like"
+
+[[diagnostic]]
+id = "codegen:subtract"
+template = "TODO: Subtract({lhs:?}, {rhs:?})"
+exclusion = "Typechecking admits only integer operands, unifies their widths, and settles literal variables before emitting a typed program. Both operands reach the Type::Int lowering arm for every supported integer width."
+source = "starstream-compiler/src/typecheck/infer.rs#is_int_like"
+
+[[diagnostic]]
+id = "codegen:multiply"
+template = "TODO: Multiply({lhs:?}, {rhs:?})"
+exclusion = "Typechecking admits only integer operands, unifies their widths, and settles literal variables before emitting a typed program. Both operands reach the Type::Int lowering arm for every supported integer width."
+source = "starstream-compiler/src/typecheck/infer.rs#is_int_like"
+
+[[diagnostic]]
+id = "codegen:divide"
+template = "TODO: Divide({lhs:?}, {rhs:?})"
+exclusion = "Typechecking admits only integer operands, unifies their widths, and settles literal variables before emitting a typed program. Both operands reach the Type::Int lowering arm for every supported integer width."
+source = "starstream-compiler/src/typecheck/infer.rs#is_int_like"
+
+[[diagnostic]]
+id = "codegen:remainder"
+template = "TODO: Remainder({lhs:?}, {rhs:?})"
+exclusion = "Typechecking admits only integer operands, unifies their widths, and settles literal variables before emitting a typed program. Both operands reach the Type::Int lowering arm for every supported integer width."
+source = "starstream-compiler/src/typecheck/infer.rs#is_int_like"
+
+[[diagnostic]]
+id = "codegen:negate"
+template = "TODO: Negate({lhs:?})"
+exclusion = "Unary inference restricts negation to signed integers, including literal variables checked when settled. The lowering handles every integer width, and negated literals use a separate constant path."
+source = "starstream-compiler/src/typecheck/infer.rs#infer_expr"
+
+[[diagnostic]]
+id = "codegen:not"
+template = "TODO: Not({lhs:?})"
+exclusion = "Unary inference requires a Boolean operand before lowering logical negation. The Boolean lowering has a dedicated arm."
+source = "starstream-compiler/src/typecheck/infer.rs#infer_expr"
+
+[[diagnostic]]
+id = "codegen:equal"
+template = "TODO: Equal({lhs:?}, {rhs:?})"
+exclusion = "require_same_primitive permits only two booleans or width-unified integers. The lowering covers both typed shapes."
+source = "starstream-compiler/src/typecheck/infer.rs#require_same_primitive"
+
+[[diagnostic]]
+id = "codegen:not-equal"
+template = "TODO: NotEqual({lhs:?}, {rhs:?})"
+exclusion = "require_same_primitive permits only two booleans or width-unified integers. The lowering covers both typed shapes."
+source = "starstream-compiler/src/typecheck/infer.rs#require_same_primitive"
+
+[[diagnostic]]
+id = "codegen:less"
+template = "TODO: Less({lhs:?}, {rhs:?})"
+exclusion = "require_numeric_or_bool_pair permits only two booleans or width-unified integers. The lowering covers both typed shapes."
+source = "starstream-compiler/src/typecheck/infer.rs#require_numeric_or_bool_pair"
+
+[[diagnostic]]
+id = "codegen:greater"
+template = "TODO: Greater({lhs:?}, {rhs:?})"
+exclusion = "require_numeric_or_bool_pair permits only two booleans or width-unified integers. The lowering covers both typed shapes."
+source = "starstream-compiler/src/typecheck/infer.rs#require_numeric_or_bool_pair"
+
+[[diagnostic]]
+id = "codegen:less-equal"
+template = "TODO: LessEqual({lhs:?}, {rhs:?})"
+exclusion = "require_numeric_or_bool_pair permits only two booleans or width-unified integers. The lowering covers both typed shapes."
+source = "starstream-compiler/src/typecheck/infer.rs#require_numeric_or_bool_pair"
+
+[[diagnostic]]
+id = "codegen:greater-equal"
+template = "GreaterEqual({lhs:?}, {rhs:?})"
+exclusion = "require_numeric_or_bool_pair permits only two booleans or width-unified integers. The lowering covers both typed shapes."
+source = "starstream-compiler/src/typecheck/infer.rs#require_numeric_or_bool_pair"
+
+[[diagnostic]]
+id = "codegen:missing-field"
+template = "no field {:?} on type {:?}"
+exclusion = "Type inference validates field names against the same typed record declaration and emits E0022 before lowering. The independent non-record lowering path can be reached by selecting a method as a value and has a separate fixture."
+source = "starstream-compiler/src/typecheck/infer.rs#infer_expr"
+
+[[diagnostic]]
+id = "codegen:invalid-field-target"
+template = "field access is only valid on structs, not {other:?}"
+evidence = { case = "codegen/invalid-field-target", reason = "codegen:entry:field access is only valid on structs, not Utxo(UtxoType { name: \"Holder\", id: NameId(5), public_methods: [TypedAbiMethodDecl { name: Identifier { name: \"value\", span: 59..64 }, id: NameId(4), ty: FunctionType { kind: Normal, name_span: 59..64, params: [], result: Int(I64), callee: Some(Named(NameId(4))) } }], possible_abis: [], always_abis: [] })" }
+
+[[diagnostic]]
+id = "codegen:missing-upcast-function"
+template = "no upcast function found for type {}"
+evidence = { case = "codegen/cross-contract-upcast", reason = "codegen:entry:no upcast function found for type Holder" }
+
+[[diagnostic]]
+id = "codegen:missing-method-callable"
+template = "no callable found for method {name} on type {}"
+evidence = { case = "codegen/generic-token-detach", reason = "codegen:entry:no callable found for method 4294967293 on type Token" }
+
+[[diagnostic]]
+id = "codegen:missing-function-callable"
+template = "no callable found for function {name}"
+evidence = { case = "codegen/forward-function-call", reason = "codegen:entry:no callable found for function 5" }
+
+[[diagnostic]]
+id = "codegen:unsupported-function-pointer"
+template = "function pointers not supported"
+evidence = { case = "codegen/unsupported-function-pointer", reason = "codegen:entry:function pointers not supported" }
+
+[[diagnostic]]
+id = "codegen:unknown-promotion"
+template = "Unknown promotion from {src:?} to {dst:?}"
+exclusion = "Source variant payload slots flatten to i32 or i64, including resource handles. The join of all payload cases keeps every i64 slot as i64, admitting equal slots and i32-to-i64 promotions only. Unsupported payload shapes encounter their own lowering diagnostics."
+source = "starstream-to-wasm/src/lib.rs#enum_promote"
+
+[[diagnostic]]
+id = "component:no-wasm"
+template = "CompileResult::to_component has no wasm"
+exclusion = "The CLI exits on a missing Wasm artifact before computing a component. Compiler::finish omits Wasm only after a fatal code-generation error, which is reported separately."
+source = "starstream-cli/src/wasm.rs#Wasm::exec"
+
+[[diagnostic]]
+id = "component:module"
+template = "ComponentEncoder::module failed: {e:?}"
+evidence = { case = "component/duplicate-export-name", reason = "component:entry:module" }
+message_contains = "export name `foo-bar` conflicts with previous name `foo-bar`"
+
+[[diagnostic]]
+id = "component:library-metadata-decode"
+template = "failed to decode library metadata: {e:?}"
+exclusion = "The source importer already decodes the identical immutable Arc of bytes using wit_component::metadata::decode to select Core linkage. A failure here would have stopped typechecking with E0060 before any component library is registered."
+source = "starstream-compiler/src/import_wasm.rs#import_wasm"
+
+[[diagnostic]]
+id = "component:library-metadata-embed"
+template = "failed to embed library metadata: {e:?}"
+exclusion = "The same core library metadata has already passed wit-component 0.263.0 decode with component type validation. Its decoded world registers imported interfaces and their aliases in import order. The linker clears the exports only. At re-embedding, canonical-name collision checks are disabled and the remaining encoder error requires a foreign named type whose owning interface was not previously imported. Clearing exports cannot invalidate the dependency order of the retained imports."
+source = "starstream-to-wasm/src/linker.rs#to_component_inner"
+
+[[diagnostic]]
+id = "component:library-encoder"
+template = "ComponentEncoder::library failed: {e:?}"
+evidence = { case = "component/incompatible-core-library-worlds", reason = "component:entry:library-encoder" }
+message_contains = "failed to merge package `fixture:library`"
+
+[[diagnostic]]
+id = "component:component-encoder"
+template = "ComponentEncoder::encode failed: {e:?}"
+evidence = { case = "component/missing-library-export", reason = "component:entry:component-encoder" }
+message_contains = "adapter module did not export `ping`"
+
+[[diagnostic]]
+id = "component:composition-encoder"
+template = "CompositionGraph::encode failed: {e:?}"
+evidence = { case = "component/incompatible-component-imports", reason = "component:entry:composition-encoder" }
+message_contains = "mismatched type for function result"
+
+[[diagnostic]]
+id = "codegen:entry-abi-parameter-limit"
+template = "TODO: Component ABI for function with too many params"
+evidence = { case = "codegen/entry-abi-parameter-limit", reason = "codegen:entry:TODO: Component ABI for function with too many params" }
+
+[[diagnostic]]
+id = "component:module-empty-variant"
+template = "ComponentEncoder::module failed: {e:?}"
+evidence = { case = "component/empty-variant", reason = "component:entry:module" }
+message_contains = "variant type must have at least one case"
+
+[[diagnostic]]
+id = "component:component-encoder-resume-in-constructor"
+template = "ComponentEncoder::encode failed: {e:?}"
+evidence = { case = "component/resume-in-constructor", reason = "component:entry:component-encoder" }
+message_contains = "current function requires result type [i32] but callee"
+
+[[diagnostic]]
+id = "component:component-encoder-option-effect-return"
+template = "ComponentEncoder::encode failed: {e:?}"
+evidence = { case = "component/option-effect-return", reason = "component:entry:component-encoder" }
+message_contains = "type mismatch for function `probe`"
+
+[[diagnostic]]
+id = "type:unsigned-negation"
+evidence = { case = "type/unsigned-negation", reason = "type:entry:E0005" }
+message_contains = "expects a signed integer type"
+
+[[diagnostic]]
+id = "type:ordered-abi-errors"
+evidence = { case = "type/ordered-abi-errors", reason = "type:entry:E0048|type:entry:E0048|type:entry:E0030|type:entry:E0009" }
+
+[[diagnostic]]
+id = "type:dependency-unsigned-negation"
+evidence = { case = "type/dependency-unsigned-negation", reason = "type:dependency:E0005" }
+message_contains = "expects a signed integer type"
+
+[[diagnostic]]
+id = "component:dependency-duplicate-export"
+template = "ComponentEncoder::module failed: {e:?}"
+evidence = { case = "component/dependency-duplicate-export", reason = "component:dependency:module" }
+
+[[diagnostic]]
+id = "parse:contract-missing-semicolon-before-script"
+evidence = { case = "parse/contract-missing-semicolon-before-script", reason = "parse:entry:unexpected-token" }
+parse_parity = "semantics/starstream-krs/kink/invalid/contract-missing-semicolon-before-script.star"
+
+[[diagnostic]]
+id = "parse:token-public-mint"
+evidence = { case = "parse/token-public-mint", reason = "parse:entry:unexpected-token" }
+parse_parity = "semantics/starstream-krs/kink/invalid/token-public-mint.star"
+
+[[diagnostic]]
+id = "parse:utxo-public-main-with-yield"
+evidence = { case = "parse/utxo-public-main-with-yield", reason = "parse:entry:unexpected-eof" }
+parse_parity = "semantics/starstream-krs/kink/invalid/utxo-public-main-with-yield.star"
+
+[[diagnostic]]
+id = "module:invalid-utf8"
+evidence = { case = "module/invalid-utf8", reason = "module:invalid-utf8" }
+variant = "Io"
+
+[[diagnostic]]
+id = "type:parenthesized-negation"
+evidence = { case = "type/parenthesized-negation", reason = "type:entry:E0044" }
+
+[[diagnostic]]
+id = "type:local-sibling-scope"
+evidence = { case = "type/local-sibling-scope", reason = "type:entry:E0001" }
+
+[[diagnostic]]
+id = "type:local-type-conflict"
+evidence = { case = "type/local-type-conflict", reason = "type:entry:E0006" }
+
+[[diagnostic]]
+id = "type:immutable-assignment"
+evidence = { case = "type/immutable-assignment", reason = "type:entry:E0004" }
+
+[[diagnostic]]
+id = "type:duplicate-local"
+evidence = { case = "type/duplicate-local", reason = "type:entry:E0002" }
+
+[[diagnostic]]
+id = "type:local-literal-out-of-range"
+evidence = { case = "type/local-literal-out-of-range", reason = "type:entry:E0044" }
+
+[[diagnostic]]
+id = "type:unsigned-negative-zero"
+evidence = { case = "type/unsigned-negative-zero", reason = "type:entry:E0005" }
+
+[[diagnostic]]
+id = "type:match-missing-pattern"
+evidence = { case = "type/match-missing-pattern", reason = "type:entry:E0027" }
+
+[[diagnostic]]
+id = "type:match-duplicate-pattern"
+evidence = { case = "type/match-duplicate-pattern", reason = "type:entry:E0028" }
+
+[[diagnostic]]
+id = "type:match-pattern-out-of-range"
+evidence = { case = "type/match-pattern-out-of-range", reason = "type:entry:E0044" }
+
+[[diagnostic]]
+id = "type:let-else-fallthrough"
+evidence = { case = "type/let-else-fallthrough", reason = "type:entry:E0058" }
+
+[[diagnostic]]
+id = "type:conditional-return-with-value-tail"
+evidence = { case = "type/conditional-return-with-value-tail", reason = "type:entry:E0008" }
+
+[[diagnostic]]
+id = "type:tuple-pattern-arity"
+evidence = { case = "type/tuple-pattern-arity", reason = "type:entry:E0056" }
+
+[[diagnostic]]
+id = "type:tuple-equality"
+evidence = { case = "type/tuple-equality", reason = "type:entry:E0006" }
+
+[[diagnostic]]
+id = "parse:internal-tuple-type"
+evidence = { case = "parse/internal-tuple-type", reason = "parse:entry:unexpected-token" }
+current_parse_parity = "source-reject-internal-tuple-type"
+
+[[diagnostic]]
+id = "type:utxo-storage-type-mismatch"
+evidence = { case = "type/utxo-storage-type-mismatch", reason = "type:entry:E0003" }
+
+[[diagnostic]]
+id = "type:utxo-private-storage"
+evidence = { case = "type/utxo-private-storage", reason = "type:entry:E0045" }

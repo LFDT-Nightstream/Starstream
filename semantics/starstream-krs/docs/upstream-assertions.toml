@@ -1,4 +1,5 @@
-# Upstream integration assertion map.
+# Upstream assertion map first assembled against docs/legacy-execution.lock.
+# Status records the former definition's coverage. The current audit checks the case IDs against current KINK reports.
 # Status describes the mapped observable assertions. Gaps have empty evidence until they have a corpus case.
 # Direct assertion lines are source locators. Helper calls and parameter matrices also require review.
 schema = 1

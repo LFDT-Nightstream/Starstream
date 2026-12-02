@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0063 (https://starstream.nightstream.dev/errors/E0063)\n\n  x namespace `Option` is already defined in this module\n   ,-[test.star:1:8]\n 1 | import Option from starstream:std/cardano;\n   :        ^^^^^^\n 2 | \n   `----\n  help: `Option` is a built-in namespace from the prelude"
+  },
+  "end": "final"
+}

@@ -1,0 +1,104 @@
+schema = 1
+starstream = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+rustc = "1.99.1 (58cf8f9c3 2026-10-13)"
+host = "aarch64-apple-darwin"
+targets = ["aarch64-apple-darwin", "wasm32-unknown-unknown"]
+result_census = "native-test-census.toml"
+
+[core_workspace]
+preparation = [
+  "Extract the pinned Starstream revision with git archive into a temporary directory.",
+  "Set only the temporary Cargo.toml workspace member list to the packages below. Keep their manifests, feature defaults, test sources, and fixtures from the archive.",
+  "Seed the temporary workspace with Cargo.lock from the pinned archive and let Cargo prune its unused packages. Check that each retained package name, version, source and checksum occurs in the pinned root lock.",
+  "When using an external CARGO_TARGET_DIR, point the temporary workspace target directory at it. The upstream hash fixture resolves its Wasm input under the workspace target path.",
+]
+members = [
+  "starstream-compiler",
+  "starstream-interpreter",
+  "starstream-to-wasm",
+  "starstream-runtime",
+  "starstream-types",
+  "starstream-wasm-opt",
+  "examples/sha256lib",
+]
+retained_locked_packages = 280
+new_or_changed_locked_packages = 0
+rationale = "Root Cargo resolution also resolves unrelated workspace members and the proof dependency graph. The selected native commands use the original source, harnesses and locked dependency identities."
+
+[[run]]
+id = "compiler-and-interpreter"
+profile = "test"
+command = ["cargo", "test", "--offline", "--locked", "--color", "never", "-p", "starstream-compiler", "-p", "starstream-interpreter", "--lib"]
+passed = 346
+failed = 0
+ignored = 0
+
+[[run]]
+id = "wasm-and-runtime"
+profile = "test"
+command = ["cargo", "test", "--offline", "--locked", "--color", "never", "--no-fail-fast", "-p", "starstream-to-wasm", "-p", "starstream-runtime", "--tests"]
+environment = { INSTA_UPDATE = "no" }
+passed = 89
+failed = 0
+ignored = 0
+wasm_snapshot_programs = 48
+wasm_embedded_entries = 20
+wasm_embedded_returned = 18
+wasm_embedded_expected_failures = { unhandled_effect = 1, trap = 1 }
+historical_direct_assertion_map = "upstream-assertions.toml"
+matched_historical_test_selectors = 87
+note = "The snapshot harnesses passed without accepting changes. Their execution checks include intentional compiler rejections and recorded runtime panics. The assertion census must identify the intended outcomes and relevant projections for each fixture."
+
+[boundary]
+status = "partially-measured"
+sources = ["starstream-ledger/tests", "starstream-proving-runtime/tests", "starstream-interleaving-spec/tests", "starstream-interleaving-prover/tests"]
+build_command = ["cargo", "test", "--offline", "--locked", "--color", "never", "--release", "--no-run", "-p", "starstream-ledger", "--test", "ledger", "--test", "proving", "-p", "starstream-proving-runtime", "--test", "coordinator_calls", "--test", "effect_stack_walk", "--test", "effect_values", "--test", "runtime_e2e"]
+workspace_members = [
+  "starstream-compiler", "starstream-interpreter", "starstream-to-wasm", "starstream-runtime",
+  "starstream-types", "starstream-wasm-opt", "starstream-ledger", "starstream-proving-runtime",
+  "starstream-interleaving-spec", "starstream-interleaving-prover",
+]
+retained_locked_packages = 444
+new_or_changed_locked_packages = 0
+dependency = "Nightstream ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+dependency_setup = "The pinned dependencies were fetched into an isolated Cargo cache. Nightstream resolved from the exact Git commit in the local checkout."
+unmeasured = "The remaining runtime_e2e targets below, additional proving targets, and other interleaving suites need their own disposition."
+proof_evidence = "Use the project CI release evidence for proof execution. Keep its configuration and result separate from local harness observations."
+
+[boundary.runtime_e2e]
+source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+profile = "release"
+command = "From the proving-runtime package directory, run the executable produced for runtime_e2e with --color never --exact and the selected test name."
+passed = [
+  "constructor_identity_distinguishes_signatures_with_equal_inline_roots",
+  "effect_raised_after_its_scope_is_popped_is_unhandled",
+]
+intended_rejection = ["effect_raised_after_its_scope_is_popped_is_unhandled"]
+failed = []
+not_run = [
+  "distinct_utxo_types_route_shared_methods_and_reject_foreign_methods",
+  "effect_handler_reentry_satisfies_the_circuit",
+  "minimal_method_call_runs_through_nebula",
+  "minimal_method_call_transaction_satisfies_the_circuit",
+  "multiple_utxos_finalize_in_allocation_order_with_consumed_gap",
+  "score_transaction_satisfies_the_circuit",
+  "storage_counter_transaction_satisfies_the_circuit",
+]
+ignored = [{ name = "traced_transactions_satisfy_the_quint_specification", reason = "requires Quint; run with --include-ignored" }]
+
+[[run]]
+id = "ledger-host-and-trace-boundary"
+profile = "release"
+command = "Run the named executables produced by boundary.build_command with --color never from their package directories."
+targets = [
+  "starstream-ledger/ledger",
+  "starstream-ledger/proving",
+  "starstream-proving-runtime/coordinator_calls",
+  "starstream-proving-runtime/effect_stack_walk",
+  "starstream-proving-runtime/effect_values",
+]
+passed = 18
+failed = 0
+ignored = 4
+note = "The ledger integration binary needs local TCP listener permissions. Its first sandboxed attempt failed to bind. All six cases passed with loopback permissions. The ignored cases include two proof generators and two Quint replay checks."

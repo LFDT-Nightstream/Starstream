@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0008 (https://starstream.nightstream.dev/errors/E0008)\n\n  x expected type `i64`, found `bool`\n   ,-[test.star:3:9]\n 2 |         let x = if (flag) {\n 3 |             1\n   :             |\n   :             `-- has an integer type\n 4 |         } else {\n 5 | ,->         true\n 6 | |->     };\n   : `---- has type `bool`\n 7 |     }\n   `----"
+  },
+  "end": "final"
+}

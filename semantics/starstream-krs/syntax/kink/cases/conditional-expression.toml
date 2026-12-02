@@ -1,0 +1,2 @@
+inputs = { "PGM" = { "$text-file" = "../../../../../starstream-to-wasm/tests/inputs/if_expression.star" } }
+expect = { "halt" = "stuck", "class" = "finished", "cells" = { "k" = { "$seq" = [] }, "ast" = { "ScriptWithoutParameters" = { "name" = { "$token" = { "sort" = "MainKeyword", "text" = "main" } }, "ty" = "I64", "body" = { "Conditional" = { "condition" = false, "yes" = 1, "rest" = { "ElseIf" = { "condition" = true, "yes" = 2, "rest" = { "Else" = { "body" = 3 } } } } } } } } } }

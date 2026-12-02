@@ -1,0 +1,34 @@
+{
+  "$map": [
+    [
+      {
+        "Genesis": {
+          "index": 1
+        }
+      },
+      {
+        "Genesis": {
+          "index": 1
+        }
+      }
+    ],
+    [
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "index": 0
+        }
+      },
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "index": 0
+        }
+      }
+    ]
+  ]
+}

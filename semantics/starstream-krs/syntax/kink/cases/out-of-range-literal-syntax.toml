@@ -1,0 +1,14 @@
+[inputs.PGM]
+"$text-file" = "../../../kink/diagnostics/unsigned-literal-out-of-range.star"
+
+[expect]
+halt = "stuck"
+class = "finished"
+
+[expect.cells.k]
+"$seq" = []
+
+[expect.cells.ast.ScriptWithoutParameters]
+name = { "$token" = { "sort" = "Id", "text" = "example" } }
+ty = "U8"
+body = 256

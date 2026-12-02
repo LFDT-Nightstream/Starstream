@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0060 (https://starstream.nightstream.dev/errors/E0060)\n\n  x error importing \"/fixture/broken.wasm\"\n  |->   x error decoding component: unexpected end-of-file (at offset 0xa)\n  |   \n  `-> unexpected end-of-file (at offset 0xa)\n   ,-[/fixture/broken.wasm:1:1]\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:dependency:E0060:decode-component"
+  }
+}

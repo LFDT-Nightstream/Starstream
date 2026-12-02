@@ -1,0 +1,2097 @@
+[spec]
+krs = { package = "starstream-krs", definition = "main" }
+
+[corpus]
+root = "../../../.."
+
+[[program]]
+id = "independent-methods"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.kir"
+[program.inputs]
+source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.star" }
+actions = [
+  { Construct = { handle = "a", resource = "Counter", constructor = "new", arguments = [10] } },
+  { Construct = { handle = "b", resource = "Counter", constructor = "new", arguments = [20] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { Call = { handle = "a", method = "add", arguments = [7] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { Call = { handle = "b", method = "add", arguments = [-3] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+]
+
+[[program]]
+id = "interleaved-retirement"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.kir"
+[program.inputs]
+source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.star" }
+actions = [
+  { Construct = { handle = "a", resource = "Counter", constructor = "new", arguments = [10] } },
+  { Construct = { handle = "b", resource = "Counter", constructor = "new", arguments = [20] } },
+  { CheckMethod = { handle = "a", method = "special" } },
+  { Call = { handle = "a", method = "add", arguments = [3] } },
+  { Call = { handle = "a", method = "advance", arguments = [] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { CheckMethod = { handle = "a", method = "special" } },
+  { CheckMethod = { handle = "b", method = "special" } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { Call = { handle = "b", method = "advance", arguments = [] } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { CheckMethod = { handle = "b", method = "special" } },
+  { Call = { handle = "a", method = "advance", arguments = [] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { CheckMethod = { handle = "a", method = "advance" } },
+  { CheckMethod = { handle = "a", method = "special" } },
+  { Release = { handle = "a" } },
+  { Call = { handle = "b", method = "add", arguments = [-4] } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { CheckMethod = { handle = "b", method = "special" } },
+]
+
+[[program]]
+id = "reload-first-yield"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.kir"
+[program.inputs]
+source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.star" }
+actions = [
+  { Construct = { handle = "a", resource = "Counter", constructor = "new", arguments = [10] } },
+  { Construct = { handle = "b", resource = "Counter", constructor = "new", arguments = [20] } },
+  { Call = { handle = "a", method = "add", arguments = [3] } },
+  { Save = { handle = "a", snapshot = "first" } },
+  { Call = { handle = "a", method = "advance", arguments = [] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { Release = { handle = "a" } },
+  { Reload = { snapshot = "first", handle = "a" } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { CheckMethod = { handle = "a", method = "advance" } },
+  { CheckMethod = { handle = "a", method = "special" } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { Call = { handle = "a", method = "advance", arguments = [] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { Call = { handle = "a", method = "special", arguments = [] } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+]
+
+[[program]]
+id = "reload-second-yield"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.kir"
+[program.inputs]
+source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.star" }
+actions = [
+  { Construct = { handle = "a", resource = "Counter", constructor = "new", arguments = [10] } },
+  { Construct = { handle = "b", resource = "Counter", constructor = "new", arguments = [20] } },
+  { Call = { handle = "b", method = "advance", arguments = [] } },
+  { Save = { handle = "b", snapshot = "second" } },
+  { Call = { handle = "b", method = "add", arguments = [2] } },
+  { Release = { handle = "b" } },
+  { Reload = { snapshot = "second", handle = "b" } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { CheckMethod = { handle = "b", method = "special" } },
+  { Call = { handle = "b", method = "special", arguments = [] } },
+  { Call = { handle = "b", method = "add", arguments = [-1] } },
+  { Call = { handle = "b", method = "advance", arguments = [] } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+  { CheckMethod = { handle = "b", method = "special" } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+]
+
+[[program]]
+id = "legacy-public-method"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/legacy-counter.kir"
+[program.inputs]
+source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }
+actions = [
+  { Construct = { handle = "counter", resource = "Counter", constructor = "new", arguments = [] } },
+  { Call = { handle = "counter", method = "add", arguments = [5] } },
+  { Inspect = { handle = "counter", field = "count" } },
+  { CheckMethod = { handle = "counter", method = "add" } },
+  { CheckMethod = { handle = "counter", method = "advance" } },
+  { CheckMethod = { handle = "counter", method = "extra" } },
+]
+
+[[program]]
+id = "checked-overflow-stops-driver"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.kir"
+[program.inputs]
+source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.star" }
+actions = [
+  { Construct = { handle = "a", resource = "Counter", constructor = "new", arguments = [9223372036854775807] } },
+  { Construct = { handle = "b", resource = "Counter", constructor = "new", arguments = [20] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+  { Call = { handle = "a", method = "add", arguments = [1] } },
+  { Inspect = { handle = "b", field = "stored_count" } },
+]
+
+[[program]]
+id = "legacy-initial-storage"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/legacy-initial-storage.kir"
+[program.inputs]
+source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_storage.star" }
+actions = [
+  { Construct = { handle = "a", resource = "MyUtxo", constructor = "increment", arguments = [] } },
+  { Construct = { handle = "b", resource = "MyUtxo", constructor = "increment_mult", arguments = [] } },
+  { Inspect = { handle = "a", field = "counter" } },
+  { Inspect = { handle = "a", field = "multiplier" } },
+  { Inspect = { handle = "b", field = "counter" } },
+  { Inspect = { handle = "b", field = "multiplier" } },
+]
+
+[[program]]
+id = "shared-script-and-method-frames"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.kir"
+[program.inputs]
+source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/resources/counter.star" }
+actions = [
+  { CallScript = { name = "local_branch", arguments = [5, true] } },
+  { Construct = { handle = "a", resource = "Counter", constructor = "new", arguments = [10] } },
+  { Call = { handle = "a", method = "add", arguments = [7] } },
+  { CallScript = { name = "local_branch", arguments = [5, false] } },
+  { Inspect = { handle = "a", field = "stored_count" } },
+]
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/utxo_storage.star#increment"
+file = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "MyUtxo", constructor = "increment", arguments = [] } },
+  { Inspect = { handle = "v", field = "counter" } },
+  { Inspect = { handle = "v", field = "multiplier" } },
+] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/utxo_storage.star#increment-mult"
+file = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "MyUtxo", constructor = "increment_mult", arguments = [] } },
+  { Inspect = { handle = "v", field = "counter" } },
+  { Inspect = { handle = "v", field = "multiplier" } },
+] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star#later"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/two-yielding-constructors.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "Counter", constructor = "later", arguments = [] } },
+  { Inspect = { handle = "v", field = "count" } },
+] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/yield.star#suspend"
+file = "starstream-to-wasm/tests/inputs/yield.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "MyUtxo", constructor = "hello_utxo", arguments = [-2147483648] } },
+  { InspectLifecycle = { handle = "v" } },
+  { CheckMethod = { handle = "v", method = "foo" } },
+] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/yield.star#resume"
+file = "starstream-to-wasm/tests/inputs/yield.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "MyUtxo", constructor = "hello_utxo", arguments = [-2147483648] } },
+  { CheckMethod = { handle = "v", method = "foo" } },
+  { Call = { handle = "v", method = "foo", arguments = [] } },
+  { InspectLifecycle = { handle = "v" } },
+  { CheckMethod = { handle = "v", method = "foo" } },
+] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/abi-then-plain-yield.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "Delayed", constructor = "create", arguments = [2147483647] } },
+  { CheckMethod = { handle = "v", method = "tick" } },
+  { Call = { handle = "v", method = "tick", arguments = [] } },
+  { InspectLifecycle = { handle = "v" } },
+  { CheckMethod = { handle = "v", method = "tick" } },
+] }
+
+[[program]]
+id = "source-utxo-continuation"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "Meter", constructor = "open", arguments = [40] } },
+  { Inspect = { handle = "v", field = "count" } },
+  { CheckMethod = { handle = "v", method = "advance" } },
+  { Call = { handle = "v", method = "tick", arguments = [] } },
+  { Call = { handle = "v", method = "read", arguments = [] } },
+  { Call = { handle = "v", method = "advance", arguments = [] } },
+  { Inspect = { handle = "v", field = "count" } },
+  { CheckMethod = { handle = "v", method = "read" } },
+  { Call = { handle = "v", method = "advance", arguments = [] } },
+  { Inspect = { handle = "v", field = "count" } },
+  { CheckMethod = { handle = "v", method = "advance" } },
+] }
+
+[[program]]
+id = "source-utxo-replay"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "Meter", constructor = "open", arguments = [40] } },
+  { Call = { handle = "v", method = "tick", arguments = [] } },
+  { Save = { handle = "v", snapshot = "first" } },
+  { Call = { handle = "v", method = "advance", arguments = [] } },
+  { Release = { handle = "v" } },
+  { Reload = { snapshot = "first", handle = "v" } },
+  { Inspect = { handle = "v", field = "count" } },
+  { CheckMethod = { handle = "v", method = "advance" } },
+  { Call = { handle = "v", method = "read", arguments = [] } },
+  { Call = { handle = "v", method = "advance", arguments = [] } },
+  { Inspect = { handle = "v", field = "count" } },
+] }
+
+[[program]]
+id = "source-utxo-resume-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "Meter", constructor = "open", arguments = [9223372036854775807] } },
+  { Inspect = { handle = "v", field = "count" } },
+  { Call = { handle = "v", method = "advance", arguments = [] } },
+  { Inspect = { handle = "v", field = "count" } },
+] }
+
+[[program]]
+id = "source-reject-utxo-storage-type"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/utxo-storage-type-mismatch.star"
+
+[[program]]
+id = "source-reject-utxo-private-storage"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/utxo-private-storage.star"
+
+[[program]]
+id = "mixed-u8-wrapping-result"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/mixed-u8-and-bool-arithmetic.star"
+[program.inputs]
+check_overflows = false
+actions = [{ CallScript = { name = "run", arguments = [255, true] } }]
+
+[[program]]
+id = "mixed-u8-checked-intermediate"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/mixed-u8-and-bool-arithmetic.star"
+[program.inputs]
+check_overflows = true
+actions = [{ CallScript = { name = "run", arguments = [255, false] } }]
+
+[[program]]
+id = "mixed-u32-wrapping-result"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/mixed-u32-and-bool-arithmetic.star"
+[program.inputs]
+check_overflows = false
+actions = [{ CallScript = { name = "run", arguments = [4294967295, true] } }]
+
+[[program]]
+id = "mixed-u32-checked-intermediate"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/mixed-u32-and-bool-arithmetic.star"
+[program.inputs]
+check_overflows = true
+actions = [{ CallScript = { name = "run", arguments = [4294967295, false] } }]
+
+[[program]]
+id = "source-reject-missing-condition-parens"
+file = "semantics/starstream-krs/syntax/kink/fixtures/invalid/missing-condition-parens.star"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "source-reject-unbound-name"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/unbound-name.star"
+
+[[program]]
+id = "source-reject-non-boolean-condition"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/non-boolean-condition.star"
+
+[[program]]
+id = "source-reject-integer-literal-out-of-range"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-literal-out-of-range.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[patterns]]
+files = "INTEGER-PATTERNS.toml"
+
+[[program]]
+id = "local-narrow-result"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "narrow", arguments = [5] } }] }
+
+[[program]]
+id = "local-narrow-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "narrow", arguments = [6] } }] }
+
+[[program]]
+id = "local-child-shadow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "shadow", arguments = [20, true] } }] }
+
+[[program]]
+id = "local-child-reassign"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "shadow", arguments = [20, false] } }] }
+
+[[program]]
+id = "local-later-assignment"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "later_assignment", arguments = [256] } }] }
+
+[[program]]
+id = "local-default-integer"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "default_integer", arguments = [] } }] }
+
+[[program]]
+id = "local-grouped-negation"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "grouped_negation", arguments = [] } }] }
+
+[[program]]
+id = "local-parameter-shadow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "parameter_shadow", arguments = [1] } }] }
+
+[[program]]
+id = "source-reject-parenthesized-negation"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/parenthesized-negation.star"
+
+[[program]]
+id = "source-reject-local-sibling-scope"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/local-sibling-scope.star"
+
+[[program]]
+id = "source-reject-local-type-conflict"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/local-type-conflict.star"
+
+[[program]]
+id = "source-reject-immutable-assignment"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/immutable-assignment.star"
+
+[[program]]
+id = "source-reject-duplicate-local"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/duplicate-local.star"
+
+[[program]]
+id = "source-reject-local-literal-out-of-range"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/local-literal-out-of-range.star"
+
+[[program]]
+id = "source-reject-unsigned-negative-zero"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/unsigned-negative-zero.star"
+
+[[program]]
+id = "local-radix-values"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "radix_values", arguments = [] } }] }
+
+[[program]]
+id = "local-signed-radix-min"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "signed_radix_min", arguments = [] } }] }
+
+[[program]]
+id = "local-nested-group"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+inputs = { actions = [{ CallScript = { name = "nested_group", arguments = [] } }] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/integer_radix.star"
+file = "starstream-to-wasm/tests/inputs/integer_radix.star"
+inputs = { actions = [{ CallScript = { name = "main", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/radix-signed-binding.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/radix-signed-binding.star"
+inputs = { actions = [{ CallScript = { name = "main", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/lowercase-radix.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/lowercase-radix.star"
+inputs = { actions = [{ CallScript = { name = "example", arguments = [] } }] }
+
+# Source cases matched to assertions in starstream-to-wasm/tests/overflow.rs.
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-i64-max-plus-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-max.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-i64-max-plus-max.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-min-minus-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-i64-min-minus-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-min-plus-min.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-i64-min-plus-min.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-large-positives.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-large-positives.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-large-negatives.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-large-negatives.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-with-parameters.star#9223372036854775807,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-with-parameters.star#-9223372036854775808,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_test", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-max-plus-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-max-plus-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-min-plus-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-min-plus-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-max-plus-min.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-max-plus-min.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-max-minus-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-max-minus-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-min-plus-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-min-plus-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-boundary-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-boundary-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-boundary-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-boundary-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mixed-signs.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mixed-signs.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-zero-plus-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-zero-plus-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-small-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-small-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-small-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-small-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-with-parameters.star#100,200"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [100, 200] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-with-parameters.star#9223372036854775807,0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [9223372036854775807, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-with-parameters.star#9223372036854775807,-9223372036854775808"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_test", "arguments" = [9223372036854775807, -9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#9223372036854775807,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-formula-positive-overflow.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "check_add", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#-9223372036854775808,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-formula-positive-overflow.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "check_add", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#9223372036854775807,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-formula-positive-overflow.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "check_add", "arguments" = [9223372036854775807, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#-9223372036854775808,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-formula-positive-overflow.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "check_add", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-formula-positive-overflow.star#9223372036854775807,-9223372036854775808"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-formula-positive-overflow.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "check_add", "arguments" = [9223372036854775807, -9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-i64-min-minus-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-i64-min-minus-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-i64-min-minus-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-i64-min-minus-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-i64-max-minus-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-i64-max-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-positive-minus-large-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-positive-minus-large-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-negative-minus-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-negative-minus-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-with-parameters.star#-9223372036854775808,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-with-parameters.star#9223372036854775807,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [9223372036854775807, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-with-parameters.star#0,-9223372036854775808"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_sub_test", "arguments" = [0, -9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-max-minus-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-max-minus-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-min-minus-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-min-minus-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-zero-minus-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-zero-minus-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-positive-minus-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-positive-minus-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-negative-minus-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-negative-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-max-minus-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-max-minus-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-min-minus-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-min-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-max-minus-max.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-max-minus-max.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-min-minus-min.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-min-minus-min.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#300,100"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [300, 100] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#9223372036854775807,0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [9223372036854775807, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#9223372036854775807,9223372036854775807"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [9223372036854775807, 9223372036854775807] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-sub-with-parameters.star#0,100"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-sub-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_sub_test", "arguments" = [0, 100] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#9223372036854775807,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-formula-positive-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_sub", "arguments" = [9223372036854775807, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#-9223372036854775808,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-formula-positive-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_sub", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#9223372036854775807,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-formula-positive-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_sub", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#-9223372036854775808,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-formula-positive-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_sub", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-sub-formula-positive-minus-negative.star#9223372036854775807,9223372036854775807"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-sub-formula-positive-minus-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_sub", "arguments" = [9223372036854775807, 9223372036854775807] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-i64-max-times-two.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-i64-max-times-two.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-i64-min-times-neg-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-i64-min-times-neg-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-neg-one-times-i64-min.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-neg-one-times-i64-min.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-large-positive-values.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-large-positive-values.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-large-negative-values.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-large-negative-values.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-positive-negative-large.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-positive-negative-large.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-max-times-max.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-max-times-max.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-min-times-two.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-min-times-two.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-with-parameters.star#9223372036854775807,2"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [9223372036854775807, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-with-parameters.star#-9223372036854775808,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-with-parameters.star#-9223372036854775808,2"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "overflow_mul_test", "arguments" = [-9223372036854775808, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-small-values.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-small-values.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-zero-times-max.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-zero-times-max.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-max-times-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-max-times-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-one-times-max.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-one-times-max.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-max-times-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-max-times-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-min-times-zero.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-min-times-zero.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-min-times-one.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-min-times-one.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-negative-one-times-positive.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-negative-one-times-positive.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-boundary-sqrt-max.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-boundary-sqrt-max.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-negative-times-negative.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-negative-times-negative.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#10,20"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [10, 20] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#9223372036854775807,0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [9223372036854775807, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#9223372036854775807,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/no-overflow-mul-with-parameters.star#-9223372036854775808,1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/no-overflow-mul-with-parameters.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "no_overflow_mul_test", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#9223372036854775807,2"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [9223372036854775807, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#4611686018427387904,3"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [4611686018427387904, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#-9223372036854775808,-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#-1,-9223372036854775808"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [-1, -9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#9223372036854775807,0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [9223372036854775807, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#0,9223372036854775807"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [0, 9223372036854775807] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-mul-formula-product-division-check.star#-9223372036854775808,0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "test_mul", "arguments" = [-9223372036854775808, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [127, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [126, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [127, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [127, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [127, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-128, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-add-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-127, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-sub-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-128, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-sub-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [127, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-127, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-128, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-mul-negative-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-1, 127] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-div-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-128, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-div-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-128, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-neg-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-128] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#checked-neg-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [127] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [32767, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [32766, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [32767, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [32767, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [32767, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-32768, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-add-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-32767, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-sub-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-32768, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-sub-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [32767, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-32767, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-32768, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-mul-negative-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-1, 32767] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-div-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-32768, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-div-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-32768, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-neg-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-32768] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#checked-neg-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [32767] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [2147483647, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [2147483646, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [2147483647, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [2147483647, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [2147483647, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-2147483648, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-add-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-2147483647, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-sub-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-2147483648, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-sub-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [2147483647, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-2147483647, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-2147483648, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-mul-negative-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-1, 2147483647] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-div-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-2147483648, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-div-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-2147483648, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-neg-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-2147483648] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#checked-neg-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [2147483647] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [9223372036854775806, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [9223372036854775807, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-add-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [-9223372036854775807, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-sub-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-sub-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [9223372036854775807, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-mul-negative-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [-1, 9223372036854775807] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-div-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-div-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-neg-minimum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#checked-neg-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [9223372036854775807] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [255, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [254, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [255, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [255, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [255, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-sub-underflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-sub-zero"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [255, 255] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-square-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [16, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#checked-mul-maximum-product"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [15, 17] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [65535, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [65534, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [65535, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [65535, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [65535, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-sub-underflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-sub-zero"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [65535, 65535] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-square-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [256, 256] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#checked-mul-maximum-product"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [255, 257] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [4294967295, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [4294967294, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [4294967295, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [4294967295, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [4294967295, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-sub-underflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-sub-zero"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [4294967295, 4294967295] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-square-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [65536, 65536] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#checked-mul-maximum-product"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [65535, 65537] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-add-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [{ "$int" = "18446744073709551615" }, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [{ "$int" = "18446744073709551614" }, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-maximum-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [{ "$int" = "18446744073709551615" }, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [{ "$int" = "18446744073709551615" }, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [{ "$int" = "18446744073709551615" }, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-sub-underflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-sub-zero"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [{ "$int" = "18446744073709551615" }, { "$int" = "18446744073709551615" }] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-square-overflow"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [4294967296, 4294967296] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#checked-mul-maximum-product"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [4294967295, 4294967297] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i8.star#literal-min-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "min", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i16.star#literal-min-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "min", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i32.star#literal-min-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "min", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star#literal-min-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "min", "arguments" = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [127, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-128, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-neg-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-128] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-div-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-128, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-div-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#wrapping-rem-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [32767, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-32768, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-neg-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-32768] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-div-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-32768, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-div-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#wrapping-rem-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [2147483647, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-2147483648, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-neg-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-2147483648] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-div-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#wrapping-rem-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-neg-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-div-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#wrapping-rem-floor"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [255, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [65535, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [4294967295, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#wrapping-add-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "add", "arguments" = [{ "$int" = "18446744073709551615" }, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#wrapping-sub-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = false, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [0, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-div-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-127, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-127, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star#floor-rem-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-128, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-div-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-32767, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-32767, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star#floor-rem-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-32768, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-div-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-2147483647, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-2147483647, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star#floor-rem-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-2147483648, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-positive-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-negative-positive"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-positive-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-negative-negative"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-3, -16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-exact"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-6, 3] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-div-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [-9223372036854775807, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-near-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-9223372036854775807, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star#floor-rem-minimum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [-9223372036854775808, -1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#truncating-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [255, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star#truncating-rem-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [255, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#truncating-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [65535, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star#truncating-rem-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [65535, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#truncating-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [4294967295, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star#truncating-rem-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [4294967295, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#truncating-div-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [{ "$int" = "18446744073709551615" }, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star#truncating-rem-maximum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [{ "$int" = "18446744073709551615" }, 16] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-add-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-sub-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "sub", "arguments" = [-9223372036854775808, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-mul-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "mul", "arguments" = [9223372036854775807, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-div-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "div", "arguments" = [1, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-rem-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "rem", "arguments" = [1, 0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-neg-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "neg", "arguments" = [-9223372036854775808] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-compare-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "compare", "arguments" = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star#discarded-add-ordinary"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+inputs = { check_overflows = true, actions = [{ "CallScript" = { "name" = "add", "arguments" = [1, 2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#branches-0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "branches", arguments = [0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#branches-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "branches", arguments = [1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#chain-0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "chain", arguments = [0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#chain-1"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "chain", arguments = [1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#chain-2"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "chain", arguments = [2] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#arms-0"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "arms", arguments = [0] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#arms-5"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "arms", arguments = [5] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star#block-41"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+inputs = { actions = [{ CallScript = { name = "block", arguments = [41] } }] }
+
+[[program]]
+id = "native-defect-return-unreachable-tail"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-unreachable-tail.star"
+inputs = { actions = [{ CallScript = { name = "skip_remainder", arguments = [41] } }] }
+
+[[program]]
+id = "match-unsigned-first"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-and-scalar-match.star"
+inputs = { actions = [{ CallScript = { name = "match_integer", arguments = [0] } }] }
+
+[[program]]
+id = "match-unsigned-hex"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-and-scalar-match.star"
+inputs = { actions = [{ CallScript = { name = "match_integer", arguments = [254] } }] }
+
+[[program]]
+id = "native-defect-scalar-pattern-binding"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-pattern-binding.star"
+inputs = { actions = [{ CallScript = { name = "match_integer", arguments = [38] } }] }
+
+[[program]]
+id = "match-subject-traps"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-and-scalar-match.star"
+inputs = { actions = [{ CallScript = { name = "match_integer", arguments = [255] } }] }
+
+[[program]]
+id = "match-true"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-and-scalar-match.star"
+inputs = { actions = [{ CallScript = { name = "match_bool", arguments = [true] } }] }
+
+[[program]]
+id = "match-false"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-and-scalar-match.star"
+inputs = { actions = [{ CallScript = { name = "match_bool", arguments = [false] } }] }
+
+[[program]]
+id = "source-reject-match-missing-pattern"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/match-missing-pattern.star"
+
+[[program]]
+id = "source-reject-match-duplicate-pattern"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/match-duplicate-pattern.star"
+
+[[program]]
+id = "source-reject-match-pattern-out-of-range"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/match-pattern-out-of-range.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star#matched"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/let-else-runs-only-when-pattern-does-not-match.star"
+inputs = { actions = [{ CallScript = { name = "matched", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star#unmatched"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/let-else-runs-only-when-pattern-does-not-match.star"
+inputs = { actions = [{ CallScript = { name = "unmatched", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-hit"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star"
+inputs = { actions = [{ CallScript = { name = "u8_hit", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-miss"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star"
+inputs = { actions = [{ CallScript = { name = "u8_miss", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u32-above-i32-max"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star"
+inputs = { actions = [{ CallScript = { name = "u32_above_i32_max", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star#u8-let-else"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star"
+inputs = { actions = [{ CallScript = { name = "u8_let_else", arguments = [] } }] }
+
+[[program]]
+id = "source-reject-let-else-fallthrough"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/let-else-fallthrough.star"
+
+[[program]]
+id = "match-unsigned-default"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-and-scalar-match.star"
+inputs = { actions = [{ CallScript = { name = "match_integer", arguments = [38] } }] }
+
+[[program]]
+id = "source-reject-conditional-return-with-value-tail"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/conditional-return-with-value-tail.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/destructures-irrefutable-tuple.star#tuple-sum"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/destructures-irrefutable-tuple.star"
+inputs = { actions = [{ CallScript = { name = "tuple_sum", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/unit-pattern-matches.star#unit-match"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/unit-pattern-matches.star"
+inputs = { actions = [{ CallScript = { name = "unit_match", arguments = [] } }] }
+
+[[program]]
+id = "nested-product-update"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/product-values.star"
+inputs = { actions = [{ CallScript = { name = "update_tuple", arguments = [10] } }] }
+
+[[program]]
+id = "tuple-member-checked-trap"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/product-values.star"
+inputs = { actions = [{ CallScript = { name = "ignore_trapping_member", arguments = [255] } }] }
+
+[[program]]
+id = "tuple-member-checked-success"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/product-values.star"
+inputs = { actions = [{ CallScript = { name = "ignore_trapping_member", arguments = [1] } }] }
+
+[[program]]
+id = "tuple-unit-member"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/product-values.star"
+inputs = { actions = [{ CallScript = { name = "tuple_contains_unit", arguments = [] } }] }
+
+[[program]]
+id = "source-reject-tuple-pattern-arity"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/tuple-pattern-arity.star"
+
+[[program]]
+id = "source-reject-tuple-equality"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/tuple-equality.star"
+
+[[program]]
+id = "unit-script-true"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/product-values.star"
+inputs = { actions = [{ CallScript = { name = "unit_result", arguments = [true] } }] }
+
+[[program]]
+id = "unit-script-false"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/product-values.star"
+inputs = { actions = [{ CallScript = { name = "unit_result", arguments = [false] } }] }
+
+[[program]]
+id = "tuple-script-boundary"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/tuple-script-boundary.star"
+inputs = { actions = [{ CallScript = { name = "rotated", arguments = [{ Tuple = { members = [200, true] } }] } }] }
+
+[[program]]
+id = "nested-tuple-script-boundary"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/tuple-script-boundary.star"
+inputs = { actions = [{ CallScript = { name = "nested_tuple", arguments = [{ Tuple = { members = [true, { Tuple = { members = [-16, 4000000000] } }] } }] } }] }
+
+[[program]]
+id = "source-reject-internal-tuple-type"
+file = "semantics/starstream-krs/typecheck/kink/fixtures/internal-tuple-type.star"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/add.star#mixed-sign"
+file = "starstream-to-wasm/tests/inputs/add.star"
+inputs = { actions = [{ CallScript = { name = "add", arguments = [-8, 13] } }] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/add.star#overflow"
+file = "starstream-to-wasm/tests/inputs/add.star"
+inputs = { actions = [{ CallScript = { name = "add", arguments = [9223372036854775807, 1] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/cases/add-overflow.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/add-overflow.star"
+inputs = { actions = [{ CallScript = { name = "example", arguments = [] } }] }
+
+[[program]]
+id = "semantics/starstream-krs/kink/cases/unsigned-return.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/unsigned-return.star"
+inputs = { actions = [{ CallScript = { name = "example", arguments = [] } }] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/if_expression.star"
+file = "starstream-to-wasm/tests/inputs/if_expression.star"
+inputs = { actions = [{ CallScript = { name = "main", arguments = [] } }] }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+file = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+inputs = { actions = [{ CallScript = { name = "main", arguments = [] } }] }
+
+[[projection]]
+name = "source-acceptance"
+kind = "accepts"
+domain = { include = ["source-reject-*"] }
+
+[[projection]]
+name = "execution"
+kind = "end"
+domain = { exclude = ["source-reject-*", "native-defect-*"] }
+compare = ["observations", "outcome"]
+
+[[projection]]
+name = "native-defect"
+kind = "accepts"
+relation = "snapshot"
+domain = { include = ["native-defect-*"] }
+
+[[implementation]]
+name = "starstream-wasm"
+command = ["../../target/debug/starstream-native-oracle"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [
+  { projection = "execution", required = true },
+  { projection = "source-acceptance", required = true },
+  { projection = "native-defect", required = true },
+]

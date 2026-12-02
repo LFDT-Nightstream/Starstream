@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0046 (https://starstream.nightstream.dev/errors/E0046)\n\n  x `if x is ...` requires a Utxo type, but `x` has type `i64`\n   ,-[test.star:6:8]\n 5 | fn test(x: i64) {\n 6 |     if x is MyAbi {\n   :        ^\n 7 |         x.foo();\n   `----"
+  },
+  "end": "final"
+}

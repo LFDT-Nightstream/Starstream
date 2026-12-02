@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "inference": "T-Fn: main => ()",
+    "typed_ast": "TypedProgram {\n    definitions: [\n        Function(\n            TypedFunctionDef {\n                export: Some(\n                    Script,\n                ),\n                name: Identifier {\n                    name: \"main\",\n                    span: 22..26,\n                },\n                id: NameId(4),\n                ty: FunctionType {\n                    kind: Normal,\n                    name_span: 22..26,\n                    params: [],\n                    result: Unit,\n                    callee: Some(\n                        Named(\n                            NameId(4),\n                        ),\n                    ),\n                },\n                body: TypedBlock {\n                    statements: [],\n                    tail_expression: None,\n                },\n            },\n        ),\n    ],\n}"
+  },
+  "end": "final"
+}

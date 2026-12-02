@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x function pointers not supported\n    ,-[/fixture/main.star:10:5]\n  9 | script fn run(flag: bool) -> i64 {\n 10 |     (if (flag) { first } else { second })()\n    :     ^^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^^\n    :                       `-- function pointers not supported\n 11 | }\n    `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:function pointers not supported"
+  }
+}

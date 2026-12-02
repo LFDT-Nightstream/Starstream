@@ -251,7 +251,8 @@ struct Compiler {
     resource_abi_fns: HashMap<Type, (u32, u32)>,
     resource_drop_fns: Vec<(Rc<Resource>, u32)>,
 
-    libraries: HashMap<ModuleId, (String, Arc<[u8]>, WasmLinkage)>,
+    // Linking order determines which library is named when metadata conflicts.
+    libraries: BTreeMap<ModuleId, (String, Arc<[u8]>, WasmLinkage)>,
 
     // Diagnostics.
     fatal: bool,

@@ -1,0 +1,732 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/if_expression.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "adc500c4415214acc4daef0a302a669789804209f56ae27c0e110f4b6a7e694e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/if_expression.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "adc500c4415214acc4daef0a302a669789804209f56ae27c0e110f4b6a7e694e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "354d6c347eda8b90c51670ae4c1af0a613b27974da714f4f6894917cbeae6f84"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "354d6c347eda8b90c51670ae4c1af0a613b27974da714f4f6894917cbeae6f84"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/add.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af8baba5b45fb62a939580504e05ef8a86258f1c7e2cd66015d4e4f1fb5672d5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/add.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "af8baba5b45fb62a939580504e05ef8a86258f1c7e2cd66015d4e4f1fb5672d5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/cases/unsigned-return.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae3bb6c559417a3bc3bfd1bc39a740459590c08e8f1767302c46ad9f99b4821f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/cases/unsigned-return.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ae3bb6c559417a3bc3bfd1bc39a740459590c08e8f1767302c46ad9f99b4821f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2f5f84c66af7a4cb9eedf5c55b365244af3cafee575b5b61ed1e20c36d2d1128"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2f5f84c66af7a4cb9eedf5c55b365244af3cafee575b5b61ed1e20c36d2d1128"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0470794f37679c28c4e3f7cef4fe62066f99bcb97b97737ae781dbd6b93105de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0470794f37679c28c4e3f7cef4fe62066f99bcb97b97737ae781dbd6b93105de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9b797504c841e366de4c50987a66eb0772a01dc69bae2b81cfa1b4b0921b53c0"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9b797504c841e366de4c50987a66eb0772a01dc69bae2b81cfa1b4b0921b53c0"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b4db687b03f71811a1380dd525c1fdb7432281a8245fd412171f64c4a48f793"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5b4db687b03f71811a1380dd525c1fdb7432281a8245fd412171f64c4a48f793"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f753f44e427caa31e4f2e20cf483b2da057e8ac72ce715795f191dc33073c4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4f753f44e427caa31e4f2e20cf483b2da057e8ac72ce715795f191dc33073c4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "638b7092158574cb648980bc84802d1a3847b7f23b28efd7a5c5f09c60879cd6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "638b7092158574cb648980bc84802d1a3847b7f23b28efd7a5c5f09c60879cd6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5f06617d7622dcf62798d8f90a4c0e422f6ab4093fa17a9d842db5c768135c76"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5f06617d7622dcf62798d8f90a4c0e422f6ab4093fa17a9d842db5c768135c76"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c99e0996e935b1c3bbb767768d877d6203a628e7fd802b40f0854d15569deea4"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c99e0996e935b1c3bbb767768d877d6203a628e7fd802b40f0854d15569deea4"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i8.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "39c74ccea6134ed7ded83fceb80bda37e511970009a32bcbc51c6158a6a9392b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i8.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "39c74ccea6134ed7ded83fceb80bda37e511970009a32bcbc51c6158a6a9392b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i16.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0c7c7a3bf29c104eba8598cb4151f5796379ca77abbe714a3ee4c7bd58af2640"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i16.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0c7c7a3bf29c104eba8598cb4151f5796379ca77abbe714a3ee4c7bd58af2640"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i32.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ed5b8510a8cb8ae0be3311910735322edc316d4216e7f4cfc8167729e0b837f6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i32.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed5b8510a8cb8ae0be3311910735322edc316d4216e7f4cfc8167729e0b837f6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eb1300f469e92e78f51f41f0b650871331f94845ac0beac913f2230e8231d18d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "eb1300f469e92e78f51f41f0b650871331f94845ac0beac913f2230e8231d18d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4eb0425370096d621f920676b9df30e5e2e748cc0859f7187315127d2dccb2f6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4eb0425370096d621f920676b9df30e5e2e748cc0859f7187315127d2dccb2f6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/cases/add-overflow.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c6b19d142a4e1c6b81ceb335b41a8c1bf2024f1bd35fcd379387697727d72b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/cases/add-overflow.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "6c6b19d142a4e1c6b81ceb335b41a8c1bf2024f1bd35fcd379387697727d72b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/lowercase-radix.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97116733a085991b83465d45633adfa5b3f323fa2e1d46b72df5d3ef959a35f0"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/lowercase-radix.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "97116733a085991b83465d45633adfa5b3f323fa2e1d46b72df5d3ef959a35f0"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/radix-signed-binding.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "22f752151d933ed112fe4e44c68340907a8a37ed8cd46faf7c049acc074e596a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/radix-signed-binding.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "22f752151d933ed112fe4e44c68340907a8a37ed8cd46faf7c049acc074e596a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/destructures-irrefutable-tuple.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a28a0673928b853096116dc4fdd5a347497e132cd76e3be28c1175ff6dd3793e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/destructures-irrefutable-tuple.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a28a0673928b853096116dc4fdd5a347497e132cd76e3be28c1175ff6dd3793e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "957c86059ad8b4a737b933131c87cdca1b39da7b5032186fafe4b782796b7b71"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "957c86059ad8b4a737b933131c87cdca1b39da7b5032186fafe4b782796b7b71"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5074cc787310743540337afeeb4719769f2cdd5f24462c47652bade39aee2ddb"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5074cc787310743540337afeeb4719769f2cdd5f24462c47652bade39aee2ddb"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc1d7c5ef18b92dfa09524c29b9b95fe46d8d64e39f45395749911944af8af6c"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cc1d7c5ef18b92dfa09524c29b9b95fe46d8d64e39f45395749911944af8af6c"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/unit-pattern-matches.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf5cb1010dbc3810425dc2cbd75d430171704fcf78aceb51378c616255ea58ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/unit-pattern-matches.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "bf5cb1010dbc3810425dc2cbd75d430171704fcf78aceb51378c616255ea58ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "570cf9ff8f860f7fdd87b26c57cf2491798d8274b7a94a3d09e8c651fc505eef"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "570cf9ff8f860f7fdd87b26c57cf2491798d8274b7a94a3d09e8c651fc505eef"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/radix-signed-return-overflow.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "50a68a981131707e381aeaca54363fd4f430af6675343ef1c21f6a8176f78843"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/radix-signed-return-overflow.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "50a68a981131707e381aeaca54363fd4f430af6675343ef1c21f6a8176f78843"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/unsigned-negation.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c4858838b44e20e744f772611da21c46963920a145ba6a0015b87da6d5e332f5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/unsigned-negation.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c4858838b44e20e744f772611da21c46963920a145ba6a0015b87da6d5e332f5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/unsigned-literal-out-of-range.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7b5210be18ca5d2c64a3b920fbfce3790a0a70df44a58f97c13d6df28a1eeb24"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/diagnostics/unsigned-literal-out-of-range.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7b5210be18ca5d2c64a3b920fbfce3790a0a70df44a58f97c13d6df28a1eeb24"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/invalid/missing-condition-parens.star"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d0b561b0a46f96cb2265fa91f89ce74d02bbd91a468f7607e2f53fba5bc3d734"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/invalid/missing-condition-parens.star"
+view = "parse-rejection"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d0b561b0a46f96cb2265fa91f89ce74d02bbd91a468f7607e2f53fba5bc3d734"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "51073e54f5a308858585455474bf957146e7ca3481afc96963099690f69b2712"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "51073e54f5a308858585455474bf957146e7ca3481afc96963099690f69b2712"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a00f449c148c2fdc689fab7cd12829f3049f28dcd2ab0214a8ad96b4e1db425a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a00f449c148c2fdc689fab7cd12829f3049f28dcd2ab0214a8ad96b4e1db425a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/programs/source-utxo-continuation.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "32b67c2fc2435166fdccf9765f866c3d57b8c99c567ca5a1592e98cc8c85fcb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/programs/source-utxo-continuation.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "32b67c2fc2435166fdccf9765f866c3d57b8c99c567ca5a1592e98cc8c85fcb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/yield.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e8d25165d10da2df03124d95979ebc38f770adb121f4c38cfd4dabbb34bf5265"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/yield.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e8d25165d10da2df03124d95979ebc38f770adb121f4c38cfd4dabbb34bf5265"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "09527b7b1cebd2fdd33b1d42a04a6d68fc65eba4e6507b7a36d7bcc77d0218be"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "09527b7b1cebd2fdd33b1d42a04a6d68fc65eba4e6507b7a36d7bcc77d0218be"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ca9900d9ea74cb8869a9407f589024ae86eefffd0283c659e445ad36610d8972"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
+view = "parse-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ca9900d9ea74cb8869a9407f589024ae86eefffd0283c659e445ad36610d8972"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-parser"
+view = "ast"
+required = true
+compared = 35
+agreeing = 35
+
+[[compare.view]]
+implementation = "native-starstream-parser"
+view = "parse-rejection"
+required = true
+compared = 1
+agreeing = 1

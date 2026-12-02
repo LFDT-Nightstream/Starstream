@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0028 (https://starstream.nightstream.dev/errors/E0028)\n\n  x unreachable pattern\n   ,-[/fixture/main.star:2:5]\n 1 |     script fn check(value: u8) -> i64 {\n 2 | ,->     match value {\n 3 | |           16 => { 10 },\n 4 | |           0x10 => { 20 },\n 5 | |           _ => { 30 },\n 6 | `->     }\n 7 |     }\n   `----\n  help: this pattern is already covered by previous patterns",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0028"
+  }
+}

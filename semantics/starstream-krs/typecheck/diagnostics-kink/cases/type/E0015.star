@@ -1,0 +1,4 @@
+enum Message {
+    Ping,
+    Ping,
+}

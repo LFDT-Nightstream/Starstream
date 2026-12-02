@@ -1,0 +1,12 @@
+[inputs]
+PGM = { "$data-file" = "http-continued-output.json" }
+LIVE = { "$data-file" = "http-after-create-live.json" }
+TIPS = { "$data-file" = "http-after-create-tips.json" }
+PUBLISHED = { "$data-file" = "http-published.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"

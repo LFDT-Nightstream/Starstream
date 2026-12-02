@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let left = 1; ⇒ i64\n    T-Int: {test: fn() -> ()} ⊢ 1 ⇒ i64\n  T-Let: {left: i64, test: fn() -> ()} ⊢ let right = 2; ⇒ i64\n    T-Int: {left: i64, test: fn() -> ()} ⊢ 2 ⇒ i64\n  T-Let: {left: i64, right: i64, test: fn() -> ()} ⊢ let total = left + right; ⇒ i64\n    T-Bin-Add: {left: i64, right: i64, test: fn() -> ()} ⊢ left + right ⇒ i64\n      T-Var: {left: i64, right: i64, test: fn() -> ()} ⊢ left ⇒ i64\n      T-Var: {left: i64, right: i64, test: fn() -> ()} ⊢ right ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t3}"
+  },
+  "end": "final"
+}

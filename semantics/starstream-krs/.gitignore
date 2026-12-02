@@ -1,3 +1,11 @@
 /target/
-/kink/.kink-flow/
+/node_modules/
+/integration/kink/.kink-flow/
+/typecheck/diagnostics-kink/.kink-flow/
+/syntax/kink/.kink-flow/
+/typecheck/acceptance-kink/.kink-flow/
 /.cargo/config.toml
+/typecheck/kink/.kink-flow/
+/interpret/kink/.kink-flow/
+/interpret/kink/generated/
+/interpret/kink/graph/generated/

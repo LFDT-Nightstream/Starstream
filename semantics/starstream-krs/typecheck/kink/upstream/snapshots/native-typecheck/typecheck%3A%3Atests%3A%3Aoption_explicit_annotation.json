@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let x: Option<i64> = Option::Some(42); ⇒ Option<i64>\n    T-Call: {test: fn() -> ()} ⊢ Option::Some(42) ⇒ Option\n      T-Var: {test: fn() -> ()} ⊢ Option::Some ⇒ fn(p0: t3) -> Option\n      T-Int: {test: fn() -> ()} ⊢ 42 ⇒ i64\n      Unify-Var: i64 ~ t3 => {i64/t4}\n    Unify-Enum: Option<i64> ~ Option => {i64/t3}\n      Unify-Var: i64 ~ i64 => {i64/t3}"
+  },
+  "end": "final"
+}

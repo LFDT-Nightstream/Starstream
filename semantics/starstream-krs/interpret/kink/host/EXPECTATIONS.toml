@@ -1,0 +1,27 @@
+[[pattern]]
+id = "host-request-preserves-resolved-function-and-expected-value"
+programs = ["cases/wait.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<guest>
+  <host>
+    <hostStatus> #hostWaiting(#hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)) </hostStatus>
+  </host>
+</guest>
+'''
+
+[[pattern]]
+id = "host-result-resumes-the-script"
+programs = ["cases/resume.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:height:i64:8192") </observations>
+'''
+
+[[pattern]]
+id = "invalid-host-result-traps"
+programs = ["cases/invalid-value.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<observations> .List </observations>
+'''

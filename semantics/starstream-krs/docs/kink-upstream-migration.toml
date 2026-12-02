@@ -1,0 +1,1271 @@
+schema = 1
+baseline = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+census = "native-test-census.toml"
+
+# Locators use native test selectors. Migration tracks authored cases and
+# evidence design independently of whether KRS currently passes them.
+
+[[disposition]]
+native_source = "starstream-compiler/src/formatter.rs"
+native_suite = "starstream-compiler/lib"
+selector_prefix = "formatter::tests::"
+selector_count = 54
+status = "outside-semantic-slice"
+reason = "These assertions target the formatter's rendered source and comment placement. The parser comment span tests have their own syntax cases."
+
+[[disposition]]
+native_source = "tree-sitter-starstream/test/highlight/keyword_boundaries.star"
+status = "outside-semantic-slice"
+reason = "The fixture tests editor highlight captures. Syntax cases in the Tree-sitter corpus exercise the corresponding identifier boundaries."
+
+[[disposition]]
+native_source = "tree-sitter-starstream/bindings/python/tests/test_binding.py"
+status = "outside-semantic-slice"
+reason = "The test loads the Python grammar binding. It has no Starstream AST or language assertion."
+
+[[disposition]]
+native_source = "starstream-js/test/digest.test.ts"
+test = "digest of a view on a `SharedArrayBuffer`"
+status = "outside-semantic-slice"
+reason = "The test compares JavaScript byte-view handling in the SDK digest API."
+
+[[disposition]]
+native_source = "starstream-js/test/ledger.test.ts"
+tests = ["concurrent requests", "request body", "options", "base URL", "cancel the body of a missing UTXO WIT", "cancel an oversized error body"]
+status = "outside-semantic-slice"
+reason = "These assertions concern JavaScript request handling, streaming, URL resolution, and HTTP response lifecycle."
+
+[[disposition]]
+native_source = "starstream-js/test/ledger.test.ts"
+tests = ["genesis", "genesis failure", "compile failure", "missing", "contract and UTXO method calls"]
+status = "observer-needed"
+reason = "The SDK integration harness also asserts behavior across the real compiler, ledger and RPC boundary. The decoded UTXO lookup rules have independent ledger cases. The JavaScript harness remains the source for browser-host integration and its exact call, rollback, diagnostic and transaction observations."
+
+[[mapping]]
+native_source = "starstream-js/test/ledger.test.ts"
+run_status = "unrun"
+cases = [
+  { test = "compile failure", line = 232, case = "sdk/compile-failure", corpus = "syntax/kink", expected = "parse-rejected", observations = ["parser-rejection"], pending = "The JavaScript compiler wrapper also asserts that the exception names broken.star." },
+  { test = "missing", line = 279, case = "cases/sdk-missing-contract.toml", corpus = "../starstream-ledger-krs/kink", expected = "contract-not-found", observations = ["decoded-lookup"] },
+  { test = "missing", line = 279, case = "cases/sdk-missing-transaction.toml", corpus = "../starstream-ledger-krs/kink", expected = "transaction-not-found", observations = ["decoded-lookup"] },
+]
+
+[[disposition]]
+native_sources = ["starstream-cli/src/style.rs", "starstream-language-server/src/document.rs", "starstream-language-server/src/lib.rs"]
+status = "outside-semantic-slice"
+reason = "These tests cover command-line presentation and editor protocol behavior. The compiler-stage cases already cover source-language inputs and observations."
+
+[[disposition]]
+native_source = "starstream-ledger-cli/tests/cli.rs"
+test = "cli"
+line = 49
+status = "partially-outside-semantic-slice"
+reason = "CLI subprocess, key-file, output formatting, and envelope rendering assertions belong to the CLI. Its Score transaction and UTXO results overlap with the mapped native ledger and Score runtime tests. Dedicated CLI-boundary comparison would need the original binaries and codec observer."
+
+[[disposition]]
+native_source = "starstream-wasm-opt/src/tests.rs"
+tests = ["forwards_single_use_copies", "keeps_locals_that_are_read_again", "tee_then_drop_becomes_set", "dead_stores_keep_side_effects", "renumbers_locals_after_parameters", "copies_everything_else_byte_for_byte"]
+status = "outside-semantic-slice"
+reason = "These WAT fixtures target the Wasm optimizer in isolation. The upstream compiler snapshots remain the evidence for emitted core modules and their custom sections."
+
+[[disposition]]
+native_sources = [
+  "starstream-types/src/ast.rs",
+  "starstream-types/src/comments.rs",
+  "starstream-types/src/filesystem.rs",
+  "starstream-types/src/types/subst.rs",
+]
+status = "outside-semantic-slice"
+reason = "These unit tests exercise the Rust compiler's doc-comment APIs, filesystem implementations, and in-place type substitution. Parser trivia, source module canonicalization, and checked UTXO method types have language-level cases."
+
+[[disposition]]
+native_sources = ["starstream-ledger/src/lib.rs", "starstream-ledger/src/server/http/accept.rs"]
+status = "outside-semantic-slice"
+reason = "These unit tests cover transaction serialization, human-readable proof summaries, and HTTP media negotiation. The ledger corpus starts at decoded transaction or output state."
+
+[[disposition]]
+native_sources = [
+  "starstream-interleaving-spec/src/events.rs",
+  "starstream-interleaving-spec/src/quint.rs",
+  "starstream-interleaving-spec/src/trace.rs",
+]
+status = "outside-semantic-slice"
+reason = "These unit tests target event encoding, hash word layout, or the Quint bridge using manually constructed event fixtures. The native interleaver, transaction-conformance, and proving-runtime cases cover their use in the language-facing traces."
+
+[[disposition]]
+native_sources = [
+  "starstream-interleaving-prover/src/batch.rs",
+  "starstream-interleaving-prover/src/batch/proving/tests.rs",
+  "starstream-interleaving-prover/src/commitment/tests.rs",
+  "starstream-interleaving-prover/src/ivc_state.rs",
+  "starstream-interleaving-prover/src/memory.rs",
+  "starstream-interleaving-prover/src/opcode.rs",
+  "starstream-interleaving-prover/src/tests.rs",
+  "starstream-interleaving-prover/src/transaction/tests.rs",
+  "starstream-interleaving-prover/src/transaction_commitment.rs",
+]
+status = "outside-semantic-slice"
+reason = "The standalone circuit and proof-internal unit fixtures are outside the source-test migration. The native conformance suites and scoped coordinator, resource binding, and effect unit cases preserve language-facing interleaving and transaction assertions."
+
+[[mapping]]
+native_source = "starstream-compiler/src/typecheck/exhaustiveness.rs"
+native_module = "typecheck::exhaustiveness::tests"
+corpus = "typecheck/kink/algorithm-upstream"
+run_status = "unrun"
+fixture_adaptation = "The source fixtures express the unit tests' Option pattern matrices as match arms. Typechecking observes whether the matrix is exhaustive and whether the following arm is reachable."
+cases = [
+  { test = "test_exhaustive_single_wildcard", line = 932, case = "option/wildcard", expected = "accepted", observations = ["acceptance"] },
+  { test = "test_non_exhaustive_missing_variant", line = 942, case = "option/missing-some", expected = "type-rejected", codes = ["E0027"], observations = ["acceptance"] },
+  { test = "test_exhaustive_all_variants", line = 961, case = "option/all-variants", expected = "accepted", observations = ["acceptance"] },
+  { test = "test_redundant_pattern", line = 990, case = "option/redundant-none", expected = "type-rejected", codes = ["E0028"], observations = ["acceptance"] },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/typecheck/builtins.rs"
+native_module = "typecheck::builtins::tests"
+corpus = "typecheck/kink/algorithm-upstream"
+run_status = "unrun"
+fixture_adaptation = "The source witnesses exercise the registry through ordinary package resolution and runtime calls. KRS receives the Cardano signature from the host catalog."
+cases = [
+  { test = "lookup_block_height", line = 373, case = "builtins/block-height", expected = "accepted", observations = ["zero-argument-runtime-call-with-i64-result"] },
+  { test = "lookup_block_height", line = 373, case = "builtins/block-height-argument", expected = "type-rejected", observations = ["arity-rejection"] },
+  { test = "lookup_block_height", line = 373, case = "builtins/block-height-without-runtime", expected = "type-rejected", observations = ["runtime-marker-required"] },
+  { test = "package_exists", line = 394, case = "builtins/standard-package", expected = "accepted", observations = ["package-resolution"] },
+  { test = "package_exists", line = 394, case = "builtins/nonexistent-package", expected = "type-rejected", observations = ["package-resolution"] },
+]
+
+[[mapping]]
+native_source = "starstream-ledger/tests/ledger.rs"
+corpus = "../starstream-ledger-krs/kink/submit"
+run_status = "unrun"
+fixture_adaptation = "These inputs begin at the decoded ledger boundary. They preserve the two genesis indices, input lists, continuation indices, contract equality, instance names, and six Score method hashes. Contract and transaction digests are distinct fixture identifiers. Storage and module state stand in for the native Wizer payload."
+cases = [
+  { test = "http", line = 606, case = "cases/http-empty-inputs.toml", expected = "inputs-empty", observations = ["submission-rejection", "genesis-state"] },
+  { test = "http", line = 620, case = "cases/http-duplicate-input.toml", expected = "input-duplicate", native_error = "duplicate input", observations = ["submission-rejection", "genesis-state"] },
+  { test = "http", line = 635, case = "cases/http-new-output.toml", expected = "accepted", observations = ["published-output", "consumed-genesis-tip", "new-coroutine-tip"] },
+  { test = "http", line = 696, case = "cases/http-spent-input.toml", expected = "input-not-found", native_error = "input not found", observations = ["submission-rejection", "ledger-state-preserved"] },
+  { test = "http", line = 735, case = "cases/http-missing-continuation-input.toml", expected = "output-input-not-found", native_error = "output continues input 1, which does not exist", observations = ["submission-rejection", "ledger-state-preserved"] },
+  { test = "http", line = 750, case = "cases/http-different-continuation-instance.toml", expected = "output-coroutine-mismatch", native_error = "output continues input 0 with a different contract or instance", observations = ["submission-rejection", "ledger-state-preserved"] },
+  { test = "http", line = 764, case = "cases/http-continued-output.toml", expected = "accepted", observations = ["published-output", "existing-coroutine-tip"] },
+]
+
+[[mapping]]
+native_source = "starstream-ledger/tests/ledger.rs"
+corpus = "../starstream-ledger-krs/kink"
+run_status = "unrun"
+cases = [
+  { test = "http", line = 329, case = "cases/http-second-genesis.toml", observations = ["genesis-output", "instance", "method-hashes"], pending = "Compare the complete native genesis payload and the subsequent get-chips RPC result at line 715." },
+  { test = "http", line = 639, case = "cases/http-published-output.toml", observations = ["published-output", "instance", "method-hashes"], pending = "Compare the full native transaction and the subsequent get-chips RPC result at line 721." },
+]
+
+[[disposition]]
+native_source = "starstream-ledger/tests/ledger.rs"
+test = "http"
+source_ranges = [{ first = 192, last = 304 }, { first = 658, last = 684 }, { first = 699, last = 709 }, { first = 755, last = 764 }]
+status = "partially-outside-semantic-slice"
+reason = "HTTP routing, header, status and envelope serialization assertions belong to the transport protocol. Decoded ledger acceptance and rejection assertions from the same requests are mapped above where supported."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/ledger.rs"
+test = "http"
+source_ranges = [{ first = 305, last = 538 }, { first = 574, last = 592 }, { first = 635, last = 639 }, { first = 715, last = 721 }, { first = 765, last = 771 }]
+status = "observer-needed"
+reason = "Full ledger observables include block height, funding and nonce validation, package publication and digest, exact transaction and Wizer output bytes, and guest calls on resolved outputs. The read and submit flows cover the decoded UTXO and lineage rules within those assertions."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/ledger.rs"
+test = "stalled_connections_are_closed"
+line = 924
+status = "outside-semantic-slice"
+reason = "Socket timeout, request length, and framing behavior belong to the HTTP server."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/ledger.rs"
+test = "rpc_trap"
+line = 826
+status = "observer-needed"
+reason = "The ledger RPC observer must distinguish fuel exhaustion from a Starstream explicit trap and establish that the same UTXO remains callable after each."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/ledger.rs"
+tests = ["rpc_get_utxo_wit", "publish_unsupported_utxo_method", "publish_package_cycle"]
+source_lines = [1015, 1073, 1106]
+status = "observer-needed"
+reason = "These tests assert ledger publication and exported UTXO interface policy over component artifacts. The decoded read and submit configurations have no operation for publishing a component or deriving its ledger RPC interface."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/proving.rs"
+test = "coordination_script_execution_is_checked"
+line = 33
+input = "examples/score.star"
+assertions = ["example consumes no input", "example produces one output", "execution records two traces"]
+status = "observer-needed"
+reason = "The ledger runtime observer must capture the result of calling a coordination script and the trace count."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/proving.rs"
+test = "coordination_script_loads_existing_utxo"
+line = 72
+input = "examples/score.star"
+assertions = ["example creates one output", "update consumes fixture output 0 and continues it with changed storage and identical methods", "update records one statement input, one continuing output, and two traces", "end from the original snapshot emits score/finish with bytes a801"]
+status = "observer-needed"
+reason = "The native test appends the update and end scripts at lines 73–77. An observer must run the three calls against the original and continued UTXO states and preserve the trace and event results."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/proving.rs"
+test = "coordination_script_calls_utxo_from_another_contract"
+line = 170
+input = "examples/score.star"
+assertions = ["the original Score component is loaded via its digest", "example consumes no input and produces one output associated with that digest", "both execution traces are nonempty"]
+status = "observer-needed"
+reason = "The upstream test rewrites the compiled component import to address an external contract by digest. Language-level path imports do not exercise the same native boundary."
+
+[[disposition]]
+native_source = "starstream-ledger/tests/proving.rs"
+test = "authorized_amount_execution_is_checked"
+line = 486
+input_line = 327
+assertions = ["create persists balance 100 and owner 42 with no input and one output", "non-proving create emits no proof or proof stats", "denied fails with unhandled amount::authorize", "spend retains both the coordinator and input-snapshot program", "spend emits observed with value 100, consumes the input, and produces no output"]
+status = "observer-needed"
+reason = "The ledger observer must capture authorization, resources obtained from the original snapshot, events, and statement output cardinality."
+
+[[mapping]]
+native_source = "starstream-ledger/tests/proving.rs"
+corpus = "../starstream-ledger-krs/kink/submit"
+run_status = "unrun"
+cases = [
+  { test = "authorized_amount_execution_is_checked", line = 470, case = "cases/authorized-amount-spend.toml", observations = ["one-consumed-input", "zero-outputs"], adaptation = "Starts from the checked transaction and a symbolic prior output. Applies its input and output lists to the decoded ledger model without executing the authorization handler." },
+]
+
+[[disposition]]
+native_source = "starstream-ledger/tests/proving.rs"
+tests = ["authorized_amount_transactions_prove_and_verify", "coordination_script_transactions_prove_and_verify"]
+source_lines = [492, 499]
+status = "proof-backend-needed"
+reason = "The pinned native census records these as ignored. Executable expectations need the Nebula backend for proof generation, verification against prior state, and the original transaction round trips."
+
+[[assertion_map]]
+source = "docs/upstream-assertions.toml"
+native_sources = [
+  "starstream-runtime/tests/score.rs",
+  "starstream-runtime/tests/token_attach.rs",
+  "starstream-runtime/tests/token_mint_burn.rs",
+]
+native_baseline = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+historical_manifest = "semantics/starstream-krs/kink/FLOW.toml"
+historical_expectations = "semantics/starstream-krs/kink/PATTERNS.toml"
+status = "semantic-host-adapter-needed"
+replacement_corpus = "interpret/kink/native-upstream"
+reason = "The seven IDs in the historical execution flow supplied KRS comparison witnesses. The native harness projection preserves the original assertions. Direct KRS comparisons require token host actions, resource-valued script arguments, ordered event and cleanup observations, score output enumeration, and unsigned method arguments for replay."
+
+# These suites already have assertion-level mappings with stable KINK case IDs.
+[[assertion_map]]
+source = "docs/upstream-assertions.toml"
+corpus = "integration/kink"
+native_sources = [
+  "starstream-to-wasm/tests/overflow.rs",
+  "starstream-to-wasm/tests/let_patterns.rs",
+  "starstream-to-wasm/tests/return_paths.rs",
+]
+run_status = "unrun"
+
+[[mapping]]
+native_source = "starstream-to-wasm/tests/multifile.rs"
+corpus = "emit-wasm/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "entry_imports_helper_and_compiles", line = 51, case = "multifile/entry_imports_helper", observations = ["component-exports-run", "private-helper-is-absent"] },
+  { test = "helper_script_is_exported", line = 63, case = "multifile/helper_script_exported", observations = ["component-exports-run", "component-exports-helper-script"] },
+  { test = "imports_are_importer_relative", line = 78, case = "multifile/importer_relative", observations = ["relative-import-loads", "component-exports-run"] },
+  { test = "helper_codegen_error_names_helper", line = 88, case = "multifile/helper_codegen_error", observations = ["codegen-rejection", "helper-path", "primary-label"] },
+  { test = "helper_type_error_names_helper", line = 115, case = "multifile/helper_type_error", corpus = "typecheck/diagnostics-kink/wasm-upstream", observations = ["type-rejection", "helper-path", "primary-label"] },
+]
+
+[[disposition]]
+native_source = "starstream-proving-runtime/tests/trace_rows.rs"
+test = "trace_row_census"
+line = 532
+status = "outside-semantic-slice"
+reason = "The ignored harness prints a profiling census of Wasm witness rows. It has no pinned behavioral expectation for Starstream programs."
+
+[[mapping]]
+native_source = "starstream-interpreter/src/lib.rs"
+corpus = "interpret/kink/native-interpreter"
+run_status = "unrun"
+cases = [
+  { test = "eval_math", line = 260, case = "cases/eval-math.toml", assertions = ["ControlFlow::Continue(Number(50))"], observations = ["returned-value"] },
+  { test = "eval_locals", line = 284, case = "cases/eval-locals.toml", assertions = ["ControlFlow::Continue(Unit)", "outer bar = Number(18)"], observations = ["block-result", "assigned-value"], adaptation = "Two scripts expose the block result and the resulting value of bar. The typed fixture initializes bar to i64 zero because its slot is typed. The native interpreter initializes it to Unit, and both fixtures overwrite it before reading it." },
+  { test = "divmod", line = 573, case = "cases/divmod-positive-positive.toml", assertions = ["3 / 16 = 0", "3 % 16 = 3"], observations = ["returned-values"] },
+  { test = "divmod", line = 573, case = "cases/divmod-negative-positive.toml", assertions = ["-3 / 16 = -1", "-3 % 16 = 13"], observations = ["returned-values"] },
+  { test = "divmod", line = 573, case = "cases/divmod-positive-negative.toml", assertions = ["3 / -16 = -1", "3 % -16 = -13"], observations = ["returned-values"] },
+  { test = "divmod", line = 573, case = "cases/divmod-negative-negative.toml", assertions = ["-3 / -16 = 0", "-3 % -16 = -3"], observations = ["returned-values"] },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/import.rs"
+native_module = "parser::definition::import::tests"
+native_snapshot_pattern = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__import__tests__{test}.snap"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "import_named", observations = ["acceptance", "ast"] },
+  { test = "import_named_multiple", observations = ["acceptance", "ast"] },
+  { test = "import_named_with_alias", observations = ["acceptance", "ast"] },
+  { test = "import_namespace", observations = ["acceptance"], pending = "The KRS grammar and AST projection lack a package-level WIT namespace import term. Preserve the native AST snapshot for the later projection." },
+  { test = "import_path_named", observations = ["acceptance", "ast"] },
+  { test = "import_path_named_alias", observations = ["acceptance", "ast"] },
+  { test = "import_named_trailing_comma", observations = ["acceptance"], pending = "The KRS source term retains the trailing comma. The native ImportDef omits it. The AST view needs to compare the normalized import items." },
+  { test = "import_path_namespace", observations = ["acceptance", "ast"] },
+  { test = "import_path_parent_relative", observations = ["acceptance", "ast"] },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/contract.rs"
+native_module = "parser::definition::contract::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "bare_contract", observations = ["acceptance"] },
+  { test = "contract_with_whitespace", observations = ["acceptance"] },
+  { test = "rejects_missing_semicolon", observations = ["acceptance"], rejection_phase = "parse" },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/abi.rs"
+native_module = "parser::definition::abi::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "public_function_modifier_rejected", observations = ["acceptance"], rejection_phase = "parse" },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/function.rs"
+native_module = "parser::definition::function::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "public_function_modifier_rejected", observations = ["acceptance"], rejection_phase = "parse" },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/utxo.rs"
+native_module = "parser::definition::utxo::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "public_modifier_rejected_inside_abi_impl", observations = ["acceptance"], rejection_phase = "parse" },
+  { test = "public_modifier_rejected_on_main_function", observations = ["acceptance"], rejection_phase = "parse" },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/token.rs"
+native_module = "parser::definition::token::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "public_function_modifier_rejected", observations = ["acceptance"], rejection_phase = "parse" },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/comment.rs"
+native_module = "parser::comment::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "comment_span_includes_full_text", observations = ["acceptance"], wrapper = "comment-before-declaration", pending = "The current KRS AST drops trivia. A comment-span observation is still needed." },
+  { test = "regular_comment_does_not_start_with_triple_slash", observations = ["acceptance"], wrapper = "comment-before-declaration", pending = "The current KRS AST drops trivia. A comment-span observation is still needed." },
+]
+
+# BEGIN GENERATED PARSER MAPPINGS
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/abi.rs"
+native_module = "parser::definition::abi::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "abi_empty", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_empty.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_event_no_params", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_event_no_params.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_event_with_public_param", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_event_with_public_param.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_method_no_return_type", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_method_no_return_type.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_mixed_events_and_methods", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_mixed_events_and_methods.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_multiple_events", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_multiple_events.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_single_event", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_single_event.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "abi_with_method", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__abi__tests__abi_with_method.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/enum_def.rs"
+native_module = "parser::definition::enum_def::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "enum_struct_variants", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__enum_def__tests__enum_struct_variants.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "enum_tuple_variants", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__enum_def__tests__enum_tuple_variants.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "enum_unit_variants", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__enum_def__tests__enum_unit_variants.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/function.rs"
+native_module = "parser::definition::function::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "function_script_export", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__function__tests__function_script_export.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "function_simple", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__function__tests__function_simple.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "function_with_params", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__function__tests__function_with_params.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "function_with_public_param", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__function__tests__function_with_public_param.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "function_with_tuple_types", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__function__tests__function_with_tuple_types.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/struct_def.rs"
+native_module = "parser::definition::struct_def::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "struct_multiple_fields", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__struct_def__tests__struct_multiple_fields.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "struct_single_field", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__struct_def__tests__struct_single_field.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/token.rs"
+native_module = "parser::definition::token::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "token_empty", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__token__tests__token_empty.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "token_full", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__token__tests__token_full.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "token_with_impl", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__token__tests__token_with_impl.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "token_with_indexed_storage", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__token__tests__token_with_indexed_storage.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "token_with_mint_burn", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__token__tests__token_with_mint_burn.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/definition/utxo.rs"
+native_module = "parser::definition::utxo::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "utxo_empty", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__utxo__tests__utxo_empty.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "utxo_with_public_methods", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__utxo__tests__utxo_with_public_methods.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "utxo_with_storage", snapshot = "starstream-compiler/src/parser/definition/snapshots/starstream_compiler__parser__definition__utxo__tests__utxo_with_storage.snap", wrapper = "declaration", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/disclose.rs"
+native_module = "parser::expression::primary::disclose::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "disclose_binary_expression", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__disclose__tests__disclose_binary_expression.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "disclose_identifier", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__disclose__tests__disclose_identifier.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/emit_raise_runtime.rs"
+native_module = "parser::expression::primary::emit_raise_runtime::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "emit_no_args", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__emit_raise_runtime__tests__emit_no_args.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "emit_with_args", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__emit_raise_runtime__tests__emit_with_args.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "raise_call", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__emit_raise_runtime__tests__raise_call.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "raise_namespaced_call", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__emit_raise_runtime__tests__raise_namespaced_call.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "runtime_call", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__emit_raise_runtime__tests__runtime_call.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "runtime_namespaced_call", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__emit_raise_runtime__tests__runtime_namespaced_call.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/if_expr.rs"
+native_module = "parser::expression::primary::if_expr::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "if_else", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__if_expr__tests__if_else.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "if_else_if", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__if_expr__tests__if_else_if.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "if_is_basic", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__if_expr__tests__if_is_basic.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "if_is_chain", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__if_expr__tests__if_is_chain.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "if_is_mixed", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__if_expr__tests__if_is_mixed.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/literal.rs"
+native_module = "parser::expression::primary::literal::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "boolean_literal", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__boolean_literal.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "identifier", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__identifier.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "integer_literal", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__integer_literal.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "integer_literal_binary", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__integer_literal_binary.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "integer_literal_hex", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__integer_literal_hex.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "integer_literal_huge_does_not_panic", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__integer_literal_huge_does_not_panic.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "integer_literal_octal", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__integer_literal_octal.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "unit_literal", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__literal__tests__unit_literal.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/match_expr.rs"
+native_module = "parser::expression::primary::match_expr::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "match_anonymous_tuple_pattern", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__match_expr__tests__match_anonymous_tuple_pattern.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "match_expression", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__match_expr__tests__match_expression.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/struct_constructor.rs"
+native_module = "parser::expression::primary::struct_constructor::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "struct_literal_expression", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__struct_constructor__tests__struct_literal_expression.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/mod.rs"
+native_module = "parser::expression::primary::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "block", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__block.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "enum_constructor_expression", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__enum_constructor_expression.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "enum_constructor_unit", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__enum_constructor_unit.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "grouping", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__grouping.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "nested_tuple_expression", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__nested_tuple_expression.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "tuple_expression", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__tuple_expression.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "tuple_expression_trailing_comma", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__tests__tuple_expression_trailing_comma.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/primary/yield_.rs"
+native_module = "parser::expression::primary::yield_::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "yield_no_abis", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__yield___tests__yield_no_abis.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "yield_trailing_comma", snapshot = "starstream-compiler/src/parser/expression/primary/snapshots/starstream_compiler__parser__expression__primary__yield___tests__yield_trailing_comma.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/expression/mod.rs"
+native_module = "parser::expression::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "arithmetic_precedence", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__arithmetic_precedence.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "field_access_chain", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__field_access_chain.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "field_access_then_call", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__field_access_then_call.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "function_call_chained_with_field", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__function_call_chained_with_field.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "function_call_no_args", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__function_call_no_args.snap", wrapper = "expression", observations = ["acceptance","ast"] },
+  { test = "function_call_with_args", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__function_call_with_args.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "logical_chaining", snapshot = "starstream-compiler/src/parser/expression/snapshots/starstream_compiler__parser__expression__tests__logical_chaining.snap", wrapper = "expression", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+
+[[mapping]]
+native_source = "starstream-compiler/src/parser/statement.rs"
+native_module = "parser::statement::tests"
+corpus = "syntax/kink/upstream"
+run_status = "unrun"
+cases = [
+  { test = "assignment", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__assignment.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "assignment_to_identifier_starting_with_let", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__assignment_to_identifier_starting_with_let.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "call_starting_with_emit", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__call_starting_with_emit.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "expression_statement", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__expression_statement.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "identifier_starting_with_return", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__identifier_starting_with_return.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "identifier_starting_with_true", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__identifier_starting_with_true.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "let_binding", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__let_binding.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "let_else_pattern", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__let_else_pattern.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "let_mut_binding", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__let_mut_binding.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "let_pattern", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__let_pattern.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "let_pub_binding", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__let_pub_binding.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "let_pub_mut_binding", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__let_pub_mut_binding.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+  { test = "return_with_value", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__return_with_value.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "return_without_value", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__return_without_value.snap", wrapper = "statement", observations = ["acceptance","ast"] },
+  { test = "while_loop", snapshot = "starstream-compiler/src/parser/snapshots/starstream_compiler__parser__statement__tests__while_loop.snap", wrapper = "statement", observations = ["acceptance"], pending = "The full native AST snapshot is retained. A KRS AST projection for this shape remains open." },
+]
+# END GENERATED PARSER MAPPINGS
+
+# BEGIN GENERATED TYPECHECK MAPPINGS
+[[mapping]]
+native_source = "starstream-compiler/src/typecheck/tests.rs"
+native_module = "typecheck::tests"
+corpus = "typecheck/kink/upstream"
+run_status = "unrun"
+pending = "The snapshot projection preserves the native output. KRS diagnostics and inference traces need their own structured observation for a direct comparison."
+cases = [
+  { test = "abi_emit_traces", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__abi_emit_traces.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "abi_impl_extra_params_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__abi_impl_extra_params_error.snap", expected = "type-rejected", codes = ["E0030"], errors = ["function expects 1 argument but 2 were provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "abi_impl_fewer_params_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__abi_impl_fewer_params_error.snap", expected = "type-rejected", codes = ["E0030"], errors = ["function expects 1 argument but 0 were provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "assignment_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__assignment_mismatch_error.snap", expected = "type-rejected", codes = ["E0003"], errors = ["cannot assign value of type `bool` to variable `value` of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "assignment_to_public_local_from_private_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__assignment_to_public_local_from_private_error.snap", expected = "type-rejected", codes = ["E0045"], errors = ["public binding `w` requires a public RHS; wrap private values with `disclose(...)`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "binary_add_traces", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__binary_add_traces.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_argument_type_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_argument_type_mismatch_error.snap", expected = "type-rejected", codes = ["E0031"], errors = ["argument 1 has type `bool` but `i64` was expected"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_arity_mismatch_too_few_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_arity_mismatch_too_few_error.snap", expected = "type-rejected", codes = ["E0030"], errors = ["function expects 2 arguments but 1 was provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_arity_mismatch_too_many_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_arity_mismatch_too_many_error.snap", expected = "type-rejected", codes = ["E0030"], errors = ["function expects 2 arguments but 3 were provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_expression_chained", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_expression_chained.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_expression_no_args", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_expression_no_args.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_expression_traces", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_expression_traces.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "call_not_a_function_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__call_not_a_function_error.snap", expected = "type-rejected", codes = ["E0029"], errors = ["cannot call value of type `i64` as a function"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "condition_not_bool_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__condition_not_bool_error.snap", expected = "type-rejected", codes = ["E0007"], errors = ["the if condition must have type `bool`, found `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "disclose_private_value_does_not_warn", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__disclose_private_value_does_not_warn.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "disclose_public_value_warns", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__disclose_public_value_warns.snap", expected = "accepted", warnings = ["`disclose(...)` is unnecessary because the wrapped value is already public"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "duplicate_enum_variant_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_enum_variant_error.snap", expected = "type-rejected", codes = ["E0015"], errors = ["variant `Ping` appears multiple times in enum `Message`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "duplicate_function_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_function_error.snap", expected = "type-rejected", codes = ["E0013"], errors = ["function `add` is already defined in this module"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "duplicate_namespace_import_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_namespace_import_error.snap", expected = "type-rejected", codes = ["E0063"], errors = ["namespace `ns` is already defined in this module"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "duplicate_struct_field_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_struct_field_error.snap", expected = "type-rejected", codes = ["E0014"], errors = ["field `x` appears multiple times in struct `Point`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "duplicate_struct_literal_field_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__duplicate_struct_literal_field_error.snap", expected = "type-rejected", codes = ["E0019"], errors = ["field `x` is specified more than once"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "emit_arity_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__emit_arity_mismatch_error.snap", expected = "type-rejected", codes = ["E0030"], errors = ["function expects 2 arguments but 1 was provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "emit_type_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__emit_type_mismatch_error.snap", expected = "type-rejected", codes = ["E0031"], errors = ["argument 2 has type `bool` but `i64` was expected"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "emit_unknown_event_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__emit_unknown_event_error.snap", expected = "type-rejected", codes = ["E0001"], errors = ["unknown name `UnknownEvent`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "enum_cannot_collide_with_namespace_import_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_cannot_collide_with_namespace_import_error.snap", expected = "type-rejected", codes = ["E0063"], errors = ["namespace `E` is already defined in this module"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "enum_match_inference", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_match_inference.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "enum_payload_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_payload_mismatch_error.snap", expected = "type-rejected", codes = ["E0030"], errors = ["function expects 1 argument but 0 were provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "enum_struct_pattern_punning", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_struct_pattern_punning.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "exhaustive_match_all_variants", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__exhaustive_match_all_variants.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "exhaustive_match_with_struct_payload", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__exhaustive_match_with_struct_payload.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "exhaustive_match_with_wildcard", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__exhaustive_match_with_wildcard.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "field_access_not_struct_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__field_access_not_struct_error.snap", expected = "type-rejected", codes = ["E0021"], errors = ["cannot access fields on value of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "field_access_unknown_field_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__field_access_unknown_field_error.snap", expected = "type-rejected", codes = ["E0022"], errors = ["struct `Point` has no field named `y`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_branch_mismatch_with_integer_literal_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_branch_mismatch_with_integer_literal_error.snap", expected = "type-rejected", codes = ["E0008"], errors = ["expected type `i64`, found `bool`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_branch_traces", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_branch_traces.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_else_record_field_order_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_else_record_field_order_mismatch_error.snap", expected = "type-rejected", codes = ["E0008"], errors = ["expected type `A`, found `B`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_else_structural_records_unify", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_else_structural_records_unify.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_is_chain_different_abis", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_chain_different_abis.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_is_linear_violation_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_linear_violation_error.snap", expected = "type-rejected", codes = ["E0049"], errors = ["only one method call is allowed on narrowed variable `x` (ABI `MyAbi`)"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_is_narrowing_with_method_call", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_narrowing_with_method_call.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_is_non_utxo_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_non_utxo_error.snap", expected = "type-rejected", codes = ["E0046"], errors = ["`if x is ...` requires a Utxo type, but `x` has type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_is_unknown_abi_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_unknown_abi_error.snap", expected = "type-rejected", codes = ["E0047"], errors = ["unknown ABI type `NonExistentAbi`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_is_unknown_method_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_is_unknown_method_error.snap", expected = "type-rejected", codes = ["E0048"], errors = ["ABI `MyAbi` has no method named `nonexistent`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "if_without_else_value_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_without_else_value_error.snap", expected = "type-rejected", codes = ["E0062","E0062","E0062"], errors = ["`if` without `else` cannot produce a value","`if` without `else` cannot produce a value","`if` without `else` cannot produce a value"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "integer_literal_hex_out_of_range_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__integer_literal_hex_out_of_range_error.snap", expected = "type-rejected", codes = ["E0044"], errors = ["integer literal `0x100` does not fit in type `u8`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "integer_literal_overflowing_i128_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__integer_literal_overflowing_i128_error.snap", expected = "type-rejected", codes = ["E0044"], errors = ["integer literal `170141183460469231731687303715884105728` does not fit in type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "integer_literal_overflowing_i128_pattern_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__integer_literal_overflowing_i128_pattern_error.snap", expected = "type-rejected", codes = ["E0044"], errors = ["integer literal `170141183460469231731687303715884105728` does not fit in type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "integer_literal_radixes_infer", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__integer_literal_radixes_infer.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "irrefutable_let_pattern", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__irrefutable_let_pattern.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "let_binding_traces", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__let_binding_traces.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "let_else_must_diverge", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__let_else_must_diverge.snap", expected = "type-rejected", codes = ["E0058"], errors = ["`let ... else` fallback must diverge"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "let_else_pattern", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__let_else_pattern.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "let_else_return_does_not_cover_success_path", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__let_else_return_does_not_cover_success_path.snap", expected = "type-rejected", codes = ["E0010"], errors = ["missing return of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "local_assignment_without_disclose_ok", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__local_assignment_without_disclose_ok.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_arms_enum_variant_order_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_arms_enum_variant_order_mismatch_error.snap", expected = "type-rejected", codes = ["E0008"], errors = ["expected type `First`, found `Second`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_arms_record_field_order_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_arms_record_field_order_mismatch_error.snap", expected = "type-rejected", codes = ["E0008"], errors = ["expected type `A`, found `B`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_arms_record_shape_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_arms_record_shape_mismatch_error.snap", expected = "type-rejected", codes = ["E0008"], errors = ["expected type `A`, found `B`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_arms_structural_enums_unify", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_arms_structural_enums_unify.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_arms_structural_records_unify", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_arms_structural_records_unify.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_bool_literal_exhaustive", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_bool_literal_exhaustive.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_bool_literal_non_exhaustive", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_bool_literal_non_exhaustive.snap", expected = "type-rejected", codes = ["E0027"], errors = ["non-exhaustive match"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_int_literal_needs_wildcard", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_int_literal_needs_wildcard.snap", expected = "type-rejected", codes = ["E0027"], errors = ["non-exhaustive match"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_int_literal_out_of_range_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_int_literal_out_of_range_error.snap", expected = "type-rejected", codes = ["E0044"], errors = ["integer literal `300` does not fit in type `u8`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_int_literal_takes_scrutinee_type", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_int_literal_takes_scrutinee_type.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_int_literal_with_wildcard", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_int_literal_with_wildcard.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_tuple_of_bools_exhaustive", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_tuple_of_bools_exhaustive.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_tuple_of_bools_non_exhaustive", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_tuple_of_bools_non_exhaustive.snap", expected = "type-rejected", codes = ["E0027"], errors = ["non-exhaustive match"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_unit_exhaustive", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_unit_exhaustive.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "match_unit_then_wildcard_unreachable_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__match_unit_then_wildcard_unreachable_error.snap", expected = "type-rejected", codes = ["E0028"], errors = ["unreachable pattern"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "missing_return_after_conditional_return", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__missing_return_after_conditional_return.snap", expected = "type-rejected", codes = ["E0010"], errors = ["missing return of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "missing_return_after_loop_return", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__missing_return_after_loop_return.snap", expected = "type-rejected", codes = ["E0010"], errors = ["missing return of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "missing_return_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__missing_return_error.snap", expected = "type-rejected", codes = ["E0010"], errors = ["missing return of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "namespace_import_cannot_shadow_prelude_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__namespace_import_cannot_shadow_prelude_error.snap", expected = "type-rejected", codes = ["E0063"], errors = ["namespace `Option` is already defined in this module"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "namespace_import_runtime_call", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__namespace_import_runtime_call.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "namespace_import_without_runtime_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__namespace_import_without_runtime_error.snap", expected = "type-rejected", codes = ["E0039"], errors = ["`runtime` keyword required to call `runtime fn blockHeight`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "namespace_unknown_function_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__namespace_unknown_function_error.snap", expected = "type-rejected", codes = ["E0001"], errors = ["unknown name `nonexistent`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "negate_literal_inferred_unsigned_from_annotation_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__negate_literal_inferred_unsigned_from_annotation_error.snap", expected = "type-rejected", codes = ["E0005"], errors = ["unary `-` expects a signed integer type but found `u32`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "negate_literal_inferred_unsigned_from_return_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__negate_literal_inferred_unsigned_from_return_error.snap", expected = "type-rejected", codes = ["E0005"], errors = ["unary `-` expects a signed integer type but found `u8`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "negate_unsigned_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__negate_unsigned_error.snap", expected = "type-rejected", codes = ["E0005"], errors = ["unary `-` expects a signed integer type but found `u8`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "negative_literal_below_minimum_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__negative_literal_below_minimum_error.snap", expected = "type-rejected", codes = ["E0044"], errors = ["integer literal `-129` does not fit in type `i8`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "negative_literal_minimums_fit", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__negative_literal_minimums_fit.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "nested_storage_disclose_warns_once", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__nested_storage_disclose_warns_once.snap", expected = "accepted", warnings = ["`disclose(...)` is unnecessary because the wrapped value is already public"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "nested_tuple_pattern_binds_inner_types", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__nested_tuple_pattern_binds_inner_types.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "non_exhaustive_match_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__non_exhaustive_match_error.snap", expected = "type-rejected", codes = ["E0027"], errors = ["non-exhaustive match"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "option_explicit_annotation", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_explicit_annotation.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "option_missing_generic_args_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_missing_generic_args_error.snap", expected = "type-rejected", codes = ["E0042"], errors = ["type `Option` expects 1 generic argument but 0 were provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "option_none_constructor", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_none_constructor.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "option_pattern_matching", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_pattern_matching.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "option_some_constructor", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_some_constructor.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "option_wrong_arity", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__option_wrong_arity.snap", expected = "type-rejected", codes = ["E0042"], errors = ["type `Option` expects 1 generic argument but 2 were provided"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "pattern_enum_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__pattern_enum_mismatch_error.snap", expected = "type-rejected", codes = ["E0025"], errors = ["pattern references enum `Second` but scrutinee has type `First`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "public_local_requires_public_initializer_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__public_local_requires_public_initializer_error.snap", expected = "type-rejected", codes = ["E0045"], errors = ["public binding `w` requires a public RHS; wrap private values with `disclose(...)`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "redeclaration_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__redeclaration_error.snap", expected = "type-rejected", codes = ["E0002"], errors = ["variable `value` is already defined in this scope"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "refutable_let_pattern_requires_else", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__refutable_let_pattern_requires_else.snap", expected = "type-rejected", codes = ["E0057"], errors = ["refutable pattern in `let` binding"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "reports_immutable_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_immutable_error.snap", expected = "type-rejected", codes = ["E0004"], errors = ["cannot assign to immutable variable `flag`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "reports_let_annotation_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_let_annotation_error.snap", expected = "type-rejected", codes = ["E0003"], errors = ["cannot assign value of type `i64` to variable `wrong` of type `bool`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "reports_let_annotation_error_through_variable", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_let_annotation_error_through_variable.snap", expected = "type-rejected", codes = ["E0003"], errors = ["cannot assign value of type `i64` to variable `wrong` of type `bool`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "reports_type_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__reports_type_error.snap", expected = "type-rejected", codes = ["E0006"], errors = ["binary `+` operands must match; found `bool` and `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "required_storage_disclose_does_not_warn", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__required_storage_disclose_does_not_warn.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "result_err_constructor", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__result_err_constructor.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "result_explicit_annotation", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__result_explicit_annotation.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "result_ok_constructor", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__result_ok_constructor.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "result_pattern_matching", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__result_pattern_matching.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "resume_in_test_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__resume_in_test_error.snap", expected = "type-rejected", codes = ["E0061"], errors = ["`resume` can only be used inside a `utxo`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "resume_in_token_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__resume_in_token_error.snap", expected = "type-rejected", codes = ["E0061"], errors = ["`resume` can only be used inside a `utxo`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "resume_inside_utxo_methods", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__resume_inside_utxo_methods.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "resume_outside_utxo_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__resume_outside_utxo_error.snap", expected = "type-rejected", codes = ["E0061"], errors = ["`resume` can only be used inside a `utxo`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "return_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__return_mismatch_error.snap", expected = "type-rejected", codes = ["E0009"], errors = ["return type `bool` does not match function signature `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "return_on_every_path", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__return_on_every_path.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "return_on_every_path_in_tail", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__return_on_every_path_in_tail.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "runtime_requires_runtime_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__runtime_requires_runtime_error.snap", expected = "type-rejected", codes = ["E0038"], errors = ["`runtime` keyword not required to call normal function `pure_fn`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "runtime_without_keyword_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__runtime_without_keyword_error.snap", expected = "type-rejected", codes = ["E0039"], errors = ["`runtime` keyword required to call `runtime fn blockHeight`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "storage_assignment_from_private_local_with_disclose_ok", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__storage_assignment_from_private_local_with_disclose_ok.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "storage_assignment_from_public_local_without_disclose_ok", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__storage_assignment_from_public_local_without_disclose_ok.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "storage_assignment_from_storage_expression_without_disclose_ok", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__storage_assignment_from_storage_expression_without_disclose_ok.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "storage_assignment_literal_without_disclose_ok", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__storage_assignment_literal_without_disclose_ok.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "storage_assignment_with_disclose_ok", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__storage_assignment_with_disclose_ok.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "storage_assignment_without_disclose_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__storage_assignment_without_disclose_error.snap", expected = "type-rejected", codes = ["E0045"], errors = ["public binding `counter` requires a public RHS; wrap private values with `disclose(...)`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "struct_field_order_preserved", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__struct_field_order_preserved.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "struct_literal_field_type_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__struct_literal_field_type_mismatch_error.snap", expected = "type-rejected", codes = ["E0008"], errors = ["expected type `i64`, found `bool`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "struct_literal_missing_field_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__struct_literal_missing_field_error.snap", expected = "type-rejected", codes = ["E0020"], errors = ["struct `Point` literal is missing field `y`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "struct_literals_and_field_access", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__struct_literals_and_field_access.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "tail_if_without_else_missing_return_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__tail_if_without_else_missing_return_error.snap", expected = "type-rejected", codes = ["E0010","E0010"], errors = ["missing return of type `i64`","missing return of type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_attach_detach_call", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_attach_detach_call.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_attach_wrong_signature_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_attach_wrong_signature_error.snap", expected = "type-rejected", codes = ["E0031"], errors = ["argument 0 has type `i64` but `Utxo` was expected"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_duplicate_impl_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_duplicate_impl_error.snap", expected = "type-rejected", codes = ["E0054"], errors = ["token `MyToken` may have only one `impl Token { ... }` block"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_mint_return_type_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_mint_return_type_error.snap", expected = "type-rejected", codes = ["E0043"], errors = ["return type not allowed on this function"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_missing_impl_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_missing_impl_error.snap", expected = "type-rejected", codes = ["E0053"], errors = ["token `MyToken` must have an `impl Token { ... }` block"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_missing_mint_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_missing_mint_error.snap", expected = "type-rejected", codes = ["E0052"], errors = ["token `MyToken` must have at least one `mint fn`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_reserved_abi_name_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_reserved_abi_name_error.snap", expected = "type-rejected", codes = ["E0055"], errors = ["`Token` is a built-in ABI and cannot be redeclared"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_unknown_method_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_unknown_method_error.snap", expected = "type-rejected", codes = ["E0048"], errors = ["ABI `MyToken` has no method named `transfer`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "token_valid", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_valid.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "trailing_commas_everywhere", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__trailing_commas_everywhere.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "tuple_expression_and_annotation", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__tuple_expression_and_annotation.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "tuple_pattern_arity_mismatch", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__tuple_pattern_arity_mismatch.snap", expected = "type-rejected", codes = ["E0056"], errors = ["pattern expects a tuple with 3 elements but scrutinee has type `(i64, bool)`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "tuple_pattern_on_non_tuple", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__tuple_pattern_on_non_tuple.snap", expected = "type-rejected", codes = ["E0056"], errors = ["pattern expects a tuple with 2 elements but scrutinee has type `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "type_already_defined_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__type_already_defined_error.snap", expected = "type-rejected", codes = ["E0012"], errors = ["type `Point` is already defined in this module"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unary_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unary_mismatch_error.snap", expected = "type-rejected", codes = ["E0005"], errors = ["unary `-` expects a signed integer type but found `bool`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unary_not_mismatch_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unary_not_mismatch_error.snap", expected = "type-rejected", codes = ["E0005"], errors = ["unary `!` expects type `bool` but found `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_enum_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_enum_error.snap", expected = "type-rejected", codes = ["E0017"], errors = ["unknown namespace `Missing`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_enum_variant_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_enum_variant_error.snap", expected = "type-rejected", codes = ["E0001"], errors = ["unknown name `Pong`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_import_function_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_import_function_error.snap", expected = "type-rejected", codes = ["E0037"], errors = ["unknown function `nonexistent` in `starstream:std/cardano`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_import_interface_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_import_interface_error.snap", expected = "type-rejected", codes = ["E0036"], errors = ["unknown interface `starstream:std/nonexistent`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_import_package_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_import_package_error.snap", expected = "type-rejected", codes = ["E0035"], errors = ["unknown package `foo:bar`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_namespace_lowercase_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_namespace_lowercase_error.snap", expected = "type-rejected", codes = ["E0017"], errors = ["unknown namespace `cardano`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_struct_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_struct_error.snap", expected = "type-rejected", codes = ["E0016"], errors = ["unknown struct `Missing`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_struct_field_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_struct_field_error.snap", expected = "type-rejected", codes = ["E0018"], errors = ["struct `Point` has no field named `y`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_struct_pattern_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_struct_pattern_error.snap", expected = "type-rejected", codes = ["E0017"], errors = ["unknown namespace `Missing`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_type_annotation_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_type_annotation_error.snap", expected = "type-rejected", codes = ["E0011"], errors = ["unknown type annotation `Missing`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unknown_variable_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unknown_variable_error.snap", expected = "type-rejected", codes = ["E0001"], errors = ["unknown name `missing`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "unreachable_pattern_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__unreachable_pattern_error.snap", expected = "type-rejected", codes = ["E0028"], errors = ["unreachable pattern"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "user_type_cannot_shadow_prelude", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__user_type_cannot_shadow_prelude.snap", expected = "type-rejected", codes = ["E0012"], errors = ["type `Option` is already defined in this module"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_no_implicit_downcast_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_no_implicit_downcast_error.snap", expected = "type-rejected", codes = ["E0003"], errors = ["cannot assign value of type `Utxo` to variable `h` of type `Holder`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_private_method_access_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_private_method_access_error.snap", expected = "type-rejected", codes = ["E0048"], errors = ["ABI `Foo` has no method named `hidden`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_argument_type_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_argument_type_error.snap", expected = "type-rejected", codes = ["E0031"], errors = ["argument 1 has type `bool` but `i64` was expected"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_call", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_call.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_conflicts_with_abi_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_conflicts_with_abi_error.snap", expected = "type-rejected", codes = ["E0002"], errors = ["variable `value` is already defined in this scope"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_conflicts_with_main_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_conflicts_with_main_error.snap", expected = "type-rejected", codes = ["E0002"], errors = ["variable `value` is already defined in this scope"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_conflicts_with_private_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_conflicts_with_private_error.snap", expected = "type-rejected", codes = ["E0002"], errors = ["variable `value` is already defined in this scope"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_conflicts_with_public_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_conflicts_with_public_error.snap", expected = "type-rejected", codes = ["E0002"], errors = ["variable `value` is already defined in this scope"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_on_erased_handle_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_on_erased_handle_error.snap", expected = "type-rejected", codes = ["E0021"], errors = ["cannot access fields on value of type `Utxo`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_resume_return_type_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_resume_return_type_error.snap", expected = "type-rejected", codes = ["E0009"], errors = ["return type `()` does not match function signature `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_return_type_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_return_type_error.snap", expected = "type-rejected", codes = ["E0009"], errors = ["return type `bool` does not match function signature `i64`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_method_yield_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_method_yield_error.snap", expected = "type-rejected", codes = ["E0051"], errors = ["`yield` can only be used inside a `main fn`"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_public_methods_are_contract_specific", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_public_methods_are_contract_specific.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_upcast_between_concrete_utxos_error", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_upcast_between_concrete_utxos_error.snap", expected = "type-rejected", codes = ["E0031"], errors = ["argument 1 has type `Other` but `Holder` was expected"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "utxo_upcast_to_root_utxo", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__utxo_upcast_to_root_utxo.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "warning_and_error_are_both_returned", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__warning_and_error_are_both_returned.snap", expected = "type-rejected", codes = ["E0045"], errors = ["public binding `counter` requires a public RHS; wrap private values with `disclose(...)`"], warnings = ["`disclose(...)` is unnecessary because the wrapped value is already public"], observations = ["acceptance","native-typecheck-snapshot"] },
+  { test = "while_loop_traces", snapshot = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__while_loop_traces.snap", expected = "accepted", observations = ["acceptance","native-typecheck-snapshot"] },
+]
+# END GENERATED TYPECHECK MAPPINGS
+
+# BEGIN GENERATED MODULE TYPECHECK MAPPINGS
+[[mapping]]
+native_source = "starstream-compiler/src/typecheck/tests.rs"
+native_module = "typecheck::tests"
+corpus = "typecheck/diagnostics-kink/upstream"
+run_status = "unrun"
+pending = "The native snapshot preserves acceptance and emitted diagnostics. The KRS module-graph checker still needs a semantic projection for these workspaces."
+cases = [
+  { test = "module_does_not_export_prelude_items", case = "typecheck::tests::module_does_not_export_prelude_items/1", expected = "type-rejected", assertions = ["UnknownImportFunction(i64)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "module_does_not_export_prelude_items", case = "typecheck::tests::module_does_not_export_prelude_items/2", expected = "type-rejected", assertions = ["UnknownNamespace(Option)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "module_does_not_reexport_imports", case = "typecheck::tests::module_does_not_reexport_imports/1", expected = "type-rejected", assertions = ["UnknownImportFunction(blockHeight)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "module_does_not_reexport_imports", case = "typecheck::tests::module_does_not_reexport_imports/2", expected = "type-rejected", assertions = ["UnknownImportFunction(leaf)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "module_exports_all_local_definition_kinds", case = "typecheck::tests::module_exports_all_local_definition_kinds/1", expected = "accepted", assertions = [], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "module_body_error_keeps_local_exports_without_leaking_prelude", case = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1", expected = "type-rejected", assertions = ["UnknownImportFunction(i64)","absent:UnknownImportFunction(broken)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "duplicate_path_namespace_import_error", case = "typecheck::tests::duplicate_path_namespace_import_error/1", expected = "type-rejected", assertions = ["NamespaceAlreadyDefined(ns)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "named_enum_import_and_namespace_import_collision", case = "typecheck::tests::named_enum_import_and_namespace_import_collision/1", expected = "type-rejected", assertions = ["NamespaceAlreadyDefined(Color)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "named_enum_import_and_namespace_import_collision", case = "typecheck::tests::named_enum_import_and_namespace_import_collision/2", expected = "type-rejected", assertions = ["NamespaceAlreadyDefined(Color)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "named_enum_import_and_namespace_import_collision", case = "typecheck::tests::named_enum_import_and_namespace_import_collision/3", expected = "type-rejected", assertions = ["TypeAlreadyDefined(Color)"], observations = ["native-graph-diagnostic-snapshot"] },
+  { test = "helper_import_error_does_not_panic_importers", case = "typecheck::tests::helper_import_error_does_not_panic_importers/1", expected = "type-rejected", assertions = ["NamespaceAlreadyDefined(ns)"], observations = ["native-graph-diagnostic-snapshot"] },
+]
+# END GENERATED MODULE TYPECHECK MAPPINGS
+
+# BEGIN GENERATED WASM SNAPSHOT MAPPINGS
+[[mapping]]
+native_source = "starstream-to-wasm/tests/snapshots.rs"
+run_status = "unrun"
+pending = "Formatter equality is formatter-only. Native artifact, frontend, diagnostic, and embedded-test projections pin the corresponding upstream observations. Direct KRS comparisons require matching artifact and transaction views."
+cases = [
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/add.star", case = "inputs/add.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@add.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/blockheight.star", case = "inputs/blockheight.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@blockheight.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/effect_early_return.star", case = "inputs/effect_early_return.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@effect_early_return.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Test", expected = "returned", case = "inputs/effect_early_return.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/effect_outer_handler.star", case = "inputs/effect_outer_handler.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@effect_outer_handler.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Effect search reaches outer instance handler", expected = "returned", case = "inputs/effect_outer_handler.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/effect_raise.star", case = "inputs/effect_raise.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@effect_raise.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Test", expected = "returned", case = "inputs/effect_raise.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/effect_raise_params.star", case = "inputs/effect_raise_params.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@effect_raise_params.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Test", expected = "returned", case = "inputs/effect_raise_params.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Unhandled", expected = "unhandled-effect", case = "inputs/effect_raise_params.star/test-2", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/effect_recursion.star", case = "inputs/effect_recursion.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@effect_recursion.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "test0", expected = "returned", case = "inputs/effect_recursion.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/empty.star", case = "inputs/empty.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@empty.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/enum.star", case = "inputs/enum.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@enum.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/enum_simple.star", case = "inputs/enum_simple.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@enum_simple.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/error.star", case = "inputs/error.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@error.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/events.star", case = "inputs/events.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@events.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Simple Emit", expected = "returned", case = "inputs/events.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Call Main", expected = "returned", case = "inputs/events.star/test-2", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/if_abi.star", case = "inputs/if_abi.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@if_abi.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/if_elseif_else.star", case = "inputs/if_elseif_else.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@if_elseif_else.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/if_expression.star", case = "inputs/if_expression.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@if_expression.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/import_public_key.star", case = "inputs/import_public_key.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@import_public_key.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/integer_radix.star", case = "inputs/integer_radix.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@integer_radix.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/let_else.star", case = "inputs/let_else.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@let_else.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/match_expression.star", case = "inputs/match_expression.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@match_expression.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/multiple_functions.star", case = "inputs/multiple_functions.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@multiple_functions.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/option_result.star", case = "inputs/option_result.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@option_result.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/require_hash_preimage.star", case = "inputs/require_hash_preimage.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@require_hash_preimage.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Succeeds when matching", expected = "returned", case = "inputs/require_hash_preimage.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Fails when not matching", expected = "trap", case = "inputs/require_hash_preimage.star/test-2", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Alive UTXO", expected = "returned", case = "inputs/require_hash_preimage.star/test-3", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }], requires = "prebuilt target/wasm32-unknown-unknown/release/sha256lib.wasm, overridable with STARSTREAM_UPSTREAM_SHA256LIB" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/score.star", case = "inputs/score.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "A Simple Example", expected = "returned", case = "inputs/score.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/struct_definition.star", case = "inputs/struct_definition.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@struct_definition.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/struct_param.star", case = "inputs/struct_param.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@struct_param.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/token_attach.star", case = "inputs/token_attach.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@token_attach.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Attach a token to concrete utxos", expected = "returned", case = "inputs/token_attach.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/token_mint.star", case = "inputs/token_mint.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@token_mint.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/token_mint_burn.star", case = "inputs/token_mint_burn.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@token_mint_burn.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/tuple.star", case = "inputs/tuple.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@tuple.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_fn.star", case = "inputs/utxo_fn.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_fn.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star", case = "inputs/utxo_impl_abi.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_impl_abi.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star", case = "inputs/utxo_impl_abi_err.star", corpus = "typecheck/diagnostics-kink/wasm-upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_impl_abi_err.star.snap", expected = "type-rejected", observations = ["native-ast-snapshot","native-diagnostic-snapshot"], ast_corpus = "syntax/kink/wasm-upstream", codes = ["E0048","E0048","E0030","E0009"], errors = ["ABI `MyAbi` has no method named `goodbye`","ABI `MyAbi` has no method named `hello`","function expects 0 arguments but 1 was provided","return type `i32` does not match function signature `()`"] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_main_fn.star", case = "inputs/utxo_main_fn.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_main_fn.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_nothing.star", case = "inputs/utxo_nothing.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_nothing.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_public.star", case = "inputs/utxo_public.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_public.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream", embedded = [{ name = "Public methods at an empty yield", expected = "returned", case = "inputs/utxo_public.star/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Public methods alongside an explicit ABI", expected = "returned", case = "inputs/utxo_public.star/test-2", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Storage updates and public resume across three yields", expected = "returned", case = "inputs/utxo_public.star/test-3", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Public methods in another constructor's nested yield", expected = "returned", case = "inputs/utxo_public.star/test-4", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }, { name = "Constructor call chaining", expected = "returned", case = "inputs/utxo_public.star/test-5", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_storage.star", case = "inputs/utxo_storage.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_storage.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_storage_err.star", case = "inputs/utxo_storage_err.star", corpus = "typecheck/diagnostics-kink/wasm-upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_storage_err.star.snap", expected = "type-rejected", observations = ["native-ast-snapshot","native-diagnostic-snapshot"], ast_corpus = "syntax/kink/wasm-upstream", codes = ["E0001"], errors = ["unknown name `counter`"] },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/utxo_types.star", case = "inputs/utxo_types.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@utxo_types.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/while_simple.star", case = "inputs/while_simple.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@while_simple.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "inputs", input = "starstream-to-wasm/tests/inputs/yield.star", case = "inputs/yield.star", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/inputs@yield.star.snap", expected = "emitted", observations = ["native-component-wit","native-core-wasm","native-ast-snapshot","native-inference","native-typed-ast"], ast_corpus = "syntax/kink/wasm-upstream", type_corpus = "typecheck/diagnostics-kink/wasm-upstream" },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/cross_contract", case = "multifile/cross_contract", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@cross_contract.snap", expected = "emitted", observations = ["native-component-wit","native-workspace-graph"], graph_corpus = "syntax/kink/wasm-workspace-upstream", embedded = [{ name = "test1", expected = "returned", case = "multifile/cross_contract/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/cross_file_argument_label", case = "multifile/cross_file_argument_label", corpus = "typecheck/diagnostics-kink/wasm-upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@cross_file_argument_label.snap", expected = "type-rejected", observations = ["native-workspace-graph","native-diagnostic-snapshot"], graph_corpus = "syntax/kink/wasm-workspace-upstream", codes = ["E0031"], errors = ["argument 1 has type `i64` but `bool` was expected"] },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/entry_imports_helper", case = "multifile/entry_imports_helper", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@entry_imports_helper.snap", expected = "emitted", observations = ["native-component-wit","native-workspace-graph"], graph_corpus = "syntax/kink/wasm-workspace-upstream" },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/helper_codegen_error", case = "multifile/helper_codegen_error", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@helper_codegen_error.snap", expected = "codegen-rejected", observations = ["native-workspace-graph","native-diagnostic-snapshot"], graph_corpus = "syntax/kink/wasm-workspace-upstream" },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/helper_script_exported", case = "multifile/helper_script_exported", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@helper_script_exported.snap", expected = "emitted", observations = ["native-component-wit","native-workspace-graph"], graph_corpus = "syntax/kink/wasm-workspace-upstream" },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/helper_type_error", case = "multifile/helper_type_error", corpus = "typecheck/diagnostics-kink/wasm-upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@helper_type_error.snap", expected = "type-rejected", observations = ["native-workspace-graph","native-diagnostic-snapshot"], graph_corpus = "syntax/kink/wasm-workspace-upstream", codes = ["E0005"], errors = ["unary `-` expects a signed integer type but found `u8`"] },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/importer_relative", case = "multifile/importer_relative", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@importer_relative.snap", expected = "emitted", observations = ["native-component-wit","native-workspace-graph"], graph_corpus = "syntax/kink/wasm-workspace-upstream" },
+  { test = "multifile", input = "starstream-to-wasm/tests/multifile/public_utxo", case = "multifile/public_utxo", corpus = "emit-wasm/kink/upstream", snapshot = "starstream-to-wasm/tests/snapshots/multifile@public_utxo.snap", expected = "emitted", observations = ["native-component-wit","native-workspace-graph"], graph_corpus = "syntax/kink/wasm-workspace-upstream", embedded = [{ name = "Call a public method on an imported UTXO", expected = "returned", case = "multifile/public_utxo/test-1", corpus = "interpret/kink/upstream", observations = ["native-runtime-snapshot"] }] },
+]
+# END GENERATED WASM SNAPSHOT MAPPINGS
+
+# BEGIN GENERATED NATIVE HOST AND PROOF MAPPINGS
+[[mapping]]
+native_source = "starstream-ledger/tests/ledger.rs"
+native_suite = "starstream-ledger/ledger"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "http", line = 94, case = "starstream-ledger/ledger/http", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "publish_package_cycle", line = 1106, case = "starstream-ledger/ledger/publish_package_cycle", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "publish_unsupported_utxo_method", line = 1073, case = "starstream-ledger/ledger/publish_unsupported_utxo_method", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "rpc_get_utxo_wit", line = 1015, case = "starstream-ledger/ledger/rpc_get_utxo_wit", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "rpc_trap", line = 826, case = "starstream-ledger/ledger/rpc_trap", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-ledger/tests/proving.rs"
+native_suite = "starstream-ledger/proving"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "authorized_amount_execution_is_checked", line = 486, case = "starstream-ledger/proving/authorized_amount_execution_is_checked", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "coordination_script_calls_utxo_from_another_contract", line = 170, case = "starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "coordination_script_execution_is_checked", line = 33, case = "starstream-ledger/proving/coordination_script_execution_is_checked", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "coordination_script_loads_existing_utxo", line = 72, case = "starstream-ledger/proving/coordination_script_loads_existing_utxo", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "authorized_amount_transactions_prove_and_verify", line = 492, case = "starstream-ledger/proving/authorized_amount_transactions_prove_and_verify", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "coordination_script_transactions_prove_and_verify", line = 499, case = "starstream-ledger/proving/coordination_script_transactions_prove_and_verify", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/tests/coordinator_calls.rs"
+native_suite = "starstream-proving-runtime/coordinator_calls"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "a_script_has_one_identity_as_entry_and_as_callee", line = 253, case = "starstream-proving-runtime/coordinator_calls/a_script_has_one_identity_as_entry_and_as_callee", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "caller_effect_handler_can_invoke_another_script", line = 299, case = "starstream-proving-runtime/coordinator_calls/caller_effect_handler_can_invoke_another_script", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "nested_and_repeated_calls_have_separate_traces_and_match_boundaries", line = 132, case = "starstream-proving-runtime/coordinator_calls/nested_and_repeated_calls_have_separate_traces_and_match_boundaries", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "scripts_with_by_value_signatures_can_be_an_entry", line = 284, case = "starstream-proving-runtime/coordinator_calls/scripts_with_by_value_signatures_can_be_an_entry", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "captured_coordinator_calls_replay_in_quint", line = 194, case = "starstream-proving-runtime/coordinator_calls/captured_coordinator_calls_replay_in_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/tests/effect_stack_walk.rs"
+native_suite = "starstream-proving-runtime/effect_stack_walk"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "nested_effect_reaches_the_enclosing_scope_past_the_raisers_own", line = 65, case = "starstream-proving-runtime/effect_stack_walk/nested_effect_reaches_the_enclosing_scope_past_the_raisers_own", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "outer_handler_can_construct_a_utxo_that_raises_through_it", line = 112, case = "starstream-proving-runtime/effect_stack_walk/outer_handler_can_construct_a_utxo_that_raises_through_it", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "traced_scope_walks_satisfy_the_quint_specification", line = 147, case = "starstream-proving-runtime/effect_stack_walk/traced_scope_walks_satisfy_the_quint_specification", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/tests/effect_values.rs"
+native_suite = "starstream-proving-runtime/effect_values"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "handler_results_preserve_scalar_widths_and_signed_bits", line = 105, case = "starstream-proving-runtime/effect_values/handler_results_preserve_scalar_widths_and_signed_bits", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "outer_handler_receives_arguments_and_returns_a_wide_scalar", line = 11, case = "starstream-proving-runtime/effect_values/outer_handler_receives_arguments_and_returns_a_wide_scalar", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-runtime/tests/score.rs"
+native_suite = "starstream-runtime/score"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "example", line = 658, case = "starstream-runtime/score/example", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "load", line = 458, case = "starstream-runtime/score/load", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-runtime/tests/token_attach.rs"
+native_suite = "starstream-runtime/token_attach"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "attach_minted_token", line = 94, case = "starstream-runtime/token_attach/attach_minted_token", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "move_token", line = 59, case = "starstream-runtime/token_attach/move_token", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-runtime/tests/token_mint_burn.rs"
+native_suite = "starstream-runtime/token_mint_burn"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "call_token_mint", line = 210, case = "starstream-runtime/token_mint_burn/call_token_mint", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "load", line = 165, case = "starstream-runtime/token_mint_burn/load", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "my_mint", line = 125, case = "starstream-runtime/token_mint_burn/my_mint", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-to-wasm/tests/multifile.rs"
+native_suite = "starstream-to-wasm/multifile"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "entry_imports_helper_and_compiles", line = 51, case = "starstream-to-wasm/multifile/entry_imports_helper_and_compiles", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "helper_codegen_error_names_helper", line = 88, case = "starstream-to-wasm/multifile/helper_codegen_error_names_helper", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "helper_script_is_exported", line = 63, case = "starstream-to-wasm/multifile/helper_script_is_exported", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "helper_type_error_names_helper", line = 115, case = "starstream-to-wasm/multifile/helper_type_error_names_helper", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "imports_are_importer_relative", line = 78, case = "starstream-to-wasm/multifile/imports_are_importer_relative", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+native_suite = "starstream-proving-runtime/runtime_e2e"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "constructor_identity_distinguishes_signatures_with_equal_inline_roots", line = 70, case = "starstream-proving-runtime/runtime_e2e/constructor_identity_distinguishes_signatures_with_equal_inline_roots", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "effect_raised_after_its_scope_is_popped_is_unhandled", line = 385, case = "starstream-proving-runtime/runtime_e2e/effect_raised_after_its_scope_is_popped_is_unhandled", native_baseline_status = "passed", observations = ["native-harness-assertions"] },
+  { test = "traced_transactions_satisfy_the_quint_specification", line = 397, case = "starstream-proving-runtime/runtime_e2e/traced_transactions_satisfy_the_quint_specification", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "distinct_utxo_types_route_shared_methods_and_reject_foreign_methods", line = 593, case = "starstream-proving-runtime/runtime_e2e/distinct_utxo_types_route_shared_methods_and_reject_foreign_methods", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "effect_handler_reentry_satisfies_the_circuit", line = 342, case = "starstream-proving-runtime/runtime_e2e/effect_handler_reentry_satisfies_the_circuit", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "minimal_method_call_runs_through_nebula", line = 878, case = "starstream-proving-runtime/runtime_e2e/minimal_method_call_runs_through_nebula", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "minimal_method_call_transaction_satisfies_the_circuit", line = 317, case = "starstream-proving-runtime/runtime_e2e/minimal_method_call_transaction_satisfies_the_circuit", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "multiple_utxos_finalize_in_allocation_order_with_consumed_gap", line = 441, case = "starstream-proving-runtime/runtime_e2e/multiple_utxos_finalize_in_allocation_order_with_consumed_gap", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "score_transaction_satisfies_the_circuit", line = 324, case = "starstream-proving-runtime/runtime_e2e/score_transaction_satisfies_the_circuit", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "storage_counter_transaction_satisfies_the_circuit", line = 859, case = "starstream-proving-runtime/runtime_e2e/storage_counter_transaction_satisfies_the_circuit", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "proving::two_utxo_proofs_keep_order_and_bind_each_finalized_root", line = 664, case = "starstream-proving-runtime/runtime_e2e/proving/two_utxo_proofs_keep_order_and_bind_each_finalized_root", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "proving::minimal_method_call_transaction_proves_and_verifies", line = 719, case = "starstream-proving-runtime/runtime_e2e/proving/minimal_method_call_transaction_proves_and_verifies", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "proving::minimal_method_call_wasm_and_interleaving_proofs_verify", line = 726, case = "starstream-proving-runtime/runtime_e2e/proving/minimal_method_call_wasm_and_interleaving_proofs_verify", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/tests/rayon_proving.rs"
+native_suite = "starstream-proving-runtime/rayon_proving"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "warm_proof_on_the_only_global_rayon_worker_verifies", line = 10, case = "starstream-proving-runtime/rayon_proving/warm_proof_on_the_only_global_rayon_worker_verifies", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-spec/tests/coordinator_calls.rs"
+native_suite = "starstream-interleaving-spec/coordinator_calls"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "coordinator_events_roundtrip_and_finalization_covers_both_instances", line = 41, case = "starstream-interleaving-spec/coordinator_calls/coordinator_events_roundtrip_and_finalization_covers_both_instances", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "effects_cross_coordinator_boundaries_and_handlers_can_call_scripts", line = 139, case = "starstream-interleaving-spec/coordinator_calls/effects_cross_coordinator_boundaries_and_handlers_can_call_scripts", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "missing_and_unconsumed_coordinator_traces_are_rejected", line = 161, case = "starstream-interleaving-spec/coordinator_calls/missing_and_unconsumed_coordinator_traces_are_rejected", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "coordinator_call_interleavings_satisfy_quint", line = 178, case = "starstream-interleaving-spec/coordinator_calls/coordinator_call_interleavings_satisfy_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-spec/tests/method_hash.rs"
+native_suite = "starstream-interleaving-spec/method_hash"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "method_identity_preserves_text_and_event_order", line = 4, case = "starstream-interleaving-spec/method_hash/method_identity_preserves_text_and_event_order", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-prover/tests/quint_conformance.rs"
+native_suite = "starstream-interleaving-prover/quint_conformance"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "circuit_and_quint_agree", line = 766, case = "starstream-interleaving-prover/quint_conformance/circuit_and_quint_agree", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "effect_scopes_circuit_and_quint_agree", line = 947, case = "starstream-interleaving-prover/quint_conformance/effect_scopes_circuit_and_quint_agree", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "script_calls_circuit_and_quint_agree", line = 1128, case = "starstream-interleaving-prover/quint_conformance/script_calls_circuit_and_quint_agree", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-prover/tests/transaction_conformance.rs"
+native_suite = "starstream-interleaving-prover/transaction_conformance"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "registration_count_bound_matches_quint", line = 38, case = "starstream-interleaving-prover/transaction_conformance/registration_count_bound_matches_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "input_handle_choice_is_not_part_of_transaction_io", line = 350, case = "starstream-interleaving-prover/transaction_conformance/input_handle_choice_is_not_part_of_transaction_io", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "storage_transaction_accepts_surviving_and_consumed_outputs", line = 362, case = "starstream-interleaving-prover/transaction_conformance/storage_transaction_accepts_surviving_and_consumed_outputs", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "transaction_digest_rejects_wrong_instance_roots", line = 390, case = "starstream-interleaving-prover/transaction_conformance/transaction_digest_rejects_wrong_instance_roots", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "storage_transaction_rejects_invalid_boundaries_and_statements", line = 815, case = "starstream-interleaving-prover/transaction_conformance/storage_transaction_rejects_invalid_boundaries_and_statements", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "transaction_circuit_and_quint_agree", line = 823, case = "starstream-interleaving-prover/transaction_conformance/transaction_circuit_and_quint_agree", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-spec/src/interleaver.rs"
+native_suite = "starstream-interleaving-spec/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "interleaver::tests::loaded_input_is_bound_and_its_abi_is_preloaded", line = 681, case = "starstream-interleaving-spec/lib/interleaver/tests/loaded_input_is_bound_and_its_abi_is_preloaded", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::quint_accepts_loaded_input_transaction", line = 713, case = "starstream-interleaving-spec/lib/interleaver/tests/quint_accepts_loaded_input_transaction", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::transaction_finalizes_live_and_consumed_utxos", line = 722, case = "starstream-interleaving-spec/lib/interleaver/tests/transaction_finalizes_live_and_consumed_utxos", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::transaction_requires_exactly_one_storage_read_per_live_utxo", line = 754, case = "starstream-interleaving-spec/lib/interleaver/tests/transaction_requires_exactly_one_storage_read_per_live_utxo", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::execution_rejects_transaction_boundary_steps", line = 782, case = "starstream-interleaving-spec/lib/interleaver/tests/execution_rejects_transaction_boundary_steps", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::interleaves_constructor_and_reentered_method_turns", line = 822, case = "starstream-interleaving-spec/lib/interleaver/tests/interleaves_constructor_and_reentered_method_turns", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::binds_each_constructor_handle_to_its_own_process", line = 885, case = "starstream-interleaving-spec/lib/interleaver/tests/binds_each_constructor_handle_to_its_own_process", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::positive_interleavings_satisfy_quint", line = 906, case = "starstream-interleaving-spec/lib/interleaver/tests/positive_interleavings_satisfy_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::effect_search_skips_scopes_without_the_effect", line = 983, case = "starstream-interleaving-spec/lib/interleaver/tests/effect_search_skips_scopes_without_the_effect", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::declined_handler_continues_from_the_selected_scope_parent", line = 1022, case = "starstream-interleaving-spec/lib/interleaver/tests/declined_handler_continues_from_the_selected_scope_parent", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::unhandled_effect_is_rejected", line = 1030, case = "starstream-interleaving-spec/lib/interleaver/tests/unhandled_effect_is_rejected", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::effect_interleavings_satisfy_quint", line = 1040, case = "starstream-interleaving-spec/lib/interleaver/tests/effect_interleavings_satisfy_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::rejects_calls_through_unbound_resources", line = 1054, case = "starstream-interleaving-spec/lib/interleaver/tests/rejects_calls_through_unbound_resources", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::rejects_constructors_without_a_process_trace", line = 1071, case = "starstream-interleaving-spec/lib/interleaver/tests/rejects_constructors_without_a_process_trace", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::entry_call_is_synthesized_from_the_entry_event", line = 1084, case = "starstream-interleaving-spec/lib/interleaver/tests/entry_call_is_synthesized_from_the_entry_event", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::rejects_unassigned_traces", line = 1110, case = "starstream-interleaving-spec/lib/interleaver/tests/rejects_unassigned_traces", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::rejects_an_entrypoint_that_never_returns", line = 1122, case = "starstream-interleaving-spec/lib/interleaver/tests/rejects_an_entrypoint_that_never_returns", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "interleaver::tests::rejects_unconsumed_trailing_utxo_return", line = 1135, case = "starstream-interleaving-spec/lib/interleaver/tests/rejects_unconsumed_trailing_utxo_return", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-prover/src/tests/coordinator_calls.rs"
+native_suite = "starstream-interleaving-prover/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "tests::coordinator_calls::nested_and_repeated_script_calls_run_fresh_instances", line = 117, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/nested_and_repeated_script_calls_run_fresh_instances", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::callee_boundaries_are_bound_to_the_caller", line = 146, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/callee_boundaries_are_bound_to_the_caller", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::only_coordinators_call_scripts", line = 176, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/only_coordinators_call_scripts", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::a_script_call_cannot_reenter_an_existing_instance", line = 206, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/a_script_call_cannot_reenter_an_existing_instance", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::effects_cross_script_boundaries", line = 245, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/effects_cross_script_boundaries", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::every_coordinator_root_is_enumerated_once", line = 285, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/every_coordinator_root_is_enumerated_once", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::coordinator_scan_reads_each_root_in_allocation_order", line = 314, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/coordinator_scan_reads_each_root_in_allocation_order", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::coordinator_calls::script_calls_match_quint", line = 342, case = "starstream-interleaving-prover/lib/tests/coordinator_calls/script_calls_match_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-prover/src/tests/effect_stack.rs"
+native_suite = "starstream-interleaving-prover/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "tests::effect_stack::search_follows_scopes_and_returns_to_each_raiser", line = 96, case = "starstream-interleaving-prover/lib/tests/effect_stack/search_follows_scopes_and_returns_to_each_raiser", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::suspended_scope_cannot_handle_a_nested_effect", line = 130, case = "starstream-interleaving-prover/lib/tests/effect_stack/suspended_scope_cannot_handle_a_nested_effect", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::handler_owner_and_frame_id_come_from_the_selected_scope", line = 166, case = "starstream-interleaving-prover/lib/tests/effect_stack/handler_owner_and_frame_id_come_from_the_selected_scope", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::scope_mutation_is_limited_to_the_current_invocation", line = 199, case = "starstream-interleaving-prover/lib/tests/effect_stack/scope_mutation_is_limited_to_the_current_invocation", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::scopes_cannot_change_during_a_pending_search", line = 229, case = "starstream-interleaving-prover/lib/tests/effect_stack/scopes_cannot_change_during_a_pending_search", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::scope_mutation_cannot_skip_the_handler_exit", line = 242, case = "starstream-interleaving-prover/lib/tests/effect_stack/scope_mutation_cannot_skip_the_handler_exit", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::scope_walk_matches_quint", line = 283, case = "starstream-interleaving-prover/lib/tests/effect_stack/scope_walk_matches_quint", native_baseline_status = "ignored", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::instance_stack_keeps_callee_until_receive", line = 290, case = "starstream-interleaving-prover/lib/tests/effect_stack/instance_stack_keeps_callee_until_receive", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::effect_stack::cannot_raise_effect_between_constructor_return_and_receive", line = 316, case = "starstream-interleaving-prover/lib/tests/effect_stack/cannot_raise_effect_between_constructor_return_and_receive", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-interleaving-prover/src/tests/resource_bindings.rs"
+native_suite = "starstream-interleaving-prover/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "tests::resource_bindings::bindings_require_empty_keys_at_both_write_sites", line = 47, case = "starstream-interleaving-prover/lib/tests/resource_bindings/bindings_require_empty_keys_at_both_write_sites", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "tests::resource_bindings::duplicate_constructor_bindings_fail_across_batch_sizes", line = 74, case = "starstream-interleaving-prover/lib/tests/resource_bindings/duplicate_constructor_bindings_fail_across_batch_sizes", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/src/coordinator_abi.rs"
+native_suite = "starstream-proving-runtime/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "coordinator_abi::tests::identity_is_independent_of_contract_digest_encoding", line = 387, case = "starstream-proving-runtime/lib/coordinator_abi/tests/identity_is_independent_of_contract_digest_encoding", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "coordinator_abi::tests::rejects_invalid_contract_digests", line = 410, case = "starstream-proving-runtime/lib/coordinator_abi/tests/rejects_invalid_contract_digests", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "coordinator_abi::tests::only_scalar_scripts_can_be_imported", line = 426, case = "starstream-proving-runtime/lib/coordinator_abi/tests/only_scalar_scripts_can_be_imported", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "coordinator_abi::tests::identity_binds_contract_export_and_scalar_signature", line = 465, case = "starstream-proving-runtime/lib/coordinator_abi/tests/identity_binds_contract_export_and_scalar_signature", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/src/decoder.rs"
+native_suite = "starstream-proving-runtime/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "decoder::tests::decodes_consecutive_events_and_rejects_truncation", line = 69, case = "starstream-proving-runtime/lib/decoder/tests/decodes_consecutive_events_and_rejects_truncation", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "decoder::tests::storage_load_requires_host_handle", line = 95, case = "starstream-proving-runtime/lib/decoder/tests/storage_load_requires_host_handle", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/src/templates.rs"
+native_suite = "starstream-proving-runtime/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "templates::tests::script_imports_without_metadata_are_not_advice", line = 1556, case = "starstream-proving-runtime/lib/templates/tests/script_imports_without_metadata_are_not_advice", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::method_names_are_hashed_in_starstream_spelling", line = 1718, case = "starstream-proving-runtime/lib/templates/tests/method_names_are_hashed_in_starstream_spelling", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::effect_templates_split_raise_from_resume_and_bind_handler_status", line = 1735, case = "starstream-proving-runtime/lib/templates/tests/effect_templates_split_raise_from_resume_and_bind_handler_status", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::effect_id_matches_multiword_wit_imports_handlers_and_registrations", line = 1781, case = "starstream-proving-runtime/lib/templates/tests/effect_id_matches_multiword_wit_imports_handlers_and_registrations", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::effect_scope_builtins_commit_their_parameters", line = 1845, case = "starstream-proving-runtime/lib/templates/tests/effect_scope_builtins_commit_their_parameters", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::effect_handler_arguments_follow_the_frame_id", line = 1877, case = "starstream-proving-runtime/lib/templates/tests/effect_handler_arguments_follow_the_frame_id", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::effect_scope_builtins_and_handlers_reject_incompatible_signatures", line = 1901, case = "starstream-proving-runtime/lib/templates/tests/effect_scope_builtins_and_handlers_reject_incompatible_signatures", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::flat_roots_are_inline_up_to_four_words_and_hashed_beyond", line = 1926, case = "starstream-proving-runtime/lib/templates/tests/flat_roots_are_inline_up_to_four_words_and_hashed_beyond", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::constructor_roots_keep_resource_after_four_words", line = 1944, case = "starstream-proving-runtime/lib/templates/tests/constructor_roots_keep_resource_after_four_words", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::constructor_identity_binds_contract_utxo_and_name", line = 2003, case = "starstream-proving-runtime/lib/templates/tests/constructor_identity_binds_contract_utxo_and_name", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::typed_constructor_import_requires_the_target_contract", line = 2025, case = "starstream-proving-runtime/lib/templates/tests/typed_constructor_import_requires_the_target_contract", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::constructor_boundary_commits_the_same_identity_and_root_on_both_sides", line = 2040, case = "starstream-proving-runtime/lib/templates/tests/constructor_boundary_commits_the_same_identity_and_root_on_both_sides", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::method_boundary_commits_method_words_and_matching_roots", line = 2081, case = "starstream-proving-runtime/lib/templates/tests/method_boundary_commits_method_words_and_matching_roots", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::i32_results_commit_one_word_on_both_sides", line = 2123, case = "starstream-proving-runtime/lib/templates/tests/i32_results_commit_one_word_on_both_sides", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::dynamic_utxo_imports_are_method_calls", line = 2153, case = "starstream-proving-runtime/lib/templates/tests/dynamic_utxo_imports_are_method_calls", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::builtin_has_method_is_advice_only", line = 2178, case = "starstream-proving-runtime/lib/templates/tests/builtin_has_method_is_advice_only", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::utxo_context_calls_are_yield_and_register_events", line = 2189, case = "starstream-proving-runtime/lib/templates/tests/utxo_context_calls_are_yield_and_register_events", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::storage_exports_commit_the_record_root", line = 2217, case = "starstream-proving-runtime/lib/templates/tests/storage_exports_commit_the_record_root", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::coordination_scripts_commit_their_identity_and_arguments_on_entry", line = 2252, case = "starstream-proving-runtime/lib/templates/tests/coordination_scripts_commit_their_identity_and_arguments_on_entry", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::rejects_plain_exports_outside_the_coordination_allowlist", line = 2286, case = "starstream-proving-runtime/lib/templates/tests/rejects_plain_exports_outside_the_coordination_allowlist", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::rejects_missing_coordination_allowlist_entries", line = 2297, case = "starstream-proving-runtime/lib/templates/tests/rejects_missing_coordination_allowlist_entries", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "templates::tests::rejects_constructor_exports_without_a_context_handle", line = 2311, case = "starstream-proving-runtime/lib/templates/tests/rejects_constructor_exports_without_a_context_handle", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-proving-runtime/src/verification.rs"
+native_suite = "starstream-proving-runtime/lib"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "verification::tests::inputs_select_their_program_and_storage_export", line = 240, case = "starstream-proving-runtime/lib/verification/tests/inputs_select_their_program_and_storage_export", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "verification::tests::new_outputs_select_their_program_and_constructor", line = 289, case = "starstream-proving-runtime/lib/verification/tests/new_outputs_select_their_program_and_constructor", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+  { test = "verification::tests::preparation_binds_bytecode_and_canonical_entry_state", line = 364, case = "starstream-proving-runtime/lib/verification/tests/preparation_binds_bytecode_and_canonical_entry_state", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+
+[[mapping]]
+native_source = "starstream-ledger-cli/tests/cli.rs"
+native_suite = "starstream-ledger-cli/cli"
+corpus = "interpret/kink/native-upstream"
+run_status = "unrun"
+pending = "This projection reruns the original native assertions. A direct KRS comparison requires the corresponding host or interleaving observables."
+cases = [
+  { test = "cli", line = 49, case = "starstream-ledger-cli/cli/cli", native_baseline_status = "unmeasured", observations = ["native-harness-assertions"] },
+]
+# END GENERATED NATIVE HOST AND PROOF MAPPINGS
+
+# BEGIN GENERATED MODULE LOADER MAPPINGS
+[[mapping]]
+native_source = "starstream-compiler/src/module_graph.rs"
+native_module = "module_graph::tests"
+corpus = "syntax/kink/module-graph-upstream"
+run_status = "unrun"
+fixture_adaptation = "Original relative file layouts and contents are preserved. All cases use MemoryFs and compare fixture-relative module paths, including tests whose Rust harness uses a temporary directory."
+pending = "A direct KRS graph comparison requires a module-load configuration. The native snapshot fixes the resolved graph or attributed resolution errors."
+cases = [
+  { test = "single_file_simple_chain", line = 674, case = "single_file_simple_chain", selector = "module_graph::tests::single_file_simple_chain", expected = "resolved", observations = ["native-module-graph"] },
+  { test = "workspace_deduped_shared_helper", line = 694, case = "workspace_deduped_shared_helper", selector = "module_graph::tests::workspace_deduped_shared_helper", expected = "resolved", observations = ["native-module-graph"] },
+  { test = "workspace_orphan_helper_loose_node", line = 716, case = "workspace_orphan_helper_loose_node", selector = "module_graph::tests::workspace_orphan_helper_loose_node", expected = "resolved", observations = ["native-module-graph"] },
+  { test = "workspace_cycle_detected", line = 735, case = "workspace_cycle_detected", selector = "module_graph::tests::workspace_cycle_detected", expected = "rejected", observations = ["native-module-graph"] },
+  { test = "reachable_from_walks_subgraph", line = 767, case = "reachable_from_walks_subgraph", selector = "module_graph::tests::reachable_from_walks_subgraph", expected = "resolved", observations = ["native-module-graph"] },
+  { test = "workspace_in_memory", line = 788, case = "workspace_in_memory", selector = "module_graph::tests::workspace_in_memory", expected = "resolved", observations = ["native-module-graph"] },
+  { test = "import_errors_point_at_the_import", line = 810, case = "import_errors_point_at_the_import", selector = "module_graph::tests::import_errors_point_at_the_import", expected = "rejected", observations = ["native-module-graph"] },
+]
+# END GENERATED MODULE LOADER MAPPINGS
+
+# BEGIN GENERATED TREE-SITTER MAPPINGS
+[[mapping]]
+native_source = "tree-sitter-starstream/test/corpus/comments.txt"
+native_suite = "tree-sitter-starstream/corpus"
+corpus = "syntax/kink/tree-sitter-upstream"
+run_status = "unrun"
+cases = [
+  { test = "Comments", case = "comments", expected = "accepted", observations = ["native-parser-acceptance"], pending = "The original concrete syntax tree remains in the upstream corpus. Comparing tree nodes requires a matching lexical or CST view." },
+]
+
+[[mapping]]
+native_source = "tree-sitter-starstream/test/corpus/keyword_boundaries.txt"
+native_suite = "tree-sitter-starstream/corpus"
+corpus = "syntax/kink/tree-sitter-upstream"
+run_status = "unrun"
+cases = [
+  { test = "Keywords do not split identifiers", case = "keyword_boundaries", expected = "parse-rejected", observations = ["native-parser-acceptance"], pending = "The original concrete syntax tree remains in the upstream corpus. Comparing tree nodes requires a matching lexical or CST view." },
+]
+
+[[mapping]]
+native_source = "tree-sitter-starstream/test/corpus/literals.txt"
+native_suite = "tree-sitter-starstream/corpus"
+corpus = "syntax/kink/tree-sitter-upstream"
+run_status = "unrun"
+cases = [
+  { test = "Integer literal radixes", case = "literals", expected = "accepted", observations = ["native-parser-acceptance"], pending = "The original concrete syntax tree remains in the upstream corpus. Comparing tree nodes requires a matching lexical or CST view." },
+]
+
+[[mapping]]
+native_source = "tree-sitter-starstream/test/corpus/public_utxo.txt"
+native_suite = "tree-sitter-starstream/corpus"
+corpus = "syntax/kink/tree-sitter-upstream"
+run_status = "unrun"
+cases = [
+  { test = "Public UTXO methods", case = "public_utxo", expected = "accepted", observations = ["native-parser-acceptance"], pending = "The original concrete syntax tree remains in the upstream corpus. Comparing tree nodes requires a matching lexical or CST view." },
+]
+
+[[mapping]]
+native_source = "tree-sitter-starstream/test/corpus/trailing_commas.txt"
+native_suite = "tree-sitter-starstream/corpus"
+corpus = "syntax/kink/tree-sitter-upstream"
+run_status = "unrun"
+cases = [
+  { test = "Trailing commas everywhere", case = "trailing_commas", expected = "accepted", observations = ["native-parser-acceptance"], pending = "The original concrete syntax tree remains in the upstream corpus. Comparing tree nodes requires a matching lexical or CST view." },
+]
+
+[[mapping]]
+native_source = "tree-sitter-starstream/test/corpus/tuples.txt"
+native_suite = "tree-sitter-starstream/corpus"
+corpus = "syntax/kink/tree-sitter-upstream"
+run_status = "unrun"
+cases = [
+  { test = "Tuple types, expressions, and patterns", case = "tuples", expected = "accepted", observations = ["native-parser-acceptance"], pending = "The original concrete syntax tree remains in the upstream corpus. Comparing tree nodes requires a matching lexical or CST view." },
+]
+# END GENERATED TREE-SITTER MAPPINGS

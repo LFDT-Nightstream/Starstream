@@ -1,3 +1,4 @@
+# Historical dispositions for docs/legacy-execution.lock.
 # Dispositions for obligations in open-coverage-baseline.toml.
 # Each baseline obligation without a disposition remains open.
 # The baseline has 295 open obligations and two additional refused flips.

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x unknown core lowering for Function(FunctionType { kind: Normal, name_span:\n  | 3..8, params: [], result: Int(I64), callee: None })\n    ,-[/fixture/main.star:10:13]\n  9 | script fn run(flag: bool) -> i64 {\n 10 |     let f = if (flag) { first } else { second };\n    :             ^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^\n    :                              `-- unknown core lowering for Function(FunctionType { kind: Normal, name_span: 3..8, params: [], result: Int(I64), callee: None })\n 11 |     f()\n    `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:unknown core lowering for Function(FunctionType { kind: Normal, name_span: 3..8, params: [], result: Int(I64), callee: None })"
+  }
+}

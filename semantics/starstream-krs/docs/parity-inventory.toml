@@ -1,0 +1,698 @@
+schema = 1
+
+[baseline]
+starstream = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Seed inventory for the pinned Starstream language, compiler, interpreter, Wasm execution, component interface, runtime, and language-visible host integrations. The feature and upstream assertion census establishes the full denominator."
+specification = ["docs/language-spec.md", "docs/wit-worlds.mdx"]
+
+[corpora]
+typed = "semantics/starstream-krs/typecheck/kink/kink.lock"
+syntax = "semantics/starstream-krs/syntax/kink/kink.lock"
+check = "semantics/starstream-krs/typecheck/acceptance-kink/kink.lock"
+execution = "semantics/starstream-krs/integration/kink/kink.lock"
+diagnostics = "semantics/starstream-krs/typecheck/diagnostics-kink/kink.lock"
+
+[historical_corpora]
+execution = "semantics/starstream-krs/docs/legacy-execution.lock"
+
+# Current and historical evidence each refer to corpus:case in the corresponding lock.
+# Each upstream_tests selector requires all mapped cases in the current execution lock.
+# Native diagnostic snapshots do not establish independent KRS static parity.
+
+[[obligation]]
+id = "source.condition-delimiters"
+phase = "source-and-static"
+status = "verified"
+expected = "Reject an unparenthesized if condition and accept a parenthesized condition."
+evidence = [
+  "syntax:semantics/starstream-krs/kink/invalid/missing-condition-parens.star",
+  "syntax:starstream-to-wasm/tests/inputs/if_expression.star",
+]
+historical_evidence = [
+  "execution:semantics/starstream-krs/kink/invalid/missing-condition-parens.star",
+  "execution:starstream-to-wasm/tests/inputs/if_expression.star",
+]
+
+[[obligation]]
+id = "source.contextual-test"
+phase = "source-and-static"
+status = "tooling-limited"
+expected = "Allow test declarations and permit test as an identifier in the contexts allowed by the compiler."
+references = ["semantics/starstream-krs/docs/krs-contextual-test-keyword.md"]
+
+[[obligation]]
+id = "source.integer-sign-lexing"
+phase = "source-and-static"
+status = "tooling-limited"
+expected = "Lex decimal and radix magnitudes independently of operator signs in Starstream source, accept compact binary expressions, and reject unary plus."
+references = [
+  "semantics/starstream-krs/kink/programs/compact-subtract.star",
+  "semantics/starstream-krs/kink/programs/leading-plus-literal.star",
+  "semantics/starstream-krs/docs/semantics-review.md#numeric-lexing",
+]
+
+[[obligation]]
+id = "source.tuple-annotations"
+phase = "source-and-static"
+status = "verified"
+expected = "Parse nested Starstream tuple annotations and reject the program image's constructor notation at the source parse boundary."
+evidence = [
+  "execution:tuple-script-boundary",
+  "execution:nested-tuple-script-boundary",
+  "execution:source-reject-internal-tuple-type",
+  "diagnostics:parse/internal-tuple-type",
+]
+
+[[obligation]]
+id = "source.full-grammar"
+phase = "source-and-static"
+status = "uncovered"
+expected = "Compare source acceptance across the remaining grammar productions, precedence cases, and malformed neighbors."
+references = ["docs/language-spec.md#grammar"]
+
+[[obligation]]
+id = "static.branch-return-typing"
+phase = "source-and-static"
+status = "verified"
+expected = "Accept return-only conditional branches at a typed function tail. Reject a conditional that mixes a return-only branch with a scalar result branch."
+evidence = [
+  "check:source-reject-conditional-return-with-value-tail",
+  "diagnostics:type/conditional-return-with-value-tail",
+]
+upstream_tests = ["starstream-to-wasm/tests/return_paths.rs::tail_returns_on_every_path"]
+
+[[obligation]]
+id = "static.scalar-match-coverage"
+phase = "source-and-static"
+status = "verified"
+expected = "Check scalar match exhaustiveness, equivalent duplicate literals, and literal bounds at the scrutinee's declared width."
+evidence = [
+  "execution:match-true",
+  "execution:match-false",
+  "check:source-reject-match-missing-pattern",
+  "check:source-reject-match-duplicate-pattern",
+  "check:source-reject-match-pattern-out-of-range",
+  "diagnostics:type/match-missing-pattern",
+  "diagnostics:type/match-duplicate-pattern",
+  "diagnostics:type/match-pattern-out-of-range",
+]
+
+[[obligation]]
+id = "static.let-else-divergence"
+phase = "source-and-static"
+status = "verified"
+expected = "Check that a scalar literal let-else fallback exits the function instead of reaching its continuation."
+evidence = [
+  "check:source-reject-let-else-fallthrough",
+  "diagnostics:type/let-else-fallthrough",
+]
+upstream_tests = ["starstream-to-wasm/tests/let_patterns.rs::let_else_runs_only_when_pattern_does_not_match"]
+
+[[obligation]]
+id = "static.tuple-pattern-types"
+phase = "source-and-static"
+status = "verified"
+expected = "Unify tuple member types through nested projections and later assignments. Reject a destructuring arity mismatch and reject tuple operands to scalar equality."
+evidence = [
+  "execution:nested-product-update",
+  "check:source-reject-tuple-pattern-arity",
+  "check:source-reject-tuple-equality",
+  "diagnostics:type/tuple-pattern-arity",
+  "diagnostics:type/tuple-equality",
+]
+
+[[obligation]]
+id = "static.name-resolution"
+phase = "source-and-static"
+status = "uncovered"
+expected = "Resolve lexical, module, and imported names, reject unbound and ambiguous references, and keep shadowing local to its scope."
+references = ["docs/language-spec.md#scopes", "docs/language-spec.md#imports"]
+
+[[obligation]]
+id = "static.integer-inference"
+phase = "source-and-static"
+status = "uncovered"
+expected = "Infer and check widths for literals, operations, arguments, assignments, and returns, including intermediate operations."
+evidence = ["diagnostics:type/E0044/unsigned-return"]
+
+[[obligation]]
+id = "static.scalar-script-parameters"
+phase = "source-and-static"
+status = "verified"
+expected = "Resolve the Boolean and integer parameters of a scalar script to their argument slots and elaborate result arithmetic at the declared u8 or u32 width."
+evidence = [
+  "execution:mixed-u8-wrapping-result",
+  "execution:mixed-u32-wrapping-result",
+  "typed:starstream-to-wasm/tests/inputs/add.star",
+  "typed:semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star",
+]
+
+[[obligation]]
+id = "static.unbound-scalar-name"
+phase = "source-and-static"
+status = "verified"
+expected = "Reject an unbound name in a scalar script body during elaboration."
+evidence = ["check:source-reject-unbound-name"]
+
+[[obligation]]
+id = "static.boolean-branch-condition"
+phase = "source-and-static"
+status = "verified"
+expected = "Reject a scalar integer parameter used as an if condition and report the condition type error."
+evidence = ["check:source-reject-non-boolean-condition"]
+
+[[obligation]]
+id = "static.unsigned-byte-literal-bound"
+phase = "source-and-static"
+status = "verified"
+expected = "Reject the literal 256 in a u8 result context before executing the script."
+evidence = ["check:source-reject-integer-literal-out-of-range"]
+
+[[obligation]]
+id = "static.signed-minimum-literal"
+phase = "source-and-static"
+status = "verified"
+expected = "Accept a signed minimum literal in its declared result width before execution."
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_negative_literal_minimum_for_every_width"]
+
+[[obligation]]
+id = "static.parenthesized-negation"
+phase = "source-and-static"
+status = "verified"
+expected = "Reject -(128) in an i8 result context because parentheses make 128 a separate positive literal. Accept the direct literal -128."
+references = ["docs/language-spec.md#expressions", "semantics/starstream-krs/kink/programs/parenthesized-negation.star"]
+evidence = [
+  "check:source-reject-parenthesized-negation",
+  "execution:local-grouped-negation",
+  "execution:local-signed-radix-min",
+  "diagnostics:type/parenthesized-negation",
+]
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_negative_literal_minimum_for_every_width"]
+
+[[obligation]]
+id = "static.scalar-local-scopes"
+phase = "source-and-static"
+status = "verified"
+expected = "Resolve shadowed locals and parameters in their lexical scopes. Reject same-scope redeclarations, references to a sibling's local, and assignments to immutable bindings."
+evidence = [
+  "typed:semantics/starstream-krs/kink/programs/scalar-locals.star",
+  "execution:local-child-shadow",
+  "execution:local-child-reassign",
+  "execution:local-parameter-shadow",
+  "check:source-reject-local-sibling-scope",
+  "check:source-reject-duplicate-local",
+  "check:source-reject-immutable-assignment",
+  "diagnostics:type/local-sibling-scope",
+  "diagnostics:type/duplicate-local",
+  "diagnostics:type/immutable-assignment",
+]
+
+[[obligation]]
+id = "static.scalar-local-inference"
+phase = "source-and-static"
+status = "verified"
+expected = "Merge integer width constraints from initializers, references, assignments, and result contexts. Default unconstrained integer classes to i64 and validate literal bounds at the resolved width."
+evidence = [
+  "typed:semantics/starstream-krs/kink/programs/scalar-locals.star",
+  "execution:local-narrow-result",
+  "execution:local-narrow-trap",
+  "execution:local-later-assignment",
+  "execution:local-default-integer",
+  "check:source-reject-local-type-conflict",
+  "check:source-reject-local-literal-out-of-range",
+  "diagnostics:type/local-type-conflict",
+  "diagnostics:type/local-literal-out-of-range",
+]
+
+[[obligation]]
+id = "static.radix-integer-literals"
+phase = "source-and-static"
+status = "verified"
+expected = "Decode binary, octal, and hexadecimal literal magnitudes and apply the same static width and signedness rules as decimal literals."
+evidence = [
+  "execution:starstream-to-wasm/tests/inputs/integer_radix.star",
+  "execution:semantics/starstream-krs/kink/parameterized/radix-signed-binding.star",
+  "execution:semantics/starstream-krs/kink/parameterized/lowercase-radix.star",
+  "execution:local-radix-values",
+  "execution:local-signed-radix-min",
+  "check:source-reject-unsigned-negative-zero",
+  "diagnostics:type/unsigned-negative-zero",
+]
+
+[[obligation]]
+id = "static.disclosure-and-capabilities"
+phase = "source-and-static"
+status = "uncovered"
+expected = "Check disclosure across constructors, storage, and method arguments, and track access to concrete and erased resource methods."
+references = ["docs/language-spec.md#public-utxo-methods"]
+
+[[obligation]]
+id = "static.consume-and-borrow"
+phase = "source-and-static"
+status = "uncovered"
+expected = "Track moves and borrows and reject disallowed reuse or escape of a resource handle."
+references = ["docs/language-spec.md#utxo-methods-and-coroutine-lifetimes"]
+
+[[obligation]]
+id = "static.resume-scope"
+phase = "source-and-static"
+status = "native-defect"
+expected = "Give constructor and method contexts a coherent typing rule for access to a suspended continuation."
+evidence = ["diagnostics:component/resume-in-constructor"]
+
+[[obligation]]
+id = "static.forward-function"
+phase = "source-and-static"
+status = "native-defect"
+expected = "Support module-wide function visibility through executable code generation."
+evidence = ["diagnostics:codegen/forward-function-call"]
+
+[[obligation]]
+id = "execution.checked-width-matrix"
+phase = "typed-execution"
+status = "verified"
+expected = "Compare checked add, subtract, multiply, divide, and signed negation at overflow boundaries and representative in-range inputs across all eight integer widths."
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"]
+
+[[obligation]]
+id = "execution.wrapping-width-matrix"
+phase = "typed-execution"
+status = "verified"
+expected = "Compare unchecked wrapping add and subtract at the bounds of all eight widths, signed negation, and signed division and remainder cases."
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_unchecked_arithmetic_wraps_for_every_width"]
+
+[[obligation]]
+id = "execution.signed-floor-matrix"
+phase = "typed-execution"
+status = "verified"
+expected = "Compare floor division and the corresponding remainder for both signs of each operand at all four signed widths."
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_signed_division_is_floored_for_every_width"]
+
+[[obligation]]
+id = "execution.unsigned-division-matrix"
+phase = "typed-execution"
+status = "verified"
+expected = "Compare unsigned truncating division and remainder at all four unsigned widths."
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_unsigned_division_truncates"]
+
+[[obligation]]
+id = "execution.discarded-arithmetic"
+phase = "typed-execution"
+status = "verified"
+expected = "Evaluate discarded arithmetic, including operands of a discarded equality, and preserve its traps."
+upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_discarded_arithmetic_still_traps"]
+
+[[obligation]]
+id = "execution.short-circuit"
+phase = "typed-execution"
+status = "uncovered"
+expected = "Evaluate only the selected part of Boolean and conditional expressions."
+historical_evidence = [
+  "execution:semantics/starstream-krs/kink/cases/short-circuit.star",
+  "execution:semantics/starstream-krs/kink/cases/short-circuit-else-if.star",
+]
+
+[[obligation]]
+id = "execution.tail-returns"
+phase = "typed-execution"
+status = "verified"
+expected = "Return from the current function inside a tail conditional, else-if chain, match arm, or nested block."
+upstream_tests = ["starstream-to-wasm/tests/return_paths.rs::tail_returns_on_every_path"]
+
+[[obligation]]
+id = "execution.narrow-literal-patterns"
+phase = "typed-execution"
+status = "verified"
+expected = "Select scalar match arms and let-else continuations by comparing literals at the resolved width, including u32 literals above i32::MAX. Trap before selecting an arm when the subject traps."
+evidence = [
+  "execution:match-unsigned-first",
+  "execution:match-unsigned-hex",
+  "execution:match-unsigned-default",
+  "execution:match-subject-traps",
+]
+upstream_tests = [
+  "starstream-to-wasm/tests/let_patterns.rs::integer_literal_patterns_match_narrow_integers",
+  "starstream-to-wasm/tests/let_patterns.rs::let_else_runs_only_when_pattern_does_not_match",
+]
+
+[[obligation]]
+id = "execution.tuple-assembly-and-binding"
+phase = "typed-execution"
+status = "verified"
+expected = "Evaluate tuple members before destructuring, preserve traps in discarded members, and read or assign nested bindings using the resolved member types."
+evidence = [
+  "execution:nested-product-update",
+  "execution:tuple-member-checked-trap",
+  "execution:tuple-member-checked-success",
+  "execution:tuple-unit-member",
+]
+upstream_tests = ["starstream-to-wasm/tests/let_patterns.rs::destructures_irrefutable_tuple"]
+
+[[obligation]]
+id = "execution.unit-value-and-return"
+phase = "typed-execution"
+status = "verified"
+expected = "Match the sole unit value and return unit through either a bare return or a unit-valued tail."
+evidence = ["execution:unit-script-true", "execution:unit-script-false"]
+upstream_tests = ["starstream-to-wasm/tests/let_patterns.rs::unit_pattern_matches"]
+
+[[obligation]]
+id = "execution.return-unreachable-tail"
+phase = "typed-execution"
+status = "native-defect"
+expected = "An explicit return exits the current function before an unreachable tail expression can trap."
+references = [
+  "docs/language-spec.md#functions",
+  "starstream-to-wasm/src/ir.rs",
+  "semantics/starstream-krs/kink/programs/return-unreachable-tail.star",
+]
+native_defect = { case = "native-defect-return-unreachable-tail", expectation = "return-skips-remainder", message_contains = "native code generation panicked: index out of bounds" }
+
+[[obligation]]
+id = "execution.scalar-pattern-binding"
+phase = "typed-execution"
+status = "native-defect"
+expected = "A scalar name pattern binds the scrutinee for reads in the selected arm."
+references = [
+  "docs/language-spec.md#expressions",
+  "semantics/starstream-krs/kink/programs/scalar-pattern-binding.star",
+]
+native_defect = { case = "native-defect-scalar-pattern-binding", expectation = "match-unsigned-binding", message_contains = "unknown name remaining" }
+
+[[obligation]]
+id = "execution.boolean-order"
+phase = "typed-execution"
+status = "specification-decision"
+expected = "Resolve the false <= false truth-table entry against the implementation."
+references = ["docs/language-spec.md#truth-tables", "semantics/starstream-krs/docs/semantics-review.md#review-findings"]
+
+[[obligation]]
+id = "execution.mixed-branch-integers"
+phase = "typed-execution"
+status = "verified"
+expected = "Apply u8 and u32 wrap or checked overflow at each arithmetic operation in the selected result branch of a mixed integer and Boolean script."
+evidence = [
+  "execution:mixed-u8-wrapping-result",
+  "execution:mixed-u8-checked-intermediate",
+  "execution:mixed-u32-wrapping-result",
+  "execution:mixed-u32-checked-intermediate",
+]
+historical_evidence = [
+  "execution:semantics/starstream-krs/kink/parameterized/mixed-u8-and-bool-arithmetic.star#wrapping-result",
+  "execution:semantics/starstream-krs/kink/parameterized/mixed-u8-and-bool-arithmetic.star#checked-intermediate",
+  "execution:semantics/starstream-krs/kink/parameterized/mixed-u32-and-bool-arithmetic.star#wrapping-result",
+  "execution:semantics/starstream-krs/kink/parameterized/mixed-u32-and-bool-arithmetic.star#checked-intermediate",
+]
+
+[[obligation]]
+id = "execution.scope-loop"
+phase = "typed-execution"
+status = "uncovered"
+expected = "Restore loop-local name bindings at loop exit and preserve the assignments to outer bindings in the observed loop."
+historical_evidence = ["execution:semantics/starstream-krs/kink/cases/while-scope.star"]
+
+[[obligation]]
+id = "execution.variant-payload"
+phase = "typed-execution"
+status = "uncovered"
+expected = "Select the matching named-variant arm and bind the corresponding payload in both covered arms."
+historical_evidence = [
+  "execution:semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice",
+  "execution:semantics/starstream-krs/kink/parameterized/match-named-variant.star#waived",
+]
+
+[[obligation]]
+id = "execution.composed-typed-operations"
+phase = "typed-execution"
+status = "uncovered"
+expected = "Compose arithmetic, local and recursive calls, scope exits, and compound values through one typed evaluator."
+
+[[obligation]]
+id = "execution.trap-storage"
+phase = "typed-execution"
+status = "specification-decision"
+expected = "Specify which writes and host events remain observable when a guest operation traps."
+historical_evidence = ["execution:semantics/starstream-krs/kink/cases/resume-storage-trap.star"]
+references = ["semantics/starstream-krs/docs/semantics-review.md#what-the-evidence-supports"]
+
+[[obligation]]
+id = "execution.shared-call-frames"
+phase = "typed-execution"
+status = "verified"
+expected = "Execute the same helper from a script and a UTXO method. Preserve caller locals, update the intended storage, and select both branch outcomes."
+evidence = ["execution:shared-script-and-method-frames"]
+
+[[obligation]]
+id = "execution.checked-driver-overflow"
+phase = "typed-execution"
+status = "verified"
+expected = "Stop the typed driver on checked i64 addition overflow. Preserve earlier readings and skip subsequent actions."
+evidence = ["execution:checked-overflow-stops-driver", "execution:source-utxo-resume-overflow"]
+
+[[obligation]]
+id = "resource.independent-storage"
+phase = "resource-and-host"
+status = "verified"
+expected = "Allocate distinct native handles within one store for two live instances of the same definition. Read and mutate each independently under its driver identity."
+evidence = ["execution:independent-methods"]
+
+[[obligation]]
+id = "resource.declared-initial-storage"
+phase = "resource-and-host"
+status = "verified"
+expected = "Initialize each declared i64 field to zero for each construction. Read that value before the first write and preserve untouched fields."
+evidence = [
+  "execution:legacy-initial-storage",
+  "execution:starstream-to-wasm/tests/inputs/utxo_storage.star#increment",
+  "execution:starstream-to-wasm/tests/inputs/utxo_storage.star#increment-mult",
+]
+historical_evidence = [
+  "execution:starstream-to-wasm/tests/inputs/utxo_storage.star#increment",
+  "execution:starstream-to-wasm/tests/inputs/utxo_storage.star#increment-mult",
+]
+
+[[obligation]]
+id = "resource.interleaved-suspension"
+phase = "resource-and-host"
+status = "verified"
+expected = "Advance two instances independently and observe each yield point and its advertised methods."
+evidence = ["execution:interleaved-retirement"]
+
+[[obligation]]
+id = "resource.retirement-isolation"
+phase = "resource-and-host"
+status = "verified"
+expected = "Retirement clears the retiring instance's methods while its sibling keeps its storage and ability to receive calls. Handle release is a separate action."
+evidence = ["execution:interleaved-retirement"]
+
+[[obligation]]
+id = "resource.fresh-store-reload"
+phase = "resource-and-host"
+status = "verified"
+expected = "Restore both yield points in a fresh execution store with the saved storage, spilled constructor value, and advertised methods."
+evidence = [
+  "execution:reload-first-yield",
+  "execution:reload-second-yield",
+]
+
+[[obligation]]
+id = "resource.public-method-overlap"
+phase = "resource-and-host"
+status = "verified"
+expected = "Observe count 15 at the first yield after the public method call."
+evidence = ["execution:legacy-public-method"]
+historical_evidence = ["execution:starstream-to-wasm/tests/inputs/utxo_public.star#plain-yield"]
+
+[[obligation]]
+id = "resource.source-yield-order"
+phase = "resource-and-host"
+status = "verified"
+expected = "Number bare yield sites across constructors in declaration order. Expose public methods at each yield, restore the saved continuation and storage, and clear methods on retirement."
+evidence = [
+  "execution:semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star#later",
+  "execution:source-utxo-continuation",
+  "execution:source-utxo-replay",
+]
+
+[[obligation]]
+id = "static.utxo-storage-assignment"
+phase = "source-and-static"
+status = "verified"
+expected = "Require the declared i64 type and explicit disclosure before storing a private constructor argument."
+evidence = [
+  "check:source-reject-utxo-storage-type",
+  "check:source-reject-utxo-private-storage",
+  "diagnostics:type/utxo-storage-type-mismatch",
+  "diagnostics:type/utxo-private-storage",
+]
+
+[[obligation]]
+id = "resource.explicit-abi-yield"
+phase = "resource-and-host"
+status = "verified"
+expected = "Attach a unit ABI method at the explicit yield that names it, permit it to resume the saved continuation, and clear it on retirement or the next bare yield."
+evidence = [
+  "execution:starstream-to-wasm/tests/inputs/yield.star#suspend",
+  "execution:starstream-to-wasm/tests/inputs/yield.star#resume",
+  "execution:semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star",
+]
+
+[[obligation]]
+id = "resource.borrowed-abi-probe"
+phase = "resource-and-host"
+status = "uncovered"
+expected = "A borrowed UTXO's advertised capability makes the tested ABI branch available, with false when it is absent."
+historical_evidence = [
+  "execution:starstream-to-wasm/tests/inputs/if_abi.star#present",
+  "execution:starstream-to-wasm/tests/inputs/if_abi.star#absent",
+]
+
+[[obligation]]
+id = "resource.token-mint-and-load"
+phase = "resource-and-host"
+status = "uncovered"
+expected = "On the tested token, mint and load establish the observed storage, and burn returns its amount and emits the expected event."
+historical_evidence = [
+  "execution:starstream-to-wasm/tests/inputs/token_mint_burn.star#host-mint-burn",
+  "execution:starstream-to-wasm/tests/inputs/token_mint_burn.star#host-load-burn",
+]
+
+[[obligation]]
+id = "resource.token-transfer-order"
+phase = "resource-and-host"
+status = "uncovered"
+expected = "Observe the order of attach, detach, and reattach for a token passed across the tested holders."
+historical_evidence = ["execution:starstream-to-wasm/tests/inputs/token_attach.star#move-token-host-inputs"]
+
+[[obligation]]
+id = "resource.generic-detach"
+phase = "resource-and-host"
+status = "native-defect"
+expected = "Define and lower generic Token.detach or diagnose an unsupported call at the source boundary."
+evidence = ["diagnostics:codegen/generic-token-detach"]
+
+[[obligation]]
+id = "host.block-height"
+phase = "resource-and-host"
+status = "uncovered"
+expected = "Observe the same host block-height requests for the direct and wrapped exports."
+historical_evidence = [
+  "execution:starstream-to-wasm/tests/inputs/blockheight.star#direct",
+  "execution:starstream-to-wasm/tests/inputs/blockheight.star#through-script",
+]
+
+[[obligation]]
+id = "host.handler-dispatch"
+phase = "resource-and-host"
+status = "uncovered"
+expected = "Search nested effect handlers and preserve the selected handler's return and overflow outcomes."
+historical_evidence = [
+  "execution:semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search",
+  "execution:semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-return",
+  "execution:semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-overflow",
+]
+
+[[obligation]]
+id = "host.handler-capture"
+phase = "resource-and-host"
+status = "specification-decision"
+expected = "Define whether a handler can read or assign enclosing locals and determine when their mutations become visible."
+evidence = ["diagnostics:codegen/assignment-unknown-name"]
+
+[[obligation]]
+id = "host.reject-and-reenter"
+phase = "resource-and-host"
+status = "uncovered"
+expected = "Specify host-request rejection, guest callbacks, re-entry, and their effects on active frames and resource state."
+references = ["starstream-runtime/src/lib.rs"]
+
+[[obligation]]
+id = "module.importer-relative"
+phase = "modules-and-abi"
+status = "uncovered"
+expected = "Resolve a path import relative to a nested importing module and call its helper."
+historical_evidence = ["execution:starstream-to-wasm/tests/multifile/importer_relative"]
+
+[[obligation]]
+id = "module.graph-visibility"
+phase = "modules-and-abi"
+status = "uncovered"
+expected = "Track module and namespace visibility and distinguish import aliases, cycles, and duplicate or ambiguous exports."
+references = ["docs/language-spec.md#imports"]
+
+[[obligation]]
+id = "abi.cross-contract-call"
+phase = "modules-and-abi"
+status = "uncovered"
+expected = "Link and call the tested separately built contract from an exported script and an anonymous test."
+historical_evidence = [
+  "execution:starstream-to-wasm/tests/multifile/cross_contract#run",
+  "execution:starstream-to-wasm/tests/multifile/cross_contract#test",
+]
+
+[[obligation]]
+id = "abi.cross-contract-resource-upcast"
+phase = "modules-and-abi"
+status = "native-defect"
+expected = "Define how imported concrete resource handles erase to Utxo at separately compiled call boundaries."
+evidence = ["diagnostics:codegen/cross-contract-upcast"]
+
+[[obligation]]
+id = "abi.export-name-collision"
+phase = "modules-and-abi"
+status = "native-defect"
+expected = "Attribute name collisions under component spelling to their Starstream declarations."
+evidence = ["diagnostics:component/duplicate-export-name"]
+
+[[obligation]]
+id = "abi.storage-field-spelling"
+phase = "modules-and-abi"
+status = "verified"
+expected = "Resolve an underscored source storage name to the component record's ABI spelling while observing the field under its source name."
+evidence = ["execution:independent-methods"]
+
+[[obligation]]
+id = "abi.compound-results"
+phase = "modules-and-abi"
+status = "native-defect"
+expected = "Return supported compound results through the component boundary or diagnose unsupported result shapes."
+references = ["semantics/starstream-krs/docs/semantics-review.md#review-findings"]
+
+[[obligation]]
+id = "abi.imported-effect-results"
+phase = "modules-and-abi"
+status = "native-defect"
+expected = "Provide coherent handler linkage and result layouts for effects across the component boundary."
+evidence = [
+  "diagnostics:codegen/imported-effect-handler",
+  "diagnostics:component/option-effect-return",
+]
+
+[[obligation]]
+id = "abi.tuple-parameters-and-results"
+phase = "modules-and-abi"
+status = "verified"
+expected = "Preserve tuple shape, nesting, member order, and scalar widths across script arguments and results."
+evidence = ["execution:tuple-script-boundary", "execution:nested-tuple-script-boundary"]
+
+[[obligation]]
+id = "ledger.transaction-and-proof"
+phase = "ledger-and-proving-boundary"
+status = "uncovered"
+expected = "Inventory and verify the persistent resource behavior, transaction effects, and proving interactions observable by Starstream programs or their host."
+references = ["starstream-ledger", "starstream-proving-runtime"]
+
+[[obligation]]
+id = "proving.constructor-signature-identity"
+phase = "ledger-and-proving-boundary"
+status = "uncovered"
+expected = "With the contract digest held fixed, distinguish constructor signatures that flatten to the same inline argument root. Keep identity invariant under formal parameter renaming."
+references = ["starstream-proving-runtime/tests/runtime_e2e.rs:70", "semantics/starstream-krs/docs/native-baseline.toml"]
+
+[[obligation]]
+id = "proving.effect-after-handler-scope"
+phase = "ledger-and-proving-boundary"
+status = "uncovered"
+expected = "Report an unhandled effect through the tracing host when the program raises it after its only handler's scope has exited."
+references = ["starstream-proving-runtime/tests/runtime_e2e.rs:385", "semantics/starstream-krs/docs/native-baseline.toml"]

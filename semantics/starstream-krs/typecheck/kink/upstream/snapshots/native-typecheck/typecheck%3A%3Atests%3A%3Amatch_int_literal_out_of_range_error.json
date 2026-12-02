@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0044 (https://starstream.nightstream.dev/errors/E0044)\n\n  x integer literal `300` does not fit in type `u8`\n   ,-[test.star:3:9]\n 2 |     match n {\n 3 |         300 => {\n   :         ^^^\n 4 |             10\n   `----"
+  },
+  "end": "final"
+}

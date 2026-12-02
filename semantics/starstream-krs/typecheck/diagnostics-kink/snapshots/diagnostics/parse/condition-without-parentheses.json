@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x keyword `true` cannot be used as an identifier\n         ,-[/fixture/main.star:2:8]\n       1 | script fn invalid() -> bool {\n       2 |     if true { true } else { false }\n         :        ^^|^\n         :          `-- keyword `true` cannot be used as an identifier\n       3 | }\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:reserved-identifier"
+  }
+}

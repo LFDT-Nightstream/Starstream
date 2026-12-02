@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0018 (https://starstream.nightstream.dev/errors/E0018)\n\n  x struct `Point` has no field named `y`\n   ,-[test.star:8:9]\n 7 |         x: 1,\n 8 |         y: 2,\n   :         ^\n 9 |     };\n   `----"
+  },
+  "end": "final"
+}

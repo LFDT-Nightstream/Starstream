@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "wit": {
+      "import_public_key.star": "package root:component;\n\nworld root {\n  import starstream:std/builtin;\n  import starstream:std/ledger;\n  use starstream:std/builtin.{utxo as s-utxo, token as s-token};\n  use starstream:std/ledger.{public-key};\n\n  export foo: func(p: public-key);\n}\npackage starstream:std {\n  interface builtin {\n    resource utxo {\n      has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;\n    }\n\n    resource token;\n\n    attach: func(t: borrow<token>, u: borrow<utxo>);\n\n    push-effect-handler-frame: func(frame-id: u32);\n\n    add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);\n\n    pop-effect-handler-frame: func();\n  }\n  interface ledger {\n    record public-key {\n      dummy: u64,\n    }\n  }\n}"
+    }
+  },
+  "end": "final"
+}

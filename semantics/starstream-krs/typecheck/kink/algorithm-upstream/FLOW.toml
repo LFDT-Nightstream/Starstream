@@ -1,0 +1,87 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "option/all-variants"
+text = '''
+script fn run(value: Option<i64>) -> i64 {
+    match value {
+        Option::None => { 0 },
+        Option::Some(_) => { 1 },
+    }
+}
+'''
+
+[[program]]
+id = "option/wildcard"
+text = '''
+script fn run(value: Option<i64>) -> i64 {
+    match value {
+        _ => { 0 },
+    }
+}
+'''
+
+[[program]]
+id = "option/missing-some"
+text = '''
+script fn run(value: Option<i64>) -> i64 {
+    match value {
+        Option::None => { 0 },
+    }
+}
+'''
+
+[[program]]
+id = "option/redundant-none"
+text = '''
+script fn run(value: Option<i64>) -> i64 {
+    match value {
+        _ => { 0 },
+        Option::None => { 1 },
+    }
+}
+'''
+
+[[program]]
+id = "builtins/block-height"
+file = "starstream-to-wasm/tests/inputs/blockheight.star"
+inputs = { wit_bindings = { "$data-file" = "semantics/starstream-krs/typecheck/kink/algorithm-upstream/cardano.json" } }
+
+[[program]]
+id = "builtins/block-height-argument"
+text = '''
+import { blockHeight } from starstream:std/cardano;
+script fn height() -> i64 { runtime blockHeight(1) }
+'''
+inputs = { wit_bindings = { "$data-file" = "semantics/starstream-krs/typecheck/kink/algorithm-upstream/cardano.json" } }
+
+[[program]]
+id = "builtins/block-height-without-runtime"
+text = '''
+import { blockHeight } from starstream:std/cardano;
+script fn height() -> i64 { blockHeight() }
+'''
+inputs = { wit_bindings = { "$data-file" = "semantics/starstream-krs/typecheck/kink/algorithm-upstream/cardano.json" } }
+
+[[program]]
+id = "builtins/standard-package"
+text = "import context from starstream:std;"
+
+[[program]]
+id = "builtins/nonexistent-package"
+text = "import context from starstream:nonexistent;"
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["../../../target/debug/starstream-native-oracle", "--check"]
+given = "inputs"
+omits = ["k", "outcome", "typed_program", "reason", "abis", "callable_bindings", "wit_bindings"]
+views = [{ projection = "acceptance", required = true }]

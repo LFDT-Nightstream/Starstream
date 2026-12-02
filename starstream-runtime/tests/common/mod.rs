@@ -76,8 +76,23 @@ pub struct Ctx {
     pub events: Vec<Event>,
     pub outputs: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
     pub block_height_calls: usize,
+    pub cardano_fixture: Option<CardanoFixture>,
     pub output_exports: Vec<UtxoExport>,
     pub resources: ResourceObservations,
+}
+
+/// Ordered context reads used by the component execution oracle.
+#[derive(Debug, Default)]
+pub struct CardanoFixture {
+    pub replies: std::collections::VecDeque<i64>,
+    pub calls: Vec<&'static str>,
+}
+
+impl CardanoFixture {
+    fn read(&mut self, function: &'static str) -> wasmtime::Result<i64> {
+        self.calls.push(function);
+        self.replies.pop_front().ok_or_else(|| wasmtime::format_err!("no fixture response for {function}"))
+    }
 }
 
 /// Run-local identities for independently observable resource transitions.
@@ -156,11 +171,17 @@ pub struct UtxoCtx {
 impl bindings::starstream::std::cardano::Host for Ctx {
     fn block_height(&mut self) -> wasmtime::Result<i64> {
         self.block_height_calls += 1;
-        Ok(0)
+        match &mut self.cardano_fixture {
+            Some(fixture) => fixture.read("block-height"),
+            None => Ok(0),
+        }
     }
 
     fn current_slot(&mut self) -> wasmtime::Result<i64> {
-        Ok(0)
+        match &mut self.cardano_fixture {
+            Some(fixture) => fixture.read("current-slot"),
+            None => Ok(0),
+        }
     }
 }
 

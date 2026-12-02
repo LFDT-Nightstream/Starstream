@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x effect handler unknown\n   ,-[/fixture/main.star:4:17]\n 3 | script fn run() {\n 4 |     try {} with TokenReleased(token) {}\n   :                 ^^^^^^|^^^^^^\n   :                       `-- effect handler unknown\n 5 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:effect handler unknown"
+  }
+}

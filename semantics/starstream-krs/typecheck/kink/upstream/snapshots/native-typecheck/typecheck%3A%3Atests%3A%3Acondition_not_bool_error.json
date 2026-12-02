@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0007 (https://starstream.nightstream.dev/errors/E0007)\n\n  x the if condition must have type `bool`, found `i64`\n   ,-[test.star:2:9]\n 1 | fn test() {\n 2 |     if (1) {\n   :         ^\n 3 |         ()\n   `----"
+  },
+  "end": "final"
+}

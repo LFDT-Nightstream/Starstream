@@ -1,0 +1,28 @@
+[package]
+name = "starstream-interpret"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+starstream-syntax = { path = "../syntax" }
+starstream-typed-ast = { path = "../typed-ast" }
+
+[package.metadata.krs]
+k-namespace = "STARSTREAM-INTERPRET"
+
+[package.metadata.krs.definitions.image]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+
+cfg = ["interpret_mode=image"]
+
+[package.metadata.krs.definitions.guest]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+
+[package.metadata.krs.definitions.run]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["interpret_mode=run"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(interpret_mode, values("image", "run"))'] }

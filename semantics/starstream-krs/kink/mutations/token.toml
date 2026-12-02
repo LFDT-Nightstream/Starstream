@@ -1,8 +1,0 @@
-[[mutation]]
-id = "attach-every-token-to-first-utxo"
-misunderstanding = "Token attachment can always record the first UTXO as the holder."
-expect = "kill"
-[[mutation.edit]]
-rule = "publish-token-attach"
-find = "[ Id:Int <- Holder:Int ]"
-replace = "[ Id:Int <- 0 ]"

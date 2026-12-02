@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0041 (https://starstream.nightstream.dev/errors/E0041)\n\n  x `with` statement requires `effect`, not `fn ordinary`\n   ,-[/fixture/main.star:2:22]\n 1 | fn ordinary() {}\n 2 | fn f() { try {} with ordinary() {} }\n   :                      ^^^^^^^^\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0041"
+  }
+}

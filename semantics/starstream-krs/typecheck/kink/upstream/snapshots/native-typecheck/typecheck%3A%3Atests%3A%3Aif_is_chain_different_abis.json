@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-ReturnTail: if x is AbiA {\n    x.foo();\n} else if x is AbiB {\n    x.bar();\n} => ()\n    T-If: {test: fn(x: Utxo) -> (), x: Utxo} ⊢ if x is AbiA {\n    x.foo();\n} else if x is AbiB {\n    x.bar();\n} ⇒ ()\n      T-Expr: {test: fn(x: Utxo) -> (), x: AbiA} ⊢ x.foo(); ⇒ ()\n        T-Call: {test: fn(x: Utxo) -> (), x: AbiA} ⊢ x.foo() ⇒ i64\n          T-FieldAccess: {test: fn(x: Utxo) -> (), x: AbiA} ⊢ x.foo ⇒ fn() -> i64\n            T-Var: {test: fn(x: Utxo) -> (), x: AbiA} ⊢ x ⇒ AbiA\n      T-Expr: {test: fn(x: Utxo) -> (), x: AbiB} ⊢ x.bar(); ⇒ ()\n        T-Call: {test: fn(x: Utxo) -> (), x: AbiB} ⊢ x.bar() ⇒ bool\n          T-FieldAccess: {test: fn(x: Utxo) -> (), x: AbiB} ⊢ x.bar ⇒ fn() -> bool\n            T-Var: {test: fn(x: Utxo) -> (), x: AbiB} ⊢ x ⇒ AbiB\n      Unify-Const: () ~ () => {}\n      Unify-Const: () ~ () => {}\n    Unify-Const: () ~ () => {}"
+  },
+  "end": "final"
+}

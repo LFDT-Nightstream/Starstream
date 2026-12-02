@@ -1,0 +1,2 @@
+contract;
+fn b() { }

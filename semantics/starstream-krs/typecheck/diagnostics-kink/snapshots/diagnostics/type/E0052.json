@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0052 (https://starstream.nightstream.dev/errors/E0052)\n\n  x token `MyToken` must have at least one `mint fn`\n   ,-[/fixture/main.star:1:7]\n 1 | token MyToken {\n   :       ^^^^^^^\n 2 |     impl Token {\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0052"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Utxo: Counter => \n  T-Fn: update => ()\n    T-Let: {multiplier: i64, update: fn(x: i64, y: i64) -> (), x: i64, y: i64} ⊢ let w = x + y; ⇒ i64\n      T-Bin-Add: {multiplier: i64, update: fn(x: i64, y: i64) -> (), x: i64, y: i64} ⊢ x + y ⇒ i64\n        T-Var: {multiplier: i64, update: fn(x: i64, y: i64) -> (), x: i64, y: i64} ⊢ x ⇒ i64\n        T-Var: {multiplier: i64, update: fn(x: i64, y: i64) -> (), x: i64, y: i64} ⊢ y ⇒ i64\n        Unify-Const: i64 ~ i64 => {}\n    T-Assign: {multiplier: i64, update: fn(x: i64, y: i64) -> (), w: i64, x: i64, y: i64} ⊢ multiplier = disclose(w); ⇒ i64\n      T-Disclose: {multiplier: i64, update: fn(x: i64, y: i64) -> (), w: i64, x: i64, y: i64} ⊢ disclose(w) ⇒ i64\n        T-Var: {multiplier: i64, update: fn(x: i64, y: i64) -> (), w: i64, x: i64, y: i64} ⊢ w ⇒ i64\n      Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

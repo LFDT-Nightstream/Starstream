@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0027 (https://starstream.nightstream.dev/errors/E0027)\n\n  x non-exhaustive match\n    ,-[test.star:9:5]\n  8 |     fn test(c: Color) {\n  9 | ,->     match c {\n 10 | |           Color::Red => {\n 11 | |               0\n 12 | |           },\n 13 | |           Color::Green => {\n 14 | |               1\n 15 | |           },\n 16 | `->     }\n 17 |     }\n    `----\n  help: missing patterns:\n        - `Blue`\n        - `Yellow(_, _)`\n        ensure all cases are covered or add a wildcard `_` pattern"
+  },
+  "end": "final"
+}

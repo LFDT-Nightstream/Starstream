@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0006 (https://starstream.nightstream.dev/errors/E0006)\n\n  x binary `+` operands must match; found `bool` and `i64`\n   ,-[/fixture/main.star:3:13]\n 2 |     let flag = true;\n 3 |     let x = flag + 1;\n   :             ^^|^   |\n   :               |    `-- has type `i64`\n   :               `-- has type `bool`\n 4 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0006"
+  }
+}

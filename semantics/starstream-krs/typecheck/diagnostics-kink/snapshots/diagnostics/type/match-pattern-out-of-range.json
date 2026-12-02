@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0044 (https://starstream.nightstream.dev/errors/E0044)\n\n  x integer literal `256` does not fit in type `u8`\n   ,-[/fixture/main.star:3:9]\n 2 |     match value {\n 3 |         256 => { 10 },\n   :         ^^^\n 4 |         _ => { 20 },\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0044"
+  }
+}

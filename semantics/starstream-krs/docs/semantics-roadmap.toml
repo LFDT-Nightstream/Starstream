@@ -1,0 +1,174 @@
+schema = 1
+
+[scope]
+target = "The Starstream language and its observable compiler, interpreter, Wasm component, runtime, and host behavior at the pinned revisions. Include ledger and proving interactions exposed through Starstream execution."
+boundary = "Model ledger and proving interactions at the language and host interfaces. The full ledger model and core Wasm semantics belong to separate projects. Starstream-specific Wasm lowering and component ABI behavior are in scope. Standalone node operations, user interfaces, editor tooling, and proof algorithm internals are separate products."
+completion = "Close the feature-parity goal only after baseline-parity passes. Completed implementation milestones are checkpoints."
+
+[design]
+architecture = "architecture.html"
+phases = "Use KRS syntax terms as the source AST, aligned with the native Program. Check the ModuleGraph and produce TypedProgram per Starstream module in a TypedModuleGraph shared by the interpreter and Wasm backend. Compare emitted components and their interfaces at the Wasm boundary. Expose typed invocation and host request/reply terms from the interpreter. The ledger client resolves inputs and constructs the transaction from the guest result. Compare the client and submission boundaries with scoped native references and compose with the separate ledger model when available."
+runtime = "Use one canonical evaluator for script bodies, functions, and UTXO methods. The resolved program image supplies operation types and capabilities. Execution frames and resource instances own their dynamic state."
+corpus = "Use the specification, pinned native behavior, and explicit expected observations as evidence. Reuse source programs and assertions when they exercise a meaningful obligation. Redesign driver inputs and projections around the canonical machine."
+replacement = "Change KRS syntax, configuration, and corpus interfaces when they improve correctness or simplify the model. Before retiring a live flow or definition, map its applicable cases and assertions to verified replacements. Track outstanding migrations in the inventory."
+
+[measurement]
+unit = "A language or runtime obligation with a stable ID, phase, expected behavior, and named observations."
+baseline = "Record the Starstream and k-rust revisions and the language specifications used for the inventory. Review revisions as explicit changes to the baseline."
+denominator = "All applicable obligations in the pinned inventory, including uncovered behavior, observed disagreements, native defects, and unresolved specification decisions."
+numerator = "Obligations verified by named executable evidence at the declared phase and observation boundary. Reference-runtime agreement counts for runtime obligations. Independent source evidence is required for claims about KRS elaboration."
+statuses = ["verified", "mismatch", "uncovered", "tooling-limited", "native-defect", "specification-decision", "excluded"]
+exclusions = "Record source and rationale for each exclusion. An in-scope obligation requires evidence even when the native reference has a defect or the tooling has a limitation."
+sources = ["docs/language-spec.md", "docs/wit-worlds.mdx", "impl-plan.md", "starstream-types", "starstream-compiler", "starstream-interpreter", "starstream-to-wasm", "starstream-to-wasm/wit", "starstream-runtime", "starstream-ledger", "starstream-proving-runtime", "examples"]
+
+[[milestone]]
+id = "reference-baseline"
+requires = []
+done_when = "Record the pinned revisions, relevant build features and overflow modes, and the native engine used for each behavior. Inventory the compiler, interpreter, Wasm and runtime test programs and the language-facing ledger and proving fixtures."
+artifacts = ["native-baseline.toml", "native-test-census.toml"]
+checks = [
+    "Run scoped native tests and capture which cases pass, reject intentionally, fail, are skipped, or lack a usable reference. Record exact commands, configuration, and reproducible evidence.",
+    "Map each applicable upstream assertion to a stable case ID or an explicit pending obligation. Include embedded test programs, negative cases, parameter matrices, and multifile inputs.",
+    "Use the 542 comparisons recorded at 80e891c and the historical assertion map as prior evidence. The 546-entry archive also includes four mixed integer and Boolean arithmetic cases added after that commit.",
+]
+
+[[milestone]]
+id = "arithmetic-regressions"
+requires = []
+done_when = "All four mixed integer/Boolean boundary cases agree with Wasmtime in checked and wrapping modes."
+
+[[milestone]]
+id = "obligation-inventory"
+requires = ["reference-baseline"]
+done_when = "Publish an auditable feature and assertion census. The existing inventory is a seed. Establish the denominator by reviewing specification sections, implementation surfaces, and upstream suites against the map."
+checks = [
+    "Give each distinct behavior a stable ID, source locator, operating mode, expected result or rejection, observation boundary, and evidence status.",
+    "Split umbrella rows into independently verifiable obligations. Cover feature interactions and error paths as well as isolated operations.",
+    "Record coverage decisions for every in-scope source surface and upstream assertion. Revisions and scope changes must show their effect on the denominator.",
+]
+
+[[milestone]]
+id = "machine-boundary"
+requires = []
+done_when = "Establish a resolved typed program image, per-instance state, and typed driver actions. Compare KINK observations for calls, storage, yields, and capabilities with executable Starstream cases and the relevant language rules."
+
+[[milestone]]
+id = "two-utxo-lifecycle"
+requires = ["arithmetic-regressions", "machine-boundary"]
+done_when = "Construct two instances of one declaration through the same driver and Wasmtime. Verify distinct identities and storage, interleaved yield and resume, retirement of one while the other remains usable, and save/reload in a fresh store with the same storage, continuation, and capabilities."
+
+[[milestone]]
+id = "shared-execution-slice"
+requires = ["arithmetic-regressions", "two-utxo-lifecycle"]
+done_when = "Use the same evaluator and call frames for script functions and UTXO methods. Compare the four mixed integer/Boolean boundary cases and a script with a helper call, a mutable local, and a branch against Wasmtime. Keep lifecycle checks for the resource state used by the shared evaluator."
+
+[[milestone]]
+id = "canonical-definition"
+requires = ["shared-execution-slice"]
+done_when = "Make the typed machine the canonical execution definition and remove the superseded evaluator and its fixture-specific configuration. Record behaviors awaiting implementation and reattach existing assertions when they exercise a specified obligation."
+
+[[milestone]]
+id = "scalar-source"
+requires = ["canonical-definition"]
+done_when = "Elaborate scalar scripts from source through their complete lexical scopes and drive the entire upstream overflow suite from its original source fixtures."
+checks = [
+    "Resolve scalar names and local bindings before evaluation. Infer integer widths from later constraints, distinguish shadowing from reassignment, and default only unconstrained integers.",
+    "Exercise valid scalar programs and source rejection for undefined names, use outside scope, incompatible constraints, and out-of-range literals. Check the literal bounds for direct and parenthesized unary negation independently.",
+    "Verify signed-literal and operator lexing without requiring formatter whitespace. Accept compact addition and subtraction, and reject unary plus at parsing.",
+    "Require current execution agreement and explicit outcomes for all applicable assertions in starstream-to-wasm/tests/overflow.rs. Link each test selector to its current cases or an audited reference disposition.",
+]
+
+[[milestone]]
+id = "stage-package-boundaries"
+requires = ["canonical-definition"]
+done_when = "Make the parser, checker, and interpreter independent packages connected by shared source and typed artifacts."
+checks = [
+    "The checker consumes syntax terms and constructs terms from typed-ast without depending on the interpreter or fixture driver. Resource and ABI checking is represented in the shared artifact.",
+    "The interpreter imports the shared typed artifact and owns its runtime state and any internal executable representation. The integration driver stays outside the guest rules.",
+    "Run KINK comparisons and explicit expectations at each artifact boundary. Reuse a source fixture through the parser, checker, and interpreter with generated artifacts.",
+]
+artifacts = ["architecture.html"]
+
+[[milestone]]
+id = "source-and-static"
+requires = ["scalar-source", "stage-package-boundaries"]
+done_when = "Run the pinned Starstream source language through independent KRS parsing and elaboration into a shared TypedModuleGraph for interpretation and Wasm lowering."
+checks = [
+    "Exercise grammar, precedence and contextual syntax through valid and invalid programs.",
+    "Transfer the parser and checker artifacts between the standalone stages. Check resolved references and types against the native typed AST. The checker finishes with the typed artifact before either consumer lowers or runs it.",
+    "Exercise declaration and name resolution, type inference and checking, patterns, disclosure, ABI and effect constraints, and static resource ownership and capabilities.",
+    "Verify rejection stage and diagnostic class against the compiler where comparable. Retain native rendered diagnostic snapshots as a separate source of evidence.",
+]
+
+[[milestone]]
+id = "typed-execution"
+requires = ["shared-execution-slice"]
+done_when = "Complete expression, scope, call and return behavior in the shared evaluator with width at each integer operation. Exercise interactions across arithmetic, branching, locals, functions, and compound values."
+checks = [
+    "Exercise every supported scalar width, checked and wrapping boundaries, intermediate traps, and language-defined division and remainder.",
+    "Exercise scopes, control transfer, evaluation order, short circuit, destructuring and matching, and compound construction, access and return.",
+    "Check composition across frames and types through the same machine used for resource methods.",
+]
+
+[[milestone]]
+id = "resource-and-host"
+requires = ["two-utxo-lifecycle", "typed-execution"]
+done_when = "Model UTXO and token behavior, borrowed handles, effects, and host calls with generic resource and request/reply state."
+checks = [
+    "Observe visibility and capability changes, multi-instance isolation, storage and continuations, lifetime transitions and fresh-store replay.",
+    "Exercise mint, load, burn, attachment and transfer, and effects and events in their observable order.",
+    "Exercise host responses and rejection, callbacks and re-entry, cleanup, and the visibility of effects and writes around traps.",
+]
+
+[[milestone]]
+id = "modules-and-abi"
+requires = ["machine-boundary"]
+done_when = "Run module and component interactions through the canonical model and compare their observable interfaces and behavior."
+checks = [
+    "Exercise source imports, namespaces, visibility, module graphs and cycles, contract linkage, and external Wasm and WIT interfaces.",
+    "Verify export and import naming, scalar and compound ABI conversion, resource casts and capabilities, effects and callbacks at the boundary, and rejection paths.",
+    "Build and validate components emitted from the shared checked artifact. Compare their ABI and execution with native Starstream components on pinned cases, including traps and per-case compiler options.",
+]
+
+[[milestone]]
+id = "ledger-and-proving-boundary"
+requires = ["resource-and-host", "modules-and-abi"]
+done_when = "Cover ledger and proving behavior that Starstream code or its host can observe. Use scoped native references for storage and capability replay, transaction-visible effects, and language-facing proving interactions wherever the pinned checkout exposes them."
+checks = [
+    "For each interaction, locate the pinned runtime or ledger entry point, record what the guest or host can observe, and cite the native case or scoped reproducer that exercises it.",
+    "Compare resource identity, ownership, and capability behavior across storage replay and transaction boundaries, including the ordering and visibility of state changes on failure.",
+    "Compare proving calls, results, and failure behavior at the observable boundary when the pinned baseline exposes them. Record a disposition with a source locator for any unavailable reference or behavior outside that boundary.",
+    "Keep unmerged ledger branch findings as design references. Count them in parity only after an explicit baseline revision.",
+]
+
+[[milestone]]
+id = "upstream-corpus"
+requires = ["reference-baseline", "obligation-inventory", "source-and-static", "typed-execution", "resource-and-host", "modules-and-abi", "ledger-and-proving-boundary"]
+done_when = "Close the native-program and assertion census with current KINK evidence from the canonical definition."
+checks = [
+    "For every applicable native-passing program, make a KINK case with equivalent source, dependencies, options, inputs, actions, and observations. Preserve its meaningful assertions.",
+    "Add executable cases for applicable native rejections and specification behavior with a defective reference. Keep native expected-failure evidence and the intended behavior separately locked and documented.",
+    "Resolve each unexpected difference, skip, and tooling limitation. Check exact KINK expectations alongside differential results so agreement alone cannot mask an error.",
+    "Run bun audit-upstream-assertions.ts on the locked comparison and query reports to check mapped native tests against the current corpus. Review unmapped upstream assertions separately as part of the census.",
+]
+
+[[milestone]]
+id = "reference-dispositions"
+requires = ["reference-baseline", "obligation-inventory"]
+done_when = "Record a justified disposition and current executable evidence for each in-scope disagreement, failing or skipped native case, and tooling limitation. Close specification questions with a documented rule and a witness. Use a native reproducer and a specification-based KRS expectation for a confirmed reference defect."
+checks = [
+    "Record the baseline, affected assertion or obligation, native outcome, expected behavior, and the exact commands or locked case IDs that reproduce each finding.",
+    "For a confirmed native defect, link its minimal native reproducer to an independent KRS witness and the specification rule that determines the expected behavior.",
+    "Use a justified scope exclusion for behavior outside the parity boundary. Keep an in-scope tooling gap or undecided language rule open until its evidence is available.",
+]
+
+[[milestone]]
+id = "baseline-parity"
+requires = ["canonical-definition", "stage-package-boundaries", "upstream-corpus", "reference-dispositions"]
+done_when = "Audit every in-scope obligation and native assertion against current executable evidence. The canonical machine, locked corpus, coverage census, and disposition record must together substantiate the parity claim."
+checks = [
+    "Require current evidence in the correct phase for every applicable obligation. Source claims need source cases that run through independent KRS elaboration.",
+    "Require agreement on native-supported behavior. For confirmed reference defects, require an executable specification witness, a native reproducer, and a recorded rationale. Report these separately from native agreement.",
+    "Leave the milestone open for missing evidence, unexplained differences, unresolved specification choices, or tooling failures that prevent verifying an obligation.",
+    "Re-run scoped reference checks and locked KINK comparisons, expectations and diagnostic snapshots. Check the evidence map against actual manifests and report counts by phase with separate counts for exclusions and confirmed reference defects.",
+]

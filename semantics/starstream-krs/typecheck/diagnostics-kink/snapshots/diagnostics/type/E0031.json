@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0031 (https://starstream.nightstream.dev/errors/E0031)\n\n  x argument 1 has type `bool` but `i64` was expected\n   ,-[/fixture/main.star:1:14]\n 1 | fn square(n: i64) -> i64 {\n   :              ^|^\n   :               `-- parameter expects `i64`\n 2 |     n * n\n   `----\n   ,-[/fixture/main.star:6:12]\n 5 | fn test() {\n 6 |     square(true);\n   :            ^^^^\n 7 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0031"
+  }
+}

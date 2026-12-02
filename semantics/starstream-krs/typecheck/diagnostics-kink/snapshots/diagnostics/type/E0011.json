@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0011 (https://starstream.nightstream.dev/errors/E0011)\n\n  x unknown type annotation `Missing`\n   ,-[/fixture/main.star:1:17]\n 1 | fn takes(value: Missing) {\n   :                 ^^^^^^^\n 2 |     value;\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0011"
+  }
+}

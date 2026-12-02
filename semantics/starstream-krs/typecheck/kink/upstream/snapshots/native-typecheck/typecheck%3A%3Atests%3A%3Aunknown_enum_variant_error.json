@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0001 (https://starstream.nightstream.dev/errors/E0001)\n\n  x unknown name `Pong`\n   ,-[test.star:6:14]\n 5 | fn test() {\n 6 |     Message::Pong;\n   :              ^^^^\n 7 | }\n   `----"
+  },
+  "end": "final"
+}

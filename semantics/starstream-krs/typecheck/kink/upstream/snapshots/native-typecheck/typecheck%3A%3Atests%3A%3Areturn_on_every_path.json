@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: branches => i64\n  T-Expr: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ if (flag) {\n    return 1;\n} else {\n    return 2;\n} ⇒ ()\n    T-If: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ if (flag) {\n    return 1;\n} else {\n    return 2;\n} ⇒ ()\n      T-Var: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ flag ⇒ bool\n      Check-Bool: bool => ok\n      T-Return: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ return 1; ⇒ i64\n        T-Int: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ 1 ⇒ i64\n        Unify-Var: i64 ~ i64 => {i64/t3}\n      T-Return: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ return 2; ⇒ i64\n        T-Int: {branches: fn(flag: bool) -> i64, flag: bool} ⊢ 2 ⇒ i64\n        Unify-Var: i64 ~ i64 => {i64/t4}\n      Unify-Const: () ~ () => {}\n\nT-Fn: handled => i64\n  T-TryWith: {branches: fn(flag: bool) -> i64, handled: fn() -> i64} ⊢ try {\n    return 1;\n} with Hello() { } ⇒ \n    T-Return: {branches: fn(flag: bool) -> i64, handled: fn() -> i64} ⊢ return 1; ⇒ i64\n      T-Int: {branches: fn(flag: bool) -> i64, handled: fn() -> i64} ⊢ 1 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t5}\n    Unify-Const: () ~ () => {}\n    Unify-Const: () ~ () => {}"
+  },
+  "end": "final"
+}

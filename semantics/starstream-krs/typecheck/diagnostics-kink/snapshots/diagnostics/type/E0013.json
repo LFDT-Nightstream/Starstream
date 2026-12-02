@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0013 (https://starstream.nightstream.dev/errors/E0013)\n\n  x function `add` is already defined in this module\n   ,-[/fixture/main.star:1:4]\n 1 | fn add(a: i64, b: i64) -> i64 {\n   :    ^|^\n   :     `-- previously defined here\n 2 |     a + b\n   `----\n   ,-[/fixture/main.star:5:4]\n 4 | \n 5 | fn add(x: i64) -> i64 {\n   :    ^^^\n 6 |     x\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0013"
+  }
+}

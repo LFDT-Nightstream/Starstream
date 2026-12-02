@@ -1,5 +1,7 @@
 # Contextual `test` in KRS source parsing
 
+The reproducer below uses the former Starstream source definition. [Archived verdicts](legacy-execution.lock)
+
 Starstream accepts `test` as a function name and also uses it to introduce test declarations.
 KRS's scanner selects the literal `test` token in both positions.
 The Starstream KRS grammar expects an identifier after `script fn`, so KINK refuses the program before execution.
@@ -19,3 +21,7 @@ The differential fixtures currently use `check_add` for that export and preserve
 
 A shared literal token that the grammar can also admit as an identifier would let both source positions use the same scanner token.
 A regression should parse both a `script fn test` and a `test "example"` declaration in a single program and preserve the name `test` at the script entry point.
+
+The current UTXO grammar uses a named `MainKeyword` token shared by constructor headers and the `SourceIdentifier` sort.
+That grammar preserves both `main fn` constructors and `script fn main` exports in the locked parser corpus.
+The `test` declaration grammar can use the same approach when it is added. [UTXO grammar](../syntax/src/utxo.rs) · [Parser corpus](../syntax/kink/FLOW.toml)

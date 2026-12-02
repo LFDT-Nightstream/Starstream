@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Utxo: Counter => \n  T-Fn: update => ()\n    T-Assign: {counter: i64, nextCounter: i64, update: fn(nextCounter: i64) -> ()} ⊢ counter = (disclose(nextCounter)); ⇒ i64\n      T-Group: {counter: i64, nextCounter: i64, update: fn(nextCounter: i64) -> ()} ⊢ (disclose(nextCounter)) ⇒ i64\n        T-Disclose: {counter: i64, nextCounter: i64, update: fn(nextCounter: i64) -> ()} ⊢ disclose(nextCounter) ⇒ i64\n          T-Var: {counter: i64, nextCounter: i64, update: fn(nextCounter: i64) -> ()} ⊢ nextCounter ⇒ i64\n      Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

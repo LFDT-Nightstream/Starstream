@@ -1,5 +1,7 @@
 # Closed applications in condition-flip reports
 
+The reproducer below uses the former Starstream source definition. [Archived verdicts](legacy-execution.lock)
+
 Tier-two coverage reports seven event-argument flips from the original audit baseline as `unknown` with reason `open-application`.
 Each original execution has a comparable end and emits typed events.
 The flip negates a range guard on the only matching `EventArgument` equation for that parameter width.

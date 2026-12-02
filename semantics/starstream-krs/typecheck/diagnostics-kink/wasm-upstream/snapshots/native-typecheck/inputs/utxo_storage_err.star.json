@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0001 (https://starstream.nightstream.dev/errors/E0001)\n\n  x unknown name `counter`\n   ,-[8:5]\n 7 | script fn get() -> i64 {\n 8 |     counter\n   :     ^^^^^^^\n 9 | }\n   `----"
+  },
+  "end": "final"
+}

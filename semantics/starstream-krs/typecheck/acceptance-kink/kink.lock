@@ -1,0 +1,330 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-krs:check"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "starstream-to-wasm/tests/inputs/add.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "214f80f3044182f7a64491482a2f2aece1c0ecdc66801a633f14f703fab48376"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "starstream-to-wasm/tests/inputs/if_expression.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb47b42c1ed20a57af1aa8adfa3686cd690e5602092980e63c958f6db50c7105"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "143a82ab539390392132f0069ae45ffc10689848d6b12dfa204700d8c8c6d53a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "native-defect-return-unreachable-tail"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edc9ae9821ccc3692d85148d68082c6da2781d47d2d9bcbd53d5bd5c62a27884"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "native-defect-scalar-pattern-binding"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0c2a1cf8c75904596ffac617853f0ac676dbc3fd6d02e10ac42f09d0ef74433"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-unbound-name"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "ac050265309b4dd29683dc34c64fa21ffff7feb354b99a28473fb5129673fc27"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-non-boolean-condition"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"condition-not-bool"}'
+outcome = "rejected"
+request_sha256 = "85b1cd0fa92b022f70bc7bdf01c447752567f23e9ad1e7b8e24874299063d598"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-integer-literal-out-of-range"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "584fb03ed7fef6f10c229d010493a272dbc12b649303fa4679d09cabbf8b7c21"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-parenthesized-negation"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "d888c626465bebab26844f24c8641380769b4028c4b393a3c8069255ebd800ee"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-local-sibling-scope"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "844f5ffb2a0ce48d58be7f0c1c1d323ad3929a9d8eb403e360de4b7ad07af163"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-local-type-conflict"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "8d9233f7995ec3c5febf127c79d25bb36b7fd8455605657ee5424fd0355df837"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-immutable-assignment"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"immutable-assignment"}'
+outcome = "rejected"
+request_sha256 = "d1fed24376542b12a65d2bd650f994a1f916efdc8e027a3c58dfcad64470c5b4"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-duplicate-local"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"duplicate-local"}'
+outcome = "rejected"
+request_sha256 = "07ec40d5b6192b577ec1937dee86f0592e78e9e10c234a0fc3b669b0b7842202"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-local-literal-out-of-range"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "b7397ffd49809f8ae29ef0a7ab792cfc38ade8abd929df6e47f11eb99c994027"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-unsigned-negative-zero"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"unsigned-negation"}'
+outcome = "rejected"
+request_sha256 = "ca80375c78c2457fd648428f4cbaaf469266e123193901096a1409dded6a14a1"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-match-missing-pattern"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "eb3344c467fd86d4e3a9e191eac1ffbd82d8b7daa1ed786544335bd6d754de27"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-match-duplicate-pattern"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"unreachable-pattern"}'
+outcome = "rejected"
+request_sha256 = "be743c18f1a91d3991ec99c7b550b6ea1c86772514f09c09d70b672c15f44e7d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-match-pattern-out-of-range"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "b2e8a5937e38ef3d9b93b6cdc7eb2e5cb792d273ac97ccb6928f1a5c6ec271aa"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-let-else-fallthrough"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "4cfadc52542d875e70eaa8245d79e281f5aeee86c4eefdca3c964cc73240ff2d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-conditional-return-with-value-tail"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "207923a5b3b5956f6b575aec9f5a81d26c004034e340a0e2c1ac39313474cdaf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-tuple-pattern-arity"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "2ea51ea24a35293427c84b77daeb6d42013ba7ec697d32d158d3f7024a4093ad"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-tuple-equality"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "3c586b082249ae6d1d4b2975eece0322b7a9642aacea4b5ea085b8d9354e727d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2fe99617a82130094f73bcc661f7ba70384e7e5b27d242eead546693b395321b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bee199e4f51bc33b356039d525859dea00439de625dcd419d2edc8a9b6550a7b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "semantics/starstream-krs/kink/programs/source-utxo-continuation.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53de9305b01467989abf0a6427fc3014f0b11a7e6dc0de525979bbb5d9d24748"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-utxo-storage-type"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "e0c1494bc116905df52416641372f766e16095f9fa335add48d72a180f1c24a4"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "source-reject-utxo-private-storage"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::source_rejected","reason":"explicit-disclosure-required"}'
+outcome = "rejected"
+request_sha256 = "cc5fb154445f88f12c1c5af417caba7a1a53d2bf91e19c846d10177e7c027353"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "starstream-to-wasm/tests/inputs/yield.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b005c28b6b68e7c0520e5d7a558665f9e8e0b61c80bb15325282197fcf23cfc6"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0d9e4dd9231d4a273a9d45a861597dd1b1e3c93398c9c61c9731fcb1c212937"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "495557ada59c5a5e72ea79b2d899e4f5161ad0f0c712e7e4fcc19c9dab3e4cfe"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "source-acceptance"
+required = true
+compared = 30
+agreeing = 30

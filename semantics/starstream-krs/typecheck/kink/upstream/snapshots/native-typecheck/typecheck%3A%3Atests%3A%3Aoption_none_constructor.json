@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let x = Option::None; ⇒ Option<t3>\n    T-Var: {test: fn() -> ()} ⊢ Option::None ⇒ Option<t3>"
+  },
+  "end": "final"
+}

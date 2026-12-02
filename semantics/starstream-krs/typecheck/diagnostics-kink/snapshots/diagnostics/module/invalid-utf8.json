@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x failed to read `/fixture/helper.star`: invalid utf-8 sequence of 1 bytes\n  | from index 0",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "module:invalid-utf8"
+  }
+}
