@@ -1554,6 +1554,59 @@ pub fn SafeCanonLowerReady(
     }
 }
 
+#[k::function(total, internal)]
+pub fn LowerParamWords(fp: Term<Int>) -> Term<Int> {
+    if fp <= MAX_FLAT_PARAMS { fp } else { 1 }
+}
+
+#[k::function(total, internal)]
+pub fn LowerRetptrExtra(fr: Term<Int>) -> Term<Int> {
+    if fr > MAX_FLAT_RESULTS { 1 } else { 0 }
+}
+
+#[k::function(total, internal)]
+pub fn CanonLowerCoreParamsOf(cf: Term<CompFuncInst>) -> Term<Int> {
+    if CompFuncIsValid(cf) {
+        LowerParamWords(FlatTypeListLen(FlattenCompTypeList(CompFuncParamTypes(cf))))
+            + LowerRetptrExtra(FlatTypeListLen(FlattenCompTypeList(CompFuncResultTypes(
+                cf,
+            ))))
+    } else {
+        0
+    }
+}
+
+#[k::function(total, internal)]
+pub fn CanonLowerCoreResultsOf(cf: Term<CompFuncInst>) -> Term<Int> {
+    if CompFuncIsValid(cf) {
+        if FlatTypeListLen(FlattenCompTypeList(CompFuncResultTypes(cf))) <= MAX_FLAT_RESULTS {
+            FlatTypeListLen(FlattenCompTypeList(CompFuncResultTypes(cf)))
+        } else {
+            0
+        }
+    } else {
+        0
+    }
+}
+
+#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+pub fn SafeCanonLowerCoreParams(cfs: Term<Map<Int, CompFuncInst>>, faddr: Term<Int>) -> Term<Int> {
+    if map::in_keys(faddr, cfs) {
+        CanonLowerCoreParamsOf(map::get(cfs, faddr))
+    } else {
+        0
+    }
+}
+
+#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+pub fn SafeCanonLowerCoreResults(cfs: Term<Map<Int, CompFuncInst>>, faddr: Term<Int>) -> Term<Int> {
+    if map::in_keys(faddr, cfs) {
+        CanonLowerCoreResultsOf(map::get(cfs, faddr))
+    } else {
+        0
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Small-step Canonical ABI Control Markers
 // ---------------------------------------------------------------------------
@@ -1977,11 +2030,11 @@ k::rules! {
 
     // Tail-call forwarding for canonical core functions
     enter_tail_canon_lower: {
-        k: [EnterTailWasmFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts), args), ..],
+        k: [EnterTailWasmFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts, p, r), args), ..],
         valstack: s,
         status: Running(),
     } => {
-        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts, p, r)), ..],
         valstack: PushValList(args, s),
         status: Running(),
     };
@@ -4130,7 +4183,7 @@ k::rules! {
 
     #[k::requires(SafeCanonLowerReady(cis, cfs, caller_cid, tfaddr))]
     canon_lower_enter: {
-        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(caller_cid, tfaddr, opts)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(caller_cid, tfaddr, opts, _, _)), ..],
         valstack: s,
         compinsts: cis,
         compfuncs: cfs,
@@ -4155,7 +4208,7 @@ k::rules! {
 
     #[k::rule(owise)]
     canon_lower_enter_trap: {
-        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(_, _, _)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(_, _, _, _, _)), ..],
         status: Running(),
     } => {
         k: [Trap("cannot leave component instance"), ..],

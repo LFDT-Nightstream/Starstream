@@ -2345,11 +2345,23 @@ k::rules! {
     finish_canon_lower_ok: {
         k: [FinishCanonLower(cid, name, cf, CanonOptsResCtor::Ok(opts), env), ..],
         funcs: fs,
+        compfuncs: cfs,
         nextaddr: addr,
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCoreFunc(env, name, addr)), ..],
-        funcs: map::update(fs, addr, FuncInstCtor::CanonLowerFunc(cid, cf, opts)),
+        funcs: map::update(
+            fs,
+            addr,
+            FuncInstCtor::CanonLowerFunc(
+                cid,
+                cf,
+                opts,
+                crate::semantics::canon_abi::SafeCanonLowerCoreParams(cfs, cf),
+                crate::semantics::canon_abi::SafeCanonLowerCoreResults(cfs, cf),
+            ),
+        ),
+        compfuncs: cfs,
         nextaddr: addr + 1,
         status: Running(),
     };

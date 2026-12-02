@@ -322,11 +322,13 @@ pub enum FuncInstCtor {
         name: string::String,
     },
     /// Core function created by `canon lower`.
-    #[k::syntax("#canonLowerFunc({comp_id}, {target_comp_func}, {opts})")]
+    #[k::syntax("#canonLowerFunc({comp_id}, {target_comp_func}, {opts}, {params}, {results})")]
     CanonLowerFunc {
         comp_id: Int,
         target_comp_func: Int,
         opts: CanonOptRec,
+        params: Int,
+        results: Int,
     },
     /// Core functions created by `canon resource.{new,drop,rep}`.
     #[k::syntax("#canonResourceNew({comp_id}, {res_id})")]
@@ -859,6 +861,24 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
+pub fn NormalizeRefAddr(a: Term<Int>) -> Term<Int> {
+    if a >= 0 { 0 } else { -1 }
+}
+
+#[k::function(total, internal)]
+pub fn NormalizeCoreResultVal(v: Term<Val>) -> Term<Val>;
+
+k::equations! {
+    for NormalizeCoreResultVal;
+    use ValCtor::*;
+
+    ncrv_funcref:   ValFuncRef(a) => ValFuncRef(NormalizeRefAddr(a));
+    ncrv_externref: ValExternRef(a) => ValExternRef(NormalizeRefAddr(a));
+    #[k::equation(owise)]
+    ncrv_other:     v => v;
+}
+
+#[k::function(total, internal)]
 pub fn ValListToResults(vs: Term<ValList>) -> Term<ResultList>;
 
 k::equations! {
@@ -866,7 +886,7 @@ k::equations! {
     use ValListCtor::*;
 
     vl_to_res_nil:  Nil() => ResultListCtor::Nil();
-    vl_to_res_cons: Cons(h, t) => ResultListCtor::Cons(ResultItemCtor::CoreRes(h), ValListToResults(t));
+    vl_to_res_cons: Cons(h, t) => ResultListCtor::Cons(ResultItemCtor::CoreRes(NormalizeCoreResultVal(h)), ValListToResults(t));
 }
 
 #[k::function(total, internal)]
@@ -975,7 +995,8 @@ k::equations! {
     esv_i64: I64Const(n) => CoreRes(ValI64(Chop64(DecodeIntVal(n))));
     esv_ref_null_func: RefNull(RefTypesHeapType::Func()) => CoreRes(ValFuncRef(-1));
     esv_ref_null_ext:  RefNull(RefTypesHeapType::Extern()) => CoreRes(ValExternRef(-1));
-    esv_ref_func: RefFunc(_) => CoreRes(ValFuncRef(0));
+    esv_ref_func_any:  RefFuncAny() => CoreRes(ValFuncRef(0));
+    esv_ref_func:      RefFunc(_) => CoreRes(ValFuncRef(0));
     esv_comp: CompVal(cv) => CompRes(EvalCompScriptVal(cv));
     #[k::equation(owise)]
     esv_other: _ => CoreRes(ValI32(0));

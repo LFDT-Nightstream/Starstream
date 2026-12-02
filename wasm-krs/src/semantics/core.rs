@@ -1804,6 +1804,7 @@ pub fn FuncParamCount(f: Term<FuncInst>) -> Term<Int>;
 k::equations! {
     for FuncParamCount;
     fpc_w: FuncInstCtor::WasmFunc(_, p, _, _, _) => p;
+    fpc_cl: FuncInstCtor::CanonLowerFunc(_, _, _, p, _) => p;
     fpc_rn: FuncInstCtor::CanonResourceNew(_, _) => 1;
     fpc_rd: FuncInstCtor::CanonResourceDrop(_, _) => 1;
     fpc_rr: FuncInstCtor::CanonResourceRep(_, _) => 1;
@@ -1817,6 +1818,7 @@ pub fn FuncResultCount(f: Term<FuncInst>) -> Term<Int>;
 k::equations! {
     for FuncResultCount;
     frc_w: FuncInstCtor::WasmFunc(_, _, r, _, _) => r;
+    frc_cl: FuncInstCtor::CanonLowerFunc(_, _, _, _, r) => r;
     frc_rn: FuncInstCtor::CanonResourceNew(_, _) => 1;
     frc_rd: FuncInstCtor::CanonResourceDrop(_, _) => 0;
     frc_rr: FuncInstCtor::CanonResourceRep(_, _) => 1;
