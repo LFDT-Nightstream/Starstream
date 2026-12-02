@@ -90,7 +90,6 @@ module WASM-SYNTAX
   syntax ElemItem
   syntax ElemItems
   syntax ElemList
-  syntax ElemListNorm
   syntax ElsePart
   syntax ExecControl
   syntax ExecStatus
@@ -520,8 +519,6 @@ module WASM-SYNTAX
   syntax CompScriptVal ::= "option" "." "some" ScriptVal [symbol(compScriptValSyntaxOptionSome), format(%1%2%3 %4)]
   // KRS wasm-krs/src/script.rs: CompScriptValSyntax::Record { fields }
   syntax CompScriptVal ::= "record" "." "const" ScriptRecordFields [symbol(compScriptValSyntaxRecord), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::RecordEmpty
-  syntax CompScriptVal ::= "record" "." "const" [symbol(compScriptValSyntaxRecordEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ResultErr { val }
   syntax CompScriptVal ::= "result" "." "err" ScriptVal [symbol(compScriptValSyntaxResultErr), format(%1%2%3 %4)]
   // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ResultErrUnit
@@ -542,8 +539,6 @@ module WASM-SYNTAX
   syntax CompScriptVal ::= "str" "." "const" WasmString [symbol(compScriptValSyntaxStrConst), format(%1%2%3 %4)]
   // KRS wasm-krs/src/script.rs: CompScriptValSyntax::Tuple { elems }
   syntax CompScriptVal ::= "tuple" "." "const" ScriptVals [symbol(compScriptValSyntaxTuple), format(%1%2%3 %4)]
-  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::TupleEmpty
-  syntax CompScriptVal ::= "tuple" "." "const" [symbol(compScriptValSyntaxTupleEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/script.rs: CompScriptValSyntax::U16Const { value }
   syntax CompScriptVal ::= "u16" "." "const" NatLit [symbol(compScriptValSyntaxU16Const), format(%1%2%3 %4)]
   // KRS wasm-krs/src/script.rs: CompScriptValSyntax::U32Const { value }
@@ -1553,9 +1548,6 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/script.rs: ScriptCmdSyntax::AssertReturnEmpty { action }
   // Assert that an invocation completes with zero return values.
   syntax ScriptCmd ::= "(" "assert_return" InvokeAction ")" [symbol(scriptCmdSyntaxAssertReturnEmpty), format(%1%2 %3%4)]
-  // KRS wasm-krs/src/script.rs: ScriptCmdSyntax::AssertTrap { action }
-  // Assert that an invocation traps.
-  syntax ScriptCmd ::= "(" "assert_trap" InvokeAction ")" [symbol(scriptCmdSyntaxAssertTrap), format(%1%2 %3%4)]
   // KRS wasm-krs/src/script.rs: ScriptCmdSyntax::AssertTrapMsg { action, msg }
   // Assert that an invocation traps (with an informational message string).
   syntax ScriptCmd ::= "(" "assert_trap" InvokeAction WasmString ")" [symbol(scriptCmdSyntaxAssertTrapMsg), format(%1%2 %3 %4%5)]
@@ -1575,8 +1567,6 @@ module WASM-SYNTAX
   syntax ScriptVal ::= "(" "i32" "." "const" IntVal ")" [symbol(scriptValSyntaxI32Const), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::I64Const { value }
   syntax ScriptVal ::= "(" "i64" "." "const" IntVal ")" [symbol(scriptValSyntaxI64Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefFunc { func }
-  syntax ScriptVal ::= "(" "ref" "." "func" Index ")" [symbol(scriptValSyntaxRefFunc), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefFuncAny
   syntax ScriptVal ::= "(" "ref" "." "func" ")" [symbol(scriptValSyntaxRefFuncAny), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefNull { hty }
@@ -2012,8 +2002,6 @@ module WASM
   syntax ExecControl ::= "#" "cabiWrapResultErr" [symbol(canonAbiControlCabiWrapResultErr), format(%1%2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CanonAbiControl::CabiWrapResultOk
   syntax ExecControl ::= "#" "cabiWrapResultOk" [symbol(canonAbiControlCabiWrapResultOk), format(%1%2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonAbiControl::CabiWrapSingleValToCompVals
-  syntax ExecControl ::= "#" "cabiWrapSingleValToCompVals" [symbol(canonAbiControlCabiWrapSingleValToCompVals), format(%1%2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CanonAbiControl::CabiWrapVariant { case_name }
   syntax ExecControl ::= "#" "cabiWrapVariant" "(" String ")" [symbol(canonAbiControlCabiWrapVariant), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CanonAbiControl::CallCompFunc { func_addr, args }
@@ -2502,8 +2490,6 @@ module WASM
   syntax ElemDest ::= "#" "elemDestPassive" "(" Int ")" [symbol(elemDestCtorPassive), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: ElemInstCtor::ElemInst { elems, dropped }
   syntax ElemInst ::= "#" "elemInst" "(" ValList "," Bool ")" [symbol(elemInstCtorElemInst), format(%1%2%3%4%5 %6%7)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: ElemListNormCtor::Items { items }
-  syntax ElemListNorm ::= "#" "elNorm" "(" NormInstrList ")" [symbol(elemListNormCtorItems), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/core.rs: ElemVals
   syntax ValList ::= "elemVals" "(" ElemInst ")" [symbol(elemVals), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EmptyCompEnv
@@ -3692,7 +3678,6 @@ module WASM
   syntax KResult ::= NormMemList
   syntax KResult ::= NormValType
   syntax KResult ::= TypeUseInfo
-  syntax KResult ::= ElemListNorm
   syntax KResult ::= MemStoreKind
   syntax KResult ::= NormDataList
   syntax KResult ::= NormElemList
@@ -3881,10 +3866,6 @@ module WASM
     <k> # br ( D:Int ) ~> # label ( _:Int , _:Int , _:NormInstrs , _:ValStack ) => # br ( D:Int -Int 1 ) ... </k>
     <status> # running </status>
     requires D:Int >Int 0
-  // KRS wasm-krs/src/semantics/core.rs: br_unwind_instr
-  rule [br-unwind-instr]:
-    <k> # br ( D:Int ) ~> # execInstr ( _:NormInstr ) => # br ( D:Int ) ... </k>
-    <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: br_unwind_instrs
   rule [br-unwind-instrs]:
     <k> # br ( D:Int ) ~> # execInstrs ( _:NormInstrs ) => # br ( D:Int ) ... </k>
@@ -4809,10 +4790,6 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_wrap_result_ok
   rule [cabi-wrap-result-ok]:
     <k> # cabiVal ( V:CompVal ) ~> # cabiWrapResultOk => # cabiVal ( # cvResultOk ( # cvSome ( V:CompVal ) ) ) ... </k>
-    <status> # running </status>
-  // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_wrap_single_val_to_comp_vals
-  rule [cabi-wrap-single-val-to-comp-vals]:
-    <k> # cabiVal ( V:CompVal ) ~> # cabiWrapSingleValToCompVals => # cabiCompVals ( # cvcons ( V:CompVal , . CompValList ) ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_wrap_variant
   rule [cabi-wrap-variant]:
@@ -6266,10 +6243,6 @@ module WASM
     <locals> _:Map => SavedLocals:Map </locals>
     <curmod> _:Int => SavedMod:Int </curmod>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/core.rs: ret_unwind_instr
-  rule [ret-unwind-instr]:
-    <k> # return ~> # execInstr ( _:NormInstr ) => # return ... </k>
-    <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: ret_unwind_instrs
   rule [ret-unwind-instrs]:
     <k> # return ~> # execInstrs ( _:NormInstrs ) => # return ... </k>
@@ -6287,14 +6260,6 @@ module WASM
   rule [script-assert-return-empty]:
     <k> ( assert_return Action:InvokeAction ) => Action:InvokeAction ~> # checkAssertReturn ( . ResultList , Saved:ResultList ) ... </k>
     <results> Saved:ResultList => . ResultList </results>
-    <status> # running </status>
-  // KRS wasm-krs/src/semantics/mod.rs: script_assert_trap
-  rule [script-assert-trap]:
-    <k> ( assert_trap Action:InvokeAction ) => Action:InvokeAction ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList ) ... </k>
-    <valstack> S:ValStack </valstack>
-    <locals> L:Map </locals>
-    <curmod> M:Int </curmod>
-    <results> R:ResultList => . ResultList </results>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: script_assert_trap_msg
   rule [script-assert-trap-msg]:
@@ -6355,10 +6320,6 @@ module WASM
     <funcs> Fs:Map </funcs>
     <status> # running </status>
     requires Faddr:Int in_keys(Fs:Map) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])
-  // KRS wasm-krs/src/semantics/core.rs: tc_unwind_instr
-  rule [tc-unwind-instr]:
-    <k> # tailCall ( A:Int , Args:ValList ) ~> # execInstr ( _:NormInstr ) => # tailCall ( A:Int , Args:ValList ) ... </k>
-    <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: tc_unwind_instrs
   rule [tc-unwind-instrs]:
     <k> # tailCall ( A:Int , Args:ValList ) ~> # execInstrs ( _:NormInstrs ) => # tailCall ( A:Int , Args:ValList ) ... </k>
@@ -8388,8 +8349,6 @@ module WASM
   rule evalCompScriptVal ( _:CompScriptVal ) => # cvBool ( false ) [owise, label(wasm--semantics--ecsv_other)]
   // KRS wasm-krs/src/semantics/mod.rs: ecsv_record
   rule evalCompScriptVal ( record . const Fields:ScriptRecordFields ) => # cvRecord ( evalScriptRecordFields ( Fields:ScriptRecordFields ) ) [label(wasm--semantics--ecsv_record)]
-  // KRS wasm-krs/src/semantics/mod.rs: ecsv_record_empty
-  rule evalCompScriptVal ( record . const ) => # cvRecord ( . CompFieldValList ) [label(wasm--semantics--ecsv_record_empty)]
   // KRS wasm-krs/src/semantics/mod.rs: ecsv_res_err
   rule evalCompScriptVal ( result . err X:ScriptVal ) => # cvResultErr ( # cvSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) ) [label(wasm--semantics--ecsv_res_err)]
   // KRS wasm-krs/src/semantics/mod.rs: ecsv_res_err_u
@@ -8410,8 +8369,6 @@ module WASM
   rule evalCompScriptVal ( str . const S:WasmString ) => # cvString ( decodeWasmBytes ( S:WasmString ) ) [label(wasm--semantics--ecsv_str)]
   // KRS wasm-krs/src/semantics/mod.rs: ecsv_tuple
   rule evalCompScriptVal ( tuple . const Elems:ScriptVals ) => # cvTuple ( resultsToCompValList ( evalScriptVals ( Elems:ScriptVals ) ) ) [label(wasm--semantics--ecsv_tuple)]
-  // KRS wasm-krs/src/semantics/mod.rs: ecsv_tuple_empty
-  rule evalCompScriptVal ( tuple . const ) => # cvTuple ( . CompValList ) [label(wasm--semantics--ecsv_tuple_empty)]
   // KRS wasm-krs/src/semantics/mod.rs: ecsv_u8
   rule evalCompScriptVal ( u8 . const N:NatLit ) => # cvU8 ( decodeNat ( N:NatLit ) ) [label(wasm--semantics--ecsv_u8)]
   // KRS wasm-krs/src/semantics/mod.rs: ecsv_u16
@@ -9771,8 +9728,6 @@ module WASM
   rule evalScriptVal ( ( i64 . const N:IntVal ) ) => # coreRes ( # i64 ( chop64 ( decodeIntVal ( N:IntVal ) ) ) ) [label(wasm--semantics--esv_i64)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_other
   rule evalScriptVal ( _:ScriptVal ) => # coreRes ( # i32 ( 0 ) ) [owise, label(wasm--semantics--esv_other)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_ref_func
-  rule evalScriptVal ( ( ref . func _:Index ) ) => # coreRes ( # funcref ( 0 ) ) [label(wasm--semantics--esv_ref_func)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_func_any
   rule evalScriptVal ( ( ref . func ) ) => # coreRes ( # funcref ( 0 ) ) [label(wasm--semantics--esv_ref_func_any)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_ext

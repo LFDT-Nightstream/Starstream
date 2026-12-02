@@ -8,7 +8,7 @@
 //! assertions (`(assert_return ...)`, `(assert_trap ...)`).
 
 use crate::core::HeapType;
-use crate::lexical::{Index, IntVal, NatLit, WasmId, WasmString, WasmStrings};
+use crate::lexical::{IntVal, NatLit, WasmId, WasmString, WasmStrings};
 use crate::{ScriptCmd, ScriptCmdSort, WasmDocument};
 
 k::sorts! {
@@ -86,9 +86,7 @@ pub enum CompScriptValSyntax {
     // -- Compound values --
     #[k::syntax("list.const")] ListEmpty(),
     #[k::syntax("list.const {elems}")] List { elems: ScriptVals },
-    #[k::syntax("record.const")] RecordEmpty(),
     #[k::syntax("record.const {fields}")] Record { fields: ScriptRecordFields },
-    #[k::syntax("tuple.const")] TupleEmpty(),
     #[k::syntax("tuple.const {elems}")] Tuple { elems: ScriptVals },
     #[k::syntax("variant.const {case}")] VariantUnit { case: WasmString },
     #[k::syntax("variant.const {case} {val}")] VariantPayload { case: WasmString, val: ScriptVal },
@@ -112,7 +110,6 @@ pub enum ScriptValSyntax {
     #[k::syntax("(i64.const {value})")] I64Const { value: IntVal },
     #[k::syntax("(ref.null {hty})")] RefNull { hty: HeapType },
     #[k::syntax("(ref.func)")] RefFuncAny(),
-    #[k::syntax("(ref.func {func})")] RefFunc { func: Index },
 
     // -- Component Model values --
     #[k::syntax("({val})")] CompVal { val: CompScriptVal },
@@ -157,9 +154,6 @@ pub enum ScriptCmdSyntax {
         expected: ScriptVals,
     },
 
-    /// Assert that an invocation traps.
-    #[k::syntax("(assert_trap {action})")]
-    AssertTrap { action: InvokeAction },
     /// Assert that an invocation traps (with an informational message string).
     #[k::syntax("(assert_trap {action} {msg})")]
     AssertTrapMsg {

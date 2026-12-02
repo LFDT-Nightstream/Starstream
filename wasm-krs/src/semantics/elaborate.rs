@@ -78,7 +78,6 @@ k::sorts! {
     TypeUseInfo: k::KResult;
     LimitsRec: k::KResult;
     MemArgInfo: k::KResult;
-    ElemListNorm: k::KResult;
     OptLabel: k::KResult;
 }
 
@@ -486,12 +485,6 @@ pub enum MemArgInfoCtor {
 pub enum OptLabelCtor {
     #[k::syntax("#noLabel")] None(),
     #[k::syntax("#someLabel({name})")] Some { name: string::String },
-}
-
-#[k::constructors(sort = ElemListNorm, result = k::KResult, internal)]
-#[rustfmt::skip]
-pub enum ElemListNormCtor {
-    #[k::syntax("#elNorm({items})")] Items { items: NormInstrList },
 }
 
 // ---------------------------------------------------------------------------

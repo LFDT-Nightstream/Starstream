@@ -5,7 +5,9 @@
 (; Block comment ; with ; semicolons ;)
 (module $lex_mod
 	;; Various $id characters, numeric formats, floats, and string escapes
-  (func $f-0_1.aA!#$%&'*+-./<=>?@\^_`|~ (export "str\t\n\r\'\"\\\04\00\u{1f600}")
+  (memory 1)
+  (data (i32.const 0) "str\t\n\r\'\"\\\04\00\u{1f600}")
+  (func $f-0_1.aA!#$%&'*+-./<=>?@\^_`|~ (export "str\t\n\r\'\"\\\04\00")
     (export "")
     (local $x i32)
     (local $y i64)
