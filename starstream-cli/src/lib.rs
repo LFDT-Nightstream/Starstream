@@ -67,8 +67,8 @@ impl Cli {
             Command::Lsp(l) => l.exec().await,
             Command::Run(r) => r.exec().await,
             Command::Test(t) => t.exec().await,
-            Command::Ledger(l) => l.exec().await.map_err(|err| miette::miette!("{err}")),
-            Command::Node(n) => n.exec().await.map_err(|err| miette::miette!("{err}")),
+            Command::Ledger(l) => l.exec().await.map_err(|err| miette::miette!("{err:?}")),
+            Command::Node(n) => n.exec().await.map_err(|err| miette::miette!("{err:?}")),
         }
     }
 }
