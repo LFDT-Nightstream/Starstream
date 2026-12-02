@@ -1,0 +1,72 @@
+[[mutation]]
+id = "omit-stored-public-interface"
+misunderstanding = "Component publication retains the bytes but can discard the public interface inventory."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "install-component"
+find = "# publishedComponent ( Component:Bytes , Interfaces:List )"
+replace = "# publishedComponent ( Component:Bytes , .List )"
+
+[[mutation]]
+id = "roll-back-nonce-on-insufficient-fee"
+misunderstanding = "An insufficient publication fee keeps the old account nonce."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-fee-after-nonce"
+find = "ledgerAccount ( Requested:Int , Balance:Int )"
+replace = "ledgerAccount ( Previous:Int , Balance:Int )"
+
+[[mutation]]
+id = "check-nonce-before-duplicate-digest"
+misunderstanding = "Funded publishers enter nonce checks without first rejecting a stored digest."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "already-published"
+find = "<contracts> Contracts:Map </contracts>"
+replace = '''
+<contracts> Contracts:Map </contracts>
+    <publisher> Publisher:Bytes </publisher>
+    <accounts> Accounts:Map </accounts>'''
+
+[[mutation.edit]]
+rule = "already-published"
+find = "publicationInput ( Digest:Bytes , Requested:Int , Fee:Int ) andThenBool Digest:Bytes in_keys(Contracts:Map)"
+replace = "(publicationInput ( Digest:Bytes , Requested:Int , Fee:Int ) andThenBool Digest:Bytes in_keys(Contracts:Map)) andThenBool (notBool Publisher:Bytes in_keys(Accounts:Map))"
+
+[[mutation.edit]]
+rule = "select-account"
+find = "(publicationInput ( Digest:Bytes , Requested:Int , Fee:Int ) andThenBool (notBool Digest:Bytes in_keys(Contracts:Map))) andThenBool Publisher:Bytes in_keys(Accounts:Map)"
+replace = "publicationInput ( Digest:Bytes , Requested:Int , Fee:Int ) andThenBool Publisher:Bytes in_keys(Accounts:Map)"
+
+[[mutation]]
+id = "check-fee-before-nonce"
+misunderstanding = "A low balance takes precedence over a stale nonce on a new component."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-fee-after-nonce"
+find = "(Requested:Int >Int Previous:Int) andThenBool (Fee:Int >Int Balance:Int)"
+replace = "Fee:Int >Int Balance:Int"
+
+[[mutation.edit]]
+rule = "refuse-nonce"
+find = "ledgerAccount ( Previous:Int , _:Int ) , Requested:Int , _:Int"
+replace = "ledgerAccount ( Previous:Int , Balance:Int ) , Requested:Int , Fee:Int"
+
+[[mutation.edit]]
+rule = "refuse-nonce"
+find = "requires Requested:Int <=Int Previous:Int"
+replace = "requires (Requested:Int <=Int Previous:Int) andThenBool (Fee:Int <=Int Balance:Int)"
+
+[[mutation]]
+id = "omit-published-block"
+misunderstanding = "A successful publication stores the component and debit without recording its action."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "install-component"
+find = "<blocks> Blocks:List => Blocks:List ListItem(publishComponentAction ( Digest:Bytes )) </blocks>"
+replace = "<blocks> Blocks:List </blocks>"

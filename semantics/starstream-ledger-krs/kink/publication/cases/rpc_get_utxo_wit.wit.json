@@ -1,0 +1,1 @@
+"package starstream:ledger;\n\ninterface utxo {\n  get: func() -> s64;\n\n  set: func(index: option<s64>, transaction: result<tuple<s64, bool>, u8>);\n}\n\n"

@@ -1,0 +1,35 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "checked-graph" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "aliased-helper"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/fixtures/aliased.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["a.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/fixtures/a.star" }] }
+
+[[projection]]
+name = "checked-graph"
+kind = "end"
+compare = ["outcome", "diagnostics", "entries", "links", "initializer"]
+
+[[implementation]]
+name = "krs-checker"
+command = ["bun", "../../handoffs/observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "checked-graph", required = false }]
+
+[[implementation]]
+name = "native-checker"
+command = ["bun", "../../handoffs/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "checked-graph", required = false }]
+
+[[check]]
+name = "resolved-import"
+projection = "checked-graph"
+subjects = ["krs-checker", "native-checker"]

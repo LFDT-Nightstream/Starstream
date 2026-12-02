@@ -1,0 +1,25 @@
+[[pattern]]
+id = "literal-let-else-publishes-a-checked-program"
+programs = ["original/literal-branches", "original/narrow-patterns"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "let-else-fallback-must-diverge"
+programs = ["control/fallback-continues"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "literal-pattern-must-fit-scrutinee-width"
+programs = ["control/pattern-exceeds-width"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''

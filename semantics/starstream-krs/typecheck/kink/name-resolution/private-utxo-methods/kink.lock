@@ -1,0 +1,125 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::resume_inside_utxo_methods"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c51cfd193ab1d708a166069bcfd59bcf62fdb9d088c616c35f1f23d194245190"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_private_method_access_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "a2a93dd9d238b3d46a5c84cb82328d767306e73fbf9889c80d427c183fd2a9e7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/same-utxo"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "91e7ebb3134a9a0b7d25196b9a228a03a9e3f088abdaf65d6c03fde31543643a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/forward"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "eb8a0ef1df0a50d45bd0bd8b401f0310dbad589c0daa478f482422eadfcac601"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/private-shadow"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "69c1c1aea181dbb3e827fd35b89f9d8890f5bea3455bb64711c639fdfd8c93f2"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/recursive-private"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "52c20677b51ed51083b43b1611bd88e65d3d5471df93141b4a3539cd6dd570f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/storage-after-private"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8ebaf866790e5a858e9340624097537a90dc8bd105ecb1f05226bdeb4a95758b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/private-after-storage"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5f5aa530362050345c2096597e97807b6aefd280835ddedfccce5bc29036dd79"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/own-dot"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "3f97da38965198ab008da42b652bc3c0271c667466ea7a538a0d1fc1482b0c39"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+required = true
+compared = 9
+agreeing = 9

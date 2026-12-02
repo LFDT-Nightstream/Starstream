@@ -1,0 +1,49 @@
+{
+  "cells": {
+    "input_tokens": [
+      {
+        "Input": {
+          "owner": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "output_tokens": [
+      {
+        "Output": {
+          "id": 0,
+          "owner": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "Output": {
+          "id": 1,
+          "owner": 0,
+          "storage": [
+            42,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "replayed": true,
+    "token_processes": [
+      2,
+      3
+    ]
+  },
+  "end": "final"
+}

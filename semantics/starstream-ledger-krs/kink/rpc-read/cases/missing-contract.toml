@@ -1,0 +1,9 @@
+[inputs]
+PGM = { GetRpcInterface = { reference = { Transaction = { digest = { "$hex" = "15af47322e5cc6636913d99c09b3be8cab7a7426259c5b7a3b73abe561570cf4" }, index = 0 } } } }
+TRANSACTIONS = { "$data-file" = "missing-contract.json" }
+LIVE = { "$data-file" = "missing-contract.live.json" }
+CONTRACTS = { "$data-file" = "published-component.json" }
+
+[provenance]
+found_by = "starstream-ledger/tests/ledger.rs::rpc_get_utxo_wit"
+reason = "Authored control using the original published component and native submission/query"

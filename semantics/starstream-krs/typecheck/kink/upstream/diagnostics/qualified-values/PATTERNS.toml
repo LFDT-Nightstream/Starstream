@@ -1,0 +1,9 @@
+[[pattern]]
+id = "absent-namespace-in-call-value-or-pattern"
+programs = ["typecheck::tests::unknown_enum_error", "typecheck::tests::unknown_namespace_lowercase_error", "typecheck::tests::unknown_struct_pattern_error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unknown-namespace" </reason>'
+
+[[pattern]]
+id = "absent-variant-in-known-enum"
+programs = ["typecheck::tests::unknown_enum_variant_error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>'

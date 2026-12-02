@@ -1,0 +1,13 @@
+[[pattern]]
+id = "kept-export-survives-signature-error"
+programs = ["generated/retained-record-panic.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<moduleDeclarations>
+  ("helper.star" |-> # moduleDeclarations((# typeName("Kept") |-> _:Binding), .List)) _:Map
+</moduleDeclarations>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("helper.star", "broken", "unknown-parameter-type"))
+</moduleDiagnostics>
+<modules> ListItem(_:TypedModule) </modules>
+'''

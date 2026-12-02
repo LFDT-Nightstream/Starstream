@@ -1,0 +1,83 @@
+{
+  "Attach": {
+    "checkpoint": {
+      "Checkpoint": {
+        "transaction": "Running",
+        "invocation": "Executing",
+        "current": {
+          "Coord": {
+            "id": 1
+          }
+        },
+        "call_depth": 1,
+        "instances": [
+          {
+            "Coord": {
+              "id": 1
+            }
+          }
+        ],
+        "effect_depth": 0,
+        "resolver": [
+          [
+            {
+              "Key": {
+                "handle": 7,
+                "holder": {
+                  "Coord": {
+                    "id": 1
+                  }
+                }
+              }
+            },
+            {
+              "Utxo": {
+                "id": 0
+              }
+            }
+          ],
+          [
+            {
+              "Key": {
+                "handle": 8,
+                "holder": {
+                  "Coord": {
+                    "id": 1
+                  }
+                }
+              }
+            },
+            {
+              "Token": {
+                "id": 0
+              }
+            }
+          ],
+          [
+            {
+              "Key": {
+                "handle": 9,
+                "holder": {
+                  "Coord": {
+                    "id": 1
+                  }
+                }
+              }
+            },
+            {
+              "Utxo": {
+                "id": 0
+              }
+            }
+          ]
+        ],
+        "interfaces": {
+          "0": 3
+        },
+        "owners": {}
+      }
+    },
+    "token": 8,
+    "destination": 9
+  }
+}

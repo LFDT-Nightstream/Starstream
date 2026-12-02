@@ -1,0 +1,28 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "variant/accepts-named-and-unit"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/match-named-variant.star"
+
+[[program]]
+id = "variant/missing-unit-arm"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/missing-unit-arm.star"
+
+[[program]]
+id = "variant/missing-named-field"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/missing-named-field.star"
+
+[[program]]
+id = "variant/unknown-named-field"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/unknown-named-field.star"
+
+[[program]]
+id = "variant/arm-binding-does-not-leak"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/sibling-arm-binding.star"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

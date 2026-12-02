@@ -1,0 +1,19 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "attached-owner.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "native-generic-detach-codegen"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "native-starstream-codegen"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+views = [{ projection = "native-generic-detach-codegen", required = true }]

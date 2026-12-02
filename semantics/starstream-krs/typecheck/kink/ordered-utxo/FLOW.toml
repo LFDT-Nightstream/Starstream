@@ -1,0 +1,69 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "storage-between-members"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-between-members.star"
+
+[[program]]
+id = "storage-after-members"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-after-members.star"
+
+[[program]]
+id = "storage-after-abi"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-after-abi.star"
+
+[[program]]
+id = "repeated-storage-interleaved"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/repeated-storage-interleaved.star"
+
+[[program]]
+id = "repeated-empty-storage"
+text = "utxo Probe { storage {} storage {} main fn new() { yield(); } }"
+
+[[program]]
+id = "storage-reference-before-declaration"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-reference-before-declaration.star"
+
+[[program]]
+id = "repeated-field-spelling"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/repeated-field-spelling.star"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "source-order-acceptance"
+kind = "accepts"
+domain = { exclude = ["repeated-field-spelling"] }
+
+[[projection]]
+name = "distinct-field-artifact"
+kind = "end"
+domain = { exclude = ["repeated-field-spelling", "storage-reference-before-declaration"] }
+compare = ["outcome", "typed_program"]
+
+[[projection]]
+name = "duplicate-field-identity-gap"
+kind = "accepts"
+domain = ["repeated-field-spelling"]
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["../../../target/debug/starstream-native-oracle", "--check-acceptance"]
+given = "inputs"
+omits = ["k", "outcome", "typed_program", "reason", "abis", "callable_bindings", "wit_bindings"]
+views = [
+  { projection = "source-order-acceptance", required = true },
+  { projection = "duplicate-field-identity-gap", required = false },
+]
+
+[[implementation]]
+name = "native-starstream-typed-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--typed"]
+given = "inputs"
+omits = ["k", "reason", "abis", "callable_bindings", "wit_bindings"]
+views = [{ projection = "distinct-field-artifact", required = true }]

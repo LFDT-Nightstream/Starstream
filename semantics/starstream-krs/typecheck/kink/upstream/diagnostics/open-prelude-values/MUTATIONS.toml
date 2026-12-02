@@ -1,0 +1,9 @@
+[[mutation]]
+id = "default-free-payload-to-i64"
+misunderstanding = "A free payload type is defaulted just like an integer-constrained variable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--remaining_variable"
+find = "# checkedTypeVariable ( Id:Int )"
+replace = "i64"

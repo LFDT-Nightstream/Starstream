@@ -1,13 +1,31 @@
 //! Validate resolved plans before constructing the shared typed artifact.
 
-use crate::plan::{BindingPlace, Pending, Plan, PublicStorageValue};
-use crate::types::{Resolved, Substitution};
-use k::builtin::{Bool, Int, string};
-use starstream_syntax::{IntegerType, PrimitiveType};
+use crate::invoke::{MethodReceiver, ResolveDeferredMethod};
+use crate::plan::{BindingPlace, Pending, Plan};
+use crate::product::{PlannedMembers, ProductPlan, ProductTest};
+use crate::product_coverage::{Coverage, ProductCoverage, ProductRegion, Region, SubtractProductTests};
+use crate::effects::ValidateHandlers;
+use crate::control::{ArmPlan, PlannedArm};
+use crate::types::{Resolved, Substitution, TypeRef};
+use k::builtin::{Bool, Int, List, Set, kequal, list, map, set, string};
+use starstream_syntax::{IntegerType, PrimitiveType, Type};
+use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant, VariantPayload};
 use starstream_typed_ast::integer_bounds::{Minimum, Modulus};
-use starstream_typed_ast::value_type::{AggregateType, ValueType};
+use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
 
-k::sorts! { PlanValidity; }
+k::sorts! { PlanValidity; CompoundValueMode; }
+
+#[k::constructors(sort = CompoundValueMode, result = k::KResult)]
+enum CompoundValue {
+    #[k::syntax("#excludeDataEnums")]
+    Exclude(),
+    #[k::syntax("#openDataEnums")]
+    Open(),
+    #[k::syntax("#immutableLocalAggregate")]
+    ImmutableLocal(),
+    #[k::syntax("#closedDataEnums")]
+    Closed(),
+}
 
 #[k::constructors(sort = PlanValidity, result = k::KResult, internal)]
 pub enum Validity {
@@ -17,6 +35,8 @@ pub enum Validity {
     Invalid { reason: string::String },
     #[k::syntax("#unsupportedCheckedPlan")]
     Unsupported(),
+    #[k::syntax("#checkedPlanNeedsHandlerCapture")]
+    CaptureRequired(),
 }
 
 #[k::function(partial, internal)]
@@ -29,13 +49,49 @@ pub fn Follow(first: k::Term<PlanValidity>, next: k::Term<PlanValidity>) -> k::T
 pub fn ValidateLiteral(value: k::Term<Int>, ty: k::Term<ValueType>) -> k::Term<PlanValidity>;
 
 #[k::function(partial, internal)]
-pub fn ValidateNegation(value: k::Term<Plan>, ty: k::Term<ValueType>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+pub fn ValidateNegation(
+    value: k::Term<Plan>,
+    ty: k::Term<ValueType>,
+    types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
 
 #[k::function(total, internal)]
 pub fn SupportsResult(ty: k::Term<ValueType>) -> k::Term<Bool>;
 
 #[k::function(total, internal)]
 pub fn SupportsScalar(ty: k::Term<ValueType>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn SupportsLocal(ty: k::Term<ValueType>) -> k::Term<Bool> {
+    SupportsActivationValue(ty, CompoundValue::ImmutableLocal())
+}
+
+#[k::function(total, internal)]
+pub fn SupportsFormalParameter(ty: k::Term<ValueType>) -> k::Term<Bool> {
+    SupportsActivationValue(ty, CompoundValue::Open())
+}
+
+#[k::function(total)]
+fn SupportsActivationValue(ty: k::Term<ValueType>, compound: k::Term<CompoundValueMode>) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn SupportedLocalBinding(ty: k::Term<TypeRef>, types: k::Term<Substitution>, mutable: k::Term<Bool>) -> k::Term<Bool> {
+    SupportsMutableLocal(Resolved(ty, types)) || !mutable && SupportsLocal(Resolved(ty, types))
+}
+
+#[k::function(total, internal)]
+pub fn SupportsMutableLocal(ty: k::Term<ValueType>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn SupportsStoredValue(ty: k::Term<ValueType>) -> k::Term<Bool> {
+    SupportsDataValue(ty, CompoundValue::Exclude())
+}
+
+#[k::function(total)]
+fn SupportsDataValue(ty: k::Term<ValueType>, enums: k::Term<CompoundValueMode>) -> k::Term<Bool>;
+
+#[k::function(total)]
+fn SupportsDataFields(fields: k::Term<List<RecordField>>, enums: k::Term<CompoundValueMode>) -> k::Term<Bool>;
 
 k::equations! {
     for Follow;
@@ -44,44 +100,131 @@ k::equations! {
     later_static_error: (Validity::Unsupported(), Validity::Invalid(reason)) => Validity::Invalid(reason);
     after_unsupported_plan: (Validity::Unsupported(), Validity::Ready()) => Validity::Unsupported();
     both_unsupported: (Validity::Unsupported(), Validity::Unsupported()) => Validity::Unsupported();
+    error_after_capture: (Validity::CaptureRequired(), invalid @ Validity::Invalid(_)) => invalid;
+    capture_after_unsupported: (Validity::Unsupported(), Validity::CaptureRequired()) => Validity::CaptureRequired();
+    #[k::equation(owise)]
+    defer_handler_capture: (Validity::CaptureRequired(), _) => Validity::CaptureRequired();
 }
 
 k::equations! {
     for Validate;
     use Pending::*;
+    scoped_value: (BlockValue(body, _), types) => Validate(body, types);
     invalid_plan: (Error(reason), _) => Validity::Invalid(reason);
+    deliberate_trap: (Trap(), _) => Validity::Ready();
+    coroutine_resume: (Resume(), _) => Validity::Ready();
     return_value: (Return(_, value), types) => ValidateCallBoundary(value, types);
     tail_value: (Tail(_, value), types) => ValidateCallBoundary(value, types);
+    handler_tail_value: (HandlerTail(_, value), types) => ValidateCallBoundary(value, types);
     discarded_tail_value: (UnusedTail(_, value), types) => ValidateCallBoundary(value, types);
+    inferred_branch_value: (InferredBranchTail(_, value), types) => ValidateCallBoundary(value, types);
+    joined_control_result: (ControlResult(body, _, _), types) => Validate(body, types);
     code_after_return: (CheckRemainder(ret, rest), types) =>
         Follow(Validate(ret, types), Validate(rest, types));
     both_branches: (Branch(condition, yes, no), types) =>
         Follow(Validate(condition, types), Follow(Validate(yes, types), Validate(no, types)));
+    optional_branch: (NoElse(condition, yes, fallback), types) =>
+        Follow(Validate(condition, types), Follow(Validate(yes, types), Validate(fallback, types)));
+    continued_branch: (BranchThen(branch, next), types) =>
+        Follow(Validate(branch, types), Validate(next, types));
+    scoped_loop: (Loop(condition, body, next), types) =>
+        Follow(Validate(condition, types), Follow(Validate(body, types), Validate(next, types)));
+    scoped_try: (Try(subject, handlers, next), types) =>
+        Follow(Validate(subject, types), Follow(ValidateHandlers(handlers, 0, types), Validate(next, types)));
+    conditional_value: (ConditionalValue(condition, yes, no, _), types) =>
+        Follow(Validate(condition, types), Follow(Validate(yes, types), Validate(no, types)));
+    joined_values: (JoinValues(condition, yes, no, _, _, ty, _), types) =>
+        Validate(ConditionalValue(condition, yes, no, ty), types);
+    match_arms: (Match(_, ty, subject, arms), types) =>
+        Follow(ValidateCallBoundary(subject, types), ValidateMatch(Resolved(ty, types), arms, types));
+    literal_let_else: (LetElse(value, pattern, next, fallback), types) =>
+        Follow(ValidateCallBoundary(value, types),
+            Follow(Validate(pattern, types), Follow(Validate(fallback, types), Validate(next, types))));
+    variant_let_else: (VariantLetElse(_, value, success, fallback), types) =>
+        Follow(ValidateCallBoundary(value, types), Follow(Validate(fallback, types), ValidateVariantBinding(success, types)));
+    variant_binding: (VariantBinding(_, value, success), types) =>
+        Follow(ValidateCallBoundary(value, types), ValidateVariantBinding(success, types));
     discarded_value: (Discard(value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
-    #[k::requires(SupportsScalar(Resolved(ty, types)))]
-    local_binding: (Binding(_, _, ty, _, value, rest), types) =>
+    #[k::requires(SupportedLocalBinding(ty, types, mutable))]
+    local_binding: (Binding(_, _, ty, mutable, value, rest), types) =>
         Follow(ValidateCallBoundary(value, types), Validate(rest, types));
     yield_continuation: (Yield(_, rest), types) => Validate(rest, types);
-    storage_assignment: (StorageWrite(_, value, rest), types) =>
-        Follow(Validate(value, types), Follow(ValidateDisclosure(PublicStorageValue(value)), Validate(rest, types)));
-    local_assignment: (Write(_, value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
+    storage_assignment: (StorageWrite(_, _, _, value, rest), types) =>
+        Follow(Validate(value, types), Validate(rest, types));
+    captured_assignment: (CapturedWrite(_, _, _, value, rest), types) =>
+        Follow(ValidateCallBoundary(value, types), Follow(Validity::CaptureRequired(), Validate(rest, types)));
+    local_assignment: (Write(_, _, _, _, value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
+    pattern_initialization: (Initialize(_, value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
+    checked_pattern_shape: (CheckBindingType(_, _, rest), types) => Validate(rest, types);
     argument_reference: (Reference(BindingPlace::Argument(_), _, _), _) => Validity::Ready();
-    scalar_storage_reference: (Reference(BindingPlace::Storage(_), actual, _), types) =>
-        if SupportsScalar(Resolved(actual, types)) { Validity::Ready() } else { Validity::Unsupported() };
+    public_argument_reference: (Reference(BindingPlace::PublicArgument(_), _, _), _) => Validity::Ready();
+    checked_scalar_capture: (Reference(BindingPlace::CaptureAt(_, _), actual, _), types) =>
+        kequal::ite(SupportsScalar(Resolved(actual, types)), Validity::Ready(), Validity::CaptureRequired());
+    unresolved_backend_capture: (Reference(BindingPlace::Capture(_), _, _), _) => Validity::CaptureRequired();
+    stored_value_reference: (Reference(BindingPlace::Storage(_), actual, _), types) =>
+        kequal::ite(SupportsStoredValue(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
     local_reference: (Reference(BindingPlace::Local(_), actual, _), types) =>
-        if SupportsScalar(Resolved(actual, types)) { Validity::Ready() } else { Validity::Unsupported() };
+        kequal::ite(SupportsLocal(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
+    public_local_reference: (Reference(BindingPlace::PublicLocal(_), actual, _), types) =>
+        kequal::ite(SupportsLocal(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
+    tuple_element_reference: (Reference(BindingPlace::Element(_, _, _), actual, _), types) =>
+        kequal::ite(SupportsLocal(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
+    resolved_invocation: (Invoke(_, arguments, _, _), types) => ValidateArguments(arguments, 0, types);
+    deferred_method: (plan @ DeferredMethod(_, _, _, _, _, _), types) =>
+        Validate(ResolveDeferredMethod(plan, types), types);
+    resolved_method: (Method(receiver, _, arguments, _, _), types) =>
+        Follow(Validate(MethodReceiver(receiver), types), ValidateArguments(arguments, 0, types));
+    valid_abi_probe: (AbiProbe(receiver, _, _), types) => Validate(receiver, types);
+    narrowed_abi_reference: (NarrowedReceiver(place, source_type, _, _, _), types) =>
+        Validate(Reference(place, source_type, source_type), types);
+    resolved_event: (Emit(_, arguments, _), types) => ValidateArguments(arguments, 0, types);
+    resolved_effect: (Raise(_, arguments, _, _), types) => ValidateArguments(arguments, 0, types);
+    record_fields: (Record(fields, _, _), types) => ValidateArguments(fields, 0, types);
+    field_receiver: (FieldRead(receiver, _, _, _), types) => Validate(receiver, types);
+    tuple_members: (Tuple(members, _), types) => ValidateTupleMembers(members, types);
+    variant_fields: (Variant(_, fields, _, _, _), types) => ValidateArguments(fields, 0, types);
+    resource_coercion: (ResourceCoercion(value, _, _), types) => Validate(value, types);
     integer_literal: (Number(value, ty), types) => ValidateLiteral(value, Resolved(ty, types));
     boolean_literal: (Boolean(_, _), _) => Validity::Ready();
     unit_literal: (Unit(_), _) => Validity::Ready();
-    disclosed_value: (Disclosed(value), types) => Validate(value, types);
+    disclosed_value: (Disclosed(_, value), types) => Validate(value, types);
+    public_value: (PublicValue(value), types) => Validate(value, types);
     parenthesized: (Group(value), types) => Validate(value, types);
-    signed_value: (Negation(ty, value), types) => ValidateNegation(value, Resolved(ty, types), types);
-    binary_arithmetic: (Arithmetic(_, _, lhs, rhs), types) =>
+    signed_value: (Negation(ty, _, value), types) => ValidateNegation(value, Resolved(ty, types), types);
+    negated_boolean: (BooleanNot(value, _), types) => Validate(value, types);
+    binary_arithmetic: (Arithmetic(_, _, _, lhs, rhs), types) =>
         Follow(Validate(lhs, types), Validate(rhs, types));
     binary_equality: (Equality(_, _, lhs, rhs), types) =>
         Follow(Validate(lhs, types), Validate(rhs, types));
+    binary_ordering: (Ordering(_, _, _, lhs, rhs), types) =>
+        Follow(Validate(lhs, types), Validate(rhs, types));
     #[k::equation(owise)]
     artifact_form_not_yet_supported: (_, _) => Validity::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateTupleMembers(members: k::Term<ProductPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateTupleMembers;
+    validate_tuple_member: (PlannedMembers::Member(_, value, rest), types) => Follow(Validate(value, types), ValidateTupleMembers(rest, types));
+    all_tuple_members_validated: (PlannedMembers::End(), _) => Validity::Ready();
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateArguments(
+    arguments: k::Term<List<Plan>>,
+    index: k::Term<Int>,
+    types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateArguments;
+    #[k::requires(index < list::size(arguments))]
+    validate_argument: (arguments, index, types) =>
+        Follow(Validate(list::get(arguments, index), types), ValidateArguments(arguments, index + 1, types));
+    #[k::requires(index == list::size(arguments))]
+    no_more_arguments: (arguments, index, types) => Validity::Ready();
 }
 
 #[k::equation]
@@ -90,11 +233,11 @@ fn literal_in_width(
     width: IntegerType,
     k::term![ValidateLiteral(value, width)]: k::Term<PlanValidity>,
 ) -> k::Term<PlanValidity> {
-    if value >= Minimum(width) && value < Minimum(width) + Modulus(width) {
-        Validity::Ready()
-    } else {
-        Validity::Invalid("literal-out-of-range")
-    }
+    kequal::ite(
+        value >= Minimum(width) && value < Minimum(width) + Modulus(width),
+        Validity::Ready(),
+        Validity::Invalid("literal-out-of-range"),
+    )
 }
 
 #[k::equation]
@@ -109,31 +252,247 @@ fn negation_in_width(
 
 #[k::function(partial, internal)]
 pub fn ValidateSigned(
-    value: k::Term<Plan>, width: k::Term<IntegerType>,
-    signed: k::Term<Bool>, types: k::Term<Substitution>,
+    value: k::Term<Plan>,
+    width: k::Term<IntegerType>,
+    signed: k::Term<Bool>,
+    types: k::Term<Substitution>,
 ) -> k::Term<PlanValidity>;
 
 k::equations! {
     for ValidateSigned;
     signed_literal: (Pending::Number(value, _), width, true, _) => ValidateLiteral(0 - value, width);
-    unsigned_literal: (Pending::Number(_, _), _, false, _) => Validity::Invalid("unsigned-negation");
+    unsigned_negation: (_, _, false, _) => Validity::Invalid("unsigned-negation");
     #[k::equation(owise)]
-    signed_expression: (value, _, signed, types) => Follow(Validate(value, types),
-        if signed { Validity::Ready() } else { Validity::Invalid("unsigned-negation") });
+    signed_expression: (value, _, _, types) => Validate(value, types);
 }
 
 k::equations! {
     for SupportsResult;
     unit_result: (AggregateType::Unit()) => true;
+    tuple_result: (AggregateType::Tuple(members)) => SupportsDataTuple(members, CompoundValue::Exclude());
+    record_result: (AggregateType::Record(fields)) => SupportsDataFields(fields, CompoundValue::Exclude());
+    enum_result: (AggregateType::Enum(_)) => true;
+
+    concrete_utxo_result: (AggregateType::Resource(_)) => true;
+    erased_utxo_result: (AggregateType::AnyUtxo()) => true;
+    nominal_abi_result: (AggregateType::Abi(_)) => true;
     #[k::equation(owise)]
     scalar_result: (ty) => SupportsScalar(ty);
 }
 
+k::equations! {
+    for SupportsActivationValue;
+    unit_local: (AggregateType::Unit(), _) => true;
+    concrete_resource: (AggregateType::Resource(_), _) => true;
+    erased_utxo: (AggregateType::AnyUtxo(), _) => true;
+    nominal_abi_local: (AggregateType::Abi(_), _) => true;
+    token_abi: (AggregateType::AnyToken(), _) => true;
+    concrete_token: (AggregateType::ConcreteToken(_), _) => true;
+    enum_value: (AggregateType::Enum(_), _) => true;
+    #[k::equation(owise)]
+    value_type: (ty, compound) => SupportsDataValue(ty, compound);
+}
+
+k::equations! {
+    for SupportsMutableLocal;
+    mutable_erased_utxo: (AggregateType::AnyUtxo()) => true;
+    mutable_nominal_abi: (AggregateType::Abi(_)) => true;
+    #[k::equation(owise)]
+    mutable_value_type: (ty) => SupportsDataValue(ty, CompoundValue::Closed());
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateMatch(ty: k::Term<ValueType>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+#[k::function(partial, internal)]
+pub fn ValidateVariantBinding(arm: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateVariantBinding;
+    checked_variant: (PlannedArm::Variant(_, _, _, _, next, _), types) => Validate(next, types);
+    invalid_variant: (PlannedArm::Invalid(reason), _) => Validity::Invalid(reason);
+    unsupported_variant: (PlannedArm::Unsupported(), _) => Validity::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateEnumArms(
+    arms: k::Term<ArmPlan>, types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateMatch;
+    checked_enum: (AggregateType::Enum(_), arms, types) => ValidateEnumArms(arms, types);
+    checked_boolean: (Type::Bool(), arms, types) =>
+        ValidateScalarArms(arms, types, set::empty(), 2);
+    checked_unit: (AggregateType::Unit(), arms, types) =>
+        ValidateScalarArms(arms, types, set::empty(), 1);
+    checked_tuple: (AggregateType::Tuple(_), arms, types) =>
+        ValidateProductArms(arms, types, [Region::Region(map::empty())]);
+    #[k::equation(owise)]
+    other_matches: (_, _, _) => Validity::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateProductArms(
+    arms: k::Term<ArmPlan>, types: k::Term<Substitution>, remaining: k::Term<List<ProductRegion>>,
+) -> k::Term<PlanValidity>;
+
+#[k::function(partial, internal)]
+pub fn ValidateProductCoverage(
+    coverage: k::Term<ProductCoverage>, body: k::Term<Plan>, rest: k::Term<ArmPlan>, types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateProductArms;
+    exhausted_product: (PlannedArm::End(), _, []) => Validity::Ready();
+    missing_product_cells: (PlannedArm::End(), _, [_, _rest @ ..]) => Validity::Invalid("non-exhaustive-match");
+    product_arm: (PlannedArm::Product(tests, body, rest), types, remaining) =>
+        ValidateProductCoverage(SubtractProductTests(remaining, tests), body, rest, types);
+    all_product_cells: (PlannedArm::CatchAll(body, rest), types, remaining) =>
+        ValidateProductCoverage(SubtractProductTests(remaining, ProductTest::End()), body, rest, types);
+    #[k::equation(owise)]
+    unsupported_product_arm: (_, _, _) => Validity::Unsupported();
+}
+
+k::equations! {
+    for ValidateProductCoverage;
+    supported_product_arm: (Coverage::Remaining(true, remaining), body, rest, types) =>
+        Follow(Validate(body, types), ValidateProductArms(rest, types, remaining));
+    redundant_product_arm: (Coverage::Remaining(false, _), _, _, _) => Validity::Invalid("unreachable-pattern");
+}
+
 #[k::equation]
-fn known_scalar(
-    ty: PrimitiveType,
-    k::term![SupportsScalar(ty)]: k::Term<Bool>,
-) -> k::Term<Bool> {
+fn checked_integer_match(
+    width: IntegerType, arms: ArmPlan, types: Substitution,
+    k::term![ValidateMatch(width, arms, types)]: k::Term<PlanValidity>,
+) -> k::Term<PlanValidity> {
+    // The native exhaustiveness checker requires a catch-all for integers.
+    ValidateScalarArms(arms, types, set::empty(), 0)
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateScalarArms(
+    arms: k::Term<ArmPlan>, types: k::Term<Substitution>, seen: k::Term<Set<Int>>,
+    exhaustive_count: k::Term<Int>,
+) -> k::Term<PlanValidity>;
+
+#[k::function(partial, internal)]
+pub fn ScalarPatternKey(pattern: k::Term<Plan>) -> k::Term<Int>;
+
+k::equations! {
+    for ScalarPatternKey;
+    integer_pattern: (Pending::Number(value, _)) => value;
+    false_pattern: (Pending::Boolean(false, _)) => 0;
+    true_pattern: (Pending::Boolean(true, _)) => 1;
+    unit_pattern: (Pending::Unit(_)) => 0;
+}
+
+k::equations! {
+    for ValidateScalarArms;
+    #[k::requires(count > 0 && set::size(seen) == count)]
+    exhausted_scalar: (PlannedArm::End(), _, seen, count) => Validity::Ready();
+    #[k::requires(count == 0 || set::size(seen) != count)]
+    empty_or_nonexhaustive_scalar: (PlannedArm::End(), _, seen, count) => Validity::Invalid("non-exhaustive-match");
+    #[k::requires(count > 0 && set::size(seen) == count)]
+    unreachable_scalar_literal: (PlannedArm::Literal(_, _, _), _, seen, count) =>
+        Validity::Invalid("unreachable-pattern");
+    #[k::requires(count == 0 || set::size(seen) != count)]
+    scalar_literal_arm: (PlannedArm::Literal(pattern, body, rest), types, seen, count) =>
+        Follow(Validate(pattern, types),
+            ValidateScalarLiteral(ScalarPatternKey(pattern), body, rest, types, seen, count));
+    scalar_catch_all: (PlannedArm::CatchAll(body, rest), types, seen, count) =>
+        ValidateCatchAll(count == 0 || set::size(seen) != count, body, rest, types);
+    #[k::equation(owise)]
+    unsupported_scalar_arm: (_, _, _, _) => Validity::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateCatchAll(
+    reachable: k::Term<Bool>, body: k::Term<Plan>, rest: k::Term<ArmPlan>, types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateCatchAll;
+    final_catch_all: (true, body, PlannedArm::End(), types) => Validate(body, types);
+    #[k::equation(owise)]
+    unreachable_scalar_catch_all: (_, _, _, _) => Validity::Invalid("unreachable-pattern");
+}
+
+#[k::function(partial, internal)]
+pub fn ValidateScalarLiteral(
+    value: k::Term<Int>, body: k::Term<Plan>, rest: k::Term<ArmPlan>, types: k::Term<Substitution>,
+    seen: k::Term<Set<Int>>, count: k::Term<Int>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateScalarLiteral;
+    #[k::requires(set::contains(value, seen))]
+    duplicate_scalar_literal: (value, _, _, _, seen, _) => Validity::Invalid("unreachable-pattern");
+    #[k::requires(!set::contains(value, seen))]
+    new_scalar_literal: (value, body, rest, types, seen, count) =>
+        Follow(Validate(body, types), ValidateScalarArms(rest, types, set::union(seen, set::item(value)), count));
+}
+
+k::equations! {
+    for ValidateEnumArms;
+    resolved_case: (PlannedArm::Variant(_, _, _, _, body, rest), types) =>
+        Follow(Validate(body, types), ValidateEnumArms(rest, types));
+    enum_default: (PlannedArm::CatchAll(body, PlannedArm::End()), types) => Validate(body, types);
+    all_enum_bodies: (PlannedArm::End(), _) => Validity::Ready();
+    #[k::equation(owise)]
+    other_arm_patterns: (_, _) => Validity::Unsupported();
+}
+
+k::equations! {
+    for SupportsDataValue;
+    component_record: (AggregateType::Record(fields), enums) => SupportsDataFields(fields, enums);
+    component_tuple: (AggregateType::Tuple(members), enums) => SupportsDataTuple(members, enums);
+    excluded_enum: (AggregateType::Enum(_), CompoundValue::Exclude()) => false;
+    open_enum: (AggregateType::Enum(_), CompoundValue::Open()) => true;
+    immutable_local_enum: (AggregateType::Enum(_), CompoundValue::ImmutableLocal()) => true;
+    nominal_abi_in_local_aggregate: (AggregateType::Abi(_), CompoundValue::ImmutableLocal()) => true;
+    closed_enum: (AggregateType::Enum(variants), CompoundValue::Closed()) => ClosedEnumVariants(variants);
+    #[k::equation(owise)]
+    component_scalar: (ty, _) => SupportsScalar(ty);
+}
+
+#[k::function(total)]
+fn SupportsDataTuple(members: k::Term<ValueTypes>, enums: k::Term<CompoundValueMode>) -> k::Term<Bool>;
+
+k::equations! {
+    for SupportsDataTuple;
+    tuple_data_member: (Members::More(ty, rest), enums) => SupportsDataValue(ty, enums) && SupportsDataTuple(rest, enums);
+    no_more_data_members: (Members::End(), _) => true;
+}
+
+k::equations! {
+    for SupportsDataFields;
+    field_data_type: ([Field::Named(_, ty), rest @ ..], enums) => SupportsDataValue(ty, enums) && SupportsDataFields(rest, enums);
+    checked_data_fields: ([], _) => true;
+}
+
+#[k::function(total)]
+fn ClosedEnumVariants(variants: k::Term<List<EnumVariant>>) -> k::Term<Bool>;
+
+k::equations! {
+    for ClosedEnumVariants;
+    closed_variant: ([Variant::Case(_, payload), rest @ ..]) =>
+        ClosedEnumPayload(payload) && ClosedEnumVariants(rest);
+    all_variants_closed: ([]) => true;
+}
+
+#[k::function(total)]
+fn ClosedEnumPayload(payload: k::Term<VariantPayload>) -> k::Term<Bool>;
+
+k::equations! {
+    for ClosedEnumPayload;
+    unit_payload: (Payload::Unit()) => true;
+    closed_tuple_payload: (Payload::Tuple(members)) => SupportsDataTuple(members, CompoundValue::Closed());
+    closed_record_payload: (Payload::Record(fields)) => SupportsDataFields(fields, CompoundValue::Closed());
+}
+
+#[k::equation]
+fn known_scalar(ty: PrimitiveType, k::term![SupportsScalar(ty)]: k::Term<Bool>) -> k::Term<Bool> {
     true
 }
 
@@ -143,22 +502,17 @@ k::equations! {
     other_type: (_) => false;
 }
 
-#[k::function(total, internal)]
-pub fn ValidateDisclosure(public: k::Term<Bool>) -> k::Term<PlanValidity>;
-
-k::equations! {
-    for ValidateDisclosure;
-    public_value: (true) => Validity::Ready();
-    private_value: (false) => Validity::Invalid("explicit-disclosure-required");
-}
-
 #[k::function(partial, internal)]
-pub fn ValidateCallBoundary(value: k::Term<Plan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+pub fn ValidateCallBoundary(
+    value: k::Term<Plan>,
+    types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
 
 k::equations! {
     for ValidateCallBoundary;
     direct_call: (Pending::CallValue(_, actual, _, _), types) =>
-        if SupportsResult(Resolved(actual, types)) { Validity::Ready() } else { Validity::Unsupported() };
+        kequal::ite(SupportsResult(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
+    coerced_value: (Pending::ResourceCoercion(value, _, _), types) => ValidateCallBoundary(value, types);
     #[k::equation(owise)]
     ordinary_value: (value, types) => Validate(value, types);
 }

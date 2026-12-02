@@ -1,0 +1,42 @@
+{
+  "cells": {
+    "asserted_signers": [
+      17
+    ],
+    "input_tokens": [
+      {
+        "Input": {
+          "owner": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "missing_signer_rejected": true,
+    "missing_token_input_rejected": true,
+    "output_tokens": [
+      {
+        "Output": {
+          "id": 0,
+          "owner": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "replayed": true,
+    "statement_signers": [
+      17
+    ],
+    "wrong_token_id_rejected": true
+  },
+  "end": "final"
+}

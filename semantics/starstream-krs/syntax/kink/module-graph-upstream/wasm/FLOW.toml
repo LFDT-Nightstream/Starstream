@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "source-graph" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "require-hash-preimage-entry"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", workspace = false, fixture_paths = ["target/wasm32-unknown-unknown/release/sha256lib.wasm"], fixture_sources = [{ "$file" = "target/wasm32-unknown-unknown/release/sha256lib.wasm" }] }
+
+[[program]]
+id = "require-hash-preimage-workspace"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", workspace = true, fixture_paths = ["target/wasm32-unknown-unknown/release/sha256lib.wasm"], fixture_sources = [{ "$file" = "target/wasm32-unknown-unknown/release/sha256lib.wasm" }] }
+
+[[program]]
+id = "shared-canonical-wasm-artifact"
+text = "resolve-modules"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/module-graph-upstream/wasm/fixtures/shared-wasm-import.star" }, entry_path = "inputs/shared-wasm-import.star", workspace = false, fixture_paths = ["target/wasm32-unknown-unknown/release/sha256lib.wasm"], fixture_sources = [{ "$file" = "target/wasm32-unknown-unknown/release/sha256lib.wasm" }] }
+
+[[projection]]
+name = "source-graph-artifacts"
+kind = "end"
+compare = ["outcome", "modules", "entries", "topological_order", "reachable_from_entry", "diagnostics"]
+
+[[implementation]]
+name = "krs-source-loader"
+command = ["bun", "../../observe-source-graph.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "source-graph-artifacts", required = false }]
+
+[[implementation]]
+name = "native-source-loader"
+command = ["bun", "../../observe-source-graph.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "source-graph-artifacts", required = false }]
+
+[[check]]
+name = "ordered-binary-source-module-graph"
+projection = "source-graph-artifacts"
+subjects = ["krs-source-loader", "native-source-loader"]

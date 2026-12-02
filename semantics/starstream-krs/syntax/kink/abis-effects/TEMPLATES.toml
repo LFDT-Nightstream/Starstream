@@ -1,0 +1,38 @@
+[[template]]
+id = "qualified-emit-tail"
+text = "script fn announce() -> () { emit package::Events::Log(7, false, (2, true), helper(3),) }"
+
+[[template.hole]]
+name = "PAYLOAD"
+sort = "Int"
+find = "Log(7,"
+literal = "7"
+range = { min = 0, max = 7 }
+
+[[template.hole]]
+name = "FLAG"
+sort = "Bool"
+find = ", false,"
+literal = "false"
+choices = [false, true]
+
+[[template.hole]]
+name = "TUPLE_VALUE"
+sort = "Int"
+find = "(2, true)"
+literal = "2"
+range = { min = 0, max = 3 }
+
+[[template.hole]]
+name = "TUPLE_FLAG"
+sort = "Bool"
+find = "(2, true)"
+literal = "true"
+choices = [false, true]
+
+[[template.hole]]
+name = "HELPER_VALUE"
+sort = "Int"
+find = "helper(3)"
+literal = "3"
+range = { min = 0, max = 3 }

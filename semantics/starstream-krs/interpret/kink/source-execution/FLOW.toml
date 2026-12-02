@@ -1,0 +1,96 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "ORDERING.toml"
+
+[[patterns]]
+files = "TRAPS.toml"
+
+[[patterns]]
+files = "LOCAL-CALLS.toml"
+
+[[patterns]]
+files = "RETURNS.toml"
+
+[[patterns]]
+files = "SCALAR-MATCH.toml"
+
+[[projection]]
+name = "execution"
+kind = "end"
+compare = ["outcome", "observations"]
+domain = { exclude = ["generated/ordering-*.toml", "generated/resume-storage-trap.toml", "generated/record-*.toml", "generated/product-*.toml", "generated/recursive-local-call.toml", "generated/forward-function-call.toml", "generated/return-unreachable-tail.toml", "generated/scalar-*.toml", "generated/ordered-utxo-*.toml"] }
+
+[[projection]]
+name = "ordering-execution"
+kind = "end"
+compare = ["outcome", "observations"]
+domain = ["generated/ordering-*.toml"]
+
+[[projection]]
+name = "checked-graph-execution"
+kind = "end"
+compare = ["outcome", "observations"]
+domain = ["generated/resume-storage-trap.toml", "generated/record-*.toml", "generated/product-*.toml", "generated/scalar-match-*.toml", "generated/ordered-utxo-storage.toml"]
+
+[[projection]]
+name = "ordered-utxo-script-cleanup"
+kind = "end"
+compare = ["outcome", "observations"]
+domain = ["generated/ordered-utxo-script-cleanup.toml"]
+
+[[projection]]
+name = "native-recursive-codegen"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/recursive-local-call.toml"]
+
+[[projection]]
+name = "native-forward-codegen"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/forward-function-call.toml"]
+
+[[projection]]
+name = "native-return-codegen"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/return-unreachable-tail.toml"]
+
+[[projection]]
+name = "native-scalar-pattern-codegen"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/scalar-pattern-binding.toml"]
+
+[[implementation]]
+name = "native-starstream-wasmtime"
+command = ["../../../target/debug/starstream-native-oracle"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "execution", required = true }]
+
+[[implementation]]
+name = "native-starstream-graph-ordering"
+command = ["../../../target/debug/starstream-native-oracle", "--graph-run"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "ordering-execution", required = true }]
+
+[[implementation]]
+name = "native-starstream-checked-graph"
+command = ["../../../target/debug/starstream-native-oracle", "--graph-run"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [
+  { projection = "checked-graph-execution", required = true },
+  { projection = "ordered-utxo-script-cleanup", required = false },
+  { projection = "native-recursive-codegen", required = true },
+  { projection = "native-forward-codegen", required = true },
+  { projection = "native-return-codegen", required = true },
+  { projection = "native-scalar-pattern-codegen", required = true },
+]

@@ -1,7 +1,7 @@
 //! Snapshot the source compiler's diagnostics with stable fixture filenames.
 
 use std::error::Error;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 use miette::{Diagnostic, GraphicalReportHandler, GraphicalTheme, Report};
 use serde_json::{Value, json};
@@ -9,32 +9,17 @@ use starstream_compiler::typecheck::TypeErrorKind;
 use starstream_compiler::{
     ImportWasmError, ModuleGraph, ModuleGraphError, ModuleId, typecheck_modules,
 };
-use starstream_types::{FileSystem, MemoryFs};
-
 use super::artifacts::{component_wit, core_wat};
+use super::fixture;
 
-pub(super) const FIXTURE_ROOT: &str = "/fixture";
-const SHA256LIB_PATH: &str = "target/wasm32-unknown-unknown/release/sha256lib.wasm";
+pub(super) use super::fixture::FIXTURE_ROOT;
+
+fn repository() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
 
 pub(super) fn prebuilt_sha256lib() -> PathBuf {
-    std::env::var_os("STARSTREAM_UPSTREAM_SHA256LIB").map_or_else(
-        || Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(SHA256LIB_PATH),
-        PathBuf::from,
-    )
-}
-
-fn fixture_bytes(value: &Value) -> Result<Vec<u8>, Box<dyn Error>> {
-    let encoded = value["$hex"].as_str().ok_or("expected fixture bytes")?;
-    Ok(hex::decode(encoded)?)
-}
-
-fn fixture_list<'a>(inputs: &'a Value, key: &str) -> Result<&'a [Value], Box<dyn Error>> {
-    match inputs.get(key) {
-        Some(value) => Ok(value
-            .as_array()
-            .ok_or_else(|| format!("expected an array for {key}"))?),
-        None => Ok(&[]),
-    }
+    fixture::prebuilt_sha256lib(&repository())
 }
 
 #[derive(Default)]
@@ -118,49 +103,10 @@ pub(super) enum Observe {
     CoreWasm,
 }
 
-fn fixture_path(name: &str) -> Result<&Path, Box<dyn Error>> {
-    let path = Path::new(name);
-    if path.as_os_str().is_empty()
-        || path.components().any(|component| !matches!(component, Component::Normal(_)))
-    {
-        return Err(format!("invalid fixture path {}", path.display()).into());
-    }
-    Ok(path)
-}
-
 pub(super) fn load_fixture(
     inputs: &Value,
-) -> Result<(std::path::PathBuf, Result<ModuleGraph, Vec<ModuleGraphError>>), Box<dyn Error>> {
-    let root = Path::new(FIXTURE_ROOT);
-    let primary = fixture_path(inputs["entry_path"].as_str().unwrap_or("main.star"))?;
-    let entry_path = root.join(primary);
-    let mut fixture = MemoryFs::new();
-    fixture.insert(&entry_path, fixture_bytes(&inputs["source"])?);
-    if inputs["needs_sha256lib"].as_bool().unwrap_or(false) {
-        fixture.insert(root.join(SHA256LIB_PATH), std::fs::read(prebuilt_sha256lib())?);
-    }
-
-    let paths = fixture_list(inputs, "fixture_paths")?;
-    let sources = fixture_list(inputs, "fixture_sources")?;
-    if paths.len() != sources.len() {
-        return Err("fixture paths and sources have different lengths".into());
-    }
-    for (name, source) in paths.iter().zip(sources) {
-        let path = fixture_path(name.as_str().ok_or("expected a fixture path")?)?;
-        if path == primary {
-            return Err(format!("dependency repeats entry path {}", path.display()).into());
-        }
-        fixture.insert(root.join(path), fixture_bytes(source)?);
-    }
-
-    let mut fs = FileSystem::with_vfs(fixture);
-    let workspace = inputs["workspace"].as_bool().unwrap_or(false);
-    let graph = if workspace {
-        ModuleGraph::from_workspace(&mut fs, root)
-    } else {
-        ModuleGraph::from_entry(&mut fs, &entry_path).map(|(graph, _)| graph)
-    };
-    Ok((entry_path, graph))
+) -> Result<(PathBuf, Result<ModuleGraph, Vec<ModuleGraphError>>), Box<dyn Error>> {
+    fixture::load_fixture(inputs, &repository())
 }
 
 pub(super) fn evaluate(inputs: &Value, observe: Observe) -> Result<Value, Box<dyn Error>> {

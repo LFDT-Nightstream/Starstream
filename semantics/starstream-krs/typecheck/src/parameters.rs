@@ -1,13 +1,16 @@
 //! Resolve formal parameters and give each an activation slot.
 
-use crate::annotations::Annotated;
-use crate::artifact::AsScalar;
+use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
 use crate::names::IdentifierText;
-use crate::plan::{Binding, BindingPlace, BoundName};
+use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Place};
 use crate::types::Expected;
-use crate::validate::SupportsScalar;
-use k::builtin::{List, Map, list, map, string};
-use starstream_syntax::{FormalParameters, Parameters, SourceIdentifier, TypeAnnotation};
+use crate::validate::SupportsFormalParameter;
+use k::builtin::{Bool, Int, List, Map, list, map, string};
+use starstream_syntax::utxo::{UtxoFormalParameters, UtxoParameters};
+use starstream_syntax::{
+    FormalParameters, Parameters, PrimitiveType, SourceIdentifier, TypeAnnotation,
+};
+use starstream_typed_ast::value_type::{AggregateType, ValueType};
 use starstream_typed_ast::{Parameter, TypedParameter};
 
 k::sorts! { CheckedParameters; }
@@ -17,7 +20,7 @@ pub enum ParameterCheck {
     #[k::syntax("#checkedParameters({parameters}, {bindings})")]
     Ready {
         parameters: List<TypedParameter>,
-        bindings: Map<SourceIdentifier, Binding>,
+        bindings: Map<BindingName, Binding>,
     },
     #[k::syntax("#rejectedParameters({reason})")]
     Rejected { reason: string::String },
@@ -27,37 +30,170 @@ pub enum ParameterCheck {
 
 #[k::function(partial, internal)]
 pub fn CheckParameters(
-    source: k::Term<Parameters>, result: k::Term<CheckedParameters>,
+    source: k::Term<Parameters>,
+    result: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters> {
+    CheckScopedParameters(source, map::empty(), result)
+}
+
+#[k::function(partial, internal)]
+pub fn CheckScopedParameters(
+    source: k::Term<Parameters>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters>;
 
 #[k::function(partial, internal)]
 pub fn AddParameter(
-    name: k::Term<SourceIdentifier>, ty: k::Term<TypeAnnotation>,
+    name: k::Term<SourceIdentifier>,
+    ty: k::Term<TypeAnnotation>,
+    public: k::Term<Bool>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    result: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters> {
+    AddAnnotatedParameter(name, ScopedAnnotation(ty, scope), public, result)
+}
+
+k::equations! {
+    for CheckScopedParameters;
+    next_parameter: (FormalParameters::More(name, ty, rest), scope, parameters) =>
+        CheckScopedParameters(rest, scope, AddParameter(name, ty, false, scope, parameters));
+    last_parameter: (FormalParameters::Last(name, ty), scope, parameters) =>
+        AddParameter(name, ty, false, scope, parameters);
+    trailing_parameter: (FormalParameters::TrailingParameter(name, ty), scope, parameters) =>
+        AddParameter(name, ty, false, scope, parameters);
+}
+
+#[k::function(partial, internal)]
+pub fn AddAnnotatedParameter(
+    name: k::Term<SourceIdentifier>,
+    ty: k::Term<AnnotationResolution>,
+    public: k::Term<Bool>,
     result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters>;
 
 k::equations! {
-    for CheckParameters;
-    next_parameter: (FormalParameters::More(name, ty, rest), parameters) =>
-        CheckParameters(rest, AddParameter(name, ty, parameters));
-    last_parameter: (FormalParameters::Last(name, ty), parameters) =>
-        AddParameter(name, ty, parameters);
+    for AddAnnotatedParameter;
+    bound_type: (name, ResolvedAnnotation::Known(ty), public, result) =>
+        AddTypedParameter(name, ty, public, result);
+    missing_type: (_, ResolvedAnnotation::Rejected(reason), _, _) => ParameterCheck::Rejected(reason);
+    unsupported_parameter_annotation: (_, ResolvedAnnotation::Unsupported(), _, _) => ParameterCheck::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn AddTypedParameter(
+    name: k::Term<SourceIdentifier>,
+    ty: k::Term<ValueType>,
+    public: k::Term<Bool>,
+    result: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters>;
+
+k::equations! {
+    for AddTypedParameter;
+    prior_rejection: (_, _, _, ParameterCheck::Rejected(reason)) => ParameterCheck::Rejected(reason);
+    prior_unsupported: (_, _, _, ParameterCheck::Unsupported()) => ParameterCheck::Unsupported();
+    #[k::requires(map::in_keys(IdentifierText(name), bindings))]
+    duplicate_parameter: (name, _, _, ParameterCheck::Ready(_, bindings)) =>
+        ParameterCheck::Rejected("duplicate-parameter");
+    #[k::requires(!map::in_keys(IdentifierText(name), bindings) && !SupportsFormalParameter(ty))]
+    unsupported_type: (name, ty, _, ParameterCheck::Ready(_, bindings)) => ParameterCheck::Unsupported();
+    #[k::requires(!map::in_keys(IdentifierText(name), bindings) && SupportsFormalParameter(ty))]
+    bound_parameter: (name, ty, public, ParameterCheck::Ready(parameters, bindings)) =>
+        ParameterCheck::Ready(
+            list::concat(parameters, list::item(TypedParameterOf(IdentifierText(name), list::size(parameters), ty))),
+            map::update(bindings, IdentifierText(name),
+                BoundName::Bound(ParameterPlace(public, list::size(parameters)), Expected::Fixed(ty), false)));
+}
+
+#[k::function(total, internal)]
+pub fn ParameterPlace(public: k::Term<Bool>, slot: k::Term<Int>) -> k::Term<Place> {
+    if public {
+        BindingPlace::PublicArgument(slot)
+    } else {
+        BindingPlace::Argument(slot)
+    }
+}
+
+#[k::function(partial, internal)]
+pub fn TypedParameterOf(
+    name: k::Term<string::String>,
+    slot: k::Term<Int>,
+    ty: k::Term<ValueType>,
+) -> k::Term<TypedParameter>;
+
+k::equations! {
+    for TypedParameterOf;
+    unit_parameter: (name, slot, AggregateType::Unit()) => Parameter::Value(name, slot, AggregateType::Unit());
+    resource_parameter: (name, slot, AggregateType::Resource(declaration)) => Parameter::Resource(name, slot, declaration);
+    record_parameter: (name, slot, ty @ AggregateType::Record(_)) => Parameter::Value(name, slot, ty);
+    enum_parameter: (name, slot, ty @ AggregateType::Enum(_)) => Parameter::Value(name, slot, ty);
+    tuple_parameter: (name, slot, AggregateType::Tuple(members)) => Parameter::Value(name, slot, AggregateType::Tuple(members));
+    erased_utxo_parameter: (name, slot, AggregateType::AnyUtxo()) => Parameter::Value(name, slot, AggregateType::AnyUtxo());
+    nominal_abi_parameter: (name, slot, ty @ AggregateType::Abi(_)) => Parameter::Value(name, slot, ty);
+    token_abi_parameter: (name, slot, AggregateType::AnyToken()) => Parameter::Value(name, slot, AggregateType::AnyToken());
+    concrete_token_parameter: (name, slot, ty @ AggregateType::ConcreteToken(_)) => Parameter::Value(name, slot, ty);
+}
+
+#[k::equation]
+fn scalar_parameter(
+    name: string::String,
+    slot: Int,
+    ty: PrimitiveType,
+    k::term![TypedParameterOf(name, slot, ty)]: k::Term<TypedParameter>,
+) -> k::Term<TypedParameter> {
+    Parameter::Parameter(name, slot, ty)
+}
+
+#[k::function(partial, internal)]
+pub fn CheckResourceParameters(
+    source: k::Term<UtxoParameters>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    parameters: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters>;
+
+#[k::equation]
+fn private_parameters(
+    source: Parameters,
+    scope: Map,
+    parameters: CheckedParameters,
+    k::term![CheckResourceParameters(source, scope, parameters)]: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters> {
+    CheckScopedParameters(source, scope, parameters)
 }
 
 k::equations! {
-    for AddParameter;
-    prior_rejection: (_, _, ParameterCheck::Rejected(reason)) => ParameterCheck::Rejected(reason);
-    prior_unsupported: (_, _, ParameterCheck::Unsupported()) => ParameterCheck::Unsupported();
-    #[k::requires(map::in_keys(name, bindings))]
-    duplicate_parameter: (name, _, ParameterCheck::Ready(_, bindings)) =>
-        ParameterCheck::Rejected("duplicate-parameter");
-    #[k::requires(!map::in_keys(name, bindings) && !SupportsScalar(Annotated(ty)))]
-    unsupported_type: (name, ty, ParameterCheck::Ready(_, bindings)) => ParameterCheck::Unsupported();
-    #[k::requires(!map::in_keys(name, bindings) && SupportsScalar(Annotated(ty)))]
-    bound_parameter: (name, ty, ParameterCheck::Ready(parameters, bindings)) =>
-        ParameterCheck::Ready(
-            list::concat(parameters, list::item(Parameter::Parameter(
-                IdentifierText(name), list::size(parameters), AsScalar(Annotated(ty))))),
-            map::update(bindings, name,
-                BoundName::Bound(BindingPlace::Argument(list::size(parameters)), Expected::Fixed(Annotated(ty)), false)));
+    for CheckResourceParameters;
+    public_last: (UtxoFormalParameters::PublicLast(name, ty), scope, parameters) =>
+        AddParameter(name, ty, true, scope, parameters);
+    public_trailing: (UtxoFormalParameters::PublicTrailingParameter(name, ty), scope, parameters) =>
+        AddParameter(name, ty, true, scope, parameters);
+    public_more: (UtxoFormalParameters::PublicMore(name, ty, rest), scope, parameters) =>
+        CheckResourceParameters(rest, scope, AddParameter(name, ty, true, scope, parameters));
+    private_more: (UtxoFormalParameters::PrivateMore(name, ty, rest), scope, parameters) =>
+        CheckResourceParameters(rest, scope, AddParameter(name, ty, false, scope, parameters));
+}
+
+#[k::function(partial, internal)]
+pub fn ParameterTypes(
+    parameters: k::Term<List<TypedParameter>>,
+    index: k::Term<Int>,
+) -> k::Term<List<ValueType>>;
+
+k::equations! {
+    for ParameterTypes;
+    #[k::requires(index < list::size(parameters))]
+    parameter_types_next_parameter: (parameters, index) => list::concat(list::item(ParameterType(list::get(parameters, index))),
+        ParameterTypes(parameters, index + 1));
+    #[k::requires(index == list::size(parameters))]
+    no_more_parameters: (parameters, index) => [];
+}
+
+#[k::function(total, internal)]
+pub fn ParameterType(parameter: k::Term<TypedParameter>) -> k::Term<ValueType>;
+
+k::equations! {
+    for ParameterType;
+    scalar_type: (Parameter::Parameter(_, _, ty)) => ty;
+    aggregate_type: (Parameter::Value(_, _, ty)) => ty;
+    resource_type: (Parameter::Resource(_, _, declaration)) => AggregateType::Resource(declaration);
 }

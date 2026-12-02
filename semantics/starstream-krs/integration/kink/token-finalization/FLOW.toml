@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "token-finalization" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/minted-token-finalization-rejection"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, extension = { "$file" = "semantics/starstream-krs/integration/kink/token-replay/mint-payment.star" }, script = "mint-payment" }
+
+[[program]]
+id = "proving/loaded-token-finalization-rejection"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, mint_source = { "$file" = "semantics/starstream-krs/integration/kink/token-replay/mint-payment.star" }, extension = { "$file" = "semantics/starstream-krs/integration/kink/mixed-token-replay/mint-after-input.star" } }
+
+[[projection]]
+name = "native-token-getter-rejections"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "token-getter-rejections"
+kind = "end"
+compare = ["token", "loaded", "missing_owner", "wrong_owner", "wrong_interface", "wrong_storage"]
+
+[[implementation]]
+name = "native-token-finalization"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--token-finalization-native"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "mint_source", "extension", "script"]
+views = [
+  { projection = "native-token-getter-rejections", required = true },
+  { projection = "token-getter-rejections", required = false },
+]
+
+[[implementation]]
+name = "krs-token-finalization"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "mint_source", "extension", "script"]
+views = [{ projection = "token-getter-rejections", required = false }]
+
+[[check]]
+name = "token-finalization-rejection-at-getter"
+projection = "token-getter-rejections"
+subjects = ["native-token-finalization", "krs-token-finalization"]

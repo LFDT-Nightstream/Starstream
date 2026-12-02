@@ -1,0 +1,24 @@
+[[template]]
+id = "token-storage-lifecycle-order"
+text = """
+token Marker {
+    fn ready() {}
+    storage {
+        indexed let mut supply: u32;
+    }
+    mint fn create() {
+        supply = 7;
+    }
+    storage {}
+    burn fn consume() -> u32 {
+        supply
+    }
+}
+"""
+
+[[template.hole]]
+name = "PAYLOAD"
+sort = "Int"
+find = "supply = 7;"
+literal = "7"
+range = { min = 0, max = 7 }

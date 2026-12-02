@@ -1,0 +1,110 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-ledger-krs:publication"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-ledger-score-http-publication"
+program = "cases/exact-fee-publish.toml"
+view = "original-score-publication-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e35b6cf8dbdfb5d1f3b42d98254c8f46c7e310dab29fe4504bc28b97745aaa2"
+
+[[compare.verdict]]
+implementation = "pinned-ledger-score-http-publication"
+program = "cases/fee-refusal.toml"
+view = "original-score-publication-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8da2ce47727009a378555c72bf8541642e561d50706d2af4461fc850e60a32c6"
+
+[[compare.verdict]]
+implementation = "pinned-ledger-score-http-publication"
+program = "cases/same-nonce-retry.toml"
+view = "original-score-publication-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf5e0b21418f788eb61a424df55d02260fe27ea97c5256c48167900fa0c994bb"
+
+[[compare.verdict]]
+implementation = "pinned-ledger-score-http-publication"
+program = "cases/unfunded-score.toml"
+view = "original-score-publication-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2329be83b1941debee9a09025b48c93813009b302d6c307c2d8e5db4e1f72b7e"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-ledger-score-http-publication"
+view = "original-score-publication-transition"
+required = true
+compared = 4
+agreeing = 4
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "score-publication-fee-failure-advances-the-account-nonce"
+status = "hit"
+witness = "cases/fee-refusal.toml"
+
+[[query.pattern]]
+id = "the-exact-score-retry-refuses-the-consumed-account-nonce"
+status = "hit"
+witness = "cases/same-nonce-retry.toml"
+
+[[query.pattern]]
+id = "the-topped-up-score-account-publishes-at-the-exact-fee"
+status = "hit"
+witness = "cases/exact-fee-publish.toml"
+
+[[query.pattern]]
+id = "unfunded-score-publication-preserves-account-and-component-absence"
+status = "hit"
+witness = "cases/unfunded-score.toml"

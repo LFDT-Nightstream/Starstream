@@ -1,0 +1,29 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ADMIN = { "$data-file" = "admin-key.json" }
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "542f48bc1384e3b547cdcbbe61fa6b882d8c5b422f2067d5767d61b0233ce343" }
+inputs = []
+outputs = []
+events = [
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "09" } } },
+  { Event = { abi = "journal", name = "second", payload = { "$hex" = "04" } } },
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "09" } } },
+]
+nonces = { "$map" = [ [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1] ] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason", "published"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"
+reason = ""
+published = { "$data-file" = "application-events-published.json" }
+
+[provenance]
+found_by = "kink/submit/native-admission.rs::ordered_application_events_are_published_atomically"
+reason = "Native admission publishes the ordered event list alongside the other decoded transaction contents."

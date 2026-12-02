@@ -1,0 +1,18 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "typecheck::tests::trailing_commas_everywhere"
+file = "cases/trailing-commas-everywhere.star"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

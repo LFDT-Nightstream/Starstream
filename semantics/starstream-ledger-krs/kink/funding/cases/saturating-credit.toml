@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "Fund" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, "nonce" = 2, "amount" = 10 } }
+ADMIN = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+SIGNERS = [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }]
+ADMIN_NONCE = 1
+ACCOUNTS = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { "Balance" = { "nonce" = 0, "balance" = { "$int" = "18446744073709551610" } } }]] }
+BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, "nonce" = 1, "amount" = { "$int" = "18446744073709551610" } } }]
+
+[provenance]
+found_by = "authored native saturating-credit control"
+reason = "Decoded ledger input and account/block state observed at 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"

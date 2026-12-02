@@ -1,0 +1,229 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "original-match-expression"
+file = "starstream-to-wasm/tests/inputs/match_expression.star"
+
+[[program]]
+id = "match-tail-and-nested-arm"
+text = "fn test(value: i64) -> i64 { match value { 0 => { match 1 { 1 => { 3 }, _ => { 4 } } }, _ => { { 5 } }, } }"
+
+[[program]]
+id = "block-tail-with-local"
+text = "fn test(input: i64) -> i64 { { let temp = input; temp + 2 } }"
+
+[[program]]
+id = "conditional-expression-control"
+text = "fn test(input: bool) -> i64 { let val = if (input) { 1 } else { 2 }; choose(val, if (input) { 3 } else { 4 }) }"
+
+[[program]]
+id = "match-local-and-return"
+file = "semantics/starstream-krs/syntax/kink/nested-expressions/fixtures/nested-match-values.star"
+
+[[program]]
+id = "match-call-argument"
+text = "fn test(value: i64) -> i64 { choose(match value { 0 => { 1 }, _ => { 2 }, }, 3) }"
+
+[[program]]
+id = "match-tuple-element"
+text = "fn test(value: i64) { (true, match value { _ => { 2 } }) }"
+
+[[program]]
+id = "match-binary-operand"
+text = "fn test(value: i64) -> i64 { 4 + match value { _ => { 2 } } }"
+
+[[program]]
+id = "match-grouped-scrutinee"
+text = "fn test(value: i64) -> i64 { match (match value { _ => { 2 } }) { _ => { 3 } } }"
+
+[[program]]
+id = "block-call-and-infix"
+file = "semantics/starstream-krs/syntax/kink/nested-expressions/fixtures/nested-block-values.star"
+
+[[program]]
+id = "block-return"
+text = "fn test(value: i64) -> i64 { return { let held = value; held }; }"
+
+[[program]]
+id = "block-match-scrutinee"
+text = "fn test(value: i64) -> i64 { match { value } { _ => { 3 } } }"
+
+[[program]]
+id = "block-grouped"
+text = "fn test() -> i64 { ({ 4 }) }"
+
+[[program]]
+id = "match-and-block-statements"
+file = "semantics/starstream-krs/syntax/kink/nested-expressions/fixtures/block-and-match-statements.star"
+
+[[program]]
+id = "match-explicit-semicolon"
+text = "fn test(value: i64) { match value { _ => { 2 } }; }"
+
+[[program]]
+id = "block-explicit-semicolon"
+text = "fn test() { { 2 }; }"
+
+[[program]]
+id = "empty-block-tail"
+text = "fn test() { {} }"
+
+[[program]]
+id = "empty-block-value"
+text = "fn test() { let empty = {}; empty }"
+
+[[program]]
+id = "empty-match-and-arms"
+file = "semantics/starstream-krs/syntax/kink/nested-expressions/fixtures/empty-values.star"
+
+[[program]]
+id = "empty-match-grouped"
+text = "fn test(value: i64) { match (value) {} }"
+
+[[program]]
+id = "different-native-bare-empty-match"
+text = "fn test(value: i64) { match value {} }"
+
+[[program]]
+id = "different-native-qualified-empty-match"
+text = "fn test() { match scope::value {} }"
+
+[[program]]
+id = "different-native-binary-empty-match"
+text = "fn test(value: i64) { match 1 + value {} }"
+
+[[program]]
+id = "different-native-unary-empty-match"
+text = "fn test(value: i64) { match -value {} }"
+
+[[program]]
+id = "empty-match-field-scrutinee"
+text = "fn test(value: i64) { match value.field {} }"
+
+[[program]]
+id = "empty-match-binary-with-grouped-operand"
+text = "fn test(value: i64) { match 1 + (value) {} }"
+
+[[program]]
+id = "empty-match-literal"
+text = "fn test() { match 1 {} }"
+
+[[program]]
+id = "empty-match-arm"
+text = "fn test(value: i64) { match value { _ => {} } }"
+
+[[program]]
+id = "empty-conditional-branches"
+file = "semantics/starstream-krs/syntax/kink/nested-expressions/fixtures/empty-branches.star"
+
+[[program]]
+id = "empty-conditional-without-else"
+text = "fn test(flag: bool) { if (flag) {} }"
+
+[[program]]
+id = "empty-abi-type-test-branches"
+text = "fn test(value: Utxo) { if value is Counter {} else {} }"
+
+[[program]]
+id = "invalid-match-missing-scrutinee"
+text = "fn test() { match { _ => { 1 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-match-missing-arm-separator"
+text = "fn test(value: i64) { match value { 0 => { 1 } _ => { 2 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-match-doubled-arm-separator"
+text = "fn test(value: i64) { match value { 0 => { 1 },, _ => { 2 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-match-missing-arrow"
+text = "fn test(value: i64) { match value { _ { 2 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-match-arm-missing-braces"
+text = "fn test(value: i64) { match value { _ => 2 } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-match-incomplete-pattern"
+text = "fn test(value: i64) { match value { Item:: => { 2 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-block-missing-binding-semicolon"
+text = "fn test() { let value = { let scoped = 1 scoped }; value }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-block-extra-separator"
+text = "fn test() { { 1;; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-block-missing-close"
+text = "fn test() { choose({ 1, 2); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-conditional-unbraced-branch"
+text = "fn test(value: bool) { if (value) () else {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-conditional-missing-test"
+text = "fn test() { if {} else {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "block-followed-by-subtraction"
+text = "fn test() -> i64 { { 1 } - 2 }"
+
+[[program]]
+id = "conditional-followed-by-subtraction"
+text = "fn test(flag: bool) -> i64 { if (flag) { 1 } else { 2 } - 3 }"
+
+[[program]]
+id = "bare-record-scrutinee-with-second-brace"
+text = "fn test(value: i64) { match value {} {} }"
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+domain = { exclude = ["different-native-*-empty-match"] }
+
+[[projection]]
+name = "native-empty-match-scrutinee"
+kind = "accepts"
+domain = ["different-native-*-empty-match"]
+
+[[projection]]
+name = "ast"
+kind = "end"
+domain = { exclude = ["invalid-*", "different-native-*-empty-match"] }
+compare = ["ast"]
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [
+  { projection = "acceptance", required = true },
+  { projection = "native-empty-match-scrutinee", required = false },
+]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

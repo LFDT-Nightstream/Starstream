@@ -1,0 +1,16 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "public-local-disclosure-order"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-public-local-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "public-local-disclosure-order", required = true }]
+

@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::option_none_constructor"
+text = "fn test() {\n    let x = Option::None;\n}\n"
+
+[[program]]
+id = "typecheck::tests::result_ok_constructor"
+text = "fn test() {\n    let x = Result::Ok(42);\n}\n"
+
+[[program]]
+id = "typecheck::tests::result_err_constructor"
+text = "fn test() {\n    let x = Result::Err(false);\n}\n"
+
+[[program]]
+id = "control/independent-open-locals"
+text = "fn test() { let a = Option::None; let b = Option::None; let x: Option<i64> = a; let y: Option<bool> = b; }\n"
+
+[[program]]
+id = "control/nested-open-prelude"
+text = "fn test() { let a = Option::Some(Option::None); let b = Result::Ok(a); }\n"
+
+[[program]]
+id = "control/call-constrains-open-local"
+text = "fn take(value: Option<bool>) {} fn test() { let a = Option::None; take(a); }\n"
+
+[[program]]
+id = "control/incompatible-active-payload"
+text = "fn test() { let a = Result::Err(false); let b: Result<i64, i64> = a; }\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

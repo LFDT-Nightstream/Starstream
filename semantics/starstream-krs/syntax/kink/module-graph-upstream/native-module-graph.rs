@@ -4,6 +4,7 @@ use std::error::Error;
 use std::path::Path;
 
 use serde_json::{Value, json};
+use starstream_compiler::module_graph::ModuleContents;
 use starstream_compiler::ModuleGraphError;
 
 use super::diagnostics::{FIXTURE_ROOT, load_fixture};
@@ -36,11 +37,13 @@ pub(super) fn observe(inputs: &Value) -> Result<Value, Box<dyn Error>> {
             let path_of = |id| relative(&graph.module(id).abs_path);
             let mut modules = serde_json::Map::new();
             for module in graph.modules() {
-                let imports = graph.edges_of(module.id).iter().map(|edge| path_of(edge.target)).collect::<Vec<_>>();
-                modules.insert(path_of(module.id), json!({
-                    "declares_contract": module.declares_contract(),
-                    "imports": imports,
-                }));
+                let summary = if let ModuleContents::Wasm(bytes) = &module.contents {
+                    json!({"wasm": {"$hex": hex::encode(bytes)}})
+                } else {
+                    let imports = graph.edges_of(module.id).iter().map(|edge| path_of(edge.target)).collect::<Vec<_>>();
+                    json!({"declares_contract": module.declares_contract(), "imports": imports})
+                };
+                modules.insert(path_of(module.id), summary);
             }
             let mut contract_entries = graph.contract_entries().iter().copied().map(path_of).collect::<Vec<_>>();
             contract_entries.sort_unstable();
@@ -50,6 +53,7 @@ pub(super) fn observe(inputs: &Value) -> Result<Value, Box<dyn Error>> {
                 "outcome": "resolved",
                 "modules": modules,
                 "entries": contract_entries,
+                "topological_order": graph.topo_order().iter().copied().map(path_of).collect::<Vec<_>>(),
                 "reachable_from_entry": reachable,
             })
         }

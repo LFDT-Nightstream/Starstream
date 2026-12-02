@@ -5,6 +5,7 @@ TIPS = { "$data-file" = "authorized-amount-tips.json" }
 PUBLISHED = { "$data-file" = "authorized-amount-published.json" }
 
 [expect]
+compare = ["outcome"]
 halt = "stuck"
 class = "finished"
 

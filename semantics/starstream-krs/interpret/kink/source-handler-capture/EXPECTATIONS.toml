@@ -1,0 +1,60 @@
+[[pattern]]
+id = "handler-outer-read-events-with-no-active-effect-scope"
+programs = ["generated/handler-outer-read.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("handler-outer-read.star", 0)),
+    # declaredAbiEvent ("handler-outer-read.star", "Foo", "Log"), ListItem(7)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "nested-events-with-no-active-effect-scope"
+programs = ["generated/nested.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested.star", 0)),
+    # declaredAbiEvent ("nested.star", "Effects", "Log"), ListItem(25)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested.star", 0)),
+    # declaredAbiEvent ("nested.star", "Effects", "Log"), ListItem(11)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "cross-events-with-no-active-effect-scope"
+programs = ["generated/cross.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # declared ("main.star", # declCoordinator, "run")),
+    # declaredAbiEvent ("effects.star", "Effects", "Log"), ListItem(15)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "parameter-shadow-events-with-no-active-effect-scope"
+programs = ["generated/parameter-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(11)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(7)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "tuple-pattern-scalar-capture-returns"
+programs = ["generated/tuple-pattern-capture.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<guestOutcome> # guestReturned (i64, 1, .Map) </guestOutcome>
+'''

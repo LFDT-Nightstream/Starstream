@@ -1,0 +1,17 @@
+{
+  "cells": {
+    "attachment": {
+      "Attached": {
+        "token": 0,
+        "token_process": 1,
+        "utxo": 0,
+        "utxo_process": 2
+      }
+    },
+    "execution_replayed": true,
+    "output_recipient": 17,
+    "token_final": 1,
+    "token_initial": 0
+  },
+  "end": "final"
+}

@@ -1,38 +1,38 @@
 //! Validate live inputs and commit a decoded transaction atomically.
 
+use crate::block::{Action, LedgerAction};
+pub use crate::live::{Live, LiveOutput};
+use crate::nonce::{NonceCoverage, NonceFreshness};
+use crate::reference::{ReferenceError, SnapshotError, ValidDigest};
 use crate::snapshot::{Origin, Output, OutputSnapshot};
+use crate::transaction::{Published, PublishedTransaction, TransactionEvent};
 use crate::{OutputRef, Reference};
-use k::builtin::{Bool, Bytes, Int, KSequence, List, Map, Set, kequal, list, map, set, string};
+use k::builtin::{Bool, Bytes, Int, KSequence, List, Map, Set, bytes, kequal, list, map, set, string};
 
 k::sorts! {
     Submission: k::KItem;
     ApplyStep: k::KItem;
-    LiveOutput;
     SubmissionResult;
     SpendResult;
 }
 
 #[k::constructors(sort = Submission, result = k::KResult)]
 pub enum Transaction {
-    #[k::syntax("submit({digest}, {inputs}, {outputs}, {genesisAuthorized})")]
+    #[k::syntax("submit({digest}, {inputs}, {outputs}, {events}, {nonces}, {required_signers})")]
     Submit {
         digest: Bytes,
         inputs: List<OutputRef>,
         outputs: List<OutputSnapshot>,
-        genesis_authorized: Bool,
+        events: List<TransactionEvent>,
+        nonces: Map<Bytes, Int>,
+        required_signers: Set<Int>,
     },
-}
-
-#[k::constructors(sort = LiveOutput, result = k::KResult)]
-pub enum Live {
-    #[k::syntax("liveOutput({coroutine}, {output})")]
-    Output { coroutine: OutputRef, output: OutputSnapshot },
 }
 
 #[k::constructors(sort = ApplyStep, result = k::KResult, internal)]
 pub enum Control {
-    #[k::syntax("#applyTransaction({digest}, {outputs}, {decision})")]
-    Apply { digest: Bytes, outputs: List<OutputSnapshot>, decision: SubmissionResult },
+    #[k::syntax("#applyTransaction({digest}, {transaction}, {decision})")]
+    Apply { digest: Bytes, transaction: PublishedTransaction, decision: SubmissionResult },
 }
 
 #[k::constructors(sort = SubmissionResult, result = k::KResult, internal)]
@@ -60,11 +60,19 @@ pub struct LedgerSubmit {
     #[k::cell]
     pub k: KSequence,
     #[k::cell]
-    pub published: Map<Bytes, List<OutputSnapshot>>,
+    pub published: Map<Bytes, PublishedTransaction>,
     #[k::cell]
     pub live: Map<OutputRef, LiveOutput>,
     #[k::cell]
     pub tips: Map<OutputRef, OutputRef>,
+    #[k::cell(name = "accountNonces")]
+    pub account_nonces: Map<Bytes, Int>,
+    #[k::cell]
+    pub blocks: List<LedgerAction>,
+    #[k::cell]
+    pub signers: List<Bytes>,
+    #[k::cell]
+    pub admin: Bytes,
     #[k::cell]
     pub outcome: string::String,
     #[k::cell]
@@ -75,11 +83,15 @@ impl LedgerSubmit {
     #[k::init]
     pub fn init(
         #[k::config_var(name = "PGM", main)] submission: Submission,
-        #[k::config_var(name = "PUBLISHED", default = map::empty())] published: Map<Bytes, List<OutputSnapshot>>,
+        #[k::config_var(name = "PUBLISHED", default = map::empty())] published: Map<Bytes, PublishedTransaction>,
         #[k::config_var(name = "LIVE", default = map::empty())] live: Map<OutputRef, LiveOutput>,
         #[k::config_var(name = "TIPS", default = map::empty())] tips: Map<OutputRef, OutputRef>,
+        #[k::config_var(name = "ACCOUNT_NONCES", default = map::empty())] account_nonces: Map<Bytes, Int>,
+        #[k::config_var(name = "BLOCKS", default = [])] blocks: List<LedgerAction>,
+        #[k::config_var(name = "SIGNERS", default = [])] signers: List<Bytes>,
+        #[k::config_var(name = "ADMIN", default = bytes::empty())] admin: Bytes,
     ) -> Self {
-        Self { k: k::k![submission], published, live, tips, outcome: "pending", reason: "" }
+        Self { k: k::k![submission], published, live, tips, account_nonces, blocks, signers, admin, outcome: "pending", reason: "" }
     }
 }
 
@@ -87,17 +99,23 @@ k::rules! {
     for LedgerSubmit;
 
     plan_submission: {
-        k: [Transaction::Submit(digest, inputs, outputs, admin)], published, live, tips,
+        k: [Transaction::Submit(digest, inputs, outputs, events, nonces, required_signers)],
+        published, live, tips, account_nonces, signers, admin,
     } => {
-        k: [Control::Apply(digest, outputs, PlanSubmission(digest, inputs, outputs, admin, published, live, tips))],
+        k: [Control::Apply(digest, Published::Contents(inputs, outputs, events, nonces, required_signers),
+            PlanSubmission(digest, inputs, outputs, nonces, required_signers, signers, admin,
+                published, live, tips, account_nonces))],
     };
 
     commit_submission: {
-        k: [Control::Apply(digest, outputs, Decision::Accepted(updated_live, updated_tips))],
-        live: _, tips: _, published, outcome: _,
+        k: [Control::Apply(digest, transaction @ Published::Contents(_, _, _, nonces, _),
+            Decision::Accepted(updated_live, updated_tips))],
+        live: _, tips: _, published, account_nonces, blocks, outcome: _,
     } => {
         k: [], live: updated_live, tips: updated_tips,
-        published: map::update(published, digest, outputs), outcome: "accepted",
+        published: map::update(published, digest, transaction), account_nonces: map::update_all(account_nonces, nonces),
+        blocks: list::concat(blocks, list::item(Action::Submitted(digest))),
+        outcome: "accepted",
     };
 
     reject_submission: {
@@ -107,13 +125,13 @@ k::rules! {
 
 #[k::end(finished)]
 pub fn accepted(
-    k::cells! { outcome: k::configuration::Cell("accepted"), .. }: LedgerSubmit,
+    k::cells! { k: k::configuration::KCell(), outcome: k::configuration::Cell("accepted"), .. }: LedgerSubmit,
 ) {}
 
 #[k::end(refused)]
 pub fn rejected(
     reason: k::Term<string::String>,
-    k::cells! { outcome: k::configuration::Cell("rejected"), reason: k::configuration::Cell(reason), .. }: LedgerSubmit,
+    k::cells! { k: k::configuration::KCell(), outcome: k::configuration::Cell("rejected"), reason: k::configuration::Cell(reason), .. }: LedgerSubmit,
 ) -> k::Term<string::String> {
     reason
 }
@@ -121,20 +139,71 @@ pub fn rejected(
 #[k::function(partial, internal)]
 pub fn PlanSubmission(
     digest: k::Term<Bytes>, inputs: k::Term<List<OutputRef>>, outputs: k::Term<List<OutputSnapshot>>,
-    admin: k::Term<Bool>, published: k::Term<Map<Bytes, List<OutputSnapshot>>>,
+    nonces: k::Term<Map<Bytes, Int>>, required_signers: k::Term<Set<Int>>,
+    signers: k::Term<List<Bytes>>, admin: k::Term<Bytes>, published: k::Term<Map<Bytes, PublishedTransaction>>,
     live: k::Term<Map<OutputRef, LiveOutput>>, tips: k::Term<Map<OutputRef, OutputRef>>,
+    account_nonces: k::Term<Map<Bytes, Int>>,
 ) -> k::Term<SubmissionResult> {
-    if list::size(inputs) == 0 {
-        Decision::Rejected("inputs-empty")
+    if !ValidDigest(digest) {
+        Decision::Rejected("invalid-transaction-digest")
+    } else if set::size(required_signers) != 0 {
+        Decision::Rejected("input-unauthorized")
+    } else if !string::eq(NonceCoverage(signers, nonces), "") {
+        Decision::Rejected(NonceCoverage(signers, nonces))
+    } else if !string::eq(InputWidths(inputs, 0), "") {
+        Decision::Rejected(InputWidths(inputs, 0))
+    } else if !string::eq(OutputWidths(outputs, 0), "") {
+        Decision::Rejected(OutputWidths(outputs, 0))
     } else if set::size(set::from_list(inputs)) != list::size(inputs) {
         Decision::Rejected("input-duplicate")
     } else if !UniqueContinuations(outputs, 0, set::empty()) {
         Decision::Rejected("output-input-duplicate")
     } else if map::in_keys(digest, published) {
         Decision::Rejected("already-exists")
+    } else if !string::eq(NonceFreshness(signers, nonces, account_nonces, 0), "") {
+        Decision::Rejected(NonceFreshness(signers, nonces, account_nonces, 0))
     } else {
-        PlanOutputs(digest, outputs, 0, ResolveInputs(inputs, 0, admin, Spending::Resolved([], live, tips)))
+        PlanOutputs(digest, outputs, 0, ResolveInputs(inputs, 0,
+            set::contains(admin, set::from_list(signers)), Spending::Resolved([], live, tips)))
     }
+}
+
+#[k::function(partial)]
+fn InputWidths(inputs: k::Term<List<OutputRef>>, index: k::Term<Int>) -> k::Term<string::String>;
+
+k::equations! {
+    for InputWidths;
+    #[k::requires(index == list::size(inputs))]
+    all_references_valid: (inputs, index) => "";
+    #[k::requires(index < list::size(inputs))]
+    validate_reference: (inputs, index) =>
+        ReferenceWidth(inputs, index, ReferenceError(list::get(inputs, index)));
+}
+
+#[k::function(partial)]
+fn ReferenceWidth(
+    inputs: k::Term<List<OutputRef>>, index: k::Term<Int>, error: k::Term<string::String>,
+) -> k::Term<string::String> {
+    if string::eq(error, "") { InputWidths(inputs, index + 1) } else { error }
+}
+
+#[k::function(partial)]
+fn OutputWidths(outputs: k::Term<List<OutputSnapshot>>, index: k::Term<Int>) -> k::Term<string::String>;
+
+k::equations! {
+    for OutputWidths;
+    #[k::requires(index == list::size(outputs))]
+    all_snapshots_valid: (outputs, index) => "";
+    #[k::requires(index < list::size(outputs))]
+    validate_snapshot: (outputs, index) =>
+        SnapshotWidth(outputs, index, SnapshotError(list::get(outputs, index)));
+}
+
+#[k::function(partial)]
+fn SnapshotWidth(
+    outputs: k::Term<List<OutputSnapshot>>, index: k::Term<Int>, error: k::Term<string::String>,
+) -> k::Term<string::String> {
+    if string::eq(error, "") { OutputWidths(outputs, index + 1) } else { error }
 }
 
 #[k::function(partial, internal)]
@@ -160,8 +229,11 @@ k::equations! {
     for InspectContinuation;
     fresh: (Output::Snapshot(_, _, _, _, _, Origin::New()), outputs, index, seen) =>
         UniqueContinuations(outputs, index, seen);
-    reused_input: (Output::Snapshot(_, _, _, _, _, Origin::Continued(input)), outputs, index, seen) =>
-        !set::contains(input, seen) && UniqueContinuations(outputs, index, set::union(seen, set::item(input)));
+    #[k::requires(set::contains(input, seen))]
+    duplicate_input: (Output::Snapshot(_, _, _, _, _, Origin::Continued(input)), _, _, seen) => false;
+    #[k::requires(!set::contains(input, seen))]
+    unique_input: (Output::Snapshot(_, _, _, _, _, Origin::Continued(input)), outputs, index, seen) =>
+        UniqueContinuations(outputs, index, set::union(seen, set::item(input)));
 }
 
 #[k::function(partial, internal)]
@@ -184,7 +256,7 @@ pub fn RemoveOutput(
 
 k::equations! {
     for ResolveInputs;
-    rejected: (_, _, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
+    rejected_input_plan: (_, _, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
     #[k::requires(index < list::size(inputs))]
     next_input: (inputs, index, admin, Spending::Resolved(spent, live, tips)) =>
         ResolveInputs(inputs, index + 1, admin, Spend(list::get(inputs, index), admin, Spending::Resolved(spent, live, tips)));
@@ -213,10 +285,10 @@ k::equations! {
 
 k::equations! {
     for RemoveOutput;
-    spend_input: (reference, Live::Output(coroutine, output), Spending::Resolved(spent, live, tips)) =>
-        Spending::Resolved(list::concat(spent, list::item(Live::Output(coroutine, output))),
+    spend_input: (reference, Live::Unspent(coroutine, output), Spending::Resolved(spent, live, tips)) =>
+        Spending::Resolved(list::concat(spent, list::item(Live::Unspent(coroutine, output))),
             map::remove(live, reference), map::remove(tips, coroutine));
-    earlier_rejection: (_, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
+    failed_before_remove: (_, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
 }
 
 #[k::function(partial, internal)]
@@ -241,7 +313,7 @@ pub fn WriteOutput(
 
 k::equations! {
     for PlanOutputs;
-    rejected: (_, _, _, Spending::Rejected(reason)) => Decision::Rejected(reason);
+    rejected_output_plan: (_, _, _, Spending::Rejected(reason)) => Decision::Rejected(reason);
     #[k::requires(index < list::size(outputs))]
     next_output: (digest, outputs, index, Spending::Resolved(spent, live, tips)) =>
         PlanOutputs(digest, outputs, index + 1,
@@ -266,18 +338,19 @@ k::equations! {
 
 k::equations! {
     for ContinueOutput;
+    #[k::requires(kequal::eq(contract, prior_contract) && string::eq(instance, prior_instance))]
     continued_identity: (reference, Output::Snapshot(contract, instance, methods, storage, modules, origin),
-        Live::Output(coroutine, Output::Snapshot(prior_contract, prior_instance, _, _, _, _)), state) =>
-        if kequal::eq(contract, prior_contract) && string::eq(instance, prior_instance) {
-            WriteOutput(reference, coroutine, Output::Snapshot(contract, instance, methods, storage, modules, origin), state)
-        } else {
-            Spending::Rejected("output-coroutine-mismatch")
-        };
+        Live::Unspent(coroutine, Output::Snapshot(prior_contract, prior_instance, _, _, _, _)), state) =>
+        WriteOutput(reference, coroutine, Output::Snapshot(contract, instance, methods, storage, modules, origin), state);
+    #[k::requires(!kequal::eq(contract, prior_contract) || !string::eq(instance, prior_instance))]
+    mismatched_continuation: (_, Output::Snapshot(contract, instance, _, _, _, _),
+        Live::Unspent(_, Output::Snapshot(prior_contract, prior_instance, _, _, _, _)), _) =>
+        Spending::Rejected("output-coroutine-mismatch");
 }
 
 k::equations! {
     for WriteOutput;
     publish_live_tip: (reference, coroutine, output, Spending::Resolved(spent, live, tips)) =>
-        Spending::Resolved(spent, map::update(live, reference, Live::Output(coroutine, output)), map::update(tips, coroutine, reference));
-    earlier_rejection: (_, _, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
+        Spending::Resolved(spent, map::update(live, reference, Live::Unspent(coroutine, output)), map::update(tips, coroutine, reference));
+    failed_before_publish: (_, _, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
 }

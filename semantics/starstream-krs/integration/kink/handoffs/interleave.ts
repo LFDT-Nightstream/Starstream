@@ -1,0 +1,334 @@
+import { isDeepStrictEqual } from "node:util";
+
+// Project an already checked guest execution into the interleaver's input.
+// The embedding supplies artifact identities and encodes committed values.
+export type Declaration = {
+  Declared: { module: string; kind: string; name: string };
+};
+type Callable = { Coordinator: { id: number; declaration: Declaration } } | { Utxo: { id: number } };
+export type Receiver = Callable | { Token: { id: number } };
+export type Capabilities = "End" | { Method: { name: string; rest: Capabilities } };
+type Storage = Record<string, unknown>;
+type Values = unknown[];
+type HostRequest = {
+  Call: {
+    id: number;
+    function: { Wit: { namespace: string; package: string; interface: string; name: string } };
+    arguments: Values;
+    result: unknown;
+  };
+};
+type HostReply = { Result: { id: number; value: unknown } } | { Failed: { id: number; reason: string } };
+export type InstanceEvent =
+  | { Enter: { process: Receiver; target: Declaration; arguments: Values } }
+  | { Call: { caller: Receiver; callee: Callable; target: Declaration; arguments: Values } }
+  | { Return: { process: Receiver; ty: unknown; value: unknown } }
+  | { Receive: { caller: Receiver; callee: Receiver; ty: unknown; value: unknown } }
+  | { Trap: { process: Receiver; kind: string } }
+  | { HostRequested: { process: Receiver; request: HostRequest } }
+  | { HostReplied: { process: Receiver; reply: HostReply } }
+  | { Load: { handle: number; resource: Declaration; storage: Storage; methods: Capabilities } }
+  | { Create: { caller: Receiver; handle: number; constructor: Declaration; arguments: Values } }
+  | { Write: { handle: number; field: string; value: unknown } }
+  | { Suspend: { handle: number; methods: Capabilities } }
+  | { Retire: { handle: number } }
+  | { DeclaredTokenLoaded: { id: number; index: number; declaration: Declaration; storage: Storage; owner: "Detached" | { Attached: { utxo: number } } } }
+  | { TokenMintStarted: { process: Receiver; id: number; index: number; constructor: Declaration; arguments: Values } }
+  | { TokenWrite: { id: number; field: string; value: unknown } }
+  | { TokenCallbackEntered: { caller: Receiver; id: number; index: number; operation: "Attach" | "Detach"; utxo: number } }
+  | { TokenAttached: { process: Receiver; id: number; index: number; destination: number } }
+  | { TokenDetached: { process: Receiver; id: number; index: number; source: number } };
+
+type Identity = readonly [number, number, number, number, number, number, number, number];
+type Word = number | bigint;
+export type Root = readonly [Word, Word, Word, Word];
+export type Step =
+  | { event: "set_storage"; kind: "utxo"; storage: Root; entry_handle: number }
+  | { event: "set_storage"; kind: { token: { interface: number } }; storage: Root; entry_handle: number }
+  | { event: "enter_call"; method: Identity; arguments: Root }
+  | { event: "call_coordinator"; script: Identity; arguments: Root }
+  | { event: "call_method"; resource: number; method: Identity; arguments: Root }
+  | { event: "assert_signed_by"; key: bigint }
+  | { event: "return" | "receive_call_result"; result: Root }
+  | { event: "yield_begin" }
+  | { event: "register_method"; method: Identity }
+  | { event: "get_storage"; storage: Root }
+  | { event: "mint" | "new_utxo" | "enter_constructor"; constructor: Identity; arguments: Root }
+  | { event: "enter_mint"; constructor: Identity; arguments: Root; interface: number }
+  | { event: "receive_new_resource_handle"; resource: number }
+  | { event: "attach"; token: number; destination: number }
+  | { event: "enter_attach"; interface: number; destination: number }
+  | { event: "get_token_storage"; interface: number; storage: Root };
+
+export interface ReplayEncoding {
+  target(declaration: Declaration): Identity;
+  capability(resource: Declaration, name: string): Identity;
+  arguments(target: Declaration, values: Values): Root;
+  result(type: unknown, value: unknown): Root;
+  storage(resource: Declaration, fields: ReadonlyMap<string, unknown>): Root;
+}
+
+type Resource = {
+  declaration: Declaration;
+  fields: Map<string, unknown>;
+  steps: Step[];
+  hasMethods: boolean;
+};
+
+export function methods(resource: Declaration, available: Capabilities, encoding: ReplayEncoding): Identity[] {
+  const selectors: Identity[] = [];
+  while (available !== "End") {
+    const { name, rest } = available.Method;
+    selectors.push(encoding.capability(resource, name));
+    available = rest;
+  }
+  return selectors;
+}
+
+export function inputCapabilities(selectors: Identity[]): Identity[] {
+  // The ledger stores a set of four u64 method words. Scope the sort and
+  // deduplication to preloads so future registrations keep their sequence.
+  const unique = new Map(selectors.map((selector) => [selector.join(","), selector]));
+  return [...unique.values()].sort((left, right) => {
+    for (let i = 0; i < left.length; i += 2) {
+      const order = left[i + 1] - right[i + 1] || left[i] - right[i];
+      if (order !== 0) return order;
+    }
+    return 0;
+  });
+}
+
+export function terminalGuestTrap(events: readonly InstanceEvent[]) {
+  return events.findLast((event): event is Extract<InstanceEvent, { Trap: unknown }> => "Trap" in event)?.Trap;
+}
+
+export class InterleaverRejection extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
+
+function signerKey({ arguments: args, result }: HostRequest["Call"]): bigint {
+  const [argument] = args;
+  if (args.length !== 1 || result !== "Unit" || !argument || typeof argument !== "object" || !("Record" in argument)) {
+    throw new Error("Expected one public-key record and a unit result for the ledger signer assertion");
+  }
+  const fields = (argument.Record as { fields?: unknown } | null)?.fields;
+  if (!Array.isArray(fields) || fields.length !== 1) {
+    throw new Error("Expected one field in the ledger public-key record");
+  }
+  const [value] = fields;
+  let key: bigint | undefined;
+  if (typeof value === "bigint") {
+    key = value;
+  } else if (typeof value === "number" && Number.isSafeInteger(value)) {
+    key = BigInt(value);
+  } else if (JSON.isRawJSON(value) && /^-?\d+$/.test(value.rawJSON)) {
+    key = BigInt(value.rawJSON);
+  } else if (value && typeof value === "object" && "$int" in value &&
+      typeof value.$int === "string" && /^(0|[1-9]\d*)$/.test(value.$int)) {
+    // KRS uses a tagged decimal for an Int beyond i64 at RuntimeValue.
+    key = BigInt(value.$int);
+  }
+  if (key === undefined || key < 0n || key > 0xffff_ffff_ffff_ffffn) {
+    throw new Error("Expected an exact u64 signer key");
+  }
+  return key;
+}
+
+export function observeSignerAssertions(events: readonly InstanceEvent[]) {
+  const requests = new Set<number>();
+  const pending = new Map<number, { process: Receiver; key: bigint }>();
+  const answered = new Map<number, bigint>();
+
+  for (const event of events) {
+    if ("HostRequested" in event) {
+      const { process, request: { Call } } = event.HostRequested;
+      const { id, function: { Wit: target } } = Call;
+      if (requests.has(id)) throw new Error(`Reused host request ID ${id}`);
+      requests.add(id);
+      if (target.namespace === "starstream" && target.package === "std" && target.interface === "ledger" &&
+          target.name === "assert-transaction-signed-by") {
+        pending.set(id, { process, key: signerKey(Call) });
+      }
+    } else if ("HostReplied" in event) {
+      const { process, reply } = event.HostReplied;
+      const id = "Result" in reply ? reply.Result.id : reply.Failed.id;
+      if (!requests.has(id)) throw new Error(`Reply before host request ${id}`);
+      if (answered.has(id)) throw new Error(`Repeated reply for ledger signer request ${id}`);
+      const assertion = pending.get(id);
+      if (assertion === undefined) continue;
+      if (!isDeepStrictEqual(process, assertion.process) || !("Result" in reply) || reply.Result.value !== "Unit") {
+        throw new Error(`Ledger signer request ${id} needs a successful unit reply from its process`);
+      }
+      pending.delete(id);
+      answered.set(id, assertion.key);
+    }
+  }
+  if (pending.size > 0) throw new Error("Missing reply for a ledger signer assertion");
+  const required_signers = [...new Set(answered.values())].sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+  return { answered, required_signers };
+}
+
+export function projectInstanceObservations(
+  events: readonly InstanceEvent[],
+  encoding: ReplayEncoding,
+): { required_signers: bigint[] } & ({ instances: Step[][]; input_methods: Identity[][] } | { unavailable: string }) {
+  // Replay transactions end with a returned root. Trap details remain guest evidence.
+  if (terminalGuestTrap(events)) return { unavailable: "guest trapped", required_signers: [] };
+  // Resolve replies before placing assertions at their request positions.
+  const { answered, required_signers } = observeSignerAssertions(events);
+
+  const root: Step[] = [];
+  const inputMethods: Identity[][] = [];
+  const loaded = new Map<number, Resource>();
+  const coordinators = new Map<number, Step[]>([[0, root]]);
+  const newInstances: Step[][] = [];
+
+  function resource(handle: number) {
+    const input = loaded.get(handle);
+    if (!input) throw new Error(`Unknown UTXO handle ${handle}`);
+    return input;
+  }
+
+  function trace(process: Receiver) {
+    if ("Utxo" in process) return resource(process.Utxo.id).steps;
+    if ("Token" in process) throw new Error("Token process outside the loaded-UTXO replay slice");
+    const steps = coordinators.get(process.Coordinator.id);
+    if (!steps) throw new Error(`Unknown coordinator instance ${process.Coordinator.id}`);
+    return steps;
+  }
+
+  for (const event of events) {
+    if ("Load" in event) {
+      const { handle, resource: declaration, storage, methods: capabilities } = event.Load;
+      if (loaded.has(handle)) throw new Error(`Duplicated hydrated UTXO handle ${handle}`);
+      const fields = new Map(Object.entries(storage));
+      const selectors = inputCapabilities(methods(declaration, capabilities, encoding));
+      const steps: Step[] = [{
+        event: "set_storage", kind: "utxo", storage: encoding.storage(declaration, fields), entry_handle: handle,
+      }];
+      loaded.set(handle, { declaration, fields, steps, hasMethods: selectors.length > 0 });
+      inputMethods.push(selectors);
+    } else if ("Call" in event) {
+      const { caller, callee, target, arguments: values } = event.Call;
+      const method = encoding.target(target);
+      const args = encoding.arguments(target, values);
+      if ("Coordinator" in callee) {
+        const { id } = callee.Coordinator;
+        if (coordinators.has(id)) throw new Error(`Reused coordinator instance ${id}`);
+        const steps: Step[] = [];
+        coordinators.set(id, steps);
+        newInstances.push(steps);
+        trace(caller).push({ event: "call_coordinator", script: method, arguments: args });
+      } else {
+        resource(callee.Utxo.id);
+        trace(caller).push({ event: "call_method", resource: callee.Utxo.id, method, arguments: args });
+      }
+    } else if ("Enter" in event) {
+      const { process, target, arguments: values } = event.Enter;
+      trace(process).push({ event: "enter_call", method: encoding.target(target), arguments: encoding.arguments(target, values) });
+    } else if ("Return" in event) {
+      const { process, ty, value } = event.Return;
+      trace(process).push({ event: "return", result: encoding.result(ty, value) });
+    } else if ("Receive" in event) {
+      const { caller, ty, value } = event.Receive;
+      trace(caller).push({ event: "receive_call_result", result: encoding.result(ty, value) });
+    } else if ("HostRequested" in event) {
+      const { process, request: { Call: { id } } } = event.HostRequested;
+      const key = answered.get(id);
+      if (key === undefined) return { unavailable: "guest host request outside the replay slice", required_signers };
+      trace(process).push({ event: "assert_signed_by", key });
+    } else if ("HostReplied" in event) {
+      // The matching reply authorizes the assertion at the host request.
+      if (!("Result" in event.HostReplied.reply) || !answered.has(event.HostReplied.reply.Result.id)) {
+        return { unavailable: "guest host reply outside the replay slice", required_signers };
+      }
+    } else if ("Write" in event) {
+      const { handle, field, value } = event.Write;
+      resource(handle).fields.set(field, value);
+    } else if ("Suspend" in event) {
+      const { handle, methods: capabilities } = event.Suspend;
+      const input = resource(handle);
+      const selectors = methods(input.declaration, capabilities, encoding);
+      input.steps.push({ event: "yield_begin" }, ...selectors.map((method) => ({ event: "register_method" as const, method })));
+      input.hasMethods = selectors.length > 0;
+    } else if ("Retire" in event) {
+      const input = resource(event.Retire.handle);
+      input.steps.push({ event: "yield_begin" });
+      input.hasMethods = false;
+    } else {
+      // This projection handles already hydrated UTXOs and imported coordinators.
+      return { unavailable: "guest event outside the loaded-UTXO replay slice", required_signers };
+    }
+  }
+
+  for (const { declaration, fields, steps, hasMethods } of loaded.values()) {
+    if (hasMethods) steps.push({ event: "get_storage", storage: encoding.storage(declaration, fields) });
+  }
+  return {
+    instances: [root, ...[...loaded.values()].map(({ steps }) => steps), ...newInstances],
+    input_methods: inputMethods,
+    required_signers,
+  };
+}
+
+export function runInterleaver(
+  oracle: string,
+  projection: {
+    instances: readonly (readonly unknown[])[];
+    input_methods: readonly (readonly unknown[])[];
+    input_token_owners?: readonly number[];
+  },
+  verify: boolean,
+) {
+  const { instances, input_methods, input_token_owners } = projection;
+  const result = Bun.spawnSync([oracle, "--interleave"], {
+    stdin: Buffer.from(stringifyInterleaverJson({ instances, input_methods, input_token_owners, verify })),
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  if (result.exitCode !== 0) throw new Error(result.stderr.toString().trim());
+  // The output includes the statement's exact commitment words.
+  const answer = parseInterleaverJson(result.stdout.toString());
+  if (typeof answer.rejection === "string") throw new InterleaverRejection(answer.rejection);
+  return answer;
+}
+
+export type ReplayCapture = {
+  instances: readonly (readonly unknown[])[];
+  steps: readonly unknown[];
+  statement: {
+    inputs: readonly { methods: readonly unknown[] }[];
+    input_tokens: readonly { owner: number }[];
+  };
+  coordinators: readonly number[];
+  utxos: readonly number[];
+  tokens: readonly number[];
+};
+
+export function checkCapturedReplay(oracle: string, capture: ReplayCapture) {
+  const input = {
+    instances: capture.instances,
+    input_methods: capture.statement.inputs.map(({ methods }) => methods),
+    input_token_owners: capture.statement.input_tokens.map(({ owner }) => owner),
+  };
+  const result = runInterleaver(oracle, input, true);
+  for (const key of ["steps", "statement", "coordinators", "utxos", "tokens"] as const) {
+    if (!isDeepStrictEqual(capture[key], result[key])) {
+      throw new Error(`Re-interleaving the capture changed its ${key}`);
+    }
+  }
+  return { input, result };
+}
+
+export function parseInterleaverJson(output: string) {
+  return JSON.parse(output, (_key, value, context) =>
+    typeof value === "number" && !Number.isSafeInteger(value) && /^-?\d+$/.test(context.source)
+      ? BigInt(context.source)
+      : value);
+}
+
+export function stringifyInterleaverJson(value: unknown) {
+  return JSON.stringify(value, (_key, item) => typeof item === "bigint" ? JSON.rawJSON(item.toString()) : item);
+}

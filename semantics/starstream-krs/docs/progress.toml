@@ -1,0 +1,356 @@
+# Update the work state when work is assigned, held, parked, or verified.
+# The package gates in semantics-roadmap.toml determine implementation scope.
+
+[[package]]
+id = "syntax"
+state = "working"
+assignment = "Public tuple binding syntax with plain and mutable controls"
+focus = "All 194 original parser comparisons, 40 original Wasm source AST comparisons, and seven parser mutation corpora passed locked. Pinned Rust exposes the original helper's operand range through provenance. Typed Wasm term and scanner ranges remain open."
+
+[[package]]
+id = "typed-ast"
+state = "on hold"
+focus = "All 40 original single-file Wasm fixtures and eight original workspaces passed selected checked-artifact comparisons. Ten ordinary sources, five effect sources and two enum sources also agree on selected body or declaration facts."
+shared_corpora = ["typecheck/kink", "typecheck/kink/handoffs", "typecheck/kink/named-variants", "typecheck/kink/integer-inference"]
+
+[[package]]
+id = "typecheck"
+state = "working"
+assignment = "Public tuple checking and warning observations"
+focus = "The latest locked replay has 163 original acceptance agreements. Eight imported ABI exposure cases pass live locked. Exact checked-body observations now include both explicit return branches and the independent i64 helper in multiple_functions.star."
+
+[[package]]
+id = "interpret"
+state = "on hold"
+focus = "Six original effect cases agree on all 24 phase roots. Both same-instance resource callback cases passed locked for events and staged methods. After rejection, native getter refusal and KRS temporary state are recorded separately."
+
+[[package]]
+id = "integration"
+state = "working"
+assignment = "Locate the attached-token transfer cutoff in native trace capture and replay"
+focus = "The original Score HTTP replay, live Spinner output, and detached-token entry storage agree. Linked external Score now passes a required native comparison for the attested components with exact checked source companions."
+
+[[package]]
+id = "starstream-ledger-krs"
+state = "on hold"
+focus = "All five registered ledger selectors have scoped agreement. The integrated checkpoint and funding refresh cover 30 native comparisons, 64 query obligations, and 14 authored mutants. The updated funding report counts 77 covered and 150 open obligations."
+
+[[package]]
+id = "starstream-interleaving-krs"
+state = "on hold"
+focus = "Pinned Quint replayed four coordinator histories, rejected three altered identities, and agreed with live KRS on the skipped scope owner and all 16 effect-route events across the two exact effect-scope executions. The pinned replay has no detach transition."
+
+[[package]]
+id = "cardano-ledger-krs"
+state = "verified"
+parked_corpora = ["../cardano-ledger-krs/kink"]
+focus = "The typed guest has five locked comparisons and five pattern hits. Two native rejection observations and three patterns verify the host-reply cases, and both authored mutants were killed. The legacy scratch comparison invoked the parked emitter through its existing adapter. The current replay uses the typed guest and host-rejection corpora."
+
+[[package]]
+id = "emit-wasm"
+directory = "emit-wasm"
+state = "parked"
+focus = "Outside the implementation scope. Existing code, comparison manifests, and locks are displayed for review."
+
+[shared_assignment]
+name = "Original module-checker assertions"
+state = "verified"
+focus = "Eleven of eleven original variants have saved agreement. The recovery checkpoint preserves a broken dependency's declared export and reports the importer's missing name. The final case reports the hidden prelude Option namespace."
+
+[[verification]]
+id = "corpus"
+state = "working"
+focus = "All 398 in-scope baseline Rust selectors are registered, and 388 have saved scoped agreement. All 48 original Wasm fixtures have independent source and selected checker comparisons. The two aggregate wrappers still have open checker assertions. All 18 target selectors are registered."
+evidence = "docs/wasm-snapshot-assertion-audit.md"
+
+[[verification]]
+id = "hill-climb"
+state = "working"
+focus = "The six ledger Tier-one reports record 595 covered and 821 open obligation occurrences. The checkpoint and funding refresh passed 64 queries and all 14 authored mutants. The brace and imported yield batches passed ordinary locked replay with six authored kills. KINK's verify-only mode has a documented named-projection refusal."
+evidence = "interpret/kink/overflow/hill-climb/kink.lock"
+
+[[verification]]
+id = "agreement"
+state = "working"
+focus = "All 435 native core tests freshly passed at the target pin with the same selectors as the earlier census. All twenty original embedded tests have saved independent agreement for their named observations. The aggregate has nine open obligations and two pending native proof selectors."
+evidence = "docs/parity-inventory.toml"
+
+[[handoff]]
+artifact = "Public method signatures at the ledger boundary"
+from = "typecheck"
+to = "starstream-ledger-krs"
+state = "verified"
+detail = "Two original sources agree on checked and emitted component method shapes. The ledger policy consumes a typed method descriptor from the validated component."
+evidence = "typecheck/kink/ledger-public-methods/kink.lock"
+
+[[handoff]]
+artifact = "UTXO allocation and finalization observations"
+from = "interpret"
+to = "starstream-interleaving-krs"
+state = "verified"
+detail = "The independent KRS scan consumes the guest lifecycle and checkpoints. It agrees on the original ordered UTXO storage and ABI reads, skips the consumed slot, and rejects two malformed getter histories."
+evidence = "../starstream-interleaving-krs/kink/utxo-finalization/kink.lock"
+
+[[handoff]]
+artifact = "Token source AST"
+from = "syntax"
+to = "typecheck"
+state = "verified"
+detail = "Token declarations from the original sources are available to the checker. The syntax lane can extend other grammar coverage independently."
+evidence = "typecheck/kink/kink.lock"
+
+[[handoff]]
+artifact = "Checked token declarations and calls"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The guest consumes checked token fields, lifecycle bodies, and typed mint and burn calls."
+evidence = "interpret/kink/tokens/kink.lock"
+
+[[handoff]]
+artifact = "Resolved ABI identity and method order at yield"
+from = "typed-ast"
+to = "interpret"
+state = "verified"
+detail = "The checker and guest share declaration identities in yield and implementation records. Eight static comparisons passed locked. Four source-backed guest cases agree with native method registration order, including three successive suspensions."
+evidence = "interpret/kink/abi-exposure/kink.lock"
+
+[[handoff]]
+artifact = "Private UTXO helper identity and lexical calls"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked artifact distinguishes shadowing helpers. The guest keeps the calling UTXO for storage reads and resumes through the lexical caller."
+evidence = "interpret/kink/graph/private-utxo-methods/kink.lock"
+
+[[handoff]]
+artifact = "Minted-token guest trace"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "The original payment modules produce matching native and KRS output identity, owner, and logical storage after replay."
+evidence = "integration/kink/token-replay/kink.lock"
+
+[[handoff]]
+artifact = "Effect-handler search and instance traces"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "Pinned native and KRS traces agree on the skipped scope, ordered handler identities, and instance counts for three original source variants."
+evidence = "integration/kink/effect-scope-walk/kink.lock"
+
+[[handoff]]
+artifact = "Checked identity and storage layout for hydrated tokens"
+from = "typed-ast"
+to = "interpret"
+state = "verified"
+detail = "The interpreter validates supplied storage and ownership against the checked declaration, then executes its linked callbacks."
+evidence = "interpret/kink/tokens/kink.lock"
+
+[[handoff]]
+artifact = "Loaded-token guest trace"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "Separate native and KRS executions from the original payment and token source agree on callback storage, recipient, attachment, and execution-only replay."
+evidence = "integration/kink/loaded-token-replay/kink.lock"
+
+[[handoff]]
+artifact = "Checked named and unit variant patterns"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checker publishes constructor indices and field slots. Guest execution passes both original arms against Wasmtime."
+evidence = "interpret/kink/source-execution/kink.lock"
+
+[[handoff]]
+artifact = "Mixed loaded and minted token statement"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "Native and KRS traces yield the same two token IDs, owner, storage, and separate process indices after Quint replay."
+evidence = "integration/kink/mixed-token-replay/kink.lock"
+
+[[handoff]]
+artifact = "Transfer between existing and new token owners"
+from = "interpret"
+to = "integration"
+state = "waiting"
+detail = "The runtime lock agrees through detach and reattach. The projection stops at the exact detach callback entry. Pinned proving templates and Quint lack the owner-clearing transition needed to replay it."
+evidence = "integration/kink/loaded-token-transfer/kink.lock"
+
+[[handoff]]
+artifact = "Published transaction with ordered application events"
+from = "starstream-ledger-krs"
+to = "integration"
+state = "verified"
+detail = "The client, submit and read facets preserve ordered events and reject stale nonces atomically. The pinned native test observes the stored transaction response."
+evidence = "../starstream-ledger-krs/kink/native-evidence.toml"
+
+[[handoff]]
+artifact = "Checked constructor signature and guest argument root"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "The pinned native test passed. Six checked signatures and actual guest argument roots agree word for word with the native observers."
+evidence = "integration/kink/constructor-identity/kink.lock"
+
+[[handoff]]
+artifact = "Trapped attempt and persistent input snapshots"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "Both attempts retain the buffered event as a diagnostic and resolve the original counts again after the trap stops assembly. The native failed-store getter is trapped."
+evidence = "integration/kink/handoffs/kink.lock"
+
+[[handoff]]
+artifact = "Typed tuple pattern and return shape"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked pattern assigns a typed projection and slot to each member. The native and KRS guests agree on the destructured sum and nested return shape."
+evidence = "interpret/kink/source-execution/kink.lock"
+
+[[handoff]]
+artifact = "Saved UTXO continuation"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checker requires a suspended method for resume. The guest resumes the same instance at its next yield and preserves the updated storage."
+evidence = "typecheck/kink/resume-scope/README.md"
+
+[[handoff]]
+artifact = "Declared statement with guest input and output lineage"
+from = "integration"
+to = "starstream-ledger-krs"
+state = "verified"
+detail = "Both original guest handoffs bind statement outputs to the corresponding UTXO input. The locked negative rejects a swapped input index."
+evidence = "../starstream-ledger-krs/kink/statement/kink.lock"
+
+[[handoff]]
+artifact = "Checked scalar match"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checker validates literal width, reachability, and exhaustiveness. The interpreter consumes an assigned scrutinee and the checked arm bodies."
+evidence = "interpret/kink/source-execution/kink.lock"
+
+[[handoff]]
+artifact = "Ordered UTXO source members"
+from = "syntax"
+to = "typecheck"
+state = "verified"
+detail = "The live syntax and checker traverse each member in source order. Five checked artifacts agree with native, and both checkers reject a forward storage reference."
+evidence = "typecheck/kink/ordered-utxo/kink.lock"
+
+[[handoff]]
+artifact = "Resolved named import"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked initializer preserves the original module and declaration identity through a local alias. The runtime comparison also verifies lexical shadowing."
+evidence = "typecheck/kink/name-resolution/README.md"
+
+[[handoff]]
+artifact = "Compiled Wasm dependency"
+from = "syntax"
+to = "typecheck"
+state = "verified"
+detail = "The original entry and workspace graphs and an alias case agree with native on the opaque binary bytes, canonical artifact ID, and dependency order."
+evidence = "syntax/kink/module-graph-upstream/wasm/kink.lock"
+
+[[handoff]]
+artifact = "Resolved compiled Wasm call"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The interpreter preserves artifact and export identity and exact unsigned replies. All three original source tests agree with native after the checker derives the signature from the imported binary."
+evidence = "interpret/kink/host/hash-preimage/kink.lock"
+
+[[handoff]]
+artifact = "Token getter replay checkpoint"
+from = "integration"
+to = "starstream-interleaving-krs"
+state = "verified"
+detail = "Both exact native checkpoint cases agree on the next cursor or a disabled getter. The same declared output and getter input are preserved across the ownership change."
+evidence = "../starstream-interleaving-krs/kink/token-finalization/kink.lock"
+
+[[handoff]]
+artifact = "Public UTXO method body"
+from = "syntax"
+to = "typecheck"
+state = "verified"
+detail = "The source AST retains the braced block for both empty and nonempty method bodies. The checker consumes it and reports the original wrong-argument diagnostic after an empty method parses."
+evidence = "syntax/kink/resource-declarations/public-methods/kink.lock"
+
+[[handoff]]
+artifact = "Concrete UTXO-valued script result"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked return carries its declaration identity. The original source completes with that handle retired on a matching preimage, retained with storage and its method on an unconsumed output, and trapped on a mismatch."
+evidence = "interpret/kink/host/hash-preimage/kink.lock"
+
+[[handoff]]
+artifact = "Imported UTXO constructor and method targets"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked Counter constructor and method keep the declaration identity from counter.star. The original workspace test completes and emits 42 in both runtimes."
+evidence = "typecheck/kink/name-resolution/named-utxo/kink.lock"
+
+[[handoff]]
+artifact = "Checked record-valued helper result"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked result preserves declared record field order and the caller receives the record value. Both runtimes return 29. The tuple regression preserves the existing checked tuple shape."
+evidence = "typecheck/kink/name-resolution/record-returns/kink.lock"
+
+[[handoff]]
+artifact = "Ordered storage in the guest"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checked graph and native guest agree on the fields and method results produced by the original interleaved storage source and actions."
+evidence = "interpret/kink/source-execution/kink.lock"
+
+[[handoff]]
+artifact = "Erased UTXO result"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "Three checks exercise returned handles on the original source. The appended embedded control independently compares four suspended outputs without public methods."
+evidence = "interpret/kink/graph/utxo-erasure/kink.lock"
+
+[[handoff]]
+artifact = "Coordinator calls and fresh instances"
+from = "interpret"
+to = "integration"
+state = "waiting"
+detail = "Three native and KRS traces agree on runtime boundaries, script identity, and results. Native entry and finalization commitments and proof assertions remain open."
+evidence = "interpret/kink/coordinator-calls/kink.lock"
+
+[[handoff]]
+artifact = "Active host resource calls and checkpoint restoration"
+from = "typed-ast"
+to = "interpret"
+state = "verified"
+detail = "The embedding uses checked member signatures and selected component visibility. The original native constructor and first score getter after fresh hydration matched live KRS."
+evidence = "integration/kink/score-runtime/load-prefix/kink.lock"
+
+[[handoff]]
+artifact = "Retained terminal host resource checkpoint"
+from = "interpret"
+to = "integration"
+state = "verified"
+detail = "Both post-finish score getters return the same typed values from retained and freshly restored terminal data. Both runtimes observe unchanged storage and no new events. Source resource calls preserve their rejection after retirement."
+evidence = "integration/kink/score-runtime/load-terminal/kink.lock"
+
+[[handoff]]
+artifact = "Proof verification against the declared statement"
+from = "starstream-ledger-krs"
+to = "integration"
+state = "waiting"
+detail = "The pre-proof declaration and changed-storage rejection are verified. The native test for proof verification compiles and awaits CI execution."
+evidence = "../starstream-ledger-krs/kink/statement/native-verification.toml"

@@ -1,0 +1,25 @@
+{
+  "cells": {
+    "callbacks": [
+      {
+        "Detach": {
+          "count": 0,
+          "holder": 0,
+          "token": 0
+        }
+      },
+      {
+        "Attach": {
+          "count": 1,
+          "holder": 1,
+          "token": 0
+        }
+      }
+    ],
+    "final_owner": 1,
+    "initial_owner": 0,
+    "token_final": 1,
+    "token_initial": 1
+  },
+  "end": "final"
+}

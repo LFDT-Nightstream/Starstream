@@ -1,0 +1,103 @@
+{
+  "Assemble": {
+    "inputs": [
+      {
+        "Hydrated": {
+          "reference": {
+            "Genesis": {
+              "index": 0
+            }
+          },
+          "handle": 12,
+          "snapshot": {
+            "$data-file": "input-a.json"
+          }
+        }
+      },
+      {
+        "Hydrated": {
+          "reference": {
+            "Genesis": {
+              "index": 1
+            }
+          },
+          "handle": 5,
+          "snapshot": {
+            "$data-file": "input-b.json"
+          }
+        }
+      }
+    ],
+    "outcome": {
+      "Returned": {
+        "outputs": [
+          {
+            "Observed": {
+              "handle": 5,
+              "snapshot": {
+                "Snapshot": {
+                  "contract": {
+                    "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+                  },
+                  "instance": "counter",
+                  "methods": {
+                    "$set": [
+                      {
+                        "Hash": {
+                          "first": {
+                            "$int": "6595171909506467989"
+                          },
+                          "second": {
+                            "$int": "10260866882792841094"
+                          },
+                          "third": {
+                            "$int": "14471280992724212094"
+                          },
+                          "fourth": {
+                            "$int": "1672720962324266900"
+                          }
+                        }
+                      },
+                      {
+                        "Hash": {
+                          "first": {
+                            "$int": "18236801192180751998"
+                          },
+                          "second": {
+                            "$int": "3273890352309065231"
+                          },
+                          "third": {
+                            "$int": "3729828498835407705"
+                          },
+                          "fourth": {
+                            "$int": "7442122955733531148"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "storage": {
+                    "$hex": "013e012802"
+                  },
+                  "modules": [],
+                  "input": "New"
+                }
+              }
+            }
+          }
+        ],
+        "events": [
+          {
+            "Event": {
+              "abi": "counter-api",
+              "name": "updated",
+              "payload": {
+                "$hex": "0b"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

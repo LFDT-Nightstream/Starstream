@@ -1,6 +1,12 @@
 # Starstream KRS semantics
 
-[Target architecture for review](docs/architecture.html#review) defines package ownership, handoffs, and the decisions to make before fan-out. [Transaction composition](docs/architecture.html#composition) shows the proposed shared fixture. [Traces and refinement](docs/architecture.html#traces) distinguishes KRS observations, interleaving replay, and native proving. [Editor tooling](docs/architecture.html#editor-tooling) covers the compiler AST and Tree-sitter grammars.
+The [package and KINK progress report](docs/progress.html) shows current work assignments, which artifact each downstream task depends on, parked packages, and saved verdicts down to individual cases.
+Packages sharing an assignment appear in the same lane count. The separate live-run count shows tracked KINK processes at report generation time.
+Run `bun progress.ts` to refresh the page from the roadmap, [`docs/progress.toml`](docs/progress.toml), and KINK locks.
+To record a new KINK run on that page, use `KRS="$KRS" bun progress.ts run typecheck typecheck/diagnostics-kink/parity compare --locked`.
+
+The [package dependency map](docs/architecture.html#package-order) shows the native and KRS transaction paths, the artifacts they pass, and the order for verifying their handoffs.
+The architecture page shows what runs today, which pieces are composed outside the KRS rules, and which boundaries remain open. [Current architecture](docs/architecture.html#review) · [Rules and adapters](docs/architecture.html#adapter-boundary) · [Transaction composition](docs/architecture.html#composition) · [Traces and refinement](docs/architecture.html#traces) · [Editor tooling](docs/architecture.html#editor-tooling)
 
 The [Starstream integration machine](integration/src/lib.rs) embeds the interpreter’s guest state and drives execution cases.
 Its shared [evaluator](interpret/src/runtime.rs) runs scripts, helper functions, and UTXO methods with the same instructions and call frames.
@@ -27,6 +33,20 @@ bun syntax/run.ts ../../starstream-to-wasm/tests/inputs/add.star |
 The interpreter corpus regenerates its input artifacts from the same source fixtures through the first two stages.
 The checked artifact comparison and interpreter comparison are separate from the root integration corpus.
 
+### What the corpus verifies
+
+The [independent diagnostic comparison](typecheck/diagnostics-kink/parity/FLOW.toml) starts from Starstream source and runs the standalone KRS parser and checker.
+The [checked source execution flow](interpret/kink/source-execution/FLOW.toml) also passes the checker output to the interpreter.
+The [transaction handoff](integration/kink/handoffs/FLOW.toml) elaborates a source graph before invoking the interpreter and ledger client.
+
+The [legacy integration corpus](integration/kink/FLOW.toml) can elaborate source directly to an execution image or load an image from a fixture.
+Its [acceptance flow](typecheck/acceptance-kink/FLOW.toml) also uses the older source elaborator.
+These flows preserve compatibility and runtime evidence while their cases move to the standalone pipeline.
+The [effects corpus](interpret/kink/effects/README.md) runs embedded test declarations directly from a checked module graph.
+The [host corpus](interpret/kink/host/FLOW.toml) uses hand-authored typed programs to exercise request/reply behavior in isolation.
+The [diagnostic snapshot corpus](typecheck/diagnostics-kink/FLOW.toml) records native messages and source locations.
+Full parity requires the original source and the owning KRS stages wherever the assertion depends on those stages.
+
 ```sh
 KRS="$KRS" bun interpret/kink/generate.ts
 "$KRS" kink compare --corpus interpret/kink --locked --output text
@@ -43,8 +63,7 @@ Resource KINK cases feed the generated typed input to the integration wrapper, w
 The existing direct source-to-image adapter still handles the wider historical corpus during migration.
 The graph checker now preserves module identities, dependency-only imports, and selected contract entries in `TypedModuleGraph`.
 The interpreter accepts the graph directly and selects a declared entry.
-It exposes scripts from the selected module and its reachable helper modules.
-Named linking for cross-module calls and resource types, and graph input to the Wasm backend, remain open.
+It exposes scripts from the selected module and its reachable helper modules. Scalar calls within that component use resolved declaration identities. The scalar KRS Wasm prototype and its evidence are parked.
 The [module graph execution flow](interpret/kink/graph/FLOW.toml) compares the generated graph’s execution with the native compiler’s multi-file path.
 The [KINK implementation fixture input request](docs/kink-implementation-fixture-inputs.md) describes how to pair the native source bundle with a checked artifact without adding it to the checker or interpreter’s inputs.
 Use `bun typecheck/run.ts --entry <entry.star>` for the source-to-graph entry point or `bun typecheck/run.ts --graph` for the serialized source graph.
@@ -61,8 +80,8 @@ Pass a catalog with `bun typecheck/run.ts --wit <catalog.json> <source.star>`.
 The [Cardano binding catalog](../cardano-ledger-krs/starstream-wit-bindings.json) lives beside the Starstream language workspace.
 Each embedding supplies its own catalog and host replies.
 The handoff includes an aliased import, a discarded host result, and a returned host result.
-The generated execution comparison pairs the source-backed Cardano case with Wasmtime and compares the ordered host calls and script result using the same replies.
-Nested host calls and broader WIT signatures remain open.
+The current Cardano comparisons use the same inputs in the typed KRS guest and the pinned native component. They compare ordered host calls, script results and rejection. [Cardano interpreter cases](../cardano-ledger-krs/kink/interpreter/FLOW.toml) · [Host rejection](../cardano-ledger-krs/kink/host-rejection/FLOW.toml)
+Broader WIT signatures and guest re-entry through a host call remain open.
 The ledger client owns input reference lookup and transaction construction.
 The ledger server owns submission and persistent state.
 See the [client boundary](docs/architecture.html#transaction-mode).
@@ -99,7 +118,7 @@ The artifact includes parameter and local slots, inferred widths, mutable bindin
 The [typed artifact comparison](typecheck/kink/FLOW.toml) projects those fields, UTXO members, storage, and ABI names from the native typed AST.
 The checker reports forms outside the current artifact vocabulary as unsupported.
 `starstream-interpret:run` consumes the artifact directly.
-The scalar Wasm backend consumes the same artifact.
+The scalar Wasm backend consumes the same artifact and accepts the checked module graph for a selected contract.
 
 ```sh
 "$KRS" kink compare --corpus typecheck/kink --locked --output text
@@ -109,10 +128,12 @@ KRS="$KRS" bun typecheck/test-handoff.ts
 
 ## Wasm output
 
-The [Wasm package](emit-wasm/) consumes the shared scalar `TypedProgram` and emits core WebAssembly text and a WIT world.
+The [Wasm package](emit-wasm/) consumes a shared checked program or a selected contract from a `TypedModuleGraph` and emits core WebAssembly text and a WIT world.
 The Bun entry point uses `wasm-tools` to package and validate the component.
 The scalar backend lowers branches directly to structured Wasm and supports checked and wrapping arithmetic at all eight integer widths.
-The module graph, resource ABI, imports, and effects remain open in the Wasm backend.
+The scalar control corpus compares short-circuit expressions and loop scope across emitted Wasm, the KRS interpreter and the native compiler. [Control flow cases](emit-wasm/kink/scalar-control/README.md)
+The checked-graph corpus compares named calls to embedded helper scripts, direct exports from helper modules, and importer-relative dependencies. [Checked-graph flow](emit-wasm/kink/graph/README.md)
+Resource ABI, imports between independently emitted contracts, and effects remain open in the Wasm backend.
 
 ```sh
 KRS="$KRS" bun emit-wasm/build.ts ../../starstream-to-wasm/tests/inputs/add.star -o /tmp/add.wasm
@@ -135,13 +156,17 @@ The [upstream syntax corpus](syntax/kink/upstream/FLOW.toml) includes parser acc
 The [Bun importer](syntax/kink/upstream/generate-snapshots.ts) extracts source from upstream snapshots and places fragment tests inside a script so they can use the whole-file parser.
 The [upstream module-loader corpus](syntax/kink/module-graph-upstream/FLOW.toml) pins canonical imports, graph membership, contract entries, reachability, and resolution errors prior to typechecking.
 The [Tree-sitter sources](syntax/kink/tree-sitter-upstream/FLOW.toml) also exercise parser acceptance and rejection. The original concrete syntax trees remain linked from the migration map.
-The [upstream typecheck corpus](typecheck/kink/upstream/FLOW.toml) compares acceptance and pins the native single-file inference reports, diagnostics, and warnings.
+The [upstream typecheck corpus](typecheck/kink/upstream/FLOW.toml) independently compares acceptance.
+The [native typechecker snapshot corpus](typecheck/kink/upstream/native-snapshots/FLOW.toml) keeps the expected single-file inference reports, diagnostics, and warnings in Git.
+The [Bun importer](typecheck/kink/upstream/generate-snapshots.ts) regenerates those fixtures from the pinned upstream snapshots.
+KINK's `.kink-flow/` directories hold the local run cache. Keep the corpus manifests, expected snapshots, and `kink.lock` alongside the test sources.
 The [typechecking algorithm cases](typecheck/kink/algorithm-upstream/FLOW.toml) expose builtin package resolution, runtime signatures, and exhaustiveness through source-level witnesses.
 The [upstream workspace diagnostics corpus](typecheck/diagnostics-kink/upstream/FLOW.toml) preserves the native module-graph test workspaces. Its native observer stops after typechecking and records acceptance or the emitted diagnostics.
 The [upstream Wasm corpus](emit-wasm/kink/upstream/FLOW.toml) pins component WIT, core Wasm, expanded component metadata, and the codegen rejection from the native snapshots.
 The Wasm harness's [parser corpus](syntax/kink/wasm-upstream/FLOW.toml) pins the whole-program AST. Its [typechecker corpus](typecheck/diagnostics-kink/wasm-upstream/FLOW.toml) pins typed ASTs, inference traces, and type diagnostics.
 The [workspace graph corpus](syntax/kink/wasm-workspace-upstream/FLOW.toml) compares the recorded module count, topological order, contract entries, and import edges with their source spans.
 The [embedded test corpus](interpret/kink/upstream/FLOW.toml) pins ordered events, UTXO outputs, and runtime failures from the native snapshots. The migration map links these expectations to the corresponding source and test entry.
+The two aggregate native wrapper selectors have an assertion-by-assertion review of checked, open, and parked evidence. [Wasm snapshot assertion audit](docs/wasm-snapshot-assertion-audit.md)
 The hash-preimage cases take the prebuilt `target/wasm32-unknown-unknown/release/sha256lib.wasm` from the repository, with an optional `STARSTREAM_UPSTREAM_SHA256LIB` override. The native observer reports `could-not-apply` if the library is unavailable.
 The [native interpreter unit cases](interpret/kink/native-interpreter/FLOW.toml) encode the original typed arithmetic and local-assignment assertions as interpreter inputs.
 The [native host and proof corpus](interpret/kink/native-upstream/FLOW.toml) preserves upstream assertions by invoking individual Rust harness selectors through a KINK snapshot projection.
@@ -226,10 +251,41 @@ bun audit-upstream-assertions.ts /tmp/starstream-compare.json /tmp/starstream-qu
 ```
 
 The [parity inventory](docs/parity-inventory.toml) records canonical evidence and pending obligations. Historical cases remain available as source fixtures. [Archived verdicts](docs/legacy-execution.lock) · [Dependency roadmap](docs/semantics-roadmap.toml) · [Semantics review](docs/semantics-review.md)
+The roadmap pins the current native reference and defines completion gates for each package. The parity report identifies the earlier baseline used by the seed inventory while the native delta is reconciled.
+Run `bun parity-status.ts --require-complete` to enforce the inventory prerequisites for completion. Verify the package gates, recorded native defects, and the aggregate audit against scoped runs before closing the goal.
 Run `bun parity-status.ts --missing-historical` to list historical execution case IDs that lack a matching current execution verdict.
 
 The native baseline records how the scoped upstream suites ran at the pinned revision. Its census lists Rust harness outcomes, Wasm snapshot fixtures, and the embedded Starstream test entries they exercise. [Native baseline](docs/native-baseline.toml) · [Native test census](docs/native-test-census.toml)
 Run `bun native-census.ts <static-log> <runtime-log> [--boundary-log <path>]` to reconstruct the census from saved native test logs and the snapshot files.
+Run `bun upstream-presence.ts --show-missing` to audit registered upstream cohorts and list cases with missing inputs or evidence.
+Use `--json` for the same counts and case records in machine-readable form.
+
+## Batched verification
+
+Group coverage, patterns, negative cases, and mutations by corpus and definition.
+Use one mutation list for a related batch and one writer per corpus lock.
+Keep provisional evidence after specification edits until the next decision or verification checkpoint needs a fresh run.
+
+For a new mutant, start with the case most likely to expose the change.
+`run --only MUTATION --full --program CASE` limits mutant execution to the selected cases and leaves the lock unwritten.
+Repeat `--only` and `--program` to check a batch with overlapping likely witnesses in one invocation.
+KINK still judges the corpus baselines for this command, so reuse the corpus cache.
+For a surviving candidate, preserve the scoped outcome and widen the search when it helps resolve the result.
+Use the ordinary batch run to record the kill results.
+KINK tries each saved killer first while that case still detects the change.
+
+```sh
+bun progress.ts run "$PACKAGE" "$CORPUS" coverage --tier 1
+bun progress.ts run "$PACKAGE" "$CORPUS" query
+bun progress.ts run "$PACKAGE" "$CORPUS" run --baselines-only
+bun progress.ts run "$PACKAGE" "$CORPUS" run --only "$FIRST_MUTATION" --only "$SECOND_MUTATION" --full --program "$CASE"
+bun progress.ts run "$PACKAGE" "$CORPUS" run
+```
+
+Negative cases use the appropriate rejection or forbidden-outcome observation.
+Tier 1 coverage is a diagnostic pass. Use the default coverage tiers for a locked coverage checkpoint.
+Use locked runs at integration and final verification checkpoints.
+The [progress report](docs/progress.html) tracks the three gates and the scoped run receipts.
 
 ## Compiler diagnostic snapshots
 

@@ -1,0 +1,104 @@
+[
+  {
+    "Instance": {
+      "name": "counter",
+      "methods": [
+        {
+          "Method": {
+            "name": "get",
+            "mode": "Sync",
+            "receiver": {
+              "Handle": {
+                "access": "Borrow",
+                "resource": {
+                  "Instance": {
+                    "instance": "counter",
+                    "name": "utxo"
+                  }
+                }
+              }
+            },
+            "parameters": [],
+            "result": {
+              "Present": {
+                "ty": {
+                  "Signed": {
+                    "width": 64
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Method": {
+            "name": "set",
+            "mode": "Sync",
+            "receiver": {
+              "Handle": {
+                "access": "Borrow",
+                "resource": {
+                  "Instance": {
+                    "instance": "counter",
+                    "name": "utxo"
+                  }
+                }
+              }
+            },
+            "parameters": [
+              {
+                "Parameter": {
+                  "name": "index",
+                  "ty": {
+                    "Option": {
+                      "element": {
+                        "Signed": {
+                          "width": 64
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "Parameter": {
+                  "name": "transaction",
+                  "ty": {
+                    "Result": {
+                      "ok": {
+                        "Present": {
+                          "ty": {
+                            "Tuple": {
+                              "members": [
+                                {
+                                  "Signed": {
+                                    "width": 64
+                                  }
+                                },
+                                "Boolean"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "err": {
+                        "Present": {
+                          "ty": {
+                            "Unsigned": {
+                              "width": 8
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "result": "Absent"
+          }
+        }
+      ]
+    }
+  }
+]

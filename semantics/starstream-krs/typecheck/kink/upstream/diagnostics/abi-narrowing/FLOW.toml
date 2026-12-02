@@ -1,0 +1,130 @@
+# Generated from the pinned native checker sources and controls.toml.
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::if_is_chain_different_abis"
+text = "abi AbiA {\n    fn foo() -> i64;\n}\n\nabi AbiB {\n    fn bar() -> bool;\n}\n\nfn test(x: Utxo) {\n    if x is AbiA {\n        x.foo();\n    } else if x is AbiB {\n        x.bar();\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_is_linear_violation_error"
+text = "abi MyAbi {\n    fn transfer(amount: i64) -> bool;\n    fn balance() -> i64;\n}\n\nfn test(x: Utxo) {\n    if x is MyAbi {\n        x.transfer(100);\n        x.balance();\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_is_narrowing_with_method_call"
+text = "abi TokenAbi {\n    fn transfer(amount: i64) -> bool;\n}\n\nfn test(x: Utxo) {\n    if x is TokenAbi {\n        x.transfer(100);\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_is_non_utxo_error"
+text = "abi MyAbi {\n    fn foo() -> i64;\n}\n\nfn test(x: i64) {\n    if x is MyAbi {\n        x.foo();\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_is_unknown_abi_error"
+text = "fn test(x: Utxo) {\n    if x is NonExistentAbi {\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_is_unknown_method_error"
+text = "abi MyAbi {\n    fn transfer(amount: i64) -> bool;\n}\n\nfn test(x: Utxo) {\n    if x is MyAbi {\n        x.nonexistent();\n    }\n}\n"
+
+[[program]]
+id = "abi-narrowing/invalid-receiver-before-unknown-abi"
+text = "fn test(x: i64) { if x is Missing {} }\n"
+
+[[program]]
+id = "abi-narrowing/inferred-receiver-before-unknown-abi"
+text = "fn test() { let x = true; if x is Missing {} }\n"
+
+[[program]]
+id = "abi-narrowing/separate_arms"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); } if x is A { x.foo(); } }\n"
+
+[[program]]
+id = "abi-narrowing/distinct_bindings"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { if y is A { x.foo(); y.foo(); } } }\n"
+
+[[program]]
+id = "abi-narrowing/exclusive_branches"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { if (flag) { x.foo(); } else { x.foo(); } } }\n"
+
+[[program]]
+id = "abi-narrowing/shadowed"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); if (flag) { let x = y; if x is A { x.foo(); } } } }\n"
+
+[[program]]
+id = "abi-narrowing/nested_original"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); if (flag) { let z = y; if z is A { x.foo(); } } } }\n"
+
+[[program]]
+id = "abi-narrowing/missing_second_method"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.missing(); } }\n"
+
+[[program]]
+id = "abi-narrowing/nested_arguments"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.bar(x.foo()); } }\n"
+
+[[program]]
+id = "abi-narrowing/while_body"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { while (flag) { x.foo(); } } }\n"
+
+[[program]]
+id = "abi-narrowing/grouped"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); (x).foo(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-missing-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.bar(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-extra-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.foo(1); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-invalid-argument-type"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.bar(false); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-unbound-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.bar(missing); } }\n"
+
+[[program]]
+id = "abi-narrowing/first-missing-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.bar(); x.foo(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-grouped-missing-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); (x).bar(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-grouped-extra-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); (x).foo(1); } }\n"
+
+[[program]]
+id = "abi-narrowing/nested-empty-argument-method-use"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.bar(x.bar()); } }\n"
+
+[[program]]
+id = "abi-narrowing/ordinary-nullary-wrong-arity"
+text = "fn f(value: i64) {} fn test() { f(); }\n"
+
+[[program]]
+id = "abi-narrowing/ordinary-nullary-accepts"
+text = "fn f() {} fn test() { f(); }\n"
+
+[[projection]]
+name = "abi-narrowing-diagnostic"
+kind = "accepts"
+domain = { exclude = ["typecheck::tests::if_is_linear_violation_error"] }
+
+[[projection]]
+name = "linear-abi-narrowing"
+kind = "accepts"
+domain = ["typecheck::tests::if_is_linear_violation_error"]
+
+[[implementation]]
+name = "native-abi-narrowing-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "abi-narrowing-diagnostic", required = true },
+  { projection = "linear-abi-narrowing", required = true },
+]

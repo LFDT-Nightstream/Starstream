@@ -1,0 +1,19 @@
+[[mutation]]
+id = "retirement-omits-instance-event"
+misunderstanding = "Reporting retirement in the terminal resource view is enough to preserve the execution trace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retire-instance"
+find = "InstanceEvents:List ListItem(# guestRetire ( Id:Int ))"
+replace = "InstanceEvents:List"
+
+[[mutation]]
+id = "checkpoint-reports-retired-resource-as-running"
+misunderstanding = "A consumed resource can use the same terminal view as a resource that is still running."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--retired_view"
+find = "=> # retiredResource ( Resource:DeclarationId )"
+replace = "=> # runningResource ( Resource:DeclarationId )"

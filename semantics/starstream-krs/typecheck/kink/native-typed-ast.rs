@@ -2,8 +2,9 @@
 
 use serde_json::{Value, json};
 use starstream_types::{
-    BinaryOp, FunctionExport, Literal, Type, TypedBlock, TypedDefinition, TypedExpr, TypedExprKind,
-    TypedFunctionDef, TypedIfCondition, TypedPattern, TypedStatement, TypedUtxoDef, TypedUtxoPart, UnaryOp,
+    BinaryOp, EnumType, EnumVariantKind, FunctionExport, Literal, RecordFieldType, Type, TypedBlock,
+    TypedDefinition, TypedExpr, TypedExprKind,
+    TypedFunctionDef, TypedIfCondition, TypedPattern, TypedStatement, TypedTokenDef, TypedTokenPart, TypedUtxoDef, TypedUtxoPart, UnaryOp,
 };
 
 type Observation<T> = Result<T, Box<dyn std::error::Error>>;
@@ -13,6 +14,7 @@ enum Reference {
     Argument(usize),
     Local(usize),
     Storage,
+    Script,
 }
 
 type Bindings = [(String, Reference)];
@@ -26,25 +28,49 @@ pub fn observe(inputs: &Value) -> Observation<Value> {
         Err(answer) => return Ok(answer),
     };
 
+    let scripts = program.definitions.iter().filter_map(|definition| {
+        match definition {
+            TypedDefinition::Function(script) if script.export == Some(FunctionExport::Script) => {
+                Some((script.name.as_str().to_owned(), Reference::Script))
+            }
+            _ => None,
+        }
+    }).collect::<Vec<_>>();
     let definitions = program
         .definitions
         .iter()
-        .map(project_definition)
+        .map(|definition| project_definition(definition, &scripts))
         .collect::<Observation<Vec<_>>>()?;
     Ok(json!({
         "end": "final",
-        "cells": {"outcome": "completed", "typed_program": {"Definitions": {"definitions": definitions}}},
+        "cells": {"outcome": "completed", "reason": "", "typed_program": {"Definitions": {"definitions": definitions}}},
         "readings": [],
     }))
 }
 
-fn project_definition(definition: &TypedDefinition) -> Observation<Value> {
+fn project_definition(definition: &TypedDefinition, scripts: &Bindings) -> Observation<Value> {
     match definition {
         TypedDefinition::Contract => Ok(json!("Contract")),
         TypedDefinition::Function(script) if script.export == Some(FunctionExport::Script) => {
-            Ok(json!({"Script": function(script, &[])?}))
+            Ok(json!({"Script": function(script, scripts)?}))
         }
+        TypedDefinition::Test(test) => {
+            let description = match &test.description {
+                Some(description) => json!({"Named": {"value": description.value.as_str()}}),
+                None => json!("Anonymous"),
+            };
+            Ok(json!({"Test": {"description": description, "body": block(&test.body, &Vec::new(), &mut 0)?}}))
+        }
+        TypedDefinition::Struct(record) => Ok(json!({"Aggregate": {
+            "name": record.ty.name.as_str(),
+            "shape": {"Record": {"fields": record_fields(&record.ty.fields)?}},
+        }})),
+        TypedDefinition::Enum(sum) => Ok(json!({"Aggregate": {
+            "name": sum.ty.name.as_str(),
+            "shape": enum_shape(&sum.ty)?,
+        }})),
         TypedDefinition::Utxo(utxo) => resource(utxo),
+        TypedDefinition::Token(token) => token_definition(token),
         TypedDefinition::Abi(abi) => {
             let methods = abi.functions.iter().map(|method| {
                 let (parameters, _) = parameters(&method.ty.params)?;
@@ -58,6 +84,85 @@ fn project_definition(definition: &TypedDefinition) -> Observation<Value> {
         }
         _ => Err("declaration is outside the typed artifact observation".into()),
     }
+}
+
+fn token_definition(token: &TypedTokenDef) -> Observation<Value> {
+    let mut fields = Vec::new();
+    let mut members = Vec::new();
+    let mut storage = Vec::new();
+    for part in &token.parts {
+        match part {
+            TypedTokenPart::Storage(globals) => {
+                for global in globals {
+                    let name = global.name.as_str();
+                    fields.push(json!({"Field": {"name": name, "ty": value_type(&global.ty)?, "indexed": global.indexed}}));
+                    storage.push((name.to_owned(), Reference::Storage));
+                }
+            }
+            TypedTokenPart::Function(function) => {
+                let kind = match function.export {
+                    Some(FunctionExport::TokenMint) => "Mint",
+                    Some(FunctionExport::TokenBurn) => "Burn",
+                    _ => "Helper",
+                };
+                members.push(token_member(function, kind, &storage)?);
+            }
+            TypedTokenPart::AbiImpl { abi, parts, .. } if abi.name.as_str() == "Token" => {
+                for function in parts {
+                    let kind = match function.name.as_str() {
+                        "attach" => "Attach",
+                        "detach" => "Detach",
+                        _ => return Err("unexpected standard Token method".into()),
+                    };
+                    members.push(token_member(function, kind, &storage)?);
+                }
+            }
+            TypedTokenPart::AbiImpl { .. } => return Err("token ABI is outside the typed artifact observation".into()),
+        }
+    }
+    Ok(json!({"Token": {"name": token.name.as_str(), "fields": fields, "members": members}}))
+}
+
+fn token_member(source: &TypedFunctionDef, kind: &str, storage: &Bindings) -> Observation<Value> {
+    let mut member = function(source, storage)?;
+    member["kind"] = json!(kind);
+    Ok(json!({"Member": member}))
+}
+
+fn record_fields(fields: &[RecordFieldType]) -> Observation<Vec<Value>> {
+    fields.iter().map(|field| Ok(json!({"Named": {
+        "name": field.name.as_str(), "ty": value_type(&field.ty)?,
+    }}))).collect()
+}
+
+fn enum_shape(ty: &EnumType) -> Observation<Value> {
+    let variants = ty.variants.iter().map(|variant| {
+        let payload = match &variant.kind {
+            EnumVariantKind::Unit => json!("Unit"),
+            EnumVariantKind::Tuple(members) => json!({"Tuple": {"members": value_types(members)?}}),
+            EnumVariantKind::Struct(fields) => json!({"Record": {"fields": record_fields(fields)?}}),
+        };
+        Ok(json!({"Case": {"name": variant.name.as_str(), "payload": payload}}))
+    }).collect::<Observation<Vec<_>>>()?;
+    Ok(json!({"Enum": {"variants": variants}}))
+}
+
+fn value_types(types: &[Type]) -> Observation<Value> {
+    types.iter().try_rfold(json!("End"), |rest, head| {
+        Ok(json!({"More": {"head": value_type(head)?, "rest": rest}}))
+    })
+}
+
+fn value_type(ty: &Type) -> Observation<Value> {
+    Ok(match ty {
+        Type::Unit => json!("Unit"),
+        Type::UtxoAny => json!("AnyUtxo"),
+        Type::TokenAny => json!("AnyToken"),
+        Type::Tuple(members) => json!({"Tuple": {"members": value_types(members)?}}),
+        Type::Record(record) => json!({"Record": {"fields": record_fields(&record.fields)?}}),
+        Type::Enum(sum) => enum_shape(sum)?,
+        _ => json!(scalar(ty)?),
+    })
 }
 
 fn resource(utxo: &TypedUtxoDef) -> Observation<Value> {
@@ -110,9 +215,10 @@ fn parameters(
     for (slot, parameter) in source.iter().enumerate() {
         let name = parameter.name.as_str();
         bindings.push((name.to_owned(), Reference::Argument(slot)));
-        parameters.push(json!({
-            "Parameter": {"name": name, "slot": slot, "ty": scalar(&parameter.ty)?}
-        }));
+        parameters.push(match &parameter.ty {
+            Type::UtxoAny => json!({"Value": {"name": name, "slot": slot, "ty": "AnyUtxo"}}),
+            _ => json!({"Parameter": {"name": name, "slot": slot, "ty": scalar(&parameter.ty)?}}),
+        });
     }
     Ok((parameters, bindings))
 }
@@ -187,7 +293,7 @@ fn statements(
             match reference {
                 Reference::Local(slot) => Ok(json!({"Assign": {"slot": slot, "value": value, "next": next}})),
                 Reference::Storage => Ok(json!({"StorageWrite": {"field": target.as_str(), "value": value, "next": next}})),
-                Reference::Argument(_) => Err("expected a local or storage assignment target".into()),
+                Reference::Argument(_) | Reference::Script => Err("expected a local or storage assignment target".into()),
             }
         }
         TypedStatement::Expression(expr)
@@ -274,7 +380,26 @@ fn expression(expr: &TypedExpr, bindings: &Bindings) -> Observation<Value> {
                 Reference::Argument(slot) => json!({"Argument": {"slot": slot, "ty": ty}}),
                 Reference::Local(slot) => json!({"Local": {"slot": slot, "ty": ty}}),
                 Reference::Storage => json!({"StorageRead": {"field": name[0].as_str(), "ty": ty}}),
+                Reference::Script => return Err("expected a value reference".into()),
             })
+        }
+        TypedExprKind::Call { callee, args } if !args.is_empty() => {
+            let TypedExprKind::ScopedName { name, constant: None } = &callee.node.kind else {
+                return Err("expected a direct script call".into());
+            };
+            if name.len() != 1 || !matches!(resolve(bindings, name[0].as_str())?, Reference::Script) {
+                return Err("expected a same-module script call".into());
+            }
+            let arguments = args.iter().map(|arg| expression(&arg.node, bindings))
+                .collect::<Observation<Vec<_>>>()?;
+            Ok(json!({"Call": {
+                "callee": {"Local": {"declaration": {"Declared": {
+                    "module": "", "kind": "Coordinator", "name": name[0].as_str(),
+                }}}},
+                "arguments": arguments,
+                "result": result_type(&expr.ty)?,
+                "origin": "Unlocated",
+            }}))
         }
         TypedExprKind::Disclose { expr } => Ok(json!({"Disclose": {"value": expression(&expr.node, bindings)?}})),
         TypedExprKind::Grouping(inner) => expression(&inner.node, bindings),

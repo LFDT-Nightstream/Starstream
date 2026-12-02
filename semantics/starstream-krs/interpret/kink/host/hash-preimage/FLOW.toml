@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "hash-preimage-outcome"
+kind = "end"
+domain = ["generated/matching.toml", "generated/nonmatching.toml", "generated/alive.toml"]
+compare = ["outcome", "reason", "observations"]
+
+[[implementation]]
+name = "native-hash-preimage"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "hash-preimage-outcome", required = false }]
+
+[[implementation]]
+name = "krs-hash-preimage"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 300000
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "hash-preimage-outcome", required = false }]
+
+[[check]]
+name = "hash-preimage-matches-native"
+projection = "hash-preimage-outcome"
+subjects = ["native-hash-preimage", "krs-hash-preimage"]

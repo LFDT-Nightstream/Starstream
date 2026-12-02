@@ -1,0 +1,15 @@
+[[pattern]]
+id = "inner-seed-shadows-parameter"
+programs = ["cases/branch-local-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 27, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "outer-parameter-remains-visible"
+programs = ["cases/outer-parameter-only.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 16, .Map) </guestOutcome>
+'''

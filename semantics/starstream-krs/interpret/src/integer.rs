@@ -18,6 +18,14 @@ pub enum Operator {
     Quotient(),
     #[k::syntax("remainder")]
     Remainder(),
+    #[k::syntax("#integerLess")]
+    Less(),
+    #[k::syntax("#integerLessEqual")]
+    LessEqual(),
+    #[k::syntax("#integerGreater")]
+    Greater(),
+    #[k::syntax("#integerGreaterEqual")]
+    GreaterEqual(),
 }
 
 #[k::function(partial, internal)]
@@ -105,6 +113,10 @@ k::equations! {
     addition: (Plus(), width, checked, lhs, rhs) => IntegerResult(lhs + rhs, width, checked);
     subtraction: (Minus(), width, checked, lhs, rhs) => IntegerResult(lhs - rhs, width, checked);
     multiplication: (Times(), width, checked, lhs, rhs) => IntegerResult(lhs * rhs, width, checked);
+    less_than: (Less(), _, _, lhs, rhs) => Value(lhs < rhs);
+    less_than_or_equal: (LessEqual(), _, _, lhs, rhs) => Value(lhs <= rhs);
+    greater_than: (Greater(), _, _, lhs, rhs) => Value(lhs > rhs);
+    greater_than_or_equal: (GreaterEqual(), _, _, lhs, rhs) => Value(lhs >= rhs);
     division_by_zero: (Quotient(), _, _, _, 0) => Trap();
     #[k::requires(rhs != 0 && NativeDivisionOverflows(width, lhs, rhs))]
     native_division_overflow: (Quotient(), width, _, lhs, rhs) => Trap();

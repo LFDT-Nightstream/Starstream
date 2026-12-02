@@ -1,29 +1,68 @@
 [[pattern]]
+id = "get-transaction-returns-ordered-events-and-their-payloads"
+programs = ["cases/read-ordered-application-events.toml"]
+pattern = '''
+<result> resultPublished(transactionContents(.List, .List,
+  ListItem(transactionEvent("journal", "first", b"\x09"))
+  ListItem(transactionEvent("journal", "second", b"\x04"))
+  ListItem(transactionEvent("journal", "first", b"\x09")), _:Bytes |-> 1, .Set))
+</result>
+'''
+
+[[pattern]]
 id = "genesis-returns-the-indexed-snapshot"
 programs = ["cases/genesis.toml"]
-pattern = '<result> #resolvedOutput(snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, newCoroutine)) </result>'
+pattern = '<result> resultOutput(outputSnapshot(_:Bytes, "meter", .Set, _:Bytes, .List, newCoroutine)) </result>'
 
 [[pattern]]
 id = "missing-output"
 programs = ["cases/missing-output.toml"]
-pattern = '<result> #ledgerReadRejected("output-not-found") </result>'
+pattern = '<result> resultRejected("output-not-found") </result>'
+
+[[pattern]]
+id = "maximum-output-index-reaches-lookup"
+programs = ["cases/output-index-max.toml"]
+pattern = '''
+<genesis> .List </genesis>
+<result> resultRejected("output-not-found") </result>
+'''
 
 [[pattern]]
 id = "missing-transaction"
-programs = ["cases/missing-transaction.toml", "cases/sdk-missing-transaction.toml"]
-pattern = '<result> #ledgerReadRejected("transaction-not-found") </result>'
+programs = ["cases/missing-transaction.toml", "cases/sdk-missing-transaction.toml", "cases/read-rejected-application-events.toml"]
+pattern = '<result> resultRejected("transaction-not-found") </result>'
 
 [[pattern]]
 id = "sdk-missing-contract"
 programs = ["cases/sdk-missing-contract.toml"]
-pattern = '<result> #ledgerReadRejected("contract-not-found") </result>'
+pattern = '<result> resultRejected("contract-not-found") </result>'
+
+[[pattern]]
+id = "malformed-transaction-digest-refused-before-lookup"
+programs = ["cases/malformed-transaction-digest.toml"]
+pattern = '<result> resultRejected("invalid-transaction-digest") </result>'
+
+[[pattern]]
+id = "malformed-contract-digest-refused-before-lookup"
+programs = ["cases/malformed-contract-digest.toml"]
+pattern = '<result> resultRejected("invalid-contract-digest") </result>'
+
+[[pattern]]
+id = "contract-digest-resolves-to-the-associated-component"
+programs = ["cases/contract-digest.toml"]
+pattern = '<result> resultComponent(b"\x00\x61\x73\x6d\x0d\x00\x01\x00") </result>'
+
+[[pattern]]
+id = "output-index-overflow-refused-before-lookup"
+programs = ["cases/output-index-overflow.toml"]
+pattern = '<result> resultRejected("invalid-output-index") </result>'
 
 [[pattern]]
 id = "published-transaction-returns-the-output-and-lineage-index"
 programs = ["cases/transaction.toml"]
-pattern = '<result> #resolvedOutput(snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, continuedInput(0))) </result>'
+pattern = '<result> resultOutput(outputSnapshot(_:Bytes, "meter", .Set, _:Bytes, .List, originContinued(0))) </result>'
 
 [[pattern]]
 id = "http-genesis-and-published-outputs-resolve-to-score-progress"
 programs = ["cases/http-second-genesis.toml", "cases/http-published-output.toml"]
-pattern = '<result> #resolvedOutput(snapshot(_:Bytes, "score-progress", SetItem(methodHash(4110078769732266487, 6698142461800038720, 17554275163633677824, 3284757895268584774)) SetItem(methodHash(7567570005329837588, 14097141044762540858, 1970511372356247120, 7093251120109288676)) SetItem(methodHash(9984741223472054651, 3777191895585416912, 11414430493733454782, 17853027721887758589)) SetItem(methodHash(10031671596645923877, 5859691412821126436, 14636224297006305312, 18400238348769808647)) SetItem(methodHash(10486967187806387020, 13073113330981563051, 14419176846782403470, 15804774841702521566)) SetItem(methodHash(5384737671178596162, 7822374597054249491, 11449494298339117153, 15762863519083182186)), _:Bytes, .List, newCoroutine)) </result>'
+pattern = '<result> resultOutput(outputSnapshot(_:Bytes, "score-progress", SetItem(methodHash(4110078769732266487, 6698142461800038720, 17554275163633677824, 3284757895268584774)) SetItem(methodHash(7567570005329837588, 14097141044762540858, 1970511372356247120, 7093251120109288676)) SetItem(methodHash(9984741223472054651, 3777191895585416912, 11414430493733454782, 17853027721887758589)) SetItem(methodHash(10031671596645923877, 5859691412821126436, 14636224297006305312, 18400238348769808647)) SetItem(methodHash(10486967187806387020, 13073113330981563051, 14419176846782403470, 15804774841702521566)) SetItem(methodHash(5384737671178596162, 7822374597054249491, 11449494298339117153, 15762863519083182186)), _:Bytes, .List, newCoroutine)) </result>'

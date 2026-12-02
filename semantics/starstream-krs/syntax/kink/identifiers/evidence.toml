@@ -1,0 +1,57 @@
+schema = 1
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+chumsky = "0.11.2"
+unicode_ident = "1.0.27"
+unicode = "18.0.0"
+source = "FLOW.toml"
+projection = "unicode-acceptance"
+
+[[disagreement]]
+case = "unicode-start"
+native = "accepted"
+function = "Élan"
+parameter = "变量"
+krs = "scanner-rejected"
+line = 1
+column = 4
+character = "U+00C9"
+
+[[disagreement]]
+case = "unicode-continuation"
+native = "accepted"
+function = "a𐐀"
+parameter = "naḿ"
+parameter_combining_mark = "U+0301"
+krs = "scanner-rejected"
+line = 1
+column = 5
+character = "U+10400"
+
+[[disagreement]]
+case = "unicode-after-keyword-prefix"
+native = "accepted"
+function = "function"
+parameter = "letπ"
+krs = "literal-token-rejected"
+line = 1
+column = 13
+unexpected_token = "let"
+
+[controls]
+accepted_by_both = ["keyword-prefixes-and-underscore"]
+rejected_by_both = ["reserved-let", "combining-mark-start", "emoji-start"]
+
+[locked_comparison]
+required_acceptance_equal = 37
+required_ast_equal = 6
+reported_unicode_differences = 3
+failed_runs = 0
+
+[krs_token_probe]
+property_regex = '[_\p{XID_Start}][\p{XID_Continue}]*'
+property_error = "krs::native::preparation"
+property_diagnostic = "Unknown escape '\\p'"
+explicit_regex = '[a-zA-Z_É变量π𐐀][a-zA-Z_0-9É变量π𐐀́]*'
+explicit_accepted = ["Élan", "变量", "a𐐀", "naḿ", "letπ", "_value9"]
+explicit_rejected = ["let", "́accent", "🦀"]

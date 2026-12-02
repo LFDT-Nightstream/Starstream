@@ -9,6 +9,27 @@ export function interpretProgram(artifact: unknown, actions: unknown, entry?: st
     ...selection);
 }
 
+type ExportInvocation = {
+  contract: string;
+  name: string;
+  arguments: readonly unknown[];
+  hydrated?: readonly unknown[];
+  tokens?: readonly unknown[];
+  replies?: readonly unknown[];
+};
+
+export function invokeExport(artifact: unknown, invocation: ExportInvocation) {
+  const { contract, name, arguments: args, hydrated = [], tokens, replies = [] } = invocation;
+  const tokenInput = tokens === undefined ? [] : ["--input", `TOKEN_INPUTS=${JSON.stringify(tokens)}`];
+  return runDefinition("starstream-interpret", "run",
+    "--input", `PGM=${JSON.stringify(artifact)}`,
+    "--input", `ENTRY=${JSON.stringify(contract)}`,
+    "--input", `ACTIONS=${JSON.stringify([{ CallExport: { name, arguments: args } }])}`,
+    "--input", `HYDRATED=${JSON.stringify(hydrated)}`,
+    ...tokenInput,
+    "--input", `HOST_REPLIES=${JSON.stringify(replies)}`);
+}
+
 if (import.meta.main) {
   const [, , first, selected, graphActions, ...extra] = Bun.argv;
   const entrySelected = first === "--entry";

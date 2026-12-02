@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetContract = { digest = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-contract-digest"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::contract.get-wasm"
+reason = "A contract lookup requires exactly 32 digest bytes."

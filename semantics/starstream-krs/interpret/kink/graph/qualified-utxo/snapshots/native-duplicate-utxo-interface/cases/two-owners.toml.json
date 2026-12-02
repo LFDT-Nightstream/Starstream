@@ -1,0 +1,4 @@
+{
+  "answer": "rejected",
+  "message": "native component code generation panicked at component_encoder.rs:300:9: assertion failed: self.imported_interfaces.insert(name.to_owned())"
+}

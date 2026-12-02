@@ -4,24 +4,30 @@
       {
         "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
       },
-      [
-        {
-          "Snapshot": {
-            "contract": {
-              "$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-            },
-            "instance": "stored-amount",
-            "methods": {
-              "$set": []
-            },
-            "storage": {
-              "$hex": "642a"
-            },
-            "modules": [],
-            "input": "New"
+      {"Contents": {
+        "inputs": [],
+        "outputs": {"$list": [
+          {
+            "starstream_ledger_krs::snapshot::Output::Snapshot": {
+              "contract": {
+                "$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              "instance": "stored-amount",
+              "methods": {
+                "$set": []
+              },
+              "storage": {
+                "$hex": "642a"
+              },
+              "modules": [],
+              "input": "New"
+            }
           }
-        }
-      ]
+        ]},
+        "events": [],
+        "nonces": {"$map":[]},
+        "required_signers": []
+      }}
     ]
   ]
 }

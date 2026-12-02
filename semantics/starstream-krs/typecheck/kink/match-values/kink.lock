@@ -1,0 +1,124 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_pattern_matching"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e747ca12674c6644af30ac8be6b14703a10aa06364b1cf0c29d8a93cd480a888"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::result_pattern_matching"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ecdf7a587622b04e1cd69215f8751ec37c0cabda4577ad079882d1cf43ecb1cf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/arm-local-shadow"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d133975df462b7f8ebfb0c8bd3630e495f2698af50c81ac92a490b751622cf39"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/no-tail-is-unit"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"match-arm-type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "ad2eea287f1ed25986ea3eb12a96c5f4e68cc355d3025bcde41c38edf392b1d7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/abrupt-vs-normal-unit"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87df5cd0cf984d3b10c1e43088d20e74bfecead3a1dc43ee8825e1753d622887"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/return-uses-callable-type"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"return-mismatch"}'
+outcome = "rejected"
+request_sha256 = "1c82407acc5a816d3c03360fbdbb7b9cf29bc60985bf2c91a210c9ccad684444"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/nested-argument"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "616889dac397694b6e0be9242e2c35316a160c87e9a1fb5c5cb07d9fc483df69"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/nested-operand"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "28e58557961de754d3a33e3a2d1cda0287be3707611b2e2126cb8a2a299b9037"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/suspend-before-result"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "27475ad8355fd098b57c6b9febf03e6c712a1b83252faed38ea71d165360e584"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+required = true
+compared = 9
+agreeing = 9

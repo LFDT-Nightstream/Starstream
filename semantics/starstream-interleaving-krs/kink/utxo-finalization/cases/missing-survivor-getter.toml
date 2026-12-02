@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../generated/missing-survivor-getter.json" }
+
+[provenance]
+found_by = "Native transaction scheduler control on upstream MULTI_UTXO, removing slot 0's trailing getter"
+reason = "An allocated survivor with no getter cannot supply its storage to the output scan."

@@ -1,0 +1,87 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::trailing_commas_everywhere"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "37b91d9bbfb76f6d8c1d61f7bbf042fe7766dfb00cd4748a0d8073b86e3ea45f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/trailing-single"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d18d6dd6859e60c5e76a8929b09c11f30e0d2e699ffcb1fa3c2933d116807057"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/trailing-last-of-two"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "973f87eefce2307ef8d752fa6508435c6eac73d0ecbcbcecccf7b0b2fa296793"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/no-trailing-last-of-two"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2ae3e2330603bf23ecee4a1fddfd8f3b38274da23cdf34e5f39aee1b88f0fb52"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/undeclared-trailing-last"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unavailable-yield-abi"}'
+outcome = "rejected"
+request_sha256 = "69f78dd6b8476e938a5a9ea6397a4c2f6e4d4477437b04b9d1c0a47c6bc80921"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+required = true
+compared = 5
+agreeing = 5

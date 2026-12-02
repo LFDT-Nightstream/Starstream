@@ -1,6 +1,7 @@
 //! Resolved names at the Starstream and WIT boundary.
 
 use crate::value_type::ValueType;
+use crate::effect::EffectIdentity;
 use k::builtin::{List, string};
 
 k::sorts! { HostFunction; }
@@ -26,6 +27,10 @@ pub enum Signature {
         parameters: List<ValueType>,
         result: ValueType,
     },
+    #[k::syntax("#witTypeSignature({interface}, {name}, {ty})")]
+    Type { interface: string::String, name: string::String, ty: ValueType },
+    #[k::syntax("#witEffectSignature({effect}, {parameters}, {result})")]
+    Effect { effect: EffectIdentity, parameters: List<ValueType>, result: ValueType },
 }
 
 #[k::constructors(sort = TypedHostImport, result = k::KResult, internal)]

@@ -1,0 +1,28 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "transitive-constructor-method-events"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+
+[[implementation]]
+name = "pinned-native-transitive-guest"
+command = ["bun", "../native.ts", "run"]
+given = "inputs"
+omits = [
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
+    "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "transitive-constructor-method-events", required = true }]
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

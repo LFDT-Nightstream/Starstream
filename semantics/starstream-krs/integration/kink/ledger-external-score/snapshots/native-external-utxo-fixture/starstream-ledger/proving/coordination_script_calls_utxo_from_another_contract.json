@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"import\":{\"external_id\":\"BCIQC2IGH32CYCXAKN2WRQLPTE2UUXDACSPFMZPK2L5LEQAWZBFOP23Q\",\"instance\":\"score-progress\",\"package\":\"starstream:utxo\"},\"input_count\":0,\"lookup_digests\":[\"2d20c7de85815c0a6ead182df326a94b8c0293caccbd5a5f564802d9095cfd6e\"],\"output_count\":1,\"output_digest\":\"2d20c7de85815c0a6ead182df326a94b8c0293caccbd5a5f564802d9095cfd6e\",\"output_instance\":\"score-progress\",\"provider_bytes\":9886,\"provider_digest\":\"2d20c7de85815c0a6ead182df326a94b8c0293caccbd5a5f564802d9095cfd6e\",\"trace_lengths\":[10,15]}"
+  },
+  "end": "final"
+}

@@ -1,0 +1,29 @@
+[[mutation]]
+id = "nested-coverage-uses-only-outer-tag"
+misunderstanding = "A row covers its entire outer variant regardless of the nested payload patterns."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--tested_nested_field"
+find = "variantTests ( # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) , Tag:Int , Count:Int , Children:List ) variantFieldTests"
+replace = "variantFieldTests"
+
+[[mutation]]
+id = "nested-coverage-shares-sibling-field-axis"
+misunderstanding = "Nested discriminants at different fields of the same variant constrain one shared axis."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--tested_nested_field"
+find = "Path:PatternPath , Variant:Int , Field:Int ) , Tag:Int"
+replace = 'Path:PatternPath , Variant:Int , #token("0","Int")::Int ) , Tag:Int'
+
+[[mutation]]
+id = "nested-coverage-discards-tag-complement"
+misunderstanding = "A region with a useful tag match is entirely covered, including its complement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--pattern_coverage--intersecting_complement"
+find = "true , Complement:List Regions:List"
+replace = "true , Regions:List"

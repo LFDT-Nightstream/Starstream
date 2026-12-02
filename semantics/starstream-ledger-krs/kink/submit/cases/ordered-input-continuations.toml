@@ -1,0 +1,30 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ADMIN = { "$data-file" = "admin-key.json" }
+LIVE = { "$data-file" = "ordered-genesis-live.json" }
+TIPS = { "$map" = [ [{ Genesis = { index = 0 } }, { Genesis = { index = 0 } }], [{ Genesis = { index = 1 } }, { Genesis = { index = 1 } }] ] }
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "b06254a6509c9bbe7f44f1c627aab3579c32d522ce9297814b496bdd6a44ceee" }
+inputs = [{ Genesis = { index = 1 } }, { Genesis = { index = 0 } }]
+outputs = [
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "first", methods = { "$set" = [] }, storage = { "$hex" = "11" }, modules = [], input = { Continued = { index = 1 } } } },
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "fresh", methods = { "$set" = [] }, storage = { "$hex" = "30" }, modules = [], input = "New" } },
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "second", methods = { "$set" = [] }, storage = { "$hex" = "21" }, modules = [], input = { Continued = { index = 0 } } } },
+]
+events = []
+nonces = { "$map" = [ [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1] ] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"
+reason = ""
+
+[provenance]
+found_by = "kink/submit/native-admission.rs::ordered_input_lineage_and_duplicate_continuation"
+reason = "Two outputs continue reversed input positions around a new coroutine. The native ledger commits the same nonce that the preceding duplicate continuation was refused with."

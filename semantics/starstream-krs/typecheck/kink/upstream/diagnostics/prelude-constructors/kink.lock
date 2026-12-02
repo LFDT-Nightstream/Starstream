@@ -1,0 +1,145 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_explicit_annotation"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4be7673a95ebd6b16154bb0721d3af7e0667619deaa1562ee587cb69602dfcb6"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_some_constructor"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1c1f144b4120406c3f57909a6898f065d7836730dd4dbc5a4dbc8fc28656b9c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::result_explicit_annotation"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b17ddf62d08babd9a2ff18f4064e1ed926d87d537bd541965e613ad90bf58ed1"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/context-grounds-none"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "192773181be6e5911fcc8f0e47028766c4ba9aa8234511b38f6853f7f0d7fcb2"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/context-grounds-err"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b2dd5a9fbdc25f7a3d3dce4ba8c3aee678c0bf4aa4ad6c48aeb59fccafaa6b4"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/nested-context"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a1b7565271399657d03340262798699fae39c2fe10dfc7461f32430751033f9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/annotation-mismatch"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "dac35941f43612134b045c280f9844257620ef39f609a54adda2dbc111009658"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/missing-payload"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-count"}'
+outcome = "rejected"
+request_sha256 = "7c34761066045f51350eb144a6bd192d307bbb267ed0753275917be5d1e9189d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/unit-isnt-callable"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"not-callable"}'
+outcome = "rejected"
+request_sha256 = "feddaedeabc2d45f584fb530cfc445c80392384e5cad2855daff274c4d1c5782"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/unknown-variant"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "28df914512d55e76370ddf54a865505e58aed0c97c0ffe201e84a8ce31e7377e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/excess-payload"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-count"}'
+outcome = "rejected"
+request_sha256 = "65a75133570d7fdc1a3089435f4959f4c7a4d6874693e45ac1104e9391c6c3c1"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+required = true
+compared = 11
+agreeing = 11

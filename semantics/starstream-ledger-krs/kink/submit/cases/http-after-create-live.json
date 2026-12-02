@@ -7,7 +7,7 @@
         }
       },
       {
-        "Output": {
+        "Unspent": {
           "coroutine": {
             "Genesis": {
               "index": 1
@@ -139,7 +139,7 @@
         }
       },
       {
-        "Output": {
+        "Unspent": {
           "coroutine": {
             "Transaction": {
               "digest": {

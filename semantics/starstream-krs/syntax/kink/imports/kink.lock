@@ -1,0 +1,1174 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "explicit-alias-uses-equals"
+status = "killed"
+killer = "import-wit-package-names"
+projections = [
+  { name = "acceptance", status = "killed", killer = "import-wit-package-names" },
+  { name = "path-string-lexical-differences", status = "survived" },
+  { name = "ast", status = "killed", killer = "import-wit-package-names" },
+]
+
+[[run.mutation]]
+id = "trailing-import-separator-becomes-semicolon"
+status = "killed"
+killer = "import-wit-package-names"
+projections = [
+  { name = "acceptance", status = "killed", killer = "import-wit-package-names" },
+  { name = "path-string-lexical-differences", status = "survived" },
+  { name = "ast", status = "killed", killer = "import-wit-package-names" },
+]
+
+[[run.mutation]]
+id = "empty-path-selection-uses-parentheses"
+status = "killed"
+killer = "import-empty-path-selection"
+projections = [
+  { name = "acceptance", status = "killed", killer = "import-empty-path-selection" },
+  { name = "path-string-lexical-differences", status = "killed", killer = "different-import-path-form-feed-escape" },
+  { name = "ast", status = "killed", killer = "import-empty-path-selection" },
+]
+
+[[run.mutation]]
+id = "interface-namespace-uses-scope-separator"
+status = "killed"
+killer = "import-wit-interface-namespace"
+projections = [
+  { name = "acceptance", status = "killed", killer = "import-wit-interface-namespace" },
+  { name = "path-string-lexical-differences", status = "survived" },
+  { name = "ast", status = "killed", killer = "import-wit-interface-namespace" },
+]
+
+[[run.mutation]]
+id = "package-namespace-uses-interface-separator"
+status = "killed"
+killer = "package-namespace-import-fz-4652400e"
+projections = [
+  { name = "acceptance", status = "killed", killer = "package-namespace-import-fz-4652400e" },
+  { name = "path-string-lexical-differences", status = "survived" },
+  { name = "ast", status = "killed", killer = "package-namespace-import-fz-4652400e" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "acceptance"
+killed = 5
+survivors = 0
+
+[[run.projection]]
+name = "path-string-lexical-differences"
+killed = 1
+survivors = 4
+
+[[run.projection]]
+name = "ast"
+killed = 5
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "different-import-path-literal-newline"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-import-missing-interface"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-import-missing-selection-comma"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-import-path-unclosed-quote"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-import-path-unknown-escape"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-import-reserved-alias"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-import-selection-comma-only"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "no-z3"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+  "rule:crate::accumulate_radix_digit",
+  "rule:crate::binary",
+  "rule:crate::digit_value_1",
+  "rule:crate::digit_value_2",
+  "rule:crate::digit_value_3",
+  "rule:crate::hexadecimal",
+  "rule:crate::octal",
+  "rule:crate::parse::empty",
+  "rule:crate::parse::more",
+  "rule:crate::parse::with_shebang",
+  "rule:crate::radix_value",
+  "rule:crate::read_radix",
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+  "requirement:crate::accumulate_radix_digit:held",
+  "requirement:crate::accumulate_radix_digit:refuted",
+  "requirement:crate::digit_value_1:held",
+  "requirement:crate::digit_value_1:refuted",
+  "requirement:crate::digit_value_2:held",
+  "requirement:crate::digit_value_2:refuted",
+  "requirement:crate::digit_value_2:code >= 97:true",
+  "requirement:crate::digit_value_2:code >= 97:false",
+  "requirement:crate::digit_value_2:code >= 65:false",
+  "requirement:crate::digit_value_3:held",
+  "requirement:crate::digit_value_3:refuted",
+  "requirement:crate::digit_value_3:code >= 97:true",
+  "requirement:crate::digit_value_3:code >= 97:false",
+  "requirement:crate::digit_value_3:code >= 65:true",
+  "requirement:crate::radix_value:held",
+  "requirement:crate::radix_value:refuted",
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::abi::AbiDeclaration::Declare",
+  "syntax:crate::abi::AbiDeclaration::EmptyAbi",
+  "syntax:crate::ActualArguments::More",
+  "syntax:crate::ActualArguments::Trailing",
+  "syntax:crate::aggregate::Aggregate::EmptyEnum",
+  "syntax:crate::aggregate::Aggregate::EmptyStruct",
+  "syntax:crate::aggregate::Aggregate::Enum",
+  "syntax:crate::aggregate::Aggregate::Struct",
+  "syntax:crate::Annotation::EmptyGenericType",
+  "syntax:crate::Annotation::GenericType",
+  "syntax:crate::AnnotationItems::More",
+  "syntax:crate::AnnotationItems::Trailing",
+  "syntax:crate::Annotation::Named",
+  "syntax:crate::Annotation::QualifiedType",
+  "syntax:crate::Annotation::Tuple",
+  "syntax:crate::ArmSyntax::Arm",
+  "syntax:crate::ArmsSyntax::More",
+  "syntax:crate::ArmsSyntax::Trailing",
+  "syntax:crate::BindingItems::More",
+  "syntax:crate::BindingItems::Trailing",
+  "syntax:crate::Block::AbiYield",
+  "syntax:crate::Block::AbiYieldThen",
+  "syntax:crate::Block::AssignLast",
+  "syntax:crate::Block::Assignment",
+  "syntax:crate::Block::BareYield",
+  "syntax:crate::Block::BareYieldThen",
+  "syntax:crate::Block::ConditionalThen",
+  "syntax:crate::Block::Discard",
+  "syntax:crate::Block::DiscardLast",
+  "syntax:crate::Block::Let",
+  "syntax:crate::Block::LetElse",
+  "syntax:crate::Block::LetElseDestructure",
+  "syntax:crate::Block::LetElseDestructureLast",
+  "syntax:crate::Block::LetElseTyped",
+  "syntax:crate::Block::LetLast",
+  "syntax:crate::Block::LetMutable",
+  "syntax:crate::Block::LetMutableLast",
+  "syntax:crate::Block::LetMutableProduct",
+  "syntax:crate::Block::LetMutableTyped",
+  "syntax:crate::Block::LetMutableTypedLast",
+  "syntax:crate::Block::LetProduct",
+  "syntax:crate::Block::LetProductLast",
+  "syntax:crate::Block::LetPublic",
+  "syntax:crate::Block::LetPublicLast",
+  "syntax:crate::Block::LetPublicMutable",
+  "syntax:crate::Block::LetPublicMutableLast",
+  "syntax:crate::Block::LetTyped",
+  "syntax:crate::Block::LetTypedLast",
+  "syntax:crate::Block::Match",
+  "syntax:crate::Block::Nested",
+  "syntax:crate::Block::Resume",
+  "syntax:crate::Block::Return",
+  "syntax:crate::Block::ReturnThen",
+  "syntax:crate::Block::ReturnUnit",
+  "syntax:crate::Block::ReturnUnitThen",
+  "syntax:crate::Block::TryThen",
+  "syntax:crate::Block::While",
+  "syntax:crate::Block::WhileThen",
+  "syntax:crate::ConditionalSyntax::Conditional",
+  "syntax:crate::ConditionalSyntax::ConditionalIs",
+  "syntax:crate::ConditionalSyntax::ConditionalIsWithoutElse",
+  "syntax:crate::ConditionalSyntax::ConditionalWithoutElse",
+  "syntax:crate::ContextualIdentifier::BoolIdentifier",
+  "syntax:crate::ContextualIdentifier::ContractIdentifier",
+  "syntax:crate::ContextualIdentifier::EffectIdentifier",
+  "syntax:crate::ContextualIdentifier::EventIdentifier",
+  "syntax:crate::ContextualIdentifier::I16Identifier",
+  "syntax:crate::ContextualIdentifier::I32Identifier",
+  "syntax:crate::ContextualIdentifier::I64Identifier",
+  "syntax:crate::ContextualIdentifier::I8Identifier",
+  "syntax:crate::ContextualIdentifier::ImplIdentifier",
+  "syntax:crate::ContextualIdentifier::ScriptIdentifier",
+  "syntax:crate::ContextualIdentifier::StorageIdentifier",
+  "syntax:crate::ContextualIdentifier::U16Identifier",
+  "syntax:crate::ContextualIdentifier::U32Identifier",
+  "syntax:crate::ContextualIdentifier::U64Identifier",
+  "syntax:crate::ContextualIdentifier::U8Identifier",
+  "syntax:crate::ContextualIdentifier::UtxoIdentifier",
+  "syntax:crate::Declaration::EmptyFunction",
+  "syntax:crate::Declaration::EmptyFunctionWithParameters",
+  "syntax:crate::Declaration::EmptyFunctionWithParametersAndResult",
+  "syntax:crate::Declaration::EmptyFunctionWithResult",
+  "syntax:crate::Declaration::EmptyScript",
+  "syntax:crate::Declaration::EmptyScriptWithParameters",
+  "syntax:crate::Declaration::EmptyScriptWithParametersAndResult",
+  "syntax:crate::Declaration::EmptyScriptWithResult",
+  "syntax:crate::Declaration::Function",
+  "syntax:crate::Declaration::FunctionWithPublicParameters",
+  "syntax:crate::Declaration::FunctionWithoutParameters",
+  "syntax:crate::Declaration::Script",
+  "syntax:crate::Declaration::ScriptWithPublicParameters",
+  "syntax:crate::Declaration::ScriptWithoutParameters",
+  "syntax:crate::Declaration::UnitFunction",
+  "syntax:crate::Declaration::UnitFunctionWithPublicParameters",
+  "syntax:crate::Declaration::UnitFunctionWithoutParameters",
+  "syntax:crate::Declaration::UnitScript",
+  "syntax:crate::Declaration::UnitScriptWithPublicParameters",
+  "syntax:crate::Declaration::UnitScriptWithoutParameters",
+  "syntax:crate::Expr::Add",
+  "syntax:crate::Expr::And",
+  "syntax:crate::Expr::Call",
+  "syntax:crate::Expr::CallNoArguments",
+  "syntax:crate::Expr::ConstructorCall",
+  "syntax:crate::Expr::ConstructorCallNoArguments",
+  "syntax:crate::Expr::Disclose",
+  "syntax:crate::Expr::Divide",
+  "syntax:crate::Expr::Emit",
+  "syntax:crate::Expr::EmitNoArguments",
+  "syntax:crate::Expr::Equal",
+  "syntax:crate::Expr::Error",
+  "syntax:crate::Expr::FieldAccess",
+  "syntax:crate::Expr::GreaterEqual",
+  "syntax:crate::Expr::GreaterThan",
+  "syntax:crate::Expr::LessEqual",
+  "syntax:crate::Expr::LessThan",
+  "syntax:crate::Expr::MethodCall",
+  "syntax:crate::Expr::MethodCallNoArguments",
+  "syntax:crate::Expr::Multiply",
+  "syntax:crate::Expr::Negate",
+  "syntax:crate::Expr::Not",
+  "syntax:crate::Expr::NotEqual",
+  "syntax:crate::Expr::Or",
+  "syntax:crate::Expr::QualifiedCall",
+  "syntax:crate::Expr::QualifiedCallNoArguments",
+  "syntax:crate::Expr::QualifiedEmit",
+  "syntax:crate::Expr::QualifiedEmitNoArguments",
+  "syntax:crate::Expr::QualifiedRuntimeCall",
+  "syntax:crate::Expr::Raise",
+  "syntax:crate::Expr::RaiseNoArguments",
+  "syntax:crate::Expr::Remainder",
+  "syntax:crate::Expr::RuntimeCall",
+  "syntax:crate::Expr::RuntimeCallWithArguments",
+  "syntax:crate::Expr::Subtract",
+  "syntax:crate::pattern::Field::FieldPattern",
+  "syntax:crate::pattern::Field::FieldShorthand",
+  "syntax:crate::token::Field::IndexedTokenField",
+  "syntax:crate::aggregate::FieldInitializer::Initializer",
+  "syntax:crate::aggregate::FieldList::FieldTrailing",
+  "syntax:crate::aggregate::FieldList::FieldsMore",
+  "syntax:crate::aggregate::FieldSyntax::Field",
+  "syntax:crate::token::Field::TokenField",
+  "syntax:crate::token::Fields::MoreFields",
+  "syntax:crate::parse::File::WithShebang",
+  "syntax:crate::FormalParameters::Last",
+  "syntax:crate::FormalParameters::More",
+  "syntax:crate::FormalParameters::TrailingParameter",
+  "syntax:crate::Grouping::Parentheses",
+  "syntax:crate::effects::HandlerList::More",
+  "syntax:crate::effects::HandlerScope::Try",
+  "syntax:crate::effects::HandlerScope::TryEmpty",
+  "syntax:crate::effects::HandlerScope::TryEmptyWithoutHandlers",
+  "syntax:crate::effects::HandlerScope::TryWithoutHandlers",
+  "syntax:crate::effects::Handler::With",
+  "syntax:crate::effects::Handler::WithEmpty",
+  "syntax:crate::effects::Handler::WithNoParameters",
+  "syntax:crate::effects::Handler::WithNoParametersEmpty",
+  "syntax:crate::abi::Implementation::EmptyBody",
+  "syntax:crate::abi::Implementation::EmptyBodyWithParameters",
+  "syntax:crate::abi::Implementation::EmptyValueBody",
+  "syntax:crate::abi::Implementation::EmptyValueBodyWithParameters",
+  "syntax:crate::abi::ImplementationList::More",
+  "syntax:crate::abi::Implementation::UnitBody",
+  "syntax:crate::abi::Implementation::UnitBodyWithParameters",
+  "syntax:crate::abi::Implementation::ValueBody",
+  "syntax:crate::abi::Implementation::ValueBodyWithParameters",
+  "syntax:crate::imports::ImportItem::Aliased",
+  "syntax:crate::imports::ImportItem::Named",
+  "syntax:crate::imports::ImportItems::More",
+  "syntax:crate::imports::ImportItems::WithTrailingComma",
+  "syntax:crate::aggregate::InitializerList::InitializerTrailing",
+  "syntax:crate::aggregate::InitializerList::InitializersMore",
+  "syntax:crate::Integer::I16",
+  "syntax:crate::Integer::I32",
+  "syntax:crate::Integer::I64",
+  "syntax:crate::Integer::I8",
+  "syntax:crate::Integer::U16",
+  "syntax:crate::Integer::U32",
+  "syntax:crate::Integer::U64",
+  "syntax:crate::Integer::U8",
+  "syntax:crate::utxo::Member::AbiImpl",
+  "syntax:crate::utxo::Member::AbiImplEmpty",
+  "syntax:crate::utxo::Member::Constructor",
+  "syntax:crate::utxo::Member::ConstructorWithParameters",
+  "syntax:crate::utxo::Member::ConstructorWithPublicParameters",
+  "syntax:crate::utxo::Member::EmptyStorage",
+  "syntax:crate::utxo::Member::Method",
+  "syntax:crate::utxo::Member::MethodWithParameters",
+  "syntax:crate::utxo::Member::Storage",
+  "syntax:crate::utxo::Member::UnitMethod",
+  "syntax:crate::utxo::Member::UnitMethodWithParameters",
+  "syntax:crate::imports::ModuleDeclaration::Contract",
+  "syntax:crate::Otherwise::Else",
+  "syntax:crate::Otherwise::ElseIf",
+  "syntax:crate::Otherwise::ElseIfIs",
+  "syntax:crate::Otherwise::ElseIfIsWithoutElse",
+  "syntax:crate::Otherwise::ElseIfWithoutElse",
+  "syntax:crate::token::Part::Burn",
+  "syntax:crate::token::Part::EmptyTokenStorage",
+  "syntax:crate::token::Part::Mint",
+  "syntax:crate::token::Part::TokenAbiImpl",
+  "syntax:crate::token::Part::TokenAbiImplEmpty",
+  "syntax:crate::token::Part::TokenStorage",
+  "syntax:crate::token::Parts::MoreParts",
+  "syntax:crate::pattern::PatternArgumentList::MorePatternArguments",
+  "syntax:crate::pattern::PatternArgumentList::TrailingPatternArgument",
+  "syntax:crate::pattern::PatternFieldList::MorePatternFields",
+  "syntax:crate::pattern::PatternFieldList::TrailingPatternField",
+  "syntax:crate::Scope::Qualified",
+  "syntax:crate::abi::Signature::Event",
+  "syntax:crate::abi::Signature::EventWithPublicParameters",
+  "syntax:crate::abi::Signature::EventWithoutParameters",
+  "syntax:crate::abi::SignatureList::More",
+  "syntax:crate::abi::Signature::Unit",
+  "syntax:crate::abi::Signature::UnitEffect",
+  "syntax:crate::abi::Signature::UnitEffectWithParameters",
+  "syntax:crate::abi::Signature::UnitWithParameters",
+  "syntax:crate::abi::Signature::Value",
+  "syntax:crate::abi::Signature::ValueEffect",
+  "syntax:crate::abi::Signature::ValueEffectWithParameters",
+  "syntax:crate::abi::Signature::ValueWithParameters",
+  "syntax:crate::SourceDeclarations::More",
+  "syntax:crate::utxo::StorageFields::Another",
+  "syntax:crate::utxo::StorageFields::Last",
+  "syntax:crate::aggregate::StructConstruction::EmptyStructLiteral",
+  "syntax:crate::aggregate::StructConstruction::StructLiteral",
+  "syntax:crate::pattern::Structure::EmptyNamedTuplePattern",
+  "syntax:crate::pattern::Structure::EmptyRecordPattern",
+  "syntax:crate::pattern::Structure::NamedTuplePattern",
+  "syntax:crate::pattern::Structure::RecordPattern",
+  "syntax:crate::test::TestDeclaration::AnonymousTest",
+  "syntax:crate::test::TestDeclaration::EmptyAnonymousTest",
+  "syntax:crate::test::TestDeclaration::EmptyNamedTest",
+  "syntax:crate::test::TestDeclaration::NamedTest",
+  "syntax:crate::token::Token::EmptyToken",
+  "syntax:crate::token::Token::Token",
+  "syntax:crate::TupleItems::More",
+  "syntax:crate::TupleItems::Trailing",
+  "syntax:crate::TuplePatternSyntax::Tuple",
+  "syntax:crate::TupleSyntax::Tuple",
+  "syntax:crate::Type::Bool",
+  "syntax:crate::UnitSyntax::Unit",
+  "syntax:crate::utxo::Utxo::Declaration",
+  "syntax:crate::utxo::Utxo::EmptyUtxo",
+  "syntax:crate::utxo::UtxoFormalParameters::PrivateMore",
+  "syntax:crate::utxo::UtxoFormalParameters::PublicLast",
+  "syntax:crate::utxo::UtxoFormalParameters::PublicMore",
+  "syntax:crate::utxo::UtxoFormalParameters::PublicTrailingParameter",
+  "syntax:crate::utxo::UtxoMemberList::More",
+  "syntax:crate::aggregate::VariantList::VariantTrailing",
+  "syntax:crate::aggregate::VariantList::VariantsMore",
+  "syntax:crate::aggregate::VariantSyntax::EmptyStructVariant",
+  "syntax:crate::aggregate::VariantSyntax::EmptyTupleVariant",
+  "syntax:crate::aggregate::VariantSyntax::StructVariant",
+  "syntax:crate::aggregate::VariantSyntax::TupleVariant",
+  "syntax:crate::aggregate::VariantSyntax::UnitVariant",
+  "syntax:crate::abi::YieldAbiList::More",
+  "syntax:crate::abi::YieldAbiList::TrailingAbi",
+  "syntax:crate::abi::YieldExpression::YieldNoAbis",
+  "syntax:crate::abi::YieldExpression::YieldWithAbis",
+  "syntax:crate::module_graph::Graph::Modules",
+  "syntax:crate::module_graph::Module::Module",
+  "syntax:crate::SourceDeclarations::Empty",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--digit_value_1+digit_value_2+digit_value_3--IntGreaterEqual"
+negates = "code >= 97"
+rules = [
+  "rule:crate::digit_value_1",
+  "rule:crate::digit_value_2",
+  "rule:crate::digit_value_3",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--digit_value_2+digit_value_3--IntGreaterEqual"
+negates = "code >= 65"
+rules = [
+  "rule:crate::digit_value_2",
+  "rule:crate::digit_value_3",
+]
+status = "unreached"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-path-selection"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa1a6861d64baf7a57519f2a18ad4b8bbe53010d4a64ae2f684005806181165a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-path-selection"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fa1a6861d64baf7a57519f2a18ad4b8bbe53010d4a64ae2f684005806181165a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-wit-package-selection"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a8da0c47aa2e052fa03da88f55f66ad9fdf9bad36168baea7612dce14f392684"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-wit-package-selection"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a8da0c47aa2e052fa03da88f55f66ad9fdf9bad36168baea7612dce14f392684"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-wit-interface-selection"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a527e9e91c91d30be0d5305c1e2af0d57e5863cfdffba5f722072e5d0dc23c4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-wit-interface-selection"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a527e9e91c91d30be0d5305c1e2af0d57e5863cfdffba5f722072e5d0dc23c4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-wit-package-names"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a919b19c40d0b9835f04d8adc200e0b624053d965bcad2d58007ea6723a5342e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-wit-package-names"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a919b19c40d0b9835f04d8adc200e0b624053d965bcad2d58007ea6723a5342e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-wit-interface-namespace"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e5d8269aa4296d703f4d8deb9e0823023aad230605fa879d12e2a0e10b0216f1"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-wit-interface-namespace"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e5d8269aa4296d703f4d8deb9e0823023aad230605fa879d12e2a0e10b0216f1"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "package-namespace-import-fz-4652400e"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "package-namespace-import-fz-4652400e"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-identical-alias-and-bare-name"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2274f8fd9894420038567821fb5aab810e57ae3682920dc83c1e445afdaaf88"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-identical-alias-and-bare-name"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d2274f8fd9894420038567821fb5aab810e57ae3682920dc83c1e445afdaaf88"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-interface-identical-alias-trailing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2e14f899dea20140558e3de635df14822cf7fd7ca14aa05537a1ad04ff66626"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-interface-identical-alias-trailing"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e2e14f899dea20140558e3de635df14822cf7fd7ca14aa05537a1ad04ff66626"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-escaped-backslash"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "425c7cd6b8e0635eaa6febb901fe102d668e628d341818aead7e6396ee41f4d2"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-escaped-backslash"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "425c7cd6b8e0635eaa6febb901fe102d668e628d341818aead7e6396ee41f4d2"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-escaped-quote"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9431d1d5cd81fedce8a43b1656e5c4a2c6c5b9967ab547be34bded49c81d330f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-escaped-quote"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9431d1d5cd81fedce8a43b1656e5c4a2c6c5b9967ab547be34bded49c81d330f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-escaped-control-characters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0cfb3c0abefed5a5cd192b33019554484ffb49f61cc26c64faecc9190af67e07"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-escaped-control-characters"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0cfb3c0abefed5a5cd192b33019554484ffb49f61cc26c64faecc9190af67e07"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-comment-markers"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d6558a47c1cb368ff73ccfedd99e66caf6e300af8a29f12aad1a7290a6c4781"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-path-comment-markers"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4d6558a47c1cb368ff73ccfedd99e66caf6e300af8a29f12aad1a7290a6c4781"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-quoted-path"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a617a4912ad6d7a2d6a26298178344fab10c86fc124016ef795fac5c0898512"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "import-empty-quoted-path"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0a617a4912ad6d7a2d6a26298178344fab10c86fc124016ef795fac5c0898512"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-path-unknown-escape"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6d5f74f8a8c4b4bdbee7cf12a7611c57d73172315cc5123e1ac1851fd616e81e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-path-unknown-escape"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6d5f74f8a8c4b4bdbee7cf12a7611c57d73172315cc5123e1ac1851fd616e81e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-path-unclosed-quote"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d3101c9d1497cb4d26ed98e423469f5d07e1501ad9bc4c5e14b6e30a28e70c53"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-path-unclosed-quote"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d3101c9d1497cb4d26ed98e423469f5d07e1501ad9bc4c5e14b6e30a28e70c53"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-missing-selection-comma"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b27881bb08ae2b1fac4c74764d6e85ea36029d1806857df9a1bbe955c8fca311"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-missing-selection-comma"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b27881bb08ae2b1fac4c74764d6e85ea36029d1806857df9a1bbe955c8fca311"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-selection-comma-only"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "fe7ef78a60e0e18f0fa5532b917b1cc2d06c387eaff9567876aafc98ea95e5d5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-selection-comma-only"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "fe7ef78a60e0e18f0fa5532b917b1cc2d06c387eaff9567876aafc98ea95e5d5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-reserved-alias"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d98e3f1b3ce4320c133c460c34e30b6f3dab4c622394c5693a20020fa078b81d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-reserved-alias"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d98e3f1b3ce4320c133c460c34e30b6f3dab4c622394c5693a20020fa078b81d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-missing-interface"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bd520792e63c63ad7d82b4454f825ab0cac8d2d9d8096e8dec31162b2403944e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-import-missing-interface"
+view = "path-string-lexical-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "bd520792e63c63ad7d82b4454f825ab0cac8d2d9d8096e8dec31162b2403944e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-import-path-form-feed-escape"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0cf5c01f00835fbf228fae984ae6028c804af30305d3ba5b510664028eb0c0f5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-import-path-form-feed-escape"
+view = "path-string-lexical-differences"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "0cf5c01f00835fbf228fae984ae6028c804af30305d3ba5b510664028eb0c0f5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-import-path-unicode-escape"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "953adafeef0c266efc9dd9e541b28a82b64cff80b33885c1b42ef16c43584f0b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-import-path-unicode-escape"
+view = "path-string-lexical-differences"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "953adafeef0c266efc9dd9e541b28a82b64cff80b33885c1b42ef16c43584f0b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-import-path-literal-newline"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed6d91995a152ecd27c8411243fd9acb146eb8fd6558858e2e075018a8a7cd6c"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-import-path-literal-newline"
+view = "path-string-lexical-differences"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "ed6d91995a152ecd27c8411243fd9acb146eb8fd6558858e2e075018a8a7cd6c"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-empty-path-selection"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa1a6861d64baf7a57519f2a18ad4b8bbe53010d4a64ae2f684005806181165a"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-empty-wit-package-selection"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a8da0c47aa2e052fa03da88f55f66ad9fdf9bad36168baea7612dce14f392684"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-empty-wit-interface-selection"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a527e9e91c91d30be0d5305c1e2af0d57e5863cfdffba5f722072e5d0dc23c4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-wit-package-names"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a919b19c40d0b9835f04d8adc200e0b624053d965bcad2d58007ea6723a5342e"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-wit-interface-namespace"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e5d8269aa4296d703f4d8deb9e0823023aad230605fa879d12e2a0e10b0216f1"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "package-namespace-import-fz-4652400e"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-path-identical-alias-and-bare-name"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2274f8fd9894420038567821fb5aab810e57ae3682920dc83c1e445afdaaf88"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-interface-identical-alias-trailing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2e14f899dea20140558e3de635df14822cf7fd7ca14aa05537a1ad04ff66626"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-path-escaped-backslash"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "425c7cd6b8e0635eaa6febb901fe102d668e628d341818aead7e6396ee41f4d2"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-path-escaped-quote"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9431d1d5cd81fedce8a43b1656e5c4a2c6c5b9967ab547be34bded49c81d330f"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-path-escaped-control-characters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0cfb3c0abefed5a5cd192b33019554484ffb49f61cc26c64faecc9190af67e07"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-path-comment-markers"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d6558a47c1cb368ff73ccfedd99e66caf6e300af8a29f12aad1a7290a6c4781"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "import-empty-quoted-path"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a617a4912ad6d7a2d6a26298178344fab10c86fc124016ef795fac5c0898512"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-import-path-unknown-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-import-path-unclosed-quote"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-import-missing-selection-comma"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-import-selection-comma-only"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-import-reserved-alias"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-import-missing-interface"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-import-path-form-feed-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-import-path-unicode-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-import-path-literal-newline"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-parser-acceptance"
+view = "acceptance"
+required = true
+compared = 19
+agreeing = 19
+
+[[compare.view]]
+implementation = "native-starstream-parser-acceptance"
+view = "path-string-lexical-differences"
+required = false
+compared = 3
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-starstream-ast"
+view = "ast"
+required = true
+compared = 13
+agreeing = 13
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "explicit-identity-alias-before-bare-name"
+status = "hit"
+witness = "import-path-identical-alias-and-bare-name"
+
+[[query.pattern]]
+id = "wit-package-namespace-binding"
+status = "hit"
+witness = "package-namespace-import-fz-4652400e"

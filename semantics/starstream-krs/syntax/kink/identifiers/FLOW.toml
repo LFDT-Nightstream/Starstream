@@ -1,0 +1,236 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "contextual-declaration-words"
+text = "script fn identity(script: i64, contract: i64, event: i64, effect: i64, storage: i64, impl: i64) -> i64 { script + contract + event + effect + storage + impl }"
+
+[[program]]
+id = "contextual-primitive-words"
+text = "script fn i64(i8: i8, i16: i16, i32: i32, i64: i64, u8: u8, u16: u16, u32: u32, u64: u64, bool: bool) -> i64 { i64 }"
+
+[[program]]
+id = "contextual-keyword-roles"
+text = """
+abi contract {
+    event event(effect: i64);
+    effect effect(event: i64);
+}
+utxo storage {
+    storage { let mut storage: i64; }
+    impl contract { fn event(effect: i64) {} }
+}
+script fn script() {}
+"""
+
+[[program]]
+id = "contextual-token-words"
+text = "fn names(utxo: i64, test: i64, main: i64, indexed: i64, mint: i64, burn: i64, token: i64) -> i64 { utxo + test + main + indexed + mint + burn + token }"
+
+[[program]]
+id = "primitive-words-in-scoped-types"
+text = "fn identity(x: Named, y: i64::u64, z: bool<i64, Type>) -> i64 { y }"
+
+[[program]]
+id = "keyword-prefixes-and-underscore"
+text = "fn _scale2(returning: i64, Return: i64, _value9: i64) -> i64 { returning + Return + _value9 }"
+
+[[program]]
+id = "reserved-let"
+text = "fn let() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-pub"
+text = "fn pub() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-mut"
+text = "fn mut() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-if"
+text = "fn if() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-else"
+text = "fn else() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-while"
+text = "fn while() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-true"
+text = "fn true() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-false"
+text = "fn false() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-fn"
+text = "fn fn() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-return"
+text = "fn return() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-struct"
+text = "fn struct() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-enum"
+text = "fn enum() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-match"
+text = "fn match() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-abi"
+text = "fn abi() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-emit"
+text = "fn emit() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-import"
+text = "fn import() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-from"
+text = "fn from() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-as"
+text = "fn as() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-raise"
+text = "fn raise() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-runtime"
+text = "fn runtime() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-disclose"
+text = "fn disclose() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-is"
+text = "fn is() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-yield"
+text = "fn yield() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-resume"
+text = "fn resume() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-try"
+text = "fn try() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-with"
+text = "fn with() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "reserved-error"
+text = "fn error() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "digit-start"
+text = "fn 9name() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "combining-mark-start"
+text = "fn ́accent() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "emoji-start"
+text = "fn 🦀() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "dollar-in-name"
+text = "fn x$y() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "unicode-start"
+text = "fn Élan(变量: i64) -> i64 { 变量 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "unicode-continuation"
+text = "fn a𐐀(naḿ: i64) -> i64 { naḿ }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "unicode-after-keyword-prefix"
+text = "fn function(letπ: i64) -> i64 { letπ }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+domain = { exclude = ["unicode-start", "unicode-continuation", "unicode-after-keyword-prefix"] }
+
+[[projection]]
+name = "unicode-acceptance"
+kind = "accepts"
+domain = { include = ["unicode-start", "unicode-continuation", "unicode-after-keyword-prefix"] }
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { include = ["contextual-declaration-words", "contextual-primitive-words", "contextual-keyword-roles", "contextual-token-words", "primitive-words-in-scoped-types", "keyword-prefixes-and-underscore"] }
+
+[[implementation]]
+name = "native-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "acceptance", required = true }, { projection = "unicode-acceptance", required = false }]
+
+[[implementation]]
+name = "native-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

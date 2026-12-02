@@ -109,12 +109,36 @@
   .configurations .panel { height: 100%; }
   .configuration-note { margin-top: 13px; }
   .walkthrough { margin-top: 13px; }
+  .package-lane + .package-lane { margin-top: 16px; }
+  .package-lane h3 { margin-bottom: 0; font-size: .92rem; }
+  .package-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr) minmax(85px, .65fr)) minmax(0, 1fr); align-items: stretch; margin-top: 12px; }
+  .package-flow + p { margin-top: 10px; }
+  .package-step, .package-edge { padding: 10px; }
+  .package-step { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
+  .package-step a { font-weight: 720; }
+  .package-step small, .package-edge small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+  .package-edge { display: grid; place-content: center; text-align: center; }
+  .package-edge span { color: var(--green); font-size: 1.4rem; line-height: 1.15; }
+  .package-edge span::before { content: "→"; }
+  .package-native .package-step { background: var(--bluewash); }
+  .package-native .package-step a, .package-native .package-edge span { color: var(--blue); }
+  .package-joins { margin: 16px 0 10px; border-collapse: collapse; width: 100%; font-size: .87rem; }
+  .package-joins caption { margin-bottom: 5px; text-align: left; color: var(--dark); font-weight: 700; }
+  .package-joins th, .package-joins td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .package-joins th { color: var(--dark); }
+  .package-joins thead { background: var(--wash); }
+  .table-wrap { overflow-x: auto; }
+  .tag.parked { background: #eee8fa; color: #563781; }
   footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 7px 19px; padding: 20px 0 30px; margin-top: 35px; font-size: .82rem; }
   @media(max-width: 740px) {
     .wrap { width: calc(100% - 28px); }
     .hero { padding-top: 35px; }
     .row { grid-template-columns: 1fr; gap: 10px; }
     .scope, .proposal-grid, .configurations { grid-template-columns: 1fr; }
+    .package-flow { grid-template-columns: 1fr; }
+    .package-edge { place-content: initial; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .package-edge span::before { content: "↓"; }
+    .package-joins th, .package-joins td { padding-inline: 5px; overflow-wrap: anywhere; }
   }
   @media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   @media print {
@@ -132,72 +156,129 @@
   <div class="wrap">
     <a class="brand" href="#top">Starstream / KRS</a>
     <nav aria-label="On this page">
-      <a href="#review">Review proposal</a><a href="#map">Current connections</a><a href="#layout">File tree</a><a href="#composition">Transaction example</a><a href="#traces">Traces and refinement</a><a href="#editor-tooling">Editor tooling</a><a href="#comparison">Current coverage</a>
+      <a href="#review">Current and remaining</a><a href="#package-order">Package order</a><a href="#map">Transaction graph</a><a href="#layout">File tree</a><a href="#composition">Transaction example</a><a href="#traces">Traces and refinement</a><a href="#editor-tooling">Editor tooling</a><a href="#comparison">Current coverage</a><a href="progress.html">Package progress</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
   <div class="hero">
     <h1>How Starstream fits together</h1>
-    <p>The client runs a coordination script against ledger inputs to build a transaction. The ledger applies the submitted transaction. See how those responsibilities map to KRS and how static checking, interpretation, and Wasm generation share a program.</p>
-    <div class="baseline">Starstream 80e891c · k-rust 69d19e5 <a href="native-baseline.toml">Pinned baseline</a></div>
+    <p>The client runs a coordination script against ledger inputs to build a transaction. The ledger applies the submitted transaction. The pages below show how the live KRS configurations split those responsibilities, where adapters connect them, and where native evidence is still required.</p>
+    <div class="baseline"><a href="semantics-roadmap.toml">Parity target</a> Starstream 87d5d7a · k-rust 69d19e5 · <a href="native-baseline.toml">Earlier evidence baseline</a> Starstream 80e891c</div>
   </div>
 
   <section class="lower" id="review" aria-labelledby="review-heading">
-    <h2 id="review-heading">Target architecture for review</h2>
-    <p class="proposal-intro">One checked Starstream artifact feeds two backends. The interpreter executes it directly. The emitter produces Wasm and its component interface. The embedding supplies host calls and ledger resources, and the ledger applies the resulting transaction under its own rules. This is the proposed ownership and dependency structure for sign-off.</p>
-    <div class="proposal-grid">
-      <article class="panel tree">
-        <h3>Package tree and ownership</h3>
-        <pre tabindex="0" aria-label="Proposed package ownership"><code>semantics/
-├── starstream-krs/
-│   ├── syntax/          Source grammar, ASTs and file graph
-│   ├── typed-ast/       Types, signatures and resolved program terms
-│   ├── typecheck/      Source graph → checked graph or diagnostics
-│   ├── interpret/     Checked graph → guest execution
-│   ├── emit-wasm/      Checked graph → core Wasm, component and WIT
-│   └── integration/    Composition, native observers and trace projection
-├── starstream-ledger-krs/
-│   ├── read             Published output and contract lookup
-│   ├── client           Guest input preparation and transaction assembly
-│   └── submit           Live input validation and persistent state update
-└── cardano-ledger-krs/  Starstream-facing WIT signatures and host behavior
-
-Outside semantics/
-├── starstream-interleaving-spec/  Existing trace model and replay
-└── tree-sitter-starstream/         Editor grammar and concrete syntax trees
-
-Separate Wasm tooling and semantics
-    wasm-tools · Wasmtime · KWasm where applicable</code></pre>
-        <p><code>read</code>, <code>client</code>, and <code>submit</code> are operations in one ledger package. <code>typed-ast/</code> owns terms shared by the checker and both backends. Each runnable phase owns its KINK flow. The native fixture transport lives with the integration test infrastructure, and stage-specific observers live with their phase.</p>
-        <p class="refs"><a href="#layout">File-level layout</a><a href="#editor-tooling">Tree-sitter and the editor boundary</a></p>
-      </article>
-      <article class="panel">
-        <h3>What crosses each boundary</h3>
-        <dl>
-          <dt><strong>Source → static checking</strong></dt>
-          <dd><code>Program</code> retains source structure and locations. The loader groups parsed files into <code>SourceModuleGraph</code>. The checker receives the graph and dependency interfaces, resolves names and capabilities, and produces <code>TypedModuleGraph</code> or diagnostics.</dd>
-          <dt><strong>Checked graph → either backend</strong></dt>
-          <dd>The graph contains typed bodies, declaration identities, distinct import target kinds, and contract entries. Calls remain typed expressions with a resolved target, an optional receiver, ordered typed arguments, a result type, and a source location. Preserve ordinary calls, <code>runtime</code>, <code>raise</code>, and <code>emit</code> as distinct forms. Each backend introduces its own result slots and continuations.</dd>
-          <dt><strong>Guest ↔ embedding</strong></dt>
-          <dd>The embedding selects a root export, supplies typed arguments and hydrated handles, and answers typed host requests. The selected backend validates, restores, and captures its own snapshots. The guest owns call frames, effect scopes, resource instances, and suspension. It reports a return, trap, or pending request with the relevant resource changes and observations.</dd>
-          <dt><strong>Execution → ledger and interleaving</strong></dt>
-          <dd>The client maps guest handles back to transaction input indices and collects outputs with their lineage. Submit validates and commits the decoded transaction. The integration adapter projects execution events and the transaction statement into the existing interleaving model.</dd>
-          <dt><strong>Emission → Wasm tools and runtime</strong></dt>
-          <dd>Each emitted contract carries its core module, component interface, and linkage annotations. The packaging path supplies component metadata and links imports. Wasm tooling validates and runs the artifact. A published digest identifies the emitted component.</dd>
-        </dl>
-        <p class="refs"><a href="#configurations">Configuration sketches</a><a href="#fan-out">Entry points and handoffs</a></p>
-      </article>
+    <h2 id="review-heading">Current architecture and remaining work</h2>
+    <p class="proposal-intro">The main source-to-guest pipeline and the separate ledger and interleaving packages are in place. Their coverage is partial. The remaining work is to verify more language behavior, finish specific handoffs, and obtain the pending native proof evidence. <a href="progress.html#verification-heading">Verification gates</a></p>
+    <div class="panel table-wrap">
+      <table class="package-joins">
+        <caption>What runs today and what is still open</caption>
+        <thead><tr><th scope="col">Boundary</th><th scope="col">Running in the repository</th><th scope="col">Remaining scope</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#source-to-ast">Source and imports</a></th><td><code>syntax:parse</code> produces a source AST. The Bun loader resolves filesystem edges and builds the source module graph.</td><td>Finish grammar coverage and propagate native-comparable byte ranges through the typed parser API.</td></tr>
+          <tr><th scope="row"><a href="#ast-to-typed-ast">Static checking</a></th><td><code>typecheck:graph</code> checks source and import declarations and emits the shared <code>TypedModuleGraph</code> or diagnostic state. <code>typed-ast</code> owns these terms. Constructor <code>yield</code> carries resolved ABI identities, and guest registration order agrees with native for the tested imported cases.</td><td>Finish visibility, resource capabilities, and exact diagnostics. Overlapping implemented method names still need a decision at the execution boundary.</td></tr>
+          <tr><th scope="row"><a href="#dynamic-mode">Guest interpretation</a></th><td><code>interpret:run</code> executes checked source with its own image and continuations. It models nested calls, effects, UTXO and token transitions, and typed host requests. <code>interpret:guest</code> supplies the same rules to the integration configuration.</td><td>Resolve mutable handler captures and broaden host re-entry, resource and ABI behavior. General imported binary execution is open.</td></tr>
+          <tr><th scope="row"><a href="#ledger-mode">Ledger host and persistence</a></th><td>The sibling Starstream ledger package models read, client assembly and submit, with funding, publication, and shared account, block and live-output state. Integration composes those stages with guest execution in selected cases. Cardano supplies its own WIT signatures and host observations.</td><td>Expand persistence and admission comparisons, finish the ledger proof boundary, and resolve native token persistence where the interface exposes it.</td></tr>
+          <tr><th scope="row"><a href="#traces">Replay and proving</a></th><td>The guest records logical per-instance events. Integration projects selected histories to the existing interleaver. The sibling KRS package independently models selected UTXO and token replay checkpoints. Pinned Quint independently checks logical traces and altered actions.</td><td>Finish replay invariants and ownership transitions, including attached-token detachment. Native circuit claims and release proof receipts require their own evidence.</td></tr>
+          <tr><th scope="row"><a href="#wasm-mode">Wasm emission</a></th><td><span class="tag parked">Parked</span> The scalar KRS emitter and its previous evidence are in the tree. Native <code>starstream-to-wasm</code> output is used by the reference observers.</td><td>A future emitter would consume the checked graph and produce a component and WIT. Full Wasm semantics and compiler refinement are separate work.</td></tr>
+        </tbody>
+      </table>
     </div>
+    <article class="panel configuration-note" id="adapter-boundary">
+      <h3>What the code outside the KRS rules does</h3>
+      <dl>
+        <dt><strong>Host and composition adapters</strong></dt>
+        <dd>Bun reads files, supplies WIT catalogs, invokes definitions, and translates artifacts between workspaces. The adapter converts prepared snapshots to guest inputs and reports handle-to-input bindings. The KRS ledger client uses those bindings to assign output lineage and assemble the transaction.</dd>
+        <dt><strong>Comparison and projection code</strong></dt>
+        <dd>Bun and Rust observers choose comparable AST, diagnostic, guest, or transaction fields and bind them to original inputs. Logical interleaving projection, trace commitment encoding, and the exact Score source-companion link live here. Each is evidence for its stated boundary. Moving an adapter’s decisions into the specification or proving their correspondence would require a separate change.</dd>
+        <dt><strong>Native references</strong></dt>
+        <dd>The pinned compiler, Wasmtime, native ledger, and Quint supply independent observations. Some assertions have only native snapshots or harness receipts, such as physical Wasm traces and rendered diagnostic labels. The progress page records their evidence separately from an independent KRS comparison.</dd>
+        <dt><strong>Compatibility flows</strong></dt>
+        <dd><code>starstream-krs:main</code> and <code>starstream-krs:check</code>, both under <code>integration/</code>, still have a direct source-to-image path. They retain historical coverage while cases move to the source AST, checked graph and reusable guest. The progress table distinguishes these cases from canonical stage agreement.</dd>
+      </dl>
+      <p class="refs"><a href="../integration/kink/handoffs/README.md">Composition and observer contracts</a><a href="../integration/kink/ledger-external-score/linked-dispatch/README.md">Exact Score source-companion comparison</a><a href="../typecheck/kink/upstream/checked-facts/enum-inputs/README.md">Exact enum checked-artifact comparison</a><a href="kink-upstream-migration.toml">Assertion inventory</a></p>
+    </article>
+  </section>
+
+  <section class="lower" id="package-order" aria-labelledby="package-order-heading">
+    <h2 id="package-order-heading">Package dependencies and build order</h2>
+    <p class="proposal-intro">The two paths use the same original source fixtures where applicable. The arrows name the artifacts passed between stages. KINK compares selected observations from both paths. <a href="progress.html">Current package status</a></p>
+    <article class="panel">
+      <div class="package-lane">
+        <h3>KRS path</h3>
+        <div class="package-flow">
+          <div class="package-step"><a href="#source-to-ast">syntax</a><small>KRS parses each file. A Bun adapter loads the graph.</small></div>
+          <div class="package-edge"><small>Source module graph</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="#ast-to-typed-ast">typecheck</a><small>Resolve names, types and capabilities</small></div>
+          <div class="package-edge"><small><code>TypedModuleGraph</code></small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../interpret/run.ts">interpret</a><small>Run the selected coordination export</small></div>
+          <div class="package-edge"><small>Outcome, resource changes and instance events</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../integration/kink/handoffs/observe-krs-transaction.ts">integration</a><small>Compose the guest and ledger client. Project replay observations.</small></div>
+        </div>
+      </div>
+      <div class="package-lane package-native">
+        <h3>Native reference path</h3>
+        <div class="package-flow">
+          <div class="package-step"><a href="../../../starstream-compiler/">starstream-compiler</a><small>Parse and load modules</small></div>
+          <div class="package-edge"><small>Native module graph</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../../../starstream-compiler/">starstream-compiler</a><small>Type-check the module graph</small></div>
+          <div class="package-edge"><small><code>starstream-to-wasm</code> builds linked components</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../../../starstream-runtime/">starstream-runtime / Wasmtime</a><small>Execute the component export</small></div>
+          <div class="package-edge"><small>Outputs, events and trace capture</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../integration/kink/handoffs/native-ledger-oracle/src/transaction_handoff.rs">Native ledger observer</a><small>Capture the client transaction and available replay statement</small></div>
+        </div>
+      </div>
+      <table class="package-joins">
+        <caption>Shared definitions and inputs to the KRS path</caption>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Consumer</th><th scope="col">Why it depends on it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="../syntax/Cargo.toml">syntax:ast</a></th><td><code>typed-ast</code>, <code>typecheck</code>, <code>interpret</code></td><td>Exports the source AST vocabulary and shared terms such as primitive types and integer widths. The <code>parse</code> facet uses that vocabulary to produce a tree from text.</td></tr>
+          <tr><th scope="row"><a href="../typed-ast/Cargo.toml">typed-ast:terms</a></th><td><code>typecheck</code>, <code>interpret</code></td><td>Defines the checked vocabulary the checker writes and the guest reads. The guest imports these terms directly and can run a checked fixture independently of the checker.</td></tr>
+          <tr><th scope="row"><a href="../../cardano-ledger-krs/README.md">cardano-ledger-krs</a></th><td>Cardano checker and guest cases</td><td>Supplies WIT signatures for resolving imports and fixture replies for typed host calls.</td></tr>
+          <tr><th scope="row"><a href="../../starstream-ledger-krs/README.md">starstream-ledger-krs</a></th><td>Integration transaction fixture</td><td><code>client</code> prepares ordered input snapshots before invocation and assembles outputs with input lineage after return. <code>submit</code> has its own corpus.</td></tr>
+          <tr><th scope="row"><a href="../../starstream-interleaving-krs/README.md">starstream-interleaving-krs</a></th><td>Integration replay comparison</td><td>The integration adapter passes a verifier checkpoint and a declared statement. The interleaving configuration applies the token getter using its output cursor and live ownership relation. Quint supplies the reference transition.</td></tr>
+          <tr><th scope="row"><a href="../integration/kink/fixture-input/Cargo.toml">integration fixture-input</a></th><td>KINK comparison adapters</td><td>Gives the KRS and native observers the same files, entry and fixture values. This is test transport.</td></tr>
+        </tbody>
+      </table>
+      <p>The <a href="#composition">two-UTXO fixture</a> exercises nested coordination calls, surviving output lineage and a trap path. A rejected source stops at checking. A mismatched input resource stops before guest entry.</p>
+    </article>
+    <article class="panel configuration-note" id="source-to-ast" aria-labelledby="source-to-ast-heading">
+      <h3 id="source-to-ast-heading">How source text becomes an AST</h3>
+      <div class="package-flow">
+        <div class="package-step"><strong><code>.star</code> text</strong><small>A single file</small></div>
+        <div class="package-edge"><small>KRS grammar and precedence</small><span aria-hidden="true"></span></div>
+        <div class="package-step"><a href="../syntax/src/parse.rs"><code>SourceFile</code></a><small>Parsed declarations and optional shebang</small></div>
+        <div class="package-edge"><small>KRS <code>ProgramOf</code> equations</small><span aria-hidden="true"></span></div>
+        <div class="package-step"><a href="../syntax/src/lib.rs"><code>SourceProgram</code></a><small>Source AST for one module</small></div>
+        <div class="package-edge"><small>Bun module loader</small><span aria-hidden="true"></span></div>
+        <div class="package-step"><a href="../syntax/src/module_graph.rs"><code>SourceModuleGraph</code></a><small>ASTs, module IDs, import paths and entries</small></div>
+      </div>
+      <p>The grammar is the text-to-tree mapping. The declaration <code>#[k::syntax("{lhs} + {rhs}")]</code> attaches that spelling to the <code>Add</code> constructor. In <code>1 + 2 * 3</code>, the precedence declaration tells the KRS parser to build <code>Add(1, Multiply(2, 3))</code>. The <code>ProgramOf</code> equations normalize the file wrapper and declaration list. The Bun loader calls that parser and adds filesystem edges around the resulting ASTs.</p>
+      <p>Keep the grammar and tree vocabulary together and give the source AST its own test boundary. Preserve source distinctions the checker or diagnostics use. Make substantive normalization explicit as it arises, with its own tests. The current terms preserve grouping and module identity. Per-node byte spans through the typed parser API remain open.</p>
+      <p class="refs"><a href="../syntax/run.ts">Parser entry point</a><a href="../syntax/kink/handoffs/ast/FLOW.toml">KINK AST comparison</a><a href="krs-typed-source-origins.md">Source locations</a></p>
+    </article>
+    <article class="panel configuration-note" id="ast-to-typed-ast" aria-labelledby="ast-to-typed-ast-heading">
+      <h3 id="ast-to-typed-ast-heading">How the source AST becomes a typed AST</h3>
+      <p><code>syntax/</code> owns the grammar and the source AST. KRS rules and equations in <code>typecheck/</code> implement the transformation. <code>typed-ast/</code> defines the output terms. The graph checker links imports and builds scopes, resolves names and solves type constraints, then publishes each checked body. A successful graph check returns a <code>TypedModuleGraph</code>. A rejected check returns diagnostics.</p>
+      <pre><code>Source AST          MethodCall(receiver: t, name: attach, arguments: [send_to])
+                       ↓ typecheck resolves Token.attach and its Utxo parameter
+Checked expression  MethodCall(receiver: argument 1 of type Token,
+                      callee: TokenOperation(Attach),
+                      arguments: [ResourceUpcast(local 0, to: Utxo)],
+                      result: Unit)</code></pre>
+      <p>Here <code>send_to</code> has concrete type <code>PayToPublicKey</code>. The checker records the conversion to the generic <code>Utxo</code> type required by <code>attach</code>. For <code>t.attach(true)</code>, it reports an argument-type error. The interpreter starts with the resolved target and checked argument types.</p>
+      <p>The loader stores a binary import’s workspace-relative module ID and raw bytes. The checker adapter decodes WIT signatures from the bytes. Checked calls and typed host requests refer to that binary module and a selected export. The original hash-preimage fixture exercises this path. A published ledger component is separately identified by its digest.</p>
+      <p class="refs"><a href="../typecheck/src/module_graph.rs">Graph checking rules</a><a href="../typecheck/src/artifact.rs">Checked expression construction</a><a href="../typed-ast/src/lib.rs">Typed terms</a><a href="../typecheck/kink/handoffs/FLOW.toml">KINK checked graph comparison</a><a href="../interpret/kink/host/hash-preimage/README.md">Hash-preimage corpus</a></p>
+    </article>
     <article class="panel configuration-note">
-      <h3>What to approve before fan-out</h3>
+      <h3>Implementation order for each feature</h3>
       <ol>
-        <li><strong>Checked graph.</strong> Review declaration identity and the four import target kinds against the workspace case and the incompatible-argument case. The workspace includes a call nested inside another call and a larger expression.</li>
-        <li><strong>Invocation and outcome.</strong> Review the backend’s hydration and the client’s handle-to-input mapping against the two survivor cases and the trap case.</li>
-        <li><strong>Trace and ABI.</strong> Review the per-instance observations, the transaction statement, and the emitted component interface and linkage. Native capture is provisional and trace availability has its own outcome. <a href="#traces">Trace requirements</a></li>
-        <li><strong>Fixture ownership.</strong> Approve these interfaces and inspect the first native captures before accepting them as comparison baselines. Assign one agent per active package once the handoffs are agreed. The integration owner wires the examples together. The wider emitter can implement its agreed interface in a later pass.</li>
+        <li><strong>Define the terms.</strong> Agree on the source AST owned by <code>syntax</code> and the resolved terms owned by <code>typed-ast</code>. Reuse the existing terms when they already express the feature.</li>
+        <li><strong>Build the stages in parallel.</strong> The parser takes <code>.star</code> files, the checker can take AST fixtures, and the guest can take checked fixtures. Ledger client, Cardano host, and replay tests can use their own boundary inputs.</li>
+        <li><strong>Verify the joins in order.</strong> Run the original source through syntax, checking and execution. Where the feature crosses a host or ledger boundary, also compare the guest requests, transaction fields and replay observations it affects.</li>
       </ol>
-      <p class="refs"><a href="#composition">Worked sign-off fixture</a><a href="../integration/kink/handoffs/FLOW.toml">Handoff cases</a><a href="#fan-out">Package handoffs for parallel work</a><a href="kink-upstream-migration.toml">Existing test evidence</a></p>
+      <p>The <a href="../integration/kink/signer-binding/README.md">signer fixture</a> joins these stages on the full native source. The checker resolves the imported public-key record. The interpreter saves it in a UTXO and restores it on spend. Integration derives the signer from the guest’s host call and checks the same signer in ledger assembly and replay.</p>
+      <p><code>emit-wasm</code> is parked. The native reference path uses <code>starstream-to-wasm</code>.</p>
     </article>
   </section>
 
@@ -205,7 +286,7 @@ Separate Wasm tooling and semantics
     <div class="map-heading">
       <div>
         <h2 id="native-title">Native transaction path and KRS configurations</h2>
-        <p>Select a concept to follow its inputs, outputs, and current KRS counterpart.</p>
+        <p>Select a concept to follow its inputs, outputs, and current KRS counterpart. <a href="#package-order">See the package build order</a>.</p>
       </div>
       <div class="map-controls" role="group" aria-label="Visible graph connections">
         <button type="button" data-layer="all" aria-pressed="true">Both</button>
@@ -216,8 +297,7 @@ Separate Wasm tooling and semantics
     <ul class="map-key" aria-label="Connection legend">
       <li><span class="line-native"></span>Native interaction</li>
       <li><span class="line-krs"></span>KRS artifact or rule connection</li>
-      <li><span class="line-fixture"></span>KRS fixture or prototype</li>
-      <li><span class="line-open"></span>KRS connection still open</li>
+      <li><span class="line-fixture"></span>Adapter, fixture or parked prototype</li>
     </ul>
 
     <div class="map-scroll" tabindex="0" aria-label="Architecture graph, horizontally scrollable on narrow screens">
@@ -231,20 +311,20 @@ Separate Wasm tooling and semantics
         <button type="button" class="map-node" data-concept="syntax" style="grid-area:1 / 1" aria-pressed="false"><strong>Source parser</strong><small>syntax:parse</small><span class="tag source">Source AST</span></button>
         <button type="button" class="map-node" data-concept="checker" style="grid-area:1 / 2" aria-pressed="false"><strong>Static checker</strong><small>typecheck:graph</small><span class="tag source">Partial source coverage</span></button>
         <button type="button" class="map-node" data-concept="typed" style="grid-area:1 / 3" aria-pressed="false"><strong>Typed module graph</strong><small>typed-ast:terms</small><span class="tag source">Shared artifact</span></button>
-        <button type="button" class="map-node" data-concept="wasm" style="grid-area:1 / 4" aria-pressed="false"><strong>Wasm emission</strong><small>emit-wasm:emit</small><span class="tag image">Scalar prototype</span></button>
+        <button type="button" class="map-node" data-concept="wasm" style="grid-area:1 / 4" aria-pressed="false"><strong>Wasm emission</strong><small>emit-wasm:emit</small><span class="tag parked">Parked scalar prototype</span></button>
 
-        <button type="button" class="map-node" data-concept="ledger" style="grid-area:2 / 1" aria-pressed="false"><strong>Ledger state</strong><small>ledger-krs:read / submit</small><span class="tag image">Standalone rules</span></button>
-        <button type="button" class="map-node" data-concept="client" style="grid-area:2 / 2" aria-pressed="false"><strong>Client / transaction host</strong><small>Native ledger client</small><span class="tag boundary">Guest adapter open</span></button>
+        <button type="button" class="map-node" data-concept="ledger" style="grid-area:2 / 1" aria-pressed="false"><strong>Ledger state</strong><small>starstream-ledger-krs</small><span class="tag image">Decoded state rules</span></button>
+        <button type="button" class="map-node" data-concept="client" style="grid-area:2 / 2" aria-pressed="false"><strong>Client / transaction host</strong><small>starstream-ledger-krs:client</small><span class="tag image">Composed fixture</span></button>
         <button type="button" class="map-node" data-concept="script" style="grid-area:2 / 3" aria-pressed="false"><strong>Coordination script</strong><small>interpret:run</small><span class="tag source">Partial source execution</span></button>
         <button type="button" class="map-node" data-concept="runtime" style="grid-area:2 / 4" aria-pressed="false"><strong>Runtime / WIT</strong><small>interpret:guest / host.rs</small><span class="tag source">Partial host interface</span></button>
 
         <button type="button" class="map-node" data-concept="submit" style="grid-area:3 / 1" aria-pressed="false"><strong>Transaction submission</strong><small>starstream-ledger-krs:submit</small><span class="tag image">Decoded inputs</span></button>
-        <button type="button" class="map-node" data-concept="effects" style="grid-area:3 / 2" aria-pressed="false"><strong>Effects and handlers</strong><small>Native language runtime</small><span class="tag boundary">Guest handler rules open</span></button>
+        <button type="button" class="map-node" data-concept="effects" style="grid-area:3 / 2" aria-pressed="false"><strong>Effects and handlers</strong><small>interpret:guest / runtime</small><span class="tag source">Scoped handler rules</span></button>
         <button type="button" class="map-node" data-concept="utxos" style="grid-area:3 / 3" aria-pressed="false"><strong>UTXO instances</strong><small>interpret / runtime / utxo.rs</small><span class="tag image">Source + fixture actions</span></button>
-        <button type="button" class="map-node" data-concept="tokens" style="grid-area:3 / 4" aria-pressed="false"><strong>Tokens</strong><small>Native runtime tests</small><span class="tag boundary">KRS rules open</span></button>
+        <button type="button" class="map-node" data-concept="tokens" style="grid-area:3 / 4" aria-pressed="false"><strong>Tokens</strong><small>interpret / runtime / token.rs</small><span class="tag source">Lifecycle and ownership</span></button>
 
         <button type="button" class="map-node" data-concept="fixtures" style="grid-area:4 / 2" aria-pressed="false"><strong>Integration fixtures</strong><small>starstream-krs:typed-runtime</small><span class="tag image">Scripted actions</span></button>
-        <button type="button" class="map-node" data-concept="interleave" style="grid-area:4 / 4" aria-pressed="false"><strong>Interleaving &amp; proving</strong><small>Quint model and native circuit</small><span class="tag boundary">KRS trace connection open</span></button>
+        <button type="button" class="map-node" data-concept="interleave" style="grid-area:4 / 4" aria-pressed="false"><strong>Interleaving &amp; proving</strong><small>Quint, circuit, and KRS replay</small><span class="tag image">Scoped replay checkpoints</span></button>
       </div>
     </div>
     <noscript><p class="map-noscript">The interactive graph requires JavaScript. <a href="#comparison">Read the concept-by-concept comparison.</a></p></noscript>
@@ -263,161 +343,63 @@ Separate Wasm tooling and semantics
   </section>
 
   <section class="lower" id="layout" aria-labelledby="layout-heading">
-    <h2 id="layout-heading">Current and target file trees</h2>
-    <p class="proposal-intro">Starstream KRS owns the language, its execution interface, and lowering from checked Starstream to a Wasm component. Ledger semantics and core Wasm semantics are independent projects that meet Starstream at explicit interfaces. Within the language workspace, use the same feature names across phases so a reader can follow UTXOs, tokens, or effects from source to execution.</p>
-    <article class="panel tree" id="current-layout">
-      <h3>Current folders under <code>semantics/starstream-krs/</code></h3>
-      <pre tabindex="0" aria-label="Current Starstream KRS folder tree"><code>starstream-krs/
-├── syntax/
-│   ├── src/         Source grammar, UTXO and ABI syntax, parser configuration
-│   └── kink/        Parser fixtures and native AST observer
-├── typecheck/
-│   ├── src/         Checker configuration, source planning, constraints, typed artifact
-│   ├── kink/        Static fixtures and native typed AST observer
-│   ├── acceptance-kink/   Existing source acceptance via the integration adapter
-│   └── diagnostics-kink/  Native diagnostic observer, corpus and audit
-├── typed-ast/
-│   └── src/         Shared ground types and typed terms
-├── interpret/
-│   ├── src/         Typed-input configuration, guest state, lowering and runtime
-│   └── kink/        Runtime fixtures and generated typed-input comparisons
-├── emit-wasm/       Scalar component prototype
-└── integration/
-    ├── src/
-    │   ├── source/  Source-to-image adapter during corpus migration
-    │   ├── testing/ Guest fixture actions and observations
-    │   └── bin/     Oracle executable and cross-stage execution adapter
-    └── kink/
-        ├── fixture-input/  Shared native fixture transport
-        ├── handoffs/      Architecture review cases
-        └── FLOW.toml     Cross-stage flow, patterns and defect snapshots</code></pre>
-      <p>Each stage has its own package and KRS configuration. The checker plans scalar bodies and solves types against shared terms. The interpreter loads those terms and runs its guest rules. The root integration configuration adds the resource fixture driver around the same guest.</p>
-      <pre><code>syntax/run.ts       .star source → Program AST        syntax/kink/
-typecheck/run.ts    Program AST → TypedProgram       typecheck/kink/
-interpret/run.ts    TypedProgram → result or trap    interpret/kink/</code></pre>
-      <p>The interpreter corpus generates typed inputs through the parser and checker. It uses the root integration adapter to pass the original source to the native compiler in the same case. The standalone checker produces checked resource declarations for the current linear constructor and method slice. The interpreter corpus feeds those declarations into an integration wrapper whose KRS definition imports the typed artifact and guest rules. The existing source-to-image adapter still serves the wider corpus during migration. The graph checker preserves module identities and declared entries. The interpreter selects an entry from that checked graph. Executable script exports include those in the selected contract’s transitive helper dependencies. Named import linking for calls and resource types remains open.</p>
-      <p class="refs"><a href="../syntax/kink/FLOW.toml">Parser corpus</a><a href="../typecheck/kink/FLOW.toml">Typed artifact corpus</a><a href="../interpret/kink/FLOW.toml">Interpreter corpus</a></p>
-    </article>
+    <h2 id="layout-heading">Current file tree and project boundaries</h2>
     <div class="proposal-grid">
-      <article class="panel tree">
-        <h3>Target layout under <code>semantics/</code></h3>
-        <p class="tree-note">Each language stage is a Cargo package. Each runnable stage’s <code>kink/</code> contains its flow, projections, expectations, and lock. The tree shows the proposed file-level homes for the review layout.</p>
-        <pre tabindex="0" aria-label="Proposed Starstream KRS workspace file tree"><code>semantics/
+      <article class="panel tree" id="current-layout">
+        <h3>Semantics folders today</h3>
+        <pre tabindex="0" aria-label="Current semantics folder tree"><code>semantics/
 ├── starstream-krs/
-│   ├── Cargo.toml                   Language workspace and integration facets
 │   ├── syntax/
-│   │   ├── src/                     Source AST, grammar, and parser configuration
-│   │   │   ├── imports.rs           Contract header, path imports and WIT imports
-│   │   │   ├── body.rs              Expressions, statements and patterns
-│   │   │   ├── utxo.rs              UTXO declarations and members
-│   │   │   ├── token.rs             Token declarations, mint and burn
-│   │   │   └── effects.rs           Effect declarations, raise and handlers
-│   │   ├── module-graph.ts          Load files and assemble parsed module graph
-│   │   └── kink/                    AST and parse rejections
+│   │   ├── src/               KRS grammar, parser and source terms
+│   │   │   ├── utxo.rs, token.rs, abi.rs, effects.rs
+│   │   │   └── lib.rs          Shared declarations, expressions and bodies
+│   │   ├── module-graph.ts    Filesystem loading and import edges
+│   │   └── kink/              Parser and source-graph evidence
 │   ├── typed-ast/
-│   │   └── src/                     Shared, backend-independent artifact terms
-│   │       ├── module_graph.rs      Modules, entry IDs and resolved imports
-│   │       ├── value_type.rs        Semantic types
-│   │       ├── utxo.rs              Checked storage and resource entry points
-│   │       ├── token.rs             Checked token types and entry points
-│   │       ├── effects.rs           Checked effect identities and signatures
-│   │       ├── abi.rs               Checked ABI signatures
-│   │       └── host.rs              WIT identities and signatures
+│   │   └── src/               Shared checked terms
+│   │       └── module_graph.rs, call.rs, utxo.rs, value_type.rs
 │   ├── typecheck/
-│   │   ├── src/                     Names, types, capabilities and diagnostics
-│   │   │   ├── configuration.rs    Checker entry points
-│   │   │   ├── module_graph.rs     Resolve bindings across modules
-│   │   │   ├── utxo.rs              Context, storage and ABI checks
-│   │   │   ├── token.rs             Token signatures and handle checks
-│   │   │   └── effects.rs           Handler context and effect signatures
-│   │   ├── kink/                    Checked AST, static fixtures and rejection evidence
-│   │   └── diagnostics-kink/        Native diagnostic fixtures and snapshots
+│   │   ├── src/               Graph, symbol, type, resource and effect rules
+│   │   │   └── module_graph.rs, utxo.rs, token.rs, effects.rs
+│   │   ├── kink/              Checked artifacts, negative cases and mutations
+│   │   └── diagnostics-kink/  Native diagnostics and stage comparisons
 │   ├── interpret/
-│   │   ├── src/                     Guest state, private lowering and execution
-│   │   │   ├── configuration.rs    Typed artifact and invocation entry point
-│   │   │   ├── guest.rs             Reusable guest cell group
-│   │   │   ├── runtime/utxo.rs      Storage, suspend, resume and retire
-│   │   │   ├── runtime/token.rs     Mint, burn and attachment
-│   │   │   ├── runtime/effects.rs   Handler search and continuation
-│   │   │   └── host.rs              Requests, replies and suspension
-│   │   └── kink/                    Returns, traps, resources and host calls
-│   ├── emit-wasm/
-│   │   ├── src/                     Checked graph to Wasm component and WIT
-│   │   └── kink/                    Component interface and behavior
-│   └── integration/
-│       ├── src/
-│       │   ├── testing/             Integration fixtures around the guest
-│       │   └── bin/                 Shared native KINK oracle
-│       └── kink/
-│           ├── fixture-input/      Shared native test transport
-│           └── FLOW.toml           Cross-stage and cross-project cases
+│   │   ├── src/               Guest, lowering, host and execution rules
+│   │   │   ├── guest.rs, host.rs, lower_graph.rs, lower_utxo.rs
+│   │   │   └── runtime/       utxo.rs, token.rs, effect.rs, snapshot.rs
+│   │   └── kink/              Checked inputs, returns, traps and traces
+│   ├── integration/
+│   │   ├── src/testing/       Fixture actions around the reusable guest
+│   │   ├── src/source/        Compatibility source-to-image elaboration
+│   │   └── kink/              Transport, adapters and cross-stage comparisons
+│   ├── emit-wasm/             Parked scalar backend and retained evidence
+│   └── docs/                  Architecture, assertion inventory and progress
 ├── starstream-ledger-krs/
-│   ├── src/
-│   │   ├── read.rs                  Published state lookup
-│   │   ├── client.rs                Guest input preparation and transaction assembly
-│   │   ├── snapshot.rs              Ledger resource snapshot terms
-│   │   └── submit.rs                Live input validation and commit
-│   └── kink/                        Ledger cases
-└── cardano-ledger-krs/              Cardano-specific WIT bindings and host behavior</code></pre>
+│   ├── src/                   Read, client, submit, funding, publication
+│   │   └── account.rs, block.rs, snapshot.rs, client.rs, submit.rs
+│   └── kink/                  Ledger-stage and native HTTP/RPC comparisons
+├── starstream-interleaving-krs/
+│   ├── src/                   UTXO scan, token attachment and token getter
+│   └── kink/                  Comparisons against native replay checkpoints
+└── cardano-ledger-krs/
+    ├── starstream-wit-bindings.json
+    └── kink/                  Typed interpreter and host rejection comparisons</code></pre>
       </article>
       <div class="stack">
         <article class="panel tree">
-          <h3>Package dependencies</h3>
-          <p>An arrow points to a package whose terms or rules are imported.</p>
-          <pre><code>syntax                 → KRS
-typed-ast              → KRS
-typecheck              → syntax:ast + typed-ast:terms
-interpret              → typed-ast:terms
-emit-wasm              → typed-ast:terms
-Starstream integration → stage entry points + interpret:guest
-
-ledger projects        → their own terms and rules
-cross-project fixtures → ledger entry point + Starstream guest</code></pre>
-          <p>The typed artifact owns semantic types and resolved identities. The checker translates source type annotations into those terms. The current implementation reuses primitive terms from <code>syntax/</code> in the interpreter and typed AST. Moving that ownership is part of the package-boundary work.</p>
-          <p>The integration crate may compose standalone definitions or reuse the interpreter’s guest rules. Typechecking and guest execution have one implementation each. The source-to-image adapter in <code>integration/src/source/</code> can retire as its cases and observations migrate to those entry points.</p>
+          <h3>Local package dependencies</h3>
+          <pre><code>typed-ast   imports syntax
+typecheck   imports syntax, typed-ast
+interpret   imports syntax, typed-ast
+integration imports syntax, typed-ast, typecheck, interpret
+emit-wasm   imports syntax, typed-ast · parked</code></pre>
+          <p>The interpreter imports the checked terms. The checker’s rules live in their own package. Across workspaces, ledger and replay compositions pass data through Bun adapters. The Cardano folder supplies an interface catalog and cases.</p>
+          <p class="refs"><a href="#package-order">Data flow and build order</a><a href="#adapter-boundary">Adapter responsibilities</a></p>
         </article>
         <article class="panel">
-          <h3>Follow one operation through the tree</h3>
-          <ol>
-            <li><code>syntax/src/utxo.rs</code> and <code>body.rs</code> parse the declaration and the written <code>yield(Abi)</code>.</li>
-            <li><code>typecheck/src/utxo.rs</code> verifies that the context permits the yield and resolves the named ABI.</li>
-            <li><code>typed-ast/src/body.rs</code> represents the typed yield and its resolved capabilities.</li>
-            <li><code>interpret/src/utxo.rs</code> saves the activation. <code>emit-wasm/src/lower.rs</code> gives the same yield a resume target.</li>
-            <li>The interpreter exposes host requests and resource changes. The ledger client translates those into transaction inputs and outputs. Ledger submission applies the resulting transaction.</li>
-          </ol>
-        </article>
-        <article class="panel tree">
-          <h3>Separate semantics projects</h3>
-          <pre><code>Starstream/
-├── semantics/
-│   ├── starstream-krs/          Language and Starstream codegen
-│   ├── cardano-ledger-krs/      Cardano WIT binding catalog
-│   └── starstream-ledger-krs/   Native Starstream ledger lookup and live-output transitions
-└── starstream-interleaving-spec/  Existing Quint trace model
-
-k-rust/
-└── krs/semantics/kwasm/         Existing core Wasm model</code></pre>
-          <p>Each ledger owns its persistent state and admission rules. Cardano’s WIT binding catalog supplies the checker with signatures. The guest receives the resulting typed calls and waits for replies from the selected host. Core Wasm validation and execution belong to a separate Wasm project. KWasm is an existing candidate for core Wasm comparisons where it supports the emitted features. Component execution and the WIT boundary can be compared with Wasmtime today.</p>
-        </article>
-        <article class="panel">
-          <h3>Where syntax ends</h3>
-          <p>The declaration grammar distinguishes <code>script fn</code>, ordinary <code>fn</code>, UTXOs, tokens, and ABIs. Each declaration lists its legal members. Bodies share expression, statement and pattern forms. The checker visits each body with its declaration context. For example, it checks <code>yield</code> against UTXO <code>main</code> and <code>resume</code> against the enclosing UTXO and method rules. The checked IR records resolved targets, argument types and ABI information.</p>
-          <p class="refs"><a href="../../../starstream-compiler/src/parser/definition/mod.rs">Native declaration parsers</a><a href="../../../docs/language-spec.md#functions">Language rules</a></p>
-        </article>
-        <article class="panel">
-          <h3>Where resource identity lives</h3>
-          <p>The runtime owns frame locals, the current UTXO continuation, guest storage, token handles, and active handlers. The ledger client host binds input references to guest handles for one execution and collects outputs, events, and trace. The ledger owns durable output references and each coroutine’s current tip. A continued coroutine keeps its identity while acquiring a new output reference.</p>
-          <p class="refs"><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L177">Client execution</a><a href="../../../starstream-ledger/src/server/http/mod.rs#L327">Ledger application</a></p>
-        </article>
-        <article class="panel">
-          <h3>Where effects and WIT meet</h3>
-          <p>Guest effects use the runtime’s handler stack. Host-bound operations use typed requests and replies. The interpreter uses them directly, and the Wasm backend lowers the same signatures to component imports, exports, and resource bindings. Start with Starstream’s WIT interface and test its values and handles at the boundary. The Quint specification stays in <code>starstream-interleaving-spec/</code> and consumes projected trace events.</p>
-          <p class="refs"><a href="../../../docs/wit-worlds.mdx">Native WIT worlds</a><a href="../../../starstream-interleaving-spec/README.md">Quint model</a></p>
-        </article>
-        <article class="panel">
-          <h3>Where the driver belongs</h3>
-          <p>The relevant <code>kink/</code> harness owns its fixture driver. The same upstream or local <code>.star</code> file can appear in several flows, each with its own inputs and observations. A cross-project transaction case starts at the ledger client’s coordination-script call and feeds its resulting transaction to the ledger’s submit operation. Keep existing flows live while moving their coverage, with an explicit mapping whenever a case ID or observation changes.</p>
-          <p class="refs"><a href="../integration/src/testing/driver.rs">Prototype fixture driver</a><a href="../integration/kink/FLOW.toml">Prototype KINK flow</a></p>
+          <h3>Projects alongside the semantics</h3>
+          <p><code>starstream-interleaving-spec/</code> contains the pinned Quint replay model. <code>starstream-compiler/</code>, <code>starstream-to-wasm/</code>, <code>starstream-runtime/</code>, and <code>starstream-ledger/</code> supply native references. <code>tree-sitter-starstream/</code> owns editor syntax. Core Wasm semantics would stay in a separate project.</p>
+          <p class="refs"><a href="../../../starstream-interleaving-spec/README.md">Quint model</a><a href="#editor-tooling">Editor tooling</a><a href="#review">Remaining work by boundary</a></p>
         </article>
       </div>
     </div>
@@ -427,19 +409,19 @@ k-rust/
     <h2 id="representations-heading">Representations across phases</h2>
     <p class="proposal-intro">Align with native Starstream at the level of language constructs and phase results. Each implementation can choose how to represent syntax lists, names, and administrative nodes.</p>
     <div class="panel">
-      <pre><code>.star source → Program → ModuleGraph → TypedModuleGraph
-                                   ├─→ interpreter
-                                   └─→ Wasm lowering → component + WIT</code></pre>
+      <pre><code>KRS .star source → SourceProgram → SourceModuleGraph → TypedModuleGraph → interpreter
+Future KRS backend input: checked graph → component + WIT
+Native reference: .star source → native AST and checked modules → component + WIT</code></pre>
       <ol>
         <li><strong>AST.</strong> KRS parser terms are the source AST. Use the native AST and the language spec to identify meaningful distinctions such as UTXO <code>main</code>, token <code>mint</code>, explicit <code>return</code>, and a block’s tail expression. Grammar-only structure can differ. Keep source origins where diagnostics and trace attribution need them. <a href="../../../starstream-types/src/ast.rs#L213">Native AST</a></li>
-        <li><strong>Typed AST.</strong> Elaborate once into a checked tree with resolved types, names, calls, and capabilities. Preserve Starstream operations such as <code>yield</code>, <code>resume</code>, and <code>raise</code> at this boundary. Both consumers can read the same checked tree. The native interpreter also evaluates typed blocks and expressions. <a href="../../../starstream-types/src/typed_ast.rs#L19">Native typed AST</a> · <a href="../../../starstream-interpreter/src/lib.rs#L35">Native interpreter</a></li>
-        <li><strong>Wasm output.</strong> The backend consumes the typed program and produces a component and its interface. For a checked <code>yield</code>, it lays out the continuation and provides a resume entry point. Compare the component interface and execution behavior with KINK. Native code generation in this checkout uses a private graph for stackification and can render a Mermaid view for debugging. Starstream KRS can choose its own internal lowering representation. <a href="../../../starstream-to-wasm/src/lib.rs#L1546">Native stackification and optional graph rendering</a></li>
+        <li><strong>Typed AST.</strong> The checked tree retains resolved types, names, calls, and capabilities, including <code>yield</code>, <code>resume</code>, and <code>raise</code>. The interpreter consumes the graph. The parked scalar emitter uses a subset of the same checked vocabulary. The native interpreter evaluates native typed blocks and expressions. <a href="../../../starstream-types/src/typed_ast.rs#L19">Native typed AST</a> · <a href="../../../starstream-interpreter/src/lib.rs#L35">Native interpreter</a></li>
+        <li><strong>Wasm output.</strong> The native backend lowers its checked modules to a component and interface. A <code>yield</code> requires continuation layout and a resume entry point. The native CFG view is for debugging. The KRS interpreter has its own private image and continuations. <a href="../../../starstream-to-wasm/src/lib.rs#L1546">Native Wasm lowering and graph debugging</a></li>
       </ol>
     </div>
     <div class="scope" aria-label="Source and checked AST example">
       <article>
         <h3>Source AST</h3>
-        <p>The parser sees a parameter and two operands. The literal carries its source spelling or value and origin.</p>
+        <p>The parser sees a parameter and two operands. The literal carries its source spelling or value. Exact byte origins need the parser provenance handoff.</p>
         <pre><code>script fn run(x: u8) -&gt; u8 { x + 1 }
 
 Script(name = "run", parameters = [("x", "u8")],
@@ -462,7 +444,7 @@ exports = { "run": Main.run }</code></pre>
     <h2 id="handoffs-heading">Stage outputs and rule groups</h2>
     <p class="proposal-intro">A stage has a result another definition can consume or test on its own. A rule group supplies part of the behavior within a stage or a composed execution.</p>
     <div class="scope">
-      <article><h3>Give every stage its own inputs</h3><p>Parsing receives source and module identity. Checking receives the source graph and dependency declarations or import signatures. Execution receives a checked graph, a selected entry, typed arguments, resource snapshots and a host. The emitter receives the checked graph and a compilation target. Pass source origins and stable identities with the terms that need them.</p></article>
+      <article><h3>Give every stage its own inputs</h3><p>The parser receives source text. The loader assigns module identities while building the graph. Checking receives that graph and dependency interfaces. Execution receives a checked graph, a selected entry, typed arguments, resource snapshots and a host. The future emitter boundary uses the checked graph and a compilation target.</p></article>
       <article><h3>Project what each stage promises</h3><p>Use the KRS grammar to parse source. Give the parsing corpus an outcome and an AST view that preserves language constructs and values. For checking, compare outcomes, resolved types, bindings and capabilities. For execution, compare results, traps and effects. For Wasm output, compare ABI and executable behavior. Reuse the same .star corpus across the flows.</p></article>
       <article><h3>Share rules for one operation</h3><p>Module resolution and type inference can share a checker configuration. Guest execution and request/reply handling compose through the interpreter’s host interface. Split out a new stage when its output is consumed independently, like the checked program used by both execution and code generation.</p></article>
       <article><h3>Define the hand-off as a typed term</h3><p>Share the artifact’s sort and constructor identities across producer and consumer facets. A separate run can read an artifact cell from <code>krs run --output end</code> and feed its typed JSON to the next definition with <code>--input</code>. An end-to-end definition can compose the transitions in one run. Keep KINK’s comparison view separate from the artifact consumed by later stages.</p></article>
@@ -471,48 +453,47 @@ exports = { "run": Main.run }</code></pre>
 
   <section class="lower" id="composition" aria-labelledby="composition-heading">
     <h2 id="composition-heading">Transactions across scripts, resources, and imports</h2>
-    <p class="proposal-intro">Native KINK snapshots and harness cases now cover these behaviors. The shared KRS pipeline has a narrower executable slice. The proposed handoffs below describe where each piece belongs as that slice grows.</p>
+    <p class="proposal-intro">The composed KRS fixture links two contracts and a source helper, runs a root coordinator with two loaded UTXOs, and assembles a transaction. Native KINK snapshots and harness cases also cover a broader set of language and ledger behaviors.</p>
     <div class="scope">
       <article>
         <h3>Imports determine how a target is linked</h3>
-        <p>The source loader records canonical file edges and source locations. The checker resolves each use to a declaration and signature. Native codegen includes reachable helper files in the selected contract, links other contract entries through their exported interfaces, treats imported Wasm as a typed dependency, and binds WIT imports to the embedding. KRS currently carries module IDs and dependency edges, exposes reachable helper-module scripts, and resolves selected scalar WIT calls. Named cross-module calls, resource imports, and the full distinction between embedded dependencies and external contract targets still need a shared representation.</p>
+        <p>The source loader records workspace-relative module IDs and import edges. The checker resolves the fixture’s named imports to local helpers and separately packaged coordination exports. Calls retain their typed arguments and result type in the checked expression. Native codegen also supports Wasm imports and binds WIT calls to the embedding. Typed source ranges in KRS require parser provenance transport.</p>
         <p class="refs"><a href="../../../starstream-to-wasm/src/lib.rs#L163">Native graph codegen</a><a href="../typed-ast/src/module_graph.rs">Current typed graph</a><a href="../interpret/src/lower_graph.rs">Interpreter graph lowering</a></p>
       </article>
       <article>
         <h3>One root invocation can run many scripts</h3>
-        <p>The ledger client selects one root coordination export. An imported coordination call creates a fresh callee instance in the same execution. Repeated calls can share a script identity and still have separate instance identities and traces. Ordinary helper calls use the guest’s call frames. The proposed guest interface must preserve caller, callee, arguments, return continuation, and visible effect scopes across the component boundary. Use the proving ABI’s scalar import slice for the first shared fixture. KRS currently exercises scalar calls. Nested imported coordinators and their interleaving trace are preserved in native tests.</p>
+        <p>The ledger client selects one root coordination export. Each imported coordination call creates a fresh callee instance in the same execution. The two calls in the fixture share a script identity and have separate instance identities and traces. Ordinary helper calls use the guest’s call frames. The composed case covers the proving ABI’s scalar import slice. Native tests also exercise nested calls with effects.</p>
         <p class="refs"><a href="../../../starstream-runtime/src/lib.rs#L1197">Native coordinator link</a><a href="../../../starstream-proving-runtime/tests/coordinator_calls.rs">Nested, repeated, and effect-handler calls</a><a href="../../../starstream-proving-runtime/src/coordinator_abi.rs#L426">Proving ABI import constraints</a></p>
       </article>
       <article>
         <h3>The guest and ledger own different resource identities</h3>
-        <p>The client resolves ordered input references and binds them to guest handles. Each UTXO has its own storage, continuation and current capabilities. Newly constructed UTXOs get fresh handles. On success the client collects surviving outputs and events. A continuing output carries the index in the transaction’s input list, including when ordinary value arguments appear before that input. The ledger validates liveness and updates durable coroutine tips at submission. KRS has separate resource and decoded ledger cases. Guest-driven coordination over loaded resources and the adapter joining these cases are still open.</p>
+        <p>The <code>client</code> facet resolves ordered input references. The interpreter restores its own snapshots and binds each UTXO to a guest handle with storage, continuation and capabilities. On success the client assembles surviving outputs and events. The continuing output carries its index in the ledger input list. The decoded submission facet separately checks liveness and updates durable coroutine tips.</p>
         <p class="refs"><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L187">Native transaction construction</a><a href="../interpret/src/runtime/utxo.rs">Guest UTXO rules</a><a href="../../starstream-ledger-krs/src/submit.rs">Decoded submission</a></p>
       </article>
       <article>
         <h3>Wasm emission owns component metadata</h3>
-        <p>The native compiler puts encoded interface metadata in the core module’s <code>component-type</code> custom section. The final component also carries interface import and export annotations such as <code>external-id</code>, which the runtime uses for linking and the native harness uses to identify test exports. The scalar KRS prototype emits WAT and WIT, then calls <code>wasm-tools</code> to package them. The migrated corpus pins the native core Wasm, expanded custom section, and decoded WIT. A graph-aware KRS emitter still needs to produce the corresponding ABI and linkage annotations. Compare decoded interfaces and linkage for semantic parity. Check bytes separately where preservation or a published artifact’s digest is part of the contract.</p>
+        <p>The native compiler puts encoded interface metadata in the core module’s <code>component-type</code> custom section. The final component also carries interface import and export annotations such as <code>external-id</code>, which the runtime uses for linking and the native harness uses to identify test exports. The parked scalar prototype used <code>wasm-tools</code> to package WAT and WIT. Current Cardano comparisons run native components and the typed KRS guest with the same host inputs. Component metadata and resource ABI remain separate layers. Artifact bytes matter where an import or published digest identifies them.</p>
         <p class="refs"><a href="../../../starstream-to-wasm/src/lib.rs#L376">Native metadata encoding</a><a href="../../../starstream-to-wasm/src/lib.rs#L1588">Test export annotations</a><a href="../emit-wasm/build.ts">Scalar packaging</a><a href="../emit-wasm/kink/upstream/FLOW.toml">Native artifact snapshots</a></p>
       </article>
     </div>
     <article class="panel configuration-note">
-      <h3>Sign-off fixtures and provisional oracles</h3>
+      <h3>Composed fixture and pinned native observations</h3>
       <p>Use one workspace with a root contract, a source helper, and a separately compiled callee contract. The root receives a scalar and two ledger UTXOs. It calls the same imported scalar coordinator twice, uses the returned values, and invokes the resource methods itself. One UTXO continues and the other retires. The guest reports both invocations and the ordered resource events. The client turns the surviving state into one output. Exercise the same handoffs again with a callee trap.</p>
-      <pre tabindex="0" aria-label="Proposed transaction fixture handoffs"><code>Source workspace       root.star → helper.star
+      <pre tabindex="0" aria-label="Transaction fixture handoffs"><code>Source workspace       root.star → helper.star
                                  ↘ callee.star (separate contract)
 Checked workspace      module/declaration IDs + resolved imports
                              ↓ select root entry and export
 Client invocation      root.run(seed, input A, input B)
                        A → handle a, B → handle b
-Guest execution          ├─ callee.work(seed)       instance 1, returns
+Guest execution          ├─ callee.work(next(seed))       instance 1, returns
                          ├─ update a
-                         ├─ callee.work(seed + 1)   instance 2, returns
+                         ├─ callee.work(next(seed) + 1)   instance 2, returns
                          └─ retire b
 Client outputs         inputs [A, B], output [continues input 0], ordered events
-Trace projection       root + both callee instances + UTXO lifecycle events
-Ledger submission      consume A and B, publish output, advance A's coroutine tip</code></pre>
-      <p>The committed inputs exercise A surviving, B surviving, and the second call trapping after the tentative update of A. These are the scenarios the source is meant to express. The oracle captures the actual outcome for review. It uses the native compiler for source graphs, typed expressions and component interfaces. The native ledger client seeds two resources through the setup script and observes guest execution, constructed outputs, and any interleaving result.</p>
-      <p>The ledger observer is provisional. It captures transaction construction, with trace availability reported separately. Ledger submission and proof verification are separate checks. Compare semantic storage and capabilities across backends. Use encoded snapshots within the corresponding backend. The case inputs and observers are authored. Native snapshots will be accepted after the captures are available and reviewed.</p>
-      <p class="refs"><a href="../integration/kink/handoffs/FLOW.toml">Handoff cases and projections</a><a href="../integration/kink/handoffs/fixtures/root.star">Root contract</a><a href="../integration/src/bin/starstream-native-oracle/transaction_handoff.rs">Provisional ledger observer</a></p>
+Trace projection       root + both callee instances + UTXO lifecycle events</code></pre>
+      <p>The committed cases cover A surviving, B surviving, the second call trapping after a tentative update of A, and a rejected input export. The native compiler supplies source graphs, typed expressions and component interface evidence. Each backend runs the setup script to produce its own resource snapshots. KINK compares logical storage, capabilities and lineage, guest outcomes, and the order and values of imported calls.</p>
+      <p>The ledger observer supplies pinned transaction and trace snapshots for the selected cases. Native replay uses the captured commitments, including a negative check with one finalization step removed. Ledger submission and proof verification have their own boundaries.</p>
+      <p class="refs"><a href="../integration/kink/handoffs/FLOW.toml">Handoff cases and projections</a><a href="../integration/kink/handoffs/fixtures/root.star">Root contract</a><a href="../integration/kink/handoffs/native-ledger-oracle/src/transaction_handoff.rs">Pinned ledger observer</a></p>
     </article>
   </section>
 
@@ -522,7 +503,7 @@ Ledger submission      consume A and B, publish output, advance A's coroutine ti
     <div class="scope">
       <article>
         <h3>Application events and host interactions</h3>
-        <p>Ordinary interpreter cases can compare the result or trap, final resource state, and application events from <code>emit</code>. Compare ordered host requests and replies when the claim involves a host. For example, two executions can return the same value while requesting different host operations. The guest records the operation and its arguments. The embedding provides the reply, and the ledger client collects application events for the transaction.</p>
+        <p>Ordinary interpreter cases can compare the result or trap, final resource state, and application events from <code>emit</code>. The checked event and guest trace retain the declaring module, ABI, and source name. The component projection derives the ABI spelling from that identity. For host calls, the guest records the operation and its arguments, and the embedding supplies the reply. The ledger client collects application events for the transaction.</p>
         <p class="refs"><a href="../interpret/src/host.rs">KRS host boundary</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L534">Native application events</a></p>
       </article>
       <article>
@@ -532,8 +513,8 @@ Ledger submission      consume A and B, publish output, advance A's coroutine ti
       </article>
       <article>
         <h3>Interleaved transaction trace and statement</h3>
-        <p>The interleaver takes per-instance traces and loaded input methods. It adds transaction lifecycle steps such as <code>BeginExecution</code>, output reads, and coordinator finalization. Its statement binds the entry call, inputs, and outputs. The integration adapter should reuse that interface for replay. Keep the final method registration sequence, including duplicates, available for replay. The ledger’s output method set has a different purpose.</p>
-        <p class="refs"><a href="../../../starstream-interleaving-spec/README.md#layout">Existing interleaving model</a><a href="../../../starstream-interleaving-spec/src/trace.rs#L241">Transaction statement</a></p>
+        <p>The interleaver takes per-instance traces and loaded input methods. It adds transaction lifecycle steps such as <code>BeginExecution</code>, output reads, and coordinator finalization. Its statement binds the entry call, inputs, and outputs. Separate KRS definitions compare the UTXO scan, token attachment, and token output getter at pinned replay checkpoints. Keep the final method registration sequence, including duplicates, available for replay. The ledger’s output method set has a different purpose.</p>
+        <p class="refs"><a href="../../../starstream-interleaving-spec/README.md#layout">Existing interleaving model</a><a href="../../../starstream-interleaving-spec/src/trace.rs#L241">Transaction statement</a><a href="../../starstream-interleaving-krs/README.md">KRS replay checkpoint</a></p>
       </article>
       <article>
         <h3>Wasm machine trace for native proving</h3>
@@ -546,9 +527,10 @@ Ledger submission      consume A and B, publish output, advance A's coroutine ti
       <pre tabindex="0" aria-label="Native and KRS execution observations"><code>Native Wasm execution → machine capture → decoded Starstream events per instance
                               └─────────→ native Wasm execution proof
 
-KRS guest execution ────────────────────→ projected Starstream events per instance
+KRS guest execution → logical events per instance → integration projection
 
-Per-instance events + loaded inputs ────→ existing interleaver → trace + statement
+Projected events + prepared inputs ────→ existing interleaver → replay and statement
+Replay checkpoints ────────────────────→ scoped KRS interleaving rules and Quint comparisons
 Explicit emit events ───────────────────→ application events in the transaction</code></pre>
       <p>Define each semantic observation at the rule that performs the operation or at a public execution boundary. A trace can then be a projection of a sequence of steps. Ordinary configurations need only the state that their rules and callers consume. KRS rewrite histories and Wasmtime debugger logs can also help diagnose failures.</p>
       <p>For a behavioral comparison, relate backend-local handles and instance IDs. For replay tied to a published artifact, retain the concrete identities and commitments required by that artifact.</p>
@@ -565,18 +547,18 @@ Explicit emit events ───────────────────�
       <p class="refs"><a href="../../../../k-rust/k2lean/README.md#demos">k2lean demos in the adjacent checkout</a><a href="kink-upstream-migration.toml">Current native evidence</a></p>
     </article>
     <article class="panel configuration-note">
-      <h3>What to settle before assigning packages</h3>
-      <p>Review the native fixture’s callee instances, call and resource events by instance, application events, and surviving output lineage. The observer reports the trap separately from trace availability. These observations give <code>interpret/</code>, the ledger client, and <code>integration/</code> a boundary they can work against. Full replay, machine trace compatibility, and Lean automation can develop from those examples.</p>
-      <p class="refs"><a href="#composition">Two-UTXO fixture</a><a href="#fan-out">Package handoffs</a></p>
+      <h3>Trace work by package</h3>
+      <p>The guest records operation order and attribution by instance. The client supplies loaded inputs and tracks output lineage. In the coordinator cases, Quint consumes native finalization and KRS supplies an independent allocation and return order. The effect-scope cases compare the owners visible in both histories. Wide effect cases separately check logical rejection after replacing an argument or result root with unit.</p>
+      <p class="refs"><a href="#composition">Two-UTXO fixture</a><a href="proof-assertion-audit.md">Replay, circuit assertions and CI receipts</a></p>
     </article>
   </section>
 
   <section class="lower" id="fan-out" aria-labelledby="fan-out-heading">
     <h2 id="fan-out-heading">Handoffs for parallel work</h2>
-    <p class="proposal-intro">Agree on the interfaces below before assigning folders. Each folder owns its code, its inputs and outputs, and its KINK evidence. A change to a shared artifact goes through its owner so the producer and consumers can move together.</p>
+    <p class="proposal-intro">Each folder owns its code, its inputs and outputs, and its KINK evidence. A change to a shared artifact goes through its owner so the producer and consumers can move together.</p>
     <div class="scope">
-      <article><h3>Syntax → checker</h3><p><code>Program</code> represents one file with source locations. <code>SourceModuleGraph</code> adds module identities, resolved path edges and contract entries. The filesystem loader supplies paths and source. The checker resolves names, types and capabilities.</p></article>
-      <article><h3>Checker → interpreter and Wasm</h3><p>Agree on a version of <code>TypedModuleGraph</code> with declaration IDs qualified by module, signatures and capabilities, and distinct targets for helpers, contract exports, Wasm libraries, and WIT calls. A declaration ID exists before emission. The backend or linker adds the component identity or digest once an artifact exists. Both consumers read the same graph and choose their own lowering.</p></article>
+      <article><h3>Syntax → checker</h3><p><code>SourceProgram</code> is the AST of one file. <code>SourceModuleGraph</code> adds module identities, resolved path edges and contract entries. The checker resolves names, types and capabilities.</p></article>
+      <article><h3>Checker → interpreter</h3><p><code>TypedModuleGraph</code> has module-qualified declaration IDs, signatures and capabilities, and distinct targets for helpers, contract exports, Wasm libraries, and WIT calls. Checked calls remain typed expressions. The interpreter lowers temporary results and continuations into its own image. The full graph-to-Wasm path is a future backend boundary.</p></article>
       <article><h3>Guest ↔ host</h3><p>The host supplies WIT signatures at check time and invokes the checked entry at runtime. The guest publishes typed requests, awaits matching replies, and reports results, traps and resource changes. The backend validates and hydrates its own snapshot format. The ledger client retains input references and maps them to the hydrated handles.</p></article>
       <article><h3>Ledger client → ledger submission</h3><p>The ledger owns durable output references and coroutine tips. The client uses ledger reads to prepare guest inputs, then assembles a transaction from the execution result. Submission checks live outputs and updates ledger state. Cross-project KINK cases compare the client result and the submission outcome at their respective boundaries.</p></article>
     </div>
@@ -584,24 +566,24 @@ Explicit emit events ───────────────────�
       <h3>KRS entry points and artifacts</h3>
       <dl>
         <dt><code>starstream-syntax:parse</code> · parser</dt>
-        <dd>Reads one <code>.star</code> file and emits <code>Program</code>. The Bun module loader invokes this facet for each file and packages the terms as <code>SourceModuleGraph</code>. Its workspace mode discovers every declared contract entry. Single-file entry mode treats the requested file as the entry.</dd>
+        <dd>The KRS grammar parses a <code>.star</code> file into <code>SourceFile</code> and the facet normalizes it to <code>SourceProgram</code>. The Bun module loader invokes the facet for each file and builds <code>SourceModuleGraph</code>. Its workspace mode discovers every declared contract entry. Single-file entry mode treats the requested file as the entry. <a href="#source-to-ast">Walk through the mapping</a>.</dd>
         <dt><code>starstream-typecheck:graph</code> · checker</dt>
         <dd>Consumes the source graph and a WIT signature catalog supplied by the embedding host. Produces <code>TypedModuleGraph</code> or a diagnostic outcome. <code>starstream-typecheck:main</code> covers the single-file path.</dd>
         <dt><code>starstream-typed-ast:terms</code> · shared artifact</dt>
         <dd>Defines the typed AST vocabulary imported by the checker and both backends. It has no root configuration.</dd>
         <dt><code>starstream-interpret:run</code> and <code>starstream-interpret:guest</code> · execution</dt>
-        <dd><code>run</code> executes a checked artifact with a selected entry and invocations. <code>guest</code> supplies those same guest rules and cells to composed configurations. A host request carries an ID, resolved function, arguments, and result type. A reply carries the same ID and either a value or a failure.</dd>
+        <dd><code>run</code> executes a checked artifact with a selected entry and invocations. <code>guest</code> supplies those same guest rules and cells to composed configurations. A host request carries an ID, resolved function, arguments, and result type. A reply carries the same ID and either a value or a failure. The embedding can also call checked resource members directly. Retained terminal host checkpoints carry an instance's typed storage and declaration; active ledger hydration carries a suspended continuation and its capabilities.</dd>
         <dt><code>starstream-emit-wasm:emit</code> · deferred backend</dt>
-        <dd>The current prototype consumes a scalar <code>TypedProgram</code>. The target input is the shared <code>TypedModuleGraph</code>. Its artifact is a component and interface.</dd>
-        <dt><code>starstream-ledger-krs:read</code> and <code>starstream-ledger-krs:submit</code> · separate workspace</dt>
-        <dd><code>read</code> resolves ledger references to snapshots and contract digests to components. The proposed <code>client</code> operation prepares a backend invocation and assembles the transaction from its result. <code>submit</code> applies a decoded transaction to live ledger state. The embedding adapter translates ledger-owned references and state into guest inputs.</dd>
+        <dd>The retained scalar prototype uses the shared checked terms. The wider boundary is a component and interface for the selected contract. It is parked in this campaign.</dd>
+        <dt><code>starstream-ledger-krs:read</code>, <code>client</code> and <code>submit</code> · separate workspace</dt>
+        <dd><code>read</code> resolves ledger references to snapshots and contract digests to components. <code>client</code> prepares ordered inputs for backend hydration and assembles the transaction from the result. <code>submit</code> applies a decoded transaction to live ledger state. The embedding adapter translates ledger-owned references and state into guest inputs.</dd>
       </dl>
       <h3>Integration during migration</h3>
       <p><code>starstream-krs:typed-runtime</code> takes the checked artifact and wraps the reusable guest with test actions and native reference inputs. The integration crate’s <code>main</code> and <code>check</code> facets still contain the source-to-image compatibility path. They retire as their cases and assertions obtain equivalent evidence in the stage and integration flows.</p>
     </div>
     <div class="panel configuration-note">
-      <h3>Folder ownership after sign-off</h3>
-      <p>Before fan-out, agree on the checked-linking schema, the guest invocation and outcome schema, and the trace projection into the existing interleaving spec. Define each schema with one accepted and one rejected example, the owning package, and the exact fields that KINK should compare. Record the <code>emit-wasm/</code> artifact and ABI contract at the same time. Implementation of the wider emitter can stay deferred.</p>
+      <h3>Folder ownership and comparison fields</h3>
+      <p>The handoff contracts specify what each owner produces, the fields KINK compares, and examples of success and rejection. The handoff corpus records scoped native comparisons. Exact receipt status is tracked in the progress report. <a href="../integration/kink/handoffs/README.md#shared-contracts-for-the-first-pass">Read the shared contracts</a></p>
       <dl>
         <dt><code>typed-ast/</code> · checked linking</dt>
         <dd>Specify declaration identity, import target kind, signature, and capabilities. Preserve the selected contract and its reachable helpers. A missing declaration or incompatible import signature is a checker rejection.</dd>
@@ -621,7 +603,7 @@ Explicit emit events ───────────────────�
     <div class="scope">
       <article>
         <h3>Keep the existing Tree-sitter grammar</h3>
-        <p><code>tree-sitter-starstream/</code> owns the editor grammar and its concrete syntax trees. Tree-sitter updates trees as users edit and can recover from incomplete input. Its current generator already builds the parser used by VS Code. Zed references the Starstream grammar and ships editor-specific queries. The proposed language pipeline continues to use <code>syntax/</code> for its source AST. A Tree-sitter KRS project or grammar emitter would need a separate goal and a concrete consumer.</p>
+        <p><code>tree-sitter-starstream/</code> owns the editor grammar and its concrete syntax trees. Tree-sitter updates trees as users edit and can recover from incomplete input. Its current generator builds the parser used by VS Code. Zed references the Starstream grammar and ships editor-specific queries. The KRS language pipeline uses <code>syntax/</code> for its source AST. A Tree-sitter KRS project or grammar emitter would need a separate goal and a concrete consumer.</p>
         <p class="refs"><a href="https://tree-sitter.github.io/tree-sitter/">Tree-sitter documentation</a><a href="../../../tree-sitter-starstream/grammar.js">Editor grammar</a><a href="../../../vscode-starstream/package.json">VS Code build</a><a href="../../../zed-starstream/extension.toml">Zed grammar</a></p>
       </article>
       <article>
@@ -638,97 +620,69 @@ Explicit emit events ───────────────────�
   </section>
 
   <section class="lower" id="configurations" aria-labelledby="configuration-heading">
-    <h2 id="configuration-heading">Proposed configurations</h2>
-    <p class="proposal-intro">Give each launchable stage one root definition and compose reusable term or rule facets where needed. The sketches name cells and their owners. <code>TypedModuleGraph</code> is the same immutable term in interpretation and Wasm output. Check source once, then choose either consumer.</p>
-    <div class="panel configuration-note">
-      <h3>Data and control between modes</h3>
-      <pre><code>.star → Program per file → SourceModuleGraph → TypedModuleGraph
-                                         ├─→ interpret → return / trap / host request
-                                         └─→ emit-wasm → component + WIT
-
-ledger client ── invocation, handles, replies ──→ guest execution
-ledger client ←── return or trap, requests, resource changes, events ── guest execution
-
-ledger client ── transaction ──→ ledger submission
-              ╰─ trace ────────→ interleaving replay</code></pre>
-    </div>
+    <h2 id="configuration-heading">Configurations and runtime ownership</h2>
+    <p class="proposal-intro">The cell names below come from the implemented definitions. Related fields are grouped for readability. Each runnable facet owns its root configuration. A reusable facet can contribute terms, rules or a cell group to another configuration.</p>
     <div class="configurations">
       <article class="panel" id="static-mode">
         <h3>Static checking · <code>starstream-typecheck:graph</code></h3>
-        <p>Input is a <code>SourceModuleGraph</code> assembled from parsed <code>Program</code> values and supplied dependency interfaces. The checker preserves declared contract entries. Interpretation and emission select the entry they need.</p>
-        <pre><code>&lt;check&gt;
-  &lt;k&gt; resolveModules → declare → check → elaborate &lt;/k&gt;
-  &lt;modules&gt; source graph and import resolutions &lt;/modules&gt;
-  &lt;scopes&gt; names, declarations, and body context &lt;/scopes&gt;
-  &lt;constraints&gt; types and resource/visibility obligations &lt;/constraints&gt;
-  &lt;result&gt; TypedModuleGraph | Rejected(diagnostics) &lt;/result&gt;
-&lt;/check&gt;</code></pre>
-        <p>KINK compares acceptance, rejection and diagnostic fields. A successful result provides typed Starstream bodies and ABI bindings to the other modes.</p>
+        <pre><code>Inputs: PGM = SourceModuleGraph
+        WIT_BINDINGS and WASM_EXPORTS from the embedding
+CheckGraph
+  k, pending, entries, seen, moduleId
+  imports, resolvedImports, moduleDeclarations
+  abis, callableBindings, witBindings, wasmExports
+  definitions, modules, typedModuleGraph
+  outcome, reason, moduleDiagnostics, warnings</code></pre>
+        <p>The graph walks dependency-ordered modules and publishes checked declarations and bodies. Diagnostic state and the typed output are separate. The single-file <code>main</code> facet publishes a <code>TypedProgram</code>.</p>
+        <p class="refs"><a href="../typecheck/src/module_graph.rs">Graph configuration</a><a href="../typecheck/src/configuration.rs">Single-file configuration</a></p>
       </article>
       <article class="panel" id="dynamic-mode">
         <h3>Dynamic interpretation · <code>starstream-interpret:run</code></h3>
-        <p>Input is a checked program, a selected export and typed arguments, and a host that can answer requests.</p>
-        <pre><code>&lt;interpret&gt;
-  &lt;k&gt; invoke(export, args) &lt;/k&gt;
-  &lt;program&gt; TypedModuleGraph &lt;/program&gt;
-  &lt;frames&gt; activations and return continuations &lt;/frames&gt;
-  &lt;resources&gt; UTXO states and token handles &lt;/resources&gt;
-  &lt;handlers&gt; active handler scopes &lt;/handlers&gt;
-  &lt;hostCall&gt; idle | pending(request, continuation) &lt;/hostCall&gt;
-  &lt;result&gt; Returned(values) | Trapped(reason) &lt;/result&gt;
-&lt;/interpret&gt;</code></pre>
-        <p>Each UTXO owns its saved activation and capability set. A host reply resumes the pending call. KINK compares results, resource changes, and ordered boundary events with native execution.</p>
+        <pre><code>Inputs: PGM, ENTRY, ACTIONS
+        HYDRATED, TOKEN_INPUTS, HOST_REPLIES
+Interpret
+  guest
+    k, image, checked, effectScopes
+    resources: instances and tokens
+    host: status and next request ID
+    trace: instance events and application events
+  hydratedInputs, invocations, hostReplies
+  guestOutcome, resourceCallResults, hostTerminalReadings</code></pre>
+        <p>The checked graph is lowered to the interpreter’s private image. The guest owns active frames and saved continuations. The runner selects a contract entry and invokes a coordination export, embedded test, or resource operation. <code>interpret:guest</code> lets the typed integration driver reuse this state and its rules.</p>
+        <p class="refs"><a href="../interpret/src/configuration.rs">Runner configuration</a><a href="../interpret/src/guest.rs">Reusable guest cells</a></p>
       </article>
       <article class="panel" id="wasm-mode">
-        <h3>Wasm output · <code>emit-wasm</code></h3>
-        <p>Input is the same checked program and declared ABI, plus the compilation options and target interface.</p>
-        <pre><code>&lt;emitWasm&gt;
-  &lt;k&gt; lower → link → emit &lt;/k&gt;
-  &lt;program&gt; TypedModuleGraph &lt;/program&gt;
-  &lt;layouts&gt; ABI, resource and continuation layouts &lt;/layouts&gt;
-  &lt;module&gt; Wasm functions, imports, exports &lt;/module&gt;
-  &lt;result&gt; core.wasm, component.wasm, contract.wit | CodegenError &lt;/result&gt;
-&lt;/emitWasm&gt;</code></pre>
-        <p>Code generation produces an artifact. Validate its interface, then run it through Wasmtime with the same host inputs used by the interpreter. Core Wasm semantics can evaluate supported emitted core modules independently. Compare behavior, and compare artifact structure where the ABI specifies it.</p>
+        <h3>Wasm output · <code>emit-wasm</code> <span class="tag parked">Parked</span></h3>
+        <p>The repository retains a scalar prototype. The intended boundary is a selected contract from the shared checked graph, producing core Wasm, the packaged component, and WIT. Any backend-private lowering stays with the emitter. Native compilation and Wasmtime supply this campaign’s component observations.</p>
+        <p class="refs"><a href="../emit-wasm/">Parked package</a><a href="wasm-snapshot-assertion-audit.md">Native artifact and source-fixture evidence</a></p>
       </article>
       <article class="panel" id="transaction-mode">
-        <h3>Coordination-script host · ledger client boundary</h3>
-        <p>The ledger client looks up input references, loads snapshots into guest handles, and invokes a coordination export. The interpreter keeps the guest activation and continuation, exposes an identified host request, and resumes when the host supplies a matching reply. For Wasm execution, the corresponding request and reply types cross through WIT.</p>
-        <pre><code>Host → Guest    Invoke(export, arguments, loadedHandles) | Reply(requestId, result)
-Guest → Host    Pending(request) | Returned(values, resourceChanges, events) | Trapped(reason)
-Client result   Transaction and execution trace</code></pre>
-        <p>The interpreter’s host fixtures specify pause, resume and reply validation from a typed artifact. The source checker resolves WIT imports against a catalog supplied by the embedding host. The current Cardano catalog models two scalar context reads. The generated execution case compares ordered Cardano calls and the return value with native component execution. Compare actual input loading and transaction construction against the native ledger client at the cross-project boundary. The ledger client owns transaction assembly, and the ledger server owns submission and state transitions. The sibling Starstream ledger model exposes decoded output and contract lookup. It also models the live-output commit after decoding and authorization. Its guest adapter and native comparison remain open.</p>
-        <p class="refs"><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L177">Native coordination-script call</a><a href="../interpret/src/host.rs">Guest host rules</a><a href="../../starstream-ledger-krs/README.md">Starstream ledger model</a><a href="../interpret/kink/host/FLOW.toml">Host KINK flow</a></p>
+        <h3>Coordination-script host · ledger client and embedding</h3>
+        <pre><code>read / client.Prepare → ordered snapshots
+embedding → selected export, typed values, hydrated guest handles
+guest → request, return with resource changes, or trap
+client.Assemble → transaction and lineage, or refusal</code></pre>
+        <p>The coordination script is guest code selected by the host. The host resolves references and supplies typed replies. The fixture driver selects inputs and observations for tests. It can call guest entry points directly to isolate a transition, while the client owns transaction assembly.</p>
+        <p class="refs"><a href="../../starstream-ledger-krs/src/client.rs">Client rules</a><a href="../integration/kink/handoffs/observe-krs-transaction.ts">Composed fixture</a><a href="../integration/src/testing/driver.rs">Test fixture driver</a></p>
       </article>
     </div>
-    <div class="panel configuration-note" id="ledger-mode">
-      <h3>Ledger submission · separate project</h3>
-      <pre><code>&lt;ledgerApplication&gt;
-  &lt;k&gt; submit(transaction, authorization) &lt;/k&gt;
-  &lt;ledger&gt; contracts, unspent outputs, coroutine tips &lt;/ledger&gt;
-  &lt;result&gt; Applied(receipt) | Rejected(reason) &lt;/result&gt;
-&lt;/ledgerApplication&gt;</code></pre>
-      <p>Check and apply the submitted transaction in the ledger project. A composed test can compare the resulting ledger state and rejection reason independently of guest execution. Model the ledger read and submit interfaces in Starstream’s integration tests before a full ledger model exists.</p>
-    </div>
-    <div class="panel configuration-note" id="krs-facets">
+    <article class="panel configuration-note" id="ledger-mode">
+      <h3>Ledger and replay · separate projects</h3>
+      <p>The ledger facets specify lookup, assembly, decoded admission, publication, funding, and related reads and statements. Submission consumes live inputs and updates canonical tips. Replay consumes a statement and observations, using the existing Quint/native interleaver or the scoped KRS checkpoint rules. The planned proof boundary depends on native circuit evidence.</p>
+      <p class="refs"><a href="../../starstream-ledger-krs/Cargo.toml">Ledger definitions</a><a href="../../starstream-interleaving-krs/Cargo.toml">Replay definitions</a><a href="proof-assertion-audit.md">Proof assertion audit</a></p>
+    </article>
+    <article class="panel configuration-note" id="krs-facets">
       <h3>How KRS selects a configuration</h3>
-      <pre><code># typecheck/Cargo.toml
-[package.metadata.krs.definitions.graph]
+      <pre><code>[package.metadata.krs.definitions.graph]
 dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["typecheck_mode=graph"]
 
-# integration/Cargo.toml
 [package.metadata.krs.definitions.typed-runtime]
-dependencies = ["starstream-typed-ast:terms", "starstream-interpret:guest"]</code></pre>
-      <p>The checker imports the AST terms and the shared checked terms. The typed-runtime integration facet imports the interpreter’s <code>Guest</code> group and rules. Artifact and rule-library facets contribute terms or rules. The entry definition supplies the root configuration. A package can also use <code>cfg</code>-selected facets to expose a reusable group and a standalone runner.</p>
-      <p>In an isolated prototype, a separate syntax package parsed the upstream <code>if_expression.star</code> and exported the AST cell as typed JSON. A checker importing that syntax facet produced the same checked result from the exported AST as from direct source input. A separate scalar probe exercised the shared <code>Guest</code> group in two execution configurations. The tree above is the proposed production layout.</p>
-      <p>The workspace's <code>syntax/</code> package now owns the grammar used by the execution definition. Its KINK flow compares AST shape and parse rejection with the native Starstream parser. The projection covers the grammar constructs exercised by these fixtures.</p>
-      <p class="refs"><a href="../syntax/kink/FLOW.toml">Parser comparison flow</a><a href="../syntax/kink/kink.lock">Parser comparison lock</a></p>
-      <p><code>starstream-typecheck:main</code> consumes the parsed AST and exports a <code>TypedProgram</code> for scalar scripts. Its comparison projects parameter and local slots, inferred types, assignments, discarded expressions, and return paths from the native typed AST. The existing <code>starstream-krs:check</code> entry handles source-to-image acceptance for the existing corpus. The artifact comparison includes storage, UTXO members, ABI methods, yield and resume.</p>
-      <p><code>starstream-interpret:run</code> takes the typed artifact and script invocations. It creates an interpreter guest, lowers the artifact to its internal image, and reports invocation results and traps. The Bun handoff composes the parser, checker, and interpreter configurations. The graph execution flow sends the checked graph to the same guest preparation rules and gives the native compiler every source file in the fixture. The scalar Wasm prototype still consumes a single typed program. Cross-module execution and the resource ABI remain open.</p>
-      <p class="refs"><a href="../typed-ast/src/lib.rs">Shared typed terms</a><a href="../typecheck/kink/FLOW.toml">Typed artifact comparison flow</a><a href="../interpret/src/prepare.rs">Interpreter entry selection</a><a href="../interpret/kink/graph/FLOW.toml">Module graph execution flow</a><a href="../emit-wasm/src/lib.rs">Wasm configuration</a><a href="../emit-wasm/kink/compare-execution.ts">Component comparison</a></p>
-      <p>UTXO storage declarations, constructors, bare yields, and public methods now have a source-backed path into the resource interpreter. The new cases use the integration fixture driver to observe storage, advertised methods, replay, and retirement. Checked resource terms currently cover the linear UTXO slice. The emitted resource component ABI remains open.</p>
-      <p class="refs"><a href="../syntax/src/utxo.rs">UTXO grammar</a><a href="../integration/src/source/utxo.rs">UTXO elaboration</a><a href="../integration/kink/FLOW.toml">Resource comparisons</a></p>
-    </div>
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms", "starstream-interpret:guest"]
+cfg = ["starstream_mode=typed_runtime"]</code></pre>
+      <p>Cargo declares the available facets. KRS selects one root definition per run. An integration case can run several definitions and pass their typed artifacts between them.</p>
+      <p class="refs"><a href="../typecheck/Cargo.toml">Checker facets</a><a href="../integration/Cargo.toml">Integration facets</a></p>
+    </article>
   </section>
 
   <section class="lower" id="walkthrough" aria-labelledby="walkthrough-heading">
@@ -739,85 +693,69 @@ dependencies = ["starstream-typed-ast:terms", "starstream-interpret:guest"]</cod
     utxo.consume(input)
 }</code></pre>
       <ol>
-        <li><strong>Check.</strong> Resolve the script export, the UTXO ABI method, and the imported <code>sha256_u64</code> signature. Check the method body and its <code>resume</code>. Record a typed resource call and a typed host/import call in the checked program.</li>
-        <li><strong>Interpret.</strong> The host resolves the input reference to the saved UTXO. The script calls the method through that handle. With a matching preimage the method resumes at the yield point and the UTXO finishes. A mismatch traps. The build result explains whether the client has a transaction to submit.</li>
-        <li><strong>Emit Wasm.</strong> Lower the same checked bodies, export the script and wire the resource and SHA imports. Execute the component with the same reference, preimage and import behavior as the interpreter. Compare successful consumption and the mismatch outcome.</li>
-        <li><strong>Submit.</strong> Apply the successful transaction against a ledger state with that input. Check that the input is spent and that a second submission spending it is rejected. Replay the execution trace against the interleaving model using the transaction statement.</li>
+        <li><strong>Check.</strong> The checked graph resolves the resource call and the SHA export from the original prebuilt library.</li>
+        <li><strong>Interpret.</strong> The KRS guest issues the typed SHA request. Bun executes the original core Wasm library to supply its reply. The pinned native peer runs the same source and library through Wasmtime.</li>
+        <li><strong>Compare.</strong> The matching fixture consumes the UTXO. The nonmatching fixture traps. The alive fixture retains the output and its <code>consume</code> method.</li>
       </ol>
-      <p class="refs"><a href="../../../examples/require_hash_preimage.star">Starstream source and tests</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L177">Native build</a><a href="../../../starstream-ledger/src/server/http/mod.rs#L327">Native apply</a></p>
+      <p>Wasm emission, submission and full replay are separate boundaries from this guest comparison.</p>
+      <p class="refs"><a href="../../../starstream-to-wasm/tests/inputs/require_hash_preimage.star">Original source and tests</a><a href="../interpret/kink/host/hash-preimage/README.md">Comparison and fixtures</a></p>
     </div>
   </section>
 
   <section class="lower" id="comparison" aria-labelledby="comparison-heading">
     <div class="section-head">
       <div>
-        <h2 id="comparison-heading">Where the models meet</h2>
-        <p>Read the scope of each model and the connections that still need evidence.</p>
+        <h2 id="comparison-heading">Starstream concepts and current evidence</h2>
+        <p>Use the concept links to find the rule owner and the main remaining boundary.</p>
       </div>
       <label class="filter" id="filter-control" hidden>Evidence <select id="evidence-filter">
         <option value="all">All concepts</option><option value="source">Source to execution</option>
-        <option value="image">Fixture or standalone rules</option><option value="boundary">Open boundary</option>
+        <option value="image">Scoped or composed rules</option>
       </select></label>
     </div>
-
     <div class="matrix">
       <article class="row" id="coordination" data-evidence="source">
-        <div><h3>Coordination script</h3><span class="tag source">Source to execution</span></div>
-        <p>The script is the transaction entry point. Its program logic determines which resources run and in what order.</p>
-        <div><p>The staged checker and interpreter cover scalar source scripts and selected runtime calls. The integration path also has typed tuple cases. Fixtures supply most UTXO action sequences. Coordination bodies that drive multiple resources and effects remain open.</p>
-        <p class="refs"><a href="../../../docs/language-spec.md#functions">Language rules</a><a href="../syntax/src/lib.rs">Starstream KRS grammar</a><a href="../integration/src/source.rs">Prototype elaboration entry</a><a href="upstream-assertions.toml">Upstream assertions</a></p></div>
+        <div><h3>Coordination scripts</h3><span class="tag source">Source to execution</span></div>
+        <p>The guest runs a host-selected export. Ordinary helpers share the interpreter, while linked coordination calls can open distinct callee instances.</p>
+        <div><p>Source-backed cases exercise repeated and nested calls, resource updates, and a trap before assembly. The tested cross-contract calls use a scoped calling convention.</p><p class="refs"><a href="#composition">Two-UTXO composition</a><a href="../interpret/kink/coordinator-calls/">Coordinator cases</a></p></div>
       </article>
-
-      <article class="row" id="utxos" data-evidence="image">
-        <div><h3>UTXOs</h3><span class="tag image">Linear source slice + fixtures</span></div>
-        <p>A UTXO instance owns storage and can suspend. The saved continuation and visible methods determine what the runtime can do next.</p>
-        <div><p>The source checker emits typed storage, constructors, methods and named ABI yields for the linear slice. Fixture-driven cases exercise independent instances, suspension, resume, replay and retirement. Guest-driven method calls and broader ownership remain open.</p>
-        <p class="refs"><a href="../interpret/kink/fixtures/resources/counter.star">Counter source</a><a href="../interpret/kink/fixtures/resources/counter.kir">Typed image</a><a href="../interpret/src/runtime/utxo.rs">Prototype UTXO rules</a></p></div>
+      <article class="row" id="utxos" data-evidence="source">
+        <div><h3>UTXOs</h3><span class="tag source">Source to execution</span></div>
+        <p>The checker publishes storage, constructors and method declarations. The guest owns the instance’s storage, activation, point and advertised methods.</p>
+        <div><p>Guest code and fixture calls exercise construction, method dispatch, suspension, resume and retirement. Ledger-backed cases hydrate and commit continuing outputs. Additional capability cases remain open.</p><p class="refs"><a href="../interpret/src/runtime/utxo.rs">UTXO rules</a><a href="../interpret/kink/public-utxo/README.md">Public methods</a><a href="../interpret/kink/abi-exposure/README.md">Imported ABI registration order</a><a href="../integration/kink/score-runtime/http-live/README.md">Score and ledger</a></p></div>
       </article>
-
-      <article class="row" id="tokens" data-evidence="boundary">
-        <div><h3>Tokens</h3><span class="tag boundary">Open boundary</span></div>
-        <p>Token types define mint and burn operations. Runtime operations can attach tokens to UTXOs and release them through the host interface.</p>
-        <div><p>Mint, load, burn, attachment, and release or transfer ordering need witnesses in the canonical KRS machine. Native runtime tests supply concrete cases for comparison.</p>
-        <p class="refs"><a href="../../../docs/language-spec.md">Token language rules</a><a href="../../../starstream-runtime/tests/token_attach.rs">Native attachment tests</a><a href="../../../starstream-runtime/tests/token_mint_burn.rs">Native mint and burn tests</a></p></div>
+      <article class="row" id="tokens" data-evidence="source">
+        <div><h3>Tokens</h3><span class="tag source">Source to execution</span></div>
+        <p>Token declarations define storage and callbacks. A guest handle identifies a token and the guest records its ownership.</p>
+        <div><p>Cases exercise mint, burn, hydration and attachment, including the original detached-token payment. A concrete attached transfer executes in both runtimes. Its full replay requires a detach transition, and the pinned ledger proof bridge has no persisted token inputs or outputs.</p><p class="refs"><a href="../interpret/kink/tokens/README.md">Token rules and cases</a><a href="../integration/kink/loaded-token-replay/entry-storage/README.md">Original entry and storage comparison</a><a href="../integration/kink/loaded-token-transfer/README.md">Attached transfer</a></p></div>
       </article>
-
-      <article class="row" id="effects" data-evidence="boundary">
-        <div><h3>Effects and handlers</h3><span class="tag boundary">Open boundary</span></div>
-        <p>A raised language effect is dispatched to a handler in scope. Calls through WIT use the host interface.</p>
-        <div><p>KRS models selected WIT request and reply behavior. Handler lookup, effect continuations, and interaction with resource execution still need guest rules and comparisons.</p>
-        <p class="refs"><a href="../../../docs/language-spec.md">Language rules</a><a href="../interpret/src/host.rs">Host request/reply rules</a></p></div>
+      <article class="row" id="effects" data-evidence="source">
+        <div><h3>Effects and handlers</h3><span class="tag source">Source to execution</span></div>
+        <p>Language effects use scoped guest handlers and resume the raiser. Calls through WIT use the embedding’s request and reply boundary.</p>
+        <div><p>Checked-source cases compare nested handler search, arguments, results and instance ownership. Rejection cases track staged writes and scope unwind. Mutable capture visibility remains open after pinned native lowering refuses the relevant programs.</p><p class="refs"><a href="../interpret/src/runtime/effect.rs">Effect rules</a><a href="../integration/kink/effect-scope-walk/README.md">Scope history comparison</a><a href="../integration/kink/host-effect-reentry/resource-write/README.md">Callback failure</a></p></div>
       </article>
-
       <article class="row" id="runtime" data-evidence="source">
-        <div><h3>Runtime &amp; WIT</h3><span class="tag source">Source to execution</span></div>
-        <p>The Wasmtime host links components, passes values over WIT interfaces, and dispatches calls on resource instances.</p>
-        <div><p>KRS supports typed host requests and replies, including pause and resume. The Cardano corpus supplies replies to selected source calls and specifies the ordered host observations. Richer WIT linking, borrowed resources, and callbacks remain open.</p>
-        <p class="refs"><a href="../../../docs/wit-worlds.mdx">WIT worlds</a><a href="../../../starstream-runtime/src/lib.rs">Native runtime</a><a href="../interpret/kink/fixtures/execution/tuple-script-boundary.star">Tuple boundary case</a></p></div>
+        <div><h3>Runtime and WIT</h3><span class="tag source">Source to execution</span></div>
+        <p>The checker resolves supplied signatures. The guest issues an identified typed request, and the embedding supplies a value or failure.</p>
+        <div><p>Cardano tests compare ordered host calls and rejection. The binary-import comparison uses the original Wasm library. External Score has a separate exact source-companion link and comparison. General executable binary linking and arbitrary WIT callbacks remain open.</p><p class="refs"><a href="../../cardano-ledger-krs/README.md">Cardano host</a><a href="../interpret/kink/host/hash-preimage/README.md">Wasm library import</a><a href="../integration/kink/ledger-external-score/linked-dispatch/README.md">External Score boundary</a></p></div>
       </article>
-
       <article class="row" id="ledger" data-evidence="image">
-        <div><h3>Ledger</h3><span class="tag image">Standalone rules</span></div>
-        <p>The client resolves transaction inputs from the ledger, loads UTXOs into the runtime, and runs the entry script to build the transaction. The ledger server processes its submission.</p>
-        <div><p>The sibling model has published lookup and decoded submission rules with live-output and coroutine-tip state. Guest replay currently uses fixture save and reload. The adapter and comparisons that join them remain open.</p>
-        <p class="refs"><a href="../../../starstream-ledger/src/client/runtime/mod.rs">Ledger execution path</a><a href="../../starstream-ledger-krs/README.md">Ledger KRS workspace</a></p></div>
+        <div><h3>Ledger</h3><span class="tag image">Composed and standalone</span></div>
+        <p>The client prepares and assembles. The server decides admission and owns durable output references, tips, the component registry, accounts and blocks.</p>
+        <div><p>KRS models decoded read, assembly, submission, publication, and funding. Original Score and Spinner cases compose the relevant boundaries. Native transport and instrumented component execution supply comparison evidence.</p><p class="refs"><a href="../../starstream-ledger-krs/README.md">Sibling ledger workspace</a><a href="../integration/kink/ledger-rpc-trap/README.md">Spinner case</a></p></div>
       </article>
-
-      <article class="row" id="interleaving" data-evidence="boundary">
-        <div><h3>Interleaving</h3><span class="tag boundary">Open boundary</span></div>
-        <p>The proving runtime emits host events. The Quint model and interleaving circuit check transaction entry, call ordering, resource operations, and finalization.</p>
-        <div><p>KRS fixtures specify selected yield, resume, and host-call orderings. Full trace export, transaction statement binding, and replay against the existing interleaving model remain open.</p>
-        <p class="refs"><a href="../../../starstream-interleaving-spec/README.md">Quint model and replay</a><a href="../../../starstream-proving-runtime/src/lib.rs">Proving runtime</a></p></div>
+      <article class="row" id="interleaving" data-evidence="image">
+        <div><h3>Interleaving and proving</h3><span class="tag image">Scoped replay</span></div>
+        <p>Replay consumes the statement and per-instance information. The native proving runtime also supplies physical Wasm execution evidence to its circuits.</p>
+        <div><p>The KRS sibling checks selected UTXO and token replay actions. Separate Quint runs exercise coordinator and effect histories and logical rejection. Full KRS replay and target proof verification remain open.</p><p class="refs"><a href="../../starstream-interleaving-krs/README.md">KRS replay checkpoints</a><a href="proof-assertion-audit.md">Proof and replay evidence</a></p></div>
       </article>
     </div>
   </section>
 
   <section class="lower" id="focus" aria-labelledby="focus-heading">
-    <h2 id="focus-heading">Current work and scope</h2>
-    <div class="scope">
-      <article><h3>Recent evidence</h3><p>All 70 native overflow tests, all eight return-path assertions, and all four native let-pattern tests have mapped evidence in the retained execution lock. Flat and nested tuples also round-trip through the script ABI. <a href="upstream-assertions.toml">Assertion map</a></p></article>
-      <article><h3>How the layers compose</h3><p>Extend the frontend and shared evaluator for guest-driven resources and host effects, then compare the ledger outputs and proving events they produce. Quint and the circuit retain their own models. The KRS goal covers observable ledger and proving interactions. Circuit encodings, folding, and standalone node operations sit outside that goal. <a href="semantics-roadmap.toml">Roadmap</a></p></article>
-    </div>
+    <h2 id="focus-heading">How to track the remaining work</h2>
+    <p>The folder split above is the current architecture. The progress report tracks case-level evidence, package assignments and the three completion gates. A passing stage comparison establishes the named observation for that fixture. The wrapper audit records what still needs evidence even when every fixture has a stage comparison.</p>
+    <p class="refs"><a href="progress.html">Progress and remaining selectors</a><a href="wasm-snapshot-assertion-audit.md">Wasm wrapper assertions</a><a href="proof-assertion-audit.md">Proof assertions and CI receipts</a></p>
   </section>
 
   <footer aria-label="Source and evidence">
@@ -852,52 +790,54 @@ dependencies = ["starstream-typed-ast:terms", "starstream-interpret:guest"]</cod
   const concepts = {
     syntax: ['The KRS grammar parses one source file. The Bun loader gathers imported source modules and records their identities and path edges before checking.',
       [['Parser corpus', '../syntax/kink/FLOW.toml'], ['Module loader', '../syntax/module-graph.ts']]],
-    checker: ['The checker resolves names, types and capabilities. It produces checked scalar scripts, the linear UTXO slice, and selected WIT calls. Cross-module bindings and richer resource and effect checks remain open.',
+    checker: ['The checker resolves source modules, callable targets and scoped resource and effect declarations. It writes a typed module graph or diagnostic state. Byte-range propagation and additional visibility and capability rules remain open.',
       [['Checker configuration', '../typecheck/src/configuration.rs'], ['Module graph checker', '../typecheck/src/module_graph.rs']]],
-    typed: ['TypedModuleGraph carries checked bodies, selected entries, and dependency edges. The interpreter accepts it today. The scalar Wasm prototype still consumes TypedProgram.',
+    typed: ['TypedModuleGraph carries checked bodies, declared entries, and resolved import and declaration identities. The interpreter selects an entry and lowers the checked graph into its own executable image.',
       [['Typed module graph', '../typed-ast/src/module_graph.rs'], ['Typed definitions', '../typed-ast/src/lib.rs']]],
-    wasm: ['The prototype emits Wasm and WIT from the scalar checked artifact. Full graph input, resource ABI, and effect lowering remain open. Native Wasmtime runs the reference components in KINK.',
-      [['Emitter', '../emit-wasm/src/lib.rs'], ['Wasm comparisons', '../emit-wasm/kink/compare-execution.ts']]],
-    ledger: ['The ledger owns persistent output references, live outputs, and coroutine tips. The sibling KRS workspace models published-output lookup and the live-state transition. Its guest adapter and native parity remain open.',
+    wasm: ['The scalar KRS emitter and earlier evidence are parked. Current native references build components with starstream-to-wasm and execute them with Wasmtime. The future emitter boundary is the selected checked contract, component and WIT.',
+      [['Parked emitter', '../emit-wasm/src/lib.rs'], ['Wasm assertion audit', 'wasm-snapshot-assertion-audit.md']]],
+    ledger: ['The ledger owns published outputs, live outputs, coroutine tips, components, accounts and block history. Its sibling KRS workspace models decoded lookups and transitions. Selected composed cases connect these facets to the checked guest.',
       [['Ledger model', '../../starstream-ledger-krs/README.md'], ['Coverage', '#ledger']]],
-    client: ['The native client resolves ledger references, loads UTXO snapshots and components, and invokes a coordination export. It assembles a transaction from the resulting outputs and events. KRS still needs this adapter between the ledger and the guest.',
-      [['Native client', '../../../starstream-ledger/src/client/runtime/mod.rs#L177'], ['Proposed handoff', '#transaction-mode']]],
-    script: ['A coordination export decides which calls run and in what order. KRS has source-backed scalar scripts and direct calls. Multi-resource coordination is still represented mainly by fixture actions.',
+    client: ['The native client resolves references, loads UTXO snapshots and components, and invokes a coordination export. The KRS fixture uses the ledger client to prepare ordered snapshots and to assemble outputs and events after the export runs.',
+      [['Native client', '../../../starstream-ledger/src/client/runtime/mod.rs#L177'], ['KRS fixture adapter', '../integration/kink/handoffs/observe-krs-transaction.ts']]],
+    script: ['A coordination export decides which calls run and in what order. The KRS transaction fixture runs a checked root that calls an imported coordination script twice and works with two hydrated UTXOs.',
       [['Interpreter configuration', '../interpret/src/configuration.rs'], ['Coverage', '#coordination']]],
     runtime: ['The native runtime dispatches resource calls and links WIT imports. KRS can suspend a guest on a typed host request and resume on a matching reply. The Cardano test supplies scripted context values. Borrowed-resource linking and callbacks remain open.',
       [['Guest host rules', '../interpret/src/host.rs'], ['Cardano bindings', '../../cardano-ledger-krs/README.md'], ['Coverage', '#runtime']]],
-    submit: ['The native server validates the transaction and consumes live inputs. A continued output keeps its coroutine identity and gets a new tip. The KRS submit configuration covers decoded inputs and this commit step. Envelope, authorization verification and proving integration remain open.',
+    submit: ['The KRS submit facet checks decoded transactions, authenticated signer keys, nonces and live references. Accepted submissions update state and append an ordered block action. External signature verification and native proof claims have separate evidence.',
       [['Submission rules', '../../starstream-ledger-krs/src/submit.rs'], ['Native submission', '../../../starstream-ledger/src/server/http/mod.rs#L327']]],
-    effects: ['Starstream effect handlers run in the language and can change control flow. Host-bound runtime calls cross the WIT boundary. KRS has a request/reply mechanism for host calls, and guest handler semantics remain open.',
-      [['Language specification', '../../../docs/language-spec.md'], ['Effect coverage', '#effects']]],
-    utxos: ['A UTXO owns its storage and suspended activation. KRS elaborates linear source declarations, including bare and ABI-qualified yields. Fixtures drive methods, replay and retirement. Loading snapshots from the ledger and invoking the resources from a coordination body remain open.',
-      [['UTXO rules', '../interpret/src/runtime/utxo.rs'], ['Resource cases', '../interpret/kink/fixtures/resources'], ['Coverage', '#utxos']]],
-    tokens: ['Native token resources support mint, burn, and movement through UTXO attachment and release. The corpus has native fixtures. The canonical KRS guest still needs token state and lifecycle rules.',
-      [['Native attachment tests', '../../../starstream-runtime/tests/token_attach.rs'], ['Coverage', '#tokens']]],
+    effects: ['Guest rules implement handler search, handler entry, return and resumption. Checked-source and replay cases compare ordered values and owners. Mutable capture visibility remains open. Host-bound calls use the separate WIT request and reply boundary.',
+      [['Effect scope comparison', '../integration/kink/effect-scope-walk/README.md'], ['Effect coverage', '#effects']]],
+    utxos: ['The guest owns each instance’s storage and saved continuation. Source-backed and direct fixture cases exercise calls, yields and lifecycle. Selected ledger cases hydrate and commit continuing or fresh outputs.',
+      [['UTXO rules', '../interpret/src/runtime/utxo.rs'], ['Coverage', '#utxos']]],
+    tokens: ['The guest records token storage, identity, ownership and callbacks. Original tests cover mint, burn and attachment. Replay independently checks selected token steps; the pinned model lacks full attached-token detachment replay.',
+      [['Loaded token corpus', '../interpret/kink/tokens/README.md'], ['Native attachment tests', '../../../starstream-runtime/tests/token_attach.rs'], ['Coverage', '#tokens']]],
     fixtures: ['Integration wraps the same guest with commands such as construct, call, inspect, save and reload, plus scripted host replies. These cases exercise resource behavior independently of whole coordination scripts and ledger submission.',
       [['Fixture driver', '../integration/src/testing/driver.rs'], ['Integration KINK flow', '../integration/kink/FLOW.toml']]],
-    interleave: ['The native proving runtime records events, and the Quint and circuit models constrain the transaction trace. KRS can observe selected resource and host-call orderings. It still needs a projection and adapter for full trace replay.',
-      [['Trace requirements', '#traces'], ['Quint model', '../../../starstream-interleaving-spec/README.md'], ['Coverage', '#interleaving']]],
+    interleave: ['The native proving runtime captures events for replay and circuits. The sibling KRS package independently models the UTXO output scan, token attachment and token getter. Integration also projects selected guest histories through pinned native replay and Quint, which is distinct from a circuit proof.',
+      [['KRS checkpoints', '../../starstream-interleaving-krs/README.md'], ['Projection adapter', '../integration/kink/handoffs/interleave.ts'], ['Trace requirements', '#traces'], ['Proof assertions', 'proof-assertion-audit.md']]],
   };
 
   // Each connection carries a human-readable relationship alongside its visual route.
   const edges = [
     { from: 'syntax', to: 'checker', kind: 'krs', label: 'source graph', description: 'Passes the parsed module graph.' },
     { from: 'checker', to: 'typed', kind: 'krs', label: 'checked AST', description: 'Publishes checked modules and resolved declarations.' },
-    { from: 'typed', to: 'wasm', kind: 'fixture', label: 'scalar input', description: 'Feeds the scalar backend prototype with a checked program.' },
+    { from: 'typed', to: 'wasm', kind: 'fixture', label: 'parked scalar input', description: 'The checked program is the planned emitter input. Earlier scalar prototype evidence is retained.' },
     { from: 'typed', to: 'script', kind: 'krs', ports: ['bottom', 'top'], label: 'load checked entry',
       description: 'The interpreter loads the checked graph and resolves the selected contract entry. A separate host invocation chooses which coordination export to run and supplies its arguments.' },
-    { from: 'wasm', to: 'runtime', kind: 'fixture', ports: ['bottom', 'top'], label: 'Wasm / WIT', description: 'Runs emitted scalar components through Wasmtime.' },
+    { from: 'wasm', to: 'runtime', kind: 'fixture', ports: ['bottom', 'top'], label: 'component / WIT', description: 'The parked scalar prototype previously ran emitted components through Wasmtime. Current native observers use native compiler output.' },
     { from: 'ledger', to: 'client', kind: 'native', offsets: [.34, .34], label: 'inputs', description: 'Returns input snapshots and the requested contract component.' },
     { from: 'client', to: 'script', kind: 'native', offsets: [.34, .34], label: 'invoke', description: 'Invokes the selected coordination export with values and loaded handles.' },
     { from: 'script', to: 'runtime', kind: 'native', offsets: [.34, .34], label: 'guest calls', description: 'Uses runtime and component interfaces for resource and host operations.' },
     { from: 'script', to: 'runtime', kind: 'krs', offsets: [.71, .71], description: 'Runs inside the interpreter guest and suspends for typed host replies when needed.' },
-    { from: 'ledger', to: 'client', kind: 'open', offsets: [.71, .71], description: 'Needs a KRS adapter from ledger lookup to a transaction host.' },
-    { from: 'client', to: 'script', kind: 'open', offsets: [.71, .71], description: 'Needs a ledger-backed KRS invocation that can pass loaded resource handles.' },
+    { from: 'ledger', to: 'client', kind: 'fixture', offsets: [.71, .71], label: 'read / Prepare', description: 'The adapter connects the KRS published-state view to ledger client preparation in scoped transaction cases.' },
+    { from: 'client', to: 'script', kind: 'fixture', offsets: [.71, .71], label: 'hydrated handles', description: 'The KRS transaction fixture turns prepared snapshots into hydrated handles and invokes the selected export.' },
     { from: 'runtime', to: 'client', kind: 'native', ports: ['top', 'top'], offsets: [.33, .30], route: 'returnToClient', label: 'outputs and events',
       description: 'Returns script results, resource outputs and events to the client.' },
     { from: 'client', to: 'submit', kind: 'native', ports: ['bottom', 'right'], offsets: [.22, .55], route: 'submit', label: 'submit',
       description: 'Assembles outputs and events and submits the resulting transaction.' },
+    { from: 'client', to: 'submit', kind: 'fixture', ports: ['bottom', 'right'], offsets: [.44, .74], route: 'submit',
+      description: 'The composed Score fixture gives the assembled transaction to the decoded KRS admission facet.' },
     { from: 'submit', to: 'ledger', kind: 'native', ports: ['top', 'bottom'], offsets: [.34, .34], label: 'commit', description: 'Consumes live inputs and records outputs and coroutine tips.' },
     { from: 'submit', to: 'ledger', kind: 'krs', ports: ['top', 'bottom'], offsets: [.72, .72], description: 'Applies the standalone decoded submission rules to ledger state.' },
     { from: 'runtime', to: 'utxos', kind: 'native', ports: ['bottom', 'top'], offsets: [.18, .79], route: 'betweenRows', label: 'call / resume',
@@ -907,12 +847,14 @@ dependencies = ["starstream-typed-ast:terms", "starstream-interpret:guest"]</cod
     { from: 'tokens', to: 'utxos', kind: 'native', ports: ['left', 'right'], label: 'attach', description: 'Moves tokens through UTXO attachment and release.' },
     { from: 'script', to: 'effects', kind: 'native', ports: ['bottom', 'top'], offsets: [.21, .86], route: 'betweenRows',
       description: 'Raises language effects and dispatches to a handler in scope.' },
+    { from: 'script', to: 'effects', kind: 'krs', ports: ['bottom', 'top'], offsets: [.38, .69], route: 'betweenRows', label: 'raise / resume',
+      description: 'The reusable guest searches the scoped handlers, calls the selected clause and returns to the raiser.' },
     { from: 'runtime', to: 'interleave', kind: 'native', ports: ['right', 'right'], offsets: [.78, .45], route: 'outsideRight', label: 'host event trace',
       description: 'Records host events for transaction replay and proving.' },
     { from: 'fixtures', to: 'utxos', kind: 'fixture', ports: ['top', 'left'], offsets: [.70, .68], route: 'fixtureUtxo',
       description: 'Drives construction, method calls, continuation replay and retirement.' },
-    { from: 'fixtures', to: 'interleave', kind: 'open', label: 'trace replay',
-      description: 'Needs a KRS projection and adapter for the trace consumed by replay.' },
+    { from: 'fixtures', to: 'interleave', kind: 'fixture', label: 'projected replay',
+      description: 'The two-UTXO fixture projects per-instance observations into the existing interleaver for the survivor cases.' },
   ];
   const colors = { native: '#3e626f', krs: '#2c7453', fixture: '#956329', open: '#866a91' };
   let layer = 'all';

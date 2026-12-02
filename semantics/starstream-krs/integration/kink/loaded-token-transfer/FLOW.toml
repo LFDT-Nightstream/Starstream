@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "loaded-token-transfer" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/transfer-attached-input-token"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, prepare = { "$file" = "semantics/starstream-krs/integration/kink/loaded-token-transfer/prepare.star" }, transfer = { "$file" = "semantics/starstream-krs/integration/kink/loaded-token-transfer/transfer.star" } }
+
+[[projection]]
+name = "native-loaded-token-transfer"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "loaded-token-transfer"
+kind = "end"
+compare = ["token_initial", "token_final", "initial_owner", "final_owner", "callbacks"]
+
+[[implementation]]
+name = "native-loaded-token-transfer"
+command = ["../../../target/debug/starstream-native-oracle", "--attached-token-transfer"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "prepare", "transfer"]
+views = [
+  { projection = "native-loaded-token-transfer", required = true },
+  { projection = "loaded-token-transfer", required = false },
+]
+
+[[implementation]]
+name = "krs-loaded-token-transfer"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "prepare", "transfer"]
+views = [{ projection = "loaded-token-transfer", required = false }]
+
+[[check]]
+name = "loaded-token-transfers-after-detach"
+projection = "loaded-token-transfer"
+subjects = ["native-loaded-token-transfer", "krs-loaded-token-transfer"]

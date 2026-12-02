@@ -1,0 +1,19 @@
+[[mutation]]
+id = "host-rejection-treated-as-invalid-value"
+misunderstanding = "A host failure has the same guest outcome as a successful reply with the wrong type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "host-failed"
+find = '#token("\"host-failure\"","String")::String'
+replace = '#token("\"invalid-host-result\"","String")::String'
+
+[[mutation]]
+id = "invalid-value-treated-as-host-rejection"
+misunderstanding = "A host response with the wrong type is attributed to a failed host call."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-host-value"
+find = '#token("\"invalid-host-result\"","String")::String'
+replace = '#token("\"host-failure\"","String")::String'

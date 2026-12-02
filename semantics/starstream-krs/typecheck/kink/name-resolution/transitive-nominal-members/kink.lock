@@ -1,0 +1,186 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:graph"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "publication-drops-dependency-members"
+status = "killed"
+killer = "generated/direct-runtime.toml"
+projections = [
+  { name = "transitive-nominal-admission", status = "killed", killer = "generated/direct-runtime.toml" },
+]
+
+[[run.mutation]]
+id = "named-import-drops-dependency-members"
+status = "killed"
+killer = "generated/direct-runtime.toml"
+projections = [
+  { name = "transitive-nominal-admission", status = "killed", killer = "generated/direct-runtime.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "transitive-nominal-admission"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/direct-runtime.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "927111928674be4ff0a26c1e09cc085a599b6dbd01325b7f0df0709fe7ef6829"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/missing-bare-name.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-namespace"}'
+outcome = "rejected"
+request_sha256 = "ea9a371e823bcc6912208b932f292d619d6bf947c3e5ca310528e838f748746d"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/missing-namespace-export.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-namespace"}'
+outcome = "rejected"
+request_sha256 = "44321e69d1066389259625b23f5391274e215d5356626408ea3956da72003651"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/named.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2b52bf25f2617b5dd29fda251b9af8315ea3ca94af1e855de21e8a54ce538647"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/namespace-bridge.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dda2d2d1c9220cd8e166eebb268a8a25f736f5021be4b9f98115f9868e1abcbb"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/namespace-main.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "602ae209903f802b267e6d73818d42b399a7ed29ae15559448c0c4748d5775ec"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/nominal-abi.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e1cd1c3e9d2995c756cfcc2223c96d4afa7c7b68949ca4b97dfe63759cc86b74"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/private-member-hidden.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "fe5a05cbffc5947d47a0a8191995e25d0ea1fbc80e255e02c083f2c51b88982e"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/same-spelling-owners.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f5c8046c589e167ebcead23907ff46e58310dac05c2ac57e2a479b171af78448"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/transitive-chain.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "464a666837a44e963e4bc51befcb2cd4f898925bb51dde9604598ad32d8c9afa"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/wrong-owner-member.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "7982bc23a0590ab68b1603ab17133aa112eee0edc41b598c2436c5b3c2e66973"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-transitive-typecheck"
+view = "transitive-nominal-admission"
+required = true
+compared = 11
+agreeing = 11

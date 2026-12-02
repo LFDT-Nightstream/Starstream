@@ -1,0 +1,2 @@
+[inputs]
+PGM = { "$data-file" = "storage-scope-after-failed-conformance.json" }

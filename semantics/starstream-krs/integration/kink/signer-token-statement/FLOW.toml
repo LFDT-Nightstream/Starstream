@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "signer-token-statement" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/signer-and-token-statement"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, extension = { "$file" = "semantics/starstream-krs/integration/kink/signer-token-statement/confirm-payment.star" } }
+
+[[projection]]
+name = "native-signer-token-statement"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "signer-token-statement"
+kind = "end"
+compare = ["input_tokens", "output_tokens", "asserted_signers", "statement_signers", "replayed", "missing_token_input_rejected", "missing_signer_rejected", "wrong_token_id_rejected"]
+
+[[implementation]]
+name = "native-signer-token-statement"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--signer-token-native"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "extension"]
+views = [
+  { projection = "native-signer-token-statement", required = true },
+  { projection = "signer-token-statement", required = false },
+]
+
+[[implementation]]
+name = "krs-signer-token-statement"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "extension"]
+views = [{ projection = "signer-token-statement", required = false }]
+
+[[check]]
+name = "signer-and-token-statement-matches-quint"
+projection = "signer-token-statement"
+subjects = ["native-signer-token-statement", "krs-signer-token-statement"]

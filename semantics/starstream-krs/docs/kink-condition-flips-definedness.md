@@ -36,6 +36,7 @@ inputs = { arguments = [{ RecordValue = { fields = { dummy = 17 } } }] }
 | `flip--trim--IntGreater` | Negate `string::length(name) > 0` before taking a substring at `length - 1`. | KRS derives the missing lower bound `0 <= length - 1`. The negated condition conflicts with that bound. |
 | `flip--run_ledger_record_script--atom` | Negate `map::in_keys("dummy", fields)` before fetching the field. | KRS derives key membership for the lookup. The negated condition conflicts with membership. |
 | `flip--floor_quotient_1+floor_quotient_2--IntLess` | Negate the negative-divisor test before evaluating Euclidean remainder. | Mutant admission for the expanded arithmetic definition reports a missing derived `rhs != 0` guard. A nonzero, positive divisor could exercise the edited branch. |
+| `flip--compare_variable+follow_bound_type--atom` | Swap the membership guards that distinguish a bound and an unbound type variable. | On the original unsigned match, the queried variable is absent from `bindings`. The flip steers it to `map::get(bindings, other)`. The evaluator returns two indeterminate leaves and KINK reports `unknown`. |
 
 ## Requested behavior
 

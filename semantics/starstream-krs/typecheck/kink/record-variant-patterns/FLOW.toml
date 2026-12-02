@@ -1,0 +1,72 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::enum_struct_pattern_punning"
+text = "struct Point {\n    x: i64,\n}\n\nenum Message {\n    Ping,\n    Pong {\n        x: i64,\n    },\n}\n\nfn add(a: Point, b: Message) -> i64 {\n    match b {\n        Message::Ping => {\n            a.x\n        },\n        Message::Pong { x } => {\n            x + a.x\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::exhaustive_match_with_struct_payload"
+text = "struct Point {\n    x: i64,\n    y: i64,\n}\n\nenum Shape {\n    Circle(i64),\n    Rectangle { width: i64, height: i64 },\n}\n\nfn test(s: Shape) -> i64 {\n    match s {\n        Shape::Circle(radius) => {\n            radius\n        },\n        Shape::Rectangle { width, height } => {\n            width + height\n        },\n    }\n}\n"
+
+[[program]]
+id = "control/reordered-puns"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { selected, count } => { if (selected) { count } else { 0 } }, } }\n"
+
+[[program]]
+id = "control/reordered-aliases"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { selected: flag, count: amount } => { if (flag) { amount } else { 0 } }, } }\n"
+
+[[program]]
+id = "control/wildcard-field"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { selected: _, count, } => { count }, } }\n"
+
+[[program]]
+id = "control/arm-local-shadows-binding"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { count: amount, selected: _ } => { let amount = 8; amount }, } }\n"
+
+[[program]]
+id = "control/tuple-arm-local-shadows-binding"
+text = "enum Choice { Empty, Present(i64) }\nfn pick(value: Choice) -> i64 { match value { Choice::Empty => { 0 }, Choice::Present(amount) => { let amount = 8; amount }, } }\n"
+
+[[program]]
+id = "control/wildcard-arm-statement"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nfn pick(value: Message) -> i64 { match value { _ => { let amount = 8; amount }, } }\n"
+
+[[program]]
+id = "control/binding-arm-shadow"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nfn pick(value: Message) -> i64 { match value { captured => { let captured = 8; captured }, } }\n"
+
+[[program]]
+id = "control/unknown-label"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { missing: value, count } => { count }, } }\n"
+
+[[program]]
+id = "control/missing-label"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { count } => { count }, } }\n"
+
+[[program]]
+id = "control/empty-label-list"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair {} => { 1 }, } }\n"
+
+[[program]]
+id = "control/repeated-label"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { count: left, count: right, selected } => { 0 }, } }\n"
+
+[[program]]
+id = "control/repeated-binding-name"
+text = "enum Message { Empty, Pair { count: i64, selected: bool } }\nscript fn pick(value: Message) -> i64 { match value { Message::Empty => { 0 }, Message::Pair { count: same, selected: same } => { 0 }, } }\n"
+
+[[program]]
+id = "control/empty-record-payload"
+text = "enum Choice { Empty, Present {} }\nfn pick(value: Choice) -> i64 { match value { Choice::Empty => { 0 }, Choice::Present {} => { 1 }, } }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

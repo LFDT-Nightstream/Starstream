@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "rpc_trap/spinner-explicit-trap-and-fresh-get"
+text = "run-test"
+inputs = { source = { "$file" = "spinner.star" }, entry_path = "spinner.star" }
+
+[[projection]]
+name = "explicit-trap-and-fresh-get"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "checked-spinner-calls"
+command = ["bun", "observe.ts", "checked"]
+time_ms = 120000
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "explicit-trap-and-fresh-get", required = false }]
+
+[[implementation]]
+name = "pinned-native-spinner-calls"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "explicit-trap-and-fresh-get", required = false }]
+
+[[check]]
+name = "spinner-reload-after-explicit-trap"
+projection = "explicit-trap-and-fresh-get"
+subjects = ["checked-spinner-calls", "pinned-native-spinner-calls"]
+required = true

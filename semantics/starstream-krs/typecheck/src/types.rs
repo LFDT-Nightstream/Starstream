@@ -1,10 +1,53 @@
 //! Structural type unification with a separate integer constraint on inference variables.
 
 use starstream_syntax::{Integer, IntegerType, Type};
+use starstream_typed_ast::aggregate::{Payload, Variant};
+use starstream_typed_ast::call::{DeclId, DeclKind};
 use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
-use k::builtin::{Bool, Int, Map, Set, kequal, map, set, string};
+use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 
-k::sorts! { TypeRef; TypeRefs; Substitution; Solution; }
+use crate::capture::CaptureUse;
+
+k::sorts! { TypeRef; TypeRefs; PreludeEnum; Substitution; Solution; CheckProgress; BodyWarning; }
+
+#[k::constructors(sort = PreludeEnum, result = k::KResult, internal)]
+pub enum Prelude {
+    #[k::syntax("#optionScheme")]
+    Option(),
+    #[k::syntax("#resultScheme")]
+    Result(),
+}
+
+k::sorts! {
+    CheckProblem;
+    StructuredProblem: CheckProblem;
+    impl CheckProblem for string::String;
+}
+
+#[k::constructors(sort = StructuredProblem, result = k::KResult, internal)]
+pub enum Problem {
+    #[k::syntax("#unknownNamespace({name})")]
+    UnknownNamespace { name: string::String },
+    #[k::syntax("#ifBranchTypeMismatch")]
+    IfBranchMismatch(),
+    #[k::syntax("#matchArmTypeMismatch")]
+    MatchArmMismatch(),
+}
+
+#[k::function(total, internal)]
+pub fn ProblemReason(problem: k::Term<CheckProblem>) -> k::Term<string::String>;
+
+#[k::equation]
+fn existing_reason(reason: string::String, k::term![ProblemReason(reason)]: k::Term<string::String>) -> k::Term<string::String> {
+    reason
+}
+
+k::equations! {
+    for ProblemReason;
+    namespace_reason: (Problem::UnknownNamespace(_)) => "unknown-namespace";
+    if_branch_reason: (Problem::IfBranchMismatch()) => "branch-type-mismatch";
+    match_arm_reason: (Problem::MatchArmMismatch()) => "match-arm-type-mismatch";
+}
 
 #[k::constructors(sort = TypeRef, result = k::KResult, internal)]
 pub enum Expected {
@@ -14,6 +57,8 @@ pub enum Expected {
     Inferred { id: Int },
     #[k::syntax("#product({members})")]
     Product { members: TypeRefs },
+    #[k::syntax("#preludeEnum({scheme}, {arguments})")]
+    PreludeEnum { scheme: PreludeEnum, arguments: TypeRefs },
 }
 
 #[k::constructors(sort = TypeRefs, result = k::KResult, internal)]
@@ -33,17 +78,84 @@ pub enum Types {
     },
 }
 
+#[k::constructors(sort = BodyWarning, result = k::KResult, internal)]
+pub enum Warning {
+    #[k::syntax("#unnecessaryDisclosure({site})")]
+    UnnecessaryDisclosure { site: Int },
+}
+
+#[k::constructors(sort = CheckProgress, result = k::KResult, internal)]
+pub enum Progress {
+    #[k::syntax("#bodyCheckProgress({used_narrowings}, {warnings}, {captures})")]
+    Body {
+        used_narrowings: Set<Int>,
+        warnings: List<BodyWarning>,
+        captures: Map<Int, List<CaptureUse>>,
+    },
+}
+
 #[k::constructors(sort = Solution, result = k::KResult, internal)]
 pub enum Solved {
-    #[k::syntax("#solved({types})")]
-    Yes { types: Substitution },
-    #[k::syntax("#typeError({reason})")]
-    Error { reason: string::String },
+    #[k::syntax("#solved({types}, {progress})")]
+    Yes { types: Substitution, progress: CheckProgress },
+    #[k::syntax("#typeError({reason}, {progress})")]
+    Error { reason: CheckProblem, progress: CheckProgress },
 }
 
 #[k::function(total, internal)]
 pub fn Empty() -> k::Term<Solution> {
-    Solved::Yes(Types::Substitution(map::empty(), set::empty()))
+    Solved::Yes(Types::Substitution(map::empty(), set::empty()), Progress::Body(set::empty(), [], map::empty()))
+}
+
+#[k::function(total, internal)]
+pub fn ClassifyMismatch(
+    before: k::Term<Solution>, after: k::Term<Solution>, family: k::Term<string::String>,
+) -> k::Term<Solution>;
+
+k::equations! {
+    for ClassifyMismatch;
+    prior_failure: (Solved::Error(reason, progress), _, _) => Solved::Error(reason, progress);
+    compatible_types: (Solved::Yes(_, _), after @ Solved::Yes(_, _), _) => after;
+}
+
+#[k::equation]
+fn preserve_structured_problem(
+    problem: StructuredProblem,
+    progress: CheckProgress,
+    k::term![ClassifyMismatch(Solved::Yes(_, _), Solved::Error(problem, progress), _)]: k::Term<Solution>,
+) -> k::Term<Solution> {
+    Solved::Error(problem, progress)
+}
+
+#[k::equation]
+fn contextual_mismatch(
+    reason: string::String,
+    progress: CheckProgress,
+    family: string::String,
+    k::term![ClassifyMismatch(Solved::Yes(_, _), Solved::Error(reason, progress), family)]: k::Term<Solution>,
+) -> k::Term<Solution> {
+    Solved::Error(kequal::ite(string::eq(reason, "type-mismatch"), family, reason), progress)
+}
+
+#[k::function(partial, internal)]
+pub fn JoinControlTypes(
+    left: k::Term<TypeRef>, right: k::Term<TypeRef>, problem: k::Term<CheckProblem>, solution: k::Term<Solution>,
+) -> k::Term<Solution>;
+
+#[k::function(total, internal)]
+pub fn SetJoinProblem(solution: k::Term<Solution>, problem: k::Term<CheckProblem>) -> k::Term<Solution>;
+
+k::equations! {
+    for JoinControlTypes;
+    previous_problem: (_, _, _, Solved::Error(reason, progress)) => Solved::Error(reason, progress);
+    join_inferred_types: (left, right, problem, solution @ Solved::Yes(_, _)) =>
+        SetJoinProblem(Equate(left, right, solution), problem);
+}
+
+k::equations! {
+    for SetJoinProblem;
+    branch_type_conflict: (Solved::Error(_, progress), problem) => Solved::Error(problem, progress);
+    common_branch_type: (solution @ Solved::Yes(_, _), _) => solution;
 }
 
 #[k::function(partial, internal)]
@@ -51,6 +163,22 @@ pub fn Walk(ty: k::Term<TypeRef>, bindings: k::Term<Map<Int, TypeRef>>) -> k::Te
 
 #[k::function(partial, internal)]
 pub fn Shape(members: k::Term<ValueTypes>) -> k::Term<TypeRefs>;
+
+#[k::function(total, internal)]
+pub fn PreludeOptionType(payload: k::Term<ValueType>) -> k::Term<ValueType> {
+    AggregateType::Enum(list::concat(
+        list::item(Variant::Case("None", Payload::Unit())),
+        list::item(Variant::Case("Some", Payload::Tuple(Members::More(payload, Members::End())))),
+    ))
+}
+
+#[k::function(total, internal)]
+pub fn PreludeResultType(ok: k::Term<ValueType>, err: k::Term<ValueType>) -> k::Term<ValueType> {
+    AggregateType::Enum([
+        Variant::Case("Ok", Payload::Tuple(Members::More(ok, Members::End()))),
+        Variant::Case("Err", Payload::Tuple(Members::More(err, Members::End()))),
+    ])
+}
 
 k::equations! {
     for Walk;
@@ -60,6 +188,15 @@ k::equations! {
     #[k::requires(!map::in_keys(id, bindings))]
     unbound_variable: (Inferred(id), bindings) => Inferred(id);
     annotated_product: (Fixed(AggregateType::Tuple(members)), _) => Product(Shape(members));
+    annotated_option: (Fixed(AggregateType::Enum([
+        Variant::Case("None", Payload::Unit()),
+        Variant::Case("Some", Payload::Tuple(Members::More(payload, Members::End()))),
+    ])), _) => PreludeEnum(Prelude::Option(), RefMembers::More(Fixed(payload), RefMembers::End()));
+    annotated_result: (Fixed(AggregateType::Enum([
+        Variant::Case("Ok", Payload::Tuple(Members::More(ok, Members::End()))),
+        Variant::Case("Err", Payload::Tuple(Members::More(err, Members::End()))),
+    ])), _) => PreludeEnum(Prelude::Result(),
+        RefMembers::More(Fixed(ok), RefMembers::More(Fixed(err), RefMembers::End())));
     already_a_product: (Product(members), _) => Product(members);
     #[k::equation(owise)]
     concrete_type: (ty, _) => ty;
@@ -75,50 +212,51 @@ k::equations! {
 pub fn RequireInteger(ty: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
-pub fn MarkInteger(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<Solution>;
+pub fn MarkInteger(ty: k::Term<TypeRef>, types: k::Term<Substitution>, used: k::Term<CheckProgress>) -> k::Term<Solution>;
 
 k::equations! {
     for RequireInteger;
-    preserve_constraint_error: (_, Solved::Error(reason)) => Solved::Error(reason);
-    require_integer_type: (ty, Solved::Yes(Types::Substitution(bindings, integers))) =>
-        MarkInteger(Walk(ty, bindings), Types::Substitution(bindings, integers));
+    preserve_constraint_error: (_, Solved::Error(reason, progress)) => Solved::Error(reason, progress);
+    require_integer_type: (ty, Solved::Yes(Types::Substitution(bindings, integers), used)) =>
+        MarkInteger(Walk(ty, bindings), Types::Substitution(bindings, integers), used);
 }
 
 k::equations! {
     for MarkInteger;
-    mark_variable_integer: (Expected::Inferred(id), Types::Substitution(bindings, integers)) =>
-        Solved::Yes(Types::Substitution(bindings, set::union(integers, set::item(id))));
+    mark_variable_integer: (Expected::Inferred(id), Types::Substitution(bindings, integers), used) =>
+        Solved::Yes(Types::Substitution(bindings, set::union(integers, set::item(id))), used);
     #[k::equation(owise)]
-    non_integer_type: (_, _) => Solved::Error("type-mismatch");
+    non_integer_type: (_, _, progress) => Solved::Error("type-mismatch", progress);
 }
 
 #[k::equation]
 fn confirm_integer(
     width: IntegerType,
     types: Substitution,
-    k::term![MarkInteger(Expected::Fixed(width), types)]: k::Term<Solution>,
+    used: CheckProgress,
+    k::term![MarkInteger(Expected::Fixed(width), types, used)]: k::Term<Solution>,
 ) -> k::Term<Solution> {
-    Solved::Yes(types)
+    Solved::Yes(types, used)
 }
 
 #[k::function(partial, internal)]
 pub fn RequireComparable(ty: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
-pub fn CompareType(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<Solution>;
+pub fn CompareType(ty: k::Term<TypeRef>, types: k::Term<Substitution>, used: k::Term<CheckProgress>) -> k::Term<Solution>;
 
 k::equations! {
     for RequireComparable;
-    preserve_equality_error: (_, Solved::Error(reason)) => Solved::Error(reason);
-    check_primitive_equality: (ty, Solved::Yes(Types::Substitution(bindings, integers))) =>
-        CompareType(Walk(ty, bindings), Types::Substitution(bindings, integers));
+    preserve_equality_error: (_, Solved::Error(reason, progress)) => Solved::Error(reason, progress);
+    check_primitive_equality: (ty, Solved::Yes(Types::Substitution(bindings, integers), used)) =>
+        CompareType(Walk(ty, bindings), Types::Substitution(bindings, integers), used);
 }
 
 k::equations! {
     for CompareType;
-    boolean_equality: (Expected::Fixed(Type::Bool()), types) => Solved::Yes(types);
+    boolean_equality: (Expected::Fixed(Type::Bool()), types, used) => Solved::Yes(types, used);
     #[k::equation(owise)]
-    integer_equality: (ty, types) => MarkInteger(ty, types);
+    integer_equality: (ty, types, used) => MarkInteger(ty, types, used);
 }
 
 #[k::function(partial, internal)]
@@ -128,11 +266,33 @@ pub fn Equate(
     solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
+#[k::function(total, internal)]
+pub fn IsResourceUpcast(actual: k::Term<ValueType>, target: k::Term<ValueType>) -> k::Term<Bool>;
+
+k::equations! {
+    for IsResourceUpcast;
+    erase_utxo: (AggregateType::Resource(DeclId::Declared(_, DeclKind::Utxo(), _)), AggregateType::AnyUtxo()) => true;
+    erase_token: (AggregateType::ConcreteToken(_), AggregateType::AnyToken()) => true;
+    #[k::equation(owise)]
+    other_resource_cast: (_, _) => false;
+}
+
+#[k::function(partial, internal)]
+pub fn CheckResourceCoercion(actual: k::Term<TypeRef>, target: k::Term<ValueType>, solution: k::Term<Solution>) -> k::Term<Solution>;
+
+k::equations! {
+    for CheckResourceCoercion;
+    #[k::requires(IsResourceUpcast(Resolved(actual, types), target))]
+    allowed_resource_upcast: (actual, target, Solved::Yes(types, used)) => Solved::Yes(types, used);
+    #[k::equation(owise)]
+    check_matching_type: (actual, target, solution) => Equate(actual, Expected::Fixed(target), solution);
+}
+
 #[k::function(partial, internal)]
 pub fn Unify(
     left: k::Term<TypeRef>,
     right: k::Term<TypeRef>,
-    types: k::Term<Substitution>,
+    types: k::Term<Substitution>, used: k::Term<CheckProgress>,
 ) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
@@ -144,27 +304,32 @@ pub fn UnifyMembers(
 
 k::equations! {
     for Equate;
-    preserve_type_error: (_, _, Solved::Error(reason)) => Solved::Error(reason);
-    equate_representatives: (left, right, Solved::Yes(Types::Substitution(bindings, integers))) =>
-        Unify(Walk(left, bindings), Walk(right, bindings), Types::Substitution(bindings, integers));
+    preserve_type_error: (_, _, Solved::Error(reason, progress)) => Solved::Error(reason, progress);
+    equate_representatives: (left, right, Solved::Yes(Types::Substitution(bindings, integers), used)) =>
+        Unify(Walk(left, bindings), Walk(right, bindings), Types::Substitution(bindings, integers), used);
 }
 
 k::equations! {
     for Unify;
     use Expected::*;
     #[k::requires(left == right)]
-    equal_variables: (Inferred(left), Inferred(right), types) => Solved::Yes(types);
+    equal_variables: (Inferred(left), Inferred(right), types, used) => Solved::Yes(types, used);
     #[k::requires(left != right)]
-    link_distinct_variables: (Inferred(left), Inferred(right), types) => Bind(left, Inferred(right), types);
-    bind_primitive_left: (Inferred(id), Fixed(ty), types) => Bind(id, Fixed(ty), types);
-    bind_primitive_right: (Fixed(ty), Inferred(id), types) => Bind(id, Fixed(ty), types);
-    bind_product_left: (Inferred(id), Product(members), types) => Bind(id, Product(members), types);
-    bind_product_right: (Product(members), Inferred(id), types) => Bind(id, Product(members), types);
+    link_distinct_variables: (Inferred(left), Inferred(right), types, used) => Bind(left, Inferred(right), types, used);
+    bind_primitive_left: (Inferred(id), Fixed(ty), types, used) => Bind(id, Fixed(ty), types, used);
+    bind_primitive_right: (Fixed(ty), Inferred(id), types, used) => Bind(id, Fixed(ty), types, used);
+    bind_product_left: (Inferred(id), Product(members), types, used) => Bind(id, Product(members), types, used);
+    bind_product_right: (Product(members), Inferred(id), types, used) => Bind(id, Product(members), types, used);
+    bind_prelude_enum_left: (Inferred(id), ty @ PreludeEnum(_, _), types, used) => Bind(id, ty, types, used);
+    bind_prelude_enum_right: (ty @ PreludeEnum(_, _), Inferred(id), types, used) => Bind(id, ty, types, used);
     #[k::requires(kequal::eq(left, right))]
-    equal_primitives: (Fixed(left), Fixed(right), types) => Solved::Yes(types);
-    equal_products: (Product(left), Product(right), types) => UnifyMembers(left, right, Solved::Yes(types));
+    equal_primitives: (Fixed(left), Fixed(right), types, used) => Solved::Yes(types, used);
+    equal_products: (Product(left), Product(right), types, used) => UnifyMembers(left, right, Solved::Yes(types, used));
+    #[k::requires(kequal::eq(left_scheme, right_scheme))]
+    equal_prelude_enum_shapes: (PreludeEnum(left_scheme, left), PreludeEnum(right_scheme, right), types, used) =>
+        UnifyMembers(left, right, Solved::Yes(types, used));
     #[k::equation(owise)]
-    incompatible_type_shapes: (_, _, _) => Solved::Error("type-mismatch");
+    incompatible_type_shapes: (_, _, _, progress) => Solved::Error("type-mismatch", progress);
 }
 
 k::equations! {
@@ -174,14 +339,14 @@ k::equations! {
         UnifyMembers(left_rest, right_rest, Equate(left, right, solution));
     same_arity: (End(), End(), solution) => solution;
     #[k::equation(owise)]
-    different_arity: (_, _, _) => Solved::Error("type-mismatch");
+    different_arity: (_, _, solution) => crate::plan::WithError(solution, "type-mismatch");
 }
 
 #[k::function(partial, internal)]
 pub fn Bind(
     id: k::Term<Int>,
     ty: k::Term<TypeRef>,
-    types: k::Term<Substitution>,
+    types: k::Term<Substitution>, used: k::Term<CheckProgress>,
 ) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
@@ -209,23 +374,23 @@ k::equations! {
     for Bind;
     use Types::Substitution;
     #[k::requires(set::contains(id, integers))]
-    bind_integer_variable: (id, ty, Substitution(bindings, integers)) =>
-        Store(id, ty, MarkInteger(ty, Substitution(bindings, integers)));
+    bind_integer_variable: (id, ty, Substitution(bindings, integers), used) =>
+        Store(id, ty, MarkInteger(ty, Substitution(bindings, integers), used));
     #[k::requires(!set::contains(id, integers))]
-    bind_unrestricted_variable: (id, ty, Substitution(bindings, integers)) =>
-        Store(id, ty, Solved::Yes(Substitution(bindings, integers)));
+    bind_unrestricted_variable: (id, ty, Substitution(bindings, integers), used) =>
+        Store(id, ty, Solved::Yes(Substitution(bindings, integers), used));
 }
 
 k::equations! {
     for Store;
     use Types::Substitution;
-    do_not_bind_invalid_type: (_, _, Solved::Error(reason)) => Solved::Error(reason);
+    do_not_bind_invalid_type: (_, _, Solved::Error(reason, progress)) => Solved::Error(reason, progress);
     #[k::requires(Occurs(id, ty, bindings))]
-    reject_recursive_type: (id, ty, Solved::Yes(Substitution(bindings, _))) =>
-        Solved::Error("type-mismatch");
+    reject_recursive_type: (id, ty, Solved::Yes(Substitution(bindings, _), progress)) =>
+        Solved::Error("type-mismatch", progress);
     #[k::requires(!Occurs(id, ty, bindings))]
-    record_type: (id, ty, Solved::Yes(Substitution(bindings, integers))) =>
-        Solved::Yes(Substitution(map::update(bindings, id, ty), integers));
+    record_type: (id, ty, Solved::Yes(Substitution(bindings, integers), used)) =>
+        Solved::Yes(Substitution(map::update(bindings, id, ty), integers), used);
 }
 
 k::equations! {
@@ -233,6 +398,8 @@ k::equations! {
     use Expected::*;
     no_variable_in_primitive: (_, Fixed(_), _) => false;
     check_product_members: (id, Product(members), bindings) => OccursInMembers(id, members, bindings);
+    check_prelude_enum_arguments: (id, PreludeEnum(_, arguments), bindings) =>
+        OccursInMembers(id, arguments, bindings);
     #[k::requires(map::in_keys(other, bindings))]
     follow_bound_type: (id, Inferred(other), bindings) => Occurs(id, map::get(bindings, other), bindings);
     #[k::requires(!map::in_keys(other, bindings))]
@@ -250,7 +417,7 @@ k::equations! {
 pub fn Resolved(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<ValueType>;
 
 #[k::function(partial, internal)]
-pub fn Ground(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<ValueType>;
+pub fn Reify(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<ValueType>;
 
 #[k::function(partial, internal)]
 pub fn ResolvedMembers(
@@ -261,15 +428,22 @@ pub fn ResolvedMembers(
 k::equations! {
     for Resolved;
     resolve_outer_type: (ty, Types::Substitution(bindings, integers)) =>
-        Ground(Walk(ty, bindings), Types::Substitution(bindings, integers));
+        Reify(Walk(ty, bindings), Types::Substitution(bindings, integers));
 }
 
 k::equations! {
-    for Ground;
+    for Reify;
     ground_primitive: (Expected::Fixed(ty), _) => ty;
     ground_tuple: (Expected::Product(members), types) => AggregateType::Tuple(ResolvedMembers(members, types));
+    ground_option: (Expected::PreludeEnum(Prelude::Option(), RefMembers::More(payload, RefMembers::End())), types) =>
+        PreludeOptionType(Resolved(payload, types));
+    ground_result: (Expected::PreludeEnum(Prelude::Result(),
+            RefMembers::More(ok, RefMembers::More(err, RefMembers::End()))), types) =>
+        PreludeResultType(Resolved(ok, types), Resolved(err, types));
     #[k::requires(set::contains(id, integers))]
     default_integer_only: (Expected::Inferred(id), Types::Substitution(_, integers)) => Integer::I64();
+    #[k::requires(!set::contains(id, integers))]
+    remaining_variable: (Expected::Inferred(id), Types::Substitution(_, integers)) => AggregateType::Variable(id);
 }
 
 k::equations! {

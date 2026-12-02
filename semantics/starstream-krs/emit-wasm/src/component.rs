@@ -2,20 +2,32 @@
 
 #![allow(dead_code)]
 
-use crate::lower::Join;
-use k::builtin::{Bool, Int, List, kequal, list, string};
+use crate::imports::{Format, HostPackages, RenderHostImports};
+use crate::lower::{EncodeName, Join};
+use k::builtin::{Bool, Int, List, int, kequal, list, string};
 use starstream_syntax::{Integer, PrimitiveType, Type};
 use starstream_typed_ast::{
     CheckedResult, Definition, Parameter, ResultType, TypedDefinition, TypedParameter,
 };
+use starstream_typed_ast::test::DescriptionText;
 
 #[k::function(partial, internal)]
-pub fn EmitWorld(definitions: k::Term<List<TypedDefinition>>) -> k::Term<string::String> {
+pub fn EmitWorld(
+    definitions: k::Term<List<TypedDefinition>>, imports: k::Term<HostPackages>,
+) -> k::Term<string::String> {
+    RenderWorld(imports, "", "", EmitExports(definitions, 0, ""))
+}
+
+#[k::function(partial, internal)]
+pub fn RenderWorld(
+    imports: k::Term<HostPackages>, coordinator_package: k::Term<string::String>,
+    coordinator_import: k::Term<string::String>, exports: k::Term<string::String>,
+) -> k::Term<string::String> {
     Join(
-        "package starstream:script;\nworld script {\n",
-        EmitExports(definitions, 0),
-        "}\n",
-        "",
+        "package starstream:script;\n",
+        string::concat(RenderHostImports(imports, Format::Packages()), coordinator_package),
+        Join("world script {\n", RenderHostImports(imports, Format::World()), coordinator_import, ""),
+        string::concat(exports, "}\n"),
     )
 }
 
@@ -23,10 +35,11 @@ pub fn EmitWorld(definitions: k::Term<List<TypedDefinition>>) -> k::Term<string:
 pub fn EmitExports(
     definitions: k::Term<List<TypedDefinition>>,
     index: k::Term<Int>,
+    module: k::Term<string::String>,
 ) -> k::Term<string::String>;
 
 #[k::function(partial, internal)]
-pub fn EmitExport(definition: k::Term<TypedDefinition>) -> k::Term<string::String>;
+pub fn EmitExport(definition: k::Term<TypedDefinition>, module: k::Term<string::String>, index: k::Term<Int>) -> k::Term<string::String>;
 
 #[k::function(partial, internal)]
 pub fn EmitSignatureParameters(
@@ -81,17 +94,59 @@ pub fn AppendLetter(
 k::equations! {
     for EmitExports;
     #[k::requires(index == list::size(definitions))]
-    last_export: (definitions, index) => "";
+    last_export: (definitions, index, _) => "";
     #[k::requires(index < list::size(definitions))]
-    next_export: (definitions, index) => string::concat(
-        EmitExport(list::get(definitions, index)), EmitExports(definitions, index + 1));
+    next_export: (definitions, index, module) => string::concat(
+        EmitExport(list::get(definitions, index), module, index), EmitExports(definitions, index + 1, module));
 }
 
 k::equations! {
     for EmitExport;
-    script_export: (Definition::Script(name, parameters, result, _)) =>
+    script_export: (Definition::Script(name, parameters, result, _), _, _) =>
         Join(Join("  export %", WitName(name), ": func(", EmitSignatureParameters(parameters, 0)),
             ")", WitResult(result), ";\n");
+    test_export: (Definition::Test(description, _), module, index) =>
+        Join("  @external-id(\"starstream:test:", EscapeWitString(DescriptionText(description), 0), "\")\n  export %",
+            string::concat(TestExportName(module, index), ": func();\n"));
+    private_helper: (Definition::Helper(_, _, _, _), _, _) => "";
+    module_header: (Definition::Contract(), _, _) => "";
+    path_dependency_metadata: (Definition::PathDependency(_, _), _, _) => "";
+    host_import_metadata: (Definition::HostImports(_), _, _) => "";
+}
+
+#[k::function(partial, internal)]
+pub fn TestExportName(module: k::Term<string::String>, index: k::Term<Int>) -> k::Term<string::String> {
+    Join("test-n", string::from_int(index), EncodeName(module, 0, "x"), "")
+}
+
+#[k::function(partial)]
+fn EscapeWitString(value: k::Term<string::String>, index: k::Term<Int>) -> k::Term<string::String>;
+
+k::equations! {
+    for EscapeWitString;
+    #[k::requires(index == string::length(value))]
+    string_complete: (value, index) => "";
+    #[k::requires(index < string::length(value))]
+    string_character: (value, index) => string::concat(
+        EscapeWitCharacter(string::ord(string::substr(value, index, index + 1))), EscapeWitString(value, index + 1));
+}
+
+#[k::function(partial)]
+fn EscapeWitCharacter(code: k::Term<Int>) -> k::Term<string::String>;
+
+k::equations! {
+    for EscapeWitCharacter;
+    #[k::requires(code == 34 || code == 92)]
+    quoted_character: (code) => string::concat("\\", string::chr(code));
+    #[k::requires(code < 32 || code == 127)]
+    control_character: (code) => Join("\\", HexDigit(int::div(code, 16)), HexDigit(int::rem_euclid(code, 16)), "");
+    #[k::equation(owise)]
+    ordinary_character: (code) => string::chr(code);
+}
+
+#[k::function(partial)]
+fn HexDigit(value: k::Term<Int>) -> k::Term<string::String> {
+    string::chr(kequal::ite(value < 10, value + 48, value + 87))
 }
 
 k::equations! {

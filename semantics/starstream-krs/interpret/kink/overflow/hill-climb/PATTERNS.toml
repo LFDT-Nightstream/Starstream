@@ -1,0 +1,79 @@
+[[pattern]]
+id = "checked-upper-overflow-traps"
+programs = ["checked-widths/generated/cases/i8/checked-add-maximum-overflow.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-matrix-i8.star", # declCoordinator, "add")),
+    # declared ("integer-matrix-i8.star", # declCoordinator, "add"),
+    ListItem(127) ListItem(1)))
+  Rest:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "unsigned-unchecked-upper-overflow-wraps"
+programs = ["wrapping-widths/generated/cases/u8/wrapping-add-maximum.toml"]
+pattern = '<outcome> "completed" </outcome> <guestOutcome> # guestReturned (u8, 0, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "negative-divisor-quotient-rounds-down"
+programs = ["checked-division/generated/cases/i64/floor-div-positive-negative.toml"]
+pattern = '<outcome> "completed" </outcome> <guestOutcome> # guestReturned (i64, -1, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "negative-divisor-remainder-has-divisor-sign"
+programs = ["checked-division/generated/cases/i64/floor-rem-positive-negative.toml"]
+pattern = '<outcome> "completed" </outcome> <guestOutcome> # guestReturned (i64, -13, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "native-minimum-quotient-traps"
+programs = ["checked-widths/generated/cases/i64/checked-div-minimum-overflow.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-matrix-i64.star", # declCoordinator, "div")),
+    # declared ("integer-matrix-i64.star", # declCoordinator, "div"),
+    ListItem(-9223372036854775808) ListItem(-1)))
+  Rest:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "unsigned-multiplication-keeps-exact-maximum"
+programs = ["u64-checked/generated/cases/checked-mul-maximum.toml"]
+pattern = '<outcome> "completed" </outcome> <guestOutcome> # guestReturned (u64, 18446744073709551615, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "discarded-division-still-traps"
+programs = ["original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-discarded.star", # declCoordinator, "div")),
+    # declared ("integer-discarded.star", # declCoordinator, "div"),
+    ListItem(1) ListItem(0)))
+  Rest:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "successful-discard-finishes"
+programs = ["original-checked-calls/generated/cases/integer-discarded/discarded-add-ordinary.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned (i64, 0, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-discarded.star", # declCoordinator, "add")),
+    # declared ("integer-discarded.star", # declCoordinator, "add"),
+    ListItem(1) ListItem(2)))
+  Rest:List
+</instanceEvents>
+'''

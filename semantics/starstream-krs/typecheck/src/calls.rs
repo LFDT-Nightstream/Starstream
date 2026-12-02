@@ -1,29 +1,403 @@
 //! Resolve the callable names visible to a module's bodies.
 
-use crate::annotations::Annotated;
-use crate::host::RuntimeBindings;
+use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
+use crate::effects::{EffectBindings, EffectDeclarations};
+#[cfg(typecheck_mode = "graph")]
+use crate::invoke::FindBinding;
+#[cfg(typecheck_mode = "graph")]
+use crate::link::ExtendNominalMembers;
 use crate::names::IdentifierText;
-use crate::plan::{Binding, BindingPlace, BoundName};
+use crate::parameters::{CheckResourceParameters, CheckScopedParameters, CheckedParameters, ParameterCheck, ParameterTypes};
+use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Qualified};
+use crate::resource_scope::{ResourceCallables, ResourceNames};
 use crate::types::Expected;
-use k::builtin::{Map, map};
+use k::builtin::{Bool, Int, List, Map, list, map, set, string};
+use starstream_syntax::abi::{AbiDeclaration, AbiSignatures, Signature, SignatureList};
 use starstream_syntax::{Declaration, SourceDeclarations, SourceIdentifier, SourceProgram};
-use starstream_typed_ast::call::Callee;
+use starstream_typed_ast::call::{CallTarget, Callee, DeclId, DeclKind, DeclarationId};
 use starstream_typed_ast::host::HostSignature;
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
 
-#[k::function(total, internal)]
-pub fn CallableBindings(source: k::Term<SourceProgram>, catalog: k::Term<Map<k::builtin::string::String, HostSignature>>) -> k::Term<Map<SourceIdentifier, Binding>> {
-    ScriptBindings(source, RuntimeBindings(source, catalog, map::empty()))
+#[k::function(partial, internal)]
+pub fn ModuleBodyScope(
+    source: k::Term<SourceProgram>, module: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>> {
+    ResourceCallables(source, module, EffectBindings(EffectDeclarations(source), 0, scope))
 }
 
 #[k::function(total, internal)]
-pub fn ScriptBindings(
-    source: k::Term<SourceProgram>, bindings: k::Term<Map<SourceIdentifier, Binding>>,
-) -> k::Term<Map<SourceIdentifier, Binding>>;
+pub fn PreludeTypeBindings() -> k::Term<Map<BindingName, Binding>> {
+    map::update(
+        map::update(map::empty(), crate::plan::Qualified::Type("Option"), BoundName::PreludeOption()),
+        crate::plan::Qualified::Type("Result"), BoundName::PreludeResult())
+}
+
+#[k::function(partial, internal)]
+pub fn ReserveCallableNames(
+    names: k::Term<List<string::String>>, scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+k::equations! {
+    for ReserveCallableNames;
+    #[k::requires(!map::in_keys(name, scope))]
+    reserve_local_callable: ([name, rest @ ..], scope) =>
+        ReserveCallableNames(rest, map::update(scope, name, BoundName::Missing()));
+    #[k::requires(map::in_keys(name, scope))]
+    already_reserved: ([name, rest @ ..], scope) => ReserveCallableNames(rest, scope);
+    no_more_callable_names: ([], scope) => scope;
+}
+
+#[k::function(partial, internal)]
+pub fn BindTypeNames(
+    names: k::Term<List<string::String>>, index: k::Term<Int>, types: k::Term<Map<string::String, ValueType>>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+k::equations! {
+    for BindTypeNames;
+    #[k::requires(index < list::size(names))]
+    bind_type: (names, index, types, scope) => BindTypeNames(names, index + 1, types,
+        map::update(scope, crate::plan::Qualified::Type(list::get(names, index)), BoundName::Bound(
+            BindingPlace::Type(), Expected::Fixed(map::get(types, list::get(names, index))), false)));
+    #[k::requires(index == list::size(names))]
+    all_types_bound: (names, index, _, scope) => scope;
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(partial, internal)]
+pub fn ModuleExports(
+    source: k::Term<SourceProgram>, module: k::Term<string::String>, separate_artifact: k::Term<Bool>,
+    scope: k::Term<Map<BindingName, Binding>>, names: k::Term<List<string::String>>,
+) -> k::Term<Map<BindingName, Binding>> {
+    ExportCallableNames(names, module, separate_artifact, scope,
+        ExtendNominalMembers(scope, ExportAbiDeclarations(source, module, scope,
+            ResourceCallables(source, module, ResourceNames(source, module,
+                EffectBindings(EffectDeclarations(source), 0, map::empty()))))))
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(partial)]
+fn ExportAbiDeclarations(
+    source: k::Term<SourceProgram>, module: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>, exports: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+#[cfg(typecheck_mode = "graph")]
+k::equations! {
+    for ExportAbiDeclarations;
+    local_abi_names: (SourceDeclarations::More(head, rest), module, scope, exports) =>
+        ExportAbiDeclarations(rest, module, scope, ExportAbiDeclarations(head, module, scope, exports));
+    checked_local_abi: (AbiDeclaration::Declare(name, _), module, scope, exports) =>
+        ExportAbiBinding(IdentifierText(name), module, FindBinding(scope, Qualified::Abi(IdentifierText(name))), exports);
+    checked_empty_local_abi: (AbiDeclaration::EmptyAbi(name), module, scope, exports) =>
+        ExportAbiBinding(IdentifierText(name), module, FindBinding(scope, Qualified::Abi(IdentifierText(name))), exports);
+    #[k::equation(owise)]
+    non_abi_name: (_, _, _, exports) => exports;
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(total)]
+fn ExportAbiBinding(
+    name: k::Term<string::String>, module: k::Term<string::String>, binding: k::Term<Binding>, exports: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+#[cfg(typecheck_mode = "graph")]
+k::equations! {
+    for ExportAbiBinding;
+    #[k::requires(string::eq(module, owner))]
+    owned_abi_export: (name, module, binding @ BoundName::Bound(BindingPlace::AbiDeclaration(_),
+        Expected::Fixed(AggregateType::Abi(DeclId::Declared(owner, DeclKind::Abi(), _))), _), exports) =>
+        map::update(exports, Qualified::Abi(name), binding);
+    #[k::equation(owise)]
+    no_local_abi_export: (_, _, _, exports) => exports;
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(partial, internal)]
+pub fn ExportCallableNames(
+    names: k::Term<List<string::String>>, module: k::Term<string::String>, external: k::Term<Bool>,
+    scope: k::Term<Map<BindingName, Binding>>, exports: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+#[cfg(typecheck_mode = "graph")]
+k::equations! {
+    for ExportCallableNames;
+    next_callable_export: ([name, rest @ ..], module, external, scope, exports) =>
+        ExportCallableNames(rest, module, external, scope, ExportCallable(name, module, external, FindBinding(scope, name), exports));
+    all_local_exports: ([], _, _, _, exports) => exports;
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(partial, internal)]
+pub fn ExportCallable(
+    name: k::Term<string::String>, module: k::Term<string::String>, external: k::Term<Bool>, binding: k::Term<Binding>,
+    exports: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+#[cfg(typecheck_mode = "graph")]
+k::equations! {
+    for ExportCallable;
+    #[k::requires(string::eq(owner, module))]
+    local_helper_export: (name, module, _, binding @ BoundName::Bound(BindingPlace::Function(Callee::Local(DeclId::Declared(owner, DeclKind::Helper(), _)), _), _, _), exports) =>
+        map::update(exports, name, binding);
+    #[k::requires(string::eq(owner, module))]
+    coordinator_export: (name, module, external, BoundName::Bound(BindingPlace::Function(
+        Callee::Local(declaration @ DeclId::Declared(owner, DeclKind::Coordinator(), _)), parameters), result, false), exports) =>
+        map::update(exports, name, BoundName::Bound(BindingPlace::Function(CoordinatorTarget(declaration, external), parameters), result, false));
+    #[k::equation(owise)]
+    skip_nonlocal_callable: (_, _, _, _, exports) => exports;
+}
 
 #[k::function(total, internal)]
+pub fn ScriptTarget(module: k::Term<string::String>, name: k::Term<SourceIdentifier>, external: k::Term<Bool>) -> k::Term<CallTarget> {
+    CoordinatorTarget(DeclId::Declared(module, DeclKind::Coordinator(), IdentifierText(name)), external)
+}
+
+#[k::function(total)]
+fn CoordinatorTarget(declaration: k::Term<DeclarationId>, external: k::Term<Bool>) -> k::Term<CallTarget> {
+    if external { Callee::Coordinator(declaration) } else { Callee::Local(declaration) }
+}
+
+#[k::function(total, internal)]
+pub fn UniqueFunctionNames(source: k::Term<SourceProgram>) -> k::Term<Bool> {
+    set::size(set::from_list(FunctionNames(source))) == list::size(FunctionNames(source))
+}
+
+#[k::function(total, internal)]
+pub fn FunctionNames(source: k::Term<SourceProgram>) -> k::Term<List<string::String>>;
+
+#[k::function(total, internal)]
+pub fn AbiConstantNames(signatures: k::Term<AbiSignatures>) -> k::Term<List<string::String>>;
+
+k::equations! {
+    for FunctionNames;
+    declaration_names: (SourceDeclarations::More(head, rest)) => list::concat(FunctionNames(head), FunctionNames(rest));
+    public_parameter_script_name: (Declaration::ScriptWithPublicParameters(name, _, _, _)) => list::item(IdentifierText(name));
+    public_parameter_unit_script_name: (Declaration::UnitScriptWithPublicParameters(name, _, _)) => list::item(IdentifierText(name));
+    public_parameter_helper_name: (Declaration::FunctionWithPublicParameters(name, _, _, _)) => list::item(IdentifierText(name));
+    public_parameter_unit_helper_name: (Declaration::UnitFunctionWithPublicParameters(name, _, _)) => list::item(IdentifierText(name));
+    coordinator_name: (Declaration::Script(name, _, _, _)) => list::item(IdentifierText(name));
+    parameterless_coordinator_name: (Declaration::ScriptWithoutParameters(name, _, _)) => list::item(IdentifierText(name));
+    unit_coordinator_name: (Declaration::UnitScript(name, _, _)) => list::item(IdentifierText(name));
+    parameterless_unit_coordinator_name: (Declaration::UnitScriptWithoutParameters(name, _)) => list::item(IdentifierText(name));
+    helper_name: (Declaration::Function(name, _, _, _)) => list::item(IdentifierText(name));
+    parameterless_helper_name: (Declaration::FunctionWithoutParameters(name, _, _)) => list::item(IdentifierText(name));
+    unit_helper_name: (Declaration::UnitFunction(name, _, _)) => list::item(IdentifierText(name));
+    parameterless_unit_helper_name: (Declaration::UnitFunctionWithoutParameters(name, _)) => list::item(IdentifierText(name));
+    empty_script_name: (Declaration::EmptyScript(name)) => list::item(IdentifierText(name));
+    empty_script_parameter_name: (Declaration::EmptyScriptWithParameters(name, _)) => list::item(IdentifierText(name));
+    empty_script_result_name: (Declaration::EmptyScriptWithResult(name, _)) => list::item(IdentifierText(name));
+    empty_script_signature_name: (Declaration::EmptyScriptWithParametersAndResult(name, _, _)) => list::item(IdentifierText(name));
+    empty_helper_name: (Declaration::EmptyFunction(name)) => list::item(IdentifierText(name));
+    empty_helper_parameter_name: (Declaration::EmptyFunctionWithParameters(name, _)) => list::item(IdentifierText(name));
+    empty_helper_result_name: (Declaration::EmptyFunctionWithResult(name, _)) => list::item(IdentifierText(name));
+    empty_helper_signature_name: (Declaration::EmptyFunctionWithParametersAndResult(name, _, _)) => list::item(IdentifierText(name));
+    abi_constant_names: (AbiDeclaration::Declare(_, signatures)) => AbiConstantNames(signatures);
+    #[k::equation(owise)]
+    no_function: (_) => [];
+}
+
+k::equations! {
+    for AbiConstantNames;
+    more_abi_constants: (SignatureList::More(head, rest)) =>
+        list::concat(AbiConstantNames(head), AbiConstantNames(rest));
+    unit_effect_name: (Signature::UnitEffect(name)) => list::item(IdentifierText(name));
+    unit_effect_with_parameters_name: (Signature::UnitEffectWithParameters(name, _)) => list::item(IdentifierText(name));
+    scalar_effect_name: (Signature::ValueEffect(name, _)) => list::item(IdentifierText(name));
+    scalar_effect_with_parameters_name: (Signature::ValueEffectWithParameters(name, _, _)) => list::item(IdentifierText(name));
+    event_name: (Signature::Event(name, _)) => list::item(IdentifierText(name));
+    event_with_public_parameters_name: (Signature::EventWithPublicParameters(name, _)) => list::item(IdentifierText(name));
+    empty_event_name: (Signature::EventWithoutParameters(name)) => list::item(IdentifierText(name));
+    #[k::equation(owise)]
+    abi_method_is_not_a_constant: (_) => [];
+}
+
+k::sorts! { CallableRegistration; SignatureIssue; }
+
+#[k::constructors(sort = CallableRegistration, result = k::KResult, internal)]
+pub enum Callables {
+    #[k::syntax("#registeredCallables({scope}, {names}, {issues})")]
+    Registered { scope: Map<BindingName, Binding>, names: List<string::String>, issues: List<SignatureIssue> },
+}
+
+#[k::constructors(sort = SignatureIssue, result = k::KResult, internal)]
+pub enum SignatureError {
+    #[k::syntax("#callableSignatureError({name}, {reason})")]
+    Rejected { name: string::String, reason: string::String },
+}
+
+#[k::function(partial, internal)]
+pub fn RegisterModuleCallables(
+    source: k::Term<SourceProgram>, module: k::Term<string::String>, registration: k::Term<CallableRegistration>,
+) -> k::Term<CallableRegistration>;
+
+#[k::function(total)]
+fn RegisteredScope(registration: k::Term<CallableRegistration>) -> k::Term<Map<BindingName, Binding>>;
+
+k::equations! {
+    for RegisteredScope;
+    registered_scope: (Callables::Registered(scope, _, _)) => scope;
+}
+
+#[k::function(partial)]
+fn RegisterAnnotatedFunction(
+    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<AnnotationResolution>,
+    parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+) -> k::Term<CallableRegistration>;
+
+k::equations! {
+    for RegisterAnnotatedFunction;
+    #[k::requires(string::ne(reason, "duplicate-parameter"))]
+    failed_parameter_annotation: (name, _, _, ParameterCheck::Rejected(reason), Callables::Registered(scope, names, issues)) =>
+        Callables::Registered(scope, names, list::concat(issues, list::item(SignatureError::Rejected(name, reason))));
+    failed_result_annotation: (name, _, ResolvedAnnotation::Rejected(reason), ParameterCheck::Ready(_, _), Callables::Registered(scope, names, issues)) =>
+        Callables::Registered(scope, names, list::concat(issues, list::item(SignatureError::Rejected(name, reason))));
+    typed_function_signature: (name, target, ResolvedAnnotation::Known(ty), params @ ParameterCheck::Ready(_, _), Callables::Registered(scope, names, issues)) =>
+        Callables::Registered(BindFunction(name, target, ty, params, scope), list::concat(names, list::item(name)), issues);
+    // Unsupported forms and duplicate parameter names retain their existing body-check outcomes.
+    #[k::equation(owise)]
+    unavailable_callable: (_, _, _, _, registration) => registration;
+}
+
+#[k::function(partial)]
+fn RegisterFunction(
+    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<ValueType>,
+    parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+) -> k::Term<CallableRegistration> {
+    RegisterAnnotatedFunction(name, target, ResolvedAnnotation::Known(result), parameters, registration)
+}
+
+#[k::function(partial)]
+fn RegisterZeroArguments(
+    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<AnnotationResolution>,
+    registration: k::Term<CallableRegistration>,
+) -> k::Term<CallableRegistration> {
+    RegisterAnnotatedFunction(name, target, result, ParameterCheck::Ready([], map::empty()), registration)
+}
+
+#[k::function(partial, internal)]
+pub fn BindFunction(
+    name: k::Term<BindingName>,
+    target: k::Term<CallTarget>,
+    result: k::Term<ValueType>,
+    parameters: k::Term<CheckedParameters>,
+    bindings: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+#[k::function(total, internal)]
+pub fn BindZeroArgumentFunction(
+    name: k::Term<BindingName>,
+    target: k::Term<CallTarget>,
+    result: k::Term<ValueType>,
+    bindings: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>> {
+    map::update(
+        bindings,
+        name,
+        BoundName::Bound(
+            BindingPlace::Function(target, []),
+            Expected::Fixed(result),
+            false,
+        ),
+    )
+}
+
+k::equations! {
+    for BindFunction;
+    function_signature: (name, target, result, ParameterCheck::Ready(parameters, _), bindings) =>
+        map::update(bindings, name,
+            BoundName::Bound(BindingPlace::Function(target, ParameterTypes(parameters, 0)), Expected::Fixed(result), false));
+    invalid_parameters: (_, _, _, ParameterCheck::Rejected(_), bindings) => bindings;
+    unsupported_parameters: (_, _, _, ParameterCheck::Unsupported(), bindings) => bindings;
+}
+
+k::equations! {
+    for RegisterModuleCallables;
+    declarations: (SourceDeclarations::More(head, rest), module, registration) =>
+        RegisterModuleCallables(rest, module, RegisterModuleCallables(head, module, registration));
+    public_parameter_coordinator: (Declaration::ScriptWithPublicParameters(name, params, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterAnnotatedFunction(IdentifierText(name), ScriptTarget(module, name, false), ScopedAnnotation(result, bindings),
+            CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    public_parameter_unit_coordinator: (Declaration::UnitScriptWithPublicParameters(name, params, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterFunction(IdentifierText(name), ScriptTarget(module, name, false), AggregateType::Unit(),
+            CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    public_parameter_helper: (Declaration::FunctionWithPublicParameters(name, params, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterAnnotatedFunction(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))),
+            ScopedAnnotation(result, bindings), CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    public_parameter_unit_helper: (Declaration::UnitFunctionWithPublicParameters(name, params, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterFunction(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))),
+            AggregateType::Unit(), CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    scalar_coordinator: (Declaration::Script(name, params, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterAnnotatedFunction(IdentifierText(name), ScriptTarget(module, name, false),
+            ScopedAnnotation(result, bindings), CheckScopedParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    zero_argument_coordinator: (Declaration::ScriptWithoutParameters(name, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), ScriptTarget(module, name, false), ScopedAnnotation(result, bindings), registration);
+    unit_coordinator: (Declaration::UnitScript(name, params, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterFunction(IdentifierText(name), ScriptTarget(module, name, false),
+            AggregateType::Unit(), CheckScopedParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    zero_argument_unit_coordinator: (Declaration::UnitScriptWithoutParameters(name, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), ScriptTarget(module, name, false), ResolvedAnnotation::Known(AggregateType::Unit()), registration);
+    scalar_helper: (Declaration::Function(name, params, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterAnnotatedFunction(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))),
+            ScopedAnnotation(result, bindings), CheckScopedParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    zero_argument_helper: (Declaration::FunctionWithoutParameters(name, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))), ScopedAnnotation(result, bindings), registration);
+    unit_helper: (Declaration::UnitFunction(name, params, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterFunction(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))),
+            AggregateType::Unit(), CheckScopedParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    zero_argument_unit_helper: (Declaration::UnitFunctionWithoutParameters(name, _), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))), ResolvedAnnotation::Known(AggregateType::Unit()), registration);
+    empty_script: (Declaration::EmptyScript(name), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), ScriptTarget(module, name, false), ResolvedAnnotation::Known(AggregateType::Unit()), registration);
+    empty_script_with_parameters: (Declaration::EmptyScriptWithParameters(name, params), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterFunction(IdentifierText(name), ScriptTarget(module, name, false),
+            AggregateType::Unit(), CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    empty_script_with_result: (Declaration::EmptyScriptWithResult(name, result), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), ScriptTarget(module, name, false), ScopedAnnotation(result, bindings), registration);
+    empty_script_with_signature: (Declaration::EmptyScriptWithParametersAndResult(name, params, result), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterAnnotatedFunction(IdentifierText(name), ScriptTarget(module, name, false),
+            ScopedAnnotation(result, bindings), CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    empty_helper: (Declaration::EmptyFunction(name), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))), ResolvedAnnotation::Known(AggregateType::Unit()), registration);
+    empty_helper_with_parameters: (Declaration::EmptyFunctionWithParameters(name, params), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterFunction(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))),
+            AggregateType::Unit(), CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    empty_helper_with_result: (Declaration::EmptyFunctionWithResult(name, result), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterZeroArguments(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))), ScopedAnnotation(result, bindings), registration);
+    empty_helper_with_signature: (Declaration::EmptyFunctionWithParametersAndResult(name, params, result), module, registration @ Callables::Registered(bindings, _, _)) =>
+        RegisterAnnotatedFunction(IdentifierText(name), Callee::Local(DeclId::Declared(module, DeclKind::Helper(), IdentifierText(name))),
+            ScopedAnnotation(result, bindings), CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
+    #[k::equation(owise)]
+    non_callable_declaration: (_, _, registration) => registration;
+}
+
+#[k::function(partial, internal)]
+pub fn ScriptBindings(
+    source: k::Term<SourceProgram>,
+    bindings: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+#[k::function(partial, internal)]
 pub fn ScriptBinding(name: k::Term<SourceIdentifier>, ty: k::Term<ValueType>) -> k::Term<Binding> {
-    BoundName::Bound(BindingPlace::Callable(Callee::Script(IdentifierText(name))), Expected::Fixed(ty), false)
+    BoundName::Bound(
+        BindingPlace::Callable(Callee::Script(IdentifierText(name))),
+        Expected::Fixed(ty),
+        false,
+    )
+}
+
+#[k::function(partial, internal)]
+pub fn BindScriptAnnotation(
+    name: k::Term<SourceIdentifier>, result: k::Term<AnnotationResolution>,
+    bindings: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+k::equations! {
+    for BindScriptAnnotation;
+    resolved_script_binding: (name, ResolvedAnnotation::Known(ty), bindings) =>
+        map::update(bindings, IdentifierText(name), ScriptBinding(name, ty));
+    #[k::equation(owise)]
+    unresolved_script_binding: (_, _, bindings) => bindings;
 }
 
 k::equations! {
@@ -31,9 +405,9 @@ k::equations! {
     declare_scripts: (SourceDeclarations::More(head, rest), bindings) =>
         ScriptBindings(rest, ScriptBindings(head, bindings));
     scalar_script: (Declaration::ScriptWithoutParameters(name, ty, _), bindings) =>
-        map::update(bindings, name, ScriptBinding(name, Annotated(ty)));
+        BindScriptAnnotation(name, ScopedAnnotation(ty, bindings), bindings);
     unit_script: (Declaration::UnitScriptWithoutParameters(name, _), bindings) =>
-        map::update(bindings, name, ScriptBinding(name, AggregateType::Unit()));
+        map::update(bindings, IdentifierText(name), ScriptBinding(name, AggregateType::Unit()));
     #[k::equation(owise)]
     other_declaration: (_, bindings) => bindings;
 }

@@ -1,71 +1,211 @@
 //! Resolve lexical bindings and collect constraints without referring to runtime instructions.
 
-use crate::annotations::Annotated;
+use crate::annotations::{Annotated, AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
 use crate::control::{
-    ArmPlan, BlockResult, CheckArmResults, CheckFallback, CollectArms, FirstArmResult,
-    PlanArms, PlanConditional, PlanLetElse,
+    ArmPlan, BlockResult, CheckFallback, CollectArms, CollectVariantBinding, Diverges, FirstArmResult, PlanArms,
+    PlanConditionalBody, PlanConditionalExpression, PlanDestructure, PlanEmptyMatch, PlanLetElse, PlanVariantLetElse, PlannedArm,
 };
-use crate::product::{CollectProducts, PlanProduct, PlanProductBinding, ProductPlan};
+use crate::effects::{
+    CollectHandlers, FinalTry, FindEffect, HandlerPlan, PlanRaise, PlanRaiseWithoutArguments, PlanTry,
+};
+use crate::host::IsRuntimeCallee;
+use crate::invoke::{
+    ArgumentCount, CheckDeferredMethod, CheckMethod, CollectCallArguments, FindBinding, FindCallName, MethodArgument, PlanCallArguments, PlanConstructorCall,
+    PlanConstructorWithoutArguments, PlanEventCall, PlanEventWithoutArguments, PlanMethodCall,
+    PlanMethodWithoutArguments, PlanNamedCall,
+    PlanNoArguments,
+};
+use crate::names::IdentifierText;
+use crate::product::{CollectProducts, PlanProduct, PlanProductBinding, PlannedMembers, ProductPlan};
+use crate::qualified::{IsEnumType, PlanQualifiedCall, PlanQualifiedCallWithoutArguments, ResolveQualifiedNamespace};
+use crate::record::{CheckRecordField, PlanEmptyRecord, PlanRecord};
 use crate::types::{
-    Equate, Expected, RequireComparable, RequireInteger, Solution, Solved, TypeRef,
+    CheckProblem, ClassifyMismatch, Equate, Expected, JoinControlTypes, Problem,
+    RequireComparable, RequireInteger, Resolved, Solution, Solved, TypeRef,
 };
-use k::builtin::{Bool, Int, List, Map, Set, kequal, map, set, string};
-use starstream_syntax::{
-    Block, Body, Expr, GroupedExpr, Grouping, NegativeZero, RadixInteger, RadixTokenText, ReadRadix,
-    SourceExpr, SourceIdentifier, TupleExpr, UnitExpr, UnitSyntax,
-};
-use starstream_typed_ast::{Operation, TypedOperator};
-use starstream_typed_ast::call::{CallTarget, Callee};
-use starstream_typed_ast::value_type::{AggregateType, ValueType};
+use crate::utxo::PlanYield;
+use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 use starstream_syntax::Type;
+use starstream_syntax::{
+    Arguments, Block, Body, BracedBlock, BracedBlockSyntax, ConditionalExpr, MatchSyntax, Expr, GroupedExpr, Grouping, IntegerType, RadixInteger,
+    RadixTokenText, ReadRadix, Scope as SourceScope, ScopedName, SourceExpr, SourceIdentifier, TupleExpr, UnitExpr, UnitSyntax,
+};
+use starstream_syntax::effects::TryStatement;
+use starstream_syntax::aggregate::StructConstruction;
+use starstream_syntax::abi::YieldAbis;
+use starstream_typed_ast::call::{CallTarget, Callee, DeclarationId};
+use starstream_typed_ast::abi::TypedAbiMethod;
+use starstream_typed_ast::effect::EffectIdentity;
+use starstream_typed_ast::integer_bounds::Minimum;
+use starstream_typed_ast::value_type::{AggregateType, ValueType};
+use starstream_typed_ast::{Operation, TypedOperator};
 
 k::sorts! {
     Binding;
+    // A lexical key is a resolved name, independent of source token provenance.
+    BindingName;
+    impl BindingName for string::String;
     Scope;
     BodyDestination;
+    ValueScope;
+    BodyMode;
     Plan;
     Place;
 }
 
+#[k::constructors(sort = BindingName, result = k::KResult, internal)]
+pub enum Qualified {
+    #[k::syntax("#namespaceName({name})")]
+    Namespace { name: string::String },
+    #[k::syntax("#typeName({name})")]
+    Type { name: string::String },
+    #[k::syntax("#abiName({name})")]
+    Abi { name: string::String },
+    #[k::syntax("#abiIdentityName({declaration})")]
+    AbiIdentity { declaration: DeclarationId },
+    #[k::syntax("#constructorName({owner}, {name})")]
+    Constructor {
+        owner: DeclarationId,
+        name: string::String,
+    },
+    #[k::syntax("#methodName({owner}, {name})")]
+    Method {
+        owner: DeclarationId,
+        name: string::String,
+    },
+    #[k::syntax("#eventName({name})")]
+    Event { name: string::String },
+}
+
 #[k::constructors(sort = Place, result = k::KResult, internal)]
 pub enum BindingPlace {
+    #[k::syntax("#abiDeclarationPlace({methods})")]
+    AbiDeclaration { methods: List<TypedAbiMethod> },
+    #[k::syntax("#abiViewPlace({source}, {source_type}, {site})")]
+    AbiView { source: Place, source_type: TypeRef, site: Int },
     #[k::syntax("#callablePlace({callee})")]
     Callable { callee: CallTarget },
+    #[k::syntax("#functionPlace({callee}, {parameters})")]
+    Function {
+        callee: CallTarget,
+        parameters: List<ValueType>,
+    },
+    #[k::syntax("#eventPlace({event}, {parameters})")]
+    Event {
+        event: DeclarationId,
+        parameters: List<ValueType>,
+    },
+    #[k::syntax("#effectPlace({effect}, {parameters})")]
+    Effect { effect: EffectIdentity, parameters: List<ValueType> },
+    #[k::syntax("#capturedPlace({origin})")]
+    Capture { origin: Place },
+    #[k::syntax("#captureAt({handler}, {origin})")]
+    CaptureAt { handler: Int, origin: Place },
+    #[k::syntax("#typePlace")]
+    Type(),
     #[k::syntax("#parameterPlace({slot})")]
     Argument { slot: Int },
+    #[k::syntax("#publicParameterPlace({slot})")]
+    PublicArgument { slot: Int },
     #[k::syntax("#localPlace({slot})")]
     Local { slot: Int },
+    #[k::syntax("#publicLocalPlace({slot})")]
+    PublicLocal { slot: Int },
     #[k::syntax("#storagePlace({name})")]
     Storage { name: string::String },
-    #[k::syntax("#memberPlace({parent}, {index})")]
-    Element { parent: Place, index: Int },
+    #[k::syntax("#memberPlace({parent}, {parent_type}, {index})")]
+    Element { parent: Place, parent_type: TypeRef, index: Int },
 }
 
 #[k::constructors(sort = Binding, result = k::KResult, internal)]
 pub enum BoundName {
+    #[k::syntax("#boundPreludeOption")]
+    PreludeOption(),
+    #[k::syntax("#boundPreludeResult")]
+    PreludeResult(),
+    #[k::syntax("#namespaceBinding({exports})")]
+    Namespace { exports: Map<BindingName, Binding> },
     #[k::syntax("#bound({place}, {ty}, {mutable})")]
     Bound {
         place: Place,
         ty: TypeRef,
         mutable: Bool,
     },
+    #[k::syntax("#missingBinding")]
+    Missing(),
+    #[k::syntax("#missingNamespaceBinding")]
+    MissingNamespace(),
+    #[k::syntax("#missingAbiMethod")]
+    MissingAbiMethod(),
+    #[k::syntax("#invalidMemberReceiver")]
+    InvalidMemberReceiver(),
 }
 
 #[k::constructors(sort = Scope, result = k::KResult, internal)]
 pub enum Lexical {
     #[k::syntax("#scope({visible}, {declared})")]
     Scope {
-        visible: Map<SourceIdentifier, Binding>,
-        declared: Set<SourceIdentifier>,
+        visible: Map<BindingName, Binding>,
+        declared: Set<string::String>,
     },
 }
 
 #[k::constructors(sort = BodyDestination, result = k::KResult, internal)]
 pub enum Destination {
-    #[k::syntax("#tailReturns({ty})")]
-    Returns { ty: ValueType },
-    #[k::syntax("#tailDiscarded({ty})")]
-    Discards { ty: ValueType },
+    #[k::syntax("#tailReturns({ty}, {mode})")]
+    Returns { ty: ValueType, mode: BodyMode },
+    #[k::syntax("#tailDiscarded({ty}, {mode})")]
+    Discards { ty: ValueType, mode: BodyMode },
+    #[k::syntax("#tailHandlerResult({function}, {result}, {mode})")]
+    Handles { function: ValueType, result: ValueType, mode: BodyMode },
+    #[k::syntax("#inferBranchTail({function}, {mode})")]
+    InfersBranch { function: ValueType, mode: BodyMode },
+}
+
+#[k::constructors(sort = BodyMode, result = k::KResult, internal)]
+pub enum Mode {
+    #[k::syntax("#ordinaryBody")]
+    Ordinary(),
+    #[k::syntax("#utxoMethodBody")]
+    Method(),
+    #[k::syntax("#utxoConstructorBody({implemented})")]
+    Constructor { implemented: Set<DeclarationId> },
+}
+
+
+#[k::constructors(sort = ValueScope, result = k::KResult, internal)]
+pub enum ValueContext {
+    #[k::syntax("#valueScope({visible}, {function}, {mode})")]
+    Scope { visible: Map<BindingName, Binding>, function: ValueType, mode: BodyMode },
+}
+
+#[k::function(total, internal)]
+pub fn ValueScopeFor(visible: k::Term<Map<BindingName, Binding>>, destination: k::Term<BodyDestination>) -> k::Term<ValueScope> {
+    ValueContext::Scope(visible, FunctionType(destination), ModeOf(destination))
+}
+
+#[k::function(total, internal)]
+pub fn ValueBindings(scope: k::Term<ValueScope>) -> k::Term<Map<BindingName, Binding>>;
+
+k::equations! {
+    for ValueBindings;
+    visible_values: (ValueContext::Scope(visible, _, _)) => visible;
+}
+
+#[k::function(total, internal)]
+pub fn WithValueBindings(scope: k::Term<ValueScope>, visible: k::Term<Map<BindingName, Binding>>) -> k::Term<ValueScope>;
+
+k::equations! {
+    for WithValueBindings;
+    retain_callable: (ValueContext::Scope(_, function, mode), visible) => ValueContext::Scope(visible, function, mode);
+}
+
+#[k::function(total, internal)]
+pub fn ValueBranchDestination(scope: k::Term<ValueScope>) -> k::Term<BodyDestination>;
+
+k::equations! {
+    for ValueBranchDestination;
+    infer_tail_in_callable: (ValueContext::Scope(_, function, mode)) => Destination::InfersBranch(function, mode);
 }
 
 #[k::function(total, internal)]
@@ -73,16 +213,157 @@ pub fn FunctionType(destination: k::Term<BodyDestination>) -> k::Term<ValueType>
 
 k::equations! {
     for FunctionType;
-    function_tail_type: (Destination::Returns(ty)) => ty;
-    enclosing_return_type: (Destination::Discards(ty)) => ty;
+    function_tail_type: (Destination::Returns(ty, _)) => ty;
+    enclosing_return_type: (Destination::Discards(ty, _)) => ty;
+    containing_function_return_type: (Destination::Handles(function, _, _)) => function;
+    containing_branch_return_type: (Destination::InfersBranch(function, _)) => function;
+}
+
+#[k::function(total, internal)]
+pub fn ModeOf(destination: k::Term<BodyDestination>) -> k::Term<BodyMode>;
+
+k::equations! {
+    for ModeOf;
+    in_function_body: (Destination::Returns(_, mode)) => mode;
+    in_nested_block: (Destination::Discards(_, mode)) => mode;
+    in_handler: (Destination::Handles(_, _, mode)) => mode;
+    in_inferred_branch: (Destination::InfersBranch(_, mode)) => mode;
+}
+
+#[k::function(total, internal)]
+pub fn InferBranchDestination(destination: k::Term<BodyDestination>) -> k::Term<BodyDestination>;
+
+k::equations! {
+    for InferBranchDestination;
+    already_discarding: (destination @ Destination::Discards(_, _)) => destination;
+    #[k::equation(owise)]
+    infer_value_tail: (destination) => Destination::InfersBranch(FunctionType(destination), ModeOf(destination));
+}
+
+#[k::function(total, internal)]
+pub fn ApplyControlResult(destination: k::Term<BodyDestination>, block: k::Term<Plan>) -> k::Term<Plan>;
+
+k::equations! {
+    for ApplyControlResult;
+    use Destination::*;
+    function_result: (Returns(ty, _), block) => Pending::ControlResult(block, ty, "return-mismatch");
+    handler_result: (Handles(_, ty, _), block) => Pending::ControlResult(block, ty, "type-mismatch");
+    discarding_branch_result: (Discards(_, _), block) => block;
+    inferred_branch_result: (InfersBranch(_, _), block) => block;
+}
+
+#[k::function(total, internal)]
+pub fn DiscardDestination(destination: k::Term<BodyDestination>) -> k::Term<BodyDestination> {
+    Destination::Discards(FunctionType(destination), ModeOf(destination))
+}
+
+#[k::function(total, internal)]
+pub fn HandlerDestination(destination: k::Term<BodyDestination>, result: k::Term<ValueType>) -> k::Term<BodyDestination> {
+    Destination::Handles(FunctionType(destination), result, ModeOf(destination))
+}
+
+#[k::function(total, internal)]
+pub fn PlanResume(destination: k::Term<BodyDestination>) -> k::Term<Plan> {
+    if !kequal::eq(ModeOf(destination), Mode::Method()) {
+        Pending::Error("resume-outside-method")
+    } else if kequal::eq(FunctionType(destination), AggregateType::Unit()) {
+        Pending::Resume()
+    } else {
+        Pending::Error("return-mismatch")
+    }
+}
+
+#[k::function(total, internal)]
+pub fn BareYieldIn(mode: k::Term<BodyMode>, next: k::Term<Plan>) -> k::Term<Plan>;
+
+#[k::function(partial, internal)]
+pub fn AbiYieldIn(
+    mode: k::Term<BodyMode>, names: k::Term<YieldAbis>, bindings: k::Term<Map<BindingName, Binding>>, next: k::Term<Plan>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for BareYieldIn;
+    constructor_bare_yield: (Mode::Constructor(_), next) => Pending::Yield([], next);
+    #[k::equation(owise)]
+    bare_yield_outside_constructor: (_, _) => Pending::Error("yield-outside-constructor");
+}
+
+k::equations! {
+    for AbiYieldIn;
+    constructor_abi_yield: (Mode::Constructor(implemented), names, bindings, next) =>
+        PlanYield(names, bindings, implemented, next);
+    #[k::equation(owise)]
+    abi_yield_outside_constructor: (_, _, _, _) => Pending::Error("yield-outside-constructor");
 }
 
 #[k::constructors(sort = Plan, result = k::KResult, internal)]
 pub enum Pending {
+    #[k::syntax("#plannedBlockValue({body}, {expected})")]
+    BlockValue { body: Plan, expected: TypeRef },
+    #[k::syntax("#plannedUnknownNamespace({name})")]
+    UnknownNamespace { name: string::String },
+    #[k::syntax("#plannedResourceCoercion({value}, {actual}, {target})")]
+    ResourceCoercion { value: Plan, actual: TypeRef, target: ValueType },
+    #[k::syntax("#plannedRecord({fields}, {actual}, {expected})")]
+    Record { fields: List<Plan>, actual: ValueType, expected: TypeRef },
+    #[k::syntax("#plannedFieldRead({receiver}, {owner}, {name}, {expected})")]
+    FieldRead { receiver: Plan, owner: TypeRef, name: string::String, expected: TypeRef },
+    #[k::syntax("#plannedVariant({index}, {fields}, {actual}, {expected}, {field_error})")]
+    Variant { index: Int, fields: List<Plan>, actual: TypeRef, expected: TypeRef, field_error: string::String },
+    #[k::syntax("#plannedResume")]
+    Resume(),
     #[k::syntax("#plannedCallValue({callee}, {actual}, {expected}, {site})")]
-    CallValue { callee: CallTarget, actual: TypeRef, expected: TypeRef, site: Int },
+    CallValue {
+        callee: CallTarget,
+        actual: TypeRef,
+        expected: TypeRef,
+        site: Int,
+    },
+    #[k::syntax("#plannedInvoke({callee}, {arguments}, {actual}, {expected})")]
+    Invoke {
+        callee: CallTarget,
+        arguments: List<Plan>,
+        actual: TypeRef,
+        expected: TypeRef,
+    },
+    #[k::syntax("#plannedMethod({receiver}, {callee}, {arguments}, {actual}, {expected})")]
+    Method {
+        receiver: Plan,
+        callee: CallTarget,
+        arguments: List<Plan>,
+        actual: TypeRef,
+        expected: TypeRef,
+    },
+    #[k::syntax("#deferredMethod({receiver}, {receiver_type}, {member}, {scope}, {arguments}, {expected})")]
+    DeferredMethod {
+        receiver: Plan,
+        receiver_type: TypeRef,
+        member: string::String,
+        scope: Map<BindingName, Binding>,
+        arguments: List<MethodArgument>,
+        expected: TypeRef,
+    },
+    #[k::syntax("#plannedAbiProbe({receiver}, {receiver_type}, {methods})")]
+    AbiProbe { receiver: Plan, receiver_type: TypeRef, methods: List<string::String> },
+    #[k::syntax("#plannedUnresolvedAbiProbe({receiver}, {receiver_type})")]
+    UnresolvedAbiProbe { receiver: Plan, receiver_type: TypeRef },
+    #[k::syntax("#plannedNarrowedReceiver({place}, {source_type}, {actual}, {expected}, {site})")]
+    NarrowedReceiver { place: Place, source_type: TypeRef, actual: TypeRef, expected: TypeRef, site: Int },
+    #[k::syntax("#plannedEmit({event}, {arguments}, {expected})")]
+    Emit {
+        event: DeclarationId,
+        arguments: List<Plan>,
+        expected: TypeRef,
+    },
+    #[k::syntax("#plannedRaise({effect}, {arguments}, {actual}, {expected})")]
+    Raise { effect: EffectIdentity, arguments: List<Plan>, actual: TypeRef, expected: TypeRef },
+    #[k::syntax("#plannedErrorExpression")]
+    Trap(),
     #[k::syntax("#planYield({abis}, {next})")]
-    Yield { abis: List<string::String>, next: Plan },
+    Yield {
+        abis: List<DeclarationId>,
+        next: Plan,
+    },
     #[k::syntax("#planUnsupported")]
     Unsupported(),
     #[k::syntax("#planError({reason})")]
@@ -91,8 +372,14 @@ pub enum Pending {
     Return { ty: ValueType, value: Plan },
     #[k::syntax("#planTail({ty}, {value})")]
     Tail { ty: ValueType, value: Plan },
+    #[k::syntax("#planHandlerTail({ty}, {value})")]
+    HandlerTail { ty: ValueType, value: Plan },
     #[k::syntax("#planUnusedTail({ty}, {value})")]
     UnusedTail { ty: TypeRef, value: Plan },
+    #[k::syntax("#planInferredBranchTail({ty}, {value})")]
+    InferredBranchTail { ty: TypeRef, value: Plan },
+    #[k::syntax("#planControlResult({block}, {expected}, {reason})")]
+    ControlResult { block: Plan, expected: ValueType, reason: string::String },
     #[k::syntax("#planCheckRemainder({ret}, {rest})")]
     CheckRemainder { ret: Plan, rest: Plan },
     #[k::syntax("#planBranch({condition}, {yes}, {no})")]
@@ -100,6 +387,31 @@ pub enum Pending {
         condition: Plan,
         yes: Plan,
         no: Plan,
+    },
+    #[k::syntax("#planBranchWithoutElse({condition}, {yes}, {fallback})")]
+    NoElse { condition: Plan, yes: Plan, fallback: Plan },
+    #[k::syntax("#planBranchThen({branch}, {next})")]
+    BranchThen { branch: Plan, next: Plan },
+    #[k::syntax("#planWhile({condition}, {body}, {next})")]
+    Loop { condition: Plan, body: Plan, next: Plan },
+    #[k::syntax("#planTryWith({subject}, {handlers}, {next})")]
+    Try { subject: Plan, handlers: List<HandlerPlan>, next: Plan },
+    #[k::syntax("#planConditionalValue({condition}, {yes}, {no}, {ty})")]
+    ConditionalValue {
+        condition: Plan,
+        yes: Plan,
+        no: Plan,
+        ty: TypeRef,
+    },
+    #[k::syntax("#planJoinValues({condition}, {yes}, {no}, {yes_type}, {no_type}, {expected}, {problem})")]
+    JoinValues {
+        condition: Plan,
+        yes: Plan,
+        no: Plan,
+        yes_type: TypeRef,
+        no_type: TypeRef,
+        expected: TypeRef,
+        problem: CheckProblem,
     },
     #[k::syntax("#planMatch({slot}, {ty}, {subject}, {arms})")]
     Match {
@@ -115,6 +427,10 @@ pub enum Pending {
         next: Plan,
         fallback: Plan,
     },
+    #[k::syntax("#planVariantLetElse({ty}, {value}, {success}, {fallback})")]
+    VariantLetElse { ty: TypeRef, value: Plan, success: ArmPlan, fallback: Plan },
+    #[k::syntax("#planVariantBinding({ty}, {value}, {success})")]
+    VariantBinding { ty: TypeRef, value: Plan, success: ArmPlan },
     #[k::syntax("#planDiscard({value}, {next})")]
     Discard { value: Plan, next: Plan },
     #[k::syntax("#planBinding({name}, {slot}, {ty}, {mutable}, {value}, {next})")]
@@ -126,14 +442,20 @@ pub enum Pending {
         value: Plan,
         next: Plan,
     },
-    #[k::syntax("#planStorageWrite({field}, {value}, {next})")]
+    #[k::syntax("#planStorageWrite({field}, {actual}, {expected}, {value}, {next})")]
     StorageWrite {
         field: string::String,
+        actual: TypeRef,
+        expected: TypeRef,
         value: Plan,
         next: Plan,
     },
-    #[k::syntax("#planWrite({slot}, {value}, {next})")]
-    Write { slot: Int, value: Plan, next: Plan },
+    #[k::syntax("#planCapturedWrite({target}, {actual}, {expected}, {value}, {next})")]
+    CapturedWrite { target: Place, actual: TypeRef, expected: TypeRef, value: Plan, next: Plan },
+    #[k::syntax("#planWrite({slot}, {public}, {actual}, {expected}, {value}, {next})")]
+    Write { slot: Int, public: Bool, actual: TypeRef, expected: TypeRef, value: Plan, next: Plan },
+    #[k::syntax("#planInitialize({slot}, {value}, {next})")]
+    Initialize { slot: Int, value: Plan, next: Plan },
     #[k::syntax("#planReference({place}, {actual}, {expected})")]
     Reference {
         place: Place,
@@ -154,21 +476,34 @@ pub enum Pending {
         expected: TypeRef,
         next: Plan,
     },
-    #[k::syntax("#planDisclosed({value})")]
-    Disclosed { value: Plan },
+    #[k::syntax("#planDisclosed({site}, {value})")]
+    Disclosed { site: Int, value: Plan },
+    #[k::syntax("#planPublicBindingValue({value})")]
+    PublicValue { value: Plan },
     #[k::syntax("#planGroup({value})")]
     Group { value: Plan },
-    #[k::syntax("#planNegate({ty}, {value})")]
-    Negation { ty: TypeRef, value: Plan },
-    #[k::syntax("#planArithmetic({operator}, {ty}, {left}, {right})")]
+    #[k::syntax("#planNegate({ty}, {expected}, {value})")]
+    Negation { ty: TypeRef, expected: TypeRef, value: Plan },
+    #[k::syntax("#planBooleanNot({value}, {expected})")]
+    BooleanNot { value: Plan, expected: TypeRef },
+    #[k::syntax("#planArithmetic({operator}, {ty}, {expected}, {left}, {right})")]
     Arithmetic {
         operator: TypedOperator,
         ty: TypeRef,
+        expected: TypeRef,
         left: Plan,
         right: Plan,
     },
     #[k::syntax("#planEquality({ty}, {operand_type}, {left}, {right})")]
     Equality {
+        ty: TypeRef,
+        operand_type: TypeRef,
+        left: Plan,
+        right: Plan,
+    },
+    #[k::syntax("#planOrdering({operator}, {ty}, {operand_type}, {left}, {right})")]
+    Ordering {
+        operator: TypedOperator,
         ty: TypeRef,
         operand_type: TypeRef,
         left: Plan,
@@ -196,12 +531,32 @@ pub fn Declare(
     binding: k::Term<SourceIdentifier>,
     ty: k::Term<TypeRef>,
     mutable: k::Term<Bool>,
+    public: k::Term<Bool>,
     value: k::Term<SourceExpr>,
     next: k::Term<Body>,
     result: k::Term<BodyDestination>,
     scope: k::Term<Scope>,
     id: k::Term<Int>,
 ) -> k::Term<Plan>;
+
+#[k::function(partial, internal)]
+pub fn DeclareLast(
+    name: k::Term<SourceIdentifier>, ty: k::Term<TypeRef>, mutable: k::Term<Bool>, public: k::Term<Bool>, value: k::Term<SourceExpr>,
+    destination: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+#[k::function(total, internal)]
+pub fn EmptyTail(destination: k::Term<BodyDestination>) -> k::Term<Plan>;
+
+#[k::function(total, internal)]
+pub fn LocalPlace(public: k::Term<Bool>, slot: k::Term<Int>) -> k::Term<Place> {
+    if public { BindingPlace::PublicLocal(slot) } else { BindingPlace::Local(slot) }
+}
+
+#[k::function(total, internal)]
+pub fn RequirePublic(public: k::Term<Bool>, value: k::Term<Plan>) -> k::Term<Plan> {
+    if public { Pending::PublicValue(value) } else { value }
+}
 
 #[k::function(partial, internal)]
 pub fn Assign(
@@ -217,7 +572,7 @@ pub fn Assign(
 pub fn PlanValue(
     expr: k::Term<SourceExpr>,
     ty: k::Term<TypeRef>,
-    visible: k::Term<Map<SourceIdentifier, Binding>>,
+    visible: k::Term<ValueScope>,
     id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
@@ -227,14 +582,33 @@ pub fn PlanIntegerPair(
     left: k::Term<SourceExpr>,
     right: k::Term<SourceExpr>,
     ty: k::Term<TypeRef>,
-    scope: k::Term<Map<SourceIdentifier, Binding>>,
+    scope: k::Term<ValueScope>,
     id: k::Term<Int>,
 ) -> k::Term<Plan> {
     Pending::Arithmetic(
         op,
+        Expected::Inferred(Child(id, 3)),
         ty,
-        PlanValue(left, ty, scope, Child(id, 1)),
-        PlanValue(right, ty, scope, Child(id, 2)),
+        PlanValue(left, Expected::Inferred(Child(id, 3)), scope, Child(id, 1)),
+        PlanValue(right, Expected::Inferred(Child(id, 3)), scope, Child(id, 2)),
+    )
+}
+
+#[k::function(partial)]
+fn PlanOrderedComparison(
+    operator: k::Term<TypedOperator>,
+    left: k::Term<SourceExpr>,
+    right: k::Term<SourceExpr>,
+    ty: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
+) -> k::Term<Plan> {
+    Pending::Ordering(
+        operator,
+        ty,
+        Expected::Inferred(id),
+        PlanValue(left, Expected::Inferred(id), scope, Child(id, 1)),
+        PlanValue(right, Expected::Inferred(id), scope, Child(id, 2)),
     )
 }
 
@@ -245,82 +619,210 @@ pub fn Read(binding: k::Term<Binding>, ty: k::Term<TypeRef>) -> k::Term<Plan>;
 pub fn PlanGroup(
     expression: k::Term<GroupedExpr>,
     ty: k::Term<TypeRef>,
-    visible: k::Term<Map<SourceIdentifier, Binding>>,
+    visible: k::Term<ValueScope>,
     id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
-pub fn PlanDecimal(value: k::Term<Int>, ty: k::Term<TypeRef>) -> k::Term<Plan>;
+pub fn PlanDecimal(value: k::Term<Int>, ty: k::Term<TypeRef>, id: k::Term<Int>) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
-pub fn PlanRadix(text: k::Term<string::String>, ty: k::Term<TypeRef>) -> k::Term<Plan>;
+pub fn PlanRadix(text: k::Term<string::String>, ty: k::Term<TypeRef>) -> k::Term<Plan> {
+    Pending::Number(ReadRadix(text), ty)
+}
 
 k::equations! {
     for PlanBody;
     use Block::*;
     use Lexical::Scope;
     let_local: (Let(name, value, next), ty, scope, id) =>
-        Declare(name, Expected::Inferred(id), false, value, next, ty, scope, id);
+        Declare(name, Expected::Inferred(id), false, false, value, next, ty, scope, id);
+    let_last: (LetLast(name, value), ty, scope, id) =>
+        DeclareLast(name, Expected::Inferred(id), false, false, value, ty, scope, id);
     let_mutable_local: (LetMutable(name, value, next), ty, scope, id) =>
-        Declare(name, Expected::Inferred(id), true, value, next, ty, scope, id);
-    let_typed_local: (LetTyped(name, annotation, value, next), ty, scope, id) =>
-        Declare(name, Expected::Fixed(Annotated(annotation)), false, value, next, ty, scope, id);
-    let_mutable_typed_local: (LetMutableTyped(name, annotation, value, next), ty, scope, id) =>
-        Declare(name, Expected::Fixed(Annotated(annotation)), true, value, next, ty, scope, id);
-    let_product: (LetProduct(pattern, value, next), destination, scope, id) =>
-        PlanProductBinding(pattern, false, value, next, destination, scope, id);
+        Declare(name, Expected::Inferred(id), true, false, value, next, ty, scope, id);
+    let_mutable_last: (LetMutableLast(name, value), ty, scope, id) =>
+        DeclareLast(name, Expected::Inferred(id), true, false, value, ty, scope, id);
+    let_public_local: (LetPublic(name, value, next), ty, scope, id) =>
+        Declare(name, Expected::Inferred(id), false, true, value, next, ty, scope, id);
+    let_public_last: (LetPublicLast(name, value), ty, scope, id) =>
+        DeclareLast(name, Expected::Inferred(id), false, true, value, ty, scope, id);
+    let_mutable_public_local: (LetPublicMutable(name, value, next), ty, scope, id) =>
+        Declare(name, Expected::Inferred(id), true, true, value, next, ty, scope, id);
+    let_mutable_public_last: (LetPublicMutableLast(name, value), ty, scope, id) =>
+        DeclareLast(name, Expected::Inferred(id), true, true, value, ty, scope, id);
+    let_typed_local: (LetTyped(name, annotation, value, next), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotated(name, ScopedAnnotation(annotation, visible), false, false, value, next, ty, scope, id);
+    let_typed_last: (LetTypedLast(name, annotation, value), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotatedLast(name, ScopedAnnotation(annotation, visible), false, false, value, ty, scope, id);
+    let_mutable_typed_local: (LetMutableTyped(name, annotation, value, next), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotated(name, ScopedAnnotation(annotation, visible), true, false, value, next, ty, scope, id);
+    let_mutable_typed_last: (LetMutableTypedLast(name, annotation, value), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotatedLast(name, ScopedAnnotation(annotation, visible), true, false, value, ty, scope, id);
+    let_public_typed_local: (LetPublicTyped(name, annotation, value, next), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotated(name, ScopedAnnotation(annotation, visible), false, true, value, next, ty, scope, id);
+    let_public_typed_last: (LetPublicTypedLast(name, annotation, value), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotatedLast(name, ScopedAnnotation(annotation, visible), false, true, value, ty, scope, id);
+    let_public_mutable_typed_local: (LetPublicMutableTyped(name, annotation, value, next), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotated(name, ScopedAnnotation(annotation, visible), true, true, value, next, ty, scope, id);
+    let_public_mutable_typed_last: (LetPublicMutableTypedLast(name, annotation, value), ty, scope @ Scope(visible, _), id) =>
+        DeclareAnnotatedLast(name, ScopedAnnotation(annotation, visible), true, true, value, ty, scope, id);
+    let_destructure: (LetDestructure(pattern, value, next), destination, scope, id) =>
+        PlanDestructure(pattern, value, next, destination, scope, id);
+    final_destructure: (LetDestructureLast(pattern, value), destination, scope, id) =>
+        PlanDestructure(pattern, value, BracedBlockSyntax::EmptyBlock(), destination, scope, id);
     let_mutable_product: (LetMutableProduct(pattern, value, next), destination, scope, id) =>
         PlanProductBinding(pattern, true, value, next, destination, scope, id);
     inferred_let_else: (LetElse(pattern, value, fallback, next), ty, scope, id) =>
         PlanLetElse(pattern, Expected::Inferred(id), value, fallback, next, ty, scope, id);
     annotated_let_else: (LetElseTyped(pattern, annotation, value, fallback, next), ty, scope, id) =>
         PlanLetElse(pattern, Expected::Fixed(Annotated(annotation)), value, fallback, next, ty, scope, id);
-    #[k::requires(map::in_keys(name, visible))]
+    variant_let_else: (LetElseDestructure(pattern, value, fallback, next), ty, scope, id) =>
+        PlanVariantLetElse(pattern, value, fallback, next, ty, scope, id);
+    final_variant_let_else: (LetElseDestructureLast(pattern, value, fallback), ty, scope, id) =>
+        PlanVariantLetElse(pattern, value, fallback, BracedBlockSyntax::EmptyBlock(), ty, scope, id);
+    #[k::requires(map::in_keys(IdentifierText(name), visible))]
     reassign_local: (Assignment(name, value, next), ty, Scope(visible, declared), id) =>
-        Assign(map::get(visible, name), value, next, ty, Scope(visible, declared), id);
-    #[k::requires(!map::in_keys(name, visible))]
+        Assign(map::get(visible, IdentifierText(name)), value, next, ty, Scope(visible, declared), id);
+    #[k::requires(!map::in_keys(IdentifierText(name), visible))]
     unknown_target: (Assignment(name, _, _), _, Scope(visible, _), _) =>
         Pending::Error("unbound-name");
     assignment_last: (AssignLast(name, value), ty, scope, id) =>
         PlanBody(Assignment(name, value, UnitSyntax::Unit()), ty, scope, id);
-    yield_outside_constructor: (BareYield(), _, _, _) => Pending::Error("yield-outside-constructor");
-    yield_then_outside_constructor: (BareYieldThen(_), _, _, _) => Pending::Error("yield-outside-constructor");
-    abi_yield_outside_constructor: (AbiYield(_), _, _, _) => Pending::Error("yield-outside-constructor");
-    abi_yield_then_outside_constructor: (AbiYieldThen(_, _), _, _, _) => Pending::Error("yield-outside-constructor");
-    resume_outside_method: (Resume(), _, _, _) => Pending::Error("resume-outside-method");
+    bare_final_yield: (BareYield(), destination, _, _) =>
+        BareYieldIn(ModeOf(destination), EmptyTail(destination));
+    bare_yield_then: (BareYieldThen(next), destination, scope, id) =>
+        BareYieldIn(ModeOf(destination), PlanBody(next, destination, scope, Child(id, 1)));
+    abi_final_yield: (AbiYield(names), destination, Scope(visible, _), _) =>
+        AbiYieldIn(ModeOf(destination), names, visible, EmptyTail(destination));
+    abi_yield_then: (AbiYieldThen(names, next), destination, scope @ Scope(visible, _), id) =>
+        AbiYieldIn(ModeOf(destination), names, visible, PlanBody(next, destination, scope, Child(id, 1)));
+    resume: (Resume(), destination, _, _) => PlanResume(destination);
     discard_expression: (Discard(value, next), ty, Scope(visible, declared), id) =>
-        Pending::Discard(PlanValue(value, Expected::Inferred(id), visible, Child(id, 1)),
+        Pending::Discard(PlanValue(value, Expected::Inferred(id), ValueScopeFor(visible, ty), Child(id, 1)),
             PlanBody(next, ty, Scope(visible, declared), Child(id, 2)));
-    discard_last_expression: (DiscardLast(value), destination, scope, id) =>
-        PlanBody(Discard(value, UnitSyntax::Unit()), destination, scope, id);
+    #[k::equation(owise)]
+    discard_last_expression: (DiscardLast(value), destination, Scope(visible, _), id) =>
+        Pending::Discard(PlanValue(value, Expected::Inferred(id), ValueScopeFor(visible, destination), Child(id, 1)), EmptyTail(destination));
     explicit_return: (Return(value), destination, Scope(visible, _), id) =>
-        PlanReturn(value, FunctionType(destination), visible, id);
+        PlanReturn(value, destination, visible, id);
     explicit_unit_return: (ReturnUnit(), destination, _, _) =>
         PlanUnitReturn(FunctionType(destination));
     returning_statement: (ReturnThen(value, rest), destination, Scope(visible, declared), id) =>
-        Pending::CheckRemainder(PlanReturn(value, FunctionType(destination), visible, Child(id, 1)),
+        Pending::CheckRemainder(PlanReturn(value, destination, visible, Child(id, 1)),
             PlanBody(rest, destination, Scope(visible, declared), Child(id, 2)));
     returning_unit_statement: (ReturnUnitThen(rest), destination, scope, id) =>
         Pending::CheckRemainder(PlanUnitReturn(FunctionType(destination)),
             PlanBody(rest, destination, scope, Child(id, 1)));
-    nested_block: (Nested(body), ty, Scope(visible, _), id) =>
+    nested_block: (BracedBlockSyntax::Block(body), ty, Scope(visible, _), id) =>
         PlanBody(body, ty, Scope(visible, set::empty()), Child(id, 1));
-    conditional_body: (Conditional(condition, yes, rest), ty, Scope(visible, _), id) =>
-        PlanConditional(condition, yes, rest, ty, visible, id);
-    match_body: (Match(subject, arms), ty, Scope(visible, _), id) =>
-        Pending::Match(id, Expected::Inferred(id),
-            PlanValue(subject, Expected::Inferred(id), visible, Child(id, 1)),
-            PlanArms(arms, id, Expected::Inferred(id), ty, visible, Child(id, 2)));
+    empty_scoped_block: (BracedBlockSyntax::EmptyBlock(), ty, _, _) => EmptyTail(ty);
+    followed_scoped_block: (BlockExpressionThen(BracedBlockSyntax::Block(_), _), _, _, _) => Pending::Unsupported();
+    followed_empty_block: (BlockExpressionThen(BracedBlockSyntax::EmptyBlock(), _), _, _, _) => Pending::Unsupported();
+    followed_match: (BlockExpressionThen(MatchSyntax::Match(_, _), _), _, _, _) => Pending::Unsupported();
+    followed_empty_match: (BlockExpressionThen(MatchSyntax::EmptyMatch(subject), _), destination, Scope(visible, _), id) =>
+        PlanEmptyMatch(subject, ValueScopeFor(visible, destination), id);
+    while_then: (WhileThen(condition, body, next), destination, Scope(visible, declared), id) =>
+        PlanLoop(condition, body, destination, visible, id,
+            PlanBody(next, destination, Scope(visible, declared), Child(id, 3)));
+    while_last: (While(condition, body), destination, Scope(visible, _), id) =>
+        PlanLoop(condition, body, destination, visible, id, EmptyTail(destination));
+    followed_try: (TryThen(subject, next), destination, Scope(visible, declared), id) =>
+        PlanTry(subject, PlanBody(next, destination, Scope(visible, declared), Child(id, 3)), destination, visible, id);
+    empty_match_body: (MatchSyntax::EmptyMatch(subject), destination, Scope(visible, _), id) => PlanEmptyMatch(subject, ValueScopeFor(visible, destination), id);
+    match_body: (MatchSyntax::Match(subject, arms), ty, Scope(visible, _), id) =>
+        ApplyControlResult(ty, Pending::Match(id, Expected::Inferred(id),
+            PlanValue(subject, Expected::Inferred(id), ValueScopeFor(visible, ty), Child(id, 1)),
+            PlanArms(arms, id, Expected::Inferred(id), InferBranchDestination(ty), visible, Child(id, 2))));
+}
+
+#[k::function(partial, internal)]
+pub fn PlanLoop(
+    condition: k::Term<SourceExpr>, body: k::Term<BracedBlock>, destination: k::Term<BodyDestination>,
+    visible: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>, next: k::Term<Plan>,
+) -> k::Term<Plan> {
+    Pending::Loop(
+        PlanValue(condition, Expected::Fixed(Type::Bool()), ValueScopeFor(visible, destination), Child(id, 1)),
+        PlanBody(crate::control::BracedContents(body), DiscardDestination(destination),
+            Lexical::Scope(visible, set::empty()), Child(id, 2)),
+        next,
+    )
+}
+
+#[k::equation]
+fn final_conditional_statement(
+    branch: ConditionalExpr, destination: BodyDestination, visible: Map, id: Int,
+    k::term![PlanBody(Block::DiscardLast(branch), destination, Lexical::Scope(visible, _), id)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    FinishConditionalStatement(
+        PlanConditionalBody(branch, DiscardDestination(destination), visible, Child(id, 1)),
+        destination,
+    )
+}
+
+#[k::function(partial, internal)]
+pub fn FinishConditionalStatement(branch: k::Term<Plan>, destination: k::Term<BodyDestination>) -> k::Term<Plan> {
+    if Diverges(branch) {
+        Pending::BranchThen(branch, EmptyTail(DiscardDestination(destination)))
+    } else {
+        Pending::BranchThen(branch, EmptyTail(destination))
+    }
+}
+
+#[k::equation]
+fn final_try(
+    subject: TryStatement, destination: BodyDestination, visible: Map, id: Int,
+    k::term![PlanBody(subject, destination, Lexical::Scope(visible, _), id)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    FinalTry(PlanTry(subject, EmptyTail(destination), destination, visible, id), destination)
+}
+
+#[k::equation]
+fn followed_conditional(
+    branch: ConditionalExpr,
+    next: Body,
+    destination: BodyDestination,
+    visible: Map,
+    declared: Set,
+    id: Int,
+    k::term![PlanBody(
+        Block::BlockExpressionThen(branch, next),
+        destination,
+        Lexical::Scope(visible, declared),
+        id
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    Pending::BranchThen(
+        PlanConditionalBody(branch, DiscardDestination(destination), visible, Child(id, 1)),
+        PlanBody(next, destination, Lexical::Scope(visible, declared), Child(id, 2)),
+    )
+}
+
+#[k::equation]
+fn plan_tail_conditional(
+    syntax: ConditionalExpr,
+    destination: BodyDestination,
+    visible: Map,
+    id: Int,
+    k::term![PlanBody(
+        syntax,
+        destination,
+        Lexical::Scope(visible, _),
+        id
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    PlanConditionalBody(syntax, destination, visible, id)
 }
 
 #[k::function(partial, internal)]
 pub fn PlanReturn(
     value: k::Term<SourceExpr>,
-    ty: k::Term<ValueType>,
-    visible: k::Term<Map<SourceIdentifier, Binding>>,
+    destination: k::Term<BodyDestination>,
+    visible: k::Term<Map<BindingName, Binding>>,
     id: k::Term<Int>,
 ) -> k::Term<Plan> {
-    Pending::Return(ty, PlanValue(value, Expected::Fixed(ty), visible, id))
+    let ty = FunctionType(destination);
+    Pending::Return(ty, PlanCoercibleValue(value, Expected::Fixed(ty), ValueScopeFor(visible, destination), id))
 }
 
 #[k::function(total, internal)]
@@ -328,51 +830,185 @@ pub fn PlanUnitReturn(ty: k::Term<ValueType>) -> k::Term<Plan> {
     Pending::Return(ty, Pending::Unit(Expected::Fixed(ty)))
 }
 
-#[k::equation]
+#[k::equation(owise)]
 fn plan_tail(
     value: SourceExpr,
     ty: ValueType,
+    mode: BodyMode,
     visible: Map,
     id: Int,
     k::term![PlanBody(
         value,
-        Destination::Returns(ty),
+        Destination::Returns(ty, mode),
         Lexical::Scope(visible, _),
         id
     )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    Pending::Tail(ty, PlanValue(value, Expected::Fixed(ty), visible, id))
+    Pending::Tail(ty, PlanCoercibleValue(value, Expected::Fixed(ty), ValueContext::Scope(visible, ty, mode), id))
 }
 
-#[k::equation]
-fn plan_discarded_tail(
+#[k::equation(owise)]
+fn plan_handler_tail(
     value: SourceExpr,
+    function: ValueType,
+    result: ValueType,
+    mode: BodyMode,
     visible: Map,
     id: Int,
     k::term![PlanBody(
         value,
-        Destination::Discards(_),
+        Destination::Handles(function, result, mode),
+        Lexical::Scope(visible, _),
+        id
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    Pending::HandlerTail(result, PlanValue(value, Expected::Fixed(result), ValueContext::Scope(visible, function, mode), id))
+}
+
+#[k::equation(owise)]
+fn plan_discarded_tail(
+    value: SourceExpr,
+    function: ValueType,
+    mode: BodyMode,
+    visible: Map,
+    id: Int,
+    k::term![PlanBody(
+        value,
+        Destination::Discards(function, mode),
         Lexical::Scope(visible, _),
         id
     )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     Pending::UnusedTail(
         Expected::Inferred(id),
-        PlanValue(value, Expected::Inferred(id), visible, Child(id, 1)),
+        PlanValue(value, Expected::Inferred(id), ValueContext::Scope(visible, function, mode), Child(id, 1)),
     )
+}
+
+#[k::equation(owise)]
+fn plan_inferred_branch_tail(
+    value: SourceExpr, function: ValueType, mode: BodyMode, visible: Map, id: Int,
+    k::term![PlanBody(value, Destination::InfersBranch(function, mode), Lexical::Scope(visible, _), id)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    Pending::InferredBranchTail(Expected::Inferred(id),
+        PlanValue(value, Expected::Inferred(id), ValueContext::Scope(visible, function, mode), Child(id, 1)))
 }
 
 k::equations! {
     for Declare;
     use Lexical::Scope;
-    #[k::requires(set::contains(name, declared))]
-    duplicate_local: (name, _, _, _, _, _, Scope(_, declared), _) => Pending::Error("duplicate-local");
-    #[k::requires(!set::contains(name, declared))]
-    bind_local: (name, ty, mutable, value, next, result, Scope(visible, declared), id) =>
-        Pending::Binding(name, id, ty, mutable, PlanValue(value, ty, visible, Child(id, 1)),
-            PlanBody(next, result,
-                Scope(map::update(visible, name, BoundName::Bound(BindingPlace::Local(id), ty, mutable)),
-                    set::union(declared, set::item(name))), Child(id, 2)));
+    #[k::requires(set::contains(IdentifierText(name), declared))]
+    duplicate_local: (name, _, _, _, _, _, _, Scope(_, declared), _) => Pending::Error("duplicate-local");
+    #[k::requires(!set::contains(IdentifierText(name), declared))]
+    bind_local: (name, ty, mutable, public, value, next, result, scope @ Scope(visible, declared), id) =>
+        DeclareValue(name, ty, mutable, public, PlanCoercibleValue(value, ty, ValueScopeFor(visible, result), Child(id, 1)), next, result, scope, id);
+}
+
+#[k::function(partial, internal)]
+pub fn DeclareAnnotated(
+    name: k::Term<SourceIdentifier>, annotation: k::Term<AnnotationResolution>, mutable: k::Term<Bool>, public: k::Term<Bool>,
+    value: k::Term<SourceExpr>, next: k::Term<Body>, result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>, id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for DeclareAnnotated;
+    typed_local: (name, ResolvedAnnotation::Known(ty), mutable, public, value, next, result, scope, id) =>
+        Declare(name, Expected::Fixed(ty), mutable, public, value, next, result, scope, id);
+    invalid_local_type: (_, ResolvedAnnotation::Rejected(reason), _, _, _, _, _, _, _) => Pending::Error(reason);
+    unsupported_local_type: (_, ResolvedAnnotation::Unsupported(), _, _, _, _, _, _, _) => Pending::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn DeclareAnnotatedLast(
+    name: k::Term<SourceIdentifier>, annotation: k::Term<AnnotationResolution>, mutable: k::Term<Bool>, public: k::Term<Bool>,
+    value: k::Term<SourceExpr>, result: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for DeclareAnnotatedLast;
+    typed_last_local: (name, ResolvedAnnotation::Known(ty), mutable, public, value, result, scope, id) =>
+        DeclareLast(name, Expected::Fixed(ty), mutable, public, value, result, scope, id);
+    invalid_last_local_type: (_, ResolvedAnnotation::Rejected(reason), _, _, _, _, _, _) => Pending::Error(reason);
+    unsupported_last_local_type: (_, ResolvedAnnotation::Unsupported(), _, _, _, _, _, _) => Pending::Unsupported();
+}
+
+#[k::function(partial, internal)]
+pub fn PlanCoercibleValue(value: k::Term<SourceExpr>, expected: k::Term<TypeRef>, scope: k::Term<ValueScope>, site: k::Term<Int>) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanCoercibleValue;
+    erased_utxo_context: (value, Expected::Fixed(target @ AggregateType::AnyUtxo()), scope, site) =>
+        Pending::ResourceCoercion(PlanValue(value, Expected::Inferred(site), scope, Child(site, 1)), Expected::Inferred(site), target);
+    erased_token_context: (value, Expected::Fixed(target @ AggregateType::AnyToken()), scope, site) =>
+        Pending::ResourceCoercion(PlanValue(value, Expected::Inferred(site), scope, Child(site, 1)), Expected::Inferred(site), target);
+    #[k::equation(owise)]
+    ordinary_value_context: (value, expected, scope, site) => PlanValue(value, expected, scope, site);
+}
+
+#[k::function(partial, internal)]
+pub fn DeclareValue(
+    name: k::Term<SourceIdentifier>, ty: k::Term<TypeRef>, mutable: k::Term<Bool>, public: k::Term<Bool>,
+    value: k::Term<Plan>, next: k::Term<Body>, destination: k::Term<BodyDestination>,
+    scope: k::Term<Scope>, id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for DeclareValue;
+    declare_checked_initializer: (name, ty, mutable, public, value, next, destination, Lexical::Scope(visible, declared), id) =>
+        Pending::Binding(name, id, ty, mutable, RequirePublic(public, value),
+            PlanBody(next, destination, Lexical::Scope(
+                map::update(visible, IdentifierText(name), BoundName::Bound(LocalPlace(public, id), LocalTypeHint(ty, value), mutable)),
+                set::union(declared, set::item(IdentifierText(name)))), Child(id, 2)));
+}
+
+#[k::function(total, internal)]
+pub fn LocalTypeHint(expected: k::Term<TypeRef>, value: k::Term<Plan>) -> k::Term<TypeRef>;
+
+k::equations! {
+    for LocalTypeHint;
+    locally_constructed_utxo: (Expected::Inferred(_), Pending::Invoke(_, _, Expected::Fixed(AggregateType::Resource(resource)), _)) =>
+        Expected::Fixed(AggregateType::Resource(resource));
+    local_utxo_alias: (Expected::Inferred(_), Pending::Reference(_, Expected::Fixed(AggregateType::Resource(resource)), _)) =>
+        Expected::Fixed(AggregateType::Resource(resource));
+    erased_utxo_alias: (Expected::Inferred(_), Pending::Reference(_, actual @ Expected::Fixed(AggregateType::AnyUtxo()), _)) => actual;
+    erased_utxo_invocation: (Expected::Inferred(_), Pending::Invoke(_, _, actual @ Expected::Fixed(AggregateType::AnyUtxo()), _)) => actual;
+    erased_utxo_call_value: (Expected::Inferred(_), Pending::CallValue(_, actual @ Expected::Fixed(AggregateType::AnyUtxo()), _, _)) => actual;
+    erased_utxo_method_value: (Expected::Inferred(_), Pending::Method(_, _, _, actual @ Expected::Fixed(AggregateType::AnyUtxo()), _)) => actual;
+    locally_constructed_token: (Expected::Inferred(_), Pending::Invoke(_, _, actual @ Expected::Fixed(AggregateType::ConcreteToken(_)), _)) => actual;
+    local_token_alias: (Expected::Inferred(_), Pending::Reference(_, actual @ Expected::Fixed(AggregateType::ConcreteToken(_)), _)) => actual;
+    local_token_interface_alias: (Expected::Inferred(_), Pending::Reference(_, actual @ Expected::Fixed(AggregateType::AnyToken()), _)) => actual;
+    local_narrowed_abi: (Expected::Inferred(_), Pending::NarrowedReceiver(_, _, actual, _, _)) => actual;
+    local_abi_alias: (Expected::Inferred(_), Pending::Reference(_, actual @ Expected::Fixed(AggregateType::Abi(_)), _)) => actual;
+    local_abi_call: (Expected::Inferred(_), Pending::Invoke(_, _, actual @ Expected::Fixed(AggregateType::Abi(_)), _)) => actual;
+    local_abi_call_value: (Expected::Inferred(_), Pending::CallValue(_, actual @ Expected::Fixed(AggregateType::Abi(_)), _, _)) => actual;
+    local_abi_method_value: (Expected::Inferred(_), Pending::Method(_, _, _, actual @ Expected::Fixed(AggregateType::Abi(_)), _)) => actual;
+    grouped_initializer: (expected, Pending::Group(value)) => LocalTypeHint(expected, value);
+    #[k::equation(owise)]
+    use_binding_constraint: (expected, _) => expected;
+}
+
+k::equations! {
+    for DeclareLast;
+    #[k::requires(set::contains(IdentifierText(name), declared))]
+    repeated_last_binding: (name, _, _, _, _, _, Lexical::Scope(_, declared), _) => Pending::Error("duplicate-local");
+    #[k::requires(!set::contains(IdentifierText(name), declared))]
+    final_binding: (name, ty, mutable, public, value, result, Lexical::Scope(visible, declared), id) =>
+        Pending::Binding(name, id, ty, mutable, RequirePublic(public, PlanCoercibleValue(value, ty, ValueScopeFor(visible, result), Child(id, 1))), EmptyTail(result));
+}
+
+k::equations! {
+    for EmptyTail;
+    omitted_unit_return: (Destination::Returns(AggregateType::Unit(), _)) =>
+        Pending::Tail(AggregateType::Unit(), Pending::Unit(Expected::Fixed(AggregateType::Unit())));
+    discarded_empty_block: (Destination::Discards(_, _)) =>
+        Pending::UnusedTail(Expected::Fixed(AggregateType::Unit()), Pending::Unit(Expected::Fixed(AggregateType::Unit())));
+    empty_handler_tail: (Destination::Handles(_, _, _)) =>
+        Pending::HandlerTail(AggregateType::Unit(), Pending::Unit(Expected::Fixed(AggregateType::Unit())));
+    empty_inferred_branch: (Destination::InfersBranch(_, _)) =>
+        Pending::InferredBranchTail(Expected::Fixed(AggregateType::Unit()), Pending::Unit(Expected::Fixed(AggregateType::Unit())));
+    #[k::equation(owise)]
+    omitted_nonunit_return: (_) => Pending::Error("missing-return");
 }
 
 k::equations! {
@@ -382,49 +1018,180 @@ k::equations! {
         Pending::Error("immutable-assignment");
     change_storage: (Bound(BindingPlace::Storage(field), ty, true), value, next, result,
         Lexical::Scope(visible, declared), id) =>
-        Pending::StorageWrite(field, PlanValue(value, ty, visible, Child(id, 1)),
+        Pending::StorageWrite(field, Expected::Inferred(Child(id, 3)), ty,
+            PlanValue(value, Expected::Inferred(Child(id, 3)), ValueScopeFor(visible, result), Child(id, 1)),
             PlanBody(next, result, Lexical::Scope(visible, declared), Child(id, 2)));
     change_local: (Bound(BindingPlace::Local(slot), ty, true), value, next, result,
         Lexical::Scope(visible, declared), id) =>
-        Pending::Write(slot, PlanValue(value, ty, visible, Child(id, 1)),
+        Pending::Write(slot, false, Expected::Inferred(Child(id, 3)), ty,
+            PlanValue(value, Expected::Inferred(Child(id, 3)), ValueScopeFor(visible, result), Child(id, 1)),
+            PlanBody(next, result, Lexical::Scope(visible, declared), Child(id, 2)));
+    change_public_local: (Bound(BindingPlace::PublicLocal(slot), ty, true), value, next, result,
+        Lexical::Scope(visible, declared), id) =>
+        Pending::Write(slot, true, Expected::Inferred(Child(id, 3)), ty,
+            PlanValue(value, Expected::Inferred(Child(id, 3)), ValueScopeFor(visible, result), Child(id, 1)),
+            PlanBody(next, result, Lexical::Scope(visible, declared), Child(id, 2)));
+    captured_assignment: (Bound(target @ BindingPlace::Capture(_), ty, true), value, next, result,
+        Lexical::Scope(visible, declared), id) =>
+        Pending::CapturedWrite(target, Expected::Inferred(Child(id, 3)), ty,
+            PlanValue(value, Expected::Inferred(Child(id, 3)), ValueScopeFor(visible, result), Child(id, 1)),
             PlanBody(next, result, Lexical::Scope(visible, declared), Child(id, 2)));
 }
 
 k::equations! {
     for PlanValue;
     use Expr::*;
-    #[k::requires(map::in_keys(name, scope))]
-    runtime_call: (RuntimeCall(name), ty, scope, id) => PlanRuntimeCall(map::get(scope, name), ty, id);
-    #[k::requires(!map::in_keys(name, scope))]
-    unknown_runtime_call: (RuntimeCall(name), _, scope, _) => Pending::Error("unbound-name");
-    #[k::requires(map::in_keys(name, scope))]
-    script_call: (CallNoArguments(name), ty, scope, id) => PlanScriptCall(map::get(scope, name), ty, id);
-    #[k::requires(!map::in_keys(name, scope))]
-    unknown_script_call: (CallNoArguments(name), _, scope, _) => Pending::Error("unbound-name");
+    empty_block_value: (BracedBlockSyntax::EmptyBlock(), ty, _, _) => Pending::Unit(ty);
+    scoped_block_value: (BracedBlockSyntax::Block(_), _, _, _) => Pending::Unsupported();
+    match_value: (MatchSyntax::Match(subject, arms), expected, scope, id) =>
+        Pending::BlockValue(
+            PlanBody(MatchSyntax::Match(subject, arms), ValueBranchDestination(scope),
+                Lexical::Scope(ValueBindings(scope), set::empty()), Child(id, 1)),
+            expected);
+    empty_match_value: (MatchSyntax::EmptyMatch(subject), _, visible, id) => PlanEmptyMatch(subject, visible, id);
+    record_literal: (StructConstruction::StructLiteral(name, fields), ty, scope, id) =>
+        PlanRecord(name, fields, ty, scope, id);
+    empty_record_literal: (StructConstruction::EmptyStructLiteral(name), ty, scope, _) =>
+        PlanEmptyRecord(name, ty, ValueBindings(scope));
+    record_field_access: (FieldAccess(receiver, name), expected, scope, id) =>
+        Pending::FieldRead(
+            PlanValue(receiver, Expected::Inferred(Child(id, 3)), scope, Child(id, 1)),
+            Expected::Inferred(Child(id, 3)), IdentifierText(name), expected);
+    runtime_call: (RuntimeCall(name), ty, scope, _) =>
+        PlanRuntimeCall(FindCallName(name, ValueBindings(scope)), ty);
+    qualified_runtime_call: (QualifiedRuntimeCall(name), ty, scope, _) =>
+        crate::qualified::PlanQualifiedRuntime(crate::qualified::ResolveQualifiedMember(name, ValueBindings(scope)), ty);
+    runtime_call_with_arguments: (RuntimeCallWithArguments(name, arguments), ty, scope, id) =>
+        PlanRuntimeWithArguments(name, arguments, ty, scope, id);
+    script_call: (CallNoArguments(name), ty, scope, id) => PlanScriptCall(FindCallName(name, ValueBindings(scope)), ty, id);
+    call_with_arguments: (Call(name, args), ty, scope, id) =>
+        PlanNamedCall(FindCallName(name, ValueBindings(scope)), args, ty, scope, id);
+    nested_qualified_call: (QualifiedCall(prefix, rest, args), ty, scope, id) =>
+        crate::qualified::PlanQualifiedCall(
+            crate::qualified::ResolveQualifiedNamespace(IdentifierText(prefix), rest, ValueBindings(scope)), args, ty, scope, id);
+    nested_qualified_call_without_arguments: (QualifiedCallNoArguments(prefix, rest), ty, scope, id) =>
+        crate::qualified::PlanQualifiedCallWithoutArguments(
+            crate::qualified::ResolveQualifiedNamespace(IdentifierText(prefix), rest, ValueBindings(scope)), ty, id);
+    #[k::requires(map::in_keys(Qualified::Namespace(IdentifierText(prefix)), ValueBindings(scope)))]
+    call_namespace_member: (ConstructorCall(prefix, name, args), ty, scope, id) =>
+        PlanNamedCall(crate::invoke::NamespaceMember(
+            map::get(ValueBindings(scope), Qualified::Namespace(IdentifierText(prefix))), IdentifierText(name)), args, ty, scope, id);
+    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(prefix)), ValueBindings(scope)))]
+    #[k::requires(PreludeGenericOwner(prefix, ValueBindings(scope)))]
+    generic_enum_constructor_value: (ConstructorCall(prefix, name, args), ty, scope, id) =>
+        crate::variants::PlanPreludeVariantCall(crate::variants::SelectVariant(SourceScope::Qualified(prefix, name), ValueBindings(scope)),
+            args, ty, scope, id);
+    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(utxo)), ValueBindings(scope)))]
+    #[k::requires(!PreludeGenericOwner(utxo, ValueBindings(scope)))]
+    #[k::requires(IsEnumType(FindBinding(ValueBindings(scope), Qualified::Type(IdentifierText(utxo)))))]
+    construct_enum_payload: (ConstructorCall(utxo, name, args), ty, scope, id) =>
+        PlanQualifiedCall(ResolveQualifiedNamespace(IdentifierText(utxo), name, ValueBindings(scope)), args, ty, scope, id);
+    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(utxo)), ValueBindings(scope)))]
+    #[k::requires(!PreludeGenericOwner(utxo, ValueBindings(scope)))]
+    #[k::requires(!IsEnumType(FindBinding(ValueBindings(scope), Qualified::Type(IdentifierText(utxo)))))]
+    construct_resource: (ConstructorCall(utxo, name, args), ty, scope, id) =>
+        PlanConstructorCall(utxo, name, args, ty, scope, id);
+    #[k::requires(map::in_keys(Qualified::Namespace(IdentifierText(prefix)), ValueBindings(scope)))]
+    call_namespace_member_without_arguments: (ConstructorCallNoArguments(prefix, name), ty, scope, id) =>
+        PlanScriptCall(crate::invoke::NamespaceMember(
+            map::get(ValueBindings(scope), Qualified::Namespace(IdentifierText(prefix))), IdentifierText(name)), ty, id);
+    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(prefix)), ValueBindings(scope)))]
+    #[k::requires(PreludeGenericOwner(prefix, ValueBindings(scope)))]
+    generic_enum_nullary_constructor_value: (ConstructorCallNoArguments(prefix, name), _, scope, _) =>
+        crate::variants::RejectEmptyPreludeCall(crate::variants::SelectVariant(SourceScope::Qualified(prefix, name), ValueBindings(scope)));
+    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(utxo)), ValueBindings(scope)))]
+    #[k::requires(!PreludeGenericOwner(utxo, ValueBindings(scope)))]
+    #[k::requires(IsEnumType(FindBinding(ValueBindings(scope), Qualified::Type(IdentifierText(utxo)))))]
+    construct_empty_enum_payload: (ConstructorCallNoArguments(utxo, name), ty, scope, id) =>
+        PlanQualifiedCallWithoutArguments(ResolveQualifiedNamespace(IdentifierText(utxo), name, ValueBindings(scope)), ty, id);
+    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(utxo)), ValueBindings(scope)))]
+    #[k::requires(!PreludeGenericOwner(utxo, ValueBindings(scope)))]
+    #[k::requires(!IsEnumType(FindBinding(ValueBindings(scope), Qualified::Type(IdentifierText(utxo)))))]
+    construct_resource_without_arguments: (ConstructorCallNoArguments(utxo, name), ty, scope, _) =>
+        PlanConstructorWithoutArguments(utxo, name, ty, ValueBindings(scope));
+    call_resource_method: (MethodCall(receiver, name, args), ty, scope, id) =>
+        PlanMethodCall(PlanValue(receiver, Expected::Inferred(Child(id, 1)), scope, Child(id, 1)),
+            Expected::Inferred(Child(id, 1)), name, args, ty, scope, Child(id, 2));
+    call_zero_argument_method: (MethodCallNoArguments(receiver, name), ty, scope, id) =>
+        PlanMethodWithoutArguments(PlanValue(receiver, Expected::Inferred(Child(id, 1)), scope, Child(id, 1)),
+            Expected::Inferred(Child(id, 1)), name, ty, ValueBindings(scope));
+    emit_with_arguments: (Emit(event, args), ty, scope, id) => PlanEventCall(event, args, ty, scope, id);
+    emit_without_arguments: (EmitNoArguments(event), ty, scope, _) => PlanEventWithoutArguments(event, ty, ValueBindings(scope));
+    raise_effect: (Raise(effect, arguments), ty, scope, id) =>
+        PlanRaise(FindEffect(effect, ValueBindings(scope)), arguments, ty, scope, id);
+    raise_parameterless_effect: (RaiseNoArguments(effect), ty, scope, _) =>
+        PlanRaiseWithoutArguments(FindEffect(effect, ValueBindings(scope)), ty);
+    deliberate_trap: (Error(), _, _, _) => Pending::Trap();
     explicit_disclosure: (Disclose(value), ty, scope, id) =>
-        Pending::Disclosed(PlanValue(value, ty, scope, Child(id, 1)));
+        Pending::Disclosed(id, PlanValue(value, ty, scope, Child(id, 1)));
     equality: (Equal(lhs, rhs), ty, scope, id) =>
         Pending::Equality(ty, Expected::Inferred(id),
             PlanValue(lhs, Expected::Inferred(id), scope, Child(id, 1)),
             PlanValue(rhs, Expected::Inferred(id), scope, Child(id, 2)));
+    inequality: (NotEqual(lhs, rhs), ty, scope, id) =>
+        Pending::ConditionalValue(
+            PlanValue(Equal(lhs, rhs), Expected::Fixed(Type::Bool()), scope, Child(id, 1)),
+            Pending::Boolean(false, ty), Pending::Boolean(true, ty), ty);
+    conjunction: (And(lhs, rhs), ty, scope, id) =>
+        Pending::ConditionalValue(
+            PlanValue(lhs, Expected::Fixed(Type::Bool()), scope, Child(id, 1)),
+            PlanValue(rhs, Expected::Fixed(Type::Bool()), scope, Child(id, 2)),
+            Pending::Boolean(false, ty), ty);
+    disjunction: (Or(lhs, rhs), ty, scope, id) =>
+        Pending::ConditionalValue(
+            PlanValue(lhs, Expected::Fixed(Type::Bool()), scope, Child(id, 1)),
+            Pending::Boolean(true, ty),
+            PlanValue(rhs, Expected::Fixed(Type::Bool()), scope, Child(id, 2)), ty);
+    boolean_negation: (Not(operand), ty, scope, id) =>
+        Pending::BooleanNot(PlanValue(operand, Expected::Fixed(Type::Bool()), scope, Child(id, 1)), ty);
+    less_than: (LessThan(lhs, rhs), ty, scope, id) => PlanOrderedComparison(Operation::Less(), lhs, rhs, ty, scope, id);
+    less_than_or_equal: (LessEqual(lhs, rhs), ty, scope, id) => PlanOrderedComparison(Operation::LessEqual(), lhs, rhs, ty, scope, id);
+    greater_than: (GreaterThan(lhs, rhs), ty, scope, id) => PlanOrderedComparison(Operation::Greater(), lhs, rhs, ty, scope, id);
+    greater_than_or_equal: (GreaterEqual(lhs, rhs), ty, scope, id) => PlanOrderedComparison(Operation::GreaterEqual(), lhs, rhs, ty, scope, id);
     sum: (Add(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Add(), lhs, rhs, ty, scope, id);
     difference: (Subtract(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Subtract(), lhs, rhs, ty, scope, id);
     product: (Multiply(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Multiply(), lhs, rhs, ty, scope, id);
     division: (Divide(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Divide(), lhs, rhs, ty, scope, id);
     remainder: (Remainder(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Remainder(), lhs, rhs, ty, scope, id);
     negation: (Negate(value), ty, scope, id) =>
-        Pending::Negation(ty, PlanValue(value, ty, scope, Child(id, 1)));
+        Pending::Negation(Expected::Inferred(Child(id, 3)), ty,
+            PlanValue(value, Expected::Inferred(Child(id, 3)), scope, Child(id, 1)));
 }
 
 #[k::equation]
 fn plan_group(
     group: GroupedExpr,
     ty: TypeRef,
-    scope: Map,
+    scope: ValueScope,
     id: Int,
     k::term![PlanValue(group, ty, scope, id)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     PlanGroup(group, ty, scope, id)
+}
+
+#[k::equation]
+fn plan_conditional_expression(
+    syntax: ConditionalExpr,
+    ty: TypeRef,
+    scope: ValueScope,
+    id: Int,
+    k::term![PlanValue(syntax, ty, scope, id)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    PlanConditionalExpression(syntax, ty, scope, id)
+}
+
+#[k::equation]
+fn plan_unit_variant(
+    name: starstream_syntax::QualifiedName, ty: TypeRef, scope: ValueScope, site: Int,
+    k::term![PlanValue(name, ty, scope, site)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    crate::variants::PlanUnitVariant(crate::variants::SelectVariant(name, ValueBindings(scope)), ty, site)
+}
+
+#[k::function(partial, internal)]
+pub fn PreludeGenericOwner(name: k::Term<SourceIdentifier>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Bool> {
+    let owner = FindBinding(scope, Qualified::Type(IdentifierText(name)));
+    kequal::eq(owner, BoundName::PreludeOption()) || kequal::eq(owner, BoundName::PreludeResult())
 }
 
 k::equations! {
@@ -437,18 +1204,10 @@ k::equations! {
 fn plan_number(
     value: Int,
     ty: TypeRef,
-    k::term![PlanValue(value, ty, _, _)]: k::Term<Plan>,
+    id: Int,
+    k::term![PlanValue(value, ty, _, id)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanDecimal(value, ty)
-}
-
-#[k::equation]
-fn plan_negative_zero(
-    token: NegativeZero,
-    ty: TypeRef,
-    k::term![PlanValue(token, ty, _, _)]: k::Term<Plan>,
-) -> k::Term<Plan> {
-    Pending::Negation(ty, Pending::Number(0, ty))
+    PlanDecimal(value, ty, id)
 }
 
 #[k::equation]
@@ -461,20 +1220,12 @@ fn plan_radix_number(
 }
 
 k::equations! {
-    for PlanRadix;
-    #[k::requires(string::eq(string::substr(text, 0, 1), "-"))]
-    signed_radix: (text, ty) => Pending::Negation(ty,
-        Pending::Number(ReadRadix(string::substr(text, 1, string::length(text))), ty));
-    #[k::requires(string::ne(string::substr(text, 0, 1), "-"))]
-    nonnegative_radix: (text, ty) => Pending::Number(ReadRadix(text), ty);
-}
-
-k::equations! {
     for PlanDecimal;
     #[k::requires(value < 0)]
-    signed_decimal: (value, ty) => Pending::Negation(ty, Pending::Number(0 - value, ty));
+    signed_decimal: (value, ty, id) => Pending::Negation(Expected::Inferred(Child(id, 3)), ty,
+        Pending::Number(0 - value, Expected::Inferred(Child(id, 3))));
     #[k::requires(value >= 0)]
-    nonnegative_decimal: (value, ty) => Pending::Number(value, ty);
+    nonnegative_decimal: (value, ty, _) => Pending::Number(value, ty);
 }
 
 #[k::equation]
@@ -499,7 +1250,7 @@ fn plan_unit(
 fn plan_tuple(
     tuple: TupleExpr,
     ty: TypeRef,
-    visible: Map,
+    visible: ValueScope,
     id: Int,
     k::term![PlanValue(tuple, ty, visible, id)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
@@ -507,21 +1258,21 @@ fn plan_tuple(
 }
 
 #[k::equation]
-#[k::requires(map::in_keys(name, scope))]
+#[k::requires(map::in_keys(IdentifierText(name), ValueBindings(scope)))]
 fn plan_read(
     name: SourceIdentifier,
     ty: TypeRef,
-    scope: Map,
+    scope: ValueScope,
     k::term![PlanValue(name, ty, scope, _)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    Read(map::get(scope, name), ty)
+    Read(map::get(ValueBindings(scope), IdentifierText(name)), ty)
 }
 
 #[k::equation]
-#[k::requires(!map::in_keys(name, scope))]
+#[k::requires(!map::in_keys(IdentifierText(name), ValueBindings(scope)))]
 fn unknown_name(
     name: SourceIdentifier,
-    scope: Map,
+    scope: ValueScope,
     k::term![PlanValue(name, _, scope, _)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     Pending::Error("unbound-name")
@@ -529,8 +1280,20 @@ fn unknown_name(
 
 k::equations! {
     for Read;
+    prelude_option_is_not_a_value: (BoundName::PreludeOption(), _) => Pending::Error("unbound-name");
+    prelude_result_is_not_a_value: (BoundName::PreludeResult(), _) => Pending::Error("unbound-name");
+    namespace_is_not_a_value: (BoundName::Namespace(_), _) => Pending::Error("unbound-name");
+    missing_name: (BoundName::Missing(), _) => Pending::Error("unbound-name");
+    missing_qualified_name: (BoundName::MissingNamespace(), _) => Pending::Error("unknown-namespace");
+    missing_method_name: (BoundName::MissingAbiMethod(), _) => Pending::Error("abi-method-not-found");
+    invalid_member_receiver: (BoundName::InvalidMemberReceiver(), _) => Pending::Error("field-access-requires-record");
     callable_without_call: (BoundName::Bound(BindingPlace::Callable(_), _, _), _) =>
         Pending::Unsupported();
+    function_without_call: (BoundName::Bound(BindingPlace::Function(_, _), _, _), _) =>
+        Pending::Unsupported();
+    effect_without_call: (BoundName::Bound(BindingPlace::Effect(_, _), _, _), _) => Pending::Unsupported();
+    narrowed_name: (BoundName::Bound(BindingPlace::AbiView(place, source_type, site), actual, _), expected) =>
+        Pending::NarrowedReceiver(place, source_type, actual, expected, site);
     #[k::equation(owise)]
     resolve_name: (BoundName::Bound(place, actual, _), expected) => Pending::Reference(place, actual, expected);
 }
@@ -539,101 +1302,386 @@ k::equations! {
 pub fn Collect(plan: k::Term<Plan>, solution: k::Term<Solution>) -> k::Term<Solution>;
 
 #[k::function(total, internal)]
-pub fn WithError(solution: k::Term<Solution>, reason: k::Term<string::String>)
+pub fn WithError(solution: k::Term<Solution>, reason: k::Term<crate::types::CheckProblem>)
 -> k::Term<Solution>;
 
 #[k::function(total, internal)]
-pub fn CheckCondition(before: k::Term<Solution>, after: k::Term<Solution>) -> k::Term<Solution>;
+pub fn CheckCondition(before: k::Term<Solution>, after: k::Term<Solution>) -> k::Term<Solution> {
+    ClassifyMismatch(before, after, "condition-not-bool")
+}
+
+#[k::function(partial, internal)]
+pub fn CheckOptionalBranch(yes: k::Term<Plan>, solution: k::Term<Solution>) -> k::Term<Solution> {
+    ClassifyMismatch(solution, Equate(BlockResult(yes), Expected::Fixed(AggregateType::Unit()), solution),
+        "value-in-if-without-else")
+}
+
+#[k::function(partial, internal)]
+pub fn ConstrainControlResult(
+    block: k::Term<Plan>, expected: k::Term<ValueType>, reason: k::Term<string::String>, solution: k::Term<Solution>,
+) -> k::Term<Solution> {
+    if Diverges(block) {
+        solution
+    } else {
+        ClassifyMismatch(solution, Equate(BlockResult(block), Expected::Fixed(expected), solution), reason)
+    }
+}
 
 k::equations! {
     for Collect;
     use Pending::*;
+    scoped_value: (BlockValue(body, expected), solution) =>
+        Equate(BlockResult(body), expected, Collect(body, solution));
     plan_error: (Error(reason), solution) => WithError(solution, reason);
+    unknown_namespace: (UnknownNamespace(name), solution) =>
+        WithError(solution, crate::types::Problem::UnknownNamespace(name));
+    collect_deliberate_trap: (Trap(), solution) => solution;
+    coroutine_resume: (Resume(), solution) => solution;
     unsupported_plan: (Unsupported(), solution) => solution;
     yield_continuation: (Yield(_, next), solution) => Collect(next, solution);
-    return_type: (Return(_, value), solution) => Collect(value, solution);
-    tail_type: (Tail(_, value), solution) => Collect(value, solution);
+    return_type: (Return(_, value), solution) => ClassifyMismatch(solution, Collect(value, solution), "return-mismatch");
+    tail_type: (Tail(_, value), solution) => ClassifyMismatch(solution, Collect(value, solution), "return-mismatch");
+    handler_tail_type: (HandlerTail(_, value), solution) => Collect(value, solution);
     discarded_tail_type: (UnusedTail(_, value), solution) => Collect(value, solution);
+    inferred_branch_tail_type: (InferredBranchTail(_, value), solution) => Collect(value, solution);
+    check_control_result: (ControlResult(body, expected, reason), solution) =>
+        ConstrainControlResult(body, expected, reason, Collect(body, solution));
     check_unreachable_source: (CheckRemainder(ret, rest), solution) => Collect(rest, Collect(ret, solution));
     branch_types: (Branch(condition, yes, no), solution) =>
-        Equate(BlockResult(yes), BlockResult(no),
+        JoinControlTypes(BlockResult(yes), BlockResult(no), Problem::IfBranchMismatch(),
             Collect(no, Collect(yes, CheckCondition(solution, Collect(condition, solution)))));
-    match_types: (Match(_, _, subject, arms), solution) =>
-        CheckArmResults(arms, FirstArmResult(arms),
-            CollectArms(arms, Collect(subject, solution)));
+    optional_branch_types: (NoElse(condition, yes, fallback), solution) =>
+        Collect(fallback, CheckOptionalBranch(yes, Collect(yes, CheckCondition(solution, Collect(condition, solution)))));
+    followed_branch_types: (BranchThen(branch, next), solution) => Collect(next, Collect(branch, solution));
+    loop_types: (Loop(condition, body, next), solution) =>
+        Collect(next, Collect(body, CheckCondition(solution, Collect(condition, solution))));
+    try_types: (Try(subject, handlers, next), solution) =>
+        Collect(next, CollectHandlers(handlers, 0, CheckTrySubject(subject, Collect(subject, solution))));
+    conditional_value_types: (ConditionalValue(condition, yes, no, _), solution) =>
+        Collect(no, Collect(yes, CheckCondition(solution, Collect(condition, solution))));
+    conditional_join_types: (JoinValues(condition, yes, no, yes_type, no_type, expected, problem), solution) =>
+        Equate(yes_type, expected,
+            JoinControlTypes(yes_type, no_type, problem,
+                Collect(no, Collect(yes, CheckCondition(solution, Collect(condition, solution))))));
+    empty_match_types: (Match(_, _, subject, PlannedArm::End()), solution) =>
+        WithError(Collect(subject, solution), "non-exhaustive-match");
+    #[k::requires(!kequal::eq(arms, PlannedArm::End()))]
+    match_types: (Match(_, ty, subject, arms), solution) =>
+        crate::control::CheckMatchCoverage(ty, arms, CollectArms(arms, FirstArmResult(arms), Collect(subject, solution)));
     let_else_types: (LetElse(value, pattern, next, fallback), solution) =>
         Collect(next, CheckFallback(fallback, Collect(pattern, Collect(value, solution))));
+    variant_let_else_types: (VariantLetElse(_, value, success, fallback), solution) =>
+        CollectVariantBinding(success, false, CheckFallback(fallback, Collect(value, solution)));
+    variant_binding_types: (VariantBinding(_, value, success), solution) =>
+        CollectVariantBinding(success, true, Collect(value, solution));
     discard_type: (Discard(value, next), solution) => Collect(next, Collect(value, solution));
-    scalar_binding_type: (Binding(_, _, _, _, value, next), solution) => Collect(next, Collect(value, solution));
-    storage_write_type: (StorageWrite(_, value, next), solution) => Collect(next, Collect(value, solution));
-    initialization_type: (Write(_, value, next), solution) => Collect(next, Collect(value, solution));
+    scalar_binding_type: (Binding(_, _, _, _, value, next), solution) =>
+        Collect(next, ClassifyMismatch(solution, Collect(value, solution), "assignment-mismatch"));
+    storage_write_type: (StorageWrite(_, actual, expected, value, next), solution) =>
+        Collect(next, ClassifyMismatch(solution, Equate(actual, expected,
+            CheckPublicity(value, "explicit-disclosure-required", Collect(value, solution))), "assignment-mismatch"));
+    capture_write_type: (CapturedWrite(target, actual, expected, value, next), solution) =>
+        Collect(next, ClassifyMismatch(solution, CheckWriteType(actual, expected,
+            CheckWritePublicity(PublicBindingPlace(target), value, "explicit-disclosure-required", Collect(value, solution))), "assignment-mismatch"));
+    local_write_type: (Write(_, public, actual, expected, value, next), solution) =>
+        Collect(next, CollectLocalWrite(actual, expected,
+            CheckWritePublicity(public, value, "public-binding-requires-disclosure", Collect(value, solution))));
+    pattern_local_type: (Initialize(_, value, next), solution) => Collect(next, Collect(value, solution));
     call_value_type: (CallValue(_, actual, expected, _), solution) => Equate(actual, expected, solution);
-    reference_type: (Reference(_, actual, expected), solution) => Equate(actual, expected, solution);
+    invocation_type: (Invoke(_, arguments, actual, expected), solution) =>
+        Equate(actual, expected, CollectCallArguments(arguments, 0, solution));
+    method_type: (plan @ Method(receiver, _, _, _, _), solution) =>
+        CheckMethod(plan, Collect(receiver, solution));
+    deferred_method_type: (plan @ DeferredMethod(receiver, _, _, _, _, _), solution) =>
+        CheckDeferredMethod(plan, Collect(receiver, solution));
+    abi_probe_receiver: (AbiProbe(receiver, ty, _), solution) =>
+        crate::abi::CheckAbiReceiver(ty, Collect(receiver, solution));
+    missing_abi_probe: (UnresolvedAbiProbe(receiver, ty), solution) =>
+        WithError(crate::abi::CheckAbiReceiver(ty, Collect(receiver, solution)), "unknown-abi");
+    emit_type: (Emit(_, arguments, expected), solution) =>
+        Equate(Expected::Fixed(AggregateType::Unit()), expected, CollectCallArguments(arguments, 0, solution));
+    raised_effect_type: (Raise(_, args, actual, expected), solution) =>
+        Equate(actual, expected, CollectCallArguments(args, 0, solution));
+    reference_type: (Reference(place, actual, expected), solution) =>
+        crate::capture::NoteCapture(place, actual, Equate(actual, expected, solution));
+    narrowed_receiver_type: (NarrowedReceiver(_, _, actual, expected, _), solution) => Equate(actual, expected, solution);
+    resource_coercion: (ResourceCoercion(value, actual, target), solution) =>
+        crate::types::CheckResourceCoercion(actual, target, Collect(value, solution));
     literal_type: (Number(_, ty), solution) => RequireInteger(ty, solution);
     boolean_type: (Boolean(_, ty), solution) => Equate(ty, Expected::Fixed(Type::Bool()), solution);
     unit_type: (Unit(ty), solution) => Equate(ty, Expected::Fixed(AggregateType::Unit()), solution);
     tuple_type: (Tuple(members, ty), solution) => CollectProducts(members, ty, solution);
-    pattern_shape_check: (CheckBindingType(actual, expected, next), solution) =>
-        Collect(next, Equate(actual, expected, solution));
-    disclosed_type: (Disclosed(value), solution) => Collect(value, solution);
+    record_type: (Record(fields, actual, expected), solution) =>
+        Equate(Expected::Fixed(actual), expected, CollectFieldTypes(fields, 0, "record-field-type", solution));
+    record_field_type: (FieldRead(receiver, owner, name, expected), solution) =>
+        CheckRecordField(owner, name, expected, Collect(receiver, solution));
+    variant_type: (Variant(_, fields, actual, expected, field_error), solution) =>
+        Equate(actual, expected, CollectFieldTypes(fields, 0, field_error, solution));
+    tuple_pattern_shape_check: (CheckBindingType(actual, expected @ Expected::Product(_), next), solution) =>
+        Collect(next, ClassifyMismatch(solution, Equate(actual, expected, solution), "tuple-pattern-shape"));
+    #[k::equation(owise)]
+    unit_pattern_member_type_check: (CheckBindingType(actual, expected, next), solution) =>
+        Collect(next, ClassifyMismatch(solution, Equate(actual, expected, solution), "pattern-literal-type-mismatch"));
+    disclosed_type: (Disclosed(site, value), solution) => WarnDisclosure(site, value, Collect(value, solution));
+    required_public_value: (PublicValue(value), solution) =>
+        CheckPublicity(value, "public-binding-requires-disclosure", Collect(value, solution));
     group_type: (Group(value), solution) => Collect(value, solution);
-    negation_type: (Negation(ty, value), solution) => RequireInteger(ty, Collect(value, solution));
-    arithmetic_types: (Arithmetic(_, ty, left, right), solution) =>
-        RequireInteger(ty, Collect(right, Collect(left, solution)));
+    negation_type: (Negation(ty, expected, value), solution) =>
+        ConstrainNegation(ty, expected,
+            ClassifyMismatch(solution, RequireInteger(ty, Collect(value, solution)), "unary-mismatch"));
+    boolean_not_type: (BooleanNot(value, expected), solution) =>
+        Equate(Expected::Fixed(Type::Bool()), expected,
+            ClassifyMismatch(solution, Collect(value, solution), "unary-mismatch"));
+    arithmetic_types: (Arithmetic(_, ty, expected, left, right), solution) =>
+        Equate(ty, expected,
+            ClassifyMismatch(solution, RequireInteger(ty, Collect(right, Collect(left, solution))), "binary-operand-mismatch"));
     equality_types: (Equality(ty, operand_type, left, right), solution) =>
         Equate(ty, Expected::Fixed(Type::Bool()),
-            RequireComparable(operand_type, Collect(right, Collect(left, solution))));
+            ClassifyMismatch(solution, RequireComparable(operand_type, Collect(right, Collect(left, solution))), "binary-operand-mismatch"));
+    ordered_comparison_types: (Ordering(_, ty, operand_type, left, right), solution) =>
+        Equate(ty, Expected::Fixed(Type::Bool()),
+            ClassifyMismatch(solution, RequireComparable(operand_type, Collect(right, Collect(left, solution))), "binary-operand-mismatch"));
+}
+
+#[k::function(partial, internal)]
+pub fn ConstrainNegation(ty: k::Term<TypeRef>, expected: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
+
+#[k::function(total, internal)]
+pub fn UnsignedWidth(width: k::Term<ValueType>) -> k::Term<Bool>;
+
+#[k::equation]
+fn unsigned_integer_width(
+    width: IntegerType, k::term![UnsignedWidth(width)]: k::Term<Bool>,
+) -> k::Term<Bool> {
+    Minimum(width) == 0
+}
+
+k::equations! {
+    for UnsignedWidth;
+    #[k::equation(owise)]
+    noninteger_width: (_) => false;
+}
+
+k::equations! {
+    for ConstrainNegation;
+    #[k::requires(UnsignedWidth(Resolved(ty, types)))]
+    already_unsigned_operand: (ty, _, Solved::Yes(types, progress)) => Solved::Error("unsigned-negation", progress);
+    #[k::requires(!UnsignedWidth(Resolved(ty, types)))]
+    result_width_constraint: (ty, expected, Solved::Yes(types, used)) => Equate(ty, expected, Solved::Yes(types, used));
+    negation_operand_error: (_, _, Solved::Error(reason, progress)) => Solved::Error(reason, progress);
+}
+
+#[k::function(partial, internal)]
+pub fn CollectFieldTypes(
+    fields: k::Term<List<Plan>>, index: k::Term<Int>, field_error: k::Term<string::String>, solution: k::Term<Solution>,
+) -> k::Term<Solution>;
+
+k::equations! {
+    for CollectFieldTypes;
+    #[k::requires(index < list::size(fields))]
+    next_field_type: (fields, index, field_error, solution) => CollectFieldTypes(fields, index + 1, field_error,
+        ClassifyMismatch(solution, Collect(list::get(fields, index), solution), field_error));
+    #[k::requires(index == list::size(fields))]
+    all_field_types: (fields, index, _, solution) => solution;
+}
+
+#[k::function(partial, internal)]
+pub fn CheckTrySubject(subject: k::Term<Plan>, solution: k::Term<Solution>) -> k::Term<Solution> {
+    ClassifyMismatch(solution, Equate(BlockResult(subject), Expected::Fixed(AggregateType::Unit()), solution),
+        "try-subject-must-be-unit")
 }
 
 k::equations! {
     for WithError;
-    earlier_error: (Solved::Error(reason), _) => Solved::Error(reason);
-    first_error: (Solved::Yes(_), reason) => Solved::Error(reason);
-}
-
-k::equations! {
-    for CheckCondition;
-    earlier_condition_error: (Solved::Error(reason), _) => Solved::Error(reason);
-    failed_condition: (Solved::Yes(_), Solved::Error(reason)) =>
-        Solved::Error(kequal::ite(string::eq(reason, "type-mismatch"), "condition-not-bool", reason));
-    valid_condition: (Solved::Yes(_), Solved::Yes(types)) => Solved::Yes(types);
+    earlier_error: (Solved::Error(reason, progress), _) => Solved::Error(reason, progress);
+    first_error: (Solved::Yes(_, progress), reason) => Solved::Error(reason, progress);
 }
 
 #[k::function(total, internal)]
-pub fn PublicStorageValue(value: k::Term<Plan>) -> k::Term<Bool>;
+pub fn PublicExpression(value: k::Term<Plan>) -> k::Term<Bool>;
 
 k::equations! {
-    for PublicStorageValue;
+    for PublicExpression;
     use Pending::*;
-    explicit: (Disclosed(_)) => true;
-    named_parameter: (Reference(BindingPlace::Argument(_), _, _)) => false;
-    named_local: (Reference(BindingPlace::Local(_), _, _)) => false;
-    grouped: (Group(value)) => PublicStorageValue(value);
-    negated: (Negation(_, value)) => PublicStorageValue(value);
-    arithmetic_publicity: (Arithmetic(_, _, lhs, rhs)) => PublicStorageValue(lhs) && PublicStorageValue(rhs);
-    equality_publicity: (Equality(_, _, lhs, rhs)) => PublicStorageValue(lhs) && PublicStorageValue(rhs);
+    explicit: (Disclosed(_, _)) => true;
+    binding_publicity: (Reference(place, _, _)) => PublicBindingPlace(place);
+    grouped: (Group(value)) => PublicExpression(value);
+    resource_upcast: (ResourceCoercion(value, _, _)) => PublicExpression(value);
+    record_fields: (Record(fields, _, _)) => PublicExpressionList(fields);
+    record_field_publicity: (FieldRead(receiver, _, _, _)) => PublicExpression(receiver);
+    tuple_members: (Tuple(members, _)) => PublicTupleMembers(members);
+    negated: (Negation(_, _, value)) => PublicExpression(value);
+    boolean_not_publicity: (BooleanNot(value, _)) => PublicExpression(value);
+    arithmetic_publicity: (Arithmetic(_, _, _, lhs, rhs)) => PublicExpression(lhs) && PublicExpression(rhs);
+    equality_publicity: (Equality(_, _, lhs, rhs)) => PublicExpression(lhs) && PublicExpression(rhs);
+    ordering_publicity: (Ordering(_, _, _, lhs, rhs)) => PublicExpression(lhs) && PublicExpression(rhs);
+    conditional_publicity: (ConditionalValue(condition, yes, no, _)) =>
+        PublicExpression(condition) && PublicExpression(yes) && PublicExpression(no);
+    integer_publicity: (Number(_, _)) => true;
+    boolean_publicity: (Boolean(_, _)) => true;
+    unit_publicity: (Unit(_)) => true;
     #[k::equation(owise)]
-    public_leaf: (_) => true;
+    private_expression: (_) => false;
 }
 
 #[k::function(total, internal)]
-pub fn PlanRuntimeCall(binding: k::Term<Binding>, expected: k::Term<TypeRef>, site: k::Term<Int>) -> k::Term<Plan>;
+pub fn PublicTupleMembers(members: k::Term<ProductPlan>) -> k::Term<Bool>;
+
+k::equations! {
+    for PublicTupleMembers;
+    next_member: (PlannedMembers::Member(_, value, rest)) => PublicExpression(value) && PublicTupleMembers(rest);
+    end_product: (PlannedMembers::End()) => true;
+}
+
+#[k::function(total, internal)]
+pub fn PublicExpressionList(fields: k::Term<List<Plan>>) -> k::Term<Bool>;
+
+k::equations! {
+    for PublicExpressionList;
+    next_field_publicity: ([field, rest @ ..]) => PublicExpression(field) && PublicExpressionList(rest);
+    all_field_publicity: ([]) => true;
+}
+
+#[k::function(total, internal)]
+pub fn PlanRuntimeCall(
+    binding: k::Term<Binding>,
+    expected: k::Term<TypeRef>,
+) -> k::Term<Plan>;
 
 k::equations! {
     for PlanRuntimeCall;
-    imported_runtime_function: (BoundName::Bound(BindingPlace::Callable(Callee::Host(function)), actual, _), expected, site) =>
-        Pending::CallValue(Callee::Host(function), actual, expected, site);
+    imported_runtime_function: (BoundName::Bound(BindingPlace::Function(Callee::Host(function), parameters), actual, _), expected) =>
+        PlanNoArguments(Callee::Host(function), parameters, actual, expected);
+    #[k::requires(!IsRuntimeCallee(callee))]
+    ordinary_runtime_target: (BoundName::Bound(BindingPlace::Function(callee, _), _, _), _) =>
+        Pending::Error("runtime-not-required");
+    parameterless_runtime_target: (BoundName::Bound(BindingPlace::Callable(_), _, _), _) =>
+        Pending::Error("runtime-not-required");
+    effect_runtime_target: (BoundName::Bound(BindingPlace::Effect(_, _), _, _), _) =>
+        Pending::Error("wrong-call-keyword");
+    event_runtime_target: (BoundName::Bound(BindingPlace::Event(_, _), _, _), _) =>
+        Pending::Error("wrong-call-keyword");
+    unknown_runtime_target: (BoundName::Missing(), _) => Pending::Error("unbound-name");
     #[k::equation(owise)]
-    invalid_runtime_target: (_, _, _) => Pending::Unsupported();
+    invalid_runtime_target: (_, _) => Pending::Error("not-callable");
+}
+
+#[k::function(partial, internal)]
+pub fn PlanRuntimeWithArguments(
+    name: k::Term<ScopedName>, args: k::Term<Arguments>, expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>, site: k::Term<Int>,
+) -> k::Term<Plan>;
+
+#[k::equation]
+fn plain_runtime_with_arguments(
+    name: SourceIdentifier, args: Arguments, expected: TypeRef, scope: ValueScope, site: Int,
+    k::term![PlanRuntimeWithArguments(name, args, expected, scope, site)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    PlanRuntimeInvocation(FindCallName(name, ValueBindings(scope)), args, expected, scope, site)
+}
+
+k::equations! {
+    for PlanRuntimeWithArguments;
+    qualified_runtime_with_arguments: (SourceScope::Qualified(prefix, rest), args, expected, scope, site) =>
+        crate::qualified::PlanQualifiedRuntimeWithArguments(
+            crate::qualified::ResolveQualifiedNamespace(IdentifierText(prefix), rest, ValueBindings(scope)), args, expected, scope, site);
+}
+
+#[k::function(partial, internal)]
+pub fn PlanRuntimeInvocation(
+    binding: k::Term<Binding>, args: k::Term<Arguments>, expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>, site: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanRuntimeInvocation;
+    #[k::requires(ArgumentCount(args) == list::size(parameters))]
+    runtime_invocation: (BoundName::Bound(BindingPlace::Function(Callee::Host(function), parameters), actual, _),
+            args, expected, scope, site) =>
+        Pending::Invoke(Callee::Host(function), PlanCallArguments(args, parameters, scope, site), actual, expected);
+    #[k::requires(ArgumentCount(args) != list::size(parameters))]
+    invalid_runtime_arity: (BoundName::Bound(BindingPlace::Function(Callee::Host(_), parameters), _, _), args, _, _, _) =>
+        Pending::Error("call-argument-count");
+    #[k::equation(owise)]
+    other_runtime_invocation: (binding, _, expected, _, _) => PlanRuntimeCall(binding, expected);
 }
 
 #[k::function(total, internal)]
-pub fn PlanScriptCall(binding: k::Term<Binding>, expected: k::Term<TypeRef>, site: k::Term<Int>) -> k::Term<Plan>;
+pub fn PlanScriptCall(
+    binding: k::Term<Binding>,
+    expected: k::Term<TypeRef>,
+    site: k::Term<Int>,
+) -> k::Term<Plan>;
 
 k::equations! {
     for PlanScriptCall;
     direct_script: (BoundName::Bound(BindingPlace::Callable(Callee::Script(name)), actual, _), expected, site) =>
         Pending::CallValue(Callee::Script(name), actual, expected, site);
+    keyword_required: (BoundName::Bound(BindingPlace::Function(Callee::Host(_), _), _, _), _, _) =>
+        Pending::Error("runtime-required");
+    raise_required: (BoundName::Bound(BindingPlace::Effect(_, _), _, _), _, _) => Pending::Error("raise-required");
+    emit_required: (BoundName::Bound(BindingPlace::Event(_, _), _, _), _, _) => Pending::Error("emit-required");
+    missing_function: (BoundName::Missing(), _, _) => Pending::Error("unbound-name");
+    #[k::requires(!IsRuntimeCallee(callee))]
+    resolved_function: (BoundName::Bound(BindingPlace::Function(callee, parameters), actual, _), expected, _) =>
+        PlanNoArguments(callee, parameters, actual, expected);
     #[k::equation(owise)]
-    unsupported_script_target: (_, _, _) => Pending::Unsupported();
+    invalid_script_target: (_, _, _) => Pending::Error("not-callable");
+}
+
+#[k::function(total, internal)]
+pub fn CheckPublicity(
+    value: k::Term<Plan>, reason: k::Term<string::String>, solution: k::Term<Solution>,
+) -> k::Term<Solution> {
+    if PublicExpression(value) { solution } else { WithError(solution, reason) }
+}
+
+#[k::function(total, internal)]
+pub fn WarnDisclosure(site: k::Term<Int>, value: k::Term<Plan>, solution: k::Term<Solution>) -> k::Term<Solution>;
+
+k::equations! {
+    for WarnDisclosure;
+    #[k::requires(PublicExpression(value))]
+    redundant_disclosure: (site, value, Solved::Yes(types, crate::types::Progress::Body(used, warnings, captures))) =>
+        Solved::Yes(types, crate::types::Progress::Body(used,
+            list::concat(warnings, list::item(crate::types::Warning::UnnecessaryDisclosure(site))), captures));
+    #[k::equation(owise)]
+    warning_not_applicable: (_, _, solution) => solution;
+}
+
+#[k::function(total)]
+fn PublicBindingPlace(place: k::Term<Place>) -> k::Term<Bool>;
+
+k::equations! {
+    for PublicBindingPlace;
+    public_argument: (BindingPlace::PublicArgument(_)) => true;
+    public_local: (BindingPlace::PublicLocal(_)) => true;
+    public_storage: (BindingPlace::Storage(_)) => true;
+    captured_binding: (BindingPlace::Capture(origin)) => PublicBindingPlace(origin);
+    immutable_capture: (BindingPlace::CaptureAt(_, origin)) => PublicBindingPlace(origin);
+    #[k::equation(owise)]
+    private_binding: (_) => false;
+}
+
+#[k::function(total)]
+fn CheckWritePublicity(public: k::Term<Bool>, value: k::Term<Plan>, reason: k::Term<string::String>, solution: k::Term<Solution>) -> k::Term<Solution> {
+    if public { CheckPublicity(value, reason, solution) } else { solution }
+}
+
+#[k::function(partial)]
+fn CollectLocalWrite(actual: k::Term<TypeRef>, expected: k::Term<TypeRef>, rhs: k::Term<Solution>) -> k::Term<Solution> {
+    ClassifyMismatch(rhs, CheckWriteType(actual, expected, rhs), "assignment-mismatch")
+}
+
+#[k::function(partial)]
+fn CheckWriteType(actual: k::Term<TypeRef>, expected: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
+
+k::equations! {
+    for CheckWriteType;
+    erased_utxo_destination: (actual, Expected::Fixed(expected @ AggregateType::AnyUtxo()), solution) =>
+        crate::types::CheckResourceCoercion(actual, expected, solution);
+    erased_token_destination: (actual, Expected::Fixed(expected @ AggregateType::AnyToken()), solution) =>
+        crate::types::CheckResourceCoercion(actual, expected, solution);
+    #[k::equation(owise)]
+    matching_destination: (actual, expected, solution) => Equate(actual, expected, solution);
 }

@@ -1,0 +1,74 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "imported-utxo-events-named"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+domain = ["cases/named.toml"]
+
+[[implementation]]
+name = "pinned-native-utxo-named"
+command = ["bun", "native.ts", "named"]
+given = "inputs"
+omits = [
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
+    "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "imported-utxo-events-named", required = true }]
+
+[[projection]]
+name = "imported-utxo-events-namespace"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+domain = ["cases/namespace.toml"]
+
+[[implementation]]
+name = "pinned-native-utxo-namespace"
+command = ["bun", "native.ts", "namespace"]
+given = "inputs"
+omits = [
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
+    "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "imported-utxo-events-namespace", required = true }]
+
+[[projection]]
+name = "imported-utxo-events-parameterized"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+domain = ["cases/parameterized.toml"]
+
+[[implementation]]
+name = "pinned-native-utxo-parameterized"
+command = ["bun", "native.ts", "parameterized"]
+given = "inputs"
+omits = [
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
+    "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "imported-utxo-events-parameterized", required = true }]
+
+[[projection]]
+name = "native-duplicate-utxo-interface"
+kind = "accepts"
+relation = "snapshot"
+domain = ["cases/two-owners.toml"]
+
+[[implementation]]
+name = "pinned-native-utxo-two-owners"
+command = ["bun", "native.ts", "two-owners"]
+given = "inputs"
+views = [{ projection = "native-duplicate-utxo-interface", required = true }]

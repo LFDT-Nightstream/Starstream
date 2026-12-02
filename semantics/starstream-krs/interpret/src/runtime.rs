@@ -1,19 +1,26 @@
 //! Shared instruction evaluation for scripts, functions, and resource entry points.
 
+mod call;
+pub mod effect;
 pub mod expression;
+pub mod invocation;
+mod loops;
+pub mod observation;
+pub mod snapshot;
+pub mod token;
 pub mod utxo;
+mod variant;
 
-use self::{
-    expression::ValueOf,
-    utxo::{StorageOf, Suspension},
-};
+use self::expression::BinaryOperation;
+use self::observation::Event;
+use self::utxo::Suspension;
 use crate::guest::Guest;
 use crate::image::{
-    AggregateType, Arguments, Code, EvaluatedValue, Evaluation, Function, Instruction, Operands,
-    RuntimeValue, ValueData, ValueType,
+    AggregateType, Application, Code, EvaluatedValue, Evaluation, Expression, Instruction, Operand,
+    OperandApplication, Operands, RuntimeValue, ValueData, ValueType, VariantBranch,
 };
 use k::builtin::{Int, List, Map, list, map, string};
-use starstream_typed_ast::host::HostFunction;
+use starstream_typed_ast::call::{Callee, DeclarationId};
 
 k::sorts! {
     Activation;
@@ -35,8 +42,12 @@ pub enum Environment {
 pub enum Target {
     #[k::syntax("#script({name})")]
     Script { name: string::String },
+    #[k::syntax("#coordinator({id}, {declaration})")]
+    Coordinator { id: Int, declaration: DeclarationId },
     #[k::syntax("#utxo({id})")]
     Utxo { id: Int },
+    #[k::syntax("#token({id})")]
+    Token { id: Int },
 }
 
 #[k::constructors(sort = Destination, result = k::KResult, internal)]
@@ -49,29 +60,40 @@ pub enum DestinationKind {
     Assign { slot: Int, next: Code },
     #[k::syntax("#selectBranch({yes}, {no})")]
     Select { yes: Code, no: Code },
+    #[k::syntax("#selectVariant({arms})")]
+    SelectVariant { arms: List<VariantBranch> },
+    #[k::syntax("#selectWhile({condition}, {body}, {next})")]
+    SelectWhile { condition: Operand, body: Code, next: Code },
+    #[k::syntax("#selectPreparedWhile")]
+    SelectPreparedWhile(),
     #[k::syntax("#returnToCaller({ty})")]
     ReturnToCaller { ty: ValueType },
-    #[k::syntax("#appendHostArgument({function}, {rest}, {values}, {result}, {slot}, {next})")]
-    AppendHostArgument {
-        function: HostFunction,
+    #[k::syntax("#appendOperand({operation}, {rest}, {values}, {destination})")]
+    AppendOperand {
+        operation: OperandApplication,
         rest: Operands,
         values: List<RuntimeValue>,
-        result: ValueType,
-        slot: Int,
-        next: Code,
+        destination: Destination,
     },
-    #[k::syntax("#appendArgument({name}, {rest}, {values}, {slot}, {next})")]
-    AppendArgument {
-        name: string::String,
-        rest: Operands,
-        values: List<RuntimeValue>,
-        slot: Int,
-        next: Code,
-    },
+    #[k::syntax("#resolveRight({op}, {rhs}, {destination})")]
+    ResolveRight { op: BinaryOperation, rhs: Operand, destination: Destination },
+    #[k::syntax("#evaluatePair({op}, {lhs}, {destination})")]
+    EvaluatePair { op: BinaryOperation, lhs: RuntimeValue, destination: Destination },
+    #[k::syntax("#chooseResult({yes}, {no}, {destination})")]
+    ChooseResult { yes: Operand, no: Operand, destination: Destination },
+    #[k::syntax("#extractElement({index}, {destination})")]
+    ExtractElement { index: Int, destination: Destination },
 }
 
 #[k::constructors(sort = Execution, result = k::KResult, internal)]
 pub enum Step {
+    #[k::syntax("#resolveOperand({receiver}, {operand}, {destination}, {activation})")]
+    Resolve {
+        receiver: Receiver,
+        operand: Operand,
+        destination: Destination,
+        activation: Activation,
+    },
     #[k::syntax("#execute({receiver}, {body}, {activation})")]
     Execute {
         receiver: Receiver,
@@ -85,22 +107,38 @@ pub enum Step {
         target: Destination,
         activation: Activation,
     },
-    #[k::syntax(
-        "#prepareCall({receiver}, {name}, {operands}, {values}, {slot}, {next}, {activation})"
-    )]
-    PrepareCall {
+    #[k::syntax("#prepareApplication({receiver}, {operation}, {operands}, {values}, {destination}, {activation})")]
+    Apply {
         receiver: Receiver,
-        name: string::String,
+        operation: OperandApplication,
         operands: Operands,
         values: List<RuntimeValue>,
-        slot: Int,
-        next: Code,
+        destination: Destination,
         activation: Activation,
     },
-    #[k::syntax("#continueCall({slot}, {next}, {activation})")]
+    #[k::syntax("#continueCall({receiver}, {destination}, {activation})")]
     ContinueCall {
-        slot: Int,
-        next: Code,
+        receiver: Receiver,
+        destination: Destination,
+        activation: Activation,
+    },
+    #[k::syntax("#continueExternal({caller}, {callee}, {destination}, {activation})")]
+    ContinueExternal {
+        caller: Receiver,
+        callee: Receiver,
+        destination: Destination,
+        activation: Activation,
+    },
+    #[k::syntax("#nextWhile({condition}, {body}, {next})")]
+    NextWhile { condition: Operand, body: Code, next: Code },
+    #[k::syntax("#nextPreparedWhile({test}, {slot}, {body}, {next})")]
+    NextPreparedWhile { test: Code, slot: Int, body: Code, next: Code },
+    #[k::syntax("#collectResource({caller}, {id}, {resource}, {destination}, {activation})")]
+    CollectResource {
+        caller: Receiver,
+        id: Int,
+        resource: DeclarationId,
+        destination: Destination,
         activation: Activation,
     },
     #[k::syntax("#resumeFrom({id}, {suspension})")]
@@ -111,6 +149,8 @@ pub enum Step {
         ty: ValueType,
         value: RuntimeValue,
     },
+    #[k::syntax("#signalTrap({receiver}, {kind})")]
+    SignalTrap { receiver: Receiver, kind: string::String },
     #[k::syntax("#trapped")]
     Trapped(),
 }
@@ -124,19 +164,17 @@ k::rules! {
     use Step::*;
 
     evaluate_discarded_value: {
-        k: [Execute(receiver, Discard(operand, next), Activation(arguments, locals)), ..], checked, instances,
+        k: [Execute(receiver, Discard(operand, next), activation), ..],
     } => {
-        k: [Evaluate(receiver, ValueOf(operand, StorageOf(receiver, instances), arguments, locals, checked),
-            Ignore(next), Activation(arguments, locals)), ..],
+        k: [Resolve(receiver, operand, Ignore(next), activation), ..],
     };
     discard_value: {
         k: [Evaluate(receiver, Value(_), Ignore(next), activation), ..],
     } => { k: [Execute(receiver, next, activation), ..] };
     evaluate_local_value: {
-        k: [Execute(receiver, SetLocal(slot, operand, next), Activation(arguments, locals)), ..], checked, instances,
+        k: [Execute(receiver, SetLocal(slot, operand, next), activation), ..],
     } => {
-        k: [Evaluate(receiver, ValueOf(operand, StorageOf(receiver, instances), arguments, locals, checked),
-            Assign(slot, next), Activation(arguments, locals)), ..],
+        k: [Resolve(receiver, operand, Assign(slot, next), activation), ..],
     };
     assign_local: {
         k: [Evaluate(receiver, Value(value), Assign(slot, next), Activation(arguments, locals)), ..],
@@ -144,10 +182,9 @@ k::rules! {
         k: [Execute(receiver, next, Activation(arguments, map::update(locals, slot, value))), ..],
     };
     evaluate_condition: {
-        k: [Execute(receiver, Branch(operand, yes, no), Activation(arguments, locals)), ..], checked, instances,
+        k: [Execute(receiver, Branch(operand, yes, no), activation), ..],
     } => {
-        k: [Evaluate(receiver, ValueOf(operand, StorageOf(receiver, instances), arguments, locals, checked),
-            Select(yes, no), Activation(arguments, locals)), ..],
+        k: [Resolve(receiver, operand, Select(yes, no), activation), ..],
     };
     branch_true: {
         k: [Evaluate(receiver, Value(true), Select(yes, _), activation), ..],
@@ -158,34 +195,18 @@ k::rules! {
 
     prepare_function_call: {
         k: [Execute(receiver, Call(name, operands, slot, next), activation), ..],
-    } => { k: [PrepareCall(receiver, name, operands, list::empty(), slot, next, activation), ..] };
-    evaluate_call_argument: {
-        k: [PrepareCall(receiver, name, Arguments::Next(operand, rest), values, slot, next,
-            Activation(arguments, locals)), ..], checked, instances,
     } => {
-        k: [Evaluate(receiver, ValueOf(operand, StorageOf(receiver, instances), arguments, locals, checked),
-            AppendArgument(name, rest, values, slot, next), Activation(arguments, locals)), ..],
-    };
-    append_call_argument: {
-        k: [Evaluate(receiver, Value(value), AppendArgument(name, rest, values, slot, next), activation), ..],
-    } => {
-        k: [PrepareCall(receiver, name, rest, list::concat(values, list::item(value)), slot, next, activation), ..],
-    };
-    enter_function_call: {
-        k: [PrepareCall(receiver, name, Arguments::End(), values, slot, next, activation), ..], image,
-    } => {
-        k: [Execute(receiver, Function(image, name), Activation(values, map::empty())),
-            ContinueCall(slot, next, activation), ..],
+        k: [Resolve(receiver, Expression::Apply(Application::Call(Callee::Script(name), AggregateType::Unit()), operands),
+            Assign(slot, next), activation), ..],
     };
     return_to_function_caller: {
-        k: [Returned(receiver, _, value), ContinueCall(slot, next, Activation(arguments, locals)), ..],
-    } => { k: [Execute(receiver, next, Activation(arguments, map::update(locals, slot, value))), ..] };
+        k: [Returned(_, _, value), ContinueCall(receiver, destination, activation), ..],
+    } => { k: [Evaluate(receiver, Value(value), destination, activation), ..] };
 
     evaluate_return_value: {
-        k: [Execute(receiver, Return(ty, operand), Activation(arguments, locals)), ..], checked, instances,
+        k: [Execute(receiver, Return(ty, operand), activation), ..],
     } => {
-        k: [Evaluate(receiver, ValueOf(operand, StorageOf(receiver, instances), arguments, locals, checked),
-            ReturnToCaller(ty), Activation(arguments, locals)), ..],
+        k: [Resolve(receiver, operand, ReturnToCaller(ty), activation), ..],
     };
     return_value: {
         k: [Evaluate(receiver, Value(value), ReturnToCaller(ty), _), ..],
@@ -194,9 +215,21 @@ k::rules! {
         k: [Execute(receiver, ReturnUnit(), _), ..],
     } => { k: [Returned(receiver, AggregateType::Unit(), ValueData::Unit()), ..] };
     trap_during_evaluation: {
-        k: [Evaluate(_, Trap(), _, _), ..],
-    } => { k: [Trapped(), ..] };
+        k: [Evaluate(receiver, Trap(), _, _), ..],
+    } => { k: [SignalTrap(receiver, "integer-trap"), ..] };
+    record_trap: {
+        k: [SignalTrap(receiver, kind), ..], instance_events,
+    } => {
+        k: [Trapped(), ..],
+        instance_events: list::concat(instance_events, list::item(Event::Trap(receiver, kind))),
+    };
     unwind_failed_call: {
         k: [Trapped(), ContinueCall(_, _, _), ..],
+    } => { k: [Trapped(), ..] };
+    unwind_failed_external_call: {
+        k: [Trapped(), ContinueExternal(_, _, _, _), ..],
+    } => { k: [Trapped(), ..] };
+    unwind_failed_constructor: {
+        k: [Trapped(), CollectResource(_, _, _, _, _), ..],
     } => { k: [Trapped(), ..] };
 }

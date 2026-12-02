@@ -42,19 +42,116 @@ The case IDs below refer to the [native compiler diagnostic flow](../typecheck/d
 
 | Area | Observed behavior | Review question |
 | --- | --- | --- |
-| Function visibility | A script can typecheck with a call to a function declared later in the same module. Wasm codegen reports a missing callable in `codegen/forward-function-call`. | The [language spec](../../../docs/language-spec.md#function-visibility) gives functions module-wide visibility. Registering callable identities before lowering bodies would make declaration order immaterial and would also give a route for recursion. |
-| Effect handler scope | A handler can typecheck when assigning to an enclosing local. Codegen reports an unknown name in `codegen/assignment-unknown-name`. The [handler lowering](../../../starstream-to-wasm/src/lib.rs) constructs a fresh locals map and currently has a TODO for access to enclosing locals and globals. | Decide capture semantics, including whether writes affect the calling frame, and make the static and dynamic behavior agree. |
+| Function visibility | A script can typecheck with a call to a function declared later in the same module. Wasm codegen reports a missing callable in `codegen/forward-function-call`. The pinned compiler also reports a missing callable for the [recursive local binding case](../interpret/kink/source-execution/README.md#tuple-bindings-and-recursive-frames), which has a separate KRS result witness. | The [language spec](../../../docs/language-spec.md#function-visibility) gives functions module-wide visibility. Registering callable identities before lowering bodies would make declaration order immaterial and would also give a route for recursion. |
+| Effect handler scope | Typechecking accepts reads and writes of enclosing locals in handlers. Codegen reports an unknown name for both operations because handler lowering constructs a fresh locals map. [Read reproducer](../typecheck/diagnostics-kink/cases/codegen/handler-outer-read.star) · [Write reproducer](../typecheck/diagnostics-kink/cases/codegen/assignment-unknown-name.star) | Decide capture semantics, including whether writes affect the calling frame, and make the static and dynamic behavior agree. |
 | Effects across the ABI | `codegen/imported-effect-handler` typechecks with the standard `TokenReleased` effect, then lowering reports an unknown handler. `component/option-effect-return` reaches component encoding with a flattened signature that disagrees with the declared effect result. | Decide which effects, handlers, and signatures are supported across component boundaries and where unsupported forms should be diagnosed. |
-| UTXO constructor control | `component/resume-in-constructor` accepts `resume` inside a constructor during typechecking. Component validation later reports a tail-call result type mismatch. | Specify where a saved continuation must exist and whether `resume` can appear in a constructor at all. A constructor starts an execution, while resumption uses a continuation saved at a prior yield. |
-| Resource methods and separate contracts | Generic `Token.detach` typechecks but lacks a callable in `codegen/generic-token-detach`. Passing an imported concrete UTXO to a function taking `Utxo` in a separately built contract lacks an upcast in `codegen/cross-contract-upcast`. | Decide which resource operations and coercions are supported across the host and contract boundaries. |
+| UTXO constructor control | The pinned native checker accepts `resume` in a constructor. Component validation reports a tail-call result type mismatch. The KRS checker rejects the same source. The guest witness confirms that a unit method resumes the continuation saved at an earlier yield. [Native diagnostic](../typecheck/diagnostics-kink/snapshots/diagnostics/component/resume-in-constructor.json) · [KRS witnesses](../typecheck/kink/resume-scope/README.md) | Report the missing suspended continuation at the source boundary in the native compiler. |
+| UTXO ABI error recovery | A failed implementation leaves its storage scope active in the pinned checker. An unrelated helper can resolve a storage name and skip its E0001 diagnostic. Supplying the missing method brings E0001 back without changing the helper. KRS reports E0001 in both inputs. [Pinned snapshot and KRS witnesses](../typecheck/kink/upstream/diagnostics/utxo-abi-recovery/scope-isolation/README.md) | Restore declaration scope on both success and failure. The original four-diagnostic fixture separately agrees on code order. |
+| Repeated UTXO storage names | The pinned parser preserves each storage section in member order. Typechecking accepts fields with the same name and resolves each callable against the fields visible at its declaration. Component validation rejects the repeated field name in the exported storage record. [Resource declaration evidence](../syntax/kink/resource-declarations/README.md) | Decide whether to reject the second declaration during checking or define distinct persistent identities and their ABI names. |
+| Script-local UTXO cleanup | A script creates a UTXO, reads two storage fields through methods, and resumes it to retirement. KRS observes return value `12` and a retired instance. The native observer reaches its cleanup check and reports a populated resource table. The equivalent externally driven field and method checks agree. [Ordered storage and cleanup comparison](../interpret/kink/source-execution/README.md#ordered-utxo-storage) | Identify the native table entries that remain after the script and determine their ownership and lifetime. |
+| Resource methods and separate contracts | Generic `Token.detach` typechecks, and Wasm generation reports a missing callable. KRS executes that source with a hydrated token, runs the declared callback, and detaches the token. Passing an imported concrete UTXO to a function taking `Utxo` in a separately built contract lacks an upcast in `codegen/cross-contract-upcast`. [Generic detach witness](../interpret/kink/tokens/generic-detach/README.md) | Decide which resource operations and coercions are supported across the host and contract boundaries. |
 | ABI name collisions | `component/duplicate-export-name` compiles two distinct Starstream names that both become `foo-bar`. Component metadata validation rejects the duplicate export. | Validate collisions at the WIT naming boundary and attribute the diagnostic to both source declarations. |
-| Boolean ordering | In the [truth table](../../../docs/language-spec.md#truth-tables), the `false, false` row gives false for `<=`. KRS uses ordinary Boolean ordering and the Wasm compiler lowers it to unsigned less-than-or-equal. | Correct the table to say `false <= false` is true. |
+| Boolean ordering | The pinned truth table gives true for `false <= false`. Checked source execution now agrees with Wasmtime for all four Boolean operand pairs under each ordering operator and verifies event order across effectful operands. [Truth table](../../../docs/language-spec.md#truth-tables) | [Locked source execution](../interpret/kink/source-execution/kink.lock) |
 | Compound script results | Returning `Option<i64>` or `Result<i64, bool>` can typecheck and then panic in [component result storage lowering](../../../starstream-to-wasm/src/component_abi.rs). The diagnostic audit records why the earlier lowering error is unavailable to the user. | Decide the supported result shapes and have the compiler implement their ABI lowering or emit a source diagnostic. |
-| Unreachable tail after return | Typechecking accepts the program. Native Wasm code generation panics when it tries to emit the tail of a block already terminated by `return`. The KRS result is `42` and the tail division by zero is unreachable. [Case](../interpret/kink/fixtures/execution/return-unreachable-tail.star) · [Native snapshot](../integration/kink/snapshots/native-defect/native-defect-return-unreachable-tail.json) | Keep a terminated basic block out of subsequent code generation. |
-| Scalar name pattern | Typechecking binds the catch-all name `remaining`. Native Wasm code generation reports `unknown name remaining`; KRS reads the matched value and returns `39`. [Case](../interpret/kink/fixtures/execution/scalar-pattern-binding.star) · [Native snapshot](../integration/kink/snapshots/native-defect/native-defect-scalar-pattern-binding.json) | Install the pattern binding in the code generator's arm-local environment. |
+| Empty aggregate declarations | The native checker and KRS accept the [declarations fixture](../typecheck/kink/fixtures/aggregate-declarations.star). Native component encoding fails with `record type must have at least one field` for `struct Empty {}` and `variant type must have at least one case` for `enum Empty {}`, even if the script never uses the type. An empty payload on a variant with a name works for both tuple and record forms. | Define how unused empty declarations should affect component generation and how any unsupported use should be diagnosed. |
+| Token transaction boundary | The native proving harness and interleaver produce token inputs, outputs, and ownership. The public ledger transaction format omits those fields and its proof verifier supplies empty token lists. [Token replay evidence](../integration/kink/token-replay/README.md) · [Ledger verifier](../../../starstream-ledger/src/client/runtime/transaction_proof.rs#L225) | Carry the token statement through the public ledger interface once the native ledger publishes that contract. |
+| Unreachable tail after return | Typechecking accepts the program. Native Wasm code generation panics when it tries to emit the tail of a block already terminated by `return`. The KRS result is `42` and the tail division by zero is unreachable. [Paired evidence](../interpret/kink/source-execution/README.md#early-return) | Keep a terminated basic block out of subsequent code generation. |
+| Scalar name pattern | Typechecking binds the catch-all name `remaining`. Native Wasm code generation reports `unknown name remaining`. KRS reads the matched value and returns `39`. [Paired evidence](../interpret/kink/source-execution/README.md#scalar-matches) | Install the pattern binding in the code generator's arm-local environment. |
+| Empty match after a record-capable expression | Four native cases consume the empty braces as an initializer and then require a separate pair of match-arm braces. KRS parses the same braces as the empty arm list. A grouped integer empty match reaches native exhaustiveness checking. [Parser cases and controls](../syntax/kink/nested-expressions/README.md) | Specify which brace pair belongs to the scrutinee when the record initializer and match arm list are both permitted. |
+| ABI narrowing and linear method use | Both checkers reject the original second direct call with the E0049 family, including direct calls in mutually exclusive nested branches. Separate narrowings and grouped receiver calls have locked acceptance controls. Aliases and mixed arity-error precedence remain open. [Original KINK case](../typecheck/kink/upstream/diagnostics/abi-narrowing/README.md) | Specify how the lexical one-call rule applies to aliases and continuation-changing methods. |
+| Application event ownership | Moving one event declaration between ABIs changes the namespace of all four native token emissions. The earlier checked graph lost that owner. The checked declaration and guest trace now preserve it, and the original token fixture has an ABI-qualified locked comparison. [Observed event identity](../integration/kink/token-callbacks/event-identity/README.md) | Keep source event ownership in the checked graph and project component spelling at the observation boundary. |
+| Unhandled effect and native store reuse | A trapped call leaves one native effect frame. A second call in the same native store is refused even when the observer clears that frame. KRS unwinds its scope and stops the pending invocation sequence. Separate fresh invocations agree. [Host failure comparison](../integration/kink/host-failure/README.md) | Specify host callbacks into active guest frames and decide which observations belong to native store lifetime. |
 
 Library order in component linking was made deterministic during the diagnostic pass. The stable order fixes which dependency an incompatible-library diagnostic names.
-The open tooling findings have focused reproducers for [file-backed source inputs](kink-file-backed-source-inputs.md), [contextual `test`](krs-contextual-test-keyword.md), [definedness guards](kink-condition-flips-definedness.md), [Boolean guards](kink-condition-flips-boolean-guards.md), [unreduced mutant applications](kink-event-flips-open-application.md), and [serial coverage replays](kink-coverage-parallelism.md).
+The open tooling findings have focused reproducers for [file-backed source inputs](kink-file-backed-source-inputs.md), [contextual `test`](krs-contextual-test-keyword.md), [single-run checker results](krs-run-search-unit-enum.md), [definedness guards](kink-condition-flips-definedness.md), [Boolean guards](kink-condition-flips-boolean-guards.md), [unreduced mutant applications](kink-event-flips-open-application.md), [serial coverage replays](kink-coverage-parallelism.md), [native projected end values](kink-projected-end-values.md), and [grammar ranking edits that change the parsed term](../syntax/kink/nested-expressions/KINK-GRAMMAR-RANKING.md).
+
+### Native declaration recovery panic
+
+The native graph checker panics when a dependency registers a record, then fails to register another declaration's signature, and the importer successfully uses the record.
+The locked reproducer pairs the panic at target `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a` with an independent KRS witness on the same files. The inventory baseline `80e891c0d21f80b9ed3238650313df4a4cfa03c6` compiler sources also reproduced the panic. [Reproducer and lock](../typecheck/kink/name-resolution/module-signatures/panic/) · [Compiler declaration and body passes](../../../starstream-compiler/src/typecheck/infer.rs#L627)
+
+Run from `semantics/starstream-krs` with the native oracle built.
+
+```sh
+cargo build --offline --locked -p starstream-krs --features native-oracle --bin starstream-native-oracle
+
+bun --eval '
+const helper = "struct Kept { x: i64 }\nfn broken() -> Missing { 0 }\n";
+const main = "contract;\nimport { Kept } from \"./helper.star\";\nscript fn run() -> i64 { let kept = Kept { x: 1 }; kept.x }\n";
+const bytes = (source) => ({ $hex: Buffer.from(source).toString("hex") });
+console.log(JSON.stringify({
+  protocol: "kink-implementation/6",
+  inputs: {
+    workspace: true, entry_path: "main.star", source: bytes(main),
+    fixture_paths: ["helper.star"], fixture_sources: [bytes(helper)],
+  },
+}));
+' | target/debug/starstream-native-oracle --graph-check
+```
+
+The observer exits 101 at `starstream-compiler/src/typecheck/infer.rs:733`, where the checker asserts that the typed definitions map is empty after assembling the importer.
+The displayed unused entry is the dependency's typed struct `Kept`.
+The declaration-error return preserves the dependency's partially registered exports and leaves typed definitions in the inferencer, which is reused by the next module.
+KRS preserves the `Kept` binding for the importer, records the dependency's E0011 diagnostic, and retains the successful importer body for recovery. The graph withholds its normal checked artifact after the error.
+
+### Enclosing locals in effect handlers
+
+The pinned source checker accepts the original immutable enclosing read. Its Wasm lowerer reports `unknown name value` at bytes 174–179. The KRS guest executes the same source, returns the captured value, emits `7`, and closes the handler scope. The locked pair records both observations. Separate mutations check the owner activation and forwarding through a nested handler. [Source-derived capture corpus](../interpret/kink/source-handler-capture/README.md)
+
+The same lowering failure also applies to an enclosing handler's explicit argument. The KRS guest binds the argument separately from the inner handler's parameter and emits `14` and `11`. Removing only the capture gives equal native and KRS events `3` and `11`. [Nested handler argument corpus](../interpret/kink/source-handler-capture/nested-formal/README.md)
+
+Native source checking also accepts a mutable read after a subject write, a handler write to an enclosing local, and a nested read before the outer handler returns. Native lowering fails on the enclosing name in all three probes. The cases distinguish registration-time values, copy and write-back, and shared locations. None supplies a native execution result for choosing the mutation semantics. [Static capture cases](../typecheck/kink/upstream/diagnostics/handler-capture/README.md)
+
+### ABI narrowing charged to a shadowed name
+
+The pinned compiler reports E0049 when an inner alias shadows an outer narrowed receiver and calls through another original argument. In the different-ABI case, the diagnostic names ABI `A` at a call resolved to `B::baz`. Renaming only the inner alias makes the pinned compiler accept both programs. The KRS checked witnesses retain each receiver's binding and ABI identity. Two direct calls through the same outer receiver still reject in both checkers. [Original cases and controls](../typecheck/kink/upstream/diagnostics/abi-values/shadowing/README.md)
+
+A separate same-handle control reaches the same checked receiver through two alias spellings. The pin accepts one and emits E0049 for the other. Both checkers accept a single inherited call site or a fresh narrowing in a loop and reject a second direct call site, even in a constant-false loop. These outcomes establish a lexical call-site check. Alias consumption and validity across loop iterations remain open. [ABI usage controls](../typecheck/kink/upstream/diagnostics/abi-values/usage-policy/README.md)
+
+### Native nested Option pattern specialization
+
+The native compiler reproduces this defect candidate at both the inventory baseline
+`80e891c0d21f80b9ed3238650313df4a4cfa03c6` and the target
+`87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`.
+The pinned compiler accepts a parameter annotated `Option<Option<bool>>` and an outer match whose `Some` arm ignores its payload.
+The following control binds both payloads and uses the inner one as a Boolean.
+
+```star
+script fn run(value: Option<Option<bool>>) -> bool {
+    match value {
+        Option::None => { false },
+        Option::Some(nested) => {
+            match nested {
+                Option::None => { false },
+                Option::Some(flag) => { flag },
+            }
+        },
+    }
+}
+```
+
+The native checker rejects with `GeneralMismatch` (`E0008`), reporting that `false` has type `bool` and `flag` has type `Option<bool>`.
+The KRS checker scratch control completed under exhaustive final search with the outer field bound as `Option<bool>` and the inner field bound as `bool`.
+The native pattern checker reads the constructor's parameter and result types directly from the prelude namespace. The prelude records generic parameters on each constructor, and expression lookup freshens them before unification. The pattern lookup is a candidate source of the specialization error. [Native baseline](native-baseline.toml) · [Pattern inference](../../../starstream-compiler/src/typecheck/infer.rs#L1961) · [Prelude constructors](../../../starstream-compiler/src/typecheck/builtins.rs#L218)
+
+### Native code generation for package-qualified runtime calls
+
+At target `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`, the native checker accepts
+`runtime context::cardano::blockHeight()` after `import context from starstream:std;`.
+Native component compilation reports `no callable found for function 0`.
+The same failure occurs for a package-qualified Ledger call with a record argument.
+
+```star
+import context from starstream:std;
+import { PublicKey } from starstream:std/ledger;
+script fn first() {
+    runtime context::ledger::assert_transaction_signed_by(PublicKey { dummy: 17 });
+}
+```
+
+The Ledger compile error reports `no callable found for function 2`. Both KRS
+checked artifacts retain their WIT targets. The stage comparison covers name and
+type resolution, and the code-generation failures remain open. [WIT package cases](../typecheck/kink/name-resolution/wit-packages/README.md)
 
 ### Source spans across the parser boundary
 
@@ -67,20 +164,42 @@ Native Starstream's `parse_module` attaches a module identity and source range t
 For diagnostics across independently run stages, expose source byte ranges keyed by node identity or path in the returned term and retain that association when exporting an AST cell.
 Keep positions in the parse result or a source-map sidecar so the same term can also be compared for syntax independently of source position.
 
+### Disclosure warnings accompany checker errors
+
+The original `warning_and_error_are_both_returned` input reports W0001 for disclosing already-public storage before E0045 rejects a private assignment to that storage. Both KRS checker entry points retain the warning alongside the rejection. The locked native comparison agrees on the phase, module and order. Byte ranges and rendered source labels remain open. [Warning corpus](../typecheck/kink/upstream/diagnostics/disclosure-warnings/README.md) · [Native snapshot](../../../starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__warning_and_error_are_both_returned.snap) · [Source-origin request](krs-typed-source-origins.md)
+
+### Component export spelling collisions
+
+The pinned checker accepts the existing fixture with two ABIs that both define `value` on the same UTXO. Appending an inert `script fn run() -> i64 { 0 }` to exercise the native component produces `duplicate export name m#[method]utxo.value already defined` during Wasm validation. KRS separately indexes both implementation bodies under a shared resource-and-method key. The typed yield handoff under review addresses imported declaration identity and method order. Exposing overlapping method names needs its own execution decision. [Original checker control](../typecheck/kink/upstream/diagnostics/batched/cases/distinct-abi-method-scopes.star)
+
+The pinned native compiler accepts the coordinators `fooBar` and `foo_bar` and emits two core function exports with the spelling `foo-bar`. Its component metadata decoder rejects that spelling with zero source labels. The locked interface plan rejects the same spelling and attributes it to both checked declarations. Byte origins remain unavailable at this boundary. [Component spelling corpus](../typed-ast/kink/component-exports/README.md) · [Interface plan](../typed-ast/kink/component-exports/interface-plan/README.md)
+
+### Imported UTXO declarations with the same name
+
+Two qualified imports can each refer to a declaration named `Counter`. The checked graph preserves the module of each constructor and method. The guest calls both and emits `75`. Pinned native component encoding panics while inserting the second imported interface. The exact original single-owner fixture and two qualified controls agree with native execution. A bare hidden constructor reports its missing namespace before method lookup or call arity. [Qualified UTXO corpus](../interpret/kink/graph/qualified-utxo/README.md) · [Receiver diagnostics](../typecheck/kink/name-resolution/qualified-receiver-diagnostics/README.md)
+
+### Effect handler binder names
+
+A handler written `with Ask(value)` receives the argument in its own `value` binding. The locked control emits the handler value `11` and then the enclosing value `7` in both runtimes. Renaming the effect signature formal from `value` to `input` leaves the KRS events and scope cleanup the same. The pinned native checker accepts the renamed source, and native code generation reports `unknown name value`. Reads and writes of an uncopied enclosing local remain a separate capture decision. [Handler binder corpus](../interpret/kink/handler-binders/README.md)
+
+Capture checks retain the enclosing lexical place, type, visibility, and mutability through static validation. Seven invalid controls agree with the pinned checker. A separate probe confirms that the disclosure error precedes the incompatible type for a private assignment to a public captured local. Two shadowing controls publish a checked graph. Seven well-typed captures have an explicit KRS artifact refusal. The pinned typed AST names the enclosing variable, and native code generation has no corresponding runtime capture. [Handler capture corpus](../typecheck/kink/upstream/diagnostics/handler-capture/README.md)
+
+### Effect signatures across the component boundary
+
+The exact `TokenReleased` handler opens and closes a scope for the imported WIT identity in KRS. The pinned compiler accepts the source but fails during code generation. The original effect returning `Option<i64>` reaches native component validation, where the declared import signature and the core Wasm signature disagree. KRS raises the effect and traps when no handler is active. A separate handled control resumes with `Some(42)` at `Option<i64>` and emits `42`. [Paired effect corpus](../interpret/kink/effect-signatures/README.md)
+
 ### Numeric lexing
 
-K's built-in `Int` scanner matches an optional sign and chooses tokens before consulting the source grammar.
-On `7-2`, it emits `7` followed by `-2`. KRS rejects the resulting stream, while the native compiler and Wasmtime return `5`.
-At the beginning of an expression, the same scanner admits `+1` as an integer. KRS accepts the script, while the native parser rejects its leading plus. [Compact subtraction](../syntax/kink/fixtures/compact-subtract.star) · [Leading plus](../syntax/kink/fixtures/leading-plus-literal.star)
-
-KRS needs a way to use an unsigned magnitude token in the program grammar while retaining signed `Int` notation in generated rules and typed data.
-Acceptance for that change should include compact and spaced binary operators, direct and parenthesized negation, unsigned negative zero, and source rejection of unary plus.
+The former signed integer scanner rejected compact subtraction such as `7-2` and accepted unary `+1`, which the native parser rejects.
+The syntax package now uses unsigned integer tokens for decimal and radix magnitudes. The grammar parses the `-` as subtraction or constructs a negation node according to its position.
+The KINK corpus compares nine parser acceptance results and four ASTs against the native parser. It covers compact arithmetic, negative zero, radix literals, and rejection of unary plus and signed patterns. [Lexing corpus](../syntax/kink/lexing/FLOW.toml)
 
 ## Semantic coverage still missing
 
 - Source grammar, name resolution, width inference, disclosure, visibility, and static resource capabilities need independent KRS witnesses.
 - The canonical evaluator covers a slice of typed scalar operations and control flow. Compound values, loops, and the remaining arithmetic and control rules need compositional checks.
-- Resource and host work includes borrowing, tokens, resumable effects, host rejection and re-entry, and state after failure.
+- Resource and host work includes borrowing, tokens, resumable effects, and host rejection and re-entry.
+- On the transaction path, a trap ends assembly and the guest retains a diagnostic prefix. The native host still has completed application events in the failed store. Both clients can reload the original inputs from persistent snapshots. [Trap comparison](../integration/kink/handoffs/README.md#guest-invocation-and-ledger-client)
 - Modules and ABI work includes linked contracts, arbitrary declared interfaces, and compound values at the component boundary. Persistent ownership, transaction commitment, and proofs belong to the ledger design.
 
 ## Machine layout

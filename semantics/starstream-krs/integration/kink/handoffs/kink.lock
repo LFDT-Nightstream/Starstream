@@ -1,0 +1,481 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:transaction"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "checked/workspace"
+view = "component-interface"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2507b1b97bb5b05adce85a10b495d5802d0edc5ac43fe66465be517792c9eeb5"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "transaction/continue-a"
+view = "component-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "transaction/continue-b"
+view = "component-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "transaction/trap-after-update"
+view = "component-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "transaction/bad-export"
+view = "component-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "checked/workspace"
+view = "transaction-handoff"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "checked/workspace"
+view = "transaction-effects"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "checked/workspace"
+view = "transaction-instance-trace"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/continue-a"
+view = "transaction-handoff"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3caae942902c7d9efab210bad59849f1bc892a6d7bb0ca145ff0da7b2c7d446"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/continue-a"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "c3caae942902c7d9efab210bad59849f1bc892a6d7bb0ca145ff0da7b2c7d446"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/continue-a"
+view = "transaction-instance-trace"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "c3caae942902c7d9efab210bad59849f1bc892a6d7bb0ca145ff0da7b2c7d446"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/continue-b"
+view = "transaction-handoff"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "75d0e38192cc0ed1b0eb614fd36a4fc361dbbf36ef204a64620c9312c13b5c11"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/continue-b"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "75d0e38192cc0ed1b0eb614fd36a4fc361dbbf36ef204a64620c9312c13b5c11"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/continue-b"
+view = "transaction-instance-trace"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "75d0e38192cc0ed1b0eb614fd36a4fc361dbbf36ef204a64620c9312c13b5c11"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/trap-after-update"
+view = "transaction-handoff"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8df59e5195410b7fb762a8ad7ad678e7219ce08f050206d92bdf0ca0fc6ce9f6"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/trap-after-update"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "8df59e5195410b7fb762a8ad7ad678e7219ce08f050206d92bdf0ca0fc6ce9f6"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/trap-after-update"
+view = "transaction-instance-trace"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8df59e5195410b7fb762a8ad7ad678e7219ce08f050206d92bdf0ca0fc6ce9f6"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/bad-export"
+view = "transaction-handoff"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "826484d986023e2ed4dd6586f57304e146bb46dbdbb491c405f67a0c4dfa17c1"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/bad-export"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "826484d986023e2ed4dd6586f57304e146bb46dbdbb491c405f67a0c4dfa17c1"
+
+[[compare.verdict]]
+implementation = "native-transaction-handoff"
+program = "transaction/bad-export"
+view = "transaction-instance-trace"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "826484d986023e2ed4dd6586f57304e146bb46dbdbb491c405f67a0c4dfa17c1"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "checked/workspace"
+view = "transaction-effects"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "checked/workspace"
+view = "transaction-instance-trace"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/continue-a"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "c3caae942902c7d9efab210bad59849f1bc892a6d7bb0ca145ff0da7b2c7d446"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/continue-a"
+view = "transaction-instance-trace"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "c3caae942902c7d9efab210bad59849f1bc892a6d7bb0ca145ff0da7b2c7d446"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/continue-b"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "75d0e38192cc0ed1b0eb614fd36a4fc361dbbf36ef204a64620c9312c13b5c11"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/continue-b"
+view = "transaction-instance-trace"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "75d0e38192cc0ed1b0eb614fd36a4fc361dbbf36ef204a64620c9312c13b5c11"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/trap-after-update"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "8df59e5195410b7fb762a8ad7ad678e7219ce08f050206d92bdf0ca0fc6ce9f6"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/trap-after-update"
+view = "transaction-instance-trace"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8df59e5195410b7fb762a8ad7ad678e7219ce08f050206d92bdf0ca0fc6ce9f6"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/bad-export"
+view = "transaction-effects"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "826484d986023e2ed4dd6586f57304e146bb46dbdbb491c405f67a0c4dfa17c1"
+
+[[compare.verdict]]
+implementation = "krs-composed-transaction"
+program = "transaction/bad-export"
+view = "transaction-instance-trace"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "826484d986023e2ed4dd6586f57304e146bb46dbdbb491c405f67a0c4dfa17c1"
+
+[[compare.verdict]]
+implementation = "verify-native-replay"
+program = "checked/workspace"
+view = "native-replay"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "verify-native-replay"
+program = "transaction/continue-a"
+view = "native-replay"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3caae942902c7d9efab210bad59849f1bc892a6d7bb0ca145ff0da7b2c7d446"
+
+[[compare.verdict]]
+implementation = "verify-native-replay"
+program = "transaction/continue-b"
+view = "native-replay"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "75d0e38192cc0ed1b0eb614fd36a4fc361dbbf36ef204a64620c9312c13b5c11"
+
+[[compare.verdict]]
+implementation = "verify-native-replay"
+program = "transaction/trap-after-update"
+view = "native-replay"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "verify-native-replay"
+program = "transaction/bad-export"
+view = "native-replay"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "composed-transaction-effects"
+program = "transaction/continue-a"
+verdict = "holds"
+classes = [["krs-composed-transaction", "native-transaction-handoff"]]
+
+[[compare.check]]
+check = "composed-transaction-trace"
+program = "transaction/continue-a"
+verdict = "holds"
+classes = [["krs-composed-transaction", "native-transaction-handoff"]]
+
+[[compare.check]]
+check = "composed-transaction-effects"
+program = "transaction/continue-b"
+verdict = "holds"
+classes = [["krs-composed-transaction", "native-transaction-handoff"]]
+
+[[compare.check]]
+check = "composed-transaction-trace"
+program = "transaction/continue-b"
+verdict = "holds"
+classes = [["krs-composed-transaction", "native-transaction-handoff"]]
+
+[[compare.check]]
+check = "composed-transaction-effects"
+program = "transaction/trap-after-update"
+verdict = "holds"
+classes = [["krs-composed-transaction", "native-transaction-handoff"]]
+
+[[compare.check]]
+check = "composed-transaction-effects"
+program = "transaction/bad-export"
+verdict = "holds"
+classes = [["krs-composed-transaction", "native-transaction-handoff"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-component-interface"
+view = "component-interface"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "native-transaction-handoff"
+view = "transaction-handoff"
+required = true
+compared = 4
+agreeing = 4
+
+[[compare.view]]
+implementation = "native-transaction-handoff"
+view = "transaction-effects"
+required = false
+compared = 4
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-transaction-handoff"
+view = "transaction-instance-trace"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-composed-transaction"
+view = "transaction-effects"
+required = false
+compared = 4
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-composed-transaction"
+view = "transaction-instance-trace"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "verify-native-replay"
+view = "native-replay"
+required = true
+compared = 2
+agreeing = 2
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "component-interface"
+implementation = "native-component-interface"
+equal = 1
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "transaction-handoff"
+implementation = "native-transaction-handoff"
+equal = 4
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "native-replay"
+implementation = "verify-native-replay"
+equal = 2
+different = 0
+pending = 0

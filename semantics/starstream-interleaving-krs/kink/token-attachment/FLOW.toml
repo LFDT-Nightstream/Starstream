@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-attach" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "attachment-transition"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "native-quint-attachment"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "attachment-transition", required = true }]

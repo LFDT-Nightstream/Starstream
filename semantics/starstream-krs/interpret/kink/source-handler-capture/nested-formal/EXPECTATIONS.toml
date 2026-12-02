@@ -1,0 +1,27 @@
+[[pattern]]
+id = "nested-handler-captures-enclosing-formal"
+programs = ["generated/nested-formal.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal.star", 0)),
+    # declaredAbiEvent ("nested-formal.star", "Effects", "Log"), ListItem(14)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal.star", 0)),
+    # declaredAbiEvent ("nested-formal.star", "Effects", "Log"), ListItem(11)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "nested-handler-uses-own-formal"
+programs = ["generated/nested-formal-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal-control.star", 0)),
+    # declaredAbiEvent ("nested-formal-control.star", "Effects", "Log"), ListItem(3)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal-control.star", 0)),
+    # declaredAbiEvent ("nested-formal-control.star", "Effects", "Log"), ListItem(11)))
+</applicationEvents>
+'''

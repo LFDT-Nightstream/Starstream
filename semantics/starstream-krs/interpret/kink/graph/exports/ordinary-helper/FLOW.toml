@@ -1,0 +1,29 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/cases/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "run-export-lookup"
+kind = "end"
+domain = ["generated/cases/run-export.toml"]
+compare = ["outcome", "reason", "guest_outcome"]
+
+[[projection]]
+name = "ordinary-helper-export-refusal"
+kind = "accepts"
+domain = ["generated/cases/ordinary-add-is-private.toml"]
+
+[[implementation]]
+name = "native-ordinary-helper-exports"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations"]
+views = [
+    { projection = "run-export-lookup", required = true },
+    { projection = "ordinary-helper-export-refusal", required = true },
+]

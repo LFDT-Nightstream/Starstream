@@ -1,0 +1,51 @@
+{
+  "cells": {
+    "loaded_inputs": [
+      {
+        "Loaded": {
+          "index": 0,
+          "count": 20
+        }
+      },
+      {
+        "Loaded": {
+          "index": 1,
+          "count": 40
+        }
+      }
+    ],
+    "guest": {
+      "Trapped": {
+        "buffered_events": [
+          {
+            "Application": {
+              "abi": "counter-api",
+              "name": "updated",
+              "amount": 13
+            }
+          }
+        ],
+        "reloaded_inputs": [
+          {
+            "Loaded": {
+              "index": 0,
+              "count": 20
+            }
+          },
+          {
+            "Loaded": {
+              "index": 1,
+              "count": 40
+            }
+          }
+        ]
+      }
+    },
+    "trace": {
+      "Unavailable": {
+        "reason": "native client returned before trace collection. Failed-store getter: wasm trap: cannot enter component instance"
+      }
+    }
+  },
+  "end": "final"
+}

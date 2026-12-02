@@ -1,0 +1,237 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "original-effect-raise-params"
+file = "starstream-to-wasm/tests/inputs/effect_raise_params.star"
+
+[[program]]
+id = "original-effect-outer-handler"
+file = "starstream-to-wasm/tests/inputs/effect_outer_handler.star"
+
+[[program]]
+id = "effect-signature-forms"
+text = """
+abi Effects {
+    effect Nothing();
+    effect Notice(point: i64);
+    effect Flag() -> bool;
+    effect Replace(previous: i64, pub changed: bool, units: u64) -> (i64, bool);
+}
+"""
+
+[[program]]
+id = "effect-signature-public-formals"
+text = """
+abi Effects {
+    effect Leading(pub first: i64, last: bool,);
+    effect Trailing(first: i64, pub last: pkg::Result<bool>,) -> ();
+    effect All(pub first: bool, pub last: (u32, i64)) -> pkg::Value<u64>;
+}
+"""
+
+[[program]]
+id = "effect-signature-interleaved"
+text = """
+abi effect {
+    event event(pub count: u32, flag: bool);
+    effect effect(input: pkg::Item<u64>, ready: bool) -> pkg::Output<u32>;
+    fn record(input: (u32, bool)) -> u64;
+    effect done();
+}
+"""
+
+[[program]]
+id = "emit-qualified-empty"
+text = "script fn check() { emit Events::Ping(); }"
+
+[[program]]
+id = "emit-qualified-heterogeneous"
+text = "script fn check() { emit package::Events::Log(1, false, (2, true), input, helper(3),); }"
+
+[[program]]
+id = "emit-qualified-contextual"
+text = "script fn check() { emit script :: event :: effect(3 < 4); }"
+
+[[program]]
+id = "qualified-emit-tail-fz-3bf85b43"
+text = "script fn announce() -> () { emit package::Events::Log(0, false, (0, true), helper(0),) }"
+
+[[program]]
+id = "raise-runtime-heterogeneous"
+text = """
+script fn check() {
+    raise package::Effects::Replace((3, false), 4, true,);
+    runtime context::Runtime::Apply(2, false, (3, true),);
+}
+"""
+
+[[program]]
+id = "handler-scalar-patterns"
+text = "script fn check() { try {} with Effects::Reply(_, true, 42, (), flag) {} }"
+
+[[program]]
+id = "handler-structural-patterns"
+text = """
+script fn check() {
+    try { raise package::Effects::Reply(); }
+    with package::Effects::Reply((left, right), Some(value), Box { key, field: nested, same: same }) {
+        emit Events::Log(left, nested);
+    }
+    with Effects::Done() {}
+}
+"""
+
+[[program]]
+id = "handler-nested-scopes"
+text = """
+script fn check() {
+    try {
+        try { raise Effects::Reply(); } with Effects::Reply() { 3 }
+    } with Effects::Done() {}
+    emit Events::Done();
+}
+"""
+
+[[program]]
+id = "handler-qualified-and-empty-patterns"
+text = "script fn check() { try {} with Effects::Reply(Tag::Ready, Empty(), Box {}) {} }"
+
+[[program]]
+id = "try-without-handlers"
+text = "script fn check() { try {} try { emit Events::Done(); } }"
+
+[[program]]
+id = "handler-trailing-binding-separator"
+text = "script fn check() { try {} with Effects::Reply(value,) {} }"
+
+[[program]]
+id = "handler-trailing-structural-separators"
+text = "script fn check() { try {} with Effects::Reply((left, right,), Some(value,), Box { key, },) {} }"
+
+[[program]]
+id = "invalid-effect-return"
+text = "abi Effects { effect Reply() ->; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-effect-missing-parameter-type"
+text = "abi Effects { effect Reply(value:); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-effect-repeated-separator"
+text = "abi Effects { effect Reply(a: i64,, b: bool); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-effect-postfix-public-formal"
+text = "abi Effects { effect Reply(value pub: i64); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-effect-missing-semicolon"
+text = "abi Effects { effect Reply() event Done(); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-emit-incomplete-name"
+text = "script fn check() { emit Events::(); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-emit-missing-comma"
+text = "script fn check() { emit Events::Log(1 true); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-emit-repeated-comma"
+text = "script fn check() { emit Events::Log(1,, true); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-emit-field-callee"
+text = "script fn check() { emit Events.Log(1); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-missing-parentheses"
+text = "script fn check() { try {} with Effects::Reply {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-typed-binding"
+text = "script fn check() { try {} with Effects::Reply(a: bool) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-public-binding"
+text = "script fn check() { try {} with Effects::Reply(pub value) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-missing-comma"
+text = "script fn check() { try {} with Effects::Reply(left right) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-comma-only"
+text = "script fn check() { try {} with Effects::Reply(,) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-leading-comma"
+text = "script fn check() { try {} with Effects::Reply(,value) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-repeated-comma"
+text = "script fn check() { try {} with Effects::Reply(value,,) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-singleton-tuple"
+text = "script fn check() { try {} with Effects::Reply((value,)) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-record-field-value"
+text = "script fn check() { try {} with Effects::Reply(Box { field: }) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-incomplete-qualified-name"
+text = "script fn check() { try {} with Effects::(value) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-missing-body"
+text = "script fn check() { try {} with Effects::Reply(value) }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+domain = { exclude = ["invalid-*"] }
+compare = ["ast"]
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "acceptance", required = true }]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

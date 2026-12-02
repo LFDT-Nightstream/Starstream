@@ -1,0 +1,48 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::abi_emit_traces"
+text = "compile"
+inputs = { source = { "$file" = "cases/abi_emit_traces.star" }, entry_path = "abi_emit_traces.star" }
+
+[[program]]
+id = "typecheck::tests::emit_unknown_event_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/emit_unknown_event_error.star" }, entry_path = "emit_unknown_event_error.star" }
+
+[[program]]
+id = "typecheck::tests::emit_arity_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/emit_arity_mismatch_error.star" }, entry_path = "emit_arity_mismatch_error.star" }
+
+[[program]]
+id = "typecheck::tests::emit_type_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/emit_type_mismatch_error.star" }, entry_path = "emit_type_mismatch_error.star" }
+
+[[projection]]
+name = "checked-event-outcome"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checked-events"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-event-outcome", required = false }]
+
+[[implementation]]
+name = "native-checked-events"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-event-outcome", required = false }]
+
+[[check]]
+name = "upstream-checked-events"
+projection = "checked-event-outcome"
+subjects = ["krs-checked-events", "native-checked-events"]

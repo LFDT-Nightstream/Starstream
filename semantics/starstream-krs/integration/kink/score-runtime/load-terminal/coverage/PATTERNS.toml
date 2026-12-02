@@ -1,0 +1,46 @@
+[[pattern]]
+id = "fresh-getter-preserves-terminal-storage"
+programs = ["generated/fresh-terminal.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 3,
+  (17 |-> # retiredResource(# declared("score.star", # declUtxo, "ScoreProgress")))) </guestOutcome>
+<hostTerminalReadings>
+  ListItem(# observedTerminal(0, 17,
+    # terminalCheckpoint(# declared("score.star", # declUtxo, "ScoreProgress"),
+      (("chips" |-> 3) ("mult" |-> 8)))))
+</hostTerminalReadings>
+'''
+
+[[pattern]]
+id = "restore-checks-storage-types"
+programs = ["generated/malformed-terminal-storage.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-host-terminal-checkpoint" </reason>
+<instances> .Map </instances>
+<invocations> ListItem(restoreTerminalResource(17,
+  # terminalCheckpoint(# declared("score.star", # declUtxo, "ScoreProgress"),
+    (("chips" |-> 3) ("mult" |-> true))))) </invocations>
+'''
+
+[[pattern]]
+id = "restore-checks-the-selected-contract"
+programs = ["generated/foreign-terminal-owner.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-host-terminal-checkpoint" </reason>
+<instances> .Map </instances>
+<invocations> ListItem(restoreTerminalResource(17,
+  # terminalCheckpoint(# declared("other.star", # declUtxo, "ScoreProgress"), Storage:Map))) </invocations>
+'''
+
+[[pattern]]
+id = "restore-refuses-duplicate-handles"
+programs = ["generated/duplicate-terminal-handle.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-host-terminal-checkpoint" </reason>
+<instances> (17 |-> # linkedInstance(# declared("score.star", # declUtxo, "ScoreProgress"),
+  (("chips" |-> 3) ("mult" |-> 8)), # retired)) </instances>
+'''

@@ -4,3 +4,4 @@ PGM = { GetInput = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbb
 [expect]
 halt = "stuck"
 class = "refused"
+compare = []

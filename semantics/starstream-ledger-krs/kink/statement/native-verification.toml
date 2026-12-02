@@ -1,0 +1,55 @@
+schema = 1
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+
+[[executed]]
+selector = "mint_and_attach_to_pay_to_public_key"
+source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-proving-runtime", "--test", "runtime_e2e", "--", "--exact", "mint_and_attach_to_pay_to_public_key"]
+result = "1 passed"
+observation = "Mint token 0, attach it to output UTXO 0, and observe token amount 42 and recipient 17. The native trace is satisfiable against its commitments. Removing the token output from the statement and changing the mint constructor selector in the trace each fail their respective satisfiability checks."
+semantic_peer = "semantics/starstream-krs/integration/kink/token-replay/kink.lock"
+peer_scope = "Committed token output, owner, storage, and trace replay."
+
+[[executed]]
+selector = "send_single_token_from_storage"
+source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-proving-runtime", "--test", "runtime_e2e", "--", "--exact", "send_single_token_from_storage"]
+result = "1 passed"
+observation = "Load a detached token with attached = 0, run its attachment callback, and observe attached = 1 and recipient 17. The native execution-only trace is satisfiable against the three Wasm event commitments."
+semantic_peer = "semantics/starstream-krs/integration/kink/loaded-token-replay/kink.lock"
+peer_scope = "Token hydration, attachment callback, recipient and final storage, and execution-only replay."
+
+[[executed]]
+selector = "test_token_getter_rejects_missing_owner"
+source = "starstream-interleaving-spec/spec/test.qnt"
+directory = "starstream-interleaving-spec"
+command = ["./node_modules/.bin/quint", "test", "spec/test.qnt", "--main", "replay_trace", "--match", "^test_token_getter_rejects_missing_owner$", "--backend=typescript", "--verbosity=3"]
+result = "1 passing"
+observation = "Clearing the loaded token's owner map immediately before the storage getter makes that getter reject its attempted output finalization."
+semantic_peer = "semantics/starstream-interleaving-krs/kink/token-finalization/kink.lock"
+peer_scope = "The independent KRS transition sees the same declared output and getter arguments with the live owner removed, and verifies that the getter has no successor."
+
+[[ci_only]]
+selector = "pay_to_public_key_spend_proves_the_stored_signer"
+source = "starstream-ledger/tests/proving.rs"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--test", "proving", "--", "--exact", "pay_to_public_key_spend_proves_the_stored_signer", "--ignored", "--nocapture"]
+registration = "Listed exactly 1 ignored test in the pinned release build."
+execution = "pending"
+expected = "The public ledger verifier accepts the original spend with required signer 17 and rejects the same proof after clearing required signers."
+
+[[ci_only]]
+selector = "proving::minted_payment_proof_round_trip"
+source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-proving-runtime", "--features", "proof-tests", "--test", "runtime_e2e", "--", "--exact", "proving::minted_payment_proof_round_trip", "--ignored", "--nocapture"]
+registration = "Listed exactly 1 ignored test in the pinned release build with proof-tests."
+execution = "pending"
+expected = "The native prover's output verifies against the original captured minted-payment transaction statement."
+
+[[ci_only]]
+selector = "client::runtime::transaction_proof::statement_scope_test::two_utxo_handoff_proof_rejects_changed_output_storage"
+source = "semantics/starstream-ledger-krs/kink/statement/native-statement.rs"
+preparation = "Install the observer as the statement_scope_test module described in the statement README and set STARSTREAM_LEDGER_STATEMENT_FIXTURES."
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "client::runtime::transaction_proof::statement_scope_test::two_utxo_handoff_proof_rejects_changed_output_storage", "--ignored", "--nocapture"]
+registration = "Listed exactly 1 ignored test after compiling the pinned observer. Its ordinary companion verified both original storage commitments and the validity of the alternate storage."
+execution = "pending"
+expected = "Use the original two-input declaration, verify the proof via the public native ledger verifier, and require rejection after replacing only output storage with the alternate observed snapshot. The proof, input references, output lineage, and events are retained."

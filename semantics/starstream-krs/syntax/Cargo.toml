@@ -9,6 +9,7 @@ k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "6
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-SYNTAX-TERMS"
+int-literals = "unsigned"
 allow-raw-k = true
 
 [package.metadata.krs.definitions.ast]
@@ -16,5 +17,8 @@ allow-raw-k = true
 [package.metadata.krs.definitions.parse]
 cfg = ["syntax_mode=parse"]
 
+[package.metadata.krs.definitions.snapshot-input]
+cfg = ["syntax_mode=snapshot_input"]
+
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(syntax_mode, values("parse"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(syntax_mode, values("parse", "snapshot_input"))'] }

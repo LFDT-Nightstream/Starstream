@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "private-method-events"
+kind = "end"
+compare = ["outcome", "reason", "observations"]
+
+[[implementation]]
+name = "native-private-method-events"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = [
+    "guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "private-method-events", required = false }]
+
+[[implementation]]
+name = "krs-private-method-events"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 300000
+omits = [
+    "guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "private-method-events", required = false }]
+
+[[check]]
+name = "private-helper-observations-match"
+projection = "private-method-events"
+subjects = ["native-private-method-events", "krs-private-method-events"]

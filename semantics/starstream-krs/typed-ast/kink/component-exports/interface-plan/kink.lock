@@ -1,0 +1,201 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typed-ast:component-interface"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# A killed row's `killed_by`, where it has one, is every program whose comparison
+# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
+# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
+# it did not compare every program (a first-kill run), so it says nothing of the others.
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "ignore-later-export-declaration"
+status = "killed"
+killer = "component/duplicate-export-name"
+killed_by = [
+  "component/duplicate-export-name",
+  "component/export-collision-groups",
+]
+projections = [
+  { name = "component-export-rejection", status = "killed", killer = "component/duplicate-export-name" },
+  { name = "checked-export-plan-identities", status = "killed", killer = "component/duplicate-export-name" },
+]
+
+[[run.mutation]]
+id = "reverse-the-collision-group-order"
+status = "killed"
+killer = "component/export-collision-groups"
+killed_by = [
+  "component/export-collision-groups",
+]
+projections = [
+  { name = "component-export-rejection", status = "survived" },
+  { name = "checked-export-plan-identities", status = "killed", killer = "component/export-collision-groups" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "component-export-rejection"
+killed = 1
+survivors = 1
+
+[[run.projection]]
+name = "checked-export-plan-identities"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-component-rejection"
+program = "component/duplicate-export-name"
+view = "component-export-rejection"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34703a0e31b0c7c2e2d683ea6cbf8f33c73041fd56a7ad6d0f5567c5b07878ea"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-rejection"
+program = "component/unique-coordinator-exports"
+view = "component-export-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-rejection"
+program = "component/export-collision-groups"
+view = "component-export-rejection"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-diagnostic"
+program = "component/duplicate-export-name"
+view = "native-component-export-diagnostic"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "34703a0e31b0c7c2e2d683ea6cbf8f33c73041fd56a7ad6d0f5567c5b07878ea"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-diagnostic"
+program = "component/unique-coordinator-exports"
+view = "native-component-export-diagnostic"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-diagnostic"
+program = "component/export-collision-groups"
+view = "native-component-export-diagnostic"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-component-rejection"
+view = "component-export-rejection"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "pinned-native-component-diagnostic"
+view = "native-component-export-diagnostic"
+required = true
+compared = 1
+agreeing = 1
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-component-export-diagnostic"
+implementation = "pinned-native-component-diagnostic"
+equal = 1
+different = 0
+pending = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "reject-duplicate-spelling-with-both-declaration-identities"
+status = "hit"
+witness = "component/duplicate-export-name"
+
+[[query.pattern]]
+id = "unique-spellings-produce-a-coordinator-interface"
+status = "hit"
+witness = "component/unique-coordinator-exports"
+
+[[query.pattern]]
+id = "retain-every-declaration-in-each-collision"
+status = "hit"
+witness = "component/export-collision-groups"

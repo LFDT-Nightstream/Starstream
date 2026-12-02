@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-typed-ast", definition = "component-exports" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "component/duplicate-export-name"
+text = "observe-exports"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/duplicate-export-name.star" }, module_id = "duplicate-export-name.star", checked = { "$data-file" = "semantics/starstream-krs/typed-ast/kink/component-exports/generated/checked-program.json" } }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "component-export-spellings"
+kind = "end"
+compare = ["outcome", "spellings"]
+
+[[implementation]]
+name = "pinned-native-core-exports"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "source", "module_id", "checked", "candidates"]
+views = [{ projection = "component-export-spellings", required = false }]
+
+[[implementation]]
+name = "krs-checked-export-candidates"
+command = ["bun", "observe.ts"]
+time_ms = 120000
+given = "inputs"
+omits = ["k", "source", "module_id", "checked", "candidates"]
+views = [{ projection = "component-export-spellings", required = false }]
+
+[[check]]
+name = "component-spelling-preserves-multiplicity"
+projection = "component-export-spellings"
+subjects = ["pinned-native-core-exports", "krs-checked-export-candidates"]

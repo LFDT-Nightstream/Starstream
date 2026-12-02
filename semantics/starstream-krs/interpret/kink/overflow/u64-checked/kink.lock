@@ -1,0 +1,122 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-add-maximum-overflow.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6626c5b813da6bf92daab2c5c8c86a6da2336331f2f6a69764293e6c5af21fa5"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-add-maximum.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8e74b30dbddb63b9b3550748d73644c4a0ccf3daf07c5b50b51218d64073d1de"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-div-maximum.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e8727255c252e9b1bfe3fdb40467202a8d3c84bef132f6d63bc6403743f2aac6"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-mul-maximum-overflow.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "25263224b8c72d7b5b8539d0bfdcd1206384e4ba8360205eef0837ed578d6c35"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-mul-maximum-product.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a148f06755105ed7951619276269e5b11c2828a75986208d150ed32624769445"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-mul-maximum.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9e28be2a1016cf7b01f894c8794de028c1ea7d666261b953273ac2610c16b8a9"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-mul-square-overflow.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8713385c1998c7fa9d173bdee859538af6f6c669f158663233cc4860dcef50a3"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-sub-underflow.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4b643feda4ac3a51f23e7f6364f80356c795cc3784c57ae6c23f35837aa7d8bc"
+
+[[compare.verdict]]
+implementation = "native-checked-u64-core"
+program = "generated/cases/checked-sub-zero.toml"
+view = "checked-u64-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26616af8953221f61445ce3f7935ab10631bac8aa69aa77064b8863f492f86b0"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-checked-u64-core"
+view = "checked-u64-outcome"
+required = true
+compared = 9
+agreeing = 9

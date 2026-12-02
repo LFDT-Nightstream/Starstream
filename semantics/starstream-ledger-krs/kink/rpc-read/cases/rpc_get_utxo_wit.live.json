@@ -1,0 +1,40 @@
+{
+  "$map": [
+    [
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75"
+          },
+          "index": 0
+        }
+      },
+      {
+        "Unspent": {
+          "coroutine": {
+            "Transaction": {
+              "digest": {
+                "$hex": "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75"
+              },
+              "index": 0
+            }
+          },
+          "output": {
+            "Snapshot": {
+              "contract": {
+                "$hex": "dadd1e866d49979c7586f9b2a7bc1872fe7cff8e5044ce44bed001b1a3040e75"
+              },
+              "input": "New",
+              "instance": "counter",
+              "methods": [],
+              "modules": [],
+              "storage": {
+                "$hex": ""
+              }
+            }
+          }
+        }
+      }
+    ]
+  ]
+}

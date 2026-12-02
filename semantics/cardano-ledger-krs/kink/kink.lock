@@ -1,0 +1,102 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-krs:typed-runtime"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/read-height-then-slot.toml"
+view = "cardano-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "92bc2194f7461006a4157649ebab9ef88ca428578f78a9213b579316a92af968"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/read-height.toml"
+view = "cardano-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "de0b69f6b9a39642f6026da9cfdfcba0cfe75427aa931043c154d5cba7dea5b6"
+
+[[compare.verdict]]
+implementation = "emitted-component-wasmtime"
+program = "generated/read-height-then-slot.toml"
+view = "cardano-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "92bc2194f7461006a4157649ebab9ef88ca428578f78a9213b579316a92af968"
+
+[[compare.verdict]]
+implementation = "emitted-component-wasmtime"
+program = "generated/read-height.toml"
+view = "cardano-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "de0b69f6b9a39642f6026da9cfdfcba0cfe75427aa931043c154d5cba7dea5b6"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "emitted-and-native-cardano"
+program = "generated/read-height-then-slot.toml"
+verdict = "holds"
+classes = [["emitted-component-wasmtime", "native-starstream-wasmtime"]]
+
+[[compare.check]]
+check = "emitted-and-native-cardano"
+program = "generated/read-height.toml"
+verdict = "holds"
+classes = [["emitted-component-wasmtime", "native-starstream-wasmtime"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-wasmtime"
+view = "cardano-execution"
+required = true
+compared = 2
+agreeing = 2
+
+[[compare.view]]
+implementation = "emitted-component-wasmtime"
+view = "cardano-execution"
+required = true
+compared = 2
+agreeing = 2

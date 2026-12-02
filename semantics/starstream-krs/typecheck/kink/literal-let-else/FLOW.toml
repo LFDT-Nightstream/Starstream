@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../.."
+
+[[program]]
+id = "original/literal-branches"
+file = "interpret/kink/let-patterns/generated/let-else-runs-only-when-pattern-does-not-match.star"
+
+[[program]]
+id = "original/narrow-patterns"
+file = "interpret/kink/let-patterns/generated/integer-literal-patterns-match-narrow-integers.star"
+
+[[program]]
+id = "control/fallback-continues"
+text = """
+script fn test(x: i64) -> i64 {
+    let 1 = x else { let ignored = 0; };
+    20
+}
+"""
+
+[[program]]
+id = "control/pattern-exceeds-width"
+text = """
+script fn test(x: u8) -> i64 {
+    let 256 = x else { return 0; };
+    1
+}
+"""
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "literal-let-else-diagnostic"
+kind = "accepts"
+domain = ["control/*"]
+
+[[implementation]]
+name = "native-literal-let-else"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "literal-let-else-diagnostic", required = true }]

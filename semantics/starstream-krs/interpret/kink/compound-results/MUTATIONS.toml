@@ -1,0 +1,19 @@
+[[mutation]]
+id = "erase-enum-result-shape"
+misunderstanding = "A function returning a tagged value can use the unit result type in the guest outcome."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--enum_result"
+find = "# enumShape ( Variants:List )"
+replace = "unitType"
+
+[[mutation]]
+id = "erase-nonzero-variant-index"
+misunderstanding = "The payload alone identifies a returned enum case."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "construct-variant"
+find = "variantValue ( Index:Int , Fields:List )"
+replace = 'variantValue ( #token("0","Int")::Int , Fields:List )'

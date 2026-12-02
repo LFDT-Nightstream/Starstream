@@ -1,9 +1,8 @@
 //! Select an entry from the checked artifact and lower it to a guest image.
 
 use crate::image::Program as Image;
-use crate::lower::LowerProgram;
-use crate::lower_graph::LowerGraph;
-use k::builtin::{List, list, string};
+use crate::lower_graph::{LowerGraph, LowerStandalone};
+use k::builtin::{List, Set, list, string};
 use starstream_typed_ast::module_graph::{Graph, TypedModule, TypedModuleGraph};
 use starstream_typed_ast::{Program, TypedProgram};
 
@@ -15,8 +14,8 @@ k::sorts! {
 
 #[k::constructors(sort = PreparedImage, result = k::KResult, internal)]
 pub enum Preparation {
-    #[k::syntax("#readyGuest({image})")]
-    Ready { image: Image },
+    #[k::syntax("#readyGuest({image}, {owned_modules})")]
+    Ready { image: Image, owned_modules: Set<string::String> },
     #[k::syntax("#refusedGuest({reason})")]
     Refused { reason: string::String },
 }
@@ -36,7 +35,7 @@ k::equations! {
     for Prepare;
     #[k::requires(string::eq(entry, ""))]
     single_program: (Program::Definitions(definitions), entry) =>
-        Preparation::Ready(LowerProgram(definitions));
+        LowerStandalone(definitions);
     #[k::requires(string::ne(entry, ""))]
     named_entry_needs_graph: (Program::Definitions(_), entry) =>
         Preparation::Refused("entry-requires-module-graph");

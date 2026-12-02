@@ -1,0 +1,35 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[corpus]
+root = "../../../interpret/kink/graph/exports"
+
+[[program]]
+cases = "generated/*.toml"
+
+[budget]
+time_ms = 120000
+
+[[projection]]
+name = "selected-export"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[[implementation]]
+name = "native-starstream-export"
+command = ["bun", "../../../interpret/kink/graph/exports/native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations"]
+views = [{ projection = "selected-export", required = true }]
+
+[[implementation]]
+name = "emitted-workspace-export"
+command = ["bun", "./observe.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations"]
+views = [{ projection = "selected-export", required = true }]
+
+[[check]]
+name = "emitted-and-native-exports"
+projection = "selected-export"
+subjects = ["emitted-workspace-export", "native-starstream-export"]

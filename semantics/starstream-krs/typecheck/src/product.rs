@@ -1,16 +1,19 @@
 //! Check tuples and irrefutable structural bindings.
 
 use crate::names::IdentifierText;
-use crate::plan::{Binding, BindingPlace, BodyDestination, BoundName, Child, Collect, Lexical, Pending, Place, Plan, PlanBody, PlanValue, Scope};
+use crate::plan::{ValueScope, ValueScopeFor,
+    Binding, BindingName, BindingPlace, BodyDestination, BoundName, Child, Collect, Lexical,
+    Pending, Place, Plan, PlanBody, PlanValue, Scope,
+};
 use crate::types::{Equate, Expected, RefMembers, Solution, TypeRef, TypeRefs};
 use k::builtin::{Bool, Int, Map, map, set, string};
 use starstream_syntax::{
-    BindingElements, BindingItems, BindingPattern, Body, SourceExpr, SourceIdentifier, TupleElements,
-    TupleExpr, TupleItems, TuplePattern, TuplePatternSyntax, TupleSyntax, UnitExpr,
+    BindingElements, BindingItems, BindingPattern, Body, SourceExpr, SourceIdentifier,
+    TupleElements, TupleExpr, TupleItems, TuplePattern, TuplePatternSyntax, TupleSyntax, UnitExpr,
 };
 use starstream_typed_ast::value_type::AggregateType;
 
-k::sorts! { ProductPlan; PatternState; PatternSteps; }
+k::sorts! { ProductPlan; PatternState; PatternSteps; ProductPatternContext; ProductTests; }
 
 #[k::constructors(sort = ProductPlan, result = k::KResult, internal)]
 pub enum PlannedMembers {
@@ -28,14 +31,14 @@ pub enum PlannedMembers {
 pub fn PlanProduct(
     tuple: k::Term<TupleExpr>,
     ty: k::Term<TypeRef>,
-    scope: k::Term<Map<SourceIdentifier, Binding>>,
+    scope: k::Term<ValueScope>,
     id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
 pub fn PlanElements(
     elements: k::Term<TupleElements>,
-    scope: k::Term<Map<SourceIdentifier, Binding>>,
+    scope: k::Term<ValueScope>,
     id: k::Term<Int>,
 ) -> k::Term<ProductPlan>;
 
@@ -43,7 +46,7 @@ pub fn PlanElements(
 pub fn PlanMember(
     value: k::Term<SourceExpr>,
     rest: k::Term<ProductPlan>,
-    scope: k::Term<Map<SourceIdentifier, Binding>>,
+    scope: k::Term<ValueScope>,
     id: k::Term<Int>,
 ) -> k::Term<ProductPlan> {
     PlannedMembers::Member(
@@ -70,7 +73,7 @@ k::equations! {
 #[k::equation]
 fn last_expression(
     value: SourceExpr,
-    scope: Map,
+    scope: ValueScope,
     id: Int,
     k::term![PlanElements(value, scope, id)]: k::Term<ProductPlan>,
 ) -> k::Term<ProductPlan> {
@@ -118,6 +121,8 @@ pub enum BindingState {
     Ready { scope: Scope, steps: PatternSteps },
     #[k::syntax("#patternError({reason})")]
     Error { reason: string::String },
+    #[k::syntax("#unsupportedBindingPattern")]
+    Unsupported(),
 }
 
 #[k::constructors(sort = PatternSteps, result = k::KResult, internal)]
@@ -135,8 +140,47 @@ pub enum BindingStep {
         pattern: TypeRef,
         previous: PatternSteps,
     },
+    #[k::syntax("#patternBooleanTest({place}, {ty}, {value}, {previous})")]
+    TestBoolean { place: Place, ty: TypeRef, value: Bool, previous: PatternSteps },
     #[k::syntax("#noBindingSteps")]
     End(),
+}
+
+#[k::constructors(sort = ProductPatternContext, result = k::KResult, internal)]
+pub enum PatternContext {
+    #[k::syntax("#productLetPattern({mutable})")]
+    Let { mutable: Bool },
+    #[k::syntax("#productMatchPattern")]
+    Match(),
+}
+
+#[k::constructors(sort = ProductTests, result = k::KResult, internal)]
+pub enum ProductTest {
+    #[k::syntax("#testProductBoolean({place}, {ty}, {value}, {next})")]
+    Boolean { place: Place, ty: TypeRef, value: Bool, next: ProductTests },
+    #[k::syntax("#noProductTests")]
+    End(),
+}
+
+#[k::function(total, internal)]
+pub fn PatternMutable(context: k::Term<ProductPatternContext>) -> k::Term<Bool>;
+
+#[k::function(partial, internal)]
+pub fn ExtractProductTests(steps: k::Term<PatternSteps>, tests: k::Term<ProductTests>) -> k::Term<ProductTests>;
+
+k::equations! {
+    for PatternMutable;
+    binding_mutability: (PatternContext::Let(mutable)) => mutable;
+    readonly_match: (PatternContext::Match()) => false;
+}
+
+k::equations! {
+    for ExtractProductTests;
+    from_boolean_constraint: (BindingStep::TestBoolean(place, ty, value, previous), tests) =>
+        ExtractProductTests(previous, ProductTest::Boolean(place, ty, value, tests));
+    skip_binding_copy: (BindingStep::Copy(_, _, _, previous), tests) => ExtractProductTests(previous, tests);
+    skip_shape_check: (BindingStep::Check(_, _, previous), tests) => ExtractProductTests(previous, tests);
+    all_product_tests: (BindingStep::End(), tests) => tests;
 }
 
 #[k::function(partial, internal)]
@@ -165,8 +209,8 @@ k::equations! {
     for PlanProductBinding;
     use Lexical::Scope;
     save_destructured_value: (pattern, mutable, value, next, destination, Scope(visible, declared), id) =>
-        Pending::Write(id, PlanValue(value, Expected::Inferred(id), visible, Child(id, 1)),
-            PlanBoundBody(BindProduct(pattern, Expected::Inferred(id), BindingPlace::Local(id), mutable,
+        Pending::Initialize(id, PlanValue(value, Expected::Inferred(id), ValueScopeFor(visible, destination), Child(id, 1)),
+            PlanBoundBody(BindProduct(pattern, Expected::Inferred(id), BindingPlace::Local(id), PatternContext::Let(mutable),
                 BindingState::Ready(Scope(visible, declared), BindingStep::End()), Child(id, 2)),
                 next, destination, Child(id, 3)));
 }
@@ -176,14 +220,17 @@ k::equations! {
     plan_pattern_continuation: (BindingState::Ready(scope, steps), next, destination, id) =>
         ApplyBindingSteps(steps, PlanBody(next, destination, scope, id));
     failed_pattern_binding: (BindingState::Error(reason), _, _, _) => Pending::Error(reason);
+    unsupported_pattern_binding: (BindingState::Unsupported(), _, _, _) => Pending::Unsupported();
 }
 
 k::equations! {
     for ApplyBindingSteps;
     project_binding: (BindingStep::Copy(slot, place, ty, previous), body) =>
-        ApplyBindingSteps(previous, Pending::Write(slot, Pending::Reference(place, ty, ty), body));
+        ApplyBindingSteps(previous, Pending::Initialize(slot, Pending::Reference(place, ty, ty), body));
     validate_binding: (BindingStep::Check(actual, expected, previous), body) =>
         ApplyBindingSteps(previous, Pending::CheckBindingType(actual, expected, body));
+    type_boolean_test: (BindingStep::TestBoolean(_, ty, _, previous), body) =>
+        ApplyBindingSteps(previous, Pending::CheckBindingType(ty, Expected::Fixed(starstream_syntax::Type::Bool()), body));
     all_bindings_ready: (BindingStep::End(), body) => body;
 }
 
@@ -192,7 +239,7 @@ pub fn BindProduct(
     pattern: k::Term<TuplePattern>,
     ty: k::Term<TypeRef>,
     place: k::Term<Place>,
-    mutable: k::Term<Bool>,
+    context: k::Term<ProductPatternContext>,
     state: k::Term<PatternState>,
     id: k::Term<Int>,
 ) -> k::Term<PatternState>;
@@ -204,8 +251,9 @@ pub fn BindingTypes(elements: k::Term<BindingElements>, id: k::Term<Int>) -> k::
 pub fn BindChildren(
     elements: k::Term<BindingElements>,
     place: k::Term<Place>,
+    parent_type: k::Term<TypeRef>,
     index: k::Term<Int>,
-    mutable: k::Term<Bool>,
+    context: k::Term<ProductPatternContext>,
     state: k::Term<PatternState>,
     id: k::Term<Int>,
 ) -> k::Term<PatternState>;
@@ -214,7 +262,7 @@ pub fn BindChildren(
 pub fn BindChild(
     pattern: k::Term<BindingPattern>,
     place: k::Term<Place>,
-    mutable: k::Term<Bool>,
+    context: k::Term<ProductPatternContext>,
     state: k::Term<PatternState>,
     id: k::Term<Int>,
 ) -> k::Term<PatternState>;
@@ -228,9 +276,9 @@ pub fn PatternConstraint(
 
 k::equations! {
     for BindProduct;
-    destructure_product: (TuplePatternSyntax::Tuple(first, rest), ty, place, mutable, state, id) =>
-        BindChildren(rest, place, 1, mutable,
-            BindChild(first, BindingPlace::Element(place, 0), mutable,
+    destructure_product: (TuplePatternSyntax::Tuple(first, rest), ty, place, context, state, id) =>
+        BindChildren(rest, place, ty, 1, context,
+            BindChild(first, BindingPlace::Element(place, ty, 0), context,
                 PatternConstraint(state, ty, Expected::Product(RefMembers::More(
                     Expected::Inferred(Child(id, 1)), BindingTypes(rest, Child(id, 2))))), Child(id, 1)),
             Child(id, 2));
@@ -255,27 +303,28 @@ fn last_pattern_type(
 
 k::equations! {
     for BindChildren;
-    bind_next_member: (BindingItems::More(member, rest), place, index, mutable, state, id) =>
-        BindChildren(rest, place, index + 1, mutable,
-            BindChild(member, BindingPlace::Element(place, index), mutable, state, Child(id, 1)), Child(id, 2));
-    bind_trailing_member: (BindingItems::Trailing(member), place, index, mutable, state, id) =>
-        BindChild(member, BindingPlace::Element(place, index), mutable, state, Child(id, 1));
+    bind_next_member: (BindingItems::More(member, rest), place, ty, index, context, state, id) =>
+        BindChildren(rest, place, ty, index + 1, context,
+            BindChild(member, BindingPlace::Element(place, ty, index), context, state, Child(id, 1)), Child(id, 2));
+    bind_trailing_member: (BindingItems::Trailing(member), place, ty, index, context, state, id) =>
+        BindChild(member, BindingPlace::Element(place, ty, index), context, state, Child(id, 1));
 }
 
 #[k::equation]
 fn bind_last_member(
     member: BindingPattern,
     place: Place,
+    ty: TypeRef,
     index: Int,
-    mutable: Bool,
+    context: ProductPatternContext,
     state: PatternState,
     id: Int,
-    k::term![BindChildren(member, place, index, mutable, state, id)]: k::Term<PatternState>,
+    k::term![BindChildren(member, place, ty, index, context, state, id)]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
     BindChild(
         member,
-        BindingPlace::Element(place, index),
-        mutable,
+        BindingPlace::Element(place, ty, index),
+        context,
         state,
         Child(id, 1),
     )
@@ -285,12 +334,12 @@ fn bind_last_member(
 fn bind_nested_tuple(
     pattern: TuplePattern,
     place: Place,
-    mutable: Bool,
+    context: ProductPatternContext,
     state: PatternState,
     id: Int,
-    k::term![BindChild(pattern, place, mutable, state, id)]: k::Term<PatternState>,
+    k::term![BindChild(pattern, place, context, state, id)]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
-    BindProduct(pattern, Expected::Inferred(id), place, mutable, state, id)
+    BindProduct(pattern, Expected::Inferred(id), place, context, state, id)
 }
 
 #[k::equation]
@@ -307,9 +356,18 @@ fn bind_unit_pattern(
     )
 }
 
+#[k::equation]
+fn test_boolean_pattern(
+    value: Bool, place: Place, scope: Scope, previous: PatternSteps, id: Int,
+    k::term![BindChild(value, place, PatternContext::Match(), BindingState::Ready(scope, previous), id)]: k::Term<PatternState>,
+) -> k::Term<PatternState> {
+    BindingState::Ready(scope, BindingStep::TestBoolean(place, Expected::Inferred(id), value, previous))
+}
+
 k::equations! {
     for PatternConstraint;
     keep_pattern_error: (BindingState::Error(reason), _, _) => BindingState::Error(reason);
+    unsupported_pattern_constraint: (BindingState::Unsupported(), _, _) => BindingState::Unsupported();
     append_pattern_check: (BindingState::Ready(scope, steps), actual, expected) =>
         BindingState::Ready(scope, BindingStep::Check(actual, expected, steps));
 }
@@ -329,12 +387,28 @@ fn ignore_pattern_member(
 fn bind_named_pattern(
     name: SourceIdentifier,
     place: Place,
-    mutable: Bool,
+    context: ProductPatternContext,
     state: PatternState,
     id: Int,
-    k::term![BindChild(name, place, mutable, state, id)]: k::Term<PatternState>,
+    k::term![BindChild(name, place, context, state, id)]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
-    BindName(name, place, mutable, state, id)
+    BindName(name, place, PatternMutable(context), state, id)
+}
+
+#[k::function(total, internal)]
+pub fn UnsupportedBinding(state: k::Term<PatternState>) -> k::Term<PatternState>;
+
+k::equations! {
+    for UnsupportedBinding;
+    keep_prior_binding_error: (BindingState::Error(reason)) => BindingState::Error(reason);
+    #[k::equation(owise)]
+    unmodeled_binding: (_) => BindingState::Unsupported();
+}
+
+k::equations! {
+    for BindChild;
+    #[k::equation(owise)]
+    unmodeled_member_pattern: (_, _, _, state, _) => UnsupportedBinding(state);
 }
 
 #[k::function(partial, internal)]
@@ -351,12 +425,13 @@ k::equations! {
     use BindingState::*;
     use Lexical::Scope;
     preserve_binding_error: (_, _, _, Error(reason), _) => Error(reason);
-    #[k::requires(set::contains(name, declared))]
+    preserve_unsupported_binding: (_, _, _, Unsupported(), _) => Unsupported();
+    #[k::requires(set::contains(IdentifierText(name), declared))]
     duplicate_pattern_binding: (name, _, _, Ready(Scope(_, declared), _), _) => Error("duplicate-local");
-    #[k::requires(!set::contains(name, declared))]
+    #[k::requires(!set::contains(IdentifierText(name), declared))]
     bind_projected_member: (name, place, mutable, Ready(Scope(visible, declared), steps), id) =>
-        Ready(Scope(map::update(visible, name,
+        Ready(Scope(map::update(visible, IdentifierText(name),
                 BoundName::Bound(BindingPlace::Local(id), Expected::Inferred(id), mutable)),
-                set::union(declared, set::item(name))),
+                set::union(declared, set::item(IdentifierText(name)))),
             BindingStep::Copy(id, place, Expected::Inferred(id), steps));
 }

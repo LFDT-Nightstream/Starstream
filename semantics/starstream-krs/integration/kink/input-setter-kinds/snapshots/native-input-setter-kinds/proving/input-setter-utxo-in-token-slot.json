@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "admission": "WrongSetterKind",
+    "reason": "storage setter has the wrong resource kind"
+  },
+  "end": "final"
+}

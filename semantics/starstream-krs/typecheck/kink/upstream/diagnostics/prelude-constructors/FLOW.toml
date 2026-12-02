@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::option_explicit_annotation"
+text = "fn test() {\n    let x: Option<i64> = Option::Some(42);\n}\n"
+
+[[program]]
+id = "typecheck::tests::option_some_constructor"
+text = "fn test() {\n    let x = Option::Some(42);\n}\n"
+
+[[program]]
+id = "typecheck::tests::result_explicit_annotation"
+text = "fn test() {\n    let x: Result<i64, bool> = Result::Ok(42);\n}\n"
+
+[[program]]
+id = "control/context-grounds-none"
+text = "fn test() { let x: Option<i64> = Option::None; }\n"
+
+[[program]]
+id = "control/context-grounds-err"
+text = "fn test() { let x: Result<i64, bool> = Result::Err(false); }\n"
+
+[[program]]
+id = "control/nested-context"
+text = "fn test() { let x: Option<Result<i64, bool>> = Option::Some(Result::Ok(2),); }\n"
+
+[[program]]
+id = "control/annotation-mismatch"
+text = "fn test() { let x: Option<i64> = Option::Some(false); }\n"
+
+[[program]]
+id = "control/missing-payload"
+text = "fn test() { let x = Result::Ok(); }\n"
+
+[[program]]
+id = "control/unit-isnt-callable"
+text = "fn test() { let x = Option::None(); }\n"
+
+[[program]]
+id = "control/unknown-variant"
+text = "fn test() { let x = Result::Other(1); }\n"
+
+[[program]]
+id = "control/excess-payload"
+text = "fn test() { let x = Option::Some(1,2); }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::let_else_pattern"
+text = "fn unwrap_or_return(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result else { return 0; };\n    value\n}\n"
+
+[[program]]
+id = "typecheck::tests::let_else_must_diverge"
+text = "fn invalid(result: Result<i64, i64>) {\n    let Result::Ok(value) = result else { let fallback = 0; };\n}\n"
+
+[[program]]
+id = "typecheck::tests::let_else_return_does_not_cover_success_path"
+text = "fn invalid(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result else { return 0; };\n}\n"
+
+[[program]]
+id = "control/accepted-final"
+text = "fn f(result: Result<i64, i64>) { let Result::Ok(value) = result else { return; }; }\n"
+
+[[program]]
+id = "control/duplicate-field"
+text = "enum Choice { Pick(i64, bool), Nothing } fn f(choice: Choice) -> i64 { let Choice::Pick(x, x) = choice else { return 0; }; x }\n"
+
+[[program]]
+id = "control/enum-only-variant"
+text = "enum Choice { Pick(i64) } fn f(choice: Choice) -> i64 { let Choice::Pick(value) = choice else { return 0; }; value }\n"
+
+[[program]]
+id = "control/enum-tuple"
+text = "enum Choice { Pick(i64, bool), Nothing } fn f(choice: Choice) -> i64 { let Choice::Pick(value, _) = choice else { return 0; }; value }\n"
+
+[[program]]
+id = "control/err-binding"
+text = "fn f(result: Result<bool, i64>) -> i64 { let Result::Err(value) = result else { return 0; }; value }\n"
+
+[[program]]
+id = "control/fallback-before-unknown-pattern"
+text = "fn f(result: Result<i64, i64>) -> i64 { let Result::Missing(value) = result else { let x = 0; }; value }\n"
+
+[[program]]
+id = "control/fallback-error-before-pattern"
+text = "fn f(result: Result<i64, i64>) -> i64 { let Result::Missing(value) = result else { return missing; }; value }\n"
+
+[[program]]
+id = "control/hidden-binding"
+text = "fn f(result: Result<i64, i64>) -> i64 { let Result::Ok(value) = result else { return value; }; value }\n"
+
+[[program]]
+id = "control/invalid-rhs-before-fallback"
+text = "fn f(result: Result<i64, i64>) -> i64 { let Result::Ok(value) = missing else { let x = 0; }; value }\n"
+
+[[program]]
+id = "control/option-tuple"
+text = "fn f(option: Option<i64>) -> i64 { let Option::Some(value) = option else { return 0; }; value }\n"
+
+[[program]]
+id = "control/outer-scope"
+text = "fn f(result: Result<i64, i64>, value: i64) -> i64 { let Result::Ok(value) = result else { return value; }; value }\n"
+
+[[program]]
+id = "control/same-block-name"
+text = "fn f(result: Result<i64, i64>) -> i64 { let value = 3; let Result::Ok(value) = result else { return value; }; value }\n"
+
+[[program]]
+id = "control/subsequent-name"
+text = "fn f(result: Result<i64, i64>) -> i64 { let Result::Ok(value) = result else { return 0; }; let value = 3; value }\n"
+
+[[program]]
+id = "control/wildcard"
+text = "fn f(result: Result<i64, bool>) -> i64 { let Result::Ok(_) = result else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/wrong-arity"
+text = "fn f(result: Result<i64, i64>) -> i64 { let Result::Ok(one, two) = result else { return 0; }; one }\n"
+
+[[program]]
+id = "control/wrong-subject-type"
+text = "fn f(result: i64) -> i64 { let Result::Ok(value) = result else { return 0; }; value }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

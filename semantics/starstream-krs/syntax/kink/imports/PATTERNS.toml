@@ -1,0 +1,15 @@
+[[pattern]]
+id = "explicit-identity-alias-before-bare-name"
+programs = ["import-path-identical-alias-and-bare-name"]
+pattern = '''
+<ast> import {
+  NAME:SourceIdentifier as NAME:SourceIdentifier , NAME:SourceIdentifier
+} from PATH:String ; </ast>
+'''
+
+[[pattern]]
+id = "wit-package-namespace-binding"
+programs = ["package-namespace-import-fz-4652400e"]
+pattern = '''
+<ast> import ALIAS:SourceIdentifier from NS:SourceIdentifier : PACKAGE:SourceIdentifier ; </ast>
+'''

@@ -1,0 +1,29 @@
+[[mutation]]
+id = "nested-tag-match-refuses-its-payload"
+misunderstanding = "Matching the inner tag still leaves the outer row unselected."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--variant--nested_tag_matches"
+find = "=> bindVariantFields ( Bindings:List , Fields:List , Candidate:VariantBindingMatch )"
+replace = "=> # variantBindingsMiss"
+
+[[mutation]]
+id = "compiled-variant-arms-reverse-source-order"
+misunderstanding = "The order of variant arms does not matter when the outer tag is known."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--next_arm"
+find = '=> ListItem(# variantBranch ( Index:Int , Bindings:List , lowerAt ( Body:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , #token("1","Int")::Int ) , Context:LowerContext ) )) lowerVariantArms ( Rest:List , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , #token("2","Int")::Int ) , afterBody ( Context:LowerContext , Body:TypedBody ) )'
+replace = '=> lowerVariantArms ( Rest:List , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , #token("2","Int")::Int ) , afterBody ( Context:LowerContext , Body:TypedBody ) ) ListItem(# variantBranch ( Index:Int , Bindings:List , lowerAt ( Body:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , #token("1","Int")::Int ) , Context:LowerContext ) ))'
+
+[[mutation]]
+id = "default-arm-does-not-reserve-source-yield-point"
+misunderstanding = "The compiler can omit yields inside a default variant arm when assigning later source points."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--current_default"
+find = "bodyYields ( Body:TypedBody ) +Int armYields ( Rest:List )"
+replace = "armYields ( Rest:List )"

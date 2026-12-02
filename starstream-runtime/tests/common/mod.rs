@@ -91,7 +91,9 @@ pub struct CardanoFixture {
 impl CardanoFixture {
     fn read(&mut self, function: &'static str) -> wasmtime::Result<i64> {
         self.calls.push(function);
-        self.replies.pop_front().ok_or_else(|| wasmtime::format_err!("no fixture response for {function}"))
+        self.replies
+            .pop_front()
+            .ok_or_else(|| wasmtime::format_err!("no fixture response for {function}"))
     }
 }
 

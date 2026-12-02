@@ -1,0 +1,39 @@
+[[mutation]]
+id = "qualified-value-loses-namespace-error"
+misunderstanding = "A value qualified by an absent namespace is an unbound member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing_unit_namespace"
+find = "# plannedUnknownNamespace ( Name:String )"
+replace = '# planError ( #token("\"unbound-name\"","String")::String )'
+
+[[mutation]]
+id = "unknown-call-owner-is-a-missing-constructor"
+misunderstanding = "A call's absent owner is reported as a missing constructor within a known owner."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--invoke--plan_constructor_without_arguments_2"
+find = "# plannedUnknownNamespace ( identifierText ( Utxo:SourceIdentifier ) )"
+replace = '# planError ( #token("\"unknown-constructor\"","String")::String )'
+
+[[mutation]]
+id = "qualified-pattern-loses-namespace-error"
+misunderstanding = "A pattern qualified by an absent namespace is an unbound member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing_unit_pattern_namespace"
+find = '#token("\"unknown-namespace\"","String")::String'
+replace = '#token("\"unbound-name\"","String")::String'
+
+[[mutation]]
+id = "unknown-member-loses-known-owner"
+misunderstanding = "The owner of a missing enum variant is also unknown."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unknown_unit_value"
+find = '#token("\"unbound-name\"","String")::String'
+replace = '#token("\"unknown-namespace\"","String")::String'

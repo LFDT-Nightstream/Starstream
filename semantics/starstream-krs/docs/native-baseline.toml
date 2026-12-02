@@ -102,3 +102,51 @@ passed = 18
 failed = 0
 ignored = 4
 note = "The ledger integration binary needs local TCP listener permissions. Its first sandboxed attempt failed to bind. All six cases passed with loopback permissions. The ignored cases include two proof generators and two Quint replay checks."
+
+[target_core]
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+profile = "test"
+environment = { INSTA_UPDATE = "no" }
+retained_locked_packages = 280
+new_or_changed_locked_packages = 0
+suites = 12
+suite_ids = [
+  "starstream-compiler/lib",
+  "starstream-interpreter/lib",
+  "starstream-runtime/lib",
+  "starstream-runtime/score",
+  "starstream-runtime/token_attach",
+  "starstream-runtime/token_mint_burn",
+  "starstream-to-wasm/let_patterns",
+  "starstream-to-wasm/lib",
+  "starstream-to-wasm/multifile",
+  "starstream-to-wasm/overflow",
+  "starstream-to-wasm/return_paths",
+  "starstream-to-wasm/snapshots",
+]
+passed = 435
+failed = 0
+ignored = 0
+results_match_baseline_selectors = true
+normalized_selector_sha256 = "04da1b3143c36132db3e9dfbd5b651fe6ccbad37e83566d12b22b73e71a02e72"
+normalization = "SHA-256 of compact JSON with suites sorted by id and keys id, passed, failed and ignored, with each selector list sorted."
+reproduction = "Apply core_workspace.preparation to this target archive and run exactly these commands. This receipt covers the compiler, interpreter, Wasm snapshot and runtime suites."
+commands = [
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-compiler", "-p", "starstream-interpreter", "--lib"],
+  ["cargo", "build", "--offline", "--locked", "--jobs", "2", "--color", "never", "--release", "--target", "wasm32-unknown-unknown", "-p", "sha256lib"],
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "--no-fail-fast", "-p", "starstream-to-wasm", "-p", "starstream-runtime", "--tests"],
+]
+
+[target_core.checker_snapshots]
+corpus = "typecheck/kink/upstream/native-snapshots"
+source = "starstream-compiler/src/typecheck/tests.rs"
+historical_snapshot_revision = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+snapshot_source_unchanged_at_target = true
+oracle_sha256 = "8db10944685556241eba9922f3d421c9f56af3c02493a8a2eb3521ee16760be1"
+verified_compiler_types_and_diagnostic_files = 444
+retained_locked_packages = 111
+new_or_changed_locked_packages = 0
+matched_native_snapshots = 169
+accepted = 59
+type_rejected = 110
+note = "Run the single-file snapshot observer with the pinned compiler archive and original locked dependency identities. This receipt verifies the historical native renderings. The parent acceptance view and catalog-backed checker peers record KRS agreement separately."

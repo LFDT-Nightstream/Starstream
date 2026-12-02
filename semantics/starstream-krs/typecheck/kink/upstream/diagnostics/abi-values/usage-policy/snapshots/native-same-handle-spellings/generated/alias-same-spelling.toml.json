@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0049 (https://starstream.nightstream.dev/errors/E0049)\n\n  x only one method call is allowed on narrowed variable `x` (ABI `A`)\n    ,-[/fixture/alias-same-spelling.star:10:9]\n  7 |     if x is A {\n  8 |         x.foo();\n    :         ^^^|^^^\n    :            `-- first method call here\n  9 |         let x = x;\n 10 |         x.foo();\n    :         ^^^^^^^\n 11 |     }\n    `----",
+  "refused": {
+    "end": "crate::module_graph::reject",
+    "reason": "linear-abi-method-use"
+  }
+}

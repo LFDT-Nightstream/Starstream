@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../generated/extra-consumed-getter.json" }
+
+[provenance]
+found_by = "Native transaction scheduler control on upstream MULTI_UTXO, appending a getter to consumed slot 1"
+reason = "A consumed slot cannot have a trailing getter."

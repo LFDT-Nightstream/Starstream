@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "$data-file" = "mixed-output-lineage.json" }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "semantics/starstream-ledger-krs/kink/native-client.rs::hydrated_input_and_fresh_output_order"
+reason = "The backend consumes the first of two reversed genesis references, then returns the survivor followed by a fresh allocation."

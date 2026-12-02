@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "repeated-attach-refused.json" }
+
+[provenance]
+found_by = "Quint selector test_attach_binds_owner_across_callback"

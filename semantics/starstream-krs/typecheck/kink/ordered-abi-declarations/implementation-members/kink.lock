@@ -1,0 +1,418 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-valued-impl-result"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"A\"},{\"kind\":\"abi\",\"name\":\"B\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"next\",\"owner\":\"A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"B\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"next\",\"owner\":\"Holder::A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cb5dff7b6c619736ef9b29ead5dea58217836e1c8ff767a5cf217c49b0afb719"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-pair-use"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"A\"},{\"kind\":\"abi\",\"name\":\"B\"},{\"kind\":\"abi\",\"name\":\"C\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"next\",\"owner\":\"A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}],[\"other\",{\"abi\":\"C\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"B\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"C\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"next\",\"owner\":\"Holder::A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}],[\"other\",{\"abi\":\"C\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"},{\"name\":\"call\",\"owner\":null,\"parameters\":[[\"action\",{\"abi\":\"A\"}],[\"initial\",{\"abi\":\"B\"}],[\"other\",{\"abi\":\"C\"}]],\"result\":\"i64\",\"role\":\"helper\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3ced8e30e13bf00065390f7b014a2726607680ea24843b0ae23071c41bb88107"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-parameterless-nominal-result"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"A\"},{\"kind\":\"abi\",\"name\":\"B\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"next\",\"owner\":\"A\",\"parameters\":[],\"result\":{\"abi\":\"B\"},\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"B\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"next\",\"owner\":\"Holder::A\",\"parameters\":[],\"result\":{\"abi\":\"B\"},\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea7efe1eca6b80604bd8a43fd470ea2a646c1788d9a365a12cfe912ad4215797"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-erased-impl"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"Action\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"consume\",\"owner\":\"Action\",\"parameters\":[[\"target\",\"utxo\"]],\"result\":\"unit\",\"role\":\"abi-method\"},{\"name\":\"consume\",\"owner\":\"Holder::Action\",\"parameters\":[[\"target\",\"utxo\"]],\"result\":\"unit\",\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "399a619400dafe9c50c3dd9f8733aa512d78c47658b418a2dcd02670ad1daec1"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-impl-param-mismatch"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d70acb5b81d904aafc19874dd5de05d65bcb76521a5ab6b555c93087c9b8639"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-missing-implementation-formal"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0011\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5435bc2a1dd7d08c612b1ca03ae0e7ac0a29768435f0ec29886da6ebca0c24bd"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-missing-implementation-result"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0011\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b52bbb87ab109479311f1ba88d15651e661d83ad5c6b703388658fc92d8c26b6"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-wrong-formal"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c4199c88618e5fa639397e6dc3be16a1c8457596cb3c558135de14be349d9ea8"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-wrong-return"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff5b959eafb613702b39a8cb1e9806da71c7f8c59a9a7c2757833dea3171f7a0"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-wrong-body-return"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8e8752edc5ee30b10269e06642006165535cd781c2bb1ea65bc194d7ac55f2bf"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-wrong-call-argument"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca4d9e0510ebadb3896caef0620e91a358c91fb93ce112b400cf6b37f1f3916b"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-wrong-formal-and-return"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f1cd30cb795a753a28250ece7d12b5f3171c614ca4f1e32c33e32cb00c2bee7c"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-method-body-before-conformance"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "85c35497b8f85541a2dfc93fae780b920007052b31f85b0825455e49522e57c3"
+
+[[compare.verdict]]
+implementation = "krs-abi-implementation-checker"
+program = "abi-workspace-error-order"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\",\"E0005\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d82265612a4124ccf6df5c4555b4829fc0babaaf92539c581a8f0ab2b8369daa"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-valued-impl-result"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"A\"},{\"kind\":\"abi\",\"name\":\"B\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"next\",\"owner\":\"A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"B\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"next\",\"owner\":\"Holder::A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cb5dff7b6c619736ef9b29ead5dea58217836e1c8ff767a5cf217c49b0afb719"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-pair-use"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"A\"},{\"kind\":\"abi\",\"name\":\"B\"},{\"kind\":\"abi\",\"name\":\"C\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"next\",\"owner\":\"A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}],[\"other\",{\"abi\":\"C\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"B\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"C\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"next\",\"owner\":\"Holder::A\",\"parameters\":[[\"value\",{\"abi\":\"B\"}],[\"other\",{\"abi\":\"C\"}]],\"result\":{\"abi\":\"B\"},\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"},{\"name\":\"call\",\"owner\":null,\"parameters\":[[\"action\",{\"abi\":\"A\"}],[\"initial\",{\"abi\":\"B\"}],[\"other\",{\"abi\":\"C\"}]],\"result\":\"i64\",\"role\":\"helper\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3ced8e30e13bf00065390f7b014a2726607680ea24843b0ae23071c41bb88107"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-parameterless-nominal-result"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"A\"},{\"kind\":\"abi\",\"name\":\"B\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"next\",\"owner\":\"A\",\"parameters\":[],\"result\":{\"abi\":\"B\"},\"role\":\"abi-method\"},{\"name\":\"finish\",\"owner\":\"B\",\"parameters\":[],\"result\":\"i64\",\"role\":\"abi-method\"},{\"name\":\"next\",\"owner\":\"Holder::A\",\"parameters\":[],\"result\":{\"abi\":\"B\"},\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea7efe1eca6b80604bd8a43fd470ea2a646c1788d9a365a12cfe912ad4215797"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-erased-impl"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"facts\":{\"declarations\":[{\"kind\":\"abi\",\"name\":\"Action\"},{\"kind\":\"utxo\",\"name\":\"Holder\"}],\"signatures\":[{\"name\":\"consume\",\"owner\":\"Action\",\"parameters\":[[\"target\",\"utxo\"]],\"result\":\"unit\",\"role\":\"abi-method\"},{\"name\":\"consume\",\"owner\":\"Holder::Action\",\"parameters\":[[\"target\",\"utxo\"]],\"result\":\"unit\",\"role\":\"utxo-implementation\"},{\"name\":\"new\",\"owner\":\"Holder\",\"parameters\":[],\"result\":\"unit\",\"role\":\"utxo-main\"}]},\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "399a619400dafe9c50c3dd9f8733aa512d78c47658b418a2dcd02670ad1daec1"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-impl-param-mismatch"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d70acb5b81d904aafc19874dd5de05d65bcb76521a5ab6b555c93087c9b8639"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-missing-implementation-formal"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0011\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5435bc2a1dd7d08c612b1ca03ae0e7ac0a29768435f0ec29886da6ebca0c24bd"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-missing-implementation-result"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0011\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b52bbb87ab109479311f1ba88d15651e661d83ad5c6b703388658fc92d8c26b6"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-wrong-formal"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c4199c88618e5fa639397e6dc3be16a1c8457596cb3c558135de14be349d9ea8"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-wrong-return"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff5b959eafb613702b39a8cb1e9806da71c7f8c59a9a7c2757833dea3171f7a0"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-wrong-body-return"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8e8752edc5ee30b10269e06642006165535cd781c2bb1ea65bc194d7ac55f2bf"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-wrong-call-argument"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca4d9e0510ebadb3896caef0620e91a358c91fb93ce112b400cf6b37f1f3916b"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-wrong-formal-and-return"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f1cd30cb795a753a28250ece7d12b5f3171c614ca4f1e32c33e32cb00c2bee7c"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-method-body-before-conformance"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "85c35497b8f85541a2dfc93fae780b920007052b31f85b0825455e49522e57c3"
+
+[[compare.verdict]]
+implementation = "native-abi-implementation-checker"
+program = "abi-workspace-error-order"
+view = "abi-implementation-member-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0009\",\"E0005\"],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d82265612a4124ccf6df5c4555b4829fc0babaaf92539c581a8f0ab2b8369daa"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-valued-impl-result"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-pair-use"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-parameterless-nominal-result"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-erased-impl"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-impl-param-mismatch"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-missing-implementation-formal"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-missing-implementation-result"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-wrong-formal"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-wrong-return"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-wrong-body-return"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-wrong-call-argument"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-wrong-formal-and-return"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-method-body-before-conformance"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+[[compare.check]]
+check = "abi-implementation-member-checking"
+program = "abi-workspace-error-order"
+verdict = "holds"
+classes = [["krs-abi-implementation-checker", "native-abi-implementation-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-abi-implementation-checker"
+view = "abi-implementation-member-facts"
+required = false
+compared = 14
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-abi-implementation-checker"
+view = "abi-implementation-member-facts"
+required = false
+compared = 14
+agreeing = 0

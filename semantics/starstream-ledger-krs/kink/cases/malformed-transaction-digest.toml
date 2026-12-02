@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetInput = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } } } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-transaction-digest"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction-input"
+reason = "The optional transaction digest must have 32 bytes when present."

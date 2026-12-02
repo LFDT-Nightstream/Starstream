@@ -1,0 +1,26 @@
+[[pattern]]
+id = "compiled-call-requests-the-exact-artifact-and-export"
+programs = ["generated/await-reply.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(0,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(2), u64)) </hostStatus>
+'''
+
+[[pattern]]
+id = "compiled-call-resumes-with-the-exact-unsigned-value"
+programs = ["generated/hash-two.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 17826543805918870588, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "compiled-call-rejects-a-reply-with-a-different-id"
+programs = ["generated/bad-reply-id.toml"]
+pattern = '<outcome> "refused" </outcome> <reason> "host-reply-id-mismatch" </reason>'
+
+[[pattern]]
+id = "compiled-call-traps-on-a-reply-of-the-wrong-type"
+programs = ["generated/bad-reply-type.toml"]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped("invalid-host-result") </guestOutcome>'

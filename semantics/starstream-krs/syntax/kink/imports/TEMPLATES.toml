@@ -1,0 +1,11 @@
+[[template]]
+id = "package-namespace-import"
+text = "import context from starstream:std;"
+
+[[template.hole]]
+name = "ALIAS"
+sort = "Id"
+find = "import context from"
+literal = "context"
+allow-refused-sort = true
+choices = [{ token = { sort = "Id", text = "context" } }, { token = { sort = "Id", text = "registry" } }]

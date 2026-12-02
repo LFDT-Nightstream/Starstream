@@ -1,0 +1,57 @@
+[[pattern]]
+id = "same-text-keeps-distinct-abi-receivers"
+programs = ["generated/same-spelling-alias.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("same-spelling-alias.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # typedIf(_:TypedExpression,
+          # checkedDiscard(
+            # typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
+                # declared("same-spelling-alias.star", # declAbi, "A")),
+              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+            # typedIf(_:TypedExpression,
+              # typedIf(_:TypedExpression,
+                # typedLetValue("x", Alias:Int,
+                  # abiValueType(# declared("same-spelling-alias.star", # declAbi, "A")), false,
+                  # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType),
+                    # declared("same-spelling-alias.star", # declAbi, "A")),
+                  # checkedDiscard(# typedMethodCallExpr(
+                    # typedValueLocal(Alias:Int, # abiValueType(# declared("same-spelling-alias.star", # declAbi, "A"))),
+                    # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
+                _:TypedBody), _:TypedBody)),
+          _:TypedBody))) _:List), .Map)),
+    ListItem("same-spelling-alias.star"))
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "shadow-keeps-other-abi-and-receiver"
+programs = ["generated/different-abi-shadow-debits-outer.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("different-abi-shadow-debits-outer.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # typedIf(_:TypedExpression,
+          # checkedDiscard(
+            # typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
+                # declared("different-abi-shadow-debits-outer.star", # declAbi, "A")),
+              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+            # typedIf(_:TypedExpression,
+              # typedLetValue("x", Alias:Int,
+                # abiValueType(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B")), false,
+                # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType),
+                  # declared("different-abi-shadow-debits-outer.star", # declAbi, "B")),
+                # checkedDiscard(# typedMethodCallExpr(
+                  # typedValueLocal(Alias:Int, # abiValueType(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B"))),
+                  # callAbiMethodTarget("baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
+              _:TypedBody)), _:TypedBody))) _:List), .Map)),
+    ListItem("different-abi-shadow-debits-outer.star"))
+</typedModuleGraph>
+'''

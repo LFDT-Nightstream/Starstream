@@ -1,0 +1,19 @@
+[[mutation]]
+id = "scan-ignores-getter-on-consumed-slot"
+misunderstanding = "Retirement allows the output scan to discard an extra getter without rejecting the trace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_scan--skip_consumed"
+find = "Slot:Int , # absentUtxoGetter"
+replace = "Slot:Int , _:UtxoGetter"
+
+[[mutation]]
+id = "scan-reverses-registered-methods"
+misunderstanding = "The sequence of ABI reads for a surviving UTXO does not depend on method registration order."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_scan--next_abi_method"
+find = "ListItem(# finalizedUtxoAbi ( Slot:Int , Method:String )) abiReads ( Slot:Int , Methods:List )"
+replace = "abiReads ( Slot:Int , Methods:List ) ListItem(# finalizedUtxoAbi ( Slot:Int , Method:String ))"

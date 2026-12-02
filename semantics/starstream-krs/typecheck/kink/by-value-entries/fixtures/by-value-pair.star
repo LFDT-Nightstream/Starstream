@@ -1,0 +1,1 @@
+struct Pair { a: i64, b: i64 } script fn helper(value: Pair) {}

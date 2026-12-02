@@ -9,7 +9,7 @@ use crate::image::{
 };
 use crate::integer::{IntegerOperator, IntegerResult, Minimum, Operator};
 use k::builtin::{Bool, Int, Map, set, string};
-use starstream_syntax::{Body, SourceIdentifier};
+use starstream_syntax::Body;
 use starstream_typed_ast::{Operation, TypedOperator};
 pub use starstream_typecheck::plan::*;
 
@@ -35,11 +35,11 @@ pub enum ResolvedCode {
 pub fn ElaborateBody(
     body: k::Term<Body>,
     ty: k::Term<ValueType>,
-    parameters: k::Term<Map<SourceIdentifier, Binding>>,
+    parameters: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<CodeResult> {
     Finish(PlanBody(
         body,
-        Destination::Returns(ty),
+        Destination::Returns(ty, Mode::Ordinary()),
         Lexical::Scope(parameters, set::empty()),
         1,
     ))
@@ -53,8 +53,23 @@ pub fn Finish(plan: k::Term<Plan>) -> k::Term<CodeResult> {
 #[k::function(partial, internal)]
 pub fn LowerSolved(plan: k::Term<Plan>, solution: k::Term<Solution>) -> k::Term<CodeResult>;
 
+#[k::function(total, internal)]
+pub fn LegacyTypeReason(reason: k::Term<string::String>) -> k::Term<string::String> {
+    if string::eq(reason, "assignment-mismatch")
+        || string::eq(reason, "return-mismatch")
+        || string::eq(reason, "unary-mismatch")
+        || string::eq(reason, "binary-operand-mismatch")
+        || string::eq(reason, "missing-return")
+        || string::eq(reason, "value-in-if-without-else")
+    {
+        "type-mismatch"
+    } else {
+        reason
+    }
+}
+
 #[k::function(partial, internal)]
-pub fn LowerBody(plan: k::Term<Plan>, solution: k::Term<Substitution>) -> k::Term<CodeResult>;
+pub fn LowerLegacyBody(plan: k::Term<Plan>, solution: k::Term<Substitution>) -> k::Term<CodeResult>;
 
 #[k::function(partial, internal)]
 pub fn LowerValue(plan: k::Term<Plan>, solution: k::Term<Substitution>) -> k::Term<OperandResult>;
@@ -124,36 +139,40 @@ pub fn EmitEquality(
 
 k::equations! {
     for LowerSolved;
-    invalid_source: (_, Solved::Error(reason)) => ResolvedCode::Error(reason);
-    well_typed_source: (plan, Solved::Yes(types)) => LowerBody(plan, types);
+    invalid_source: (_, Solved::Error(reason, _)) => ResolvedCode::Error(LegacyTypeReason(reason));
+    well_typed_source: (plan, Solved::Yes(types, _)) => LowerLegacyBody(plan, types);
 }
 
 k::equations! {
-    for LowerBody;
+    for LowerLegacyBody;
     use Pending::*;
     lower_tail: (Tail(ty, value), types) => EmitReturn(LowerValue(value, types), ty);
     lower_discarded_tail: (UnusedTail(_, value), types) =>
         EmitDiscard(LowerValue(value, types), ResolvedCode::Code(Instruction::ReturnUnit()));
     lower_explicit_return: (Return(ty, value), types) => EmitReturn(LowerValue(value, types), ty);
     keep_early_return: (CheckRemainder(ret, rest), types) =>
-        EmitCheckedReturn(LowerBody(ret, types), LowerBody(rest, types));
+        EmitCheckedReturn(LowerLegacyBody(ret, types), LowerLegacyBody(rest, types));
     select: (Branch(condition, yes, no), types) =>
-        EmitBranch(LowerValue(condition, types), LowerBody(yes, types), LowerBody(no, types));
+        EmitBranch(LowerValue(condition, types), LowerLegacyBody(yes, types), LowerLegacyBody(no, types));
+    select_optional: (NoElse(condition, yes, fallback), types) =>
+        EmitBranch(LowerValue(condition, types), LowerLegacyBody(yes, types), LowerLegacyBody(fallback, types));
     select_arm: (Match(slot, ty, subject, arms), types) =>
         EmitWrite(slot, LowerValue(subject, types),
             LowerArms(arms, slot, Resolved(ty, types), set::empty(), types));
     choose_let_else: (LetElse(value, pattern, next, fallback), types) =>
         EmitBranch(EmitEquality(LowerValue(value, types), LowerValue(pattern, types)),
-            LowerBody(next, types), LowerBody(fallback, types));
+            LowerLegacyBody(next, types), LowerLegacyBody(fallback, types));
     discard: (Discard(value, next), types) =>
-        EmitDiscard(LowerValue(value, types), LowerBody(next, types));
+        EmitDiscard(LowerValue(value, types), LowerLegacyBody(next, types));
     scalar_binding: (Binding(_, slot, _, _, value, next), types) =>
-        EmitWrite(slot, LowerValue(value, types), LowerBody(next, types));
-    write_storage: (StorageWrite(field, value, next), types) =>
-        EmitStorageWrite(field, CheckStorageDisclosure(LowerValue(value, types), PublicStorageValue(value)), LowerBody(next, types));
-    write: (Write(slot, value, next), types) =>
-        EmitWrite(slot, LowerValue(value, types), LowerBody(next, types));
-    erase_pattern_type_check: (CheckBindingType(_, _, next), types) => LowerBody(next, types);
+        EmitWrite(slot, LowerValue(value, types), LowerLegacyBody(next, types));
+    write_storage: (StorageWrite(field, _, _, value, next), types) =>
+        EmitStorageWrite(field, CheckStorageDisclosure(LowerValue(value, types), PublicExpression(value)), LowerLegacyBody(next, types));
+    write: (Write(slot, _, _, _, value, next), types) =>
+        EmitWrite(slot, LowerValue(value, types), LowerLegacyBody(next, types));
+    initialize_pattern: (Initialize(slot, value, next), types) =>
+        EmitWrite(slot, LowerValue(value, types), LowerLegacyBody(next, types));
+    erase_pattern_type_check: (CheckBindingType(_, _, next), types) => LowerLegacyBody(next, types);
 }
 
 k::equations! {
@@ -165,10 +184,10 @@ k::equations! {
     boolean: (Boolean(value, _), _) => Operand(Expression::Constant(value));
     unit: (Unit(_), _) => Operand(Expression::Constant(ValueData::Unit()));
     lower_tuple: (Tuple(members, _), types) => LowerProduct(members, types);
-    lower_disclosed: (Disclosed(value), types) => LowerValue(value, types);
+    lower_disclosed: (Disclosed(_, value), types) => LowerValue(value, types);
     lower_group: (Group(value), types) => LowerValue(value, types);
-    negate: (Negation(ty, value), types) => LowerNegation(value, Resolved(ty, types), types);
-    integer: (Arithmetic(op, ty, left, right), types) =>
+    negate: (Negation(ty, _, value), types) => LowerNegation(value, Resolved(ty, types), types);
+    integer: (Arithmetic(op, ty, _, left, right), types) =>
         EmitArithmetic(LowerOperator(op), Resolved(ty, types), LowerValue(left, types), LowerValue(right, types));
     lower_equality: (Equality(_, _, left, right), types) =>
         EmitEquality(LowerValue(left, types), LowerValue(right, types));
@@ -351,7 +370,7 @@ k::equations! {
     parameter_operand: (BindingPlace::Argument(slot)) => Expression::Argument(slot);
     local_operand: (BindingPlace::Local(slot)) => Expression::Local(slot);
     storage_operand: (BindingPlace::Storage(name)) => Expression::Load(name);
-    member_operand: (BindingPlace::Element(parent, index)) => Expression::Element(LowerPlace(parent), index);
+    member_operand: (BindingPlace::Element(parent, _, index)) => Expression::Element(LowerPlace(parent), index);
 }
 
 #[k::function(partial, internal)]

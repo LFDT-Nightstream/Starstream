@@ -5,3 +5,4 @@ GENESIS = { "$data-file" = "outputs.json" }
 [expect]
 halt = "stuck"
 class = "refused"
+compare = []

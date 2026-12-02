@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Assemble = { inputs = [{ Hydrated = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } }, handle = 0, snapshot = { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "pay-to-public-key", methods = [], storage = { "$hex" = "11" }, modules = [], input = "New" } } } }], outcome = { Returned = { outputs = [], events = [] } } } }
+REQUIRED_SIGNERS = [17]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/tests/proving.rs::pay_to_public_key_spend_collects_the_stored_signer"
+reason = "Assembly retains the signer reported by the backend host when the sole input is consumed and produces no output."

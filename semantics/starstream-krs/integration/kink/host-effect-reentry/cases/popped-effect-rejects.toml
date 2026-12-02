@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-proving-runtime/tests/runtime_e2e.rs::effect_raised_after_its_scope_is_popped_is_unhandled"
+reason = "The exact original UNHANDLED_EFFECT script rejects a raise after its lexical handler closes."
+
+[inputs]
+PGM = { "$data-file" = "../generated/popped-checked.json" }
+ENTRY = "popped-effect.star"
+ACTIONS = [{ CallExport = { name = "main", arguments = [] } }]

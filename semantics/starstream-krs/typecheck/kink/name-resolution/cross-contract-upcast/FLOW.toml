@@ -1,0 +1,19 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[[program]]
+cases = "workspace.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "native-cross-contract-upcast-codegen"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "native-starstream-codegen"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+views = [{ projection = "native-cross-contract-upcast-codegen", required = true }]

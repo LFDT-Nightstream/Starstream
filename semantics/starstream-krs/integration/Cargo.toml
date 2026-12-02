@@ -11,26 +11,22 @@ starstream-interpret = { path = "../interpret" }
 starstream-syntax = { path = "../syntax" }
 k = { workspace = true }
 hex = { version = "0.4.3", optional = true }
-anyhow = { version = "1.0.102", optional = true }
-bytes = { version = "1", optional = true }
 miette = { version = "7.6", optional = true }
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_json = { version = "1.0", optional = true }
 sha2 = { version = "0.10.9", optional = true }
 starstream-compiler = { path = "../../../starstream-compiler", optional = true }
-starstream-ledger = { path = "../../../starstream-ledger", default-features = false, features = ["proving"], optional = true }
+starstream-interleaving-spec = { path = "../../../starstream-interleaving-spec", optional = true }
 starstream-runtime = { path = "../../../starstream-runtime", optional = true }
 starstream-to-wasm = { path = "../../../starstream-to-wasm", optional = true }
 starstream-types = { path = "../../../starstream-types", optional = true }
 tokio = { version = "1.47.1", features = ["macros", "rt"], optional = true }
 tracing = { version = "0.1.44", features = ["attributes"], optional = true }
 wasmtime = { version = "51.0.0", default-features = false, optional = true }
-wasmtime-wizer = { version = "51.0.0", default-features = false, features = ["component-model", "wasmtime"], optional = true }
 wasmprinter = { version = "0.263.0", features = ["component-model"], optional = true }
 wit-component = { version = "0.263.0", optional = true }
 
 [features]
-native-ledger-oracle = ["native-oracle", "dep:anyhow", "dep:bytes", "dep:starstream-ledger", "dep:wasmtime-wizer"]
 native-oracle = [
     "dep:hex",
     "dep:miette",
@@ -38,6 +34,7 @@ native-oracle = [
     "dep:serde_json",
     "dep:sha2",
     "dep:starstream-compiler",
+    "dep:starstream-interleaving-spec",
     "dep:starstream-runtime",
     "dep:starstream-to-wasm",
     "dep:starstream-types",
@@ -62,10 +59,10 @@ dependencies = ["starstream-syntax:ast", "starstream-typecheck:analysis", "stars
 
 [package.metadata.krs.definitions.check]
 dependencies = ["starstream-syntax:ast", "starstream-typecheck:analysis", "starstream-typed-ast:terms", "starstream-interpret:image"]
-cfg = ["starstream_mode=check"]
+cfg = ["starstream_mode=check", "interpret_mode=image"]
 
 [package.metadata.krs.definitions.typed-runtime]
-dependencies = ["starstream-typed-ast:terms", "starstream-interpret:guest"]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms", "starstream-interpret:guest"]
 cfg = ["starstream_mode=typed_runtime"]
 
 [lints.rust]

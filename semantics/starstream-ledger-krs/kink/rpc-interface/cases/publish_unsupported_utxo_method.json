@@ -1,0 +1,46 @@
+[
+  {
+    "Instance": {
+      "name": "counter",
+      "methods": [
+        {
+          "Method": {
+            "name": "link",
+            "mode": "Sync",
+            "receiver": {
+              "Handle": {
+                "access": "Borrow",
+                "resource": {
+                  "Instance": {
+                    "instance": "counter",
+                    "name": "utxo"
+                  }
+                }
+              }
+            },
+            "parameters": [
+              {
+                "Parameter": {
+                  "name": "other",
+                  "ty": {
+                    "Handle": {
+                      "access": "Borrow",
+                      "resource": {
+                        "Imported": {
+                          "package": "starstream:std",
+                          "interface": "builtin",
+                          "name": "utxo"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "result": "Absent"
+          }
+        }
+      ]
+    }
+  }
+]

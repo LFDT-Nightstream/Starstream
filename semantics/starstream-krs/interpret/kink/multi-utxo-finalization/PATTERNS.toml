@@ -1,0 +1,25 @@
+[[pattern]]
+id = "allocation-order-keeps-the-retired-slot"
+programs = ["cases/consumed-gap.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("multi-utxo.star", # declConstructor, "CounterUtxo::new"), ListItem(10)))
+  AfterFirst:List
+  ListItem(# guestCreate(_:Receiver, 1, # declared("multi-utxo.star", # declConstructor, "CounterUtxo::new"), ListItem(20)))
+  AfterSecond:List
+  ListItem(# guestCreate(_:Receiver, 2, # declared("multi-utxo.star", # declConstructor, "CounterUtxo::new"), ListItem(30)))
+  AfterThird:List
+  ListItem(# guestRetire(1))
+  AfterRetire:List
+</instanceEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    ((0 |-> # liveResource(# declared("multi-utxo.star", # declUtxo, "CounterUtxo"),
+        1, ("count" |-> 11), method("increment", method("finish", noMethods)), ListItem(10), .Map))
+     (1 |-> # retiredResource(# declared("multi-utxo.star", # declUtxo, "CounterUtxo")))
+     (2 |-> # liveResource(# declared("multi-utxo.star", # declUtxo, "CounterUtxo"),
+        1, ("count" |-> 31), method("increment", method("finish", noMethods)), ListItem(30), .Map))))
+</guestOutcome>
+'''

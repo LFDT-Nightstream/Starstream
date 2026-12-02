@@ -1,0 +1,31 @@
+[[pattern]]
+id = "ordering-fixtures-return-true"
+programs = [
+  "generated/ordering-less.toml",
+  "generated/ordering-less-equal.toml",
+  "generated/ordering-greater.toml",
+  "generated/ordering-greater-equal.toml",
+  "generated/ordering-integer-comparisons.toml",
+  "generated/ordering-operand-order.toml",
+]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:example:bool:true") </observations>
+'''
+
+[[pattern]]
+id = "ordering-observes-left-then-right-for-each-operator"
+programs = ["generated/ordering-operand-order.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(1)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(2)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(3)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(4)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(5)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(6)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(7)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(8)))
+</applicationEvents>
+'''

@@ -1,0 +1,311 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i16/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "491cfd63d0572b3128ab1bb355b493e9004c13378f5a365de724f780342bf357"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i16/wrapping-div-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3ff7760b25eb2855755da5603d8411393627c4d7259e63cf5d342acecc7a0756"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i16/wrapping-div-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a6327973aa63015c5437fb6e4485ccb75628929ca4b1f60be4c3fdc7644078e"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i16/wrapping-neg-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "485811ffcdf03b05a793acfb5467bd961a3a7334e88c0c5d8e7f0397b8feda6c"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i16/wrapping-rem-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c323514c7596c494adf6db6aa08027ccbf92b64b6c80d2948df9f1919e405e05"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i16/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3aa0b376bb877e55eb9fe37038a16ca8b07d3f9d4a4a43e72b8788f3b3b2f1c3"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i32/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f425d1640398925d7c7423cdf34ab08f7e842caa80a7732c911eac5849235d72"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i32/wrapping-div-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "79b27e76f3d3188d8f6467282e17dd2a9a99de91fc7b5404c553fbd7d4ec8a86"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i32/wrapping-neg-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "22f9e9308255afca053675fa13c460d87dddced8f160ad4dadf4e2cc500f2a5e"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i32/wrapping-rem-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2b74baa1379fefc58f95dccf734ed11a41422d63e4ad3240a6fc26db5457694e"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i32/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "abffe2a48b3038f3937ef51224dac2cf6c9a8c6a8d29b6ce56cb979b0bd18639"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i64/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2477761308391da92832f1daf22eb5035fe1e9f9a9467e07fe989c966ce658d4"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i64/wrapping-div-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "17beb91851e4e800d4937d346bd33815de7896b3a62ecd570fb25f66767a5b8c"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i64/wrapping-neg-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b704ca6499b87889231243337de333ffece2ecf16ca31b0544df695405515a4e"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i64/wrapping-rem-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dcc772c16cb30bb9af9a4a9c6dbd548f7fe5e723b3deb10763bce9731a9d1cbe"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i64/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae43b6aaf8a08bb505d223e1bc2f74e0f51d1e7f9ff029910223b15400cf72b9"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i8/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb11e377fe382b9b4af9e4df4f19a914f2792665d38cd7a6ca7466513f385747"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i8/wrapping-div-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a9b80d18157fea00e8bbd48eb35bca31dab7738f63cd639348fb3dd6fbb93ba8"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i8/wrapping-div-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "556a84edcf35323dc8c2e26ebba192229b21e472dad9ec238d6fb550bedbb83f"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i8/wrapping-neg-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "752604260e232dc28c668d3b4e8433387b64b153cd3a82bdc337db25c7306de6"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i8/wrapping-rem-floor.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9af629f3942dbd48e871e11880d6bd633f7d324bc7ac912a4f17fca6290f6e11"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/i8/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8ad82b7e288d135aac558c738439a68c408b0d9cbd445f9f4ac642e82f9fd6fe"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u16/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc19258e896c6a062498c9c63951d8d9464423b0e17c54b24eb192c98aee9266"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u16/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f106c998ca05f6f63e7bcb38a8fe213cc465bff0431d6c54d0522c7d47a563b3"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u32/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4388e682213724567939742037986a15d8988265dbc494054e9eca95d6d1e92f"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u32/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "39414b838603aa67bd691953634eff53cddbc38a6ea429de62c96990b0994898"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u64/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f672ac6d7ae57c2f8e5e38831316620b59ddce2ae59d2a136a533a2005ddbcb6"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u64/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8b87b4ac7862a555d64beca656c46a61ce05dced6ec15239a3f90ee6bca4922b"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u8/wrapping-add-maximum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "672a21763655ccd31e943797d8557ad8a5c2f5b092ad9ffecbefb785238dbf29"
+
+[[compare.verdict]]
+implementation = "native-wrapping-integer-core"
+program = "generated/cases/u8/wrapping-sub-minimum.toml"
+view = "wrapping-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf0122dacc0f9784e2134f7187e0f9a6520b6b54575bafc0f3e1828011cab401"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-wrapping-integer-core"
+view = "wrapping-integer-outcome"
+required = true
+compared = 30
+agreeing = 30

@@ -1,0 +1,115 @@
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[native_ledger]
+source = "starstream-ledger/tests/ledger.rs"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--test", "ledger", "--", "--exact", "http", "rpc_get_utxo_wit"]
+archive_preparation = "Use an archive of the pinned revision with the core and ledger crates retained in the workspace. The harness binds an ephemeral loopback TCP port."
+retained_locked_packages = 444
+new_or_changed_locked_packages = 0
+passed = ["http", "rpc_get_utxo_wit"]
+failed = []
+
+[native_encoding]
+source = "starstream-ledger/src/lib.rs"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "tests::digests_must_be_sha2_256_multihashes", "tests::nonce_keys_must_be_strictly_ascending"]
+passed = ["tests::digests_must_be_sha2_256_multihashes", "tests::nonce_keys_must_be_strictly_ascending"]
+failed = []
+
+[reference_width]
+interface = "starstream-ledger/wit/ledger.wit"
+native_conversion = "starstream-ledger/src/wrpc/bindings.rs"
+read_cases = ["contract-digest", "malformed-transaction-digest", "malformed-contract-digest", "output-index-max", "output-index-overflow"]
+client_cases = ["prepare-malformed-contract", "prepare-malformed-snapshot"]
+
+[reference_wire]
+native_codec = "starstream-ledger/src/lib.rs::TransactionInput"
+digest_codec = "starstream-types/src/digest.rs"
+corpus = "wire/FLOW.toml"
+native_test = "wire/native-wire.rs"
+archive_test_path = "starstream-ledger/tests/ledger_wire_reference.rs"
+archive_preparation = "Copy the native test to archive_test_path in an archive of the pinned revision. Set STARSTREAM_WIRE_CASES to the absolute path of kink/wire/cases."
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--features", "toml/parse", "--test", "ledger_wire_reference", "--", "--exact", "compare_wire_reference_cases", "--nocapture"]
+passed = [
+  "decode-genesis",
+  "decode-index-overflow",
+  "decode-negative-index",
+  "decode-transaction",
+  "encode-genesis",
+  "encode-index-overflow",
+  "encode-short-digest",
+  "encode-transaction-index-overflow",
+  "encode-transaction",
+  "invalid-digest-and-index",
+  "overlong-algorithm-varint",
+  "overlong-length-varint",
+  "trailing-digest-bytes",
+  "truncated-digest",
+  "truncated-header",
+  "wrong-algorithm",
+  "wrong-digest-length",
+]
+failed = []
+
+[signer_nonces]
+interface = "starstream-ledger/wit/ledger.wit"
+admission = "starstream-ledger/src/server/http/mod.rs"
+native_selector = "http"
+submit_cases = ["http-new-output", "http-missing-signer-nonce", "http-reused-signer-nonce", "http-spent-input", "nonce-for-unsigned-key", "max-signer-nonce", "signer-nonce-overflow"]
+
+[ordered_continuations]
+native_admission = "starstream-ledger/src/server/http/mod.rs::handle_transaction_post"
+corpus = "submit/FLOW.toml"
+native_test = "submit/native-admission.rs"
+archive_test_path = "starstream-ledger/src/server/http/semantics_admission.rs"
+archive_preparation = "Copy the native test to archive_test_path and declare #[cfg(test)] mod semantics_admission; in its parent module in an archive of the pinned revision."
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "server::http::semantics_admission::ordered_input_lineage_and_duplicate_continuation", "--nocapture"]
+passed = ["ordered-input-continuations", "duplicate-output-continuation"]
+accepted_digest = "b06254a6509c9bbe7f44f1c627aab3579c32d522ce9297814b496bdd6a44ceee"
+rejected_digest = "516a6560e41a0c05c7206db7fad1db985a9762462e70dbdc17ed08b09801b504"
+observation = "An in-memory ledger refuses duplicate continuations before spending either input or changing its nonce, tips, or block history. It then accepts the distinct continuations with the same nonce, preserving input lineage and starting a fresh coroutine at the middle output position."
+
+[application_events]
+native_collection = "starstream-ledger/src/client/runtime/mod.rs::call_coordination_script"
+native_publication = "starstream-ledger/src/server/http/mod.rs::handle_transaction_post"
+native_read = "starstream-ledger/src/server/http/mod.rs::handle_rpc_post (get-transaction branch)"
+native_test = "submit/native-admission.rs"
+archive_preparation = "Use the same test module setup as ordered_continuations. The test runs the declared event script with Wasmtime and no prover. It invokes decoded admission in memory and unpacks the stored response bytes that native get-transaction returns."
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "server::http::semantics_admission::ordered_application_events_are_published_atomically", "--nocapture"]
+client_cases = ["ordered-application-events"]
+submit_cases = ["publish-ordered-application-events", "rejected-application-events"]
+read_cases = ["read-ordered-application-events", "read-rejected-application-events"]
+accepted_digest = "542f48bc1384e3b547cdcbbe61fa6b882d8c5b422f2067d5767d61b0233ce343"
+rejected_digest = "c5bc98f6582c69a2561e545c07820230fe28746d11aff20686c35630219b3950"
+observation = "The event list contains First(9), Second(4), First(9) in order with parameter bytes 09, 04, 09. The subsequent transaction emits First(12), Second(4), First(12) and is rejected with its stale nonce. The accepted get-transaction response bytes are unchanged and the rejected digest is absent."
+
+[required_signers]
+fixture = "starstream-ledger/tests/proving.rs::pay_to_public_key_spend_collects_the_stored_signer"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--test", "proving", "--", "--exact", "pay_to_public_key_spend_collects_the_stored_signer"]
+passed = ["pay_to_public_key_spend_collects_the_stored_signer"]
+client_cases = ["required-signer", "required-signer-width", "required-signer-out-of-range"]
+observation = "After consuming the existing output, transaction assembly preserves required signer 17, the input reference, and the empty output list."
+
+[declared_statement]
+ledger_client = "starstream-ledger/src/client/runtime/mod.rs::call_coordination_script"
+ledger_bridge = "starstream-ledger/src/client/runtime/transaction_proof.rs"
+corpus = "statement/FLOW.toml"
+native_observations = "statement/native-observations.json"
+native_test = "statement/native-statement.rs"
+archive_test_path = "starstream-ledger/src/client/runtime/statement_scope_test.rs"
+fixture_source = "semantics/starstream-krs/integration/kink/handoffs/fixtures"
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "client::runtime::transaction_proof::statement_scope_test::declared_two_utxo_statements_before_proving", "--nocapture"]
+native_cases = ["continue-a", "continue-b"]
+specification_cases = ["continue-a", "continue-b", "swapped-lineage", "changed-output-storage"]
+ci_verification = "statement/native-verification.toml"
+observation = "The native client returns a transaction and declaration from the same call with empty proof bytes and absent proof timings. Input order, output ID and previous-input index, native storage roots, method sets, and signer sets agree. The ledger transaction carries Updated(10) or Updated(11) separately from the declaration."
+
+[token_boundary]
+ledger_input_and_output = "starstream-ledger/wit/ledger.wit"
+ledger_client = "starstream-ledger/src/client/runtime/mod.rs"
+ledger_proof_bridge = "starstream-ledger/src/client/runtime/transaction_proof.rs"
+token_statement = "starstream-interleaving-spec/src/trace.rs"
+native_token_fixtures = ["starstream-proving-runtime/tests/runtime_e2e.rs::mint_and_attach_to_pay_to_public_key", "starstream-proving-runtime/tests/runtime_e2e.rs::send_single_token_from_storage", "starstream-proving-runtime/tests/runtime_e2e.rs::verification_preparation_rejects_wrong_setter_kind"]
+command = ["cargo", "test", "--locked", "--release", "-p", "starstream-proving-runtime", "--test", "runtime_e2e", "--", "--exact", "verification_preparation_rejects_wrong_setter_kind"]
+passed = ["verification_preparation_rejects_wrong_setter_kind"]
+observation = "The native ledger transaction has UTXO inputs and outputs. The token trace and statement belong to guest execution and proving. The ledger bridge supplies empty token lists."

@@ -1,0 +1,12 @@
+[[pattern]]
+id = "block-height-runtime-signature"
+programs = ["builtins/block-height"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHostImports(ListItem(# typedHostImport("blockHeight",
+      # runtimeSignature(witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))))
+    _:List)
+</typedProgram>
+'''

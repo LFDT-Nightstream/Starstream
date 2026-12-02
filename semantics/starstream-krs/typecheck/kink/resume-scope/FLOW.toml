@@ -1,0 +1,28 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "resume-in-constructor"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/resume-in-constructor.star"
+
+[[program]]
+id = "resume-in-suspended-method"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/resume-with-storage.star"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "native-resume-component-validation"
+kind = "accepts"
+relation = "snapshot"
+domain = ["resume-in-constructor"]
+
+[[implementation]]
+name = "native-starstream-resume-diagnostic"
+command = ["bun", "observe.ts"]
+given = "inputs"
+views = [{ projection = "native-resume-component-validation", required = true }]

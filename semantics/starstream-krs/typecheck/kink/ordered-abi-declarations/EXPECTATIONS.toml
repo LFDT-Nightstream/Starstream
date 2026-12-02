@@ -1,0 +1,54 @@
+[[pattern]]
+id = "record-field-carries-nominal-abi-into-method-selection"
+programs = ["generated/admitted-record-field.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("admitted-record-field.star",
+      # typedProgram(
+        ListItem(# typedAbi("A",
+          ListItem(# typedAbiMethod("foo", ListItem(# typedParameter("value", 0, i8)), i64))))
+        ListItem(# typedAggregate("View",
+          # recordShape(ListItem(# recordField("member",
+            # abiValueType(# declared("admitted-record-field.star", # declAbi, "A")))))))
+        ListItem(# typedHelper("transfer", _:List, # checkedUnitType,
+          # typedIf(_:TypedExpression,
+            # typedLetValue("view", 0, _:ValueType, false, _:TypedExpression,
+              # checkedDiscard(# typedMethodCallExpr(
+                # typedRecordField(_:TypedExpression, 0,
+                  # abiValueType(# declared("admitted-record-field.star", # declAbi, "A"))),
+                # callAbiMethodTarget("foo"), ListItem(# typedInteger(7, i8)), i64, _:SourceOrigin),
+                _:TypedBody)), _:TypedBody)))),
+      .Map)),
+    ListItem("admitted-record-field.star"))
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "checked-abi-method-result-selects-next-nominal-method"
+programs = ["generated/chained-deferred-call.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("chained-deferred-call.star",
+      # typedProgram(
+        ListItem(# typedAbi("B",
+          ListItem(# typedAbiMethod("finish", ListItem(# typedParameter("value", 0, i8)), i64))))
+        ListItem(# typedAbi("A", ListItem(# typedAbiMethod("next", .List,
+          # checkedAbiResult(# declared("chained-deferred-call.star", # declAbi, "B"))))))
+        ListItem(# typedHelper("transfer", _:List, # checkedUnitType,
+          # typedIf(_:TypedExpression,
+            # typedLetValue("alias", 0, _:ValueType, false, _:TypedExpression,
+              # typedLetValue("next", 1, # abiValueType(# declared("chained-deferred-call.star", # declAbi, "B")),
+                false, # typedMethodCallExpr(_:TypedExpression, # callAbiMethodTarget("next"), .List,
+                  # abiValueType(# declared("chained-deferred-call.star", # declAbi, "B")), _:SourceOrigin),
+                # checkedDiscard(# typedMethodCallExpr(
+                  # typedValueLocal(1, # abiValueType(# declared("chained-deferred-call.star", # declAbi, "B"))),
+                  # callAbiMethodTarget("finish"), ListItem(# typedInteger(7, i8)), i64, _:SourceOrigin),
+                  _:TypedBody))), _:TypedBody)))),
+      .Map)),
+    ListItem("chained-deferred-call.star"))
+</typedModuleGraph>
+'''

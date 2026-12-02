@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "test_token_getter_rejects_wrong_interface.json" }
+
+[provenance]
+found_by = "Pinned Quint selector test_token_getter_rejects_wrong_interface and its checkpoint"
+reason = "The getter presents an interface ID that differs from the registered interface."

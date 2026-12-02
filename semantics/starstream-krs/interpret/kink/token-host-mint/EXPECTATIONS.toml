@@ -1,0 +1,55 @@
+[[pattern]]
+id = "direct-mint-returns-new-detached-token"
+programs = ["generated/mint.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(# concreteTokenType(# declared("token_mint_burn.star", # declToken, "MyToken")), tokenHandle(0), .Map) </guestOutcome>
+<tokens> 0 |-> # declaredTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken) </tokens>
+<nextTokenIndex> 1 </nextTokenIndex>
+<nextCallInstance> 0 </nextCallInstance>
+'''
+
+[[pattern]]
+id = "mint-storage-read-precedes-consuming-burn"
+programs = ["generated/my-mint.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 1, .Map) </guestOutcome>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken")) </tokens>
+<nextCallInstance> 0 </nextCallInstance>
+<instanceEvents>
+  ListItem(# guestEnter(# token(0), # declared("token_mint_burn.star", # declTokenMint, "MyToken::my_mint"), .List))
+  ListItem(# guestTokenWrite(0, "total", 1))
+  ListItem(# guestReturn(# token(0), unitType, unitValue))
+  ListItem(# hostTokenMinted(0, 0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken))
+  ListItem(# guestEnter(# token(0), # declared("token_mint_burn.star", # declTokenBurn, "MyToken::my_burn"), .List))
+  ListItem(# guestReturn(# token(0), u64, 1))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(1)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "unknown-wrong-kind-and-foreign-mints-refuse-before-allocation"
+programs = ["generated/missing-mint.toml", "generated/burn-kind.toml", "generated/foreign-mint.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("unknown-host-token-mint") </guestOutcome>
+<tokens> .Map </tokens>
+<nextTokenIndex> 0 </nextTokenIndex>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>
+'''
+
+[[pattern]]
+id = "invalid-mint-arguments-refuse-before-allocation"
+programs = ["generated/invalid-arguments.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-host-token-mint-arguments") </guestOutcome>
+<tokens> .Map </tokens>
+<nextTokenIndex> 0 </nextTokenIndex>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>
+'''

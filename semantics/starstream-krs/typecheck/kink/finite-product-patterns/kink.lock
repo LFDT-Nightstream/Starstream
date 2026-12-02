@@ -1,0 +1,311 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "drop-opposite-boolean-region"
+status = "killed"
+killer = "typecheck::tests::match_tuple_of_bools_non_exhaustive"
+projections = [
+  { name = "diagnostic-family", status = "killed", killer = "typecheck::tests::match_unit_exhaustive" },
+]
+
+[[run.mutation]]
+id = "accept-known-prefix-without-testing-suffix"
+status = "killed"
+killer = "control/known-prefix-leaves-suffix"
+projections = [
+  { name = "diagnostic-family", status = "killed", killer = "control/nested-boolean-expression" },
+]
+
+[[run.mutation]]
+id = "count-incompatible-region-as-intersecting"
+status = "killed"
+killer = "control/unreachable-product-arm"
+projections = [
+  { name = "diagnostic-family", status = "killed", killer = "control/unreachable-product-arm" },
+]
+
+[[run.mutation]]
+id = "alias-nested-boolean-positions"
+status = "killed"
+killer = "control/separate-nested-positions"
+projections = [
+  { name = "diagnostic-family", status = "killed", killer = "control/separate-nested-positions" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "diagnostic-family"
+killed = 4
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_unit_exhaustive"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1bc85e3bcfb3df1c1608aacbd48111698ae96bb10862330dcf99c5f8119d8d96"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_tuple_of_bools_exhaustive"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5cd30cfcc5a7bb778543cf965bfe046612492a6d48b61f955de8b8dd0324a2b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_tuple_of_bools_non_exhaustive"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "8067ff5da9b6d42304baa794f7467ef08ef9f6422b2253bcaf9c531d819bdc0e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_unit_then_wildcard_unreachable_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unreachable-pattern"}'
+outcome = "rejected"
+request_sha256 = "8f96aad057654732ee7d5019d68389e1b138386e1b143d53ff7bc08058340c6b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::nested_tuple_pattern_binds_inner_types"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87d5fb97eb398c9aa1b398db4a57066aee790ab104327029fba4a4848f4e16ee"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/unit-alone"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4054c32b8f10e0361d1ee874c4932b9f81c5a7d37653fc2b9c6f763176bbde7f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/bool-unit-expression"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aca0b79b6e9e96c895afbf76a7577e7bec86cee71143b2c926baa9ab8fc8754e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/bindings-and-literal"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "15e6b137d909e5e4c53e4cbe7ffaca45a36bb9207b3f321df37d9e08155c9a35"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/match-arm-local-shadows-binding"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0bbbf11fc6d5a49f639cebd22a783a288564f85c0615c415c60890d6faf05974"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/unreachable-product-arm"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unreachable-pattern"}'
+outcome = "rejected"
+request_sha256 = "f33589a35f2c9903b3b49e51ce9a1c9fc2c3f17121e6b34a75ed1cc4588c07cf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/unreachable-after-union"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unreachable-pattern"}'
+outcome = "rejected"
+request_sha256 = "de28898c308f260fbdb0adff3186f682c8b85b0440878fd8ec85a48f03d449b2"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/overlap-then-remainder"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9e9779f8c97c2bf6fa1def15ffad815c980a365b077652f9772b60d76dc91752"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/wildcard-after-full-coverage"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unreachable-pattern"}'
+outcome = "rejected"
+request_sha256 = "0c989f34ff0ea5a6194fc1f1f54defbaa9616ee7ad00beccf62e16076adb1d76"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/type-before-coverage"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"pattern-literal-type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "53aad5d96f9802cc9ada10829c93c42146b0085f87996b53e12f64a394433b5b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/arity-before-coverage"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"tuple-pattern-shape"}'
+outcome = "rejected"
+request_sha256 = "bba73d7fb94a7b85ab630a0eda085f6e729a638a758c4f6eb3f8ef6699cd64f0"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/nested-boolean-expression"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "979d603790fc1f7904eb9f1b7d967315c63c0889b7d6b5a7e019c5c5b0362e78"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/wide-wildcards"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3db744a0da24a53ca048d550fd1de08bb8cc799ff0071a08fa121a2ac85ad26e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/known-prefix-leaves-suffix"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "77c921143e0048b089d2b43980de78fae7aa5811106c7e798cda39db2450c513"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "control/separate-nested-positions"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b44479765054e4cd6f5c88e35a98c50b8824dc62b55ba7736e97c31cc54eb159"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+required = true
+compared = 19
+agreeing = 19
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "residual-product-non-exhaustiveness"
+status = "hit"
+witness = "typecheck::tests::match_tuple_of_bools_non_exhaustive"
+
+[[query.pattern]]
+id = "ordered-product-arm-redundancy"
+status = "hit"
+witness = "typecheck::tests::match_unit_then_wildcard_unreachable_error"
+
+[[query.pattern]]
+id = "product-literal-constrains-member-type"
+status = "hit"
+witness = "control/type-before-coverage"
+
+[[query.pattern]]
+id = "product-pattern-must-have-subject-arity"
+status = "hit"
+witness = "control/arity-before-coverage"

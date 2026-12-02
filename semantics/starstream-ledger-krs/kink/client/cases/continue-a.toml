@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "$data-file" = "continue-a.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = []
+
+[provenance]
+found_by = "native ledger handoff observer"
+reason = "Reconstruct lineage for the first captured survivor and preserve the application event."

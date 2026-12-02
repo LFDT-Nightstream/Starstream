@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "cardano-execution"
+kind = "end"
+compare = ["outcome", "observations"]
+
+[[implementation]]
+name = "native-starstream-wasmtime"
+command = ["../../../starstream-krs/target/debug/starstream-native-oracle"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "cardano-execution", required = true }]
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

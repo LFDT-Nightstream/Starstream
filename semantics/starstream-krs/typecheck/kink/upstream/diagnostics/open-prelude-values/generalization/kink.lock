@@ -1,0 +1,300 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-source"
+program = "immutable-dual-use"
+view = "native-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "20f72055082b120fe9860561d968c2a8a6b47eccc5654a13d7d473f8f7026423"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "immutable-dual-use"
+view = "polymorphic-source-split"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "20f72055082b120fe9860561d968c2a8a6b47eccc5654a13d7d473f8f7026423"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "mutable-mismatched-read"
+view = "native-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "71ed16e24f55663272746bb010b84f9d4a6ec08ac4d58d2dca936a1d9cf14bc0"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "mutable-mismatched-read"
+view = "polymorphic-source-split"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71ed16e24f55663272746bb010b84f9d4a6ec08ac4d58d2dca936a1d9cf14bc0"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "immutable-monotype"
+view = "native-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d7f9c857b00c3e5e60ed0384202f64c7df4846199af0d5b893b92b75337da60"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "immutable-monotype"
+view = "polymorphic-source-split"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4d7f9c857b00c3e5e60ed0384202f64c7df4846199af0d5b893b92b75337da60"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "mutable-monotype"
+view = "native-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "480274874b6ff2948b4bd00ba86879cad1213a0e0af46db1b33e9405f57880e4"
+
+[[compare.verdict]]
+implementation = "native-source"
+program = "mutable-monotype"
+view = "polymorphic-source-split"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "480274874b6ff2948b4bd00ba86879cad1213a0e0af46db1b33e9405f57880e4"
+
+[[compare.verdict]]
+implementation = "native-component"
+program = "immutable-dual-use"
+view = "native-component-validation"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "20f72055082b120fe9860561d968c2a8a6b47eccc5654a13d7d473f8f7026423"
+
+[[compare.verdict]]
+implementation = "native-component"
+program = "mutable-mismatched-read"
+view = "native-component-validation"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "71ed16e24f55663272746bb010b84f9d4a6ec08ac4d58d2dca936a1d9cf14bc0"
+
+[[compare.verdict]]
+implementation = "native-component"
+program = "immutable-monotype"
+view = "native-component-validation"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d7f9c857b00c3e5e60ed0384202f64c7df4846199af0d5b893b92b75337da60"
+
+[[compare.verdict]]
+implementation = "native-component"
+program = "mutable-monotype"
+view = "native-component-validation"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "480274874b6ff2948b4bd00ba86879cad1213a0e0af46db1b33e9405f57880e4"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "immutable-dual-use"
+view = "krs-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "20f72055082b120fe9860561d968c2a8a6b47eccc5654a13d7d473f8f7026423"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "immutable-dual-use"
+view = "polymorphic-source-split"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"reason\":\"assignment-mismatch\",\"diagnostics\":[{\"module\":\"immutable-dual-use.star\",\"reason\":\"assignment-mismatch\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "20f72055082b120fe9860561d968c2a8a6b47eccc5654a13d7d473f8f7026423"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "mutable-mismatched-read"
+view = "krs-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "71ed16e24f55663272746bb010b84f9d4a6ec08ac4d58d2dca936a1d9cf14bc0"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "mutable-mismatched-read"
+view = "polymorphic-source-split"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"reason\":\"assignment-mismatch\",\"diagnostics\":[{\"module\":\"mutable-mismatched-read.star\",\"reason\":\"assignment-mismatch\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71ed16e24f55663272746bb010b84f9d4a6ec08ac4d58d2dca936a1d9cf14bc0"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "immutable-monotype"
+view = "krs-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d7f9c857b00c3e5e60ed0384202f64c7df4846199af0d5b893b92b75337da60"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "immutable-monotype"
+view = "polymorphic-source-split"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4d7f9c857b00c3e5e60ed0384202f64c7df4846199af0d5b893b92b75337da60"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "mutable-monotype"
+view = "krs-source-check"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "480274874b6ff2948b4bd00ba86879cad1213a0e0af46db1b33e9405f57880e4"
+
+[[compare.verdict]]
+implementation = "krs-source"
+program = "mutable-monotype"
+view = "polymorphic-source-split"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "480274874b6ff2948b4bd00ba86879cad1213a0e0af46db1b33e9405f57880e4"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "polymorphic-source-split"
+program = "immutable-dual-use"
+verdict = "does-not-hold"
+classes = [["native-source"], ["krs-source"]]
+
+[[compare.check]]
+check = "polymorphic-source-split"
+program = "mutable-mismatched-read"
+verdict = "does-not-hold"
+classes = [["native-source"], ["krs-source"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-source"
+view = "native-source-check"
+required = false
+compared = 4
+agreeing = 4
+
+[[compare.view]]
+implementation = "native-source"
+view = "polymorphic-source-split"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-component"
+view = "native-component-validation"
+required = false
+compared = 4
+agreeing = 4
+
+[[compare.view]]
+implementation = "krs-source"
+view = "krs-source-check"
+required = false
+compared = 4
+agreeing = 4
+
+[[compare.view]]
+implementation = "krs-source"
+view = "polymorphic-source-split"
+required = false
+compared = 2
+agreeing = 0
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-source-check"
+implementation = "native-source"
+equal = 4
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "native-component-validation"
+implementation = "native-component"
+equal = 4
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "krs-source-check"
+implementation = "krs-source"
+equal = 4
+different = 0
+pending = 0

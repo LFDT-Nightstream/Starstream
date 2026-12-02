@@ -1,0 +1,39 @@
+[[pattern]]
+id = "first-survivor-binds-statement-output-zero-and-keeps-the-native-event"
+programs = ["generated/continue-a.toml"]
+pattern = '''
+<result> # boundStatement(
+  transactionContents(
+    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", _:List, continuedInput(0))),
+    ListItem(transactionEvent("counter-api", "updated", b"\x0a")), .Map, .Set),
+  declaredStatement(_:Bytes, _:Bytes,
+    ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
+    ListItem(statementOutput(0, _:Bytes, _:List)), .Set))
+</result>
+'''
+
+[[pattern]]
+id = "second-survivor-binds-statement-output-one-and-keeps-the-native-event"
+programs = ["generated/continue-b.toml"]
+pattern = '''
+<result> # boundStatement(
+  transactionContents(
+    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", _:List, continuedInput(1))),
+    ListItem(transactionEvent("counter-api", "updated", b"\x0b")), .Map, .Set),
+  declaredStatement(_:Bytes, _:Bytes,
+    ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
+    ListItem(statementOutput(1, _:Bytes, _:List)), .Set))
+</result>
+'''
+
+[[pattern]]
+id = "swapped-lineage-refuses-the-statement-without-a-bound-transaction"
+programs = ["generated/swapped-lineage.toml"]
+pattern = '<result> # statementRejected("statement-output-lineage-mismatch") </result>'
+
+[[pattern]]
+id = "changed-output-storage-refuses-the-original-commitment"
+programs = ["generated/changed-output-storage.toml"]
+pattern = '<result> # statementRejected("statement-output-storage-mismatch") </result>'

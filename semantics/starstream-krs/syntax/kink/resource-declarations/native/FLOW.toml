@@ -1,0 +1,42 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "snapshot-input" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "storage-between-members"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/storage-between-members.star" } }
+
+[[program]]
+id = "storage-after-members"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/storage-after-members.star" } }
+
+[[program]]
+id = "storage-after-abi"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/storage-after-abi.star" } }
+
+[[program]]
+id = "repeated-storage-interleaved"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/repeated-storage-interleaved.star" } }
+
+[[program]]
+id = "repeated-field-spelling"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/repeated-field-spelling.star" } }
+
+[[projection]]
+name = "native-ordered-utxo-ast"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "native-starstream-parser"
+command = ["../../../../target/debug/starstream-native-oracle", "--parse-program-snapshot"]
+given = "inputs"
+omits = ["k", "request", "source"]
+views = [{ projection = "native-ordered-utxo-ast", required = true }]

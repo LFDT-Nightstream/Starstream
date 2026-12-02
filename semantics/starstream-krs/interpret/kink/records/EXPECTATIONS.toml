@@ -1,0 +1,66 @@
+[[pattern]]
+id = "construct-and-store-an-ordered-record"
+programs = ["generated/create.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestWrite(0, "key", recordValue(ListItem(9007199254740993) ListItem(recordValue(ListItem(7) ListItem(true))))))
+  After:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "restore-record-and-pass-it-to-host-from-owning-resource"
+programs = ["generated/restore-and-spend.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestHostRequested(# utxo(0), # hostRequest(0, witFunction("test", "host", "callbacks", "inspect"),
+    ListItem(recordValue(ListItem(9007199254740993) ListItem(recordValue(ListItem(7) ListItem(true))))), _:ValueType)))
+  ListItem(# guestHostReplied(# utxo(0), hostResult(0,
+    recordValue(ListItem(9007199254740993) ListItem(recordValue(ListItem(7) ListItem(true)))))))
+  ListItem(# guestRetire(0))
+  After:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "refuse-record-invocation-with-a-missing-field"
+programs = ["generated/invalid-argument.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+'''
+
+[[pattern]]
+id = "refuse-out-of-range-nested-checkpoint-field"
+programs = ["generated/invalid-storage.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-resource-storage" </reason>
+'''
+
+[[pattern]]
+id = "trap-on-out-of-range-nested-host-reply-field"
+programs = ["generated/invalid-reply.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-host-result") </guestOutcome>
+'''
+
+[[pattern]]
+id = "record-initializers-run-in-declaration-order"
+programs = ["generated/field-order.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestHostRequested(P:Receiver, # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(P:Receiver, hostResult(0, 11)))
+  ListItem(# guestHostRequested(P:Receiver, # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(P:Receiver, hostResult(1, 22)))
+  After:List
+</instanceEvents>
+'''

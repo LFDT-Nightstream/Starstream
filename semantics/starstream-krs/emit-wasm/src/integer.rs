@@ -5,6 +5,7 @@
 use crate::lower::{Binary, Join, Unary};
 use k::builtin::{Bool, Int, string};
 use starstream_syntax::{Integer, IntegerType, PrimitiveType};
+use starstream_typed_ast::integer_bounds::{Minimum, Modulus};
 use starstream_typed_ast::{Operation, TypedOperator};
 
 #[k::function(total, internal)]
@@ -17,10 +18,9 @@ pub fn IsSigned(width: k::Term<IntegerType>) -> k::Term<Bool>;
 pub fn IsWide(width: k::Term<IntegerType>) -> k::Term<Bool>;
 
 #[k::function(total, internal)]
-pub fn Minimum(width: k::Term<IntegerType>) -> k::Term<Int>;
-
-#[k::function(total, internal)]
-pub fn Maximum(width: k::Term<IntegerType>) -> k::Term<Int>;
+pub fn Maximum(width: k::Term<IntegerType>) -> k::Term<Int> {
+    Minimum(width) + Modulus(width) - 1
+}
 
 #[k::function(partial, internal)]
 pub fn ArithmeticOpcode(
@@ -91,28 +91,6 @@ k::equations! {
     wide_u64: (Integer::U64()) => true;
     #[k::equation(owise)]
     wide_at_most_32: (_) => false;
-}
-
-k::equations! {
-    for Minimum;
-    min_i8: (Integer::I8()) => -128;
-    min_i16: (Integer::I16()) => -32768;
-    min_i32: (Integer::I32()) => -2147483648;
-    min_i64: (Integer::I64()) => -9223372036854775808;
-    #[k::equation(owise)]
-    min_unsigned: (_) => 0;
-}
-
-k::equations! {
-    for Maximum;
-    max_i8: (Integer::I8()) => 127;
-    max_u8: (Integer::U8()) => 255;
-    max_i16: (Integer::I16()) => 32767;
-    max_u16: (Integer::U16()) => 65535;
-    max_i32: (Integer::I32()) => 2147483647;
-    max_u32: (Integer::U32()) => 4294967295;
-    max_i64: (Integer::I64()) => 9223372036854775807;
-    max_u64: (Integer::U64()) => 18446744073709551615;
 }
 
 k::equations! {

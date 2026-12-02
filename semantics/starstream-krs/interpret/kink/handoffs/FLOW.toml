@@ -1,0 +1,17 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "guest-termination"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[[implementation]]
+name = "native-starstream-guest-termination"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome", "observations"]
+views = [{ projection = "guest-termination", required = true }]

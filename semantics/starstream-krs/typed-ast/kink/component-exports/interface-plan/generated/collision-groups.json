@@ -1,0 +1,78 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "fooBar",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "exactMatch",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "foo_bar",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "extra",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "exact_match",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "foo__bar",
+          "parameters": [],
+          "result": "Unit"
+        }
+      }
+    ]
+  }
+}

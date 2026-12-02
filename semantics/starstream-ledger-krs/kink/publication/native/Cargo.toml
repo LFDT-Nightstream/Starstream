@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "starstream-pinned-publication-oracle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1.0.102"
+bytes = "1"
+coset = { version = "=0.3.8", features = ["std"] }
+ed25519-dalek = "2"
+hex = "0.4.3"
+http = "1"
+http-body = "1"
+
+http-body-util = "0.1"
+serde_json = "1.0"
+sha2 = "0.10.9"
+starstream-ledger = { path = "PINNED_LEDGER", default-features = false, features = ["client", "http", "server"] }
+starstream-runtime = { path = "PINNED_RUNTIME" }
+tokio = { version = "1.47.1", features = ["macros", "rt"] }
+tokio-util = { version = "=0.7.20", features = ["codec"] }
+tower-service = "0.3"
+wasmparser = "0.263.0"
+wasmtime = { version = "51.0.0", default-features = false }
+wasmtime-wizer = { version = "51.0.0", default-features = false, features = ["component-model", "wasmtime"] }
+wat = "1.263.0"
+wrpc = { version = "0.19.0-rc.3", default-features = false }

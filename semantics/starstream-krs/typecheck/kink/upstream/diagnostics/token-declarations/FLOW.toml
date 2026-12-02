@@ -1,0 +1,48 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::token_attach_detach_call"
+text = "token MyToken {\n    mint fn mint() {}\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n\nscript fn move_token(source: Utxo, dest: Utxo) {\n    let t = MyToken::mint();\n    t.attach(source);\n    t.detach(source);\n    t.attach(dest);\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_attach_wrong_signature_error"
+text = "token MyToken {\n    mint fn mint() {}\n\n    impl Token {\n        fn attach(to: i64) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_duplicate_impl_error"
+text = "token MyToken {\n    mint fn mint() {}\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_mint_return_type_error"
+text = "token MyToken {\n    mint fn mint() -> u32 {\n        0\n    }\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_missing_impl_error"
+text = "token MyToken {\n    mint fn mint() {}\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_missing_mint_error"
+text = "token MyToken {\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_reserved_abi_name_error"
+text = "abi Token {\n    fn attach(to: Utxo);\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_unknown_method_error"
+text = "token MyToken {\n    mint fn mint() {}\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n\nscript fn go(to: Utxo) {\n    let t = MyToken::mint();\n    t.transfer(to);\n}\n"
+
+[[program]]
+id = "typecheck::tests::token_valid"
+text = "token MyToken {\n    storage {\n        indexed let mut supply: u32;\n        let mut owner: u64;\n    }\n\n    mint fn mint() {\n        supply = 1;\n    }\n\n    burn fn burn() {\n        supply = 0;\n    }\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n\n    fn helper() {}\n}\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

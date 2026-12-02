@@ -5,3 +5,4 @@ TRANSACTIONS = { "$data-file" = "http-published.json" }
 [expect]
 halt = "stuck"
 class = "finished"
+compare = []

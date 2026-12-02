@@ -1,0 +1,12 @@
+[[pattern]]
+id = "run-is-the-only-export-and-add-is-linked"
+programs = ["generated/cases/run-export.toml"]
+pattern = '''
+<image>
+  # linkedImage(
+    (# declared("helpers/math.star", # declHelper, "add") |-> ADD:LinkedDeclaration) CALLABLES:Map,
+    ("run" |-> # declared("main.star", # declCoordinator, "run")),
+    SELECTED:Program)
+</image>
+<guestOutcome> # guestReturned(i64, 42, .Map) </guestOutcome>
+'''

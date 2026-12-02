@@ -1,0 +1,72 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "ledger/required-key-argument"
+text = "compile"
+inputs = { source = { "$file" = "missing-key.star" } }
+
+[[program]]
+id = "ledger/incorrect-key-argument-type"
+text = "compile"
+inputs = { source = { "$file" = "boolean-key.star" } }
+
+[[program]]
+id = "ledger/checked-recipient-storage"
+text = "compile"
+inputs = { source = { "$file" = "pay-to-public-key.star" }, workspace = true }
+
+[[program]]
+id = "ledger/aliased-record-type"
+text = "compile"
+inputs = { source = { "$file" = "aliased-key.star" } }
+
+[[program]]
+id = "ledger/unknown-record-constructor"
+text = "compile"
+inputs = { source = { "$file" = "unknown-constructor.star" } }
+
+[[program]]
+id = "ledger/unknown-record-field"
+text = "compile"
+inputs = { source = { "$file" = "unknown-field.star" } }
+
+[[program]]
+id = "ledger/duplicate-record-initializer"
+text = "compile"
+inputs = { source = { "$file" = "duplicate-field.star" } }
+
+[[program]]
+id = "ledger/missing-record-field"
+text = "compile"
+inputs = { source = { "$file" = "missing-field.star" } }
+
+[[program]]
+id = "ledger/incorrect-record-field-type"
+text = "compile"
+inputs = { source = { "$file" = "boolean-field.star" } }
+
+[[projection]]
+name = "diagnostic-family"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-typechecker"
+command = ["bun", "../parity/observe.ts", "--ledger-wit"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[implementation]]
+name = "native-typechecker"
+command = ["bun", "../parity/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[check]]
+name = "ledger-diagnostic-family"
+projection = "diagnostic-family"
+subjects = ["krs-typechecker", "native-typechecker"]

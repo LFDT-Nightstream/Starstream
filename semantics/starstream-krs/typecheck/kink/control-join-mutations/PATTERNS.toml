@@ -1,0 +1,33 @@
+[[pattern]]
+id = "conditional-rejects-incompatible-branches-before-assignment"
+programs = ["typecheck::tests::if_branch_mismatch_with_integer_literal_error"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "branch-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "match-rejects-incompatible-arms-before-return"
+programs = ["typecheck::tests::match_arms_record_shape_mismatch_error"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "match-arm-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "matching-structural-results-produce-a-checked-program"
+programs = ["typecheck::tests::if_else_structural_records_unify", "typecheck::tests::match_arms_structural_records_unify"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "tail-returns-and-unsigned-branch-values-check"
+programs = ["tail_returns_on_every_path", "typecheck::tests::match_int_literal_takes_scrutinee_type"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

@@ -1,0 +1,8 @@
+[spec]
+krs = { package = "starstream-ledger-krs", definition = "client" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

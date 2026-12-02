@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "control::call-keyword::ordinary-as-emit"
+text = "compile"
+inputs = { source = { "$file" = "cases/ordinary-as-emit.star" }, entry_path = "ordinary-as-emit.star" }
+
+[[program]]
+id = "control::call-keyword::event-without-emit"
+text = "compile"
+inputs = { source = { "$file" = "cases/event-without-emit.star" }, entry_path = "event-without-emit.star" }
+
+[[program]]
+id = "control::call-keyword::event-parameter-shadow"
+text = "compile"
+inputs = { source = { "$file" = "cases/event-parameter-shadow.star" }, entry_path = "event-parameter-shadow.star" }
+
+[[program]]
+id = "control::call-keyword::effect-as-emit"
+text = "compile"
+inputs = { source = { "$file" = "cases/effect-as-emit.star" }, entry_path = "effect-as-emit.star" }
+
+[[program]]
+id = "control::call-keyword::ordinary-as-emit-nullary"
+text = "compile"
+inputs = { source = { "$file" = "cases/ordinary-as-emit-nullary.star" }, entry_path = "ordinary-as-emit-nullary.star" }
+
+[[program]]
+id = "control::call-keyword::event-without-emit-nullary"
+text = "compile"
+inputs = { source = { "$file" = "cases/event-without-emit-nullary.star" }, entry_path = "event-without-emit-nullary.star" }
+
+[[program]]
+id = "control::call-keyword::effect-as-emit-with-argument"
+text = "compile"
+inputs = { source = { "$file" = "cases/effect-as-emit-with-argument.star" }, entry_path = "effect-as-emit-with-argument.star" }
+
+[[program]]
+id = "control::call-keyword::event-with-runtime"
+text = "compile"
+inputs = { source = { "$file" = "cases/event-with-runtime.star" }, entry_path = "event-with-runtime.star" }
+
+[[program]]
+id = "control::call-keyword::event-with-raise"
+text = "compile"
+inputs = { source = { "$file" = "cases/event-with-raise.star" }, entry_path = "event-with-raise.star" }
+
+[[program]]
+id = "control::call-keyword::unknown-ordinary-call"
+text = "compile"
+inputs = { source = { "$file" = "cases/unknown-ordinary-call.star" }, entry_path = "unknown-ordinary-call.star" }
+
+[[program]]
+id = "control::call-keyword::event-with-emit-nullary"
+text = "compile"
+inputs = { source = { "$file" = "cases/event-with-emit-nullary.star" }, entry_path = "event-with-emit-nullary.star" }
+
+[[projection]]
+name = "call-keyword-outcome"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-call-keyword-checker"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "call-keyword-outcome", required = false }]
+
+[[implementation]]
+name = "native-call-keyword-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "call-keyword-outcome", required = false }]
+
+[[check]]
+name = "call-keyword-checker"
+projection = "call-keyword-outcome"
+subjects = ["krs-call-keyword-checker", "native-call-keyword-checker"]

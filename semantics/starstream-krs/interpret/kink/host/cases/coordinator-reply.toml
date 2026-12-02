@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "inspect.json" }
+ACTIONS = [{ CallExport = { name = "inspect", arguments = [9007199254740992] } }]
+HOST_REPLIES = [{ Result = { id = 0, value = true } }]

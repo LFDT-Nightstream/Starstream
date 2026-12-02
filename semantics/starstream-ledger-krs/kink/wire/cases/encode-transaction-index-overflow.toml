@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Encode = { reference = { Transaction = { digest = { "$hex" = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" }, index = 4294967296 } } } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Refused = { reason = "invalid-output-index" } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "A valid digest does not permit a transaction output index outside the u32 domain."

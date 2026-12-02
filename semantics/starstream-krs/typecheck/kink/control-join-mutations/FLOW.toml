@@ -1,0 +1,42 @@
+# Generated from pinned upstream test inputs and the scalar pattern control.
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::if_branch_mismatch_with_integer_literal_error"
+text = "fn test(flag: bool) {\n    let x = if (flag) {\n        1\n    } else {\n        true\n    };\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_else_record_field_order_mismatch_error"
+text = "struct A {\n    x: i64,\n    y: bool,\n}\n\nstruct B {\n    y: bool,\n    x: i64,\n}\n\nfn pick(c: bool, a: A, b: B) -> A {\n    if (c) { a } else { b }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_else_structural_records_unify"
+text = "struct A {\n    x: i64,\n    y: bool,\n}\n\nstruct B {\n    x: i64,\n    y: bool,\n}\n\nfn pick(c: bool, a: A, b: B) -> A {\n    if (c) { a } else { b }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_arms_record_field_order_mismatch_error"
+text = "struct A {\n    x: i64,\n    y: bool,\n}\n\nstruct B {\n    y: bool,\n    x: i64,\n}\n\nfn pick(c: bool, a: A, b: B) -> A {\n    match c {\n        true => { a },\n        false => { b },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_arms_record_shape_mismatch_error"
+text = "struct A {\n    x: i64,\n}\n\nstruct B {\n    x: i64,\n    y: bool,\n}\n\nfn pick(c: bool, a: A, b: B) -> A {\n    match c {\n        true => { a },\n        false => { b },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_arms_structural_records_unify"
+text = "struct A {\n    x: i64,\n    y: bool,\n}\n\nstruct B {\n    x: i64,\n    y: bool,\n}\n\nfn pick(c: bool, a: A, b: B) -> A {\n    match c {\n        true => { a },\n        false => { b },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_int_literal_takes_scrutinee_type"
+text = "fn test(n: u8) -> u8 {\n    match n {\n        1 => {\n            10\n        },\n        _ => {\n            0\n        },\n    }\n}\n"
+
+[[program]]
+id = "tail_returns_on_every_path"
+text = "\nscript fn branches(x: i64) -> i64 {\n    if (x == 0) {\n        return 10;\n    } else {\n        return 20;\n    }\n}\n\nscript fn chain(x: i64) -> i64 {\n    if (x == 0) {\n        return 10;\n    } else if (x == 1) {\n        return 20;\n    } else {\n        return 30;\n    }\n}\n\nscript fn arms(x: i64) -> i64 {\n    match x {\n        0 => {\n            return 10;\n        },\n        _ => {\n            return 20;\n        },\n    }\n}\n\nscript fn block(x: i64) -> i64 {\n    {\n        return x + 1;\n    }\n}\n"
+
+[[program]]
+id = "scalar-pattern-binding"
+text = "script fn match_integer(x: u8) -> u8 {\n    match x + 1 {\n        1 => { 10 },\n        0xFF => { 20 },\n        remaining => { remaining },\n    }\n}\n"
+
+[[patterns]]
+files = "PATTERNS.toml"

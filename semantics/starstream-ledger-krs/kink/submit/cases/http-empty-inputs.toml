@@ -1,12 +1,19 @@
 [inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ADMIN = { "$data-file" = "admin-key.json" }
+ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2]] }
 PGM = { "$data-file" = "http-empty-inputs.json" }
 LIVE = { "$data-file" = "http-fresh-live.json" }
 TIPS = { "$data-file" = "http-fresh-tips.json" }
 
 [expect]
+compare = ["outcome"]
 halt = "stuck"
-class = "refused"
+class = "finished"
 
 [expect.cells]
-outcome = "rejected"
-reason = "inputs-empty"
+outcome = "accepted"
+
+[provenance]
+found_by = "starstream-ledger/tests/ledger.rs::rpc_get_utxo_wit"
+reason = "The native ledger accepts a signed transaction that creates an output without consuming inputs."

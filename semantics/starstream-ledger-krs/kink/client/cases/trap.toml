@@ -1,0 +1,11 @@
+[inputs]
+PGM = { "$data-file" = "trap.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = []
+
+[provenance]
+found_by = "native ledger handoff observer"
+reason = "Use the observed trap during the second imported call as the guest outcome."

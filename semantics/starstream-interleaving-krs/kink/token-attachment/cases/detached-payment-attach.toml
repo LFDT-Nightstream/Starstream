@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "detached-payment-attach.json" }
+
+[provenance]
+found_by = "Quint selector detached_payment"

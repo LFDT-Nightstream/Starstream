@@ -1,0 +1,69 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "spinner"
+text = "\nabi Spin {\n    fn get() -> u64;\n    fn spin();\n    fn fail();\n}\n\nutxo Spinner {\n    storage {\n        let mut n: u64;\n    }\n\n    main fn new() {\n        yield(Spin);\n    }\n\n    impl Spin {\n        fn get() -> u64 {\n            return n;\n        }\n        fn spin() {\n            while (true) {}\n        }\n        fn fail() {\n            error;\n        }\n    }\n}\n\nscript fn create() {\n    Spinner::new();\n}\n"
+
+[[program]]
+id = "parser::statement::tests::while_loop"
+text = "script fn upstream_fixture() {\nwhile (count < 10) { count = count + 1; }\n\n}\n"
+
+[[program]]
+id = "while-scope"
+text = "script fn example() -> i64 {\n    let step = 1 + 0;\n    let mut result = 0 + step;\n    while (result < 4) {\n        result = result + step;\n        result + 6;\n        let result = 100;\n    }\n    result\n}\n"
+
+[[program]]
+id = "empty-loop-last"
+text = "fn test(flag: bool) { while (flag) {} }"
+
+[[program]]
+id = "empty-loop-then-tail"
+text = "fn test() -> i64 { while (false) {} 7 }"
+
+[[program]]
+id = "empty-loop-before-empty-loop"
+text = "fn test(flag: bool) { while (flag) {} while (flag) {} }"
+
+[[program]]
+id = "nonempty-loop-then-tail"
+text = "fn test(flag: bool) -> i64 { while (flag) { let x = 1; } 7 }"
+
+[[program]]
+id = "invalid-unbraced-loop"
+text = "fn test(flag: bool) { while (flag) () }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-loop-missing-condition"
+text = "fn test() { while () {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-loop-missing-parentheses"
+text = "fn test(flag: bool) { while flag {} }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "while-admission"
+kind = "accepts"
+
+[[projection]]
+name = "while-source-ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "pinned-native-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "while-admission", required = true }]
+
+[[implementation]]
+name = "pinned-native-ast"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "while-source-ast", required = true }]

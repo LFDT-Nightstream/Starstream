@@ -1,0 +1,1 @@
+utxo Foo { main fn new() { yield(); } pub fn get() -> i64 { hidden() } fn hidden() -> i64 { 7 } }

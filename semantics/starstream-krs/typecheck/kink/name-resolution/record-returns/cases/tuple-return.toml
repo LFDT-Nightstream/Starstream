@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../tuple-checked.json" }
+ENTRY = "tuple.star"
+ACTIONS = [{ CallExport = { name = "rotated", arguments = [{ Tuple = { members = [200, true] } }] } }]

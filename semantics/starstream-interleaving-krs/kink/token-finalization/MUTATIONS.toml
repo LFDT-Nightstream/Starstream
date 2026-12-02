@@ -1,0 +1,9 @@
+[[mutation]]
+id = "owner-read-accepts-default"
+misunderstanding = "A missing live ownership entry can take the owner from the declared token output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--match_output"
+find = "hasBinding ( Owners:Map , Index:Int , DeclaredOwner:Int )"
+replace = "((Owners:Map [ Index:Int ] orDefault DeclaredOwner:Int) ==K DeclaredOwner:Int)"

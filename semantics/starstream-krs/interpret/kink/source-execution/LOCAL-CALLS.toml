@@ -1,0 +1,15 @@
+[[pattern]]
+id = "recursive-function-keeps-each-frame-local"
+programs = ["generated/recursive-local-call.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:example:i64:21") </observations>
+'''
+
+[[pattern]]
+id = "call-resolves-declaration-later-in-module"
+programs = ["generated/forward-function-call.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:run:i64:3") </observations>
+'''

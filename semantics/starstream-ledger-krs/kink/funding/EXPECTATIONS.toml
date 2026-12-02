@@ -1,0 +1,85 @@
+[[pattern]]
+id = "unfunded-admin-has-no-transaction-account"
+programs = ["cases/unfunded-account.toml"]
+pattern = '''
+<result> # fundingAccountAbsent(_:Bytes) </result>
+<accounts> .Map </accounts>
+<adminNonce> 0 </adminNonce>
+<blocks> .List </blocks>
+'''
+
+[[pattern]]
+id = "first-funding-creates-nonce-zero-and-appends-one-action"
+programs = ["cases/first-funding.toml"]
+pattern = '''
+<result> # fundingCredited(Key:Bytes) </result>
+<accounts> Key |-> ledgerAccount(0, 9021) </accounts>
+<adminNonce> 1 </adminNonce>
+<blocks> ListItem(fundAccountAction(Key, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "equal-admin-nonce-leaves-account-and-log-unchanged"
+programs = ["cases/reused-admin-nonce.toml"]
+pattern = '''
+<result> # fundingNonceTooLow(1, 1) </result>
+<accounts> Key:Bytes |-> ledgerAccount(0, 9021) </accounts>
+<adminNonce> 1 </adminNonce>
+<blocks> ListItem(fundAccountAction(Key, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "top-up-preserves-the-account-nonce-and-keeps-action-order"
+programs = ["cases/top-up.toml"]
+pattern = '''
+<result> # fundingCredited(Key:Bytes) </result>
+<accounts> Key |-> ledgerAccount(1, 10021) </accounts>
+<adminNonce> 2 </adminNonce>
+<blocks> ListItem(fundAccountAction(Key, 1, 9021)) ListItem(fundAccountAction(Key, 2, 1000)) </blocks>
+'''
+
+[[pattern]]
+id = "funding-saturates-the-balance-and-records-the-requested-amount"
+programs = ["cases/saturating-credit.toml"]
+pattern = '''
+<result> # fundingCredited(Key:Bytes) </result>
+<accounts> Key |-> ledgerAccount(0, 18446744073709551615) </accounts>
+<adminNonce> 2 </adminNonce>
+<blocks> ListItem(fundAccountAction(Key, 1, 18446744073709551610)) ListItem(fundAccountAction(Key, 2, 10)) </blocks>
+'''
+
+[[pattern]]
+id = "block-three-resolves-the-original-score-publication"
+programs = ["cases/publication-block.toml"]
+pattern = '''
+<result> # fundingBlockFound(publishComponentAction(Digest:Bytes)) </result>
+<blocks>
+  ListItem(fundAccountAction(Key:Bytes, 1, 9021))
+  ListItem(fundAccountAction(Key, 2, 1000))
+  ListItem(publishComponentAction(Digest))
+</blocks>
+'''
+
+[[pattern]]
+id = "non-admin-signer-preserves-the-funded-account"
+programs = ["cases/authenticated-non-admin.toml"]
+pattern = '''
+<result> # fundingNotAdmin(Signer:Bytes) </result>
+<signers> ListItem(Signer) </signers>
+<admin> Admin:Bytes </admin>
+<accounts> Admin |-> ledgerAccount(0, 9021) </accounts>
+<adminNonce> 1 </adminNonce>
+<blocks> ListItem(fundAccountAction(Admin, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "two-authenticated-signers-preserve-the-funded-account"
+programs = ["cases/authenticated-multiple-signers.toml"]
+pattern = '''
+<result> # fundingInvalidSignerCount(2) </result>
+<admin> Admin:Bytes </admin>
+<signers> ListItem(Admin) ListItem(Other:Bytes) </signers>
+<accounts> Admin |-> ledgerAccount(0, 9021) </accounts>
+<adminNonce> 1 </adminNonce>
+<blocks> ListItem(fundAccountAction(Admin, 1, 9021)) </blocks>
+'''

@@ -17,12 +17,48 @@ pub enum ModuleDeclaration {
         package: SourceIdentifier,
         interface: SourceIdentifier,
     },
+    #[k::syntax("import {{ {items} }} from {namespace}:{package};")]
+    ImportWitPackageNames {
+        items: PathImportItems,
+        namespace: SourceIdentifier,
+        package: SourceIdentifier,
+    },
+    #[k::syntax("import {alias} from {namespace}:{package};")]
+    ImportWitPackageNamespace {
+        alias: SourceIdentifier,
+        namespace: SourceIdentifier,
+        package: SourceIdentifier,
+    },
+    #[k::syntax("import {alias} from {namespace}:{package}/{interface};")]
+    ImportWitInterfaceNamespace {
+        alias: SourceIdentifier,
+        namespace: SourceIdentifier,
+        package: SourceIdentifier,
+        interface: SourceIdentifier,
+    },
+    #[k::syntax("import {{}} from {namespace}:{package};")]
+    ImportWitPackageDependency {
+        namespace: SourceIdentifier,
+        package: SourceIdentifier,
+    },
+    #[k::syntax("import {{}} from {namespace}:{package}/{interface};")]
+    ImportWitInterfaceDependency {
+        namespace: SourceIdentifier,
+        package: SourceIdentifier,
+        interface: SourceIdentifier,
+    },
     #[k::syntax("contract;")]
     Contract(),
     #[k::syntax("import {{ {items} }} from {path};")]
-    ImportNames { items: PathImportItems, path: string::String },
+    ImportNames {
+        items: PathImportItems,
+        path: string::String,
+    },
     #[k::syntax("import {namespace} from {path};")]
-    ImportNamespace { namespace: SourceIdentifier, path: string::String },
+    ImportNamespace {
+        namespace: SourceIdentifier,
+        path: string::String,
+    },
     #[k::syntax("import {{ }} from {path};")]
     ImportDependency { path: string::String },
 }
@@ -32,14 +68,20 @@ pub enum ImportItem {
     #[k::syntax("{name}")]
     Named { name: SourceIdentifier },
     #[k::syntax("{name} as {local}")]
-    Aliased { name: SourceIdentifier, local: SourceIdentifier },
+    Aliased {
+        name: SourceIdentifier,
+        local: SourceIdentifier,
+    },
 }
 
 #[k::constructors(sort = PathImportItems, result = k::KResult)]
-#[k::precedence(right(More))]
+#[k::precedence((WithTrailingComma) > right(More))]
 pub enum ImportItems {
     #[k::syntax("{item}, {rest}")]
-    More { item: PathImportItem, rest: PathImportItems },
+    More {
+        item: PathImportItem,
+        rest: PathImportItems,
+    },
     #[k::syntax("{item},")]
     WithTrailingComma { item: PathImportItem },
 }

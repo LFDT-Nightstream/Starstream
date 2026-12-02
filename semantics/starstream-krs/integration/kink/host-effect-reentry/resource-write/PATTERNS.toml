@@ -1,0 +1,26 @@
+[[pattern]]
+id = "callback-write-returns-to-raiser"
+programs = ["cases/return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # declared("callback-write-return.star", # declCoordinator, "run")),
+    # declaredAbiEvent ("callback-write-return.star", "Hooks", "Log"), ListItem(17)))
+  ListItem(# guestEmit (# coordinator (0, # declared("callback-write-return.star", # declCoordinator, "run")),
+    # declaredAbiEvent ("callback-write-return.star", "Hooks", "Log"), ListItem(99)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "callback-write-rejects-without-resuming-raiser"
+programs = ["cases/reject.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("unhandled-effect") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # declared("callback-write-reject.star", # declCoordinator, "run")),
+    # declaredAbiEvent ("callback-write-reject.star", "Hooks", "Log"), ListItem(17)))
+</applicationEvents>
+'''

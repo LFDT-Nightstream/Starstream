@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::utxo_public_method_call"
+text = "compile"
+inputs = { source = { "$file" = "cases/utxo_public_method_call.star" }, entry_path = "utxo_public_method_call.star", fixture_sources = [{ "$file" = "generated/utxo_public_method_call.star.json" }] }
+
+[[program]]
+id = "typecheck::tests::utxo_public_methods_are_contract_specific"
+text = "compile"
+inputs = { source = { "$file" = "cases/utxo_public_methods_are_contract_specific.star" }, entry_path = "utxo_public_methods_are_contract_specific.star", fixture_sources = [{ "$file" = "generated/utxo_public_methods_are_contract_specific.star.json" }] }
+
+[[projection]]
+name = "checked-source-facts"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checked-source-facts"
+command = ["bun","../observe.ts","--prepared"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "checked-source-facts", required = false }]
+
+[[implementation]]
+name = "native-checked-source-facts"
+command = ["bun","../observe.ts","--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "checked-source-facts", required = false }]
+
+[[check]]
+name = "upstream-checked-source-facts"
+projection = "checked-source-facts"
+subjects = ["krs-checked-source-facts", "native-checked-source-facts"]

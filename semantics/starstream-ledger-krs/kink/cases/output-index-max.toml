@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetInput = { reference = { Genesis = { index = 4294967295 } } } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "output-not-found"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction-input"
+reason = "The maximum u32 index reaches the lookup and resolves to a missing output."

@@ -1,0 +1,580 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_chain_different_abis"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "304e5aabe8104abb7abceec08d2f327c02b774a4d4702ac529d94e990b6dcf09"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_chain_different_abis"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "304e5aabe8104abb7abceec08d2f327c02b774a4d4702ac529d94e990b6dcf09"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_linear_violation_error"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a90146731dfc8f02ef801fd474883433a0b166966d7524bc5cccf560fe399276"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_linear_violation_error"
+view = "linear-abi-narrowing"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "a90146731dfc8f02ef801fd474883433a0b166966d7524bc5cccf560fe399276"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_narrowing_with_method_call"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c7055df980c0303a851d6e2a154e21550db6ea58967e8426a8730c1eb78a145"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_narrowing_with_method_call"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9c7055df980c0303a851d6e2a154e21550db6ea58967e8426a8730c1eb78a145"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_non_utxo_error"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"is-check-requires-utxo"}'
+outcome = "rejected"
+request_sha256 = "ff8e3212ed627f33370e8082f9f6c7726cd79b3b869b341d15492660a6299823"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_non_utxo_error"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ff8e3212ed627f33370e8082f9f6c7726cd79b3b869b341d15492660a6299823"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_unknown_abi_error"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-abi"}'
+outcome = "rejected"
+request_sha256 = "7236c0ca6eaa5c6ff543e3d5f42f508b623c53547961078cc8df915b7114f1d9"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_unknown_abi_error"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7236c0ca6eaa5c6ff543e3d5f42f508b623c53547961078cc8df915b7114f1d9"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_unknown_method_error"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "ddd688ec77148b3f671af432eeb9edfbff9c8e141edf56acace7f24f6ef3e7eb"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "typecheck::tests::if_is_unknown_method_error"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ddd688ec77148b3f671af432eeb9edfbff9c8e141edf56acace7f24f6ef3e7eb"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/invalid-receiver-before-unknown-abi"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"is-check-requires-utxo"}'
+outcome = "rejected"
+request_sha256 = "98e58e5f2ec4d49db8cd5ec879d64131c3285fc50223208cd0de10edc8009077"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/invalid-receiver-before-unknown-abi"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "98e58e5f2ec4d49db8cd5ec879d64131c3285fc50223208cd0de10edc8009077"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/inferred-receiver-before-unknown-abi"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"is-check-requires-utxo"}'
+outcome = "rejected"
+request_sha256 = "a5e0afeb2ee5e97a2188a32bd0393c9bb7502dccb545a67f8b1bf514f19af505"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/inferred-receiver-before-unknown-abi"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a5e0afeb2ee5e97a2188a32bd0393c9bb7502dccb545a67f8b1bf514f19af505"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/separate_arms"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "102578e7333b22f9662477046e69128a03b1c0be003260c8f219f41a915b25e3"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/separate_arms"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "102578e7333b22f9662477046e69128a03b1c0be003260c8f219f41a915b25e3"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/distinct_bindings"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "df3e915f3c9bfa17770a3736476c3a90c34640fd8bf5b6f9640ae5f40452af24"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/distinct_bindings"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "df3e915f3c9bfa17770a3736476c3a90c34640fd8bf5b6f9640ae5f40452af24"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/exclusive_branches"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "c2c68934c9e1c8916a16ee27309a49b26d5327d98f06df1849695cf2996e75db"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/exclusive_branches"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c2c68934c9e1c8916a16ee27309a49b26d5327d98f06df1849695cf2996e75db"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/shadowed"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c7fba58dabb063c03211a33dc35882cb8b7628217810be988140043c2ca1d11"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/shadowed"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9c7fba58dabb063c03211a33dc35882cb8b7628217810be988140043c2ca1d11"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/nested_original"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "4e96075e66ea77b6321d7bfe4c8b9e23c00a2c4213fe53e59b9fafa94f386fa3"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/nested_original"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4e96075e66ea77b6321d7bfe4c8b9e23c00a2c4213fe53e59b9fafa94f386fa3"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/missing_second_method"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "4ac76b0f0ade9e82f3e2f81cce8f1752e3bfbebb1bf9472cdce975999236e092"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/missing_second_method"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4ac76b0f0ade9e82f3e2f81cce8f1752e3bfbebb1bf9472cdce975999236e092"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/nested_arguments"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "40f511724f3812ae49e9d32e3da8ef5616db515010a51788769c37afbc391960"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/nested_arguments"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "40f511724f3812ae49e9d32e3da8ef5616db515010a51788769c37afbc391960"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/while_body"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0559729929cf672dd1fc0a90759be4b4eb8b3d113e8baae46d8f6a00cd870138"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/while_body"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0559729929cf672dd1fc0a90759be4b4eb8b3d113e8baae46d8f6a00cd870138"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/grouped"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bd623328b8770edb48de5ce9044a965d32972b7a5774100d5aeedcfe972ab0b"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/grouped"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2bd623328b8770edb48de5ce9044a965d32972b7a5774100d5aeedcfe972ab0b"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-missing-argument"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "9c1bd5a402a1ac918e0621f2ed2c365c862679d9e511fdb6d9a41d5f3671cf24"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-missing-argument"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9c1bd5a402a1ac918e0621f2ed2c365c862679d9e511fdb6d9a41d5f3671cf24"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-extra-argument"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "295f55fb2c30d196f4a7ac3bdb9317e007ca2af9f747020d6101b4794e8931db"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-extra-argument"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "295f55fb2c30d196f4a7ac3bdb9317e007ca2af9f747020d6101b4794e8931db"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-invalid-argument-type"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "20295abb8fef224cf720f4a79628797fbf85d8c2508ef0fc9dc79a987027e55d"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-invalid-argument-type"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "20295abb8fef224cf720f4a79628797fbf85d8c2508ef0fc9dc79a987027e55d"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-unbound-argument"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "c0d9594992d65dc3678b65122c35a4353e09d02aa08a6db736e08f6045380df3"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-unbound-argument"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c0d9594992d65dc3678b65122c35a4353e09d02aa08a6db736e08f6045380df3"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/first-missing-argument"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-count"}'
+outcome = "rejected"
+request_sha256 = "f12b210b00a86d8856bb93c185c951de19bff0432861878fa07013d916a19410"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/first-missing-argument"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f12b210b00a86d8856bb93c185c951de19bff0432861878fa07013d916a19410"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-grouped-missing-argument"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-count"}'
+outcome = "rejected"
+request_sha256 = "c1801bfb16784c2508541a2d27e4eb177d5c0e2c9af118e4ba1bd1e072d88a90"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-grouped-missing-argument"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c1801bfb16784c2508541a2d27e4eb177d5c0e2c9af118e4ba1bd1e072d88a90"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-grouped-extra-argument"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-count"}'
+outcome = "rejected"
+request_sha256 = "13a1474ab764658a93e1df363ff3881ee49cc1a3533b6eae05381ba2c1beb491"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/second-grouped-extra-argument"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "13a1474ab764658a93e1df363ff3881ee49cc1a3533b6eae05381ba2c1beb491"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/nested-empty-argument-method-use"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "d3f62bb8811ea9087217a624b5943f7b7f1a5c4596b0c33632eea148e467a828"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/nested-empty-argument-method-use"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d3f62bb8811ea9087217a624b5943f7b7f1a5c4596b0c33632eea148e467a828"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/ordinary-nullary-wrong-arity"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-count"}'
+outcome = "rejected"
+request_sha256 = "8d0d9cbb81d360fcbbf3bdce3cf3be8b2de32b35cfc98983764502f2e5ff186e"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/ordinary-nullary-wrong-arity"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "8d0d9cbb81d360fcbbf3bdce3cf3be8b2de32b35cfc98983764502f2e5ff186e"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/ordinary-nullary-accepts"
+view = "abi-narrowing-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87b175f880720220ac805cd4c03e25c7597f7e39bbcaa1a449ab292344f52525"
+
+[[compare.verdict]]
+implementation = "native-abi-narrowing-checker"
+program = "abi-narrowing/ordinary-nullary-accepts"
+view = "linear-abi-narrowing"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "87b175f880720220ac805cd4c03e25c7597f7e39bbcaa1a449ab292344f52525"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-abi-narrowing-checker"
+view = "abi-narrowing-diagnostic"
+required = true
+compared = 26
+agreeing = 26
+
+[[compare.view]]
+implementation = "native-abi-narrowing-checker"
+view = "linear-abi-narrowing"
+required = true
+compared = 1
+agreeing = 1

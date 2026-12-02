@@ -1,0 +1,284 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "empty"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "586d98aeec659cf82eadfccf78b26591b6cb5cf7772c894c7ec84e2a73c6c9fd"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "empty"
+view = "file-layout"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "586d98aeec659cf82eadfccf78b26591b6cb5cf7772c894c7ec84e2a73c6c9fd"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "shebang-only"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "25a42c91050c0761269cc97460982c8644111e066443862ff6057bdcacf43822"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "shebang-only"
+view = "file-layout"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "25a42c91050c0761269cc97460982c8644111e066443862ff6057bdcacf43822"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unterminated-shebang"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ae9ad7b26049a8fab1c533190d877575a2b252b8c068e56baae477b59a336f8c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unterminated-shebang"
+view = "file-layout"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ae9ad7b26049a8fab1c533190d877575a2b252b8c068e56baae477b59a336f8c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "whitespace-only"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7e4755d79ac7c7507124638ad0dad8213f1c719b6c50d99d8346723bd7f0d886"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "whitespace-only"
+view = "file-layout"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "7e4755d79ac7c7507124638ad0dad8213f1c719b6c50d99d8346723bd7f0d886"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "line-comment-only"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b41d5b2dbd87854e77426b40f8595c0f236d5a240f58d2a5847ea9da95d7c6a9"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "line-comment-only"
+view = "file-layout"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "b41d5b2dbd87854e77426b40f8595c0f236d5a240f58d2a5847ea9da95d7c6a9"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "block-comment-only"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0455bdee466124f987b25cf54b1eead8cdb6430555fd9599cc9a828fb8943544"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "block-comment-only"
+view = "file-layout"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "0455bdee466124f987b25cf54b1eead8cdb6430555fd9599cc9a828fb8943544"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "shebang-with-trailing-layout"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c944b08f9487c7bcc23792514c68798b0d2e8de5f9e7326357d7786e8ffd496c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "shebang-with-trailing-layout"
+view = "file-layout"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "c944b08f9487c7bcc23792514c68798b0d2e8de5f9e7326357d7786e8ffd496c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "shebang-after-leading-layout"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "775d0f595388de248eb6c57177604b8b4c8868e2ba58c542316b8ca7ee72862b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "shebang-after-leading-layout"
+view = "file-layout"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "775d0f595388de248eb6c57177604b8b4c8868e2ba58c542316b8ca7ee72862b"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "empty"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "586d98aeec659cf82eadfccf78b26591b6cb5cf7772c894c7ec84e2a73c6c9fd"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "shebang-only"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "25a42c91050c0761269cc97460982c8644111e066443862ff6057bdcacf43822"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "unterminated-shebang"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "whitespace-only"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "line-comment-only"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "block-comment-only"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "shebang-with-trailing-layout"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "shebang-after-leading-layout"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-acceptance"
+view = "acceptance"
+required = true
+compared = 3
+agreeing = 3
+
+[[compare.view]]
+implementation = "native-acceptance"
+view = "file-layout"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-ast"
+view = "ast"
+required = true
+compared = 2
+agreeing = 2

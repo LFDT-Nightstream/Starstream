@@ -1,0 +1,38 @@
+# Same-source assertion map for the Starstream ledger HTTP test
+
+Source is `starstream-ledger/tests/ledger.rs::http`, lines 97–815 of `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`.
+The numbered ranges account for 83 explicit assertions, two checked singleton-output patterns, and six `expect_err` guards.
+The pinned original native pass is recorded in `semantics/starstream-ledger-krs/kink/native-evidence.toml` under `native_ledger`.
+A locked KRS query establishes the stated property of its given input.
+An independent native comparison additionally runs both implementations on the scoped boundary.
+Receipt paths in the table are relative to `semantics/starstream-ledger-krs/kink` unless prefixed with the integration corpus name.
+
+| # | Pinned lines | Original assertions | Receipt and remaining scope |
+| --- | --- | --- | --- |
+| 1 | 99–181 | Score `example` produces one UTXO. Its encoded storage, Wizer module state and six method hashes are used in two identical genesis rows. | The original Score guest peer checks one output, typed storage, and six methods. The live Score replay reads the exact ordered genesis vector and matches the getter checkpoints to native storage and methods. |
+| 2 | 191–203 | OPTIONS response status, CORS and Allow headers. | Native HTTP transport evidence. |
+| 3 | 205–259 | Known non-UTXO wRPC method with a query is rejected. Unknown dispatch returns 404. | Native HTTP/wRPC dispatch evidence. The decoded reference wire corpus is a separate boundary. |
+| 4 | 261–305 | Malformed request frame decoding and trailing-frame refusal. | Native wRPC framing evidence. These fields do not enter the decoded ledger model. |
+| 5 | 307–332 | Height 0, network, admin nonce 0, absent account balance and nonce, absent blocks 0 and 1, exact genesis vector. | The funding peer checks the initial account, admin nonce, height, and absent blocks. The live Score peer checks the complete ordered genesis vector. The original native server checks the network name. |
+| 6 | 334–363 | Exact Score publication fails because admin has no funded account. | The original Score publication case `unfunded-score` compares the absent-account decision and preserved state. The pinned server also returns 404 for the unfunded digest. |
+| 7 | 365–373 | Critical COSE headers rejected. | Native envelope admission evidence. |
+| 8 | 375–432 | Initial funding updates admin nonce and balance, leaves account nonce 0, appends exact block 1 envelope, and refuses equal admin funding nonce. | The funding peer covers first credit, distinct account and admin nonces, the first block action, and rejection without a block or account change on repeated admin nonce. The native observer checks the exact signed block-1 envelope. |
+| 9 | 434–450 | Underfunded nonce-1 publication refuses the fee and consumes the nonce. Repeating it gives the nonce error. | Exact locked comparisons `publication/score-http` cases `fee-refusal` and `same-nonce-retry`, view `original-score-publication-transition`. The same previous generic publication controls use the package-cycle component and are adjacent evidence. |
+| 10 | 452–476 | A second funding action tops up the first account by the missing amount. Invalid Wasm is rejected. | The funding peer covers the exact top-up and unchanged account nonce. Malformed Wasm is checked before the validated-component boundary by the pinned native test. |
+| 11 | 478–520 | Score publication returns the exact digest; contract byte GET equals Score; envelope reads match the upload and returned HTTP headers. | The exact-fee Score peer compares persistence of the component and account state. The native observer also checks the original envelope and response media types. |
+| 12 | 522–541 | Height 3, admin nonce 2, account balance 0, account nonce 2, block 3 contains the exact upload and block 4 is absent. | Funding and publication compare height 3, the independent nonce values, the balance, and the ordered block action. The native observer checks the exact bytes of the block-3 envelope and absence of block 4. |
+| 13 | 543–597 | The client runs the exact Score source, consumes no input, creates one output at the exact contract and instance with six methods, emits no events and no proof, and encodes storage identical to genesis. | The Score ledger and live HTTP comparisons cover the guest-created output and independently observed storage, methods, and absence of inputs and events. The native observer checks the creation storage bytes against genesis and verifies the original empty proof field. |
+| 14 | 599–637 | Missing signer nonce and duplicate genesis input refuse the original Score submissions. | The live Score comparison runs both refused requests with their original decoded snapshots and native digests. The refusal categories agree, and both preserve the pre-submit ledger state and height. |
+| 15 | 639–665 | The real nonce-3 transaction is accepted, returns the hash of its decoded CBOR payload, reaches height 4, reads back equal, removes genesis-0 tip and creates a new coroutine tip. | The live Score peer compares the original nonce-3 transaction readback, measured height 4, consumption of genesis-0, and the new coroutine tip. Native checks the returned digest against its exact CBOR payload. |
+| 16 | 667–702 | Transaction envelope GET equality, COSE media type, and HEAD response with empty body and correct content length. | Native HTTP transport and serialization evidence. |
+| 17 | 704–735 | Reused account nonce 3 refuses before spending. Nonce 4 cannot spend the already consumed genesis output. | The live Score peer compares the two original refusal categories and preservation of the state and height after the nonce-3 commit. |
+| 18 | 737–747 | Root RPC WIT textual body equals the pinned file and has the exact media type. | Native HTTP presentation evidence. The typed root/signature and component method corpora concern distinct typed boundaries. |
+| 19 | 749–759 | `get-chips()` through the second genesis and newly published Score output both return native bytes `[42]`. | The live Score peer resolves genesis-1 and the admitted nonce-3 output, then independently restores each guest checkpoint. Both pinned native and KRS calls return 42. |
+| 20 | 761–794 | Invalid continuation input index and changed instance are rejected. | The live Score peer compares the exact two malformed continuations and preservation of the state and height they receive. |
+| 21 | 795–814 | Signed continuation publishes, stored transaction equals the request, genesis-1 coroutine tip moves to output 0, and the listener shuts down. | The live Score peer compares the original continuation readback, its tip, and measured height 5. The original native test checks the signed envelope and HTTP listener shutdown. |
+
+The saved query locks establish the named KRS dispositions for the adapted read and submit fixtures. The original missing-nonce observation maps to `http-missing-signer-nonce.toml` at lines 599–620. The corpus also retains `http-empty-inputs.toml` as a separate acceptance case for creation without inputs.
+
+## Integrated ledger evidence
+
+The [funding corpus](../../funding/README.md), the [original publication cases](README.md), and the [live Score corpus](../../../../starstream-krs/integration/kink/score-runtime/http-live/README.md) compose the decoded original workflow. Funding, publication, and submission carry one ordered block history. The guest comparison preserves captured Wizer data and derives the logical restore checkpoint independently. The smaller adapted read and submit cases continue to test individual rules.

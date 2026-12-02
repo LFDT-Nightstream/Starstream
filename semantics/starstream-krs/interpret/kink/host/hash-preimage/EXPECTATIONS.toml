@@ -1,0 +1,50 @@
+[[pattern]]
+id = "original-tests-request-the-hash-of-the-stored-preimage"
+programs = ["generated/matching-request-0.toml", "generated/nonmatching-request-0.toml", "generated/alive-request-0.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(0,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(1), u64)) </hostStatus>
+'''
+
+[[pattern]]
+id = "matching-test-requests-the-same-preimage-twice"
+programs = ["generated/matching-request-1.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(1,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(1), u64)) </hostStatus>
+'''
+
+[[pattern]]
+id = "nonmatching-test-requests-the-other-preimage"
+programs = ["generated/nonmatching-request-1.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(1,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(2), u64)) </hostStatus>
+'''
+
+[[pattern]]
+id = "matching-preimage-consumes-the-returned-utxo"
+programs = ["generated/matching.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # retiredResource(# declared("inputs/require_hash_preimage.star", # declUtxo, "RequireHashPreimage")))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "nonmatching-preimage-executes-the-source-error"
+programs = ["generated/nonmatching.toml"]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped("explicit-error") </guestOutcome>'
+
+[[pattern]]
+id = "unconsumed-output-preserves-hash-and-callable-method"
+programs = ["generated/alive.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("inputs/require_hash_preimage.star", # declUtxo, "RequireHashPreimage"),
+    1, ("_hash" |-> 7822571921862525892), method("consume", noMethods), ConstructorArgs:List, .Map))) </guestOutcome>
+'''

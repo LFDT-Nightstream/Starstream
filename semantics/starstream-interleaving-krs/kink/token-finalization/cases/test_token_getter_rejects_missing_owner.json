@@ -1,0 +1,80 @@
+{
+  "GetTokenStorage": {
+    "checkpoint": {
+      "Before": {
+        "phase": "Running",
+        "call_stack_empty": true,
+        "abi_read_remaining": {
+          "$int": "0"
+        },
+        "output_cursor": {
+          "$int": "1"
+        },
+        "next_utxo_id": {
+          "$int": "1"
+        },
+        "next_token_id": {
+          "$int": "1"
+        },
+        "interfaces": {
+          "$map": [
+            [
+              {
+                "$int": "0"
+              },
+              {
+                "$int": "3"
+              }
+            ]
+          ]
+        },
+        "owners": {
+          "$map": []
+        },
+        "outputs": [
+          {
+            "Token": {
+              "token": {
+                "$int": "0"
+              },
+              "owner": {
+                "$int": "0"
+              },
+              "storage": [
+                {
+                  "$int": "0"
+                },
+                {
+                  "$int": "0"
+                },
+                {
+                  "$int": "0"
+                },
+                {
+                  "$int": "0"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "interface": {
+      "$int": "3"
+    },
+    "storage": [
+      {
+        "$int": "0"
+      },
+      {
+        "$int": "0"
+      },
+      {
+        "$int": "0"
+      },
+      {
+        "$int": "0"
+      }
+    ]
+  }
+}

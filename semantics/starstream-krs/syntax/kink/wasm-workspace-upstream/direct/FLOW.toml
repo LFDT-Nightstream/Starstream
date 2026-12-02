@@ -1,0 +1,70 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "source-graph" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "multifile/cross_contract"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_contract/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["other.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_contract/other.star" }] }
+
+[[program]]
+id = "multifile/cross_file_argument_label"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/flags.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/helpers/flags.star" }] }
+
+[[program]]
+id = "multifile/entry_imports_helper"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/entry_imports_helper/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/math.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/entry_imports_helper/helpers/math.star" }] }
+
+[[program]]
+id = "multifile/helper_codegen_error"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/wide.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/helpers/wide.star" }] }
+
+[[program]]
+id = "multifile/helper_script_exported"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_script_exported/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/extra.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_script_exported/helpers/extra.star" }] }
+
+[[program]]
+id = "multifile/helper_type_error"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/negate.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/helpers/negate.star" }] }
+
+[[program]]
+id = "multifile/importer_relative"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/importer_relative/sub/nested.star" }, entry_path = "sub/nested.star", workspace = true, fixture_paths = ["helpers/math.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/importer_relative/helpers/math.star" }] }
+
+[[program]]
+id = "multifile/public_utxo"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/public_utxo/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/public_utxo/counter.star" }] }
+
+[[projection]]
+name = "workspace-source-graph"
+kind = "end"
+compare = ["outcome", "modules", "entries", "topological_order", "reachable_from_entry", "diagnostics"]
+
+[[implementation]]
+name = "krs-source-loader"
+command = ["bun", "../../observe-source-graph.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "workspace-source-graph", required = false }]
+
+[[implementation]]
+name = "native-source-loader"
+command = ["bun", "../../observe-source-graph.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "workspace-source-graph", required = false }]
+
+[[check]]
+name = "workspace-source-loader-parity"
+projection = "workspace-source-graph"
+subjects = ["krs-source-loader", "native-source-loader"]

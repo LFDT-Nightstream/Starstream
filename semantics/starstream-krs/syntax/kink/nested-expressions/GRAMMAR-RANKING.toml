@@ -1,0 +1,9 @@
+[[mutation]]
+id = "sequencing-ranks-before-binary-expression"
+misunderstanding = "An operator after closing braces starts a new statement even when it can continue the expression."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = 'avoid, format(%1 %2)'
+replace = 'prefer, format(%1 %2)'

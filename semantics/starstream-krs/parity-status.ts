@@ -1,13 +1,31 @@
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
+import {
+  hasComparisonWitness,
+  hasPeerWitness,
+  hasQueryWitness,
+  loadWitnesses,
+  readToml,
+  verifyPairedNativeDefects,
+  type ComparisonWitness,
+  type PairedNativeDefect,
+  type PeerWitness,
+  type QueryWitness,
+} from "./kink-evidence.ts";
+import { auditTargetPresence, type TargetMigration } from "./upstream-reference-presence.ts";
 
 type Obligation = {
   id: string;
   phase: string;
   status: string;
   evidence?: string[];
+  comparison_evidence?: ComparisonWitness[];
+  peer_evidence?: PeerWitness[];
+  query_evidence?: QueryWitness[];
   upstream_tests?: string[];
   historical_evidence?: string[];
+  native_defect?: { case: string; expectation: string; message_contains: string };
+  paired_native_defect?: PairedNativeDefect;
 };
 type Inventory = {
   baseline: { starstream: string; k_rust: string };
@@ -15,27 +33,17 @@ type Inventory = {
   historical_corpora: Record<string, string>;
   obligation: Obligation[];
 };
-type Roadmap = { measurement: { statuses: string[] }; milestone: { id: string }[] };
+type Roadmap = {
+  reference_target: { starstream: string; k_rust: string; previous_native_census: string; assertion_delta: string };
+  measurement: { statuses: string[] };
+  milestone: { id: string }[];
+  package_gate: { id: string }[];
+};
 type Assertions = { suite: { path: string; tests: { name: string; evidence: string[] }[] }[] };
-type Lock = { compare: { verdict: { program: string; view: string; required: boolean; verdict: string }[] } };
-
 const docs = join(import.meta.dir, "docs");
-const repository = resolve(import.meta.dir, "../..");
-
-async function readToml<T>(path: string): Promise<T> {
-  return Bun.TOML.parse(await Bun.file(path).text()) as T;
-}
-
-async function loadWitnesses(corpora: Record<string, string>) {
-  const entries = await Promise.all(Object.entries(corpora).map(async ([corpus, path]) => {
-    const lock = await readToml<Lock>(join(repository, path));
-    return [corpus, lock.compare.verdict.filter((row) => row.required && row.verdict === "equal")] as const;
-  }));
-  return new Map(entries);
-}
 
 function indexPrograms(witnesses: Awaited<ReturnType<typeof loadWitnesses>>) {
-  return new Map([...witnesses].map(([corpus, rows]) => [corpus, new Set(rows.map((row) => row.program))]));
+  return new Map([...witnesses].map(([corpus, { agreeing }]) => [corpus, new Set(agreeing.map((row) => row.program))]));
 }
 
 function hasWitness(witnesses: Map<string, Set<string>>, reference: string): boolean {
@@ -45,10 +53,14 @@ function hasWitness(witnesses: Map<string, Set<string>>, reference: string): boo
 }
 
 const { values } = parseArgs({
-  options: { "missing-historical": { type: "boolean" }, help: { type: "boolean", short: "h" } },
+  options: {
+    "missing-historical": { type: "boolean" },
+    "require-complete": { type: "boolean" },
+    help: { type: "boolean", short: "h" },
+  },
 });
 if (values.help) {
-  console.log("Usage: bun parity-status.ts [--missing-historical]");
+  console.log("Usage: bun parity-status.ts [--missing-historical] [--require-complete]");
   process.exit(0);
 }
 
@@ -61,9 +73,10 @@ const [currentRows, historicalRows] = await Promise.all([
   loadWitnesses(inventory.corpora),
   loadWitnesses(inventory.historical_corpora),
 ]);
+const pairedDefects = await verifyPairedNativeDefects(inventory.corpora, inventory.obligation, currentRows);
 const witnesses = indexPrograms(currentRows);
 const historical = indexPrograms(historicalRows);
-const currentExecution = currentRows.get("execution");
+const currentExecution = currentRows.get("execution")?.agreeing;
 const executionWitnesses = witnesses.get("execution");
 const historicalCases = historical.get("execution");
 if (!currentExecution || !executionWitnesses || !historicalCases) {
@@ -77,9 +90,12 @@ const upstream = new Map(assertions.suite.flatMap(({ path, tests }) =>
 const seen = new Set<string>();
 const totals = new Map<string, Map<string, number>>();
 const uncoveredWithHistory = new Map<string, number>();
+const openObligations: string[] = [];
+const recordedDefects: string[] = [];
 
 for (const row of inventory.obligation) {
-  const { id, phase, status, evidence = [], upstream_tests: selectors = [], historical_evidence: archived = [] } = row;
+  const { id, phase, status, evidence = [], comparison_evidence: comparisons = [], peer_evidence: peers = [], query_evidence: queries = [],
+    upstream_tests: selectors = [], historical_evidence: archived = [] } = row;
   if (seen.has(id) || !phases.has(phase) || !statuses.includes(status)) {
     throw new Error(`Invalid obligation ${id} (${phase}, ${status})`);
   }
@@ -87,6 +103,21 @@ for (const row of inventory.obligation) {
 
   for (const reference of evidence) {
     if (!hasWitness(witnesses, reference)) throw new Error(`${id} has no matching locked comparison for ${reference}`);
+  }
+  for (const witness of comparisons) {
+    if (!hasComparisonWitness(currentRows, witness)) {
+      throw new Error(`${id} lacks a locked ${witness.implementation} comparison in ${witness.corpus}:${witness.view} on ${witness.program}`);
+    }
+  }
+  for (const witness of peers) {
+    if (!hasPeerWitness(currentRows, witness)) {
+      throw new Error(`${id} lacks a locked response from every subject of ${witness.corpus}:${witness.check} on ${witness.program}`);
+    }
+  }
+  for (const witness of queries) {
+    if (!hasQueryWitness(currentRows, witness)) {
+      throw new Error(`${id} lacks a locked hit for ${witness.corpus}:${witness.pattern} on ${witness.program}`);
+    }
   }
   for (const selector of selectors) {
     const cases = upstream.get(selector);
@@ -97,8 +128,17 @@ for (const row of inventory.obligation) {
   for (const reference of archived) {
     if (!hasWitness(historical, reference)) throw new Error(`${id} has no archived comparison for ${reference}`);
   }
-  const executionWitness = evidence.some((reference) => !reference.startsWith("diagnostics:")) || selectors.length > 0;
+  const executionWitness = evidence.some((reference) => !reference.startsWith("diagnostics:")) ||
+    comparisons.some(({ corpus }) => corpus !== "diagnostics") ||
+    peers.length > 0 || queries.length > 0 || selectors.length > 0;
   if (status === "verified" && !executionWitness) throw new Error(`${id} needs an independent KRS witness`);
+  if (status === "native-defect" && !pairedDefects.has(id) && row.native_defect?.case &&
+      row.native_defect.expectation && row.native_defect.message_contains) {
+    recordedDefects.push(id);
+  }
+  if (!pairedDefects.has(id) && status !== "verified" && status !== "excluded") {
+    openObligations.push(id);
+  }
 
   const counts = totals.get(phase) ?? new Map<string, number>();
   counts.set(status, (counts.get(status) ?? 0) + 1);
@@ -109,7 +149,47 @@ for (const row of inventory.obligation) {
 }
 
 const { baseline } = inventory;
-console.log(`Starstream ${baseline.starstream.slice(0, 12)} · k-rust ${baseline.k_rust.slice(0, 12)}`);
+const target = roadmap.reference_target;
+const migration = await readToml<TargetMigration>(join(docs, target.assertion_delta));
+const { report: changedTests } = await auditTargetPresence(
+  migration, target, new Set(roadmap.package_gate.map(({ id }) => id)), seen, inventory.corpora, currentRows,
+);
+for (const row of changedTests.rows) {
+  if (row.disposition === "verified" && !row.krsVerified) {
+    const unresolved = row.links.filter(({ agreed }) => !agreed)
+      .map(({ corpus, program, reason }) => `${corpus}:${program} (${reason ?? "no saved agreement"})`).join(", ");
+    throw new Error(`${row.source}::${row.selector} lacks current exact locked evidence${unresolved ? `: ${unresolved}` : ""}`);
+  }
+}
+
+const currentBaseline = baseline.starstream === target.starstream && baseline.k_rust === target.k_rust;
+console.log(`Parity target · Starstream ${target.starstream.slice(0, 12)} · k-rust ${target.k_rust.slice(0, 12)}`);
+console.log(`Inventory evidence baseline · Starstream ${baseline.starstream.slice(0, 12)} · k-rust ${baseline.k_rust.slice(0, 12)}`);
+const blockers = [];
+if (!currentBaseline) blockers.push("the inventory baseline differs from the target revisions");
+if (openObligations.length) blockers.push(`${openObligations.length} open obligations`);
+const unverifiedChangedTests = changedTests.rows.filter(({ krsVerified }) => !krsVerified);
+if (unverifiedChangedTests.length) blockers.push(`${unverifiedChangedTests.length} changed native tests with pending verification`);
+if (blockers.length) {
+  console.log(`Inventory completion check remains open (${blockers.join(", ")})`);
+  if (values["require-complete"]) {
+    for (const id of openObligations) console.log(`  Open obligation · ${id}`);
+    for (const { owner, selector, disposition, nativeReceipt } of unverifiedChangedTests) {
+      const native = nativeReceipt === "ci-registered" ? " · native CI registered, receipt pending" : "";
+      console.log(`  Open target selector · ${selector} · ${owner} · ${disposition}${native}`);
+    }
+    process.exitCode = 1;
+  }
+} else {
+  console.log("Inventory completion check passed. The package gates and aggregate audit require separate verification.");
+}
+if (recordedDefects.length) {
+  console.log(`${recordedDefects.length} native defect dispositions require verification by the upstream assertion audit`);
+}
+if (pairedDefects.size) {
+  console.log(`${pairedDefects.size} paired native defect dispositions verified from saved KINK locks`);
+  for (const id of pairedDefects) console.log(`  ${id}`);
+}
 const currentCases = new Set(currentExecution.filter(({ view }) => view === "execution").map(({ program }) => program));
 const missing = historicalCases.difference(currentCases);
 console.log(`Historical execution case IDs with a matching current execution comparison: ${historicalCases.size - missing.size}/${historicalCases.size}`);

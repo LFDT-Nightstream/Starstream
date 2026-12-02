@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../generated/consumed-gap.json" }
+
+[provenance]
+found_by = "starstream-proving-runtime/tests/runtime_e2e.rs::multiple_utxos_finalize_in_allocation_order_with_consumed_gap"
+reason = "The exact guest allocation stream and post-execution storage reads exercise live and consumed slots in one UTXO finalization scan."

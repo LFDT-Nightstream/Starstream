@@ -1,0 +1,97 @@
+[[pattern]]
+id = "named-call-keeps-remote-owner"
+programs = ["cases/named.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), .List))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), .List))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent("main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map)))
+</guestOutcome>
+'''
+
+[[pattern]]
+id = "namespace-call-keeps-remote-owner"
+programs = ["cases/namespace.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), .List))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), .List))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent("main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map)))
+</guestOutcome>
+'''
+
+[[pattern]]
+id = "namespace-arguments-keep-remote-owner"
+programs = ["cases/parameterized.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), ListItem(7)))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), ListItem(2)))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent("main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), ListItem(7), .Map)))
+</guestOutcome>
+'''
+
+[[pattern]]
+id = "separate-namespaces-preserve-resource-ownership"
+programs = ["cases/two-owners.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), .List))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), .List))
+  Events2:List
+  ListItem(# guestCreate(_:Receiver, 1, # declared("south.star", # declConstructor, "Counter::new"), .List))
+  Events3:List
+  ListItem(# guestCall(_:Receiver, # utxo(1), # declared("south.star", # declMethod, "Counter::value"), .List))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent("main.star", "Observations", "Value"), ListItem(75)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    ((0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map))
+    (1 |-> # liveResource(# declared("south.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map))))
+</guestOutcome>
+'''

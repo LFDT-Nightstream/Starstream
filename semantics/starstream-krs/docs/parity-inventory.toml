@@ -8,18 +8,198 @@ specification = ["docs/language-spec.md", "docs/wit-worlds.mdx"]
 
 [corpora]
 typed = "semantics/starstream-krs/typecheck/kink/kink.lock"
+upstream_typecheck_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/kink.lock"
+upstream_typecheck_batched = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/batched/kink.lock"
+upstream_typecheck_facts = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/kink.lock"
+wasm_checked_source_facts = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/wasm-inputs/kink.lock"
+wasm_checked_effect_facts = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/effect-inputs/kink.lock"
+wasm_checked_enum_facts = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/enum-inputs/kink.lock"
+abi_implementation_members = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/kink.lock"
+imported_abi_implementation_members = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/kink.lock"
+imported_abi_exposure = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/kink.lock"
+guest_abi_exposure = "semantics/starstream-krs/interpret/kink/abi-exposure/kink.lock"
+abi_empty_bodies = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/hill-climb/kink.lock"
+upstream_storage_disclosure = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/storage-disclosure/kink.lock"
+upstream_typecheck_record_matches = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/record-matches/kink.lock"
+upstream_typecheck_public_utxo_facts = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/public-utxo/kink.lock"
+upstream_typecheck_wit_packages = "semantics/starstream-krs/typecheck/kink/name-resolution/wit-packages/kink.lock"
+upstream_typecheck_option_search = "semantics/starstream-krs/typecheck/kink/option-search/kink.lock"
+private_utxo_method_check = "semantics/starstream-krs/typecheck/kink/name-resolution/private-utxo-methods/kink.lock"
+private_utxo_method_guest = "semantics/starstream-krs/interpret/kink/graph/private-utxo-methods/kink.lock"
+integer_inference = "semantics/starstream-krs/typecheck/kink/integer-inference/kink.lock"
+integer_diagnostics = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/kink.lock"
 syntax = "semantics/starstream-krs/syntax/kink/kink.lock"
+syntax_language = "semantics/starstream-krs/syntax/kink/language/kink.lock"
+syntax_lexing = "semantics/starstream-krs/syntax/kink/lexing/kink.lock"
+syntax_resources = "semantics/starstream-krs/syntax/kink/resource-declarations/kink.lock"
+syntax_public_utxo_methods = "semantics/starstream-krs/syntax/kink/resource-declarations/public-methods/kink.lock"
+syntax_nested_expressions = "semantics/starstream-krs/syntax/kink/nested-expressions/kink.lock"
+syntax_upstream = "semantics/starstream-krs/syntax/kink/upstream/kink.lock"
+syntax_module_graph = "semantics/starstream-krs/syntax/kink/module-graph-upstream/direct/kink.lock"
+syntax_wasm_graph = "semantics/starstream-krs/syntax/kink/module-graph-upstream/wasm/kink.lock"
+syntax_wasm_normalized_ast = "semantics/starstream-krs/syntax/kink/wasm-upstream/normalized/kink.lock"
+wasm_checked_signatures = "semantics/starstream-krs/typecheck/diagnostics-kink/wasm-upstream/checked-signatures/kink.lock"
+wasm_checked_workspaces = "semantics/starstream-krs/typecheck/diagnostics-kink/wasm-upstream/checked-signatures/workspaces/kink.lock"
+utxo_abi_diagnostic_order = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/utxo-abi-recovery/kink.lock"
+utxo_abi_scope_isolation = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/utxo-abi-recovery/scope-isolation/kink.lock"
+public_formal_order = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/kink.lock"
+syntax_workspace_graphs = "semantics/starstream-krs/syntax/kink/wasm-workspace-upstream/direct/kink.lock"
 check = "semantics/starstream-krs/typecheck/acceptance-kink/kink.lock"
 execution = "semantics/starstream-krs/integration/kink/kink.lock"
+source_execution = "semantics/starstream-krs/interpret/kink/source-execution/kink.lock"
+native_interpreter = "semantics/starstream-krs/interpret/kink/native-interpreter/kink.lock"
+borrowed_abi_probe = "semantics/starstream-krs/interpret/kink/borrowed-abi/kink.lock"
+resume_scope_check = "semantics/starstream-krs/typecheck/kink/resume-scope/kink.lock"
+resume_scope_guest = "semantics/starstream-krs/interpret/kink/resume-scope/kink.lock"
+ordered_utxo_check = "semantics/starstream-krs/typecheck/kink/ordered-utxo/kink.lock"
+name_resolution_diagnostics = "semantics/starstream-krs/typecheck/kink/name-resolution/kink.lock"
+name_resolution_handoff = "semantics/starstream-krs/typecheck/kink/name-resolution/handoff/kink.lock"
+name_resolution_runtime = "semantics/starstream-krs/typecheck/kink/name-resolution/runtime/kink.lock"
+path_namespace_diagnostics = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/kink.lock"
+module_checker_diagnostics = "semantics/starstream-krs/typecheck/kink/name-resolution/module-diagnostics/kink.lock"
+path_namespace_runtime = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/runtime/kink.lock"
+qualified_record_diagnostics = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-records/kink.lock"
+qualified_record_runtime = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-records/runtime/kink.lock"
+qualified_annotation_diagnostics = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-annotations/kink.lock"
+qualified_annotation_runtime = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-annotations/runtime/kink.lock"
+record_return_runtime = "semantics/starstream-krs/typecheck/kink/name-resolution/record-returns/kink.lock"
+named_utxo_runtime = "semantics/starstream-krs/typecheck/kink/name-resolution/named-utxo/kink.lock"
+public_utxo = "semantics/starstream-krs/interpret/kink/public-utxo/kink.lock"
+option_let_else_execution = "semantics/starstream-krs/interpret/kink/option-let-else/kink.lock"
+option_result_execution = "semantics/starstream-krs/interpret/kink/option-result/kink.lock"
+nested_match_execution = "semantics/starstream-krs/interpret/kink/graph/nested-variant-patterns/kink.lock"
+effect_signature_execution = "semantics/starstream-krs/interpret/kink/effect-signatures/kink.lock"
+qualified_utxo_execution = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/kink.lock"
+qualified_receiver_diagnostics = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-receiver-diagnostics/kink.lock"
+ledger_public_method_signatures = "semantics/starstream-krs/typecheck/kink/ledger-public-methods/kink.lock"
+ledger_rpc_interface = "semantics/starstream-ledger-krs/kink/rpc-interface/kink.lock"
+spinner_trap_recovery = "semantics/starstream-krs/integration/kink/ledger-rpc-trap/kink.lock"
+spinner_live_rpc = "semantics/starstream-krs/integration/kink/ledger-rpc-trap/live/kink.lock"
+multi_utxo_finalization = "semantics/starstream-krs/interpret/kink/multi-utxo-finalization/kink.lock"
+utxo_allocation_scan = "semantics/starstream-krs/integration/kink/utxo-finalization/kink.lock"
+interleaving_utxo_scan = "semantics/starstream-interleaving-krs/kink/utxo-finalization/kink.lock"
+nominal_abi_guest = "semantics/starstream-krs/interpret/kink/graph/abi-values/kink.lock"
+nominal_abi_imports = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-values/imports/kink.lock"
+mutable_enum_guest = "semantics/starstream-krs/interpret/kink/mutable-enums/kink.lock"
+component_export_spelling = "semantics/starstream-krs/typed-ast/kink/component-exports/kink.lock"
+component_interface_plan = "semantics/starstream-krs/typed-ast/kink/component-exports/interface-plan/kink.lock"
+handler_binders = "semantics/starstream-krs/interpret/kink/handler-binders/kink.lock"
+compound_export_results = "semantics/starstream-krs/interpret/kink/compound-results/kink.lock"
+resource_results = "semantics/starstream-krs/interpret/kink/resource-results/kink.lock"
+generic_token_detach = "semantics/starstream-krs/interpret/kink/tokens/generic-detach/kink.lock"
+interleaving_token_getter = "semantics/starstream-interleaving-krs/kink/token-finalization/kink.lock"
+interleaving_token_attachment = "semantics/starstream-interleaving-krs/kink/token-attachment/kink.lock"
+graph_exports = "semantics/starstream-krs/interpret/kink/graph/exports/kink.lock"
+ordinary_helper_exports = "semantics/starstream-krs/interpret/kink/graph/exports/ordinary-helper/kink.lock"
+checked_u64 = "semantics/starstream-krs/interpret/kink/overflow/u64-checked/kink.lock"
+checked_widths = "semantics/starstream-krs/interpret/kink/overflow/checked-widths/kink.lock"
+wrapping_widths = "semantics/starstream-krs/interpret/kink/overflow/wrapping-widths/kink.lock"
+checked_division = "semantics/starstream-krs/interpret/kink/overflow/checked-division/kink.lock"
+original_checked_calls = "semantics/starstream-krs/interpret/kink/overflow/original-checked-calls/kink.lock"
+return_paths_runtime = "semantics/starstream-krs/interpret/kink/return-paths/kink.lock"
+let_patterns_runtime = "semantics/starstream-krs/interpret/kink/let-patterns/kink.lock"
+score_runtime = "semantics/starstream-krs/integration/kink/score-runtime/kink.lock"
+score_http_live = "semantics/starstream-krs/integration/kink/score-runtime/http-live/kink.lock"
+nested_variant_execution = "semantics/starstream-krs/interpret/kink/graph/nested-variant-patterns/kink.lock"
+ledger_score = "semantics/starstream-krs/integration/kink/ledger-score/kink.lock"
+ledger_authorization = "semantics/starstream-krs/integration/kink/ledger-authorization/kink.lock"
+ledger_external_score = "semantics/starstream-krs/integration/kink/ledger-external-score/kink.lock"
+ledger_external_score_dispatch = "semantics/starstream-krs/integration/kink/ledger-external-score/linked-dispatch/kink.lock"
+ledger_publication = "semantics/starstream-ledger-krs/kink/publication/kink.lock"
+ledger_score_http_publication = "semantics/starstream-ledger-krs/kink/publication/score-http/kink.lock"
+ledger_funding = "semantics/starstream-ledger-krs/kink/funding/kink.lock"
+ledger_rpc_read = "semantics/starstream-ledger-krs/kink/rpc-read/kink.lock"
+score_load_prefix = "semantics/starstream-krs/integration/kink/score-runtime/load-prefix/kink.lock"
+score_load_active = "semantics/starstream-krs/integration/kink/score-runtime/load-active/kink.lock"
+score_load_terminal = "semantics/starstream-krs/integration/kink/score-runtime/load-terminal/kink.lock"
+host_fresh_invocations = "semantics/starstream-krs/integration/kink/host-failure/kink.lock"
+host_effect_reentry = "semantics/starstream-krs/integration/kink/host-effect-reentry/kink.lock"
+host_callback_resource_write = "semantics/starstream-krs/integration/kink/host-effect-reentry/resource-write/kink.lock"
+token_script_outputs = "semantics/starstream-krs/integration/kink/token-callbacks/outputs/kink.lock"
+token_script_event_identity = "semantics/starstream-krs/integration/kink/token-callbacks/event-identity/kink.lock"
+cross_contract = "semantics/starstream-krs/interpret/kink/graph/cross-contract/kink.lock"
+cross_contract_upcast = "semantics/starstream-krs/typecheck/kink/name-resolution/cross-contract-upcast/kink.lock"
+effect_execution = "semantics/starstream-krs/interpret/kink/effects/kink.lock"
+host_interface = "semantics/starstream-krs/interpret/kink/host/kink.lock"
+cardano_host_rejection = "semantics/cardano-ledger-krs/kink/host-rejection/kink.lock"
+compiled_wasm_host = "semantics/starstream-krs/interpret/kink/host/compiled-wasm/kink.lock"
+hash_preimage = "semantics/starstream-krs/interpret/kink/host/hash-preimage/kink.lock"
+runtime_arguments = "semantics/starstream-krs/interpret/kink/runtime-arguments/kink.lock"
+record_execution = "semantics/starstream-krs/interpret/kink/records/kink.lock"
+token_execution = "semantics/starstream-krs/interpret/kink/tokens/kink.lock"
+token_host_burn = "semantics/starstream-krs/interpret/kink/token-load-burn/kink.lock"
+token_host_mint = "semantics/starstream-krs/interpret/kink/token-host-mint/kink.lock"
+token_callbacks = "semantics/starstream-krs/integration/kink/token-callbacks/kink.lock"
 diagnostics = "semantics/starstream-krs/typecheck/diagnostics-kink/kink.lock"
+static_diagnostics = "semantics/starstream-krs/typecheck/diagnostics-kink/parity/kink.lock"
+ledger_runtime_diagnostics = "semantics/starstream-krs/typecheck/diagnostics-kink/ledger-runtime/kink.lock"
+token_runtime_diagnostics = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/kink.lock"
+cardano_context = "semantics/cardano-ledger-krs/kink/interpreter/kink.lock"
+transaction_handoffs = "semantics/starstream-krs/integration/kink/handoffs/kink.lock"
+traced_invocations = "semantics/starstream-krs/integration/kink/tracing-invocations/kink.lock"
+effect_scope_walk = "semantics/starstream-krs/integration/kink/effect-scope-walk/kink.lock"
+effect_values = "semantics/starstream-krs/interpret/kink/effect-values/kink.lock"
+coordinator_calls = "semantics/starstream-krs/interpret/kink/coordinator-calls/kink.lock"
+coordinator_handler_scope = "semantics/starstream-krs/interpret/kink/coordinator-calls/handler-scope/kink.lock"
+by_value_entries = "semantics/starstream-krs/typecheck/kink/by-value-entries/kink.lock"
+control_join_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/control-joins/kink.lock"
+return_path_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/return-paths/kink.lock"
+tuple_pattern_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/tuple-patterns/kink.lock"
+abi_narrowing_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-narrowing/kink.lock"
+abi_shadowing_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-values/shadowing/kink.lock"
+abi_implementation_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-implementations/kink.lock"
+upstream_wit_namespace_checks = "semantics/starstream-krs/typecheck/kink/name-resolution/wit-packages/upstream/kink.lock"
+named_variant_let_else = "semantics/starstream-krs/typecheck/kink/named-variant-let-else/kink.lock"
+positional_variant_binding_check = "semantics/starstream-krs/typecheck/kink/variant-binding/kink.lock"
+positional_variant_binding_ast = "semantics/starstream-krs/syntax/kink/variant-binding/kink.lock"
+record_variant_patterns = "semantics/starstream-krs/typecheck/kink/record-variant-patterns/kink.lock"
+prelude_enum_annotations = "semantics/starstream-krs/typecheck/kink/result-annotations/kink.lock"
+prelude_constructor_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/prelude-constructors/kink.lock"
+open_prelude_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/open-prelude-values/kink.lock"
+value_match_diagnostics = "semantics/starstream-krs/typecheck/kink/match-values/kink.lock"
+ordered_disclosure_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/disclosure-warnings/kink.lock"
+public_local_disclosure_order = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/kink.lock"
+upstream_token_declarations = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/token-declarations/kink.lock"
+qualified_value_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/qualified-values/kink.lock"
+enum_variant_diagnostics = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/enum-variants/kink.lock"
+enum_match_order = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/enum-match-order/kink.lock"
+finite_product_patterns = "semantics/starstream-krs/typecheck/kink/finite-product-patterns/kink.lock"
+trailing_commas_ast = "semantics/starstream-krs/syntax/kink/trailing-commas/kink.lock"
+trailing_yield_check = "semantics/starstream-krs/typecheck/kink/trailing-yield/kink.lock"
+utxo_erasure_check = "semantics/starstream-krs/typecheck/kink/name-resolution/utxo-erasure/kink.lock"
+upstream_checked_events = "semantics/starstream-krs/typecheck/kink/upstream/checked-events/kink.lock"
+token_host_inputs = "semantics/starstream-krs/integration/kink/token-host-inputs/kink.lock"
+token_direct_host_inputs = "semantics/starstream-krs/integration/kink/token-host-inputs/direct/kink.lock"
+source_handler_capture = "semantics/starstream-krs/interpret/kink/source-handler-capture/kink.lock"
+nested_formal_capture = "semantics/starstream-krs/interpret/kink/source-handler-capture/nested-formal/kink.lock"
+module_body_recovery = "semantics/starstream-krs/typecheck/kink/name-resolution/module-recovery/kink.lock"
+module_declaration_panic = "semantics/starstream-krs/typecheck/kink/name-resolution/module-signatures/panic/kink.lock"
+constructor_identity = "semantics/starstream-krs/integration/kink/constructor-identity/kink.lock"
+signer_binding = "semantics/starstream-krs/integration/kink/signer-binding/kink.lock"
+signer_token_statement = "semantics/starstream-krs/integration/kink/signer-token-statement/kink.lock"
+token_replay = "semantics/starstream-krs/integration/kink/token-replay/kink.lock"
+token_bindings = "semantics/starstream-krs/integration/kink/token-bindings/kink.lock"
+loaded_token_replay = "semantics/starstream-krs/integration/kink/loaded-token-replay/kink.lock"
+loaded_token_entry_storage = "semantics/starstream-krs/integration/kink/loaded-token-replay/entry-storage/kink.lock"
+loaded_token_transfer = "semantics/starstream-krs/integration/kink/loaded-token-transfer/kink.lock"
+mixed_token_replay = "semantics/starstream-krs/integration/kink/mixed-token-replay/kink.lock"
+token_finalization = "semantics/starstream-krs/integration/kink/token-finalization/kink.lock"
+input_setter_kinds = "semantics/starstream-krs/integration/kink/input-setter-kinds/kink.lock"
+ledger_read = "semantics/starstream-ledger-krs/kink/kink.lock"
+ledger_client = "semantics/starstream-ledger-krs/kink/client/kink.lock"
+ledger_submit = "semantics/starstream-ledger-krs/kink/submit/kink.lock"
+ledger_wire = "semantics/starstream-ledger-krs/kink/wire/kink.lock"
+ledger_statement = "semantics/starstream-ledger-krs/kink/statement/kink.lock"
 
 [historical_corpora]
 execution = "semantics/starstream-krs/docs/legacy-execution.lock"
 
 # Current and historical evidence each refer to corpus:case in the corresponding lock.
+# Comparison evidence identifies the exact implementation, view, and case.
+# Peer evidence checks a named comparison, case, and every subject that supplied its answer.
+# Query evidence checks the named pattern's exact locked witness program.
 # Each upstream_tests selector requires all mapped cases in the current execution lock.
 # Native diagnostic snapshots do not establish independent KRS static parity.
-
 [[obligation]]
 id = "source.condition-delimiters"
 phase = "source-and-static"
@@ -37,18 +217,26 @@ historical_evidence = [
 [[obligation]]
 id = "source.contextual-test"
 phase = "source-and-static"
-status = "tooling-limited"
+status = "verified"
 expected = "Allow test declarations and permit test as an identifier in the contexts allowed by the compiler."
+evidence = ["syntax_language:contextual-test"]
 references = ["semantics/starstream-krs/docs/krs-contextual-test-keyword.md"]
 
 [[obligation]]
 id = "source.integer-sign-lexing"
 phase = "source-and-static"
-status = "tooling-limited"
+status = "verified"
 expected = "Lex decimal and radix magnitudes independently of operator signs in Starstream source, accept compact binary expressions, and reject unary plus."
+evidence = [
+  "syntax_lexing:compact-subtraction",
+  "syntax_lexing:compact-arithmetic-and-radix",
+  "syntax_lexing:negate-unsigned-magnitudes",
+  "syntax_lexing:leading-plus",
+  "syntax_lexing:plus-after-binary-operator",
+]
 references = [
-  "semantics/starstream-krs/kink/programs/compact-subtract.star",
-  "semantics/starstream-krs/kink/programs/leading-plus-literal.star",
+  "semantics/starstream-krs/syntax/kink/fixtures/compact-subtract.star",
+  "semantics/starstream-krs/syntax/kink/fixtures/leading-plus-literal.star",
   "semantics/starstream-krs/docs/semantics-review.md#numeric-lexing",
 ]
 
@@ -69,7 +257,27 @@ id = "source.full-grammar"
 phase = "source-and-static"
 status = "uncovered"
 expected = "Compare source acceptance across the remaining grammar productions, precedence cases, and malformed neighbors."
-references = ["docs/language-spec.md#grammar"]
+references = [
+  "docs/language-spec.md#grammar",
+  "semantics/starstream-krs/syntax/PARITY.toml",
+  "semantics/starstream-krs/docs/krs-unicode-lexical-properties.md",
+]
+comparison_evidence = [
+  { corpus = "syntax_nested_expressions", view = "ast", program = "original-match-expression", implementation = "native-starstream-ast" },
+  { corpus = "syntax_nested_expressions", view = "ast", program = "match-local-and-return", implementation = "native-starstream-ast" },
+  { corpus = "syntax_nested_expressions", view = "ast", program = "block-call-and-infix", implementation = "native-starstream-ast" },
+  { corpus = "syntax_nested_expressions", view = "ast", program = "empty-match-grouped", implementation = "native-starstream-ast" },
+  { corpus = "syntax_nested_expressions", view = "acceptance", program = "invalid-match-missing-arm-separator", implementation = "native-starstream-parser-acceptance" },
+  { corpus = "syntax_public_utxo_methods", view = "ast", program = "typecheck::tests::utxo_public_method_argument_type_error", implementation = "native-starstream-ast" },
+  { corpus = "syntax_public_utxo_methods", view = "ast", program = "typecheck::tests::utxo_public_method_conflicts_with_public_error", implementation = "native-starstream-ast" },
+  { corpus = "syntax_public_utxo_methods", view = "ast", program = "typecheck::tests::utxo_public_methods_are_contract_specific", implementation = "native-starstream-ast" },
+  { corpus = "syntax_public_utxo_methods", view = "ast", program = "parser::definition::utxo::tests::utxo_with_public_methods", implementation = "native-starstream-ast" },
+  { corpus = "syntax_public_utxo_methods", view = "acceptance", program = "parser::definition::utxo::tests::public_modifier_rejected_inside_abi_impl", implementation = "native-starstream-parser-acceptance" },
+  { corpus = "syntax_public_utxo_methods", view = "acceptance", program = "parser::definition::utxo::tests::public_modifier_rejected_on_main_function", implementation = "native-starstream-parser-acceptance" },
+]
+query_evidence = [
+  { corpus = "syntax_public_utxo_methods", pattern = "utxo-public-method-and-public-parameter", program = "parser::definition::utxo::tests::utxo_with_public_methods" },
+]
 
 [[obligation]]
 id = "static.branch-return-typing"
@@ -127,14 +335,153 @@ id = "static.name-resolution"
 phase = "source-and-static"
 status = "uncovered"
 expected = "Resolve lexical, module, and imported names, reject unbound and ambiguous references, and keep shadowing local to its scope."
-references = ["docs/language-spec.md#scopes", "docs/language-spec.md#imports"]
+references = ["docs/language-spec.md#scopes", "docs/language-spec.md#imports", "semantics/starstream-krs/typecheck/kink/name-resolution/README.md"]
+peer_evidence = [
+  { corpus = "abi_implementation_members", check = "abi-implementation-member-checking", program = "abi-pair-use", subjects = ["krs-abi-implementation-checker", "native-abi-implementation-checker"] },
+  { corpus = "abi_implementation_members", check = "abi-implementation-member-checking", program = "abi-missing-implementation-formal", subjects = ["krs-abi-implementation-checker", "native-abi-implementation-checker"] },
+  { corpus = "abi_implementation_members", check = "abi-implementation-member-checking", program = "abi-missing-implementation-result", subjects = ["krs-abi-implementation-checker", "native-abi-implementation-checker"] },
+  { corpus = "imported_abi_implementation_members", check = "nominal-implementation-import-resolution", program = "transitive-wit-and-path-unexposed", subjects = ["native-nominal-implementation-checker", "krs-nominal-implementation-checker"] },
+  { corpus = "imported_abi_implementation_members", check = "nominal-implementation-import-resolution", program = "identical-layout-different-owner", subjects = ["native-nominal-implementation-checker", "krs-nominal-implementation-checker"] },
+  { corpus = "imported_abi_implementation_members", check = "nominal-implementation-import-resolution", program = "private-alias-unexposed", subjects = ["native-nominal-implementation-checker", "krs-nominal-implementation-checker"] },
+  { corpus = "imported_abi_exposure", check = "nominal-abi-exposure-order", program = "two-aliases-same-declaration", subjects = ["krs-abi-exposure-checker", "native-abi-exposure-checker"] },
+  { corpus = "imported_abi_exposure", check = "nominal-abi-exposure-order", program = "ordered-same-spelling", subjects = ["krs-abi-exposure-checker", "native-abi-exposure-checker"] },
+  { corpus = "imported_abi_exposure", check = "nominal-abi-exposure-order", program = "private-alias", subjects = ["krs-abi-exposure-checker", "native-abi-exposure-checker"] },
+]
+comparison_evidence = [
+  { corpus = "name_resolution_runtime", view = "shadowed-result", program = "cases/branch-local-shadow.toml", implementation = "native-starstream" },
+  { corpus = "name_resolution_runtime", view = "shadowed-result", program = "cases/outer-parameter-only.toml", implementation = "native-starstream" },
+]
+query_evidence = [
+  { corpus = "name_resolution_runtime", pattern = "inner-seed-shadows-parameter", program = "cases/branch-local-shadow.toml" },
+  { corpus = "name_resolution_runtime", pattern = "outer-parameter-remains-visible", program = "cases/outer-parameter-only.toml" },
+]
+
+[[obligation]]
+id = "static.aggregate-declaration-collisions"
+phase = "source-and-static"
+status = "verified"
+expected = "Reject aggregate type names that collide with the prelude or another declaration. Reject repeated fields and variants, including in a dependency."
+references = ["starstream-compiler/src/typecheck/infer.rs", "semantics/starstream-krs/typecheck/diagnostics-kink/parity/FLOW.toml"]
+peer_evidence = [
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0012", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0014", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0015", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/duplicate-aggregate-name", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/duplicate-enum-record-field", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/dependency-duplicate-enum-variant", subjects = ["krs-typechecker", "native-typechecker"] },
+]
+
+[[obligation]]
+id = "static.aggregate-declaration-shapes"
+phase = "source-and-static"
+status = "verified"
+expected = "Publish local record and enum declarations with ordered field and variant types, resolving references to earlier local aggregate types."
+references = [
+  "docs/language-spec.md#structural-typing-rules",
+  "semantics/starstream-krs/typed-ast/src/aggregate.rs",
+  "semantics/starstream-krs/typecheck/kink/fixtures/aggregate-declarations.star",
+]
+peer_evidence = [
+  { corpus = "typed", check = "checked-artifact", program = "checked-aggregate-declarations", subjects = ["krs-typed-artifact", "native-starstream-typed-ast"] },
+]
+
+[[obligation]]
+id = "static.record-literal-fields"
+phase = "source-and-static"
+status = "verified"
+expected = "Resolve a named or aliased record constructor and check its field names, completeness and value types. Publish the record shape for constructor parameters, storage and host arguments."
+references = ["starstream-compiler/src/typecheck/infer.rs:3211", "semantics/starstream-krs/typecheck/diagnostics-kink/ledger-runtime/FLOW.toml"]
+peer_evidence = [
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/checked-recipient-storage", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/aliased-record-type", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/unknown-record-constructor", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/unknown-record-field", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/duplicate-record-initializer", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/missing-record-field", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/incorrect-record-field-type", subjects = ["krs-typechecker", "native-typechecker"] },
+]
 
 [[obligation]]
 id = "static.integer-inference"
 phase = "source-and-static"
-status = "uncovered"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "Infer and check widths for literals, operations, arguments, assignments, and returns, including intermediate operations."
 evidence = ["diagnostics:type/E0044/unsigned-return"]
+references = ["semantics/starstream-krs/typecheck/kink/integer-inference/FLOW.toml", "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/FLOW.toml"]
+comparison_evidence = [
+  { corpus = "integer_inference", view = "resolved-integer-program", program = "integer/operator-widths", implementation = "native-starstream-typed-ast" },
+  { corpus = "integer_inference", view = "resolved-integer-program", program = "integer/call-widths", implementation = "native-starstream-typed-ast" },
+  { corpus = "integer_inference", view = "resolved-integer-program", program = "integer/representable-limits", implementation = "native-starstream-typed-ast" },
+]
+peer_evidence = [
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/assignment-conflict", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/assignment-literal-bound", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/call-argument-conflict", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/call-argument-literal-bound", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/return-conflict", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/incompatible-operands", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/signed-literal-bound", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/unsigned-literal-bound", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/default-literal-bound", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/unsigned-negation-precedence", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/grouped-negation-literal-bound", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/negation-return-conflict", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "integer_diagnostics", check = "integer-diagnostic-family", program = "integer/known-unsigned-negation", subjects = ["krs-typechecker", "native-typechecker"] },
+]
+
+[[obligation]]
+id = "static.token-declaration-diagnostics"
+phase = "source-and-static"
+status = "verified"
+expected = "Match the native missing-mint, missing-or-duplicate Token implementation, and explicit mint result diagnostics on the token declaration and structural precedence fixtures."
+references = [
+  "starstream-compiler/src/typecheck/infer.rs",
+  "semantics/starstream-krs/typecheck/README.md",
+  "semantics/starstream-krs/typecheck/diagnostics-kink/parity/FLOW.toml",
+]
+peer_evidence = [
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0043", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0052", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0053", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0054", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-empty-mint-with-result", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-empty", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-missing-mint-before-duplicate-impl", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-other-impl-before-mint-result", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-duplicate-impl-before-mint-result", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/dependency-token-missing-mint", subjects = ["krs-typechecker", "native-typechecker"] },
+]
+
+[[obligation]]
+id = "static.token-abi-and-standard-effect"
+phase = "source-and-static"
+status = "verified"
+expected = "Resolve attach and detach on the standard Token ABI, check their Utxo arguments, and resolve an aliased TokenReleased import as a raised effect."
+references = ["starstream-types/src/types.rs:224", "starstream-to-wasm/wit/effects/std.wit", "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/FLOW.toml"]
+peer_evidence = [
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/erased-utxo-targets", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/standard-effect-alias", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/unknown-method", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/missing-attach-target", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/boolean-attach-target", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/standard-effect-requires-raise", subjects = ["krs-typechecker", "native-typechecker"] },
+]
+
+[[obligation]]
+id = "static.checked-token-declarations"
+phase = "source-and-static"
+status = "verified"
+expected = "Check storage, mint, burn and standard ABI callback bodies for the pinned token sources. Reject an incompatible or missing callback and reject resume inside a mint body."
+references = ["starstream-to-wasm/tests/inputs/token_attach.star", "starstream-to-wasm/tests/inputs/token_mint_burn.star", "semantics/starstream-krs/typecheck/src/token.rs"]
+peer_evidence = [
+  { corpus = "typed", check = "checked-artifact", program = "checked-token-declaration", subjects = ["krs-typed-artifact", "native-starstream-typed-ast"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "starstream-to-wasm/tests/inputs/token_attach.star", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "starstream-to-wasm/tests/inputs/token_mint_burn.star", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/bad-callback-argument", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/missing-callback", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "token_runtime_diagnostics", check = "token-diagnostic-family", program = "token/resume-in-mint", subjects = ["krs-typechecker", "native-typechecker"] },
+]
 
 [[obligation]]
 id = "static.scalar-script-parameters"
@@ -144,8 +491,10 @@ expected = "Resolve the Boolean and integer parameters of a scalar script to the
 evidence = [
   "execution:mixed-u8-wrapping-result",
   "execution:mixed-u32-wrapping-result",
-  "typed:starstream-to-wasm/tests/inputs/add.star",
-  "typed:semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star",
+]
+peer_evidence = [
+  { corpus = "typed", check = "checked-artifact", program = "starstream-to-wasm/tests/inputs/add.star", subjects = ["krs-typed-artifact", "native-starstream-typed-ast"] },
+  { corpus = "typed", check = "checked-artifact", program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star", subjects = ["krs-typed-artifact", "native-starstream-typed-ast"] },
 ]
 
 [[obligation]]
@@ -181,7 +530,7 @@ id = "static.parenthesized-negation"
 phase = "source-and-static"
 status = "verified"
 expected = "Reject -(128) in an i8 result context because parentheses make 128 a separate positive literal. Accept the direct literal -128."
-references = ["docs/language-spec.md#expressions", "semantics/starstream-krs/kink/programs/parenthesized-negation.star"]
+references = ["docs/language-spec.md#expressions", "semantics/starstream-krs/typecheck/kink/fixtures/parenthesized-negation.star"]
 evidence = [
   "check:source-reject-parenthesized-negation",
   "execution:local-grouped-negation",
@@ -196,7 +545,6 @@ phase = "source-and-static"
 status = "verified"
 expected = "Resolve shadowed locals and parameters in their lexical scopes. Reject same-scope redeclarations, references to a sibling's local, and assignments to immutable bindings."
 evidence = [
-  "typed:semantics/starstream-krs/kink/programs/scalar-locals.star",
   "execution:local-child-shadow",
   "execution:local-child-reassign",
   "execution:local-parameter-shadow",
@@ -207,6 +555,9 @@ evidence = [
   "diagnostics:type/duplicate-local",
   "diagnostics:type/immutable-assignment",
 ]
+peer_evidence = [
+  { corpus = "typed", check = "checked-artifact", program = "semantics/starstream-krs/kink/programs/scalar-locals.star", subjects = ["krs-typed-artifact", "native-starstream-typed-ast"] },
+]
 
 [[obligation]]
 id = "static.scalar-local-inference"
@@ -214,7 +565,6 @@ phase = "source-and-static"
 status = "verified"
 expected = "Merge integer width constraints from initializers, references, assignments, and result contexts. Default unconstrained integer classes to i64 and validate literal bounds at the resolved width."
 evidence = [
-  "typed:semantics/starstream-krs/kink/programs/scalar-locals.star",
   "execution:local-narrow-result",
   "execution:local-narrow-trap",
   "execution:local-later-assignment",
@@ -223,6 +573,9 @@ evidence = [
   "check:source-reject-local-literal-out-of-range",
   "diagnostics:type/local-type-conflict",
   "diagnostics:type/local-literal-out-of-range",
+]
+peer_evidence = [
+  { corpus = "typed", check = "checked-artifact", program = "semantics/starstream-krs/kink/programs/scalar-locals.star", subjects = ["krs-typed-artifact", "native-starstream-typed-ast"] },
 ]
 
 [[obligation]]
@@ -245,28 +598,113 @@ id = "static.disclosure-and-capabilities"
 phase = "source-and-static"
 status = "uncovered"
 expected = "Check disclosure across constructors, storage, and method arguments, and track access to concrete and erased resource methods."
-references = ["docs/language-spec.md#public-utxo-methods"]
+references = ["docs/language-spec.md#public-utxo-methods", "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/README.md", "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/README.md"]
+comparison_evidence = [
+  { corpus = "public_local_disclosure_order", view = "public-local-disclosure-order", program = "generated/public_local_requires_public_initializer_error.toml", implementation = "native-starstream-public-local-checker" },
+  { corpus = "public_local_disclosure_order", view = "public-local-disclosure-order", program = "generated/assignment_to_public_local_from_private_error.toml", implementation = "native-starstream-public-local-checker" },
+]
+peer_evidence = [
+  { corpus = "public_formal_order", check = "public-formal-disclosure-and-call-diagnostics", program = "public-parameters-private-caller", subjects = ["krs-public-formal-checker", "pinned-native-public-formal-checker"] },
+  { corpus = "public_formal_order", check = "public-formal-disclosure-and-call-diagnostics", program = "private-constructor-and-later-bad-argument", subjects = ["krs-public-formal-checker", "pinned-native-public-formal-checker"] },
+  { corpus = "public_formal_order", check = "public-formal-disclosure-and-call-diagnostics", program = "private-method-and-later-bad-argument", subjects = ["krs-public-formal-checker", "pinned-native-public-formal-checker"] },
+  { corpus = "public_formal_order", check = "public-formal-disclosure-and-call-diagnostics", program = "disclosed-method-and-later-bad-argument", subjects = ["krs-public-formal-checker", "pinned-native-public-formal-checker"] },
+  { corpus = "public_formal_order", check = "public-formal-disclosure-and-call-diagnostics", program = "method-intrinsic-error-and-later-bad-argument", subjects = ["krs-public-formal-checker", "pinned-native-public-formal-checker"] },
+  { corpus = "public_formal_order", check = "public-formal-disclosure-and-call-diagnostics", program = "abi-method-intrinsic-error-and-later-bad-argument", subjects = ["krs-public-formal-checker", "pinned-native-public-formal-checker"] },
+]
+note = "Both pinned checkers accept a private actual for a public formal and check its visibility in the callee. Ordered public constructor and method errors retain a later independent call diagnostic. Dynamic disclosure, exact warnings and source labels, and broader erased-resource capabilities remain open."
+
+[[obligation]]
+id = "static.ordered-utxo-storage"
+phase = "source-and-static"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Resolve distinct storage fields in source member order and reject references to fields declared only after the callable."
+references = ["semantics/starstream-krs/typecheck/kink/ordered-utxo/README.md", "semantics/starstream-krs/interpret/kink/source-execution/README.md#ordered-utxo-storage"]
+comparison_evidence = [
+  { corpus = "ordered_utxo_check", view = "distinct-field-artifact", program = "storage-between-members", implementation = "native-starstream-typed-ast" },
+  { corpus = "ordered_utxo_check", view = "distinct-field-artifact", program = "storage-after-members", implementation = "native-starstream-typed-ast" },
+  { corpus = "ordered_utxo_check", view = "distinct-field-artifact", program = "storage-after-abi", implementation = "native-starstream-typed-ast" },
+  { corpus = "ordered_utxo_check", view = "distinct-field-artifact", program = "repeated-storage-interleaved", implementation = "native-starstream-typed-ast" },
+  { corpus = "ordered_utxo_check", view = "distinct-field-artifact", program = "repeated-empty-storage", implementation = "native-starstream-typed-ast" },
+  { corpus = "ordered_utxo_check", view = "source-order-acceptance", program = "storage-reference-before-declaration", implementation = "native-starstream-typechecker" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/ordered-utxo-storage.toml", implementation = "native-starstream-checked-graph" },
+]
+query_evidence = [
+  { corpus = "ordered_utxo_check", pattern = "later-storage-is-unbound", program = "storage-reference-before-declaration" },
+]
+note = "The source AST also preserves repeated field spellings. KRS checks refuse those at the checked storage boundary, while native fails component validation after accepting the declarations during typechecking."
+
+[[obligation]]
+id = "static.scalar-pattern-diagnostics"
+phase = "source-and-static"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Reject incomplete Boolean matches, unreachable unit arms, duplicate integer literals across numeric bases, and literals outside the subject width."
+peer_evidence = [
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0027", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0028", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/duplicate-scalar-pattern", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/scalar-pattern-literal-out-of-range", subjects = ["krs-typechecker", "native-typechecker"] },
+]
 
 [[obligation]]
 id = "static.consume-and-borrow"
 phase = "source-and-static"
 status = "uncovered"
 expected = "Track moves and borrows and reject disallowed reuse or escape of a resource handle."
-references = ["docs/language-spec.md#utxo-methods-and-coroutine-lifetimes"]
+references = [
+  "docs/language-spec.md#utxo-methods-and-coroutine-lifetimes",
+  "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-narrowing/README.md",
+]
+comparison_evidence = [
+  { corpus = "abi_narrowing_diagnostics", view = "linear-abi-narrowing", program = "typecheck::tests::if_is_linear_violation_error", implementation = "native-abi-narrowing-checker" },
+]
+note = "The lexical-use check agrees on the original E0049 case, mutually exclusive branches, and a second direct call to a resolved method with incorrect arity. Internal aliases preserve nominal types across helper boundaries and conditional receiver inference. Two same-spelling false positives have paired native evidence. Same-handle aliases, dynamic loop consumption policy and broader moves and borrows remain open."
+
+[[obligation]]
+id = "static.abi-shadowed-binding-identity"
+phase = "source-and-static"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "A call through a shadowed ABI alias uses its originating receiver when the alias's spelling and ABI match a different outer narrowing."
+references = ["semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-values/shadowing/README.md"]
+paired_native_defect = { corpus = "abi_shadowing_diagnostics", program = "generated/same-spelling-alias.toml", pattern = "same-text-keeps-distinct-abi-receivers", view = "native-spelling-tracker", implementation = "pinned-native-abi-shadowing", message_contains = "only one method call is allowed on narrowed variable" }
+note = "Native reports E0049 on the inner alias for argument 1. Renaming only that alias makes native accept. The KRS artifact keeps the outer receiver at argument 0 and the inner receiver at the local initialized from argument 1."
+
+[[obligation]]
+id = "static.abi-shadowed-other-abi-identity"
+phase = "source-and-static"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "A scoped ABI call retains its receiver and nominal ABI identity when its name shadows a binding narrowed to a different ABI."
+references = ["semantics/starstream-krs/typecheck/kink/upstream/diagnostics/abi-values/shadowing/README.md"]
+paired_native_defect = { corpus = "abi_shadowing_diagnostics", program = "generated/different-abi-shadow-debits-outer.toml", pattern = "shadow-keeps-other-abi-and-receiver", view = "native-spelling-tracker", implementation = "pinned-native-abi-shadowing", message_contains = "only one method call is allowed on narrowed variable" }
+note = "Native charges ABI A at the call to B::baz. Renaming only the alias makes native accept. KRS preserves the separate ABI B declaration, local slot and originating argument."
 
 [[obligation]]
 id = "static.resume-scope"
 phase = "source-and-static"
 status = "native-defect"
-expected = "Give constructor and method contexts a coherent typing rule for access to a suspended continuation."
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Reject constructor resume during checking and advance a saved continuation from a unit method on a suspended UTXO."
+references = ["docs/language-spec.md#utxo-methods-and-coroutine-lifetimes", "semantics/starstream-krs/typecheck/kink/resume-scope/README.md"]
 evidence = ["diagnostics:component/resume-in-constructor"]
+paired_native_defect = { corpus = "resume_scope_check", program = "resume-in-constructor", pattern = "constructor-has-no-saved-continuation", view = "native-resume-component-validation", implementation = "native-starstream-resume-diagnostic", message_contains = "current function requires result type [i32]" }
+query_evidence = [
+  { corpus = "resume_scope_check", pattern = "constructor-has-no-saved-continuation", program = "resume-in-constructor" },
+  { corpus = "resume_scope_check", pattern = "unit-method-may-resume", program = "resume-in-suspended-method" },
+  { corpus = "resume_scope_guest", pattern = "resume-restores-the-same-utxo-at-its-next-yield", program = "generated/resume-with-storage.toml" },
+]
 
 [[obligation]]
 id = "static.forward-function"
 phase = "source-and-static"
 status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "Support module-wide function visibility through executable code generation."
 evidence = ["diagnostics:codegen/forward-function-call"]
+references = ["docs/language-spec.md#function-visibility", "semantics/starstream-krs/interpret/kink/source-execution/README.md#module-wide-function-visibility"]
+paired_native_defect = { corpus = "source_execution", program = "generated/forward-function-call.toml", pattern = "call-resolves-declaration-later-in-module", view = "native-forward-codegen", implementation = "native-starstream-checked-graph", message_contains = "no callable found for function 5" }
 
 [[obligation]]
 id = "execution.checked-width-matrix"
@@ -274,6 +712,10 @@ phase = "typed-execution"
 status = "verified"
 expected = "Compare checked add, subtract, multiply, divide, and signed negation at overflow boundaries and representative in-range inputs across all eight integer widths."
 upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"]
+references = [
+  "semantics/starstream-krs/interpret/kink/overflow/u64-checked/README.md",
+  "semantics/starstream-krs/interpret/kink/overflow/checked-widths/README.md",
+]
 
 [[obligation]]
 id = "execution.wrapping-width-matrix"
@@ -281,6 +723,7 @@ phase = "typed-execution"
 status = "verified"
 expected = "Compare unchecked wrapping add and subtract at the bounds of all eight widths, signed negation, and signed division and remainder cases."
 upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_unchecked_arithmetic_wraps_for_every_width"]
+references = ["semantics/starstream-krs/interpret/kink/overflow/wrapping-widths/README.md"]
 
 [[obligation]]
 id = "execution.signed-floor-matrix"
@@ -288,6 +731,7 @@ phase = "typed-execution"
 status = "verified"
 expected = "Compare floor division and the corresponding remainder for both signs of each operand at all four signed widths."
 upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_signed_division_is_floored_for_every_width"]
+references = ["semantics/starstream-krs/interpret/kink/overflow/checked-division/README.md"]
 
 [[obligation]]
 id = "execution.unsigned-division-matrix"
@@ -295,6 +739,7 @@ phase = "typed-execution"
 status = "verified"
 expected = "Compare unsigned truncating division and remainder at all four unsigned widths."
 upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_unsigned_division_truncates"]
+references = ["semantics/starstream-krs/interpret/kink/overflow/checked-division/README.md"]
 
 [[obligation]]
 id = "execution.discarded-arithmetic"
@@ -306,11 +751,40 @@ upstream_tests = ["starstream-to-wasm/tests/overflow.rs::test_discarded_arithmet
 [[obligation]]
 id = "execution.short-circuit"
 phase = "typed-execution"
-status = "uncovered"
+status = "verified"
 expected = "Evaluate only the selected part of Boolean and conditional expressions."
+evidence = [
+  "source_execution:generated/short-circuit.toml",
+  "source_execution:generated/short-circuit-else-if.toml",
+]
+references = ["semantics/starstream-krs/emit-wasm/kink/scalar-control/kink.lock"]
 historical_evidence = [
   "execution:semantics/starstream-krs/kink/cases/short-circuit.star",
   "execution:semantics/starstream-krs/kink/cases/short-circuit-else-if.star",
+]
+
+[[obligation]]
+id = "execution.mutable-enum-locals"
+phase = "typed-execution"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Read a new tag and payload after assigning a different variant to a closed enum local, including assignment inside a branch."
+references = ["semantics/starstream-krs/interpret/kink/mutable-enums/README.md"]
+comparison_evidence = [
+  { corpus = "mutable_enum_guest", view = "assigned-enum-readback", program = "generated/cases/option-some.toml", implementation = "pinned-native-enum-readback" },
+  { corpus = "mutable_enum_guest", view = "assigned-enum-readback", program = "generated/cases/user-enum-full.toml", implementation = "pinned-native-enum-readback" },
+  { corpus = "mutable_enum_guest", view = "assigned-enum-readback", program = "generated/cases/user-enum-cleared.toml", implementation = "pinned-native-enum-readback" },
+]
+note = "The checked artifacts use the same mutable slot for initialization, assignments, and readback. Open local type schemes and persistent enum storage remain separate."
+
+[[obligation]]
+id = "execution.scripts-with-embedded-tests"
+phase = "typed-execution"
+status = "verified"
+expected = "Preserve ordinary script lookup and execution when the checked single-file program or its reachable checked modules contain embedded test declarations."
+evidence = [
+  "source_execution:generated/embedded-test-single-file.toml",
+  "graph_exports:generated/embedded-tests-checked-graph.toml",
 ]
 
 [[obligation]]
@@ -319,6 +793,7 @@ phase = "typed-execution"
 status = "verified"
 expected = "Return from the current function inside a tail conditional, else-if chain, match arm, or nested block."
 upstream_tests = ["starstream-to-wasm/tests/return_paths.rs::tail_returns_on_every_path"]
+references = ["semantics/starstream-krs/interpret/kink/return-paths/README.md"]
 
 [[obligation]]
 id = "execution.narrow-literal-patterns"
@@ -361,31 +836,62 @@ upstream_tests = ["starstream-to-wasm/tests/let_patterns.rs::unit_pattern_matche
 id = "execution.return-unreachable-tail"
 phase = "typed-execution"
 status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "An explicit return exits the current function before an unreachable tail expression can trap."
 references = [
   "docs/language-spec.md#functions",
   "starstream-to-wasm/src/ir.rs",
-  "semantics/starstream-krs/kink/programs/return-unreachable-tail.star",
+  "semantics/starstream-krs/interpret/kink/fixtures/execution/return-unreachable-tail.star",
 ]
-native_defect = { case = "native-defect-return-unreachable-tail", expectation = "return-skips-remainder", message_contains = "native code generation panicked: index out of bounds" }
+paired_native_defect = { corpus = "source_execution", program = "generated/return-unreachable-tail.toml", pattern = "return-skips-remainder", view = "native-return-codegen", implementation = "native-starstream-checked-graph", message_contains = "native code generation panicked: index out of bounds" }
 
 [[obligation]]
 id = "execution.scalar-pattern-binding"
 phase = "typed-execution"
 status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "A scalar name pattern binds the scrutinee for reads in the selected arm."
 references = [
   "docs/language-spec.md#expressions",
-  "semantics/starstream-krs/kink/programs/scalar-pattern-binding.star",
+  "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-pattern-binding.star",
 ]
-native_defect = { case = "native-defect-scalar-pattern-binding", expectation = "match-unsigned-binding", message_contains = "unknown name remaining" }
+paired_native_defect = { corpus = "source_execution", program = "generated/scalar-pattern-binding.toml", pattern = "scalar-name-pattern-binds-scrutinee", view = "native-scalar-pattern-codegen", implementation = "native-starstream-checked-graph", message_contains = "unknown name remaining" }
+
+[[obligation]]
+id = "execution.scalar-match-control"
+phase = "typed-execution"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Evaluate a scalar match subject once and select the first reachable arm for Boolean and unit inputs."
+references = ["semantics/starstream-krs/interpret/kink/source-execution/README.md#scalar-matches"]
+comparison_evidence = [
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/scalar-match-bool-false.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/scalar-match-bool-true.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/scalar-match-unit.toml", implementation = "native-starstream-checked-graph" },
+]
+query_evidence = [
+  { corpus = "source_execution", pattern = "boolean-false-match-evaluates-scrutinee-once", program = "generated/scalar-match-bool-false.toml" },
+  { corpus = "source_execution", pattern = "boolean-true-match-evaluates-scrutinee-once", program = "generated/scalar-match-bool-true.toml" },
+]
 
 [[obligation]]
 id = "execution.boolean-order"
 phase = "typed-execution"
-status = "specification-decision"
-expected = "Resolve the false <= false truth-table entry against the implementation."
-references = ["docs/language-spec.md#truth-tables", "semantics/starstream-krs/docs/semantics-review.md#review-findings"]
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Evaluate the four Boolean ordering operators according to the pinned truth tables and evaluate their operands from left to right. Preserve signed and unsigned integer ordering at the resolved width."
+references = ["docs/language-spec.md#truth-tables", "semantics/starstream-krs/interpret/kink/source-execution/README.md"]
+comparison_evidence = [
+  { corpus = "source_execution", view = "ordering-execution", program = "generated/ordering-less.toml", implementation = "native-starstream-graph-ordering" },
+  { corpus = "source_execution", view = "ordering-execution", program = "generated/ordering-less-equal.toml", implementation = "native-starstream-graph-ordering" },
+  { corpus = "source_execution", view = "ordering-execution", program = "generated/ordering-greater.toml", implementation = "native-starstream-graph-ordering" },
+  { corpus = "source_execution", view = "ordering-execution", program = "generated/ordering-greater-equal.toml", implementation = "native-starstream-graph-ordering" },
+  { corpus = "source_execution", view = "ordering-execution", program = "generated/ordering-integer-comparisons.toml", implementation = "native-starstream-graph-ordering" },
+  { corpus = "source_execution", view = "ordering-execution", program = "generated/ordering-operand-order.toml", implementation = "native-starstream-graph-ordering" },
+]
+query_evidence = [
+  { corpus = "source_execution", pattern = "ordering-observes-left-then-right-for-each-operator", program = "generated/ordering-operand-order.toml" },
+]
 
 [[obligation]]
 id = "execution.mixed-branch-integers"
@@ -408,15 +914,24 @@ historical_evidence = [
 [[obligation]]
 id = "execution.scope-loop"
 phase = "typed-execution"
-status = "uncovered"
+status = "verified"
 expected = "Restore loop-local name bindings at loop exit and preserve the assignments to outer bindings in the observed loop."
+evidence = ["source_execution:generated/while-scope.toml"]
+references = ["semantics/starstream-krs/emit-wasm/kink/scalar-control/kink.lock"]
 historical_evidence = ["execution:semantics/starstream-krs/kink/cases/while-scope.star"]
 
 [[obligation]]
 id = "execution.variant-payload"
 phase = "typed-execution"
-status = "uncovered"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "Select the matching named-variant arm and bind the corresponding payload in both covered arms."
+evidence = ["source_execution:generated/match-named-variant-invoice.toml", "source_execution:generated/match-named-variant-waived.toml"]
+references = [
+  "semantics/starstream-krs/interpret/kink/fixtures/control-flow/match-named-variant.star",
+  "semantics/starstream-krs/interpret/src/runtime/variant.rs",
+  "semantics/starstream-krs/interpret/kink/source-execution/README.md",
+]
 historical_evidence = [
   "execution:semantics/starstream-krs/kink/parameterized/match-named-variant.star#invoice",
   "execution:semantics/starstream-krs/kink/parameterized/match-named-variant.star#waived",
@@ -425,16 +940,53 @@ historical_evidence = [
 [[obligation]]
 id = "execution.composed-typed-operations"
 phase = "typed-execution"
-status = "uncovered"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "Compose arithmetic, local and recursive calls, scope exits, and compound values through one typed evaluator."
+references = [
+  "semantics/starstream-krs/interpret/kink/source-execution/README.md#record-field-selection",
+  "semantics/starstream-krs/interpret/kink/source-execution/README.md#tuple-bindings-and-recursive-frames",
+]
+comparison_evidence = [
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/record-struct-param.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/record-field-taxable.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/record-field-nontaxable.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/record-nested-field.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/product-irrefutable-binding.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/product-rotated-tuple.toml", implementation = "native-starstream-checked-graph" },
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/product-nested-tuple.toml", implementation = "native-starstream-checked-graph" },
+]
+query_evidence = [
+  { corpus = "source_execution", pattern = "recursive-function-keeps-each-frame-local", program = "generated/recursive-local-call.toml" },
+]
+note = "Records and tuples agree with native execution. The recursive arithmetic case uses a locked KRS result query and a locked native missing-callee diagnostic reproduced at the pinned revision."
+
+[[obligation]]
+id = "execution.recursive-local-call"
+phase = "typed-execution"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Give recursive local functions a fresh frame for their argument and destructured tuple bindings on each invocation."
+references = ["semantics/starstream-krs/interpret/kink/source-execution/README.md#tuple-bindings-and-recursive-frames"]
+paired_native_defect = { corpus = "source_execution", program = "generated/recursive-local-call.toml", pattern = "recursive-function-keeps-each-frame-local", view = "native-recursive-codegen", implementation = "native-starstream-checked-graph", message_contains = "no callable found for function 4" }
 
 [[obligation]]
 id = "execution.trap-storage"
 phase = "typed-execution"
-status = "specification-decision"
-expected = "Specify which writes and host events remain observable when a guest operation traps."
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "A trapping assignment leaves the earlier value in the attempt's diagnostic state. A trapped transaction leaves its prior input snapshots available and keeps the events emitted before the trap in the attempt's observations."
 historical_evidence = ["execution:semantics/starstream-krs/kink/cases/resume-storage-trap.star"]
-references = ["semantics/starstream-krs/docs/semantics-review.md#what-the-evidence-supports"]
+references = ["semantics/starstream-krs/interpret/kink/source-execution/README.md#trap-across-a-resumed-utxo", "semantics/starstream-krs/integration/kink/handoffs/README.md#guest-invocation-and-ledger-client"]
+comparison_evidence = [
+  { corpus = "source_execution", view = "checked-graph-execution", program = "generated/resume-storage-trap.toml", implementation = "native-starstream-checked-graph" },
+]
+query_evidence = [
+  { corpus = "source_execution", pattern = "overflow-on-resume-keeps-the-previous-write-in-diagnostic-state", program = "generated/resume-storage-trap.toml" },
+]
+peer_evidence = [
+  { corpus = "transaction_handoffs", check = "composed-transaction-effects", program = "transaction/trap-after-update", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+]
 
 [[obligation]]
 id = "execution.shared-call-frames"
@@ -456,6 +1008,9 @@ phase = "resource-and-host"
 status = "verified"
 expected = "Allocate distinct native handles within one store for two live instances of the same definition. Read and mutate each independently under its driver identity."
 evidence = ["execution:independent-methods"]
+peer_evidence = [
+  { corpus = "private_utxo_method_guest", check = "private-helper-observations-match", program = "generated/same-instance-storage.toml", subjects = ["native-private-method-events", "krs-private-method-events"] },
+]
 
 [[obligation]]
 id = "resource.declared-initial-storage"
@@ -502,7 +1057,32 @@ phase = "resource-and-host"
 status = "verified"
 expected = "Observe count 15 at the first yield after the public method call."
 evidence = ["execution:legacy-public-method"]
+comparison_evidence = [
+  { corpus = "public_utxo", view = "public-utxo-events", program = "generated/empty-yield.toml", implementation = "native-public-utxo-events" },
+  { corpus = "public_utxo", view = "public-utxo-events", program = "generated/three-yields.toml", implementation = "native-public-utxo-events" },
+]
+peer_evidence = [
+  { corpus = "public_utxo", check = "public-utxo-output-contexts", program = "generated/explicit-abi.toml", subjects = ["native-public-utxo-outputs", "krs-public-utxo-outputs"] },
+  { corpus = "public_utxo", check = "public-utxo-output-contexts", program = "generated/three-yields.toml", subjects = ["native-public-utxo-outputs", "krs-public-utxo-outputs"] },
+]
 historical_evidence = ["execution:starstream-to-wasm/tests/inputs/utxo_public.star#plain-yield"]
+
+[[obligation]]
+id = "resource.concrete-script-results"
+phase = "resource-and-host"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Preserve a concrete UTXO's declaration identity and lifecycle when a script returns its handle and the caller passes it to another script."
+references = ["semantics/starstream-krs/interpret/kink/resource-results/README.md", "starstream-to-wasm/tests/inputs/require_hash_preimage.star"]
+peer_evidence = [
+  { corpus = "resource_results", check = "returned-utxo-lifecycle-matches", program = "generated/consume.toml", subjects = ["native-resource-result", "krs-resource-result"] },
+  { corpus = "resource_results", check = "returned-utxo-lifecycle-matches", program = "generated/retain.toml", subjects = ["native-resource-result", "krs-resource-result"] },
+  { corpus = "resource_results", check = "returned-utxo-lifecycle-matches", program = "generated/trap.toml", subjects = ["native-resource-result", "krs-resource-result"] },
+]
+query_evidence = [
+  { corpus = "hash_preimage", pattern = "matching-preimage-consumes-the-returned-utxo", program = "generated/matching.toml" },
+  { corpus = "hash_preimage", pattern = "unconsumed-output-preserves-hash-and-callable-method", program = "generated/alive.toml" },
+]
 
 [[obligation]]
 id = "resource.source-yield-order"
@@ -513,6 +1093,11 @@ evidence = [
   "execution:semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star#later",
   "execution:source-utxo-continuation",
   "execution:source-utxo-replay",
+]
+query_evidence = [
+  { corpus = "public_utxo", pattern = "public-resume-keeps-the-next-abi-methods", program = "generated/explicit-abi.toml" },
+  { corpus = "public_utxo", pattern = "third-suspension-clears-the-explicit-abi", program = "generated/three-yields.toml" },
+  { corpus = "public_utxo", pattern = "nested-branch-yield-keeps-its-constructor-site", program = "generated/nested-yield.toml" },
 ]
 
 [[obligation]]
@@ -531,7 +1116,14 @@ evidence = [
 id = "resource.explicit-abi-yield"
 phase = "resource-and-host"
 status = "verified"
-expected = "Attach a unit ABI method at the explicit yield that names it, permit it to resume the saved continuation, and clear it on retirement or the next bare yield."
+expected = "Expose methods from the resolved ABIs in yield-operand and declaration order, followed by public methods. Preserve the selected capabilities through suspension and clear them on retirement."
+references = ["semantics/starstream-krs/interpret/kink/abi-exposure/README.md"]
+peer_evidence = [
+  { corpus = "guest_abi_exposure", check = "guest-registered-method-order", program = "ordered-same-spelling", subjects = ["krs-guest-abi-exposure", "native-guest-abi-exposure"] },
+  { corpus = "guest_abi_exposure", check = "guest-registered-method-order", program = "two-aliases-same-declaration", subjects = ["krs-guest-abi-exposure", "native-guest-abi-exposure"] },
+  { corpus = "guest_abi_exposure", check = "guest-registered-method-order", program = "imported-empty-marker", subjects = ["krs-guest-abi-exposure", "native-guest-abi-exposure"] },
+  { corpus = "guest_abi_exposure", check = "guest-registered-method-order", program = "ordered-resume", subjects = ["krs-guest-abi-exposure", "native-guest-abi-exposure"] },
+]
 evidence = [
   "execution:starstream-to-wasm/tests/inputs/yield.star#suspend",
   "execution:starstream-to-wasm/tests/inputs/yield.star#resume",
@@ -541,8 +1133,18 @@ evidence = [
 [[obligation]]
 id = "resource.borrowed-abi-probe"
 phase = "resource-and-host"
-status = "uncovered"
-expected = "A borrowed UTXO's advertised capability makes the tested ABI branch available, with false when it is absent."
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "On the two archived borrowed UTXOs, an advertised ABI selects the method branch and a bare yield selects the fallback."
+references = ["starstream-to-wasm/tests/inputs/if_abi.star", "semantics/starstream-krs/interpret/kink/borrowed-abi/README.md"]
+comparison_evidence = [
+  { corpus = "borrowed_abi_probe", view = "borrowed-abi-result", program = "generated/present.toml", implementation = "native-starstream-borrowed-abi" },
+  { corpus = "borrowed_abi_probe", view = "borrowed-abi-result", program = "generated/absent.toml", implementation = "native-starstream-borrowed-abi" },
+]
+query_evidence = [
+  { corpus = "borrowed_abi_probe", pattern = "advertised-abi-dispatches-and-leaves-the-borrowed-provider-live", program = "generated/present.toml" },
+  { corpus = "borrowed_abi_probe", pattern = "absent-abi-selects-the-fallback-and-leaves-the-borrowed-provider-live", program = "generated/absent.toml" },
+]
 historical_evidence = [
   "execution:starstream-to-wasm/tests/inputs/if_abi.star#present",
   "execution:starstream-to-wasm/tests/inputs/if_abi.star#absent",
@@ -551,8 +1153,21 @@ historical_evidence = [
 [[obligation]]
 id = "resource.token-mint-and-load"
 phase = "resource-and-host"
-status = "uncovered"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "On the tested token, mint and load establish the observed storage, and burn returns its amount and emits the expected event."
+references = ["starstream-runtime/tests/token_mint_burn.rs", "semantics/starstream-krs/integration/kink/token-callbacks/README.md", "semantics/starstream-krs/interpret/kink/token-load-burn/README.md"]
+peer_evidence = [
+  { corpus = "token_callbacks", check = "token-callbacks-preserve-event-order", program = "starstream-runtime/token_mint_burn/call_token_mint", subjects = ["native-embedded-token-test", "krs-embedded-token-test"] },
+  { corpus = "token_host_mint", check = "original-host-mint-and-burn", program = "generated/my-mint.toml", subjects = ["native-host-token-mint", "krs-host-token-mint"] },
+]
+comparison_evidence = [
+  { corpus = "token_host_burn", view = "host-token-burn", program = "generated/host-load-and-burn.toml", implementation = "native-starstream-host-token-burn" },
+]
+query_evidence = [
+  { corpus = "token_host_burn", pattern = "host-burn-consumes-the-hydrated-token", program = "generated/host-load-and-burn.toml" },
+  { corpus = "token_host_mint", pattern = "mint-storage-read-precedes-consuming-burn", program = "generated/my-mint.toml" },
+]
 historical_evidence = [
   "execution:starstream-to-wasm/tests/inputs/token_mint_burn.star#host-mint-burn",
   "execution:starstream-to-wasm/tests/inputs/token_mint_burn.star#host-load-burn",
@@ -561,9 +1176,36 @@ historical_evidence = [
 [[obligation]]
 id = "resource.token-transfer-order"
 phase = "resource-and-host"
-status = "uncovered"
-expected = "Observe the order of attach, detach, and reattach for a token passed across the tested holders."
+status = "verified"
+expected = "Execute the source-defined token callbacks across both tested holders in attach, detach, and reattach order. Preserve the updated storage and current owner, and attribute the callback events to the token."
+references = ["starstream-to-wasm/tests/inputs/token_attach.star", "semantics/starstream-krs/integration/kink/token-callbacks/README.md"]
+peer_evidence = [
+  { corpus = "token_callbacks", check = "token-callbacks-preserve-event-order", program = "inputs/token_attach.star/test-1", subjects = ["native-embedded-token-test", "krs-embedded-token-test"] },
+  { corpus = "token_host_inputs", check = "original-token-host-inputs", program = "starstream-runtime/token_attach/move_token", subjects = ["native-token-host-inputs", "krs-token-host-inputs"] },
+  { corpus = "token_host_inputs", check = "original-token-host-inputs", program = "starstream-runtime/token_attach/attach_minted_token", subjects = ["native-token-host-inputs", "krs-token-host-inputs"] },
+  { corpus = "token_direct_host_inputs", check = "original-token-direct-host-setup", program = "starstream-runtime/token_attach/move_token#direct-host-setup", subjects = ["native-direct-token-host-inputs", "krs-direct-token-host-inputs"] },
+  { corpus = "token_direct_host_inputs", check = "original-token-direct-host-setup", program = "starstream-runtime/token_attach/attach_minted_token#direct-host-setup", subjects = ["native-direct-token-host-inputs", "krs-direct-token-host-inputs"] },
+]
+query_evidence = [
+  { corpus = "token_execution", pattern = "declared-token-mint-and-callbacks-update-storage-and-emit", program = "generated/declared-token-attach.toml" },
+]
 historical_evidence = ["execution:starstream-to-wasm/tests/inputs/token_attach.star#move-token-host-inputs"]
+
+[[obligation]]
+id = "resource.loaded-token-ownership"
+phase = "resource-and-host"
+status = "verified"
+expected = "For a loaded token with attested empty callbacks, assign its index in input order, preserve storage on attachment, and require a valid token handle and live destination. An unavailable callback leaves ownership unchanged."
+references = ["starstream-interleaving-spec/spec/test.qnt", "semantics/starstream-krs/interpret/kink/tokens/README.md"]
+query_evidence = [
+  { corpus = "token_execution", pattern = "load-order-is-independent-of-handles", program = "generated/attach-existing.toml" },
+  { corpus = "token_execution", pattern = "loaded-token-attaches-to-a-newly-suspended-utxo", program = "generated/attach-created.toml" },
+  { corpus = "token_execution", pattern = "pay-to-public-key-attaches-an-imported-noop-token", program = "generated/pay-to-public-key.toml" },
+  { corpus = "token_execution", pattern = "reattachment-requires-detachment", program = "generated/already-attached.toml" },
+  { corpus = "token_execution", pattern = "unmodeled-callback-leaves-token-detached", program = "generated/unmodeled-callback.toml" },
+  { corpus = "token_execution", pattern = "generic-token-argument-requires-a-loaded-handle", program = "generated/unknown-token.toml" },
+  { corpus = "token_execution", pattern = "attached-token-input-requires-a-hydrated-owner", program = "generated/missing-initial-owner.toml" },
+]
 
 [[obligation]]
 id = "resource.generic-detach"
@@ -571,26 +1213,109 @@ phase = "resource-and-host"
 status = "native-defect"
 expected = "Define and lower generic Token.detach or diagnose an unsupported call at the source boundary."
 evidence = ["diagnostics:codegen/generic-token-detach"]
+paired_native_defect = { corpus = "generic_token_detach", program = "attached-owner.toml", pattern = "original-generic-detach-commits-after-linked-callback", view = "native-generic-detach-codegen", implementation = "native-starstream-codegen", message_contains = "no callable found for method 4294967293 on type Token" }
+query_evidence = [
+  { corpus = "token_execution", pattern = "detach-then-attach-keeps-the-token-index", program = "generated/move-to-live-owner.toml" },
+  { corpus = "token_execution", pattern = "detach-requires-the-current-owner", program = "generated/detach-wrong-owner.toml" },
+]
 
 [[obligation]]
 id = "host.block-height"
 phase = "resource-and-host"
-status = "uncovered"
+status = "verified"
 expected = "Observe the same host block-height requests for the direct and wrapped exports."
+evidence = ["source_execution:generated/blockheight-direct.toml", "source_execution:generated/blockheight-through-script.toml"]
 historical_evidence = [
   "execution:starstream-to-wasm/tests/inputs/blockheight.star#direct",
   "execution:starstream-to-wasm/tests/inputs/blockheight.star#through-script",
 ]
 
 [[obligation]]
+id = "host.cardano-context"
+phase = "resource-and-host"
+status = "verified"
+expected = "Check both Cardano source bindings against native WIT. Compare the order of height and slot requests and preserve their exact signed 64-bit replies."
+references = ["starstream-to-wasm/wit/cardano.wit", "starstream-compiler/src/typecheck/builtins.rs", "semantics/cardano-ledger-krs/kink/interface.ts"]
+comparison_evidence = [
+  { corpus = "cardano_context", view = "cardano-execution", program = "generated/read-height.toml", implementation = "native-starstream-wasmtime" },
+  { corpus = "cardano_context", view = "cardano-execution", program = "generated/read-height-minimum.toml", implementation = "native-starstream-wasmtime" },
+  { corpus = "cardano_context", view = "cardano-execution", program = "generated/read-height-then-slot.toml", implementation = "native-starstream-wasmtime" },
+  { corpus = "cardano_context", view = "cardano-execution", program = "generated/read-height-then-slot-minimum.toml", implementation = "native-starstream-wasmtime" },
+]
+query_evidence = [
+  { corpus = "cardano_context", pattern = "aliased-block-height-preserves-precision", program = "generated/read-height.toml" },
+  { corpus = "cardano_context", pattern = "block-height-preserves-i64-minimum", program = "generated/read-height-minimum.toml" },
+  { corpus = "cardano_context", pattern = "ordered-height-and-slot-preserve-i64-maximum", program = "generated/read-height-then-slot.toml" },
+  { corpus = "cardano_context", pattern = "ordered-height-and-slot-preserve-i64-minimum", program = "generated/read-height-then-slot-minimum.toml" },
+]
+
+[[obligation]]
 id = "host.handler-dispatch"
 phase = "resource-and-host"
-status = "uncovered"
+status = "verified"
 expected = "Search nested effect handlers and preserve the selected handler's return and overflow outcomes."
+evidence = [
+  "effect_execution:generated/handler-search.toml",
+  "effect_execution:generated/handler-return.toml",
+  "effect_execution:generated/handler-overflow.toml",
+  "effect_execution:generated/nested-handler-scope.toml",
+  "effect_execution:generated/outer-instance-handler.toml",
+  "effect_execution:generated/raise-parameter-result.toml",
+]
+peer_evidence = [
+  { corpus = "effect_scope_walk", check = "effect-handler-search-parity", program = "proving/effect-scope/raise-from-handler", subjects = ["native-effect-scope-trace", "krs-effect-scope-trace"] },
+  { corpus = "effect_scope_walk", check = "effect-handler-search-parity", program = "proving/effect-scope/raise-from-constructor", subjects = ["native-effect-scope-trace", "krs-effect-scope-trace"] },
+  { corpus = "effect_values", check = "effect-values-parity", program = "proving/effect-values/wide-u64", subjects = ["native-effect-values", "krs-effect-values"] },
+]
+query_evidence = [
+  { corpus = "effect_execution", pattern = "nested-effect-handler-returns-to-embedded-test", program = "generated/handler-search.toml" },
+  { corpus = "effect_execution", pattern = "embedded-test-handler-overflow-traps", program = "generated/handler-overflow.toml" },
+  { corpus = "effect_execution", pattern = "parameterized-handler-result-reaches-resumed-event", program = "generated/raise-parameter-result.toml" },
+]
 historical_evidence = [
   "execution:semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search",
   "execution:semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-return",
   "execution:semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-overflow",
+]
+
+[[obligation]]
+id = "host.runtime-argument-transfer"
+phase = "resource-and-host"
+status = "verified"
+expected = "Resolve a named or aliased runtime function through the embedding's signature, evaluate its arguments in source order, and record the exact request and reply against the calling process."
+references = ["semantics/starstream-krs/interpret/kink/runtime-arguments/README.md"]
+query_evidence = [
+  { corpus = "runtime_arguments", pattern = "runtime-call-preserves-evaluated-arguments-and-function", program = "generated/wait-for-arguments.toml" },
+  { corpus = "runtime_arguments", pattern = "runtime-call-returns-host-result", program = "generated/resume-with-result.toml" },
+  { corpus = "host_interface", pattern = "automatic-reply-preserves-process-and-evaluated-u64-argument", program = "cases/coordinator-reply.toml" },
+  { corpus = "compiled_wasm_host", pattern = "compiled-call-requests-the-exact-artifact-and-export", program = "generated/await-reply.toml" },
+  { corpus = "compiled_wasm_host", pattern = "compiled-call-resumes-with-the-exact-unsigned-value", program = "generated/hash-two.toml" },
+  { corpus = "compiled_wasm_host", pattern = "compiled-call-rejects-a-reply-with-a-different-id", program = "generated/bad-reply-id.toml" },
+  { corpus = "compiled_wasm_host", pattern = "compiled-call-traps-on-a-reply-of-the-wrong-type", program = "generated/bad-reply-type.toml" },
+]
+comparison_evidence = [
+  { corpus = "compiled_wasm_host", view = "compiled-wasm-result", program = "generated/hash-one.toml", implementation = "native-wasmtime-sha256lib" },
+  { corpus = "compiled_wasm_host", view = "compiled-wasm-result", program = "generated/hash-two.toml", implementation = "native-wasmtime-sha256lib" },
+]
+peer_evidence = [
+  { corpus = "hash_preimage", check = "hash-preimage-matches-native", program = "generated/matching.toml", subjects = ["native-hash-preimage", "krs-hash-preimage"] },
+  { corpus = "hash_preimage", check = "hash-preimage-matches-native", program = "generated/nonmatching.toml", subjects = ["native-hash-preimage", "krs-hash-preimage"] },
+  { corpus = "hash_preimage", check = "hash-preimage-matches-native", program = "generated/alive.toml", subjects = ["native-hash-preimage", "krs-hash-preimage"] },
+]
+
+[[obligation]]
+id = "resource.record-checkpoint-transfer"
+phase = "resource-and-host"
+status = "verified"
+expected = "Evaluate record initializers in declaration order. Preserve nested values through typed invocation, a suspended UTXO checkpoint and its restored host call. Reject malformed fields at invocation, hydration and host reply boundaries."
+references = ["starstream-to-wasm/src/lib.rs:3719", "semantics/starstream-krs/interpret/kink/records/README.md"]
+query_evidence = [
+  { corpus = "record_execution", pattern = "construct-and-store-an-ordered-record", program = "generated/create.toml" },
+  { corpus = "record_execution", pattern = "restore-record-and-pass-it-to-host-from-owning-resource", program = "generated/restore-and-spend.toml" },
+  { corpus = "record_execution", pattern = "refuse-record-invocation-with-a-missing-field", program = "generated/invalid-argument.toml" },
+  { corpus = "record_execution", pattern = "refuse-out-of-range-nested-checkpoint-field", program = "generated/invalid-storage.toml" },
+  { corpus = "record_execution", pattern = "trap-on-out-of-range-nested-host-reply-field", program = "generated/invalid-reply.toml" },
+  { corpus = "record_execution", pattern = "record-initializers-run-in-declaration-order", program = "generated/field-order.toml" },
 ]
 
 [[obligation]]
@@ -599,33 +1324,181 @@ phase = "resource-and-host"
 status = "specification-decision"
 expected = "Define whether a handler can read or assign enclosing locals and determine when their mutations become visible."
 evidence = ["diagnostics:codegen/assignment-unknown-name"]
+references = ["semantics/starstream-krs/interpret/kink/handler-binders/README.md", "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/handler-capture/README.md"]
+note = "Native source checking accepts an enclosing read and a mutable write, and native code generation rejects both. KRS publishes source-derived captures of immutable scalars, keeps ordinary shadowing, and refuses unsupported mutable and whole-aggregate captures. Capture lifetime across suspension and mutation visibility remain open."
+
+[[obligation]]
+id = "host.handler-immutable-capture-lowering"
+phase = "resource-and-host"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "An effect handler reads an immutable scalar local from its enclosing activation and returns its value."
+references = ["semantics/starstream-krs/interpret/kink/source-handler-capture/README.md"]
+comparison_evidence = [
+  { corpus = "nested_formal_capture", view = "nested-local-argument-execution", program = "generated/nested-formal-control.toml", implementation = "pinned-nested-local-argument" },
+]
+query_evidence = [
+  { corpus = "nested_formal_capture", pattern = "nested-handler-captures-enclosing-formal", program = "generated/nested-formal.toml" },
+]
+paired_native_defect = { corpus = "source_handler_capture", program = "generated/handler-outer-read.toml", pattern = "handler-outer-read-events-with-no-active-effect-scope", view = "native-outer-read-lowering", implementation = "pinned-native-outer-read-codegen", message_contains = "unknown name value" }
+note = "Both source checkers accept the exact enclosing-read fixture. The pinned compiler rejects lowering at bytes 174–179. The independently checked KRS guest emits 7 and closes the effect scope. A second fixture reaches the same defect on an enclosing handler formal."
+
+[[obligation]]
+id = "host.handler-binder-name"
+phase = "resource-and-host"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Bind a handler argument to the clause's identifier independently of the effect signature's formal name."
+references = ["semantics/starstream-krs/interpret/kink/handler-binders/README.md"]
+comparison_evidence = [
+  { corpus = "handler_binders", view = "same-name-handler-execution", program = "generated/parameter-shadow.toml", implementation = "pinned-wasmtime-handler" },
+]
+paired_native_defect = { corpus = "handler_binders", program = "generated/renamed-parameter-shadow.toml", pattern = "renamed-handler-binder-shadows-outer", view = "renamed-handler-codegen", implementation = "pinned-handler-codegen", message_contains = "unknown name value" }
+note = "The control emits the bound argument as 11 and then the enclosing value as 7. Changing only the signature formal name preserves the KRS events and closes the handler scope. The pinned native compiler rejects code generation after source checking."
 
 [[obligation]]
 id = "host.reject-and-reenter"
 phase = "resource-and-host"
 status = "uncovered"
 expected = "Specify host-request rejection, guest callbacks, re-entry, and their effects on active frames and resource state."
-references = ["starstream-runtime/src/lib.rs"]
+references = ["starstream-runtime/src/lib.rs", "semantics/cardano-ledger-krs/kink/host-rejection/README.md", "semantics/starstream-krs/integration/kink/host-failure/README.md"]
+comparison_evidence = [
+  { corpus = "cardano_host_rejection", view = "cardano-host-rejection", program = "generated/current-slot-rejected.toml", implementation = "native-cardano-host" },
+]
+peer_evidence = [
+  { corpus = "host_fresh_invocations", check = "separate-fresh-invocations", program = "host/unhandled-effect-and-fresh-invocations", subjects = ["native-fresh-invocations", "krs-fresh-invocations"] },
+  { corpus = "spinner_trap_recovery", check = "spinner-reload-after-explicit-trap", program = "rpc_trap/spinner-explicit-trap-and-fresh-get", subjects = ["checked-spinner-calls", "pinned-native-spinner-calls"] },
+  { corpus = "host_effect_reentry", check = "same-instance-effect-callback-resumes-raiser", program = "cases/same-instance-effect-reentry.toml", subjects = ["krs-effect-callback-lifecycle", "pinned-native-effect-callback-lifecycle"] },
+  { corpus = "host_effect_reentry", check = "same-instance-effect-callback-resumes-raiser", program = "cases/popped-effect-rejects.toml", subjects = ["krs-effect-callback-lifecycle", "pinned-native-effect-callback-lifecycle"] },
+  { corpus = "host_callback_resource_write", check = "callback-side-effects-and-staged-resource", program = "cases/return.toml", subjects = ["krs-callback-resource-write", "pinned-native-callback-resource-write"] },
+  { corpus = "host_callback_resource_write", check = "callback-side-effects-and-staged-resource", program = "cases/reject.toml", subjects = ["krs-callback-resource-write", "pinned-native-callback-resource-write"] },
+]
+query_evidence = [
+  { corpus = "host_interface", pattern = "host-failure-reply-is-attributed-before-the-trap", program = "cases/coordinator-host-failure.toml" },
+  { corpus = "host_interface", pattern = "invalid-host-result-traps", program = "cases/invalid-value.toml" },
+  { corpus = "cardano_host_rejection", pattern = "cardano-second-context-call-fails-in-the-same-frame", program = "generated/current-slot-rejected.toml" },
+  { corpus = "host_callback_resource_write", pattern = "callback-write-returns-to-raiser", program = "cases/return.toml" },
+  { corpus = "host_callback_resource_write", pattern = "callback-write-rejects-without-resuming-raiser", program = "cases/reject.toml" },
+]
+note = "Same-instance callback cases agree on staged methods and ordered application events through both return and rejection. The pinned native store retains the selected effect frame and refuses the staged resource getter after rejection. KRS unwinds the frame and retains the value only in temporary guest state. Behavior for previously persisted resources, rollback, and arbitrary WIT callbacks remains open."
+
+[[obligation]]
+id = "module.source-loader"
+phase = "modules-and-abi"
+status = "verified"
+expected = "Resolve path-based source graphs in entry and workspace loading, including shared or orphan helpers and in-memory source. Detect cycles and preserve the kind and importing module of import errors."
+references = ["semantics/starstream-krs/syntax/kink/module-graph-upstream/direct/FLOW.toml"]
+peer_evidence = [
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "single_file_simple_chain", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "workspace_deduped_shared_helper", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "workspace_orphan_helper_loose_node", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "workspace_cycle_detected", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "reachable_from_walks_subgraph", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "workspace_in_memory", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_module_graph", check = "module-loader-parity", program = "import_errors_point_at_the_import", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_wasm_graph", check = "ordered-binary-source-module-graph", program = "require-hash-preimage-entry", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_wasm_graph", check = "ordered-binary-source-module-graph", program = "require-hash-preimage-workspace", subjects = ["krs-source-loader", "native-source-loader"] },
+  { corpus = "syntax_wasm_graph", check = "ordered-binary-source-module-graph", program = "shared-canonical-wasm-artifact", subjects = ["krs-source-loader", "native-source-loader"] },
+]
 
 [[obligation]]
 id = "module.importer-relative"
 phase = "modules-and-abi"
-status = "uncovered"
+status = "verified"
 expected = "Resolve a path import relative to a nested importing module and call its helper."
+evidence = ["graph_exports:generated/importer-relative.toml"]
+references = ["semantics/starstream-krs/emit-wasm/kink/graph/kink.lock"]
 historical_evidence = ["execution:starstream-to-wasm/tests/multifile/importer_relative"]
+
+[[obligation]]
+id = "module.embedded-helper-script-exports"
+phase = "modules-and-abi"
+status = "verified"
+expected = "Resolve a call from the selected contract to a script in an embedded helper and allow direct invocation of that helper as a selected export."
+references = ["starstream-to-wasm/tests/multifile.rs", "semantics/starstream-krs/emit-wasm/kink/graph/kink.lock"]
+evidence = [
+  "graph_exports:generated/helper-called-from-entry.toml",
+  "graph_exports:generated/helper-export.toml",
+]
 
 [[obligation]]
 id = "module.graph-visibility"
 phase = "modules-and-abi"
 status = "uncovered"
 expected = "Track module and namespace visibility and distinguish import aliases, cycles, and duplicate or ambiguous exports."
-references = ["docs/language-spec.md#imports"]
+references = ["docs/language-spec.md#imports", "semantics/starstream-krs/typecheck/kink/name-resolution/README.md"]
+peer_evidence = [
+  { corpus = "name_resolution_handoff", check = "resolved-import", program = "aliased-helper", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "name_resolution_diagnostics", check = "import-diagnostics", program = "original-spelling-hidden", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "name_resolution_diagnostics", check = "import-diagnostics", program = "duplicate-named-alias", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "name_resolution_diagnostics", check = "import-diagnostics", program = "typecheck::tests::module_does_not_reexport_imports/2", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "path_namespace_diagnostics", check = "namespace-diagnostics", program = "typecheck::tests::duplicate_path_namespace_import_error/1", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "path_namespace_diagnostics", check = "namespace-diagnostics", program = "namespace-does-not-reexport", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::module_does_not_export_prelude_items/1", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_body_recovery", check = "module-recovery-diagnostics", program = "typecheck::tests::module_does_not_export_prelude_items/2", subjects = ["krs-module-recovery", "native-module-recovery"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::module_does_not_reexport_imports/1", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::module_does_not_reexport_imports/2", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::duplicate_path_namespace_import_error/1", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::named_enum_import_and_namespace_import_collision/1", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::named_enum_import_and_namespace_import_collision/2", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::named_enum_import_and_namespace_import_collision/3", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::helper_import_error_does_not_panic_importers/1", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_checker_diagnostics", check = "structured-module-diagnostics", program = "typecheck::tests::module_exports_all_local_definition_kinds/1", subjects = ["krs-module-checker", "native-module-checker"] },
+  { corpus = "module_body_recovery", check = "module-recovery-diagnostics", program = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1", subjects = ["krs-module-recovery", "native-module-recovery"] },
+  { corpus = "module_body_recovery", check = "module-recovery-diagnostics", program = "typecheck::tests::helper_import_error_does_not_panic_importers/1", subjects = ["krs-module-recovery", "native-module-recovery"] },
+  { corpus = "qualified_receiver_diagnostics", check = "qualified-receiver-diagnostics", program = "unqualified-resource-hidden", subjects = ["krs-receiver-namespace", "native-receiver-namespace"] },
+  { corpus = "qualified_receiver_diagnostics", check = "qualified-receiver-diagnostics", program = "group-preserves-unknown-namespace", subjects = ["krs-receiver-namespace", "native-receiver-namespace"] },
+  { corpus = "qualified_record_diagnostics", check = "qualified-record-diagnostics", program = "unknown-qualified-record", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "qualified_record_diagnostics", check = "qualified-record-diagnostics", program = "missing-qualified-record-fields", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "qualified_annotation_diagnostics", check = "qualified-annotation-diagnostics", program = "missing-qualified-parameter", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "qualified_annotation_diagnostics", check = "qualified-annotation-diagnostics", program = "missing-qualified-result", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "qualified_annotation_diagnostics", check = "qualified-annotation-diagnostics", program = "missing-qualified-local", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "qualified_annotation_diagnostics", check = "qualified-annotation-diagnostics", program = "unknown-annotation-namespace", subjects = ["krs-checker", "native-checker"] },
+  { corpus = "qualified_annotation_diagnostics", check = "qualified-annotation-diagnostics", program = "import-collides-with-qualified-local-signature", subjects = ["krs-checker", "native-checker"] },
+]
+comparison_evidence = [
+  { corpus = "path_namespace_runtime", view = "qualified-call-result", program = "cases/qualified-helper-calls.toml", implementation = "native-starstream" },
+  { corpus = "qualified_record_runtime", view = "qualified-record-result", program = "cases/qualified-record.toml", implementation = "native-starstream" },
+  { corpus = "qualified_annotation_runtime", view = "qualified-annotation-result", program = "cases/qualified-annotations.toml", implementation = "native-starstream" },
+  { corpus = "record_return_runtime", view = "record-return-result", program = "cases/qualified-record-return.toml", implementation = "native-starstream" },
+  { corpus = "named_utxo_runtime", view = "imported-utxo-events", program = "cases/public-utxo-embedded.toml", implementation = "native-public-utxo" },
+  { corpus = "nominal_abi_imports", view = "namespace-abi-method-lookup", program = "generated/namespace.toml", implementation = "native-starstream-abi-import-checker" },
+  { corpus = "nominal_abi_imports", view = "namespace-abi-method-lookup", program = "generated/hidden.toml", implementation = "native-starstream-abi-import-checker" },
+]
+query_evidence = [
+  { corpus = "path_namespace_runtime", pattern = "path-aliases-select-distinct-call-targets", program = "cases/qualified-helper-calls.toml" },
+  { corpus = "qualified_record_runtime", pattern = "qualified-record-keeps-declared-field-order", program = "cases/qualified-record.toml" },
+  { corpus = "qualified_annotation_runtime", pattern = "qualified-record-parameter-crosses-module", program = "cases/qualified-annotations.toml" },
+  { corpus = "record_return_runtime", pattern = "helper-returns-record-to-caller", program = "cases/qualified-record-return.toml" },
+  { corpus = "named_utxo_runtime", pattern = "imported-utxo-call-keeps-owner", program = "cases/public-utxo-embedded.toml" },
+]
+note = "The locked scopes cover named and namespace-qualified imports, distinct ownership for same-named ABI declarations, and ordered recovery after dependency import, callable signature and callable body failures. General transitive method visibility and aggregate and resource declaration recovery remain open."
+
+[[obligation]]
+id = "module.retained-declaration-recovery"
+phase = "modules-and-abi"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Retain a valid declared record for an importer and report a neighboring callable signature error without aborting module graph checking."
+references = ["semantics/starstream-krs/typecheck/kink/name-resolution/module-signatures/README.md"]
+paired_native_defect = { corpus = "module_declaration_panic", program = "generated/retained-record-panic.toml", pattern = "kept-export-survives-signature-error", view = "native-declaration-recovery-panic", implementation = "pinned-native-declaration-checker", message_contains = "No errors, but typed definition was unused:" }
+note = "The original probe retains the Kept record in the native accumulator and the next module triggers an assertion. KRS observes the Kept export, a checked importer body and the helper's E0011 diagnosis."
 
 [[obligation]]
 id = "abi.cross-contract-call"
 phase = "modules-and-abi"
-status = "uncovered"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "Link and call the tested separately built contract from an exported script and an anonymous test."
+references = ["semantics/starstream-krs/interpret/kink/graph/cross-contract/README.md"]
+comparison_evidence = [
+  { corpus = "cross_contract", view = "cross-contract-result", program = "generated/run-export.toml", implementation = "native-starstream-workspace" },
+  { corpus = "cross_contract", view = "cross-contract-result", program = "generated/anonymous-test.toml", implementation = "native-starstream-workspace" },
+]
+query_evidence = [
+  { corpus = "cross_contract", pattern = "export-crosses-to-the-imported-coordinator", program = "generated/run-export.toml" },
+  { corpus = "cross_contract", pattern = "anonymous-test-crosses-to-the-imported-coordinator-via-a-local-script", program = "generated/anonymous-test.toml" },
+]
 historical_evidence = [
   "execution:starstream-to-wasm/tests/multifile/cross_contract#run",
   "execution:starstream-to-wasm/tests/multifile/cross_contract#test",
@@ -637,13 +1510,28 @@ phase = "modules-and-abi"
 status = "native-defect"
 expected = "Define how imported concrete resource handles erase to Utxo at separately compiled call boundaries."
 evidence = ["diagnostics:codegen/cross-contract-upcast"]
+paired_native_defect = { corpus = "cross_contract_upcast", program = "workspace.toml", pattern = "imported-holder-keeps-identity-at-generic-upcast", view = "native-cross-contract-upcast-codegen", implementation = "native-starstream-codegen", message_contains = "no upcast function found for type Holder" }
+note = "The exact two-module checked graph retains provider.star::Holder at the parameter and operand, then explicitly casts it to Utxo at the local helper call. The original helper is private. This witness tests the checked artifact and the native compile error."
 
 [[obligation]]
 id = "abi.export-name-collision"
 phase = "modules-and-abi"
 status = "native-defect"
-expected = "Attribute name collisions under component spelling to their Starstream declarations."
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Attribute coordinator export collisions in a checked component entry to their Starstream declarations."
 evidence = ["diagnostics:component/duplicate-export-name"]
+references = ["semantics/starstream-krs/typed-ast/kink/component-exports/interface-plan/README.md"]
+paired_native_defect = { corpus = "component_interface_plan", program = "component/duplicate-export-name", pattern = "reject-duplicate-spelling-with-both-declaration-identities", view = "native-component-export-diagnostic", implementation = "pinned-native-component-diagnostic", message_contains = "source labels: 0" }
+comparison_evidence = [
+  { corpus = "component_interface_plan", view = "component-export-rejection", program = "component/duplicate-export-name", implementation = "pinned-native-component-rejection" },
+]
+peer_evidence = [
+  { corpus = "component_export_spelling", check = "component-spelling-preserves-multiplicity", program = "component/duplicate-export-name", subjects = ["pinned-native-core-exports", "krs-checked-export-candidates"] },
+]
+query_evidence = [
+  { corpus = "component_export_spelling", pattern = "colliding-coordinators-retain-distinct-source-identities", program = "component/duplicate-export-name" },
+]
+note = "The original input passes both checkers and emits two native core exports named foo-bar. Native component metadata rejects that spelling without source labels. The checked planner reports the same collision with both declaration identities. Byte origins are explicitly unavailable. Resource and interface export namespaces lie outside this coordinator-name comparison."
 
 [[obligation]]
 id = "abi.storage-field-spelling"
@@ -653,21 +1541,54 @@ expected = "Resolve an underscored source storage name to the component record's
 evidence = ["execution:independent-methods"]
 
 [[obligation]]
+id = "abi.imported-utxo-owner-identity"
+phase = "modules-and-abi"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Keep independently imported UTXO declarations with the same source name distinct at construction and method dispatch."
+references = ["semantics/starstream-krs/interpret/kink/graph/qualified-utxo/README.md"]
+paired_native_defect = { corpus = "qualified_utxo_execution", program = "cases/two-owners.toml", pattern = "separate-namespaces-preserve-resource-ownership", view = "native-duplicate-utxo-interface", implementation = "pinned-native-utxo-two-owners", message_contains = "self.imported_interfaces.insert(name.to_owned())" }
+comparison_evidence = [
+  { corpus = "qualified_utxo_execution", program = "cases/named.toml", view = "imported-utxo-events-named", implementation = "pinned-native-utxo-named" },
+  { corpus = "qualified_utxo_execution", program = "cases/namespace.toml", view = "imported-utxo-events-namespace", implementation = "pinned-native-utxo-namespace" },
+  { corpus = "qualified_utxo_execution", program = "cases/parameterized.toml", view = "imported-utxo-events-parameterized", implementation = "pinned-native-utxo-parameterized" },
+]
+note = "The original named import and both qualified one-owner controls agree with pinned native execution. Native component encoding panics on the two-owner source. KRS executes both methods using their declaring modules and emits 75. The checker preserves an unqualified receiver's unknown-namespace diagnostic in a separate locked corpus."
+
+[[obligation]]
 id = "abi.compound-results"
 phase = "modules-and-abi"
 status = "native-defect"
-expected = "Return supported compound results through the component boundary or diagnose unsupported result shapes."
-references = ["semantics/starstream-krs/docs/semantics-review.md#review-findings"]
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Return closed Option and Result values from a coordination script and diagnose unsupported native component result lowering."
+references = ["semantics/starstream-krs/interpret/kink/compound-results/README.md"]
+paired_native_defect = { corpus = "compound_export_results", program = "generated/option-some.toml", pattern = "export-returns-option-some-i64", view = "native-compound-result-codegen", implementation = "pinned-starstream-compound-result", message_contains = "component_abi.rs:301:48" }
+comparison_evidence = [
+  { corpus = "compound_export_results", view = "native-compound-result-codegen", program = "generated/result-ok.toml", implementation = "pinned-starstream-compound-result" },
+]
+query_evidence = [
+  { corpus = "compound_export_results", pattern = "export-returns-option-none", program = "generated/option-none.toml" },
+  { corpus = "compound_export_results", pattern = "export-returns-result-ok-i64", program = "generated/result-ok.toml" },
+  { corpus = "compound_export_results", pattern = "export-returns-result-err-bool", program = "generated/result-err.toml" },
+]
+note = "KRS returns both tags and typed payloads for each of the two exact exported shapes. The pinned native compiler panics at its Option or Result store while constructing the export wrapper. The locked evidence covers typed guest results and pinned compilation failures. Component serialization and host receipt are separate observations."
 
 [[obligation]]
 id = "abi.imported-effect-results"
 phase = "modules-and-abi"
 status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "Provide coherent handler linkage and result layouts for effects across the component boundary."
-evidence = [
-  "diagnostics:codegen/imported-effect-handler",
-  "diagnostics:component/option-effect-return",
+references = ["semantics/starstream-krs/interpret/kink/effect-signatures/README.md"]
+paired_native_defect = { corpus = "effect_signature_execution", program = "generated/imported-effect-handler.toml", pattern = "imported-wit-handler-scope", view = "native-effect-signature-failure", implementation = "pinned-starstream-effect-signature", message_contains = "effect handler unknown" }
+comparison_evidence = [
+  { corpus = "effect_signature_execution", program = "generated/option-effect-return.toml", view = "native-effect-signature-failure", implementation = "pinned-starstream-effect-signature" },
 ]
+query_evidence = [
+  { corpus = "effect_signature_execution", program = "generated/option-effect-return.toml", pattern = "unhandled-option-effect" },
+  { corpus = "effect_signature_execution", program = "generated/handled-option-result.toml", pattern = "handled-option-payload-resumes-guest" },
+]
+note = "Pinned native code generation rejects the imported handler and pinned component validation rejects the Option effect import. The checked guest has an independent observation for each original source and preserves the exact Option shape and payload over a handled effect. ABI encoding and host lifting remain separate boundaries."
 
 [[obligation]]
 id = "abi.tuple-parameters-and-results"
@@ -677,22 +1598,357 @@ expected = "Preserve tuple shape, nesting, member order, and scalar widths acros
 evidence = ["execution:tuple-script-boundary", "execution:nested-tuple-script-boundary"]
 
 [[obligation]]
+id = "abi.internal-nominal-value-dispatch"
+phase = "modules-and-abi"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Carry a narrowed UTXO view through an internal helper result, a local alias, and a typed helper argument, then dispatch on the same suspended resource."
+references = ["semantics/starstream-krs/interpret/kink/graph/abi-values/README.md"]
+comparison_evidence = [
+  { corpus = "nominal_abi_guest", view = "nominal-abi-completion", program = "generated/abi-handoff.toml", implementation = "native-starstream-abi-value-guest" },
+  { corpus = "nominal_abi_guest", view = "nominal-abi-event-values", program = "generated/abi-handoff.toml", implementation = "native-starstream-abi-value-guest" },
+]
+note = "The exact source completes with Read(43) in KRS and pinned native Wasmtime. External arguments, token coercion, hydration, and general linearity remain open."
+
+[[obligation]]
+id = "ledger.authorized-amount-execution"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Create the original stored amount, trap a denied spend with the correct authorization owner, and consume the original output on an allowed spend with one ordered application event and no surviving UTXO."
+references = ["semantics/starstream-krs/integration/kink/ledger-authorization/README.md", "starstream-ledger/tests/proving.rs"]
+peer_evidence = [
+  { corpus = "ledger_authorization", check = "ledger-authorization-matches-native", program = "starstream-ledger/proving/authorized_amount_execution_is_checked", subjects = ["pinned-native-ledger-authorization", "krs-ledger-authorization"] },
+]
+note = "The KRS path checks, executes, assembles and scans the consumed input. The native path checks retained machine programs and prepares their verification inputs with the prover disabled."
+
+[[obligation]]
+id = "ledger.validated-component-publication"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Store the validated cyclic-package component under its digest and reject publication of the component whose explicit resource parameter fails RPC policy."
+references = ["semantics/starstream-ledger-krs/kink/publication/README.md", "starstream-ledger/tests/ledger.rs"]
+comparison_evidence = [
+  { corpus = "ledger_publication", view = "publish-validated-component", program = "cases/publish_package_cycle.toml", implementation = "pinned-ledger-publication" },
+  { corpus = "ledger_publication", view = "publish-validated-component", program = "cases/publish_unsupported_utxo_method.toml", implementation = "pinned-ledger-publication" },
+]
+note = "The original components agree on publication and account effects. The nonempty Counter interface and ordering controls are covered by the same publication corpus. The pinned observer also verifies the native envelope and HTTP response."
+
+[[obligation]]
+id = "ledger.rpc-interface-from-live-output"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Resolve a live UTXO reference to its stored contract's typed interface and reject that same reference after submission spends it."
+references = ["semantics/starstream-ledger-krs/kink/rpc-read/README.md", "starstream-ledger/tests/ledger.rs"]
+comparison_evidence = [
+  { corpus = "ledger_rpc_read", view = "output-rpc-interface", program = "cases/rpc_get_utxo_wit.toml", implementation = "pinned-ledger-output-rpc" },
+  { corpus = "ledger_rpc_read", view = "output-rpc-interface", program = "cases/spent-output.toml", implementation = "pinned-ledger-output-rpc" },
+]
+note = "Native lookup returns the exact text and encoded WIT. KRS selects the same typed interface using submission's live map and the publication registry. Both refuse the original output after the follow-up spend, and the KRS historical snapshot stays available."
+
+[[obligation]]
 id = "ledger.transaction-and-proof"
 phase = "ledger-and-proving-boundary"
 status = "uncovered"
-expected = "Inventory and verify the persistent resource behavior, transaction effects, and proving interactions observable by Starstream programs or their host."
-references = ["starstream-ledger", "starstream-proving-runtime"]
+expected = "Preserve the relationship between guest input references, persistent UTXO outputs, transaction effects, and the declared proof statement through a language-facing transaction."
+references = ["starstream-ledger/src/client/runtime/transaction_proof.rs", "semantics/starstream-krs/integration/kink/handoffs/FLOW.toml"]
+peer_evidence = [
+  { corpus = "multi_utxo_finalization", check = "multi-utxo-survivor-checkpoints-match", program = "cases/consumed-gap.toml", subjects = ["krs-multi-utxo-survivors", "pinned-native-multi-utxo-survivors"] },
+  { corpus = "utxo_allocation_scan", check = "transaction-interleaver-finalizes-allocation-slots", program = "cases/consumed-gap.toml", subjects = ["krs-guest-to-transaction-interleaver", "pinned-native-utxo-finalization-suffix"] },
+]
+query_evidence = [
+  { corpus = "ledger_submit", pattern = "continued-outputs-resolve-the-reversed-input-positions", program = "cases/ordered-input-continuations.toml" },
+  { corpus = "ledger_submit", pattern = "duplicate-continuation-preserves-both-inputs-and-the-signer-nonce", program = "cases/duplicate-output-continuation.toml" },
+  { corpus = "interleaving_utxo_scan", pattern = "consumed-gap-advances-to-token-region", program = "cases/consumed-gap.toml" },
+]
+note = "Pinned native admission and KRS queries verify ordered lineage and atomic refusal of duplicate continuations. The independent KRS UTXO scan agrees on the original logical storage and ABI reads and the consumed gap. The declared statement and application events have separate verified obligations. The composed proof and its verification remain open."
+
+[[obligation]]
+id = "interleaving.utxo-output-scan"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Scan an allocation-ordered UTXO suffix with explicit lifecycle, integer storage values, and registered methods. Reject missing survivor getters and extra consumed getters."
+references = ["semantics/starstream-interleaving-krs/kink/utxo-finalization/README.md"]
+comparison_evidence = [
+  { corpus = "interleaving_utxo_scan", view = "utxo-scan-result", program = "cases/consumed-gap.toml", implementation = "pinned-native-utxo-scan" },
+  { corpus = "interleaving_utxo_scan", view = "utxo-scan-result", program = "cases/missing-survivor-getter.toml", implementation = "pinned-native-utxo-scan" },
+  { corpus = "interleaving_utxo_scan", view = "utxo-scan-result", program = "cases/extra-consumed-getter.toml", implementation = "pinned-native-utxo-scan" },
+]
+note = "The scan ends at the token output cursor. Native proof checks, methodless resources, and storage commitment verification remain separate."
+
+[[obligation]]
+id = "ledger.declared-statement-binding"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Bind ordered UTXO inputs, continuation lineage, storage commitments, method capabilities, and signers to the declared statement before proving. Retain ordered application events in the accompanying ledger transaction."
+references = ["semantics/starstream-ledger-krs/kink/statement/README.md"]
+query_evidence = [
+  { corpus = "ledger_statement", pattern = "first-survivor-binds-statement-output-zero-and-keeps-the-native-event", program = "generated/continue-a.toml" },
+  { corpus = "ledger_statement", pattern = "second-survivor-binds-statement-output-one-and-keeps-the-native-event", program = "generated/continue-b.toml" },
+  { corpus = "ledger_statement", pattern = "swapped-lineage-refuses-the-statement-without-a-bound-transaction", program = "generated/swapped-lineage.toml" },
+]
+
+[[obligation]]
+id = "ledger.ordered-application-events"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Preserve application event ABI, name, payload, order, and repeated emission from assembly through submission to transaction lookup. A rejected transaction does not change the published record."
+references = ["semantics/starstream-ledger-krs/kink/native-evidence.toml#application_events"]
+query_evidence = [
+  { corpus = "ledger_client", pattern = "assembly-retains-application-event-order-and-duplicates", program = "cases/ordered-application-events.toml" },
+  { corpus = "ledger_submit", pattern = "admission-publishes-ordered-application-events-with-the-transaction", program = "cases/publish-ordered-application-events.toml" },
+  { corpus = "ledger_submit", pattern = "rejected-application-events-preserve-the-existing-transaction", program = "cases/rejected-application-events.toml" },
+  { corpus = "ledger_read", pattern = "get-transaction-returns-ordered-events-and-their-payloads", program = "cases/read-ordered-application-events.toml" },
+]
+
+[[obligation]]
+id = "ledger.hydrated-utxo-transaction"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+expected = "Preserve the fixture transaction shell across two ordered loaded UTXOs, either output lineage, the second-call trap, and rejection of an invalid input export."
+peer_evidence = [
+  { corpus = "transaction_handoffs", check = "composed-transaction-effects", program = "transaction/continue-a", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+  { corpus = "transaction_handoffs", check = "composed-transaction-effects", program = "transaction/continue-b", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+  { corpus = "transaction_handoffs", check = "composed-transaction-effects", program = "transaction/trap-after-update", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+  { corpus = "transaction_handoffs", check = "composed-transaction-effects", program = "transaction/bad-export", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+]
+
+[[obligation]]
+id = "proving.repeated-coordinator-trace"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+expected = "Keep the two calls to one imported coordinator in distinct processes and match their arguments, results, and UTXO lifecycle ordering in either survivor trace."
+peer_evidence = [
+  { corpus = "transaction_handoffs", check = "composed-transaction-trace", program = "transaction/continue-a", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+  { corpus = "transaction_handoffs", check = "composed-transaction-trace", program = "transaction/continue-b", subjects = ["krs-composed-transaction", "native-transaction-handoff"] },
+]
 
 [[obligation]]
 id = "proving.constructor-signature-identity"
 phase = "ledger-and-proving-boundary"
-status = "uncovered"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
 expected = "With the contract digest held fixed, distinguish constructor signatures that flatten to the same inline argument root. Keep identity invariant under formal parameter renaming."
-references = ["starstream-proving-runtime/tests/runtime_e2e.rs:70", "semantics/starstream-krs/docs/native-baseline.toml"]
+references = ["starstream-proving-runtime/tests/runtime_e2e.rs:346", "semantics/starstream-krs/integration/kink/constructor-identity/README.md"]
+peer_evidence = [
+  { corpus = "constructor_identity", check = "constructor-signature-preserved", program = "proving/constructor-signature-identity", subjects = ["native-constructor-identity", "krs-constructor-identity"] },
+]
 
 [[obligation]]
 id = "proving.effect-after-handler-scope"
 phase = "ledger-and-proving-boundary"
-status = "uncovered"
+status = "verified"
 expected = "Report an unhandled effect through the tracing host when the program raises it after its only handler's scope has exited."
-references = ["starstream-proving-runtime/tests/runtime_e2e.rs:385", "semantics/starstream-krs/docs/native-baseline.toml"]
+references = [
+  "starstream-proving-runtime/tests/runtime_e2e.rs:664",
+  "semantics/starstream-krs/integration/kink/tracing-invocations/README.md",
+]
+evidence = ["effect_execution:generated/effect-after-scope-pop.toml"]
+peer_evidence = [
+  { corpus = "traced_invocations", check = "traced-invocation-failure", program = "proving/effect-after-handler-scope", subjects = ["krs-tracing-invocation", "native-tracing-invocation"] },
+]
+comparison_evidence = [
+  { corpus = "traced_invocations", view = "native-failure-cause", program = "proving/effect-after-handler-scope", implementation = "native-tracing-invocation" },
+  { corpus = "effect_execution", view = "effect-trap-kind", program = "generated/effect-after-scope-pop.toml", implementation = "native-effect-trap-kind" },
+]
+query_evidence = [
+  { corpus = "effect_execution", pattern = "embedded-test-effect-after-scope-exit-is-unhandled", program = "generated/effect-after-scope-pop.toml" },
+]
+
+# In-scope obligations surfaced by the native delta named in semantics-roadmap.toml.
+# The reference_revision distinguishes them from the earlier measured census.
+[[obligation]]
+id = "ledger.language-facing-reference-width"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Preserve fixed-width transaction references and contract identities at the ledger WIT boundary. Reject malformed identities before looking up or hydrating guest inputs."
+references = ["starstream-ledger/wit/ledger.wit:31", "starstream-ledger/src/wrpc/bindings.rs", "semantics/starstream-ledger-krs/kink/native-evidence.toml"]
+query_evidence = [
+  { corpus = "ledger_read", pattern = "contract-digest-resolves-to-the-associated-component", program = "cases/contract-digest.toml" },
+  { corpus = "ledger_read", pattern = "malformed-transaction-digest-refused-before-lookup", program = "cases/malformed-transaction-digest.toml" },
+  { corpus = "ledger_read", pattern = "malformed-contract-digest-refused-before-lookup", program = "cases/malformed-contract-digest.toml" },
+  { corpus = "ledger_read", pattern = "maximum-output-index-reaches-lookup", program = "cases/output-index-max.toml" },
+  { corpus = "ledger_read", pattern = "output-index-overflow-refused-before-lookup", program = "cases/output-index-overflow.toml" },
+  { corpus = "ledger_client", pattern = "invalid-contract-width-refused-before-guest-hydration", program = "cases/prepare-malformed-contract.toml" },
+]
+
+[[obligation]]
+id = "ledger.transaction-reference-wire"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Convert genesis nulls and canonical binary SHA-256 multihashes into decoded ledger references. Reject malformed digest fields before invalid output indices, and enforce u32 index bounds."
+references = ["semantics/starstream-ledger-krs/kink/native-evidence.toml", "semantics/starstream-ledger-krs/src/wire.rs"]
+query_evidence = [
+  { corpus = "ledger_wire", pattern = "decode-genesis-null-digest", program = "cases/decode-genesis.toml" },
+  { corpus = "ledger_wire", pattern = "encode-genesis-null-digest", program = "cases/encode-genesis.toml" },
+  { corpus = "ledger_wire", pattern = "decode-sha256-transaction-reference", program = "cases/decode-transaction.toml" },
+  { corpus = "ledger_wire", pattern = "encode-sha256-transaction-reference", program = "cases/encode-transaction.toml" },
+  { corpus = "ledger_wire", pattern = "reject-noncanonical-transaction-multihash", program = "cases/invalid-digest-and-index.toml" },
+  { corpus = "ledger_wire", pattern = "reject-reference-index-outside-u32", program = "cases/decode-index-overflow.toml" },
+  { corpus = "ledger_wire", pattern = "reject-short-decoded-digest", program = "cases/encode-short-digest.toml" },
+]
+
+[[obligation]]
+id = "ledger.transaction-signer-nonces"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Reject a submitted Starstream transaction when a signer nonce is missing or reused. Accept a valid fresh nonce and bind it to the accepted transition."
+references = ["starstream-ledger/tests/ledger.rs:607", "starstream-ledger/wit/ledger.wit:54", "semantics/starstream-ledger-krs/kink/native-evidence.toml"]
+query_evidence = [
+  { corpus = "ledger_submit", pattern = "accepted-submission-commits-the-fresh-nonce", program = "cases/continue.toml" },
+  { corpus = "ledger_submit", pattern = "missing-nonce-rejected-without-account-update", program = "cases/http-missing-signer-nonce.toml" },
+  { corpus = "ledger_submit", pattern = "reused-nonce-rejected-before-spending", program = "cases/http-reused-signer-nonce.toml" },
+  { corpus = "ledger_submit", pattern = "valid-nonce-committed-at-full-width", program = "cases/max-signer-nonce.toml" },
+  { corpus = "ledger_submit", pattern = "nonce-overflow-refused-without-account-update", program = "cases/signer-nonce-overflow.toml" },
+]
+
+[[obligation]]
+id = "proving.required-signers-binding"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Collect the signer disclosed by the stored resource when the guest consumes it, preserve the signer set in the transaction and interleaved statement, and reject the unchanged trace if that signer is removed from the statement."
+references = [
+  "starstream-ledger/tests/proving.rs:669",
+  "starstream-ledger/src/client/runtime/transaction_proof.rs:85",
+  "semantics/starstream-krs/integration/kink/signer-binding/README.md",
+  "semantics/starstream-krs/integration/kink/signer-token-statement/README.md",
+]
+# The full source and focused fixture verify statement binding. The CI proof selector remains in the upstream migration audit.
+comparison_evidence = [
+  { corpus = "signer_binding", view = "native-signer-collection-and-replay", program = "proving/required-signers-binding", implementation = "native-signer-binding" },
+]
+peer_evidence = [
+  { corpus = "signer_binding", check = "signer-collection-and-statement", program = "proving/required-signers-binding", subjects = ["native-signer-binding", "krs-signer-binding"] },
+  { corpus = "signer_binding", check = "signer-collection-and-statement", program = "proving/signer-only-source", subjects = ["native-signer-binding", "krs-signer-binding"] },
+  { corpus = "signer_token_statement", check = "signer-and-token-statement-matches-quint", program = "proving/signer-and-token-statement", subjects = ["native-signer-token-statement", "krs-signer-token-statement"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/required-key-argument", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "ledger_runtime_diagnostics", check = "ledger-diagnostic-family", program = "ledger/incorrect-key-argument-type", subjects = ["krs-typechecker", "native-typechecker"] },
+]
+
+[[obligation]]
+id = "proving.minted-token-output"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "A fresh minted token reaches the output statement with its allocated ID, owner UTXO, logical storage value and token process attribution."
+references = [
+  "starstream-proving-runtime/tests/runtime_e2e.rs:101",
+  "starstream-interleaving-spec/spec/test.qnt:87",
+  "semantics/starstream-krs/integration/kink/token-replay/README.md",
+]
+# The native capture supplies artifact commitments. The KRS peer exercises the logical statement and replay.
+peer_evidence = [
+  { corpus = "token_replay", check = "replay-preserves-token-capture", program = "proving/mint-and-attach", subjects = ["native-token-capture", "replayed-token-capture"] },
+  { corpus = "token_replay", check = "krs-mint-and-attach-token-statement", program = "proving/mint-and-attach", subjects = ["native-token-capture", "krs-mint-and-attach-replay"] },
+  { corpus = "token_replay", check = "minted-payment-rejects-altered-inputs", program = "proving/mint-and-attach", subjects = ["native-token-capture", "krs-mint-and-attach-replay"] },
+]
+
+[[obligation]]
+id = "proving.mixed-token-allocation"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Allocate minted token IDs after all loaded input token IDs. Preserve both identities, ownership, and committed storage in the interleaved statement."
+references = ["starstream-interleaving-spec/spec/test.qnt#test_mint_after_input_token", "semantics/starstream-krs/integration/kink/mixed-token-replay/README.md"]
+peer_evidence = [
+  { corpus = "mixed_token_replay", check = "mixed-token-allocation", program = "proving/mint-after-input-token", subjects = ["native-mixed-token-capture", "krs-mixed-token-replay"] },
+]
+note = "The low-level statement uses the owner observed during the setup attachment. The pinned public ledger does not carry token input and output metadata."
+
+[[obligation]]
+id = "proving.loaded-token-transfer"
+phase = "ledger-and-proving-boundary"
+status = "uncovered"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Bind a loaded token to its input owner and guest handle. Detach and reattach to a new holder in the prescribed order while retaining the token identity."
+references = ["starstream-proving-runtime/tests/runtime_e2e.rs:144", "starstream-interleaving-spec/spec/test.qnt:20", "starstream-interleaving-spec/spec/test.qnt:42", "semantics/starstream-krs/integration/kink/loaded-token-replay/README.md", "semantics/starstream-krs/integration/kink/loaded-token-transfer/README.md"]
+peer_evidence = [
+  { corpus = "loaded_token_replay", check = "loaded-token-callback-replays", program = "proving/send-single-token-from-storage", subjects = ["native-loaded-token-capture", "krs-loaded-token-replay"] },
+  { corpus = "loaded_token_entry_storage", check = "loaded-token-entry-binds-storage-process", program = "proving/send-single-token-from-storage-entry-storage", subjects = ["native-loaded-token-entry-storage", "krs-loaded-token-entry-storage"] },
+  { corpus = "loaded_token_transfer", check = "loaded-token-transfers-after-detach", program = "proving/transfer-attached-input-token", subjects = ["native-loaded-token-transfer", "krs-loaded-token-transfer"] },
+  { corpus = "token_bindings", check = "token-resource-bindings", program = "proving/loaded-token-entry-bindings", subjects = ["native-token-bindings", "krs-token-bindings"] },
+  { corpus = "token_bindings", check = "token-resource-bindings", program = "proving/detached-token-attachment-bindings", subjects = ["native-token-bindings", "krs-token-bindings"] },
+]
+note = "The original detached input agrees on argument positions, setter and getter words, and callback identity and replays at the execution-only boundary. An attached input changes owners through both callbacks in the native and KRS runtimes. Full attached transfer replay remains open because the pinned interleaver has no detach transition."
+
+[[obligation]]
+id = "interleaving.token-attachment-callback"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Resolve the current coordinator's token and destination handles, bind the owner for a detached token, and validate the interface and destination alias at callback entry. Reject attempts to overwrite a live owner."
+references = ["semantics/starstream-interleaving-krs/kink/token-attachment/README.md"]
+comparison_evidence = [
+  { corpus = "interleaving_token_attachment", view = "attachment-transition", program = "cases/detached-payment-attach.toml", implementation = "native-quint-attachment" },
+  { corpus = "interleaving_token_attachment", view = "attachment-transition", program = "cases/callback-enters-with-owner.toml", implementation = "native-quint-attachment" },
+  { corpus = "interleaving_token_attachment", view = "attachment-transition", program = "cases/wrong-callback-interface.toml", implementation = "native-quint-attachment" },
+  { corpus = "interleaving_token_attachment", view = "attachment-transition", program = "cases/repeated-attach-refused.toml", implementation = "native-quint-attachment" },
+  { corpus = "interleaving_token_attachment", view = "attachment-transition", program = "cases/owned-ledger-input.toml", implementation = "native-quint-attachment" },
+  { corpus = "interleaving_token_attachment", view = "attachment-transition", program = "cases/owned-input-to-other-holder.toml", implementation = "native-quint-attachment" },
+]
+note = "The scoped comparison checks scheduling and callback entry against pinned Quint. Full call frames, callback return, and the missing pinned detach transition remain separate."
+
+[[obligation]]
+id = "proving.input-setter-kinds"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Prepare UTXO and token inputs in their matching slots and reject either swapped kind before guest execution."
+references = ["semantics/starstream-krs/integration/kink/input-setter-kinds/README.md"]
+peer_evidence = [
+  { corpus = "input_setter_kinds", check = "input-preparation-validates-setter-kinds", program = "proving/input-setters-correct-kinds", subjects = ["native-input-setter-kinds", "krs-input-setter-kinds"] },
+  { corpus = "input_setter_kinds", check = "input-preparation-validates-setter-kinds", program = "proving/input-setter-utxo-in-token-slot", subjects = ["native-input-setter-kinds", "krs-input-setter-kinds"] },
+  { corpus = "input_setter_kinds", check = "input-preparation-validates-setter-kinds", program = "proving/input-setter-token-in-utxo-slot", subjects = ["native-input-setter-kinds", "krs-input-setter-kinds"] },
+]
+
+[[obligation]]
+id = "proving.token-finalization-rejection"
+phase = "ledger-and-proving-boundary"
+status = "verified"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Reject replay when a token finalization has a missing or wrong owner, interface, or storage commitment."
+references = [
+  "starstream-interleaving-spec/spec/test.qnt:119",
+  "semantics/starstream-interleaving-krs/README.md",
+  "semantics/starstream-krs/integration/kink/token-finalization/README.md",
+  "semantics/starstream-krs/integration/kink/token-replay/README.md",
+]
+note = "The source-backed peers reject incorrect getter ownership, interface, and storage. Removing the recorded attachment checks missing minted-token ownership. The interleaving KRS comparison independently checks the missing loaded-token owner at the exact Quint checkpoint."
+comparison_evidence = [
+  { corpus = "token_replay", view = "token-replay", program = "proving/mint-and-attach", implementation = "replayed-token-capture" },
+  { corpus = "interleaving_token_getter", view = "getter-transition", program = "cases/test_token_getter_finalizes_attached_token.toml", implementation = "native-quint-getter" },
+  { corpus = "interleaving_token_getter", view = "getter-transition", program = "cases/test_token_getter_rejects_missing_owner.toml", implementation = "native-quint-getter" },
+  { corpus = "interleaving_token_getter", view = "getter-transition", program = "cases/test_token_getter_rejects_wrong_owner.toml", implementation = "native-quint-getter" },
+  { corpus = "interleaving_token_getter", view = "getter-transition", program = "cases/test_token_getter_rejects_wrong_interface.toml", implementation = "native-quint-getter" },
+  { corpus = "interleaving_token_getter", view = "getter-transition", program = "cases/test_token_getter_rejects_wrong_storage.toml", implementation = "native-quint-getter" },
+]
+peer_evidence = [
+  { corpus = "token_replay", check = "krs-mint-and-attach-token-statement", program = "proving/mint-and-attach", subjects = ["native-token-capture", "krs-mint-and-attach-replay"] },
+  { corpus = "token_finalization", check = "token-finalization-rejection-at-getter", program = "proving/minted-token-finalization-rejection", subjects = ["native-token-finalization", "krs-token-finalization"] },
+  { corpus = "token_finalization", check = "token-finalization-rejection-at-getter", program = "proving/loaded-token-finalization-rejection", subjects = ["native-token-finalization", "krs-token-finalization"] },
+]
+
+[[obligation]]
+id = "static.utxo-abi-recovery-scope-isolation"
+phase = "source-and-static"
+status = "native-defect"
+reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+expected = "Checking a later declaration preserves independent lexical scope after a UTXO ABI conformance failure."
+references = ["semantics/starstream-krs/typecheck/kink/upstream/diagnostics/utxo-abi-recovery/scope-isolation/README.md"]
+paired_native_defect = { corpus = "utxo_abi_scope_isolation", program = "generated/storage-scope-after-failed-conformance.toml", pattern = "failed-implementation-keeps-storage-local", view = "native-retained-utxo-scope", implementation = "pinned-native-utxo-scope-checker", message_contains = "ABI `Required` has no method named `expected`" }
+comparison_evidence = [
+  { corpus = "utxo_abi_scope_isolation", program = "generated/storage-scope-after-valid-conformance.toml", view = "valid-implementation-lexical-control", implementation = "pinned-native-utxo-scope-checker" },
+]
+query_evidence = [
+  { corpus = "utxo_abi_scope_isolation", program = "generated/storage-scope-after-valid-conformance.toml", pattern = "valid-implementation-keeps-storage-local" },
+]
+note = "The pinned checker leaves the failed UTXO storage scope active and reports only E0048. KRS preserves the later unbound-name diagnostic. Supplying only the omitted method restores E0001 in native as well."

@@ -1,0 +1,117 @@
+[[pattern]]
+id = "assembly-retains-application-event-order-and-duplicates"
+programs = ["cases/ordered-application-events.toml"]
+pattern = '''
+<result> clientAssembled(.List, .List,
+  ListItem(transactionEvent("journal", "first", b"\x09"))
+  ListItem(transactionEvent("journal", "second", b"\x04"))
+  ListItem(transactionEvent("journal", "first", b"\x09")), .Set)
+</result>
+'''
+
+[[pattern]]
+id = "prepared-outputs-follow-reference-order"
+programs = ["cases/prepare.toml"]
+pattern = '''
+<result>
+  clientPrepared(
+    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x28\x01\x28\x02", _:List, newCoroutine)))
+    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x14\x01\x14\x02", _:List, newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "wrong-export-rejected-before-guest-invocation"
+programs = ["cases/prepare-mismatch.toml"]
+pattern = '''
+<result> clientRejected("input-resource-mismatch") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "invalid-contract-width-refused-before-guest-hydration"
+programs = ["cases/prepare-malformed-contract.toml"]
+pattern = '''
+<result> clientRejected("invalid-contract-digest") </result>
+<genesis> .List </genesis>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "invalid-published-contract-width-refused-before-guest-hydration"
+programs = ["cases/prepare-malformed-snapshot.toml"]
+pattern = '''
+<result> clientRejected("invalid-contract-digest") </result>
+<genesis> ListItem(outputSnapshot(b"\x01\x02", "meter", .Set, b"\x00", .List, newCoroutine)) </genesis>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "first-survivor-retains-input-zero-and-emits-captured-update"
+programs = ["cases/continue-a.toml"]
+pattern = '''
+<result>
+  clientAssembled(
+    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
+    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", .List, originContinued(0))),
+    ListItem(eventEvent("counter-api", "updated", b"\x0a")), .Set)
+</result>
+'''
+
+[[pattern]]
+id = "second-survivor-retains-input-one-and-emits-captured-update"
+programs = ["cases/continue-b.toml"]
+pattern = '''
+<result>
+  clientAssembled(
+    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
+    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", .List, originContinued(1))),
+    ListItem(eventEvent("counter-api", "updated", b"\x0b")), .Set)
+</result>
+'''
+
+[[pattern]]
+id = "survivors-keep-input-order-and-precede-new-outputs"
+programs = ["cases/mixed-output-lineage.toml"]
+pattern = '''
+<result>
+  clientAssembled(
+    ListItem(referenceGenesis(1)) ListItem(referenceGenesis(0)),
+    ListItem(outputSnapshot(C:Bytes, "counter", _:Set, b"\x01\x14\x01\x14\x02", _:List, originContinued(1)))
+    ListItem(outputSnapshot(C, "counter", .Set, b"\x63", .List, newCoroutine)),
+    .List, .Set)
+</result>
+'''
+
+[[pattern]]
+id = "assembly-preserves-the-required-signer-for-the-consumed-input"
+programs = ["cases/required-signer.toml"]
+pattern = '''
+<result> clientAssembled(ListItem(referenceTransaction(D:Bytes, 0)), .List, .List, SetItem(17)) </result>
+<references> ListItem(referenceTransaction(D, 0)) </references>
+'''
+
+[[pattern]]
+id = "signer-assembly-preserves-distinct-u64-ids"
+programs = ["cases/required-signer-width.toml"]
+pattern = '<result> clientAssembled(.List, .List, .List, SetItem(0) SetItem(18446744073709551615)) </result>'
+
+[[pattern]]
+id = "invalid-signer-disclosure-prevents-assembly"
+programs = ["cases/required-signer-out-of-range.toml"]
+pattern = '<result> clientRejected("invalid-required-signer") </result>'
+
+[[pattern]]
+id = "guest-trap-produces-no-transaction"
+programs = ["cases/trap.toml"]
+pattern = '''
+<result> clientTrapped("unreachable") </result>
+<references> .List </references>
+<outputs> .List </outputs>
+'''

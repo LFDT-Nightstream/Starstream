@@ -1,0 +1,21 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "borrowed-abi-result"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+views = { guest_outcome = "InvocationResult" }
+
+[[implementation]]
+name = "native-starstream-borrowed-abi"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations"]
+views = [{ projection = "borrowed-abi-result", required = true }]

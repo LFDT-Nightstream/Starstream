@@ -1,0 +1,29 @@
+[[mutation]]
+id = "handler-captures-read-raising-activation"
+misunderstanding = "The raising activation supplies a handler's captured values."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "Activation:Activation ) , Owner:Receiver , # selectedEffectHandler"
+replace = "# activation ( RaiserArguments:List , RaiserLocals:Map ) ) , Owner:Receiver , # selectedEffectHandler"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "Activation:Activation ) , Owner:Receiver , Saved:List )"
+replace = "# activation ( RaiserArguments:List , RaiserLocals:Map ) ) , Owner:Receiver , Saved:List )"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "# activation ( Args:List Captures:List , .Map )"
+replace = "# activation ( Args:List RaiserArguments:List , .Map )"
+
+[[mutation]]
+id = "inherited-capture-reads-parent-formal-slot"
+misunderstanding = "A nested handler reads the parent handler's first effect parameter in place of its inherited capture slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--effect--forwarded_capture"
+find = "{Arguments:List [ Slot:Int ]}:>RuntimeValue"
+replace = '{Arguments:List [ #token("0","Int")::Int ]}:>RuntimeValue'

@@ -1,0 +1,23 @@
+[[pattern]]
+id = "utxo-storage-between-constructor-and-public-method"
+programs = ["utxo-storage-between-members"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier {
+    MAIN:MainKeyword fn CONSTRUCTOR:SourceIdentifier ( ) { _:Body }
+    storage { let mut FIELD:SourceIdentifier : _:TypeAnnotation ; }
+    pub fn GETTER:SourceIdentifier ( ) -> _:TypeAnnotation { FIELD:SourceIdentifier }
+} </ast>
+'''
+
+[[pattern]]
+id = "token-storage-between-helper-mint-and-burn"
+programs = ["token-storage-lifecycle-order-fz-0813280c"]
+pattern = '''
+<ast> TOKEN:TokenKeyword NAME:SourceIdentifier {
+    HELPER:AbiImplementation
+    storage { INDEXED:IndexedKeyword let mut FIELD:SourceIdentifier : _:TypeAnnotation ; }
+    MINT:MintKeyword fn CREATE:SourceIdentifier ( ) { FIELD:SourceIdentifier = 3 ; }
+    storage {}
+    BURN:BurnKeyword _:AbiImplementation
+} </ast>
+'''

@@ -9,13 +9,13 @@ pub use starstream_typecheck::{annotations::Annotated, names::IdentifierText, ty
 pub mod utxo;
 
 use self::abi::CollectAbis;
-use self::utxo::{CheckedResource, ElaborateFields, ElaborateResource, Fields, Resource};
+use self::utxo::{CheckedResource, ElaborateResource, Resource};
 use crate::Machine;
 use crate::image::{
-    AggregateType, Entries, Expression, Image, Members, Program, Storage, ValueType,
+    AggregateType, Entries, Expression, Image, Members, Program, ValueType,
     ValueTypes,
 };
-use elaborate::{Binding, BindingPlace, BoundName, CodeResult, ElaborateBody, ResolvedCode};
+use elaborate::{Binding, BindingName, BindingPlace, BoundName, CodeResult, ElaborateBody, ResolvedCode};
 use k::builtin::{Int, Map, map, string};
 use starstream_syntax::abi::{AbiDeclaration, AbiSignatures};
 use starstream_syntax::utxo::Utxo;
@@ -37,14 +37,14 @@ pub enum Start {
     #[k::syntax("#visitSource({source}, {abis})")]
     Visit {
         source: SourceProgram,
-        abis: Map<SourceIdentifier, AbiSignatures>,
+        abis: Map<string::String, AbiSignatures>,
     },
     #[k::syntax("#bindParameters({name}, {parameters}, {slot}, {bindings}, {ty}, {body})")]
     BindParameters {
         name: SourceIdentifier,
         parameters: Parameters,
         slot: Int,
-        bindings: Map<SourceIdentifier, Binding>,
+        bindings: Map<BindingName, Binding>,
         ty: ValueType,
         body: Body,
     },
@@ -80,15 +80,8 @@ k::rules! {
         k: [Load(program), ..], image: _,
     } => { k: [..], image: program } where program: Program;
     begin_source_resource: {
-        k: [Visit(Utxo::WithStorage(name, fields, members), abis), ..],
-    } => {
-        k: [LoadResource(name, ElaborateResource(ElaborateFields(fields, Storage::End(), map::empty()), members, abis)), ..],
-    };
-    begin_resource_without_storage: {
-        k: [Visit(Utxo::WithoutStorage(name, members), abis), ..],
-    } => {
-        k: [LoadResource(name, ElaborateResource(Fields::Valid(Storage::End(), map::empty()), members, abis)), ..],
-    };
+        k: [Visit(Utxo::Declaration(name, members), abis), ..],
+    } => { k: [LoadResource(name, ElaborateResource(members, abis)), ..] };
     install_source_resource: {
         k: [LoadResource(name, Resource::Valid(fields, constructors, methods)), ..],
         image: Image::Functions(scripts, helpers, rest),
@@ -111,25 +104,25 @@ k::rules! {
     begin_parameterless_unit_script: {
         k: [Visit(UnitScriptWithoutParameters(name, body), _), ..],
     } => { k: [LoadScript(name, ElaborateBody(body, AggregateType::Unit(), map::empty())), ..] };
-    #[k::requires(!map::in_keys(parameter, bindings))]
+    #[k::requires(!map::in_keys(IdentifierText(parameter), bindings))]
     bind_more_parameters: {
         k: [BindParameters(name, More(parameter, parameter_type, rest), slot, bindings, ty, body), ..],
     } => {
         k: [BindParameters(name, rest, slot + 1,
-            map::update(bindings, parameter, Bound(BindingPlace::Argument(slot), Expected::Fixed(Annotated(parameter_type)), false)), ty, body), ..],
+            map::update(bindings, IdentifierText(parameter), Bound(BindingPlace::Argument(slot), Expected::Fixed(Annotated(parameter_type)), false)), ty, body), ..],
     };
-    #[k::requires(map::in_keys(parameter, bindings))]
+    #[k::requires(map::in_keys(IdentifierText(parameter), bindings))]
     reject_duplicate_parameter_before_tail: {
         k: [BindParameters(_, More(parameter, _, _), _, bindings, _, _), ..], outcome: _,
     } => { k: [Rejected(), ..], outcome: "duplicate-parameter" };
-    #[k::requires(!map::in_keys(parameter, bindings))]
+    #[k::requires(!map::in_keys(IdentifierText(parameter), bindings))]
     bind_last_parameter: {
         k: [BindParameters(name, Last(parameter, parameter_type), slot, bindings, ty, body), ..],
     } => {
         k: [LoadScript(name, ElaborateBody(body, ty,
-            map::update(bindings, parameter, Bound(BindingPlace::Argument(slot), Expected::Fixed(Annotated(parameter_type)), false)))), ..],
+            map::update(bindings, IdentifierText(parameter), Bound(BindingPlace::Argument(slot), Expected::Fixed(Annotated(parameter_type)), false)))), ..],
     };
-    #[k::requires(map::in_keys(parameter, bindings))]
+    #[k::requires(map::in_keys(IdentifierText(parameter), bindings))]
     reject_duplicate_last_parameter: {
         k: [BindParameters(_, Last(parameter, _), _, bindings, _, _), ..], outcome: _,
     } => { k: [Rejected(), ..], outcome: "duplicate-parameter" };

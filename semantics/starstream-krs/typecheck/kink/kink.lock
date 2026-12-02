@@ -3,7 +3,7 @@
 # lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
 # rewrites only its own section, and keeps the others as they are.
 schema = "kink-flow-verdicts"
-definition = "starstream-krs:typed"
+definition = "starstream-typecheck:main"
 
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
@@ -31,11 +31,162 @@ outcome = "admitted"
 # how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "starstream-to-wasm/tests/inputs/add.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "214f80f3044182f7a64491482a2f2aece1c0ecdc66801a633f14f703fab48376"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "starstream-to-wasm/tests/inputs/if_expression.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "cb47b42c1ed20a57af1aa8adfa3686cd690e5602092980e63c958f6db50c7105"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "45e7ed0b5498213c2fcfe909f35b6917cd9f7263c30195a8a9c029ae02f42e0f"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "5579fcea17180bf87952c607eaad4c0f974b565f999f46a2446d0da1c441abc7"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "7f3eac5927f03b51ca24dba05cb82bf7021576f6e8d401cb14d7c3f2a2d8858a"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "5dc8fa6a2e23b2621f85621caaacc89c89edcc10190a05b56ac25d4efc258780"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "semantics/starstream-krs/kink/programs/scalar-locals.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "451b88b6040ab01bc189d066a1844a7c41e5d4e6998d2d2e1532b14452558062"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "af525caefa7924aa61b1a41a2bcf5be29938b1f8ecfc76bcd205c798ca698a97"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "143a82ab539390392132f0069ae45ffc10689848d6b12dfa204700d8c8c6d53a"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "native-defect-return-unreachable-tail"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "edc9ae9821ccc3692d85148d68082c6da2781d47d2d9bcbd53d5bd5c62a27884"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "source-utxo-continuation"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "53de9305b01467989abf0a6427fc3014f0b11a7e6dc0de525979bbb5d9d24748"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "abi-then-plain-yield"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "495557ada59c5a5e72ea79b2d899e4f5161ad0f0c712e7e4fcc19c9dab3e4cfe"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "checked-test-declarations"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "40b1268a0a1e5a14611a023565ef4fe1234055303dd620c474077da6726ccf61"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "checked-aggregate-declarations"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "8966ba60e96222ee3e2600ae047ae91d4f61d35f4995d0816a53552c5350fb4d"
+
+[[compare.verdict]]
+implementation = "krs-typed-artifact"
+program = "checked-token-declaration"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "eb53339e9cf98ea5acba8c1a28655d3abade833bea0f7f408899a54af3b08f08"
+
+[[compare.verdict]]
 implementation = "native-starstream-typed-ast"
 program = "starstream-to-wasm/tests/inputs/add.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "214f80f3044182f7a64491482a2f2aece1c0ecdc66801a633f14f703fab48376"
 
@@ -43,8 +194,9 @@ request_sha256 = "214f80f3044182f7a64491482a2f2aece1c0ecdc66801a633f14f703fab483
 implementation = "native-starstream-typed-ast"
 program = "starstream-to-wasm/tests/inputs/if_expression.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "cb47b42c1ed20a57af1aa8adfa3686cd690e5602092980e63c958f6db50c7105"
 
@@ -52,8 +204,9 @@ request_sha256 = "cb47b42c1ed20a57af1aa8adfa3686cd690e5602092980e63c958f6db50c71
 implementation = "native-starstream-typed-ast"
 program = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "45e7ed0b5498213c2fcfe909f35b6917cd9f7263c30195a8a9c029ae02f42e0f"
 
@@ -61,8 +214,9 @@ request_sha256 = "45e7ed0b5498213c2fcfe909f35b6917cd9f7263c30195a8a9c029ae02f42e
 implementation = "native-starstream-typed-ast"
 program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "5579fcea17180bf87952c607eaad4c0f974b565f999f46a2446d0da1c441abc7"
 
@@ -70,8 +224,9 @@ request_sha256 = "5579fcea17180bf87952c607eaad4c0f974b565f999f46a2446d0da1c441ab
 implementation = "native-starstream-typed-ast"
 program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "7f3eac5927f03b51ca24dba05cb82bf7021576f6e8d401cb14d7c3f2a2d8858a"
 
@@ -79,8 +234,9 @@ request_sha256 = "7f3eac5927f03b51ca24dba05cb82bf7021576f6e8d401cb14d7c3f2a2d885
 implementation = "native-starstream-typed-ast"
 program = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "5dc8fa6a2e23b2621f85621caaacc89c89edcc10190a05b56ac25d4efc258780"
 
@@ -88,8 +244,9 @@ request_sha256 = "5dc8fa6a2e23b2621f85621caaacc89c89edcc10190a05b56ac25d4efc2587
 implementation = "native-starstream-typed-ast"
 program = "semantics/starstream-krs/kink/programs/scalar-locals.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "451b88b6040ab01bc189d066a1844a7c41e5d4e6998d2d2e1532b14452558062"
 
@@ -97,8 +254,9 @@ request_sha256 = "451b88b6040ab01bc189d066a1844a7c41e5d4e6998d2d2e1532b144525580
 implementation = "native-starstream-typed-ast"
 program = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "af525caefa7924aa61b1a41a2bcf5be29938b1f8ecfc76bcd205c798ca698a97"
 
@@ -106,8 +264,9 @@ request_sha256 = "af525caefa7924aa61b1a41a2bcf5be29938b1f8ecfc76bcd205c798ca698a
 implementation = "native-starstream-typed-ast"
 program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "143a82ab539390392132f0069ae45ffc10689848d6b12dfa204700d8c8c6d53a"
 
@@ -115,20 +274,174 @@ request_sha256 = "143a82ab539390392132f0069ae45ffc10689848d6b12dfa204700d8c8c6d5
 implementation = "native-starstream-typed-ast"
 program = "native-defect-return-unreachable-tail"
 view = "typed-program"
-required = true
-verdict = "equal"
+required = false
+verdict = "not-compared"
+reason = "undecided"
 outcome = "final"
 request_sha256 = "edc9ae9821ccc3692d85148d68082c6da2781d47d2d9bcbd53d5bd5c62a27884"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "source-utxo-continuation"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "53de9305b01467989abf0a6427fc3014f0b11a7e6dc0de525979bbb5d9d24748"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "abi-then-plain-yield"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "495557ada59c5a5e72ea79b2d899e4f5161ad0f0c712e7e4fcc19c9dab3e4cfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "checked-test-declarations"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "40b1268a0a1e5a14611a023565ef4fe1234055303dd620c474077da6726ccf61"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "checked-aggregate-declarations"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "8966ba60e96222ee3e2600ae047ae91d4f61d35f4995d0816a53552c5350fb4d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "checked-token-declaration"
+view = "typed-program"
+required = false
+verdict = "not-compared"
+reason = "undecided"
+outcome = "final"
+request_sha256 = "eb53339e9cf98ea5acba8c1a28655d3abade833bea0f7f408899a54af3b08f08"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "checked-artifact"
+program = "starstream-to-wasm/tests/inputs/add.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "starstream-to-wasm/tests/inputs/if_expression.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "semantics/starstream-krs/kink/programs/scalar-locals.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "native-defect-return-unreachable-tail"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "source-utxo-continuation"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "abi-then-plain-yield"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "checked-test-declarations"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "checked-aggregate-declarations"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "checked-token-declaration"
+verdict = "holds"
+classes = [["krs-typed-artifact", "native-starstream-typed-ast"]]
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
+implementation = "krs-typed-artifact"
+view = "typed-program"
+required = false
+compared = 0
+agreeing = 0
+
+[[compare.view]]
 implementation = "native-starstream-typed-ast"
 view = "typed-program"
-required = true
-compared = 10
-agreeing = 10
+required = false
+compared = 0
+agreeing = 0
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next

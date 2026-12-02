@@ -1,0 +1,1 @@
+utxo Foo { storage { let mut item: i64; } main fn new() { item = 0; yield(); } fn item() -> i64 { 1 } pub fn read() -> i64 { item() } }

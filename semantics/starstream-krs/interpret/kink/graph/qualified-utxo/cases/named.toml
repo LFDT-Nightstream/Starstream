@@ -1,0 +1,8 @@
+[provenance]
+found_by = "multifile/public_utxo/test-1"
+reason = "Exact public_utxo embedded test from the pinned native corpus."
+
+[inputs]
+PGM = { "$data-file" = "../generated/named.json" }
+ENTRY = "main.star"
+ACTIONS = [{ RunTest = { module = "main.star", index = 0 } }]

@@ -1,0 +1,67 @@
+[[pattern]]
+id = "alias-after-preserves-receiver"
+programs = ["generated/alias-after.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("alias-after.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), # typedLetValue("view", Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A")), false,
+            # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")),
+            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A"))), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
+    ListItem("alias-after.star"))
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "alias-same-spelling-preserves-receiver"
+programs = ["generated/alias-same-spelling.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("alias-same-spelling.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), # typedLetValue("x", Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A")), false,
+            # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")),
+            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A"))), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
+    ListItem("alias-same-spelling.star"))
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "one-probe-outside-loop"
+programs = ["generated/loop-one-site.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("loop-one-site.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # checkedLet("i", _:Int, i64, true, _:TypedExpression,
+          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+            # typedWhile(_:TypedExpression, # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-one-site.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody),
+            _:TypedBody)))) _:List), .Map)),
+    ListItem("loop-one-site.star"))
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "fresh-probe-inside-loop"
+programs = ["generated/loop-rechecked.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("loop-rechecked.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # checkedLet("i", _:Int, i64, true, _:TypedExpression,
+          # typedWhile(_:TypedExpression,
+            # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List), # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-rechecked.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody, _:TypedBody),
+            _:TypedBody)))) _:List), .Map)),
+    ListItem("loop-rechecked.star"))
+</typedModuleGraph>
+'''

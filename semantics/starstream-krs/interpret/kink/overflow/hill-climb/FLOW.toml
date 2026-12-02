@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[corpus]
+root = ".."
+
+# Each of the eight mutants starts with a pinned case that directly exercises
+# its changed rule. Both outcomes of checked arithmetic share this definition.
+[[program]]
+cases = "checked-widths/generated/cases/i8/checked-add-maximum-overflow.toml"
+[[program]]
+cases = "wrapping-widths/generated/cases/u8/wrapping-add-maximum.toml"
+[[program]]
+cases = "checked-division/generated/cases/i64/floor-div-positive-negative.toml"
+[[program]]
+cases = "checked-division/generated/cases/i64/floor-rem-positive-negative.toml"
+[[program]]
+cases = "checked-widths/generated/cases/i64/checked-div-minimum-overflow.toml"
+[[program]]
+cases = "u64-checked/generated/cases/checked-mul-maximum.toml"
+[[program]]
+cases = "original-checked-calls/generated/cases/integer-discarded/discarded-add-trap.toml"
+[[program]]
+cases = "original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml"
+[[program]]
+cases = "original-checked-calls/generated/cases/integer-discarded/*.toml"
+exclude = [
+    "original-checked-calls/generated/cases/integer-discarded/discarded-add-trap.toml",
+    "original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml",
+]
+
+[[program]]
+cases = "checked-widths/generated/cases/i8/checked-add-minimum*.toml"
+[[program]]
+cases = "checked-widths/generated/cases/i32/checked-div-minimum-overflow.toml"
+[[program]]
+cases = "checked-widths/generated/cases/i8/checked-div-minimum-overflow.toml"
+[[program]]
+cases = "wrapping-widths/generated/cases/i8/wrapping-div-minimum.toml"
+[[program]]
+cases = "checked-division/generated/cases/i64/floor-rem-minimum.toml"
+[[program]]
+cases = "checked-division/generated/cases/u64/truncating-div-maximum.toml"
+[[program]]
+cases = "original-checked-calls/generated/cases/integer-min-i64/literal-min-minimum.toml"
+[[program]]
+cases = "checked-widths/generated/cases/i16/checked-add-maximum.toml"
+[[program]]
+cases = "checked-widths/generated/cases/u16/checked-add-maximum.toml"
+[[program]]
+cases = "checked-widths/generated/cases/u32/checked-add-maximum.toml"
+
+[[projection]]
+name = "integer-outcome"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]

@@ -1,0 +1,57 @@
+[[pattern]]
+id = "enum-layout-preserves-declaration-order-and-unit-payload"
+programs = ["variant/accepts-named-and-unit"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedAggregate("Payment", # enumShape(
+      ListItem(# enumVariant("Invoice", # recordVariantPayload(
+        ListItem(# recordField("amount", i64))
+        ListItem(# recordField("fee", i64)))))
+      ListItem(# enumVariant("Waived", # unitVariantPayload)))))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "match-retains-discriminants-and-arm-local-field-slots"
+programs = ["variant/accepts-named-and-unit"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedScript("total", ListItem(# typedParameter("enabled", 0, bool)), i64,
+      # typedLetValue("payment", 0, E:ValueType, false,
+        # typedIfExpr(# typedArgument(0, bool),
+          # typedVariant(0, ListItem(# typedInteger(40, i64)) ListItem(# typedInteger(2, i64)), E:ValueType),
+          # typedVariant(1, .List, E:ValueType),
+          E:ValueType),
+        # typedMatchVariants(# typedValueLocal(0, E:ValueType),
+          ListItem(# typedVariantCase(0,
+            ListItem(# typedVariantFieldBinding(0, 1, i64))
+            ListItem(# typedVariantFieldBinding(1, 2, i64)),
+            # typedTail(# typedBinary(# typedAdd, i64, # checkedLocal(1, i64), # checkedLocal(2, i64)))))
+          ListItem(# typedVariantCase(1, .List, # typedTail(# typedInteger(0, i64)))))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "reject-non-exhaustive-enum-match"
+programs = ["variant/missing-unit-arm"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason> <typedProgram> # typedProgram(.List) </typedProgram>'
+
+[[pattern]]
+id = "reject-missing-field-in-named-variant-pattern"
+programs = ["variant/missing-named-field"]
+pattern = '<outcome> "rejected" </outcome> <reason> "missing-record-field" </reason> <typedProgram> # typedProgram(.List) </typedProgram>'
+
+[[pattern]]
+id = "reject-unknown-field-in-named-variant-pattern"
+programs = ["variant/unknown-named-field"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unknown-record-field" </reason> <typedProgram> # typedProgram(.List) </typedProgram>'
+
+[[pattern]]
+id = "reject-reference-to-another-variant-arms-local"
+programs = ["variant/arm-binding-does-not-leak"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unbound-name" </reason> <typedProgram> # typedProgram(.List) </typedProgram>'

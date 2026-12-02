@@ -1,0 +1,103 @@
+[[mutation]]
+id = "new-account-inherits-admin-nonce"
+misunderstanding = "The first funding creates a transaction account at the admin nonce used to fund it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "commit-funding"
+find = "orDefault ledgerAccount ( 0 , 0 )"
+replace = "orDefault ledgerAccount ( Nonce:Int , 0 )"
+
+[[mutation]]
+id = "credit-resets-existing-transaction-nonce"
+misunderstanding = "Funding sets the recipient's transaction nonce to zero on every credit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--account--credit_account"
+find = "=> ledgerAccount ( Nonce:Int , boundedBalance"
+replace = "=> ledgerAccount ( 0 , boundedBalance"
+
+[[mutation]]
+id = "allow-equal-admin-funding-nonce"
+misunderstanding = "The admin can authorize another funding request with its current funding nonce."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-admin-nonce"
+find = "Nonce:Int <=Int Previous:Int"
+replace = "Nonce:Int <Int Previous:Int"
+
+[[mutation.edit]]
+rule = "commit-funding"
+find = "Nonce:Int >Int Previous:Int"
+replace = "Nonce:Int >=Int Previous:Int"
+
+[[mutation]]
+id = "allow-balance-above-u64"
+misunderstanding = "The credit can store the exact algebraic sum when it exceeds the native account balance width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--account--bounded_balance_1"
+find = "=> 18446744073709551615"
+replace = "=> Balance:Int"
+
+[[mutation]]
+id = "omit-funding-action"
+misunderstanding = "Updating the account balance is sufficient to commit funding without recording a block action."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "commit-funding"
+find = "=> Blocks:List ListItem(fundAccountAction ( Account:Bytes , Nonce:Int , Amount:Int ))"
+replace = "=> Blocks:List"
+
+[[mutation]]
+id = "allow-non-admin-funding"
+misunderstanding = "A single authenticated signer can authorize funding even if its key differs from the admin."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-non-admin"
+delete = true
+
+[[mutation.edit]]
+rule = "refuse-admin-nonce"
+find = "==K Admin:Bytes"
+replace = "==K {Signers:List [ 0 ]}:>Bytes"
+
+[[mutation.edit]]
+rule = "commit-funding"
+find = "==K Admin:Bytes"
+replace = "==K {Signers:List [ 0 ]}:>Bytes"
+
+[[mutation]]
+id = "allow-first-of-multiple-funding-signers"
+misunderstanding = "Funding accepts the first authenticated signer when a nonempty envelope has multiple signers."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-signer-count"
+find = "size(Signers:List) =/=Int 1"
+replace = "size(Signers:List) ==Int 0"
+
+[[mutation.edit]]
+rule = "refuse-invalid-funding"
+find = "(size(Signers:List) ==Int 1)"
+replace = "(size(Signers:List) >=Int 1)"
+
+[[mutation.edit]]
+rule = "refuse-non-admin"
+find = "(size(Signers:List) ==Int 1)"
+replace = "(size(Signers:List) >=Int 1)"
+
+[[mutation.edit]]
+rule = "refuse-admin-nonce"
+find = "(size(Signers:List) ==Int 1)"
+replace = "(size(Signers:List) >=Int 1)"
+
+[[mutation.edit]]
+rule = "commit-funding"
+find = "(size(Signers:List) ==Int 1)"
+replace = "(size(Signers:List) >=Int 1)"

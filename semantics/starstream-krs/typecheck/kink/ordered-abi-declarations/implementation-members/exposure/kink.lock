@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "aliased-implementation-owner"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "959fdeef9b7815338f4d3fba2b80680526a8c97a6100ca29b897cb6396faa1d0"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "private-alias"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[{\"code\":\"E0011\",\"module\":\"main.star\"}],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ad85d2e0cc4d9e088a9ded277df70c1ba420f6bdf8f5fd976f23c0cf743ce11b"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "transitive-signature"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5ac6e6cf109d08d3e84286f57145eac6ce6c45b78bea321b4238345479603f98"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "transitive-wit-and-path"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f3f9b76b506a5d27620331814566cc99859a8b5253db393e259e5929546fb0b"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "two-aliases-same-declaration"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eb75fc1d13ce442a0848422a762c662322575915d3a6fe5dc19d2ca70ecb643f"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "ordered-same-spelling"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"right.star\",\"name\":\"Shared\"},{\"module\":\"left.star\",\"name\":\"Shared\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"left.star\",\"name\":\"Shared\"},\"method_order\":[\"first\",\"second\"],\"methods\":[\"second\",\"first\"],\"module\":\"main.star\",\"utxo\":\"Holder\"},{\"abi\":{\"module\":\"right.star\",\"name\":\"Shared\"},\"method_order\":[\"third\",\"fourth\"],\"methods\":[\"fourth\",\"third\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4f6a2844cc63489f933f39c5fdac38b4293aa11ce61f312a1b836bcd2dbf363d"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "imported-empty-marker"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"marker.star\",\"name\":\"Marker\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"marker.star\",\"name\":\"Marker\"},\"method_order\":[],\"methods\":[],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a6d79d6c4e7358ebc940fe908e49c2056e09c9175c261acc673ca8b5f15d44ec"
+
+[[compare.verdict]]
+implementation = "krs-abi-exposure-checker"
+program = "unknown-last-imported-yield"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[{\"code\":\"E0047\",\"module\":\"main.star\"}],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8608c851134ed6358fe82a6d8ad8e9d2ad2d2b20ba948f7b6f76fa129652fd55"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "aliased-implementation-owner"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "959fdeef9b7815338f4d3fba2b80680526a8c97a6100ca29b897cb6396faa1d0"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "private-alias"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[{\"code\":\"E0011\",\"module\":\"main.star\"}],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ad85d2e0cc4d9e088a9ded277df70c1ba420f6bdf8f5fd976f23c0cf743ce11b"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "transitive-signature"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5ac6e6cf109d08d3e84286f57145eac6ce6c45b78bea321b4238345479603f98"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "transitive-wit-and-path"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f3f9b76b506a5d27620331814566cc99859a8b5253db393e259e5929546fb0b"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "two-aliases-same-declaration"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"bridge.star\",\"name\":\"Action\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"bridge.star\",\"name\":\"Action\"},\"method_order\":[\"apply\"],\"methods\":[\"apply\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eb75fc1d13ce442a0848422a762c662322575915d3a6fe5dc19d2ca70ecb643f"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "ordered-same-spelling"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"right.star\",\"name\":\"Shared\"},{\"module\":\"left.star\",\"name\":\"Shared\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"left.star\",\"name\":\"Shared\"},\"method_order\":[\"first\",\"second\"],\"methods\":[\"second\",\"first\"],\"module\":\"main.star\",\"utxo\":\"Holder\"},{\"abi\":{\"module\":\"right.star\",\"name\":\"Shared\"},\"method_order\":[\"third\",\"fourth\"],\"methods\":[\"fourth\",\"third\"],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4f6a2844cc63489f933f39c5fdac38b4293aa11ce61f312a1b836bcd2dbf363d"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "imported-empty-marker"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"constructors\":[{\"module\":\"main.star\",\"name\":\"new\",\"utxo\":\"Holder\",\"yields\":[[{\"module\":\"marker.star\",\"name\":\"Marker\"}]]}],\"implementations\":[{\"abi\":{\"module\":\"marker.star\",\"name\":\"Marker\"},\"method_order\":[],\"methods\":[],\"module\":\"main.star\",\"utxo\":\"Holder\"}],\"outcome\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a6d79d6c4e7358ebc940fe908e49c2056e09c9175c261acc673ca8b5f15d44ec"
+
+[[compare.verdict]]
+implementation = "native-abi-exposure-checker"
+program = "unknown-last-imported-yield"
+view = "checked-abi-exposure"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[{\"code\":\"E0047\",\"module\":\"main.star\"}],\"outcome\":\"rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8608c851134ed6358fe82a6d8ad8e9d2ad2d2b20ba948f7b6f76fa129652fd55"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "aliased-implementation-owner"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "private-alias"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "transitive-signature"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "transitive-wit-and-path"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "two-aliases-same-declaration"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "ordered-same-spelling"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "imported-empty-marker"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+[[compare.check]]
+check = "nominal-abi-exposure-order"
+program = "unknown-last-imported-yield"
+verdict = "holds"
+classes = [["krs-abi-exposure-checker", "native-abi-exposure-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-abi-exposure-checker"
+view = "checked-abi-exposure"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-abi-exposure-checker"
+view = "checked-abi-exposure"
+required = false
+compared = 8
+agreeing = 0

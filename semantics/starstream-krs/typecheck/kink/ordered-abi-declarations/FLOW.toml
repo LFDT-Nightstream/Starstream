@@ -1,0 +1,18 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "ordered-abi-declaration-admission"
+kind = "accepts"
+
+[[implementation]]
+name = "pinned-native-ordered-abi-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "ordered-abi-declaration-admission", required = true }]
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

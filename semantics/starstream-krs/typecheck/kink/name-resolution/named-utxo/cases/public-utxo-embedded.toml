@@ -1,0 +1,8 @@
+[provenance]
+found_by = "multifile/public_utxo/test-1"
+reason = "Run the original embedded test through the checked graph and compare its ordered scalar events."
+
+[inputs]
+PGM = { "$data-file" = "../checked.json" }
+ENTRY = "main.star"
+ACTIONS = [{ RunTest = { module = "main.star", index = 0 } }]

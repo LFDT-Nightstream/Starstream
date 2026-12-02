@@ -1,0 +1,19 @@
+[[mutation]]
+id = "ignore-later-export-declaration"
+misunderstanding = "The component can keep the first declaration when a spelling is encountered again."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_checked--component_interface--later_spelling"
+find = "=> groupCandidates ( Rest:List , Order:List , Declarations:Map [ Spelling:String <- {Declarations:Map [ Spelling:String ]}:>List ListItem(# exportAttribution ( Declaration:DeclarationId , # sourceUnlocated )) ] )"
+replace = "=> groupCandidates ( Rest:List , Order:List , Declarations:Map )"
+
+[[mutation]]
+id = "reverse-the-collision-group-order"
+misunderstanding = "Collision groups can be published in reverse declaration order."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_checked--component_interface--next_group"
+find = "=> repeatedExport ( Spelling:String , {Declarations:Map [ Spelling:String ]}:>List ) groupCollisions ( # orderedExportGroups ( Rest:List , Declarations:Map ) )"
+replace = "=> groupCollisions ( # orderedExportGroups ( Rest:List , Declarations:Map ) ) repeatedExport ( Spelling:String , {Declarations:Map [ Spelling:String ]}:>List )"

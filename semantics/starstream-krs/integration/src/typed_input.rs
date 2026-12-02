@@ -1,6 +1,7 @@
 //! Load checked artifacts into the integration configuration.
 
 use crate::Machine;
+use crate::testing::driver::Control;
 use starstream_interpret::prepare::{ExecutionArtifact, Preparation, Prepare};
 
 pub use starstream_interpret::prepare::ExecutionArtifact as RuntimeInput;
@@ -26,9 +27,9 @@ k::rules! {
         k: [Start::Load(artifact), ..],
     } => { k: [LoadResult::Apply(Prepare(artifact, "")), ..] };
     load_typed_image: {
-        k: [LoadResult::Apply(Preparation::Ready(prepared)), ..], image: _,
+        k: [LoadResult::Apply(Preparation::Ready(prepared, _)), ..], image: _,
     } => { k: [..], image: prepared };
     reject_typed_input: {
-        k: [LoadResult::Apply(Preparation::Refused(reason)), ..], outcome: _,
+        k: [LoadResult::Apply(Preparation::Refused(reason)), Control::Dispatch()], outcome: _,
     } => { k: [], outcome: reason };
 }

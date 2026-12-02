@@ -1,0 +1,68 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::enum_match_inference"
+text = "enum Message {\n    Ping,\n    Pong(i64),\n}\n\nfn respond(msg: Message) -> i64 {\n    match msg {\n        Message::Ping => {\n            0\n        },\n        Message::Pong(value) => {\n            value\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::enum_payload_mismatch_error"
+text = "enum Message {\n    Ping(i64),\n}\n\nfn test() {\n    Message::Ping();\n}\n"
+
+[[program]]
+id = "typecheck::tests::exhaustive_match_all_variants"
+text = "fn test(r: Result<i64, i64>) -> i64 {\n    match r {\n        Result::Ok(value) => {\n            value\n        },\n        Result::Err(code) => {\n            0 - code\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::exhaustive_match_with_wildcard"
+text = "enum Color {\n    Red,\n    Green,\n    Blue,\n}\n\nfn test(c: Color) -> i64 {\n    match c {\n        Color::Red => {\n            0\n        },\n        _ => {\n            1\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::pattern_enum_mismatch_error"
+text = "enum First {\n    Alpha,\n}\n\nenum Second {\n    Beta,\n}\n\nfn test(value: First) {\n    match value {\n        Second::Beta => {\n            ()\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::unreachable_pattern_error"
+text = "fn test(o: Option<i64>) -> i64 {\n    match o {\n        _ => {\n            0\n        },\n        Option::None => {\n            1\n        },\n    }\n}\n"
+
+[[program]]
+id = "control/tuple-payload"
+text = "enum Choice { Unit, Count(i64), Named { count: i64 }, Empty() }\nfn check() { Choice::Count(42); }\n"
+
+[[program]]
+id = "control/empty-tuple-payload"
+text = "enum Choice { Unit, Count(i64), Named { count: i64 }, Empty() }\nfn check() { Choice::Empty(); }\n"
+
+[[program]]
+id = "control/unit-with-parentheses"
+text = "enum Choice { Unit, Count(i64), Named { count: i64 }, Empty() }\nfn check() { Choice::Unit(); }\n"
+
+[[program]]
+id = "control/wrong-payload-type"
+text = "enum Choice { Unit, Count(i64), Named { count: i64 }, Empty() }\nfn check() { Choice::Count(true); }\n"
+
+[[program]]
+id = "control/excess-payload-arguments"
+text = "enum Choice { Unit, Count(i64), Named { count: i64 }, Empty() }\nfn check() { Choice::Count(1, 2); }\n"
+
+[[program]]
+id = "control/record-with-parentheses"
+text = "enum Choice { Unit, Count(i64), Named { count: i64 }, Empty() }\nfn check() { Choice::Named(); }\n"
+
+[[program]]
+id = "typecheck::tests::match_arms_structural_enums_unify"
+text = "enum First {\n    Go(i64),\n    Stop,\n}\n\nenum Second {\n    Go(i64),\n    Stop,\n}\n\nfn pick(c: bool, a: First, b: Second) -> First {\n    match c {\n        true => { a },\n        false => { b },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_arms_enum_variant_order_mismatch_error"
+text = "enum First {\n    Go(i64),\n    Stop,\n}\n\nenum Second {\n    Stop,\n    Go(i64),\n}\n\nfn pick(c: bool, a: First, b: Second) -> First {\n    match c {\n        true => { a },\n        false => { b },\n    }\n}\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

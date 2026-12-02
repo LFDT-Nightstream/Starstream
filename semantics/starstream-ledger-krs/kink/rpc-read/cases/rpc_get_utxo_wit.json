@@ -1,0 +1,42 @@
+{
+  "$map": [
+    [
+      {
+        "$hex": "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75"
+      },
+      {
+        "Contents": {
+          "inputs": [],
+          "outputs": [
+            {
+              "Snapshot": {
+                "contract": {
+                  "$hex": "dadd1e866d49979c7586f9b2a7bc1872fe7cff8e5044ce44bed001b1a3040e75"
+                },
+                "instance": "counter",
+                "methods": [],
+                "storage": {
+                  "$hex": ""
+                },
+                "modules": [],
+                "input": "New"
+              }
+            }
+          ],
+          "events": [],
+          "nonces": {
+            "$map": [
+              [
+                {
+                  "$hex": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12"
+                },
+                3
+              ]
+            ]
+          },
+          "required_signers": []
+        }
+      }
+    ]
+  ]
+}

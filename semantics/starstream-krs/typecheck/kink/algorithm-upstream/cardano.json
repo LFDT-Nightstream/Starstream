@@ -1,7 +1,7 @@
 {
   "$map": [
     [
-      "starstream:std/cardano#blockHeight",
+      { "$string": "starstream:std/cardano#blockHeight" },
       {
         "Runtime": {
           "function": {

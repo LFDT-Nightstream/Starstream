@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"canonical_signature\":{\"indirect_parameters\":false,\"parameters\":[\"I32\"],\"results\":[],\"return_pointer\":false},\"compiled_source_sha256\":\"c7388ad109bbbf47449f056bb0bfdb6bffa6e9db0fc8d23815cc8bf35e70fd6a\",\"native_template\":{\"export_fref\":9,\"prepared\":true},\"signature\":{\"export\":\"helper\",\"parameters\":[{\"name\":\"value\",\"type\":{\"ResourceHandle\":{\"interface\":\"starstream:std/builtin\",\"name\":\"utxo\",\"passing\":\"borrow\"}}}],\"result\":\"Unit\"}}"
+  },
+  "end": "final"
+}

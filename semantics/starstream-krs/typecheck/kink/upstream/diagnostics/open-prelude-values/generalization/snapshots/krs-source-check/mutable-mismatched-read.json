@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"phase\":\"type-rejected\",\"reason\":\"assignment-mismatch\",\"diagnostics\":[{\"module\":\"mutable-mismatched-read.star\",\"reason\":\"assignment-mismatch\"}]}"
+  },
+  "end": "final"
+}

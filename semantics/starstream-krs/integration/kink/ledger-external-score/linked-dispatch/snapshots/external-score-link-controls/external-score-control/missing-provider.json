@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"reason\":\"missing-provider\",\"stage\":\"provider-lookup\"}"
+  },
+  "end": "final"
+}

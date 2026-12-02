@@ -1,0 +1,29 @@
+[[mutation]]
+id = "terminal-receiver-is-never-callable"
+misunderstanding = "A terminal resource cannot be read through an exported host getter."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retained_terminal_type"
+find = "(Resource:DeclarationId ==K Owner:DeclarationId) andBool Retained:Bool"
+replace = "false"
+
+[[mutation]]
+id = "terminal-reading-is-discarded"
+misunderstanding = "A completed getter can omit the storage required for a fresh replay."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record_terminal_storage"
+find = "Previous:List ListItem(# observedTerminal ( Completion:Int , Handle:Int , # terminalCheckpoint ( Resource:DeclarationId , Storage:Map ) ))"
+replace = "Previous:List"
+
+[[mutation]]
+id = "terminal-restore-ignores-storage-type"
+misunderstanding = "A terminal resource can be restored with any value under its declared field name."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resource_storage"
+find = "validStorage ( Storage:Map , Fields:StorageFields )"
+replace = "true"

@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "match_expression"
+text = "struct Ctx {\n    x: i64,\n}\n\nenum Thing {\n    Wow(Ctx),\n    Who,\n}\n\nenum Foo {\n    Bar(bool),\n    Baz(i64),\n    Thing(Thing),\n}\n\nfn match_foo(foo: Foo) -> i64 {\n    match foo {\n        Foo::Thing(Thing::Wow(ctx)) => {\n            ctx.x\n        },\n        Foo::Bar(b) => {\n            0\n        },\n        Foo::Baz(n) => {\n            n\n        },\n        _ => {\n            2\n        },\n    }\n}\n\nfn match_with_wildcard(foo: Foo) -> i64 {\n    match foo {\n        Foo::Bar(b) => {\n            1\n        },\n        _ => {\n            0\n        },\n    }\n}\n\nfn match_literal(x: i64) -> i64 {\n    match x {\n        42 => {\n            1\n        },\n        _ => {\n            0\n        },\n    }\n}\n\nenum Message {\n    Ping,\n    Point { x: i64, y: i64 },\n}\n\nfn match_point(msg: Message) -> i64 {\n    match msg {\n        Message::Point { x, y } => {\n            x + y\n        },\n        _ => {\n            0\n        },\n    }\n}\n\nscript fn get_bar() {\n    match_foo(Foo::Bar(true));\n}\n"
+
+[[program]]
+id = "complete"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Other => { 0 },\n        Outer::Wrap(Inner::Beta) => { 2 },\n        Outer::Wrap(Inner::Gamma) => { 3 },\n    }\n}\n"
+
+[[program]]
+id = "missing"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Other => { 0 },\n        Outer::Wrap(Inner::Beta) => { 2 },\n    }\n}\n"
+
+[[program]]
+id = "duplicate"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Other => { 0 },\n        Outer::Wrap(Inner::Beta) => { 2 },\n        Outer::Wrap(Inner::Gamma) => { 3 },\n    }\n}\n"
+
+[[program]]
+id = "partial_broad"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Wrap(_) => { 4 },\n        Outer::Other => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "broad_narrow"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(_) => { 4 },\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Other => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "partial_wildcard"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Other => { 0 },\n        _ => { 4 },\n    }\n}\n"
+
+[[program]]
+id = "complete_wildcard"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n)) => { n },\n        Outer::Other => { 0 },\n        Outer::Wrap(Inner::Beta) => { 2 },\n        Outer::Wrap(Inner::Gamma) => { 3 },\n        _ => { 4 },\n    }\n}\n"
+
+[[program]]
+id = "cartesian_complete"
+text = "enum Inner { A, B }\nenum Outer { Both(Inner, Inner), Other }\n\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Both(Inner::A, _) => { 1 },\n        Outer::Both(Inner::B, Inner::A) => { 2 },\n        Outer::Both(Inner::B, Inner::B) => { 3 },\n        Outer::Other => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "cartesian_missing"
+text = "enum Inner { A, B }\nenum Outer { Both(Inner, Inner), Other }\n\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Both(Inner::A, _) => { 1 },\n        Outer::Both(Inner::B, Inner::A) => { 2 },\n        \n        Outer::Other => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "wrong_nested_owner"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nenum Different { Alpha(i64), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Different::Alpha(n)) => { n },\n        _ => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "wrong_nested_arity"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Inner::Alpha(n,m)) => { n },\n        _ => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "structurally_equal_owner"
+text = "enum Inner { Alpha(i64), Beta, Gamma }\nenum Outer { Wrap(Inner), Other }\nenum Different { Alpha(i64), Beta, Gamma }\nfn test(value: Outer) -> i64 {\n    match value {\n        Outer::Wrap(Different::Alpha(n)) => { n },\n        _ => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "boolean_product_complete"
+text = "fn read(value: (bool, bool)) -> i64 {\n    match value {\n        (true, _) => { 1 },\n        (false, true) => { 2 },\n        (false, false) => { 3 },\n    }\n}\n"
+
+[[program]]
+id = "boolean_product_missing"
+text = "fn read(value: (bool, bool)) -> i64 {\n    match value {\n        (true, _) => { 1 },\n        (false, true) => { 2 },\n    }\n}\n"
+
+[[program]]
+id = "nested_record"
+text = "enum Inner { Header { field: i64, flagged: bool }, Rest }\nenum Envelope { Variant { inner: Inner }, Empty }\n\nfn read(value: Envelope) -> i64 {\n    match value {\n        Envelope::Variant { inner: Inner::Header { field, flagged } } => { field },\n        Envelope::Variant { inner: Inner::Rest } => { 2 },\n        Envelope::Empty => { 0 },\n    }\n}\n"
+
+[[program]]
+id = "ordered-yield-admission"
+text = "abi Continue { fn finish(); }\nabi Observation { event Value(value: i64); }\n\nenum Inner { Hit(i64), Miss }\nenum Outer { Boxed(i64, Inner), Empty }\n\nutxo Holder {\n    main fn new(boxed: bool) {\n        let candidate: Outer = if (boxed) { Outer::Boxed(77, Inner::Miss) } else { Outer::Empty };\n        let picked: i64 = match candidate {\n            Outer::Boxed(leaked, Inner::Hit(n)) => { leaked + n },\n            _ => { emit Value(1); yield(Continue); emit Value(2); 11 },\n        };\n        emit Value(picked);\n    }\n\n    impl Continue {\n        fn finish() { resume; }\n    }\n}\n\ntest \"same arm from two tags\" {\n    let first = Holder::new(true);\n    let second = Holder::new(false);\n    first.finish();\n    second.finish();\n}\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "pinned-native-nested-variant-typecheck"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"

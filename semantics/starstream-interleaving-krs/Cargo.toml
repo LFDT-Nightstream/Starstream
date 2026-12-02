@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "starstream-interleaving-krs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+
+[package.metadata.krs]
+k-namespace = "STARSTREAM-INTERLEAVING"
+
+[package.metadata.krs.definitions.token-getter]
+
+[package.metadata.krs.definitions.utxo-scan]
+cfg = ["interleaving_mode=utxo-scan"]
+
+[package.metadata.krs.definitions.token-attach]
+cfg = ["interleaving_mode=token-attach"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(interleaving_mode, values("utxo-scan", "token-attach"))'] }

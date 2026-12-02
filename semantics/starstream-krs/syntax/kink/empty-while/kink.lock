@@ -1,0 +1,228 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "spinner"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8c334c858ac63b4bf5e5f045978fbae906b72b3b65901fb0093bf669921beabf"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "parser::statement::tests::while_loop"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "acc89cbaa488b0a771bb5b1aec717edf844fc2a50d392a040c31114c1377131d"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "while-scope"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b0e3d3b8105d9f58963bcc6dfcd6de15aadf6067a2730ddbac170a58dc099b24"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "empty-loop-last"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ca7108f40a9cb21bcbb54d1966012c6a81e8bf717981aa9460f470574b1a27b5"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "empty-loop-then-tail"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "017e1d9b66aff5382dce4675c1c8e85b44a5800254e9d90ad81feff222ebafc0"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "empty-loop-before-empty-loop"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f4326823c96736a4ffbdbb4e3532f8edf21a34cd715153c974187b6e88b7d330"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "nonempty-loop-then-tail"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e8a20942d9bef60f91d99df8cbac766a0cc6f1d9140eec446c1f4459cbc28ae5"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "invalid-unbraced-loop"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6903fbbc0c368946712b5dfe4fa423bba28293704867ca8504e172b4645fc344"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "invalid-loop-missing-condition"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c815a6f5822c4c0f3f85e61a5a32c4e57a7fb267a7c1ec63129317503a6333d9"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "invalid-loop-missing-parentheses"
+view = "while-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0154555caae6548c25b9575ab9e4d87ea2e9508ecec7ec4edc55ea421bb7de04"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "spinner"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8c334c858ac63b4bf5e5f045978fbae906b72b3b65901fb0093bf669921beabf"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "parser::statement::tests::while_loop"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "acc89cbaa488b0a771bb5b1aec717edf844fc2a50d392a040c31114c1377131d"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "while-scope"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b0e3d3b8105d9f58963bcc6dfcd6de15aadf6067a2730ddbac170a58dc099b24"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "empty-loop-last"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ca7108f40a9cb21bcbb54d1966012c6a81e8bf717981aa9460f470574b1a27b5"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "empty-loop-then-tail"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "017e1d9b66aff5382dce4675c1c8e85b44a5800254e9d90ad81feff222ebafc0"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "empty-loop-before-empty-loop"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f4326823c96736a4ffbdbb4e3532f8edf21a34cd715153c974187b6e88b7d330"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "nonempty-loop-then-tail"
+view = "while-source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e8a20942d9bef60f91d99df8cbac766a0cc6f1d9140eec446c1f4459cbc28ae5"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "invalid-unbraced-loop"
+view = "while-source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "invalid-loop-missing-condition"
+view = "while-source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "invalid-loop-missing-parentheses"
+view = "while-source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-parser"
+view = "while-admission"
+required = true
+compared = 10
+agreeing = 10
+
+[[compare.view]]
+implementation = "pinned-native-ast"
+view = "while-source-ast"
+required = true
+compared = 7
+agreeing = 7

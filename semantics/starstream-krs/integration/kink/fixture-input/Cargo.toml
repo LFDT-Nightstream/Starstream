@@ -12,3 +12,69 @@ k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "6
 k-namespace = "STARSTREAM-DIAGNOSTIC-INPUT"
 
 [package.metadata.krs.definitions.main]
+
+[package.metadata.krs.definitions.source-graph]
+cfg = ["fixture_mode=source_graph"]
+
+[package.metadata.krs.definitions.checked-graph]
+cfg = ["fixture_mode=checked_graph"]
+
+[package.metadata.krs.definitions.transaction]
+cfg = ["fixture_mode=transaction"]
+
+[package.metadata.krs.definitions.tracing-invocation]
+cfg = ["fixture_mode=tracing_invocation"]
+
+[package.metadata.krs.definitions.effect-scope-walk]
+cfg = ["fixture_mode=effect_scope_walk"]
+
+[package.metadata.krs.definitions.effect-values]
+cfg = ["fixture_mode=effect_values"]
+
+[package.metadata.krs.definitions.coordinator-calls]
+cfg = ["fixture_mode=coordinator_calls"]
+
+[package.metadata.krs.definitions.token-replay]
+cfg = ["fixture_mode=token_replay"]
+
+[package.metadata.krs.definitions.loaded-token-replay]
+cfg = ["fixture_mode=loaded_token_replay"]
+
+[package.metadata.krs.definitions.loaded-token-transfer]
+cfg = ["fixture_mode=loaded_token_transfer"]
+
+[package.metadata.krs.definitions.mixed-token-replay]
+cfg = ["fixture_mode=mixed_token_replay"]
+
+[package.metadata.krs.definitions.token-callbacks]
+cfg = ["fixture_mode=token_callbacks"]
+
+[package.metadata.krs.definitions.signer-binding]
+cfg = ["fixture_mode=signer_binding"]
+
+[package.metadata.krs.definitions.constructor-identity]
+cfg = ["fixture_mode=constructor_identity"]
+
+[package.metadata.krs.definitions.token-finalization]
+cfg = ["fixture_mode=token_finalization"]
+
+[package.metadata.krs.definitions.signer-token-statement]
+cfg = ["fixture_mode=signer_token_statement"]
+
+[package.metadata.krs.definitions.token-bindings]
+cfg = ["fixture_mode=token_bindings"]
+
+[package.metadata.krs.definitions.input-setter-kinds]
+cfg = ["fixture_mode=input_setter_kinds"]
+
+[package.metadata.krs.definitions.checker-snapshot]
+cfg = ["fixture_mode=checker_snapshot"]
+
+[package.metadata.krs.definitions.module-diagnostics]
+cfg = ["fixture_mode=module_diagnostics"]
+
+[package.metadata.krs.definitions.module-recovery]
+cfg = ["fixture_mode=module_diagnostics", "module_recovery"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fixture_mode, values("source_graph", "checked_graph", "transaction", "tracing_invocation", "effect_scope_walk", "effect_values", "coordinator_calls", "token_replay", "loaded_token_replay", "loaded_token_transfer", "mixed_token_replay", "token_callbacks", "signer_binding", "constructor_identity", "token_finalization", "signer_token_statement", "token_bindings", "input_setter_kinds", "module_diagnostics", "checker_snapshot"))', 'cfg(module_recovery)'] }

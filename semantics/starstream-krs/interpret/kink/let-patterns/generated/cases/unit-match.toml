@@ -1,0 +1,16 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/let_patterns.rs::unit_pattern_matches"
+
+[inputs]
+PGM = { "$data-file" = "../unit_pattern_matches.checked.json" }
+ENTRY = "unit-pattern-matches.star"
+ACTIONS = [{ CallExport = { name = "unit_match", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+guest_outcome = { Returned = { ty = "I64", value = 42, resources = {} } }

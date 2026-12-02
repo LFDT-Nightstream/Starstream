@@ -4,3 +4,4 @@ PGM = { GetContract = { digest = { "$hex" = "e3b0c44298fc1c149afbf4c8996fb92427a
 [expect]
 halt = "stuck"
 class = "refused"
+compare = []

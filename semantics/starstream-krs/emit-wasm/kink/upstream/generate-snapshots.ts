@@ -74,7 +74,7 @@ function observedTest(body: string, outcome: string) {
 }
 
 const emissions: string[] = [];
-const astPrograms: string[] = [];
+const astPrograms: { id: string; file: string }[] = [];
 const graphPrograms: string[] = [];
 const diagnostics: string[] = [];
 const typePrograms: string[] = [];
@@ -134,7 +134,7 @@ for (const fixture of fixtures) {
   }
   if (ast !== undefined) {
     observed.push("native-ast-snapshot");
-    astPrograms.push(`[[program]]\nid = "${caseId}"\nfile = "${mainFile}"`);
+    astPrograms.push({ id: caseId, file: mainFile });
     await writeSnapshot(syntaxCorpus, "native-ast", caseId, { cells: { ast }, end: "final" });
   }
   if (inference !== undefined && typedAst !== undefined) {
@@ -269,8 +269,9 @@ command = ["../../../target/debug/starstream-native-oracle", "--module-typecheck
 given = "inputs"
 views = [{ projection = "native-typecheck", required = true }]
 `);
-await Bun.write(join(syntaxCorpus, "FLOW.toml"), `${header.replace("starstream-diagnostic-input", "starstream-syntax")}
-${astPrograms.join("\n\n")}
+const syntaxHeader = header.replace("starstream-diagnostic-input", "starstream-syntax");
+await Bun.write(join(syntaxCorpus, "FLOW.toml"), `${syntaxHeader.replace('definition = "main"', 'definition = "snapshot-input"')}
+${astPrograms.map(({ id, file }) => `[[program]]\nid = ${JSON.stringify(id)}\ntext = "read-source"\ninputs = { source = { "$file" = ${JSON.stringify(file)} } }`).join("\n\n")}
 
 [[projection]]
 name = "native-ast"
@@ -281,7 +282,24 @@ relation = "snapshot"
 name = "starstream-native-parser"
 command = ["../../../target/debug/starstream-native-oracle", "--parse-program-snapshot"]
 given = "inputs"
+omits = ["k", "request", "source"]
 views = [{ projection = "native-ast", required = true }]
+`);
+const syntaxAcceptance = join(syntaxCorpus, "acceptance");
+await mkdir(syntaxAcceptance, { recursive: true });
+await Bun.write(join(syntaxAcceptance, "FLOW.toml"), `${syntaxHeader.replace('definition = "main"', 'definition = "parse"').replace('root = "../../../../.."', 'root = "../../../../../.."')}
+${astPrograms.map(({ id, file }) => `[[program]]\nid = ${JSON.stringify(id)}\nfile = ${JSON.stringify(file)}`).join("\n\n")}
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[implementation]]
+name = "starstream-native-parser"
+command = ["../../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "acceptance", required = true }]
 `);
 await Bun.write(join(graphCorpus, "FLOW.toml"), `${header}
 ${graphPrograms.join("\n\n")}

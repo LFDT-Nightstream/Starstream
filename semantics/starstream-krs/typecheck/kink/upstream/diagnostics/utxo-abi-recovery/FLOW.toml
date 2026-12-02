@@ -1,0 +1,51 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "inputs/utxo_impl_abi_err.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star" }, entry_path = "utxo_impl_abi_err.star" }
+
+[[program]]
+id = "inputs/utxo_impl_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star" }, entry_path = "utxo_impl_abi.star" }
+
+[[program]]
+id = "first-per-declaration"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/utxo-abi-recovery/fixtures/first-per-declaration.star" }, entry_path = "first-per-declaration.star" }
+
+[[program]]
+id = "empty-marker-implementation"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/utxo-abi-recovery/fixtures/empty-marker-implementation.star" }, entry_path = "empty-marker-implementation.star" }
+
+[[projection]]
+name = "utxo-abi-diagnostic-order"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-utxo-abi-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "utxo-abi-diagnostic-order", required = false }]
+
+[[implementation]]
+name = "pinned-native-utxo-abi-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "utxo-abi-diagnostic-order", required = false }]
+
+[[check]]
+name = "utxo-abi-ordered-checker-recovery"
+projection = "utxo-abi-diagnostic-order"
+subjects = ["krs-utxo-abi-checker", "pinned-native-utxo-abi-checker"]

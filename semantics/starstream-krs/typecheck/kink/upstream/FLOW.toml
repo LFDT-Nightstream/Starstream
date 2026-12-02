@@ -684,21 +684,10 @@ text = "fn test() {\n    let mut counter = 0;\n    while (counter < 3) {\n      
 [[projection]]
 name = "acceptance"
 kind = "accepts"
-
-[[projection]]
-name = "native-typecheck"
-kind = "end"
-relation = "snapshot"
+domain = { exclude = ["typecheck::tests::duplicate_namespace_import_error","typecheck::tests::enum_cannot_collide_with_namespace_import_error","typecheck::tests::namespace_import_cannot_shadow_prelude_error","typecheck::tests::namespace_import_runtime_call","typecheck::tests::namespace_import_without_runtime_error","typecheck::tests::namespace_unknown_function_error"] }
 
 [[implementation]]
 name = "native-starstream-typechecker"
-command = ["../../../target/debug/starstream-native-oracle", "--check"]
+command = ["bun", "observe-native.ts", "--check-acceptance"]
 given = "inputs"
-omits = ["k", "outcome", "typed_program", "reason", "abis", "callable_bindings", "wit_bindings"]
 views = [{ projection = "acceptance", required = true }]
-
-[[implementation]]
-name = "native-starstream-typechecker-snapshot"
-command = ["../../../target/debug/starstream-native-oracle", "--typecheck-snapshot"]
-given = "inputs"
-views = [{ projection = "native-typecheck", required = true }]

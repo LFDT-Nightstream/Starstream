@@ -1,0 +1,38 @@
+[[pattern]]
+id = "nested-effect-handler-returns-to-embedded-test"
+programs = ["generated/handler-search.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("effect-handler-boundaries.star", 1)),
+    # declaredAbiEvent ("effect-handler-boundaries.star", "Effects", "Log"), ListItem(10)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "embedded-test-handler-overflow-traps"
+programs = ["generated/handler-overflow.toml"]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>'
+
+[[pattern]]
+id = "embedded-test-effect-after-scope-exit-is-unhandled"
+programs = ["generated/effect-after-scope-pop.toml"]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped ("unhandled-effect") </guestOutcome>'
+
+[[pattern]]
+id = "embedded-test-without-handler-reports-unhandled-effect"
+programs = ["generated/unhandled-effect.toml"]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped ("unhandled-effect") </guestOutcome>'
+
+[[pattern]]
+id = "parameterized-handler-result-reaches-resumed-event"
+programs = ["generated/raise-parameter-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("effect_raise_params.star", 0)),
+    # declaredAbiEvent ("effect_raise_params.star", "Foo", "Log"), ListItem(1)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("effect_raise_params.star", 0)),
+    # declaredAbiEvent ("effect_raise_params.star", "Foo", "Log"), ListItem(65)))
+</applicationEvents>
+'''

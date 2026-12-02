@@ -1,0 +1,19 @@
+[[mutation]]
+id = "empty-body-becomes-unit-tail"
+misunderstanding = "Empty braces supply an explicit unit expression."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--empty_callable_body"
+find = "emptyTail ( # tailReturns ( Result:ValueType , Mode:BodyMode ) )"
+replace = 'planBody ( ( ) , # tailReturns ( Result:ValueType , Mode:BodyMode ) , # scope ( .Map , .Set ) , #token("1","Int")::Int )'
+
+[[mutation]]
+id = "empty-unit-body-requires-return"
+misunderstanding = "An empty body needs an explicit return even when the result is unit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--empty_callable_body"
+find = "emptyTail ( # tailReturns ( Result:ValueType , Mode:BodyMode ) )"
+replace = '# planError ( #token("\"missing-return\"","String")::String )'

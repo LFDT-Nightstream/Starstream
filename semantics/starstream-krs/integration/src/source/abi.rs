@@ -1,24 +1,56 @@
 //! Collect ABI declarations and check resource method signatures.
 
 use super::utxo::{ElaborateMethod, Functions, JoinMembers, MethodEntry, ResourceEntries};
-use super::{Annotated, IdentifierText, SourceIdentifier};
+use super::{Annotated, IdentifierText};
 use crate::image::{AggregateType, Capabilities, Capability, Instruction, ValueType};
-use crate::source::elaborate::{Binding, ResolvedCode};
+use crate::source::elaborate::{Binding, BindingName, ResolvedCode};
 use k::builtin::{Map, kequal, map};
+use starstream_syntax::SourceIdentifier;
 use starstream_syntax::abi::{
     AbiImplementations, AbiSignatures, Implementation, ImplementationList,
     Signature, SignatureList,
 };
 
-pub use starstream_typecheck::abi::{
-    CollectAbis, DeclareSignatures, ImplementationSignatures, ImplementedAbis,
-};
+pub use starstream_typecheck::abi::{CollectAbis, ImplementedAbis};
+
+// The legacy image accepts nullary ABI methods and compares their declared result types.
+#[k::function(partial, internal)]
+pub fn DeclareSignatures(
+    methods: k::Term<AbiSignatures>,
+    signatures: k::Term<Map<SourceIdentifier, ValueType>>,
+) -> k::Term<Map<SourceIdentifier, ValueType>>;
+
+k::equations! {
+    for DeclareSignatures;
+    more_signatures: (SignatureList::More(head, tail), seen) =>
+        DeclareSignatures(tail, DeclareSignatures(head, seen));
+    unit_signature: (Signature::Unit(name), seen) => map::update(seen, name, AggregateType::Unit());
+    value_signature: (Signature::Value(name, ty), seen) => map::update(seen, name, Annotated(ty));
+}
+
+#[k::function(partial, internal)]
+pub fn ImplementationSignatures(
+    methods: k::Term<AbiImplementations>,
+    signatures: k::Term<Map<SourceIdentifier, ValueType>>,
+) -> k::Term<Map<SourceIdentifier, ValueType>>;
+
+k::equations! {
+    for ImplementationSignatures;
+    more_implementation_signatures: (ImplementationList::More(head, tail), seen) =>
+        ImplementationSignatures(tail, ImplementationSignatures(head, seen));
+    unit_implementation: (Implementation::UnitBody(name, _), seen) =>
+        map::update(seen, name, AggregateType::Unit());
+    empty_implementation: (Implementation::EmptyBody(name), seen) =>
+        map::update(seen, name, AggregateType::Unit());
+    value_implementation: (Implementation::ValueBody(name, ty, _), seen) =>
+        map::update(seen, name, Annotated(ty));
+}
 
 #[k::function(partial, internal)]
 pub fn ElaborateImplementation(
     declared: k::Term<AbiSignatures>,
     methods: k::Term<AbiImplementations>,
-    bindings: k::Term<Map<SourceIdentifier, Binding>>,
+    bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<ResourceEntries> {
     if kequal::eq(
         DeclareSignatures(declared, map::empty()),
@@ -33,7 +65,7 @@ pub fn ElaborateImplementation(
 #[k::function(partial, internal)]
 pub fn ElaborateAbiBodies(
     methods: k::Term<AbiImplementations>,
-    bindings: k::Term<Map<SourceIdentifier, Binding>>,
+    bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<ResourceEntries>;
 
 k::equations! {

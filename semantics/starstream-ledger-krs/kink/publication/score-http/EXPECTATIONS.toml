@@ -1,0 +1,43 @@
+[[pattern]]
+id = "score-publication-fee-failure-advances-the-account-nonce"
+programs = ["cases/fee-refusal.toml"]
+pattern = '''
+<result> # publicationInsufficientBalance(10021, 9021) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(1, 9021) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "the-exact-score-retry-refuses-the-consumed-account-nonce"
+programs = ["cases/same-nonce-retry.toml"]
+pattern = '''
+<result> # publicationNonceTooLow(1, 1) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(1, 9021) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "the-topped-up-score-account-publishes-at-the-exact-fee"
+programs = ["cases/exact-fee-publish.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes, ListItem(# rpcUtxoInterface("score-progress", _:List))) </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 0) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 9021)) ListItem(fundAccountAction(Publisher, 2, 1000)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "unfunded-score-publication-preserves-account-and-component-absence"
+programs = ["cases/unfunded-score.toml"]
+pattern = '''
+<result> # publicationAccountNotFound(Publisher:Bytes) </result>
+<publisher> Publisher </publisher>
+<accounts> .Map </accounts>
+<contracts> .Map </contracts>
+<blocks> .List </blocks>
+'''

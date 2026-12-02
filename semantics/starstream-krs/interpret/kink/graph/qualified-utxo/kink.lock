@@ -1,0 +1,250 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-utxo-named"
+program = "cases/named.toml"
+view = "imported-utxo-events-named"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "13bcebe180135201b55c439466a940e97a620734ce5c488554d8d781be3d3105"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-named"
+program = "cases/namespace.toml"
+view = "imported-utxo-events-named"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-named"
+program = "cases/parameterized.toml"
+view = "imported-utxo-events-named"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-named"
+program = "cases/two-owners.toml"
+view = "imported-utxo-events-named"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-namespace"
+program = "cases/named.toml"
+view = "imported-utxo-events-namespace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-namespace"
+program = "cases/namespace.toml"
+view = "imported-utxo-events-namespace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "13bcebe180135201b55c439466a940e97a620734ce5c488554d8d781be3d3105"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-namespace"
+program = "cases/parameterized.toml"
+view = "imported-utxo-events-namespace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-namespace"
+program = "cases/two-owners.toml"
+view = "imported-utxo-events-namespace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-parameterized"
+program = "cases/named.toml"
+view = "imported-utxo-events-parameterized"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-parameterized"
+program = "cases/namespace.toml"
+view = "imported-utxo-events-parameterized"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-parameterized"
+program = "cases/parameterized.toml"
+view = "imported-utxo-events-parameterized"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2fc3e7a541bc1d7384db7cf72cce0db2ea89cb825122c2245d212a1b2ea90c62"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-parameterized"
+program = "cases/two-owners.toml"
+view = "imported-utxo-events-parameterized"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-two-owners"
+program = "cases/named.toml"
+view = "native-duplicate-utxo-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-two-owners"
+program = "cases/namespace.toml"
+view = "native-duplicate-utxo-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-two-owners"
+program = "cases/parameterized.toml"
+view = "native-duplicate-utxo-interface"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-two-owners"
+program = "cases/two-owners.toml"
+view = "native-duplicate-utxo-interface"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c7a537a6698df4c38b171ccb33d8303025bca863f579b56471b080c4afc8f4aa"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-utxo-named"
+view = "imported-utxo-events-named"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "pinned-native-utxo-namespace"
+view = "imported-utxo-events-namespace"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "pinned-native-utxo-parameterized"
+view = "imported-utxo-events-parameterized"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "pinned-native-utxo-two-owners"
+view = "native-duplicate-utxo-interface"
+required = true
+compared = 1
+agreeing = 1
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-duplicate-utxo-interface"
+implementation = "pinned-native-utxo-two-owners"
+equal = 1
+different = 0
+pending = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "named-call-keeps-remote-owner"
+status = "hit"
+witness = "cases/named.toml"
+
+[[query.pattern]]
+id = "namespace-call-keeps-remote-owner"
+status = "hit"
+witness = "cases/named.toml"
+
+[[query.pattern]]
+id = "namespace-arguments-keep-remote-owner"
+status = "hit"
+witness = "cases/parameterized.toml"
+
+[[query.pattern]]
+id = "separate-namespaces-preserve-resource-ownership"
+status = "hit"
+witness = "cases/two-owners.toml"

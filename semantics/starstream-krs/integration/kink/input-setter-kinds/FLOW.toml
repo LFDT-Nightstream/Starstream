@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "input-setter-kinds" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/input-setters-correct-kinds"
+text = "run-test"
+inputs = { source = { "$file" = "holder-and-token.star" }, utxo = "Holder", token = "MyToken" }
+
+[[program]]
+id = "proving/input-setter-utxo-in-token-slot"
+text = "run-test"
+inputs = { source = { "$file" = "holder-and-token.star" }, utxo = "Holder", token = "Holder" }
+
+[[program]]
+id = "proving/input-setter-token-in-utxo-slot"
+text = "run-test"
+inputs = { source = { "$file" = "holder-and-token.star" }, utxo = "MyToken", token = "MyToken" }
+
+[[projection]]
+name = "native-input-setter-kinds"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "input-setter-kinds"
+kind = "end"
+compare = ["admission"]
+
+[[implementation]]
+name = "native-input-setter-kinds"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--input-setter-kinds"]
+given = "inputs"
+omits = ["k", "operation", "source", "utxo", "token"]
+views = [
+  { projection = "native-input-setter-kinds", required = true },
+  { projection = "input-setter-kinds", required = false },
+]
+
+[[implementation]]
+name = "krs-input-setter-kinds"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "utxo", "token"]
+views = [{ projection = "input-setter-kinds", required = false }]
+
+[[check]]
+name = "input-preparation-validates-setter-kinds"
+projection = "input-setter-kinds"
+subjects = ["native-input-setter-kinds", "krs-input-setter-kinds"]

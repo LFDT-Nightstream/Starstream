@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0049 (https://starstream.nightstream.dev/errors/E0049)\n\n  x only one method call is allowed on narrowed variable `x` (ABI `A`)\n   ,-[/fixture/different-abi-shadow-debits-outer.star:3:85]\n 2 | abi A { fn foo() -> i64; fn bar(x: i64); }\n 3 | fn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); if y is B { let x = y; x.baz(); } } }\n   :                                                     ^^^|^^^                         ^^^^^^^\n   :                                                        `-- first method call here\n   `----",
+  "refused": {
+    "end": "crate::module_graph::reject",
+    "reason": "linear-abi-method-use"
+  }
+}

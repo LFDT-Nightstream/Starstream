@@ -1,0 +1,91 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::match_unit_exhaustive"
+text = "fn alone() -> i64 {\n    match () {\n        () => {\n            1\n        },\n    }\n}\n\nfn in_tuple(b: bool) -> i64 {\n    match (b, ()) {\n        (true, ()) => {\n            1\n        },\n        (false, ()) => {\n            0\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_tuple_of_bools_exhaustive"
+text = "fn test(pair: (bool, bool)) -> i64 {\n    match pair {\n        (true, _) => {\n            1\n        },\n        (false, _) => {\n            0\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_tuple_of_bools_non_exhaustive"
+text = "fn test(pair: (bool, bool)) -> i64 {\n    match pair {\n        (true, true) => {\n            1\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::match_unit_then_wildcard_unreachable_error"
+text = "fn test() -> i64 {\n    match () {\n        () => {\n            1\n        },\n        _ => {\n            0\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::nested_tuple_pattern_binds_inner_types"
+text = "fn test(value: ((i64, bool), i64) ) -> i64 {\n    match value {\n        ((n, flag), m) => {\n            if (flag) {\n                n\n            } else {\n                m\n            }\n        },\n    }\n}\n"
+
+[[program]]
+id = "control/unit-alone"
+text = "fn alone() -> i64 { match () { () => { 1 }, } }\n"
+
+[[program]]
+id = "control/bool-unit-expression"
+text = "fn pick(value: bool) -> i64 { match (value, ()) { (true, ()) => { 1 }, (false, ()) => { 0 }, } }\n"
+
+[[program]]
+id = "control/bindings-and-literal"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, second) => { if (second) { 4 } else { 2 } }, (false, _) => { 0 }, } }\n"
+
+[[program]]
+id = "control/match-arm-local-shadows-binding"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, second) => { let second = 7; second }, (false, _) => { 0 }, } }\n"
+
+[[program]]
+id = "control/unreachable-product-arm"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, _) => { 1 }, (true, false) => { 2 }, (false, _) => { 0 }, } }\n"
+
+[[program]]
+id = "control/unreachable-after-union"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, true) => { 1 }, (true, false) => { 2 }, (true, _) => { 3 }, (false, _) => { 0 }, } }\n"
+
+[[program]]
+id = "control/overlap-then-remainder"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, _) => { 1 }, (_, true) => { 2 }, (false, false) => { 0 }, } }\n"
+
+[[program]]
+id = "control/wildcard-after-full-coverage"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, _) => { 1 }, (false, _) => { 0 }, _ => { 2 }, } }\n"
+
+[[program]]
+id = "control/type-before-coverage"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { ((), _) => { 1 }, } }\n"
+
+[[program]]
+id = "control/arity-before-coverage"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, _, _) => { 1 }, } }\n"
+
+[[program]]
+id = "control/nested-boolean-expression"
+text = "fn pick(a: bool, b: bool) -> i64 { match ((a, ()), b) { ((true, ()), _) => { 1 }, ((false, ()), true) => { 2 }, ((false, ()), false) => { 0 }, } }\n"
+
+[[program]]
+id = "control/wide-wildcards"
+text = "fn pick(value: (bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool)) -> i64 { match value { (true, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => { 1 }, (false, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => { 0 }, } }\n"
+
+[[program]]
+id = "control/known-prefix-leaves-suffix"
+text = "fn pick(value: (bool, bool)) -> i64 { match value { (true, _) => { 1 }, (false, true) => { 2 }, } }\n"
+
+[[program]]
+id = "control/separate-nested-positions"
+text = "fn pick(value: ((bool, bool), (bool, bool))) -> i64 { match value { ((true, _), (false, _)) => { 1 }, _ => { 0 }, } }\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

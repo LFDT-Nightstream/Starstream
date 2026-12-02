@@ -1,0 +1,18 @@
+{
+  "$map": [
+    [
+      {"$hex": "542f48bc1384e3b547cdcbbe61fa6b882d8c5b422f2067d5767d61b0233ce343"},
+      {"Contents": {
+        "inputs": [],
+        "outputs": [],
+        "events": [
+          {"Event": {"abi": "journal", "name": "first", "payload": {"$hex": "09"}}},
+          {"Event": {"abi": "journal", "name": "second", "payload": {"$hex": "04"}}},
+          {"Event": {"abi": "journal", "name": "first", "payload": {"$hex": "09"}}}
+        ],
+        "nonces": {"$map": [[{"$hex": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12"}, 1]]},
+        "required_signers": []
+      }}
+    ]
+  ]
+}

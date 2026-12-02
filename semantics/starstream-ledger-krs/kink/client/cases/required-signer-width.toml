@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Assemble = { inputs = [], outcome = { Returned = { outputs = [], events = [] } } } }
+REQUIRED_SIGNERS = [0, { "$int" = "18446744073709551615" }]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction"
+reason = "All u64 signer IDs survive the host-to-decoded-transaction boundary exactly."

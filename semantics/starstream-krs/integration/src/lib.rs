@@ -26,7 +26,7 @@ use k::builtin::string;
 #[cfg(not(starstream_mode = "check"))]
 use k::builtin::{Bool, Bytes, Int, List, Map, bytes, map};
 #[cfg(not(starstream_mode = "check"))]
-use starstream_interpret::guest::{Guest, Host, Resources};
+use starstream_interpret::guest::{Guest, Host, Resources, Trace};
 #[cfg(not(starstream_mode = "check"))]
 use starstream_interpret::host::{self, HostReply};
 #[cfg(not(starstream_mode = "check"))]
@@ -68,13 +68,14 @@ impl Machine {
         #[k::config_var(name = "PGM", main)] pgm: RuntimeInput,
         #[k::config_var(name = "CHECK_OVERFLOWS", default = true)] check_overflows: Bool,
         #[k::config_var(name = "ACTIONS", default = [])] actions: List<Action>,
-        #[k::config_var(name = "HOST_REPLIES", default = [])] replies: List<HostReply>,
+        #[k::config_var(name = "HOST_REPLIES", default = [])] host_replies: List<HostReply>,
         // KINK sends the source fixture to the native implementation. Execution
         // here starts from the independently supplied resolved image.
         #[k::config_var(name = "SOURCE", default = bytes::empty())] source: Bytes,
     ) -> Self {
         Self {
             guest: Guest {
+                effect_scopes: [],
                 k: k::k![input::Start::Load(pgm), driver::Control::Dispatch()],
                 image: Image::Functions(
                     image::Entries::End(),
@@ -83,15 +84,18 @@ impl Machine {
                 ),
                 checked: check_overflows,
                 host: Host { host_status: host::Status::Idle(), next_request_id: 0 },
+                trace: Trace { next_call_instance: 0, instance_events: [], application_events: [] },
                 resources: Resources {
                     instances: map::empty(),
                     next_identity: 0,
+                    tokens: map::empty(),
+                    next_token_index: 0,
                 },
             },
             driver: Driver {
                 reference_source: source,
                 pending: actions,
-                host_replies: replies,
+                host_replies,
                 handles: map::empty(),
                 snapshots: map::empty(),
             },

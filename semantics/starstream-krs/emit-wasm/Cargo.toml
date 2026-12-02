@@ -8,6 +8,17 @@ publish = false
 k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
 starstream-typed-ast = { path = "../typed-ast" }
 starstream-syntax = { path = "../syntax" }
+wat = { version = "=1.263.0", optional = true }
+wit-component = { version = "=0.263.0", optional = true }
+wit-parser = { version = "=0.263.0", optional = true }
+
+[features]
+component-tools = ["dep:wat", "dep:wit-component", "dep:wit-parser"]
+
+[[bin]]
+name = "starstream-package-component"
+path = "src/bin/package-component.rs"
+required-features = ["component-tools"]
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-EMIT-WASM"

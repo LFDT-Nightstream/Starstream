@@ -1,0 +1,79 @@
+[[mutation]]
+id = "checked-overflow-wraps"
+misunderstanding = "Checked arithmetic may return the narrowed value when the exact result exceeds the width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "checked_overflow"
+find = "=> # integerTrap"
+replace = "=> integerResult ( Value:Int , Width:IntegerType , false )"
+
+[[mutation]]
+id = "unchecked-skips-narrowing"
+misunderstanding = "Unchecked arithmetic can return its unbounded calculation directly."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wrapping_result"
+find = "# value ( minimum ( Width:IntegerType ) +Int ((Value:Int -Int minimum ( Width:IntegerType )) modInt modulus ( Width:IntegerType )) )"
+replace = "# value ( Value:Int )"
+
+[[mutation]]
+id = "negative-divisor-uses-euclidean-quotient"
+misunderstanding = "Euclidean integer division always yields the required floor quotient."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "floor_quotient_1"
+find = '(Lhs:Int divInt Rhs:Int) -Int #token("1","Int")::Int'
+replace = "Lhs:Int divInt Rhs:Int"
+
+[[mutation]]
+id = "negative-divisor-uses-euclidean-remainder"
+misunderstanding = "Euclidean remainder has the required sign even when the divisor is negative."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--remainder"
+find = "Lhs:Int -Int (floorQuotient ( Lhs:Int , Rhs:Int ) *Int Rhs:Int)"
+replace = "Lhs:Int modInt Rhs:Int"
+
+[[mutation]]
+id = "native-minimum-quotient-wraps"
+misunderstanding = "The widest negative dividend divided by minus one returns its minimum value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "native_division_overflow"
+find = "=> # integerTrap"
+replace = "=> # value ( Lhs:Int )"
+
+[[mutation]]
+id = "multiplication-adds-operands"
+misunderstanding = "Multiplication combines its operands using addition."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "multiplication"
+find = "Lhs:Int *Int Rhs:Int"
+replace = "Lhs:Int +Int Rhs:Int"
+
+[[mutation]]
+id = "discard-skips-operand"
+misunderstanding = "An unused expression can be discarded without evaluating it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "evaluate-discarded-value"
+find = "# resolveOperand ( Receiver:Receiver , Operand:Operand , # discardThen ( Next:Code ) , Activation:Activation )"
+replace = "# execute ( Receiver:Receiver , Next:Code , Activation:Activation )"
+
+[[mutation]]
+id = "zero-divisor-returns-zero"
+misunderstanding = "Division by zero returns zero and execution continues."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "division_by_zero"
+find = "=> # integerTrap"
+replace = '=> # value ( #token("0","Int")::Int )'

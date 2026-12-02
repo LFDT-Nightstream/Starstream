@@ -1,0 +1,124 @@
+schema = 1
+definition = "starstream-syntax:parse"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+emitted_k_sha256 = "c144b3195899fd558c15506c6b7188c37e9e88f1e70aaefac61eddd490a61095"
+shared_definition_corpora = ["../lexing", "../formal-lists", "../abis-effects", "../imports"]
+
+[baseline]
+programs = 26
+native_acceptance_equal = 26
+native_ast_equal = 14
+tier1_covered = 9
+tier1_open = 294
+indexed_token_mutation = "survived"
+token_burn_mutation = "unknown: unsupported-claims"
+omit_cases = [
+  "token-upstream-mint",
+  "token-upstream-mint-burn",
+  "token-upstream-attach",
+  "token-storage-lifecycle-order-fz-0813280c",
+]
+
+[selected_utxo_mutation_run]
+programs = ["utxo-storage-between-members", "utxo-repeated-empty-storage", "utxo-storage-after-abi"]
+mutations_killed = 3
+baseline_live = 3
+baseline_reused = 8
+
+[selected_final_mutation_run]
+programs = [
+  "utxo-storage-between-members",
+  "utxo-repeated-empty-storage",
+  "utxo-storage-after-abi",
+  "token-upstream-mint",
+  "token-upstream-mint-burn",
+]
+mutations_killed = 5
+baseline_live = 5
+baseline_reused = 9
+
+[observed]
+programs = 30
+native_acceptance_equal = 30
+native_ast_equal = 18
+parse_rejections_equal = 12
+native_utxo_snapshots_equal = 5
+original_token_snapshot_inputs_with_direct_ast = 3
+tier1_covered = 13
+tier1_open = 290
+guard_flips_unreached = 2
+pattern_claims_held = 2
+mutations_killed = 5
+mutations_survived = 0
+mutations_unknown = 0
+lock_sha256 = "9e4de5c5caaa695520b03f0dcedad91dd478798209bab7a81abbc945ea11d62b"
+native_utxo_lock_sha256 = "3d72c653acda4ce9b09a70a438f0909ba820993a913b98406f4f82fdd9e61ebd"
+
+[raw_utxo_snapshot_peers]
+storage-between-members = "utxo-storage-between-members"
+storage-after-members = "utxo-storage-after-members"
+storage-after-abi = "utxo-storage-after-abi"
+repeated-storage-interleaved = "utxo-repeated-storage-interleaved"
+repeated-field-spelling = "utxo-repeated-field-spelling"
+
+[[witness]]
+id = "utxo-storage-between-members"
+mutations = ["utxo-nonempty-storage-keyword-changes"]
+kill_direction = "mutant-rejects"
+recorded_killer = "utxo-leading-storage"
+pattern = "utxo-storage-between-constructor-and-public-method"
+
+[[witness]]
+id = "utxo-repeated-empty-storage"
+mutations = ["utxo-empty-storage-uses-parentheses"]
+kill_direction = "mutant-rejects"
+recorded_killer = "utxo-empty-storage-only"
+
+[[witness]]
+id = "utxo-storage-after-abi"
+mutations = ["utxo-abi-member-keyword-changes"]
+kill_direction = "mutant-rejects"
+
+[[witness]]
+id = "token-upstream-mint"
+source = "starstream-to-wasm/tests/inputs/token_mint.star"
+native_snapshot = "../wasm-upstream/snapshots/native-ast/inputs/token_mint.star.json"
+mutations = ["indexed-token-field-is-const"]
+kill_direction = "mutant-rejects"
+new_coverage = ["syntax:crate::token::Token::Token"]
+
+[[witness]]
+id = "token-upstream-mint-burn"
+source = "starstream-to-wasm/tests/inputs/token_mint_burn.star"
+native_snapshot = "../wasm-upstream/snapshots/native-ast/inputs/token_mint_burn.star.json"
+mutations = ["token-burn-marker-takes-colon"]
+kill_direction = "mutant-rejects"
+new_coverage = ["syntax:crate::Declaration::UnitScriptWithoutParameters"]
+
+[[witness]]
+id = "token-upstream-attach"
+source = "starstream-to-wasm/tests/inputs/token_attach.star"
+native_snapshot = "../wasm-upstream/snapshots/native-ast/inputs/token_attach.star.json"
+new_coverage = [
+  "syntax:crate::Declaration::UnitScript",
+  "syntax:crate::test::TestDeclaration::NamedTest",
+]
+
+[[witness]]
+id = "token-storage-lifecycle-order-fz-0813280c"
+template = "token-storage-lifecycle-order"
+pattern = "token-storage-between-helper-mint-and-burn"
+seed = 0
+cases = 8
+confirmed = "hit"
+
+[open]
+duplicate_checked_storage = "../../../typecheck/kink/ordered-utxo/README.md"
+nested_productions = [
+  "syntax:crate::utxo::Member::Storage",
+  "syntax:crate::token::Field::IndexedTokenField",
+  "syntax:crate::token::Part::Burn",
+  "syntax:crate::token::Part::EmptyTokenStorage",
+]
+radix_guard_flips = "The two radix-decoder guards are outside the tested source-to-AST execution paths."

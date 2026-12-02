@@ -1,0 +1,359 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "alias-bypass"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "649baf718a0a84d5ca3b2cd08eef897908d22fcde665a41e239c72cd7cd1fceb"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "alias-bypass"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "649baf718a0a84d5ca3b2cd08eef897908d22fcde665a41e239c72cd7cd1fceb"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "alias-chain"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "197de651b3c6bf2c2f6e21b7785a4b2f9036f56c7864c1c6f329fb1cc9b68d9b"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "alias-chain"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "197de651b3c6bf2c2f6e21b7785a4b2f9036f56c7864c1c6f329fb1cc9b68d9b"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "explicit-abi-alias-type"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8ebf2767893784ce577aa7471a5b6bc1b39c0dbc546f9ba4b9444e3b25cb8a28"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "explicit-abi-alias-type"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8ebf2767893784ce577aa7471a5b6bc1b39c0dbc546f9ba4b9444e3b25cb8a28"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "copy-capability-to-local"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "78b4a111fb70b002f573e37a5d027c4f405f9ad1d8be16d716c40237d189b007"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "copy-capability-to-local"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78b4a111fb70b002f573e37a5d027c4f405f9ad1d8be16d716c40237d189b007"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-typed-parameter"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "177e4dd073b5eb50014005544c1fac083a94f2165a9f2b01a57e2ac9be9785c2"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-typed-parameter"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "177e4dd073b5eb50014005544c1fac083a94f2165a9f2b01a57e2ac9be9785c2"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-typed-return"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "51074160af21d17f9e23e4256bc50208b281342e7b6b4410531f9d713e08deca"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-typed-return"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "51074160af21d17f9e23e4256bc50208b281342e7b6b4410531f9d713e08deca"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "if_is_linear_violation_error"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "a90146731dfc8f02ef801fd474883433a0b166966d7524bc5cccf560fe399276"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "if_is_linear_violation_error"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a90146731dfc8f02ef801fd474883433a0b166966d7524bc5cccf560fe399276"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "grouped"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bd623328b8770edb48de5ce9044a965d32972b7a5774100d5aeedcfe972ab0b"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "grouped"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2bd623328b8770edb48de5ce9044a965d32972b7a5774100d5aeedcfe972ab0b"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "missing_second_method"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "4ac76b0f0ade9e82f3e2f81cce8f1752e3bfbebb1bf9472cdce975999236e092"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "missing_second_method"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4ac76b0f0ade9e82f3e2f81cce8f1752e3bfbebb1bf9472cdce975999236e092"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "returned-abi-method"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "41ea4680a5a261ccf5e6dee8023f34e35d27a405dfff1cb0ce446e64f9a87248"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "returned-abi-method"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "41ea4680a5a261ccf5e6dee8023f34e35d27a405dfff1cb0ce446e64f9a87248"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-is-not-erased-utxo"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "a621e94ec149f6ca290d4acd08e9bbdceedace5b384741a66aa5bcb6499fa909"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-is-not-erased-utxo"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a621e94ec149f6ca290d4acd08e9bbdceedace5b384741a66aa5bcb6499fa909"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "nominal-mismatch"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "8883690a4264812994781f8dfba759e0eac167be50c9a1bcc217b6ad9b5c7d78"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "nominal-mismatch"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "8883690a4264812994781f8dfba759e0eac167be50c9a1bcc217b6ad9b5c7d78"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-reprobe"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"is-check-requires-utxo"}'
+outcome = "rejected"
+request_sha256 = "06589786a31708bc52d589be629f0013283f96bc660e70e8d7c3eb27221a588c"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "abi-reprobe"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "06589786a31708bc52d589be629f0013283f96bc660e70e8d7c3eb27221a588c"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "same-spelling-alias"
+view = "nominal-abi-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4bb96618fe1d2662039eb49c55ae8afbb65b75720c90acecd58ad844f615301e"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "same-spelling-alias"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "4bb96618fe1d2662039eb49c55ae8afbb65b75720c90acecd58ad844f615301e"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "different-abi-shadow-debits-outer"
+view = "nominal-abi-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a67464e8d327fcee8cbebb4d7aa489c4e94a31e3052b4474f0a7f4b15749e5bc"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "different-abi-shadow-debits-outer"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "a67464e8d327fcee8cbebb4d7aa489c4e94a31e3052b4474f0a7f4b15749e5bc"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "joined-abi-inference"
+view = "nominal-abi-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "62ad461cb37c9d875869a9af423436ddef332c8d635f9be8d4e2f2e294775abb"
+
+[[compare.verdict]]
+implementation = "native-starstream-abi-value-checker"
+program = "joined-abi-inference"
+view = "nominal-abi-open-cases"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "62ad461cb37c9d875869a9af423436ddef332c8d635f9be8d4e2f2e294775abb"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-abi-value-checker"
+view = "nominal-abi-admission"
+required = true
+compared = 14
+agreeing = 14
+
+[[compare.view]]
+implementation = "native-starstream-abi-value-checker"
+view = "nominal-abi-open-cases"
+required = false
+compared = 2
+agreeing = 0

@@ -1,0 +1,101 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "abi-valued-impl-result"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-valued-impl-result.star" }, entry_path = "abi-valued-impl-result.star" }
+
+[[program]]
+id = "abi-pair-use"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-pair-use.star" }, entry_path = "abi-pair-use.star" }
+
+[[program]]
+id = "abi-parameterless-nominal-result"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-parameterless-nominal-result.star" }, entry_path = "abi-parameterless-nominal-result.star" }
+
+[[program]]
+id = "abi-erased-impl"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/fixtures/abi-erased-impl.star" }, entry_path = "abi-erased-impl.star" }
+
+[[program]]
+id = "abi-impl-param-mismatch"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/fixtures/abi-impl-param-mismatch.star" }, entry_path = "abi-impl-param-mismatch.star" }
+
+[[program]]
+id = "abi-missing-implementation-formal"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-missing-implementation-formal.star" }, entry_path = "abi-missing-implementation-formal.star" }
+
+[[program]]
+id = "abi-missing-implementation-result"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-missing-implementation-result.star" }, entry_path = "abi-missing-implementation-result.star" }
+
+[[program]]
+id = "abi-wrong-formal"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-wrong-formal.star" }, entry_path = "abi-wrong-formal.star" }
+
+[[program]]
+id = "abi-wrong-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-wrong-return.star" }, entry_path = "abi-wrong-return.star" }
+
+[[program]]
+id = "abi-wrong-body-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-wrong-body-return.star" }, entry_path = "abi-wrong-body-return.star" }
+
+[[program]]
+id = "abi-wrong-call-argument"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-wrong-call-argument.star" }, entry_path = "abi-wrong-call-argument.star" }
+
+[[program]]
+id = "abi-wrong-formal-and-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-wrong-formal-and-return.star" }, entry_path = "abi-wrong-formal-and-return.star" }
+
+[[program]]
+id = "abi-method-body-before-conformance"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-method-body-before-conformance.star" }, entry_path = "abi-method-body-before-conformance.star" }
+
+[[program]]
+id = "abi-workspace-error-order"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/fixtures/abi-workspace-error-order.star" }, entry_path = "abi-workspace-error-order.star" }
+
+[[projection]]
+name = "abi-implementation-member-facts"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-abi-implementation-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "abi-implementation-member-facts", required = false }]
+
+[[implementation]]
+name = "native-abi-implementation-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "abi-implementation-member-facts", required = false }]
+
+[[check]]
+name = "abi-implementation-member-checking"
+projection = "abi-implementation-member-facts"
+subjects = ["krs-abi-implementation-checker", "native-abi-implementation-checker"]

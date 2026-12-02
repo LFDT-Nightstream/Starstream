@@ -1,0 +1,35 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../.."
+
+[[program]]
+id = "typecheck::tests::trailing_commas_everywhere"
+file = "syntax/kink/trailing-commas/cases/trailing-commas-everywhere.star"
+
+[[program]]
+id = "control/trailing-single"
+text = "abi First { fn a(); }\nabi Second { fn b(); }\nutxo Holder { main fn new() { yield(First,); } impl First { fn a() {} } }\n"
+
+[[program]]
+id = "control/trailing-last-of-two"
+text = "abi First { fn a(); }\nabi Second { fn b(); }\nutxo Holder { main fn new() { yield(First, Second,); } impl First { fn a() {} }  impl Second { fn b() {} } }\n"
+
+[[program]]
+id = "control/no-trailing-last-of-two"
+text = "abi First { fn a(); }\nabi Second { fn b(); }\nutxo Holder { main fn new() { yield(First, Second); } impl First { fn a() {} }  impl Second { fn b() {} } }\n"
+
+[[program]]
+id = "control/undeclared-trailing-last"
+text = "abi First { fn a(); }\nabi Second { fn b(); }\nutxo Holder { main fn new() { yield(First, Missing,); } impl First { fn a() {} } }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

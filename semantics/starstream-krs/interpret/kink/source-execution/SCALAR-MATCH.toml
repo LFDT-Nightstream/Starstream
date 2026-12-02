@@ -1,0 +1,29 @@
+[[pattern]]
+id = "scalar-name-pattern-binds-scrutinee"
+programs = ["generated/scalar-pattern-binding.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:match_integer:u8:39") </observations>
+'''
+
+[[pattern]]
+id = "boolean-false-match-evaluates-scrutinee-once"
+programs = ["generated/scalar-match-bool-false.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:choose_flag:u8:10") </observations>
+<applicationEvents>
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("scalar-match-boundary.star", "MatchBoundary", "Seen"), ListItem(1)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "boolean-true-match-evaluates-scrutinee-once"
+programs = ["generated/scalar-match-bool-true.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:choose_flag:u8:20") </observations>
+<applicationEvents>
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("scalar-match-boundary.star", "MatchBoundary", "Seen"), ListItem(1)))
+</applicationEvents>
+'''

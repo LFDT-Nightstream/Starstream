@@ -1,6 +1,6 @@
 //! Compile checked match plans for the image-backed integration machine.
 
-use super::elaborate::{CodeResult, EmitBranch, LowerBody, LowerValue, OperandResult, Plan, ResolvedCode, ResolvedOperand};
+use super::elaborate::{CodeResult, EmitBranch, LowerLegacyBody, LowerValue, OperandResult, Plan, ResolvedCode, ResolvedOperand};
 use super::types::Substitution;
 use crate::image::{AggregateType, Expression, RuntimeValue, Type, ValueType};
 use k::builtin::{Bool, Int, Set, set};
@@ -37,7 +37,7 @@ k::equations! {
     test_literal_arm: (PlannedArm::Literal(pattern, body, rest), slot, ty, seen, types) =>
         LowerLiteralArm(LowerValue(pattern, types), body, rest, slot, ty, seen, types);
     match_remaining: (PlannedArm::CatchAll(body, rest), _, _, _, types) =>
-        LastArm(LowerBody(body, types), rest);
+        LastArm(LowerLegacyBody(body, types), rest);
     missing_witness: (PlannedArm::End(), _, _, _, _) => ResolvedCode::Error("non-exhaustive-match");
 }
 
@@ -50,11 +50,11 @@ k::equations! {
         ResolvedCode::Error("unreachable-pattern");
     #[k::requires(!set::contains(value, seen) && CompletesMatch(ty, set::union(seen, set::item(value))))]
     covers_last_value: (ResolvedOperand::Operand(Expression::Constant(value)), body, rest, _, ty, seen, types) =>
-        LastArm(LowerBody(body, types), rest);
+        LastArm(LowerLegacyBody(body, types), rest);
     #[k::requires(!set::contains(value, seen) && !CompletesMatch(ty, set::union(seen, set::item(value))))]
     compare_subject: (ResolvedOperand::Operand(Expression::Constant(value)), body, rest, slot, ty, seen, types) =>
         EmitBranch(ResolvedOperand::Operand(Expression::Equal(Expression::Local(slot), Expression::Constant(value))),
-            LowerBody(body, types), LowerArms(rest, slot, ty, set::union(seen, set::item(value)), types));
+            LowerLegacyBody(body, types), LowerArms(rest, slot, ty, set::union(seen, set::item(value)), types));
 }
 
 k::equations! {

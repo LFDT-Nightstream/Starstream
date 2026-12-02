@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-ledger-krs", definition = "funding" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[projection]]
+name = "decoded-account-and-block-state"
+kind = "end"
+compare = ["result", "accounts", "admin_nonce", "blocks"]
+
+[[implementation]]
+name = "pinned-ledger-http-funding"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "admin", "signers"]
+views = [{ projection = "decoded-account-and-block-state", required = true }]
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

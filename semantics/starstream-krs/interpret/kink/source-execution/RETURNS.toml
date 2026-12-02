@@ -1,0 +1,7 @@
+[[pattern]]
+id = "return-skips-remainder"
+programs = ["generated/return-unreachable-tail.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:skip_remainder:i64:42") </observations>
+'''

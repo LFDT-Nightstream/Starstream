@@ -1,0 +1,65 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "empty"
+text = ""
+
+[[program]]
+id = "shebang-only"
+text = "#!starstream\n"
+
+[[program]]
+id = "unterminated-shebang"
+text = "#!starstream"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "whitespace-only"
+text = " \n\t"
+
+[[program]]
+id = "line-comment-only"
+text = "// comment\n"
+
+[[program]]
+id = "block-comment-only"
+text = "/* comment */"
+
+[[program]]
+id = "shebang-with-trailing-layout"
+text = "#!starstream\n "
+
+[[program]]
+id = "shebang-after-leading-layout"
+text = "\n#!starstream\ncontract;"
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+domain = { include = ["empty", "shebang-only", "unterminated-shebang"] }
+
+[[projection]]
+name = "file-layout"
+kind = "accepts"
+domain = { exclude = ["empty", "shebang-only", "unterminated-shebang"] }
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { include = ["empty", "shebang-only"] }
+
+[[implementation]]
+name = "native-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "acceptance", required = true }, { projection = "file-layout", required = false }]
+
+[[implementation]]
+name = "native-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

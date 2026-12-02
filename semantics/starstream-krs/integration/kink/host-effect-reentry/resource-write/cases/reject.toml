@@ -1,0 +1,7 @@
+[provenance]
+found_by = "Authored same-instance ABI callback raising an unhandled effect after a resource write"
+
+[inputs]
+PGM = { "$data-file" = "../generated/callback-write-reject.json" }
+ENTRY = "callback-write-reject.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

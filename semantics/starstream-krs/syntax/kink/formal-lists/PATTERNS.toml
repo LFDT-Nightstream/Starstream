@@ -1,0 +1,11 @@
+[[pattern]]
+id = "private-public-private-public-trailing"
+programs = ["mixed-formals-with-trailing-public-fz-a575bed8"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier (
+  FIRST:SourceIdentifier : _:TypeAnnotation ,
+  pub SECOND:SourceIdentifier : _:TypeAnnotation ,
+  THIRD:SourceIdentifier : _:TypeAnnotation ,
+  pub FOURTH:SourceIdentifier : _:TypeAnnotation ,
+) -> _:TypeAnnotation { 3 - - 1 } </ast>
+'''

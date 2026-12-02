@@ -5,14 +5,15 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Component as PathPart, Path};
 use std::sync::{Arc, Mutex};
 
-use super::common::{CardanoFixture, Ctx, ENGINE, NoopContractLookup, UtxoCtx, method_hash};
+use super::runtime_fixture::{CardanoFixture, Ctx, ENGINE, UtxoCtx, method_hash};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use starstream_compiler::typecheck::TypeErrorKind;
 use starstream_compiler::{ModuleGraph, parse_program, typecheck_modules, typecheck_program};
-use starstream_runtime::{Contract, ContractInstance, Utxo, UtxoExport};
+use starstream_runtime::{Contract, ContractInstance, ContractLookup, Utxo, UtxoExport, get_coordination_script_instance_import};
 use starstream_to_wasm::{CompileOptions, CompileResult, to_kebab_case};
-use starstream_types::{FileSystem, MemoryFs, Type as StarType, TypedProgram, UnaryOp};
+use starstream_types::{FileSystem, MemoryFs, Type as StarType, TypedProgram, UnaryOp, encode_digest};
 use wasmtime::component::{Component, Resource, ResourceAny, Val, types::Type};
 use wasmtime::error::Context as _;
 use wasmtime::{Store, Trap, bail, ensure, format_err};
@@ -25,6 +26,7 @@ enum Action {
         name: String,
         arguments: Vec<Value>,
     },
+    RunTests,
     Construct {
         handle: String,
         resource: String,
@@ -95,6 +97,9 @@ pub(super) async fn run_graph(inputs: &Value) -> wasmtime::Result<Value> {
     }
     let entry_path = fixture_path(root, &bundle.entry)?;
     let mut fs = FileSystem::with_vfs(files);
+    if inputs["workspace"].as_bool().unwrap_or(false) {
+        return run_workspace(inputs, root, &entry_path, &mut fs).await;
+    }
     let (graph, entry) = match ModuleGraph::from_entry(&mut fs, &entry_path) {
         Ok(graph) => graph,
         Err(errors) => return Ok(rejection(format!("{errors:?}"))),
@@ -108,6 +113,30 @@ pub(super) async fn run_graph(inputs: &Value) -> wasmtime::Result<Value> {
         Err(answer) => return Ok(answer),
     };
     run_component(compiled, inputs).await
+}
+
+async fn run_workspace(inputs: &Value, root: &Path, entry_path: &Path, fs: &mut FileSystem) -> wasmtime::Result<Value> {
+    let graph = match ModuleGraph::from_workspace(fs, root) {
+        Ok(graph) => graph,
+        Err(errors) => return Ok(rejection(format!("{errors:?}"))),
+    };
+    let typed = match typecheck_modules(&graph, Default::default()) {
+        Ok(typed) => typed,
+        Err(failure) => return Ok(rejection(format!("{:?}", failure.errors))),
+    };
+    let mut dependencies = Dependencies::default();
+    for entry in typed.contract_entries() {
+        let compiled = match compile_result(|| options(inputs).compile_contract(&typed, entry)) {
+            Ok(compiled) => compiled,
+            Err(answer) => return Ok(answer),
+        };
+        let wasm = compiled.to_component().map_err(|error| format_err!("failed to build a Wasm component: {error:#}"))?;
+        if typed.module(entry).abs_path == entry_path {
+            return execute_component(&wasm, inputs, &dependencies).await;
+        }
+        dependencies.insert(&wasm)?;
+    }
+    bail!("no contract entry at {}", entry_path.display());
 }
 
 fn fixture_path(root: &Path, id: &str) -> wasmtime::Result<std::path::PathBuf> {
@@ -140,16 +169,90 @@ fn cardano_fixture(inputs: &Value) -> wasmtime::Result<Option<CardanoFixture>> {
 }
 
 async fn run_component(compiled: CompileResult, inputs: &Value) -> wasmtime::Result<Value> {
+    let wasm = compiled
+        .to_component()
+        .map_err(|error| format_err!("failed to build a Wasm component: {error:#}"))?;
+    execute_component(&wasm, inputs, &Dependencies::default()).await
+}
+
+pub(super) async fn run_emitted_component(inputs: &Value) -> wasmtime::Result<Value> {
+    let encoded = inputs["component"]["$hex"].as_str().context("expected a Wasm component")?;
+    let mut dependencies = Dependencies::default();
+    if let Some(components) = inputs["dependencies"].as_array() {
+        for component in components {
+            let encoded = component["$hex"].as_str().context("expected a Wasm dependency")?;
+            dependencies.insert(&hex::decode(encoded)?)?;
+        }
+    }
+    execute_component(&hex::decode(encoded)?, inputs, &dependencies).await
+}
+
+#[derive(Default)]
+struct Dependencies(HashMap<String, Contract<Ctx>>);
+
+impl Dependencies {
+    fn insert(&mut self, wasm: &[u8]) -> wasmtime::Result<()> {
+        let digest = encode_digest(&Sha256::digest(wasm).into());
+        let component = Component::from_binary(&ENGINE, wasm)?;
+        let contract = Contract::new(&component, Some(&digest), &*self)?;
+        self.0.insert(digest, contract);
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+struct MissingDependency(String);
+
+impl std::fmt::Display for MissingDependency {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "component {} is unavailable", self.0)
+    }
+}
+
+impl std::error::Error for MissingDependency {}
+
+impl ContractLookup<Ctx> for &Dependencies {
+    fn get_contract(&self, external_id: &str) -> wasmtime::Result<Contract<Ctx>> {
+        match self.0.get(external_id) {
+            Some(contract) => Ok(contract.clone()),
+            None => Err(MissingDependency(external_id.to_owned()).into()),
+        }
+    }
+}
+
+async fn execute_component(wasm: &[u8], inputs: &Value, dependencies: &Dependencies) -> wasmtime::Result<Value> {
     let actions: Vec<Action> = inputs
         .get("actions")
         .map(|actions| serde_json::from_value(actions.clone()))
         .transpose()?
         .unwrap_or_default();
-    let wasm = compiled
-        .to_component()
-        .map_err(|error| format_err!("failed to build a Wasm component: {error:#}"))?;
-    let component = Component::from_binary(&ENGINE, &wasm)?;
-    let contract = Contract::new(&component, None, NoopContractLookup)?;
+    let component = Component::from_binary(&ENGINE, wasm)?;
+    let observe = inputs["observe_linkage"].as_bool().unwrap_or(false);
+    let omit = inputs["omit_dependencies"].as_bool().unwrap_or(false);
+    let empty = Dependencies::default();
+    let dependencies = if omit { &empty } else { dependencies };
+    let ty = component.component_type();
+    let mut observations = Vec::new();
+    if observe && let Some(imports) = get_coordination_script_instance_import(&ENGINE, &ty) {
+        for import in imports.coordination_scripts() {
+            let import = import?;
+            let parameters: Vec<_> = import.ty.params().map(|(name, ty)| format!("{name}:{ty:?}")).collect();
+            let results: Vec<_> = import.ty.results().map(|ty| format!("{ty:?}")).collect();
+            let bound = dependencies.0.contains_key(import.external_id);
+            observations.push(format!("link:{}:({})->({}):{bound}", import.name, parameters.join(","), results.join(",")));
+        }
+        observations.sort();
+    }
+    let test_exports = ty.exports(&ENGINE).filter_map(|(name, export)| export.external_id
+        .and_then(|id| id.strip_prefix("starstream:test:"))
+        .map(|description| (name.to_owned(), description.to_owned()))).collect();
+    let contract = match Contract::new(&component, None, dependencies) {
+        Ok(contract) => contract,
+        Err(error) if observe && error.downcast_ref::<MissingDependency>().is_some() => return Ok(json!({
+            "end": "final", "cells": { "outcome": "unlinked", "observations": observations }, "readings": [],
+        })),
+        Err(error) => return Err(error),
+    };
     let mut driver = Driver {
         contract,
         primary_store: Store::new(&ENGINE, Ctx {
@@ -159,7 +262,8 @@ async fn run_component(compiled: CompileResult, inputs: &Value) -> wasmtime::Res
         next_identity: 0,
         live: HashMap::new(),
         snapshots: HashMap::new(),
-        observations: Vec::new(),
+        observations,
+        test_exports,
     };
     let outcome = driver.run(actions).await?;
     Ok(json!({
@@ -176,6 +280,7 @@ struct Driver {
     live: HashMap<String, Live>,
     snapshots: HashMap<String, Snapshot>,
     observations: Vec<String>,
+    test_exports: Vec<(String, String)>,
 }
 
 struct Live {
@@ -211,6 +316,15 @@ impl Driver {
 
     async fn step(&mut self, action: Action) -> wasmtime::Result<()> {
         match action {
+            Action::RunTests => {
+                for (name, description) in &self.test_exports {
+                    let script = self.contract.get_coordination_script(name)?;
+                    let store = &mut self.primary_store;
+                    let instance = self.contract.instantiate(&mut *store).await?;
+                    instance.call_coordination_script(&mut *store, &script, &[], &mut []).await?;
+                    self.observations.push(format!("test:starstream:test:{description}:unit"));
+                }
+            }
             Action::CallScript { name, arguments } => {
                 let script = self
                     .contract
@@ -523,6 +637,11 @@ pub(super) fn check(inputs: &Value) -> wasmtime::Result<Value> {
     })
 }
 
+pub(super) fn check_acceptance(inputs: &Value) -> wasmtime::Result<Value> {
+    let answer = check(inputs)?;
+    Ok(json!({"end": answer["end"], "readings": []}))
+}
+
 pub(super) fn typecheck(source: &str) -> Result<TypedProgram, Value> {
     let parsed = parse_program(source);
     if parsed.has_errors() {
@@ -628,6 +747,24 @@ fn argument(value: &Value, parameter: &str, ty: Type) -> wasmtime::Result<Val> {
             .map(|(member, ty)| argument(member, parameter, ty))
             .collect::<wasmtime::Result<_>>()
             .map(Val::Tuple);
+    }
+    if let Type::Record(record) = &ty {
+        let values = value["Record"]["fields"]
+            .as_array()
+            .with_context(|| format!("invalid record argument {value} for parameter {parameter}"))?;
+        let fields = record.fields();
+        ensure!(
+            values.len() == fields.len(),
+            "wrong record arity for parameter {parameter}"
+        );
+        return values
+            .iter()
+            .zip(fields)
+            .map(|(value, field)| {
+                Ok((field.name.to_owned(), argument(value, field.name, field.ty)?))
+            })
+            .collect::<wasmtime::Result<_>>()
+            .map(Val::Record);
     }
     match ty {
         Type::Bool => value.as_bool().map(Val::Bool),

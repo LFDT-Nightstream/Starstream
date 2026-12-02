@@ -1,0 +1,7 @@
+[inputs]
+PGM = "Interfaces"
+INSTANCES = { "$data-file" = "rpc_get_utxo_wit.json" }
+
+[provenance]
+found_by = "pinned compiler component decoding"
+reason = "Exact rpc_get_utxo_wit guest source at 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"

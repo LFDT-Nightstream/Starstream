@@ -1,0 +1,49 @@
+[[mutation]]
+id = "private-formal-colon-becomes-equals"
+misunderstanding = "A private formal names its type with an equals sign."
+expect = "kill"
+
+[[mutation.edit]]
+production = "formalParametersLast"
+find = '":" TypeAnnotation'
+replace = '"=" TypeAnnotation'
+
+[[mutation]]
+id = "private-list-separator-becomes-semicolon"
+misunderstanding = "Private formal lists separate adjacent entries with a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "formalParametersMore"
+find = '"," Parameters'
+replace = '";" Parameters'
+
+[[mutation]]
+id = "private-trailing-separator-becomes-semicolon"
+misunderstanding = "A private formal list closes with a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "formalParametersTrailingParameter"
+find = 'TypeAnnotation ","'
+replace = 'TypeAnnotation ";"'
+
+[[mutation]]
+id = "private-prefix-before-public-uses-semicolon"
+misunderstanding = "A private formal before a later public formal uses a different separator."
+expect = "kill"
+
+[[mutation.edit]]
+production = "utxoFormalParametersPrivateMore"
+find = '"," PublicParameters'
+replace = '";" PublicParameters'
+
+[[mutation]]
+id = "public-trailing-separator-becomes-semicolon"
+misunderstanding = "A public formal may close the list with a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "utxoFormalParametersPublicTrailingParameter"
+find = 'TypeAnnotation ","'
+replace = 'TypeAnnotation ";"'

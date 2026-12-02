@@ -1,0 +1,218 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:graph"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/abi-erased-impl.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3766f003f7e10835c91589810862bda3a74ff802ca802d3bc7576e704764b1a3"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/abi-impl-param-mismatch.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"call-argument-type"}'
+outcome = "rejected"
+request_sha256 = "cf142e61ad9dd33f6adfb1632b48d179fc128446eefef83ff7bfc27ca24507f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/abi-result-forward.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "2638e715856c208b229b4ba34518732aad8a05aab8137cc5a7064439a018553a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/abi-result-missing.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "703b5ab260da94a125453690f9dc3843b32f3def33b2eb92c9d972cb85277d5a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/abi-result-self.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "518804418bcc52afb0ae0f373a53690eaa78c12c2d9d071516ece5753fbc35b7"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/admitted-record-field.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bbfd623d50940a5f8f810cc280af57f54052730beaeb36b1df79741397e6b74a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/chained-deferred-call.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4fcbf75a0b60ded9bf9c1c3f940a13c0100fd3cda8236fd23a305b5871582f05"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/chained-unknown-member.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "9eb86e37cbbd096e6fc7a416173b9682d0bf4c7fe5832a9d214a29d65714515d"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/deferred-erased-utxo-argument.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c1c64121e16b4139d7fa26bfdb6dc092c29b15d4e16026adf16c8fa2e0882d15"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/duplicate-abi.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"type-already-defined"}'
+outcome = "rejected"
+request_sha256 = "47ab4776fd8ec984d3f720b57c847dfaa857022d4b3904919170e18496cd2fb2"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/entry.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1668d5a38c19d71ccc7d3cb615e960f41ff0137de6ebfe0f6e8f81bd5aafffb"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/erased-reject-scalar.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"call-argument-type"}'
+outcome = "rejected"
+request_sha256 = "4c7116e77aee31f3eb0a3e91a608f32253380dc074e988d035ecee3124bde3be"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/imported-chained-result.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d83997d285e46636377506aef04010ec8f165c99512a4a2fedf16143106ffff0"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/record-bad-type.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "c7c512757b2e6c92828c4b7737b9b2da998d321613266610019c48b1819524d7"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/record-before-abi.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "5c78fd4f431fa2f14e593f7994a15de176f5ed57144c19ace53a69250f55eb05"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-abi-checker"
+program = "generated/record-wrong-abi-value.toml"
+view = "ordered-abi-declaration-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"record-field-type"}'
+outcome = "rejected"
+request_sha256 = "a9dce70845c726225d458777e8a2958b2d958ce7bcb7f6c0bd09aecd453cc195"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-ordered-abi-checker"
+view = "ordered-abi-declaration-admission"
+required = true
+compared = 16
+agreeing = 16
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "record-field-carries-nominal-abi-into-method-selection"
+status = "hit"
+witness = "generated/admitted-record-field.toml"
+
+[[query.pattern]]
+id = "checked-abi-method-result-selects-next-nominal-method"
+status = "hit"
+witness = "generated/chained-deferred-call.toml"

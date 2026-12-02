@@ -1,0 +1,4 @@
+{
+  "answer": "rejected",
+  "message": "component: starstream:effects/events::probe expects [I32] -> [] and core emits [] -> [I32, I64]"
+}

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "starstream-compiler/src/typecheck/infer.rs:733:13\nNo errors, but typed definition was unused: PointerMap {\n    inner: {\n        <address>: Struct(\n            TypedStructDef {\n                ty: RecordType {\n                    name: Identifier {\n                        name: \"Kept\",\n                        span: 7..11,\n                    },\n                    fields: [\n                        RecordFieldType {\n                            name: Identifier {\n                                name: \"x\",\n                                span: 14..15,\n                            },\n                            ty: Int(\n                                I64,\n                            ),\n                        },\n                    ],\n                },\n            },\n        ),\n    },\n}",
+  "refused": {
+    "end": "crate::module_graph::reject",
+    "reason": "unused-typed-definition"
+  }
+}

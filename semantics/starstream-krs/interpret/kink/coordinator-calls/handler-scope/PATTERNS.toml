@@ -1,0 +1,15 @@
+[[pattern]]
+id = "root-handler-scope-closes-before-completion"
+programs = ["cases/handler-scope.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  Before:List
+  ListItem(# guestOpenEffectScope(# coordinator(0, # declared("effect_main.star", # declCoordinator, "effect_main")),
+    ListItem(# effectOfAbi("effects", "ping"))))
+  AfterOpen:List
+  ListItem(# guestCloseEffectScope(# coordinator(0, # declared("effect_main.star", # declCoordinator, "effect_main"))))
+  AfterClose:List
+</instanceEvents>
+'''

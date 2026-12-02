@@ -1,0 +1,49 @@
+[[pattern]]
+id = "reject-duplicate-spelling-with-both-declaration-identities"
+programs = ["component/duplicate-export-name"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<collisionSpellings> ListItem("foo-bar") </collisionSpellings>
+<plan>
+  # coordinatorInterfaceConflicts(
+    ListItem(# componentExportConflict("foo-bar",
+      ListItem(# exportAttribution(# declared("duplicate-export-name.star", # declCoordinator, "fooBar"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("duplicate-export-name.star", # declCoordinator, "foo_bar"), # sourceUnlocated))
+    ))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "unique-spellings-produce-a-coordinator-interface"
+programs = ["component/unique-coordinator-exports"]
+pattern = '''
+<outcome> "completed" </outcome>
+<plan>
+  # coordinatorInterface(
+    ListItem(# coordinatorExportCandidate(# declared("unique-coordinator-exports.star", # declCoordinator, "fooBar"), "foo-bar"))
+    ListItem(# coordinatorExportCandidate(# declared("unique-coordinator-exports.star", # declCoordinator, "other"), "other"))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "retain-every-declaration-in-each-collision"
+programs = ["component/export-collision-groups"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<collisionSpellings> ListItem("foo-bar") ListItem("exact-match") </collisionSpellings>
+<plan>
+  # coordinatorInterfaceConflicts(
+    ListItem(# componentExportConflict("foo-bar",
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "fooBar"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "foo_bar"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "foo__bar"), # sourceUnlocated))
+    ))
+    ListItem(# componentExportConflict("exact-match",
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "exactMatch"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "exact_match"), # sourceUnlocated))
+    ))
+  )
+</plan>
+'''

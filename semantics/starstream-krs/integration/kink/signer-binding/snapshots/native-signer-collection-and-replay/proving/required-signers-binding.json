@@ -1,0 +1,18 @@
+{
+  "cells": {
+    "asserted_signers": [
+      17
+    ],
+    "consumed_created_output": true,
+    "output_count": 0,
+    "rejected_step": 6,
+    "removed_signer": 17,
+    "required_signers": [
+      17
+    ],
+    "statement_signers": [
+      17
+    ]
+  },
+  "end": "final"
+}

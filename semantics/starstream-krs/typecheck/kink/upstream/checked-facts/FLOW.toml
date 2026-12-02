@@ -1,0 +1,113 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::binary_add_traces"
+text = "compile"
+inputs = { source = { "$file" = "cases/binary_add_traces.star" }, entry_path = "binary_add_traces.star" }
+
+[[program]]
+id = "typecheck::tests::let_binding_traces"
+text = "compile"
+inputs = { source = { "$file" = "cases/let_binding_traces.star" }, entry_path = "let_binding_traces.star" }
+
+[[program]]
+id = "typecheck::tests::integer_literal_radixes_infer"
+text = "compile"
+inputs = { source = { "$file" = "cases/integer_literal_radixes_infer.star" }, entry_path = "integer_literal_radixes_infer.star" }
+
+[[program]]
+id = "typecheck::tests::negative_literal_minimums_fit"
+text = "compile"
+inputs = { source = { "$file" = "cases/negative_literal_minimums_fit.star" }, entry_path = "negative_literal_minimums_fit.star" }
+
+[[program]]
+id = "typecheck::tests::local_assignment_without_disclose_ok"
+text = "compile"
+inputs = { source = { "$file" = "cases/local_assignment_without_disclose_ok.star" }, entry_path = "local_assignment_without_disclose_ok.star" }
+
+[[program]]
+id = "typecheck::tests::if_branch_traces"
+text = "compile"
+inputs = { source = { "$file" = "cases/if_branch_traces.star" }, entry_path = "if_branch_traces.star" }
+
+[[program]]
+id = "typecheck::tests::while_loop_traces"
+text = "compile"
+inputs = { source = { "$file" = "cases/while_loop_traces.star" }, entry_path = "while_loop_traces.star" }
+
+[[program]]
+id = "typecheck::tests::call_expression_chained"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_expression_chained.star" }, entry_path = "call_expression_chained.star" }
+
+[[program]]
+id = "typecheck::tests::call_expression_no_args"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_expression_no_args.star" }, entry_path = "call_expression_no_args.star" }
+
+[[program]]
+id = "typecheck::tests::call_expression_traces"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_expression_traces.star" }, entry_path = "call_expression_traces.star" }
+
+[[program]]
+id = "typecheck::tests::disclose_private_value_does_not_warn"
+text = "compile"
+inputs = { source = { "$file" = "cases/disclose_private_value_does_not_warn.star" }, entry_path = "disclose_private_value_does_not_warn.star" }
+
+[[program]]
+id = "typecheck::tests::disclose_public_value_warns"
+text = "compile"
+inputs = { source = { "$file" = "cases/disclose_public_value_warns.star" }, entry_path = "disclose_public_value_warns.star" }
+
+[[program]]
+id = "typecheck::tests::nested_storage_disclose_warns_once"
+text = "compile"
+inputs = { source = { "$file" = "cases/nested_storage_disclose_warns_once.star" }, entry_path = "nested_storage_disclose_warns_once.star" }
+
+[[program]]
+id = "typecheck::tests::required_storage_disclose_does_not_warn"
+text = "compile"
+inputs = { source = { "$file" = "cases/required_storage_disclose_does_not_warn.star" }, entry_path = "required_storage_disclose_does_not_warn.star" }
+
+[[program]]
+id = "typecheck::tests::storage_assignment_from_storage_expression_without_disclose_ok"
+text = "compile"
+inputs = { source = { "$file" = "cases/storage_assignment_from_storage_expression_without_disclose_ok.star" }, entry_path = "storage_assignment_from_storage_expression_without_disclose_ok.star" }
+
+[[program]]
+id = "typecheck::tests::storage_assignment_literal_without_disclose_ok"
+text = "compile"
+inputs = { source = { "$file" = "cases/storage_assignment_literal_without_disclose_ok.star" }, entry_path = "storage_assignment_literal_without_disclose_ok.star" }
+
+[[program]]
+id = "typecheck::tests::storage_assignment_with_disclose_ok"
+text = "compile"
+inputs = { source = { "$file" = "cases/storage_assignment_with_disclose_ok.star" }, entry_path = "storage_assignment_with_disclose_ok.star" }
+
+[[projection]]
+name = "checked-source-facts"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checked-source-facts"
+command = ["bun","observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "checked-source-facts", required = false }]
+
+[[implementation]]
+name = "native-checked-source-facts"
+command = ["bun","observe.ts","--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "checked-source-facts", required = false }]
+
+[[check]]
+name = "upstream-checked-source-facts"
+projection = "checked-source-facts"
+subjects = ["krs-checked-source-facts", "native-checked-source-facts"]

@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "by-value-utxo"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/by-value-utxo.star" }, entry_path = "by-value-utxo.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "by-value-pair"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/by-value-pair.star" }, entry_path = "by-value-pair.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[projection]]
+name = "by-value-export-declaration"
+kind = "end"
+compare = ["diagnostic"]
+
+[[projection]]
+name = "native-by-value-entry-template"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "krs-checked-by-value-declaration"
+command = ["bun", "observe.ts", "checked"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "by-value-export-declaration", required = false }]
+
+[[implementation]]
+name = "pinned-native-by-value-declaration"
+command = ["bun", "observe.ts", "declaration"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "by-value-export-declaration", required = false }]
+
+[[implementation]]
+name = "pinned-native-by-value-template"
+command = ["bun", "observe.ts", "template"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "native-by-value-entry-template", required = true }]
+
+[[check]]
+name = "by-value-export-declarations-match"
+projection = "by-value-export-declaration"
+subjects = ["krs-checked-by-value-declaration", "pinned-native-by-value-declaration"]
+required = true
