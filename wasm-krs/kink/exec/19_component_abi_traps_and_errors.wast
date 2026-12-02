@@ -652,3 +652,78 @@
   (export "f" (func $f))
 )
 (assert_trap (invoke $lift_misaligned_retptr "f") "not aligned")
+
+;; 3-byte UTF-8 with lead 0xE1..0xEC and invalid B1 (`is_valid_utf83_5`)
+(component $bad_utf8_3byte_b1
+  (core module $m
+    (memory (export "m") 1)
+    (data (i32.const 16) "\e1\41\80")
+    (func (export "f") (result i32) (i32.store (i32.const 0) (i32.const 16)) (i32.store (i32.const 4) (i32.const 3)) (i32.const 0)))
+  (core instance $mi (instantiate $m))
+  (alias core export $mi "m" (core memory $mem))
+  (alias core export $mi "f" (core func $cf))
+  (func $f (result string) (canon lift (core func $cf) (memory $mem) string-encoding=utf8))
+  (export "f" (func $f))
+)
+(assert_trap (invoke $bad_utf8_3byte_b1 "f") "utf-8")
+
+;; 4-byte UTF-8 with lead 0xF1..0xF3 and invalid B1 (`is_valid_utf84_5`)
+(component $bad_utf8_4byte_b1
+  (core module $m
+    (memory (export "m") 1)
+    (data (i32.const 16) "\f1\41\80\80")
+    (func (export "f") (result i32) (i32.store (i32.const 0) (i32.const 16)) (i32.store (i32.const 4) (i32.const 4)) (i32.const 0)))
+  (core instance $mi (instantiate $m))
+  (alias core export $mi "m" (core memory $mem))
+  (alias core export $mi "f" (core func $cf))
+  (func $f (result string) (canon lift (core func $cf) (memory $mem) string-encoding=utf8))
+  (export "f" (func $f))
+)
+(assert_trap (invoke $bad_utf8_4byte_b1 "f") "utf-8")
+
+;; Component holds an owned handle at slot 0 BEFORE receiving a foreign borrowed handle at slot 1
+;; so `CompInstHasBorrowedHandles` must skip over the owned entry (`has_borrowed_handles_loop_2_2`)
+(component $own_alongside_borrow_leak
+  (type $r (resource (rep i32)))
+  (core func $new (canon resource.new $r))
+  (component $leaker
+    (import "r" (type $r (sub resource)))
+    (type $local_r (resource (rep i32)))
+    (core func $lnew (canon resource.new $local_r))
+    (core instance $ops (export "lnew" (func $lnew)))
+    (core module $lm
+      (import "ops" "lnew" (func $lnew (param i32) (result i32)))
+      ;; First call allocates an own handle at index 0 (stays live in handle table)
+      (func (export "init_own") (drop (call $lnew (i32.const 1))))
+      ;; Second call receives a borrow at index 1 and deliberately forgets to drop it
+      (func (export "leak") (param i32) (nop)))
+    (core instance $li (instantiate $lm (with "ops" (instance $ops))))
+    (alias core export $li "init_own" (core func $cio))
+    (alias core export $li "leak" (core func $cl))
+    (func $fio (canon lift (core func $cio)))
+    (func $fl (param "b" (borrow $r)) (canon lift (core func $cl)))
+    (export "init-own" (func $fio))
+    (export "leak" (func $fl))
+  )
+  (instance $li (instantiate $leaker (with "r" (type $r))))
+  (alias export $li "init-own" (func $l_init))
+  (alias export $li "leak" (func $l_leak))
+  (core func $c_init (canon lower (func $l_init)))
+  (core func $c_leak (canon lower (func $l_leak)))
+  (core instance $env
+    (export "new" (func $new))
+    (export "init" (func $c_init))
+    (export "leak" (func $c_leak)))
+  (core module $m
+    (import "env" "new" (func $new (param i32) (result i32)))
+    (import "env" "init" (func $init))
+    (import "env" "leak" (func $leak (param i32)))
+    (func (export "go")
+      (call $init)
+      (call $leak (call $new (i32.const 1)))))
+  (core instance $mi (instantiate $m (with "env" (instance $env))))
+  (alias core export $mi "go" (core func $cg))
+  (func $fg (canon lift (core func $cg)))
+  (export "go" (func $fg))
+)
+(assert_trap (invoke $own_alongside_borrow_leak "go") "borrow")

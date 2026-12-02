@@ -71,3 +71,56 @@ files = "refused/*.wast"
 [[program]]
 files = "malformed/*.wat"
 expect = { rejected = "parse" }
+
+# Explicit waivers for intentionally out-of-scope WASM.* rewrite rules:
+# - Floating-point execution (Starstream targets deterministic integer Wasm; float ops trap)
+# - Component Model `start` section (unimplemented in Wasmtime 51)
+# - `latin1+utf16` string encoding (only UTF-8 / UTF-16 are modeled in Canonical ABI)
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.exec-float-unsupported"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point execution is out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.exec-load-float"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point memory loads are out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.exec-store-float"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point memory stores are out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-start-args"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-start-both"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-start-res"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.finish-comp-start"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.finish-canon-lower-err"
+cites = "out-of-scope: latin1+utf16 encoding"
+reason = "only triggers on unsupported string-encoding=latin1+utf16 which Wasmtime accepts"

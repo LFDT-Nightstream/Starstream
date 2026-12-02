@@ -243,10 +243,10 @@
     (record.const (field "a" flags.const "a0") (field "b" flags.const "b0" "b11") (field "c" flags.const "c1" "c19")))
   (record.const (field "a" flags.const "a0") (field "b" flags.const "b0" "b11") (field "c" flags.const "c1" "c19")))
 
-;; Valid 2/3/4-byte UTF-8 boundary strings & chars (incl. U+0800, U+D7FF, U+1F600, U+10FFFF)
+;; Valid 2/3/4-byte UTF-8 boundary strings & chars (incl. U+0800, U+D7FF, U+1F600, U+50000, U+10FFFF)
 (assert_return
-  (invoke $abi_edges "echo-str" (str.const "a\u{00e9}\u{0800}\u{d7ff}\u{1f600}\u{10ffff}"))
-  (str.const "a\u{00e9}\u{0800}\u{d7ff}\u{1f600}\u{10ffff}"))
+  (invoke $abi_edges "echo-str" (str.const "a\u{00e9}\u{0800}\u{d7ff}\u{1f600}\u{50000}\u{10ffff}"))
+  (str.const "a\u{00e9}\u{0800}\u{d7ff}\u{1f600}\u{50000}\u{10ffff}"))
 (assert_return (invoke $abi_edges "echo-char" (char.const "\u{00e9}")) (char.const "\u{00e9}"))
 (assert_return (invoke $abi_edges "echo-char" (char.const "\u{1f600}")) (char.const "\u{1f600}"))
 

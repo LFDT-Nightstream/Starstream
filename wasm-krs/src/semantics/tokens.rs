@@ -83,10 +83,8 @@ pub fn DecodeSigned(tok: Term<SignedIntLit>) -> Term<Int> {
 pub fn DecodeSignedStr(raw: Term<string::String>) -> Term<Int> {
     if string::substr(raw, 0, 1) == "-" {
         -DecodeUnsignedStr(string::substr(raw, 1, string::length(raw)))
-    } else if string::substr(raw, 0, 1) == "+" {
-        DecodeUnsignedStr(string::substr(raw, 1, string::length(raw)))
     } else {
-        DecodeUnsignedStr(raw)
+        DecodeUnsignedStr(string::substr(raw, 1, string::length(raw)))
     }
 }
 
@@ -106,11 +104,6 @@ fn decode_intval_nat(v: Term<NatLit>, k::term![DecodeIntVal(v)]: Term<Int>) -> T
 #[k::equation]
 fn decode_intval_signed(v: Term<SignedIntLit>, k::term![DecodeIntVal(v)]: Term<Int>) -> Term<Int> {
     DecodeSigned(v)
-}
-
-#[k::equation(owise)]
-fn decode_intval_other(v: Term<IntVal>, k::term![DecodeIntVal(v)]: Term<Int>) -> Term<Int> {
-    0
 }
 
 /// Encode a Unicode scalar codepoint (`0 <= cp <= 0x10FFFF`) into its UTF-8 `Bytes`.

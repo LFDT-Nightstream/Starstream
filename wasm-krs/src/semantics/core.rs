@@ -191,7 +191,7 @@ pub fn PopcntLoop(v: Term<Int>, bit: Term<Int>, width: Term<Int>, count: Term<In
     }
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn EvalI32UnOp(op: Term<IntUnOp>, v: Term<Int>) -> Term<Int>;
 
 k::equations! {
@@ -204,8 +204,6 @@ k::equations! {
     e32u_popcnt: (Popcnt(), v) => PopcntLoop(v, 0, 32, 0);
     e32u_e8s:    (Extend8S(), v) => Chop32(int::sign_extend_bit_range(v, 0, 8));
     e32u_e16s:   (Extend16S(), v) => Chop32(int::sign_extend_bit_range(v, 0, 16));
-    #[k::equation(owise)]
-    e32u_other:  (_, v) => v;
 }
 
 #[k::function(total, internal)]
@@ -298,8 +296,6 @@ k::equations! {
     e32_shru: (ShrU(), a, b) => int::shift_right(a, int::rem_euclid(b, 32));
     e32_rotl: (Rotl(), a, b) => Rotl32(a, int::rem_euclid(b, 32));
     e32_rotr: (Rotr(), a, b) => Rotr32(a, int::rem_euclid(b, 32));
-    #[k::equation(owise)]
-    e32_other: (_, _, _) => 0;
 }
 
 #[k::function(total, assumed = "shift amount k is in 0..32", internal)]
@@ -370,8 +366,6 @@ k::equations! {
     e64_shru: (ShrU(), a, b) => ValI64(int::shift_right(a, int::rem_euclid(b, 64)));
     e64_rotl: (Rotl(), a, b) => ValI64(Rotl64(a, int::rem_euclid(b, 64)));
     e64_rotr: (Rotr(), a, b) => ValI64(Rotr64(a, int::rem_euclid(b, 64)));
-    #[k::equation(owise)]
-    e64_other: (_, _, _) => ValI64(0);
 }
 
 #[k::function(total, assumed = "shift amount k is in 0..64", internal)]
@@ -443,7 +437,7 @@ k::equations! {
     sw_f: _ => 0;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeLoadedBytes(kind: Term<MemLoadKind>, slice: Term<Bytes>) -> Term<Val>;
 
 k::equations! {
@@ -463,8 +457,6 @@ k::equations! {
     dlb_i64_16u: (I64_16U(), s) => ValI64(bytes::to_int(s, bytes::little_endian(), bytes::unsigned()));
     dlb_i64_32s: (I64_32S(), s) => ValI64(Chop64(bytes::to_int(s, bytes::little_endian(), bytes::signed())));
     dlb_i64_32u: (I64_32U(), s) => ValI64(bytes::to_int(s, bytes::little_endian(), bytes::unsigned()));
-    #[k::equation(owise)]
-    dlb_other: (_, _) => ValI32(0);
 }
 
 #[k::function(
@@ -486,8 +478,6 @@ k::equations! {
     esb_i64_8:  (I64_8(), ValI64(x)) => bytes::from_int(1, int::rem_euclid(x, 256), bytes::little_endian());
     esb_i64_16: (I64_16(), ValI64(x)) => bytes::from_int(2, int::rem_euclid(x, 65536), bytes::little_endian());
     esb_i64_32: (I64_32(), ValI64(x)) => bytes::from_int(4, Chop32(x), bytes::little_endian());
-    #[k::equation(owise)]
-    esb_other: (_, _) => bytes::empty();
 }
 
 // ---------------------------------------------------------------------------
@@ -744,14 +734,12 @@ k::equations! {
     lim_none: (_, _, _, _) => -1;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn RegInstToCoreAddr(r: Term<RegInst>) -> Term<Int>;
 
 k::equations! {
     for RegInstToCoreAddr;
     ritca_core: RegInstCtor::RegCore(addr) => addr;
-    #[k::equation(owise)]
-    ritca_other: _ => -1;
 }
 
 #[k::function(total, internal)]
