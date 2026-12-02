@@ -423,14 +423,12 @@ async fn call_func<T: Host>(
         .starstream()
         .instance_stack
         .pop();
+    let mut store = store.as_context_mut();
+    let effect_stack = &mut store.data_mut().starstream().effect_stack;
+    let new_effect_stack_len = effect_stack.len();
+    effect_stack.truncate(effect_stack_len);
     result?;
 
-    let new_effect_stack_len = store
-        .as_context_mut()
-        .data_mut()
-        .starstream()
-        .effect_stack
-        .len();
     if effect_stack_len != new_effect_stack_len {
         bail!(
             "unbalanced effect stack push/pop (before: {effect_stack_len}, after: {new_effect_stack_len})"
@@ -968,14 +966,15 @@ fn link_token_mint<T: Host>(
 fn link_token_burn<T: Host>(
     linker: &mut LinkerInstance<T>,
     ty: types::ComponentFunc,
-    idx: ComponentExportIndex,
     name: &str,
 ) -> wasmtime::Result<()> {
     let mut params = ty.params();
     let (Some((_, Type::Own(..))), None) = (params.next(), params.next()) else {
         bail!("function does not take owned resource type as the only parameter");
     };
+    let export_name = Arc::<str>::from(name);
     linker.func_new_async(name, move |mut store, _ty, params, results| {
+        let export_name = Arc::clone(&export_name);
         Box::new(async move {
             let Some(Val::Resource(token)) = params.first() else {
                 bail!("first parameter is not a resource")
@@ -983,9 +982,15 @@ fn link_token_burn<T: Host>(
             let token = token.try_into_resource::<Token>(&mut store)?;
             T::burn_token(store.as_context_mut(), token, |store, token| {
                 Box::pin(async move {
-                    let Token {
-                        instance, resource, ..
-                    } = store.data_mut().table().delete(token)?;
+                    let &Token {
+                        instance,
+                        instance_idx,
+                        ..
+                    } = store.data_mut().table().get(&token)?;
+                    let idx = instance
+                        .get_export_index(&mut *store, Some(&instance_idx), &export_name)
+                        .with_context(|| format!("`{export_name}` export was not found"))?;
+                    let Token { resource, .. } = store.data_mut().table().delete(token)?;
                     let params = {
                         let mut ps = Vec::with_capacity(params.len());
                         ps.push(Val::Resource(resource));
@@ -1004,20 +1009,24 @@ fn link_token_burn<T: Host>(
 
 /// Link the built-in `Token` ABI `attach` method in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
-fn link_token_attach<T: Host>(
-    linker: &mut LinkerInstance<T>,
-    idx: ComponentExportIndex,
-    name: &str,
-) -> wasmtime::Result<()> {
+fn link_token_attach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> wasmtime::Result<()> {
+    let export_name = Arc::<str>::from(name);
     linker.func_wrap_async(
         name,
         move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
+            let export_name = Arc::clone(&export_name);
             Box::new(async move {
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance, resource, ..
+                            instance,
+                            instance_idx,
+                            resource,
+                            ..
                         } = store.data_mut().table().get(&token)?;
+                        let idx = instance
+                            .get_export_index(&mut *store, Some(&instance_idx), &export_name)
+                            .with_context(|| format!("`{export_name}` export was not found"))?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
                         call_func(
                             store,
@@ -1037,20 +1046,24 @@ fn link_token_attach<T: Host>(
 
 /// Link the built-in `Token` ABI `detach` method in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
-fn link_token_detach<T: Host>(
-    linker: &mut LinkerInstance<T>,
-    idx: ComponentExportIndex,
-    name: &str,
-) -> wasmtime::Result<()> {
+fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> wasmtime::Result<()> {
+    let export_name = Arc::<str>::from(name);
     linker.func_wrap_async(
         name,
         move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
+            let export_name = Arc::clone(&export_name);
             Box::new(async move {
                 T::detach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance, resource, ..
+                            instance,
+                            instance_idx,
+                            resource,
+                            ..
                         } = store.data_mut().table().get(&token)?;
+                        let idx = instance
+                            .get_export_index(&mut *store, Some(&instance_idx), &export_name)
+                            .with_context(|| format!("`{export_name}` export was not found"))?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
                         call_func(
                             store,
@@ -1130,12 +1143,12 @@ fn link_typed_token_function<T: Host>(
                 ((..), (Some(Type::Own(..)), None)) => {
                     link_token_mint(target, linker, ty, *instance_idx, instance_name, idx, name)
                 }
-                ((Some(Type::Own(..)), None), (..)) => link_token_burn(linker, ty, idx, name),
+                ((Some(Type::Own(..)), None), (..)) => link_token_burn(linker, ty, name),
                 _ => bail!("failed to classify typed token function"),
             }
         }
-        Some(("[method", "token.attach")) => link_token_attach(linker, idx, name),
-        Some(("[method", "token.detach")) => link_token_detach(linker, idx, name),
+        Some(("[method", "token.attach")) => link_token_attach(linker, name),
+        Some(("[method", "token.detach")) => link_token_detach(linker, name),
         _ => bail!("unexpected typed token instance function import `{name}`"),
     }
 }
@@ -2189,10 +2202,23 @@ impl<T: Host> Contract<T> {
             .component()
             .get_export_index(None, name)
             .context("export not found")?;
+        let params = ty
+            .params()
+            .map(|(name, ty)| {
+                ScriptValueType::new::<T>(ty)
+                    .with_context(|| format!("unsupported parameter `{name}`"))
+            })
+            .collect::<wasmtime::Result<_>>()?;
+        let results = ty
+            .results()
+            .map(|ty| ScriptValueType::new::<T>(ty).context("unsupported result"))
+            .collect::<wasmtime::Result<_>>()?;
         Ok(CoordinationScriptExport {
             ty,
             idx,
             name: name.into(),
+            params,
+            results,
         })
     }
 
@@ -2529,11 +2555,152 @@ impl MethodExport {
     }
 }
 
+/// Type of a value a coordination script takes or returns.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ScriptValueType {
+    Bool,
+    S8,
+    U8,
+    S16,
+    U16,
+    S32,
+    U32,
+    S64,
+    U64,
+    Record(Vec<(Box<str>, ScriptValueType)>),
+    Tuple(Vec<ScriptValueType>),
+    Variant(Vec<(Box<str>, Option<ScriptValueType>)>),
+    Option(Box<ScriptValueType>),
+    Result {
+        ok: Option<Box<ScriptValueType>>,
+        err: Option<Box<ScriptValueType>>,
+    },
+    /// An owned or borrowed UTXO handle.
+    Utxo,
+    /// An owned or borrowed token handle.
+    Token,
+}
+
+impl ScriptValueType {
+    fn new<T: Host>(ty: Type) -> wasmtime::Result<Self> {
+        match ty {
+            Type::Bool => Ok(Self::Bool),
+            Type::S8 => Ok(Self::S8),
+            Type::U8 => Ok(Self::U8),
+            Type::S16 => Ok(Self::S16),
+            Type::U16 => Ok(Self::U16),
+            Type::S32 => Ok(Self::S32),
+            Type::U32 => Ok(Self::U32),
+            Type::S64 => Ok(Self::S64),
+            Type::U64 => Ok(Self::U64),
+            Type::Record(ty) => {
+                let fields = ty
+                    .fields()
+                    .map(|field| {
+                        let ty = Self::new::<T>(field.ty)
+                            .with_context(|| format!("unsupported field `{}`", field.name))?;
+                        Ok((field.name.into(), ty))
+                    })
+                    .collect::<wasmtime::Result<_>>()?;
+                Ok(Self::Record(fields))
+            }
+            Type::Tuple(ty) => {
+                let types = ty
+                    .types()
+                    .enumerate()
+                    .map(|(i, ty)| {
+                        Self::new::<T>(ty).with_context(|| format!("unsupported element {i}"))
+                    })
+                    .collect::<wasmtime::Result<_>>()?;
+                Ok(Self::Tuple(types))
+            }
+            Type::Variant(ty) => {
+                let cases = ty
+                    .cases()
+                    .map(|case| {
+                        let ty = case
+                            .ty
+                            .map(Self::new::<T>)
+                            .transpose()
+                            .with_context(|| format!("unsupported case `{}`", case.name))?;
+                        Ok((case.name.into(), ty))
+                    })
+                    .collect::<wasmtime::Result<_>>()?;
+                Ok(Self::Variant(cases))
+            }
+            Type::Option(ty) => {
+                let ty = Self::new::<T>(ty.ty()).context("unsupported case `some`")?;
+                Ok(Self::Option(Box::new(ty)))
+            }
+            Type::Result(ty) => {
+                let ok = ty
+                    .ok()
+                    .map(Self::new::<T>)
+                    .transpose()
+                    .context("unsupported case `ok`")?;
+                let err = ty
+                    .err()
+                    .map(Self::new::<T>)
+                    .transpose()
+                    .context("unsupported case `err`")?;
+                Ok(Self::Result {
+                    ok: ok.map(Box::new),
+                    err: err.map(Box::new),
+                })
+            }
+            Type::Own(ty) | Type::Borrow(ty)
+                if ty == ResourceType::host::<Utxo<T::UtxoContext>>() =>
+            {
+                Ok(Self::Utxo)
+            }
+            Type::Own(ty) | Type::Borrow(ty) if ty == ResourceType::host::<Token>() => {
+                Ok(Self::Token)
+            }
+            Type::Own(..) | Type::Borrow(..) => bail!("resource is neither a UTXO nor a token"),
+            Type::Float32 => bail!("unsupported type `f32`"),
+            Type::Float64 => bail!("unsupported type `f64`"),
+            Type::Char => bail!("unsupported type `char`"),
+            Type::String => bail!("unsupported type `string`"),
+            Type::List(..) | Type::FixedLengthList(..) => bail!("unsupported type `list`"),
+            Type::Map(..) => bail!("unsupported type `map`"),
+            Type::Enum(..) => bail!("unsupported type `enum`"),
+            Type::Flags(..) => bail!("unsupported type `flags`"),
+            Type::Future(..) => bail!("unsupported type `future`"),
+            Type::Stream(..) => bail!("unsupported type `stream`"),
+            Type::ErrorContext => bail!("unsupported type `error-context`"),
+        }
+    }
+
+    /// Whether this is or contains a UTXO or token handle.
+    #[must_use]
+    pub fn has_handles(&self) -> bool {
+        match self {
+            Self::Utxo | Self::Token => true,
+            Self::Record(fields) => fields.iter().any(|(.., ty)| ty.has_handles()),
+            Self::Tuple(types) => types.iter().any(Self::has_handles),
+            Self::Variant(cases) => cases.iter().flat_map(|(.., ty)| ty).any(Self::has_handles),
+            Self::Option(ty) => ty.has_handles(),
+            Self::Result { ok, err } => ok.iter().chain(err).any(|ty| ty.has_handles()),
+            Self::Bool
+            | Self::S8
+            | Self::U8
+            | Self::S16
+            | Self::U16
+            | Self::S32
+            | Self::U32
+            | Self::S64
+            | Self::U64 => false,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CoordinationScriptExport {
     ty: types::ComponentFunc,
     idx: ComponentExportIndex,
     name: Arc<str>,
+    params: Arc<[ScriptValueType]>,
+    results: Arc<[ScriptValueType]>,
 }
 
 impl CoordinationScriptExport {
@@ -2545,6 +2712,18 @@ impl CoordinationScriptExport {
     #[must_use]
     pub fn name(&self) -> &Arc<str> {
         &self.name
+    }
+
+    /// Types of the parameters, in the order of [`Self::ty`].
+    #[must_use]
+    pub fn params(&self) -> &[ScriptValueType] {
+        &self.params
+    }
+
+    /// Types of the results, in the order of [`Self::ty`].
+    #[must_use]
+    pub fn results(&self) -> &[ScriptValueType] {
+        &self.results
     }
 }
 

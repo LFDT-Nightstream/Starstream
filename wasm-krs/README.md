@@ -1,25 +1,27 @@
 # `wasm-krs`
 
-A modular [KRS](https://github.com/midnightntwrk/k-rust) (`k`) syntax definition for **full concrete WebAssembly Text Format (WAT)** and the **WebAssembly Component Model**, scoped to the extensions used by Starstream and Nightstream.
+A modular [KRS](https://github.com/midnightntwrk/k-rust) (`k`) syntax and **operational execution semantics** definition for **full concrete WebAssembly Text Format (WAT)**, **WAST test scripts**, and the **WebAssembly Component Model + Canonical ABI**, scoped to Starstream and Nightstream.
 
-This crate is currently **syntax-only** (it emits `WASM-SYNTAX` and `WASM` via `[package.metadata.krs]`, with a minimal `WasmSyntaxMachine` configuration and `#[k::end(finished)]` predicate in `src/lib.rs` so `kink-flow` can parse and test full WAT/Component documents without operational rewrite rules yet). All extension modules are compiled together unconditionally rather than behind feature flags.
+All syntax and semantics modules are compiled together unconditionally rather than behind feature flags, emitting `WASM-SYNTAX` and `WASM` via `[package.metadata.krs]` with a full `WasmMachine` execution configuration (`#[k::end(finished)]` and `#[k::end(refused)]`).
 
 ## Reference Sources
 
-The grammar and per-extension split are cross-checked against multiple authorities:
+The grammar, elaboration, and execution rules are cross-checked against multiple authorities:
 
 - **Nightstream Rocq & ISA:** `formal/wasm-rocq/Wasm2.v` (SpecTec-generated Wasm 2.0 in Rocq), `formal/wasm-rocq/Fragment.v`, and `crates/neo-wasm/src/isa.rs` (the 116 opcodes proved by the Nightstream zkVM).
 - **Starstream compiler & runtime:** `starstream-to-wasm/` (core Wasm & component encoding, folded WAT snapshots, `(@custom ...)`, `(external-id ...)`) and `starstream-runtime/` (Wasmtime config including `wasm_component_model_implements(true)` and `THREADS = false`).
-- **Bytecode Alliance `wasm-tools` (`wasmparser`, `wasmprinter`, `wast`):** canonical per-proposal instruction groupings (`_for_each_operator_group!`), feature registry (`WasmFeatures`), and exact WAT / Component WAT concrete syntax.
+- **Bytecode Alliance `wasm-tools` (`wasmparser`, `wasmprinter`, `wast`) & `wasm-component-ld`:** canonical per-proposal instruction groupings (`_for_each_operator_group!`), feature registry (`WasmFeatures`), and exact WAT / Component WAT concrete syntax.
 - **Official WebAssembly specifications:**
-  - `WebAssembly/spec` (SpecTec `.spectec` grammar and text format rules),
+  - `WebAssembly/spec` (SpecTec `.spectec` grammar, text format, and execution rules),
   - `WasmCert/WasmCert-Rocq` (`theories/datatypes.v`),
-  - `WebAssembly/component-model` (`design/mvp/Text.md` and `Binary.md`),
+  - `WebAssembly/component-model` (`design/mvp/Text.md`, `Binary.md`, `Explainer.md`, `Linking.md`, and the official Python reference spec `design/mvp/canonical-abi/definitions.py`),
   - `runtimeverification/wasm-semantics` (KWasm) and `k-rust`'s `krs/semantics/kwasm` slice for KRS idioms.
 
 ## Scope
 
-### Core WebAssembly (`src/core/`)
+### Concrete Syntax (`src/core/`, `src/component/`, `src/script.rs`)
+
+#### Core WebAssembly (`src/core/`)
 
 | Module | Wasm proposal / spec | Highlights |
 | --- | --- | --- |
@@ -36,49 +38,70 @@ The grammar and per-extension split are cross-checked against multiple authoriti
 
 Proposals not currently needed by Starstream (`threads`, `simd`, `relaxed_simd`, `gc`, `exceptions`, `memory64`, `stack_switching`, `wide_arithmetic`) are omitted for now and can each be added later as a standalone module contributing to the existing open sorts.
 
-### Component Model (`src/component/`)
+#### Component Model (`src/component/`)
 
 | Module | Coverage |
 | --- | --- |
 | `component/mod.rs` | Shared open sorts (`Component`, `ComponentField`, `CompValType`, `CompType`, `CoreType`, `CompExternName`, `CanonOpt`, etc.) and syntactic lists |
 | `component/types.rs` | Primitive value types (`bool`, `s8`..`u64`, `f32`, `f64`, `char`, `string`), compound types (`record`, `variant`, `list`, `tuple`, `flags`, `enum`, `option`, `result`), component `func` / `instance` / `component` types, and `core type` (core `func` and `module` types) |
-| `component/resources.rs` | Resource types (`(sub resource)`, `(eq ...)`), handle types (`(own ...)`, `(borrow ...)`), and resource canonicals (`canon resource.new`, `canon resource.drop`, `canon resource.rep`) |
+| `component/resources.rs` | Resource types (`(resource (rep ...) (dtor ...))`, `(sub resource)`, `(eq ...)`), handle types (`(own ...)`, `(borrow ...)`), and resource canonicals (`canon resource.new`, `canon resource.drop`, `canon resource.rep`) |
 | `component/canonicals.rs` | `canon lift`, `canon lower`, and canonical options (`string-encoding=utf8\|utf16\|latin1+utf16`, `(memory ...)`, `(realloc ...)`, `(post-return ...)`) |
 | `component/structure.rs` | `(component ...)`, `(core module ...)`, `(core instance ...)`, `(instance ...)`, `(func ...)`, `(core func ...)`, `(alias ...)`, `(import ...)`, `(export ...)`, `(start ...)`, inline abbreviations, and Starstream's `CompExternName` extensions: `(implements "...")`, `(external-id "...")`, and `(version-suffix "...")` |
 
+#### WAST Script Harness (`src/script.rs`)
+
+Top-level `WasmDocument` accepts either a single `(module ...)` / `(component ...)` or a multi-command WAST execution script aligned with Bytecode Alliance's `wast` crate: `(register "name" [$id])`, `(invoke [$id] "export" <val>*)`, `(assert_return <action> <val>*)`, and `(assert_trap <action> ["msg"])`, with both core (`i32`/`i64`/`ref.null`/`ref.func`) and component (`bool`, `s8`..`u64`, `char`, `str`, `list`, `record`, `tuple`, `variant`, `enum`, `flags`, `option`, `result`) value literals.
+
+### Operational Execution Semantics (`src/semantics/`)
+
+Execution assumes valid modules/components (no static type-checking pass) and focuses on the Starstream execution fragment (integer/reference/memory Core Wasm without `f32`/`f64`, and synchronous MVP Component Model + UTF-8 + Resources without `utf16`/`latin1+utf16` or WASI 0.3 async `stream`/`future`).
+
+| Module | Coverage |
+| --- | --- |
+| `semantics/mod.rs` | `WasmMachine` configuration (core store, component store, handle tables, resource metadata, named/active instances, `<results>`, `<status>`), `#[k::end(finished)]` / `#[k::end(refused)]`, shared runtime sorts, WAST script dispatch, and `TrapStop`-delimited trap unwinding |
+| `semantics/tokens.rs` | WAT numeric/identifier/string token decoding via K `STRING.*` hooks (`token2string`, `replaceAll`, `string2base`), `_` separators, hex/signed integers, and full WAT string escapes (`\t`/`\n`/`\r`/`\"`/`\'`/`\\`/`\xx`/`\u{...}`) |
+| `semantics/elaborate.rs` | Two-pass Core Wasm elaboration into normalized indexed IR: unfolds `FoldedInstr`, resolves `$id` binders across all 7 module index spaces + per-function params/locals + lexical labels, expands inline imports/exports/elem/data, and deduplicates implicit `TypeUse` function types |
+| `semantics/core.rs` | Core Wasm instantiation (`InstCoreMod`, shared by top-level modules and Component Model `core instance`) and small-step execution: structured multi-value control (`block`/`loop`/`if`/`br`/`br_if`/`br_table`/`return`), `call`/`call_indirect`, tail calls (`return_call`/`return_call_indirect`), locals/globals, references & tables (`table.*`/`elem.drop`), linear & bulk memory (`load`/`store`/`memory.size`/`grow`/`fill`/`copy`/`init`/`data.drop`), all `i32`/`i64` arithmetic/bitwise/conversion/sign-extension ops; `f32`/`f64` instructions trap cleanly with `"floats not supported"` |
+| `semantics/canon_abi.rs` | Direct port of `definitions.py` for synchronous MVP + UTF-8 + Resources: exact alignment/size/discriminant/flags layout math, flat type flattening & variant coercion (`MAX_FLAT_PARAMS = 16`, `MAX_FLAT_RESULTS = 1`), Unicode scalar & UTF-8 validation, linear memory load/store with `cabi_realloc`, flat lift/lower with indirect spilling, `post-return`, `may_enter`/`may_leave` reentrancy guards, `canon lift` / `canon lower`, and resource handle table semantics (`canon resource.{new,drop,rep}`, destructors, `own` ownership transfer, `borrow` lend-count tracking and leak trapping) |
+| `semantics/component.rs` | Component Model instantiation, scoped core & component index spaces, nested components with outer lexical scope chains, `(core module)`, `(core instance (instantiate ...))` / inline exports, `(instance (instantiate ...))` / inline exports, `(alias core export \| export \| outer ...)`, type & resource resolution, `(import ...)` / `(export ...)` (including Starstream `(implements ...)` / `(external-id ...)`), `(start ...)`, and component-level `(invoke ...)` |
+
 ## Key KRS Design Details
 
-1. **Open-sort extensibility across files:** Shared sorts are declared in `k::sorts!` in `src/core/mod.rs` and `src/component/mod.rs`. Each Wasm extension lives in its own file and contributes a `#[k::constructors(sort = ..., result = KResult)]` enum to those open sorts (`PlainInstr`, `ValType`, `ModuleField`, `ComponentField`, etc.). Because KRS derives K symbols from `<lowerCamelEnum><Variant>`, per-extension enums never collide.
-2. **Automatic folded WAT for every extension:** Concrete WAT allows both linear instruction sequences (`i32.const 1 i32.const 2 i32.add`) and folded S-expressions (`(i32.add (i32.const 1) (i32.const 2))`). Every extension adds its non-block instructions to `PlainInstr`, and `core/folded.rs` defines folded instructions generically over `PlainInstr` (`({instr} {args})`) plus folded `block`/`loop`/`if`. New extensions inherit folded syntax automatically.
+1. **Open-sort extensibility across files:** Shared sorts are declared in `k::sorts!` in `src/core/mod.rs` and `src/component/mod.rs`. Each Wasm extension lives in its own file and contributes a `#[k::constructors(sort = ..., result = KResult)]` enum to those open sorts (`PlainInstr`, `ValType`, `ModuleField`, `ComponentField`, etc.). Internal runtime constructors use `#[k::constructors(..., internal)]` so they stay out of `WASM-SYNTAX`.
+2. **Automatic folded WAT for every extension:** Concrete WAT allows both linear instruction sequences (`i32.const 1 i32.const 2 i32.add`) and folded S-expressions (`(i32.add (i32.const 1) (i32.const 2))`). Every extension adds its non-block instructions to `PlainInstr`, and `core/folded.rs` defines folded instructions generically over `PlainInstr` (`({instr} {args})`) plus folded `block`/`loop`/`if`.
 3. **WAT lexical & K-scanner hygiene (`src/lexical.rs`):**
-   - `k::layout!` defines whitespace, `;;...` line comments, and `(;...;)` block comments. Note that K's `#Layout` is regex-based, so block comments are matched non-nested (the same trade-off KWasm uses).
-   - WAT identifiers start with `$` (`WasmId`), so they never collide with K's `#LowerId` or configuration cell names. Note that `:` is excluded from `IdChar` (matching KWasm's K-lexer trade-off) so K's `$PGM:WasmDocument` configuration variable is not swallowed as a single `WasmId` token.
-   - Numeric literals (`NatLit`, `SignedIntLit`, `FloatLit`) support WAT decimal/hex forms with `_` separators, signs, and `inf`/`nan`/`nan:0x...`; `WasmString` covers quoted byte strings with escapes (`\t`, `\n`, `\r`, `\"`, `\'`, `\\`, `\xx`, `\u{...}`).
-   - No `#[k::syntax]` template uses K's six reserved sentence keywords (`syntax`, `rule`, `claim`, `context`, `configuration`, `endmodule`) as a bare terminal, and no template is empty (KRS rejects empty templates).
-4. **Clean `krs-unparse` round-tripping (`parse → unparse → parse`):** Space-separated WAT sequences use right-recursive non-empty constructors (`Elem: Elems` + `#[k::precedence(right (Cons))] #[k::syntax("{head} {tail}")] Cons`) with explicit empty variants or telescoping non-empty helper sorts (`FuncBody`/`FuncContent`/`FuncSpec`/`FuncInner`, `BlockBody`/`BlockTail`, `ParamsResults`, `CompFuncSig`, etc.) instead of `#[k::syntax_list(separator = "")]`. This avoids `krs-unparse`'s `Warning::EmptyList` (`.SortName` fallback on adjacent or non-terminal-delimited empty-separator lists) so every corpus document round-trips through `krs_exec::Semantics::unparse_program` with 0 warnings and an identical KORE AST.
-5. **Component value vs. defined types (`src/component/mod.rs`):** `CompDefinedType` is a subsort of both `CompTypeDef` and `CompValType`, while `Index` is only a subsort of `CompValType`. This matches `wast` and keeps `(instance (type $idx))` / `(component (type $idx))` unambiguous (since `(type $idx)` is not a valid `InstanceTypeDecl` / `ComponentTypeDecl`).
-6. **Precedence:** KRS requires an exhaustive `#[k::precedence(...)]` chain on any `#[k::constructors]` enum whose variant begins or ends with a field admitting the family's own sort (or a supersort); parenthesized / keyword-delimited WAT families need no chain and omit it, while non-empty right-recursive sequence enums declare `#[k::precedence(right (Cons))]`.
+   - `k::layout!` defines whitespace, `;;...` line comments, and `(;...;)` block comments (non-nested, matching KWasm).
+   - WAT identifiers start with `$` (`WasmId`), excluding `:` so K's `$PGM:WasmDocument` configuration variable is not swallowed as a single `WasmId` token.
+   - `ScriptValSyntax::BoolConst` reuses K's builtin `Bool` token so `"true"`/`"false"` do not clash with `BOOL` in `WASM`.
+4. **Clean `krs-unparse` round-tripping (`parse → unparse → parse`):** Space-separated WAT sequences use right-recursive non-empty constructors (`Elem: Elems` + `#[k::precedence(right (Cons))] #[k::syntax("{head} {tail}")] Cons`) with explicit empty variants or telescoping helper sorts instead of `#[k::syntax_list(separator = "")]`. Every syntax and execution corpus file round-trips through `krs_exec::Semantics::unparse_program` with 0 warnings and an identical KORE AST.
 
-## `kink` Syntax Test Corpus (`kink/`)
+## `kink` Syntax & Execution Test Corpus (`kink/`)
 
-The `kink/` directory holds a `kink-flow` test corpus exercising 100% of the authored syntax productions and lexical regex branches in `WASM-SYNTAX`:
+- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~9,900 lines from 5,443 KRS host descriptors).
+- `kink/ends.k` — thin K wrapper exposing top-cell `wasmFinished`/`wasmRefused` `[[end]]` predicates for standalone `kink-flow`.
+- `compare/` (`wasm-krs-compare`) & `kink/comparators/` — `kink-implementation/6` comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm).
+- `kink/FLOW.toml` — `kink-flow` manifest covering:
+  - `cases/*.wat` — 25 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, Component Model types/resources/canonicals/structure, and a real `starstream-to-wasm` snapshot).
+  - `exec/*.wast` — 13 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, structured multi-value control & tail calls, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, resource `rep`/compound handles/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/core aliases/ascribed exports, and Starstream `(implements ...)`.
+  - `refused/*.wast` — uncaught runtime trap test verifying `#[k::end(refused)]`.
+  - `malformed/*.wat` — 10 parse-negative documents with `expect = { rejected = "parse" }`.
+  - `accepts` and `results` projections with `wasmtime` / `wabt` `[[implementation]]` legs and multi-comparator `[[check]]`s.
+- `kink/MUTATIONS.toml` & `kink/kink.lock` — locked grammar mutation corpus (700/700 syntax mutations).
 
-- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`) generated from `wasm-krs` descriptors.
-- `kink/FLOW.toml` — `kink-flow` manifest declaring the `parse` (`accepts`) projection over `cases/*.wat` (25 positive documents covering Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, Component Model types/resources/canonicals/structure, and a real `starstream-to-wasm` snapshot) and `malformed/*.wat` (10 parse-negative documents with `expect = { rejected = "parse" }`).
-- `kink/MUTATIONS.toml` — generated grammar mutation sets:
-  - `productions` (`delete-production`): deletes each of the 628 authored `WASM-SYNTAX` productions one by one; every kill (`mutant-rejects`) proves the positive corpus exercises that production.
-  - `tokens` (`narrow-regex`): narrows each of the 72 lexical, token, and layout regex branches one by one; every kill proves every lexical branch (integer/float forms, string escapes, `IdChar`, comments, whitespace) is exercised.
-- `kink/kink.lock` — locked killer verdicts for all 700 grammar mutations (700/700 killed) and all 10 parse-negative expectations.
-
-To validate the corpus with `kink-flow` (built from `k-rust`):
+To validate with `cargo` and `kink-flow`:
 
 ```bash
-# Admit definition.k and parse-check all positive and malformed cases
+# Validate Rust compilation, KRS macro expansion, and descriptor registration
+cargo test -p wasm-krs
+
+# Build the Wasmtime / WABT comparator binary
+cargo build -p wasm-krs-compare
+
+# Admit definition.k and check all syntax, execution, refused, and malformed cases
 kink-flow check wasm-krs/kink/FLOW.toml
 
-# Verify all 700 delete-production + narrow-regex grammar mutations against kink.lock
-kink-flow run wasm-krs/kink/FLOW.toml wasm-krs/kink/MUTATIONS.toml \
-  --lock wasm-krs/kink/kink.lock --locked --compile-workers 8 --jobs auto
+# Cross-check wasm-krs execution semantics against Wasmtime 51 and WABT
+kink-flow compare wasm-krs/kink/FLOW.toml --jobs auto --output text
 ```
 
-`krs-collector` / `krs-compiler` dev-dependencies remain omitted from `wasm-krs/Cargo.toml` for now; `cargo test -p wasm-krs` validates all Rust code, KRS macro expansions, and host descriptor registration directly.
+`krs-collector` / `krs-compiler` dev-dependencies remain omitted from `wasm-krs/Cargo.toml` so workspace builds stay lightweight and independent of `k-rust` compiler crates.

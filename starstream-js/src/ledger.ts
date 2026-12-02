@@ -79,7 +79,7 @@ function unwrapRequestError(err: unknown): never {
   throw err;
 }
 
-function unwrapGet<T>(res: GetResult<T>, what: string): T | undefined {
+function unwrapGet<T>(res: GetResult<T>, what = "request"): T | undefined {
   if (res.kind === "ok") {
     return res.value;
   }
@@ -165,21 +165,20 @@ export class Ledger {
   /** Get the Wasm of the published contract with `digest`, if any. */
   async getContractWasm(digest: Uint8Array): Promise<Uint8Array | undefined> {
     const res = await contractRpc.getWasm(this.transport(), digest);
-    const wasm = unwrapGet(res, "digest");
+    const wasm = unwrapGet(res);
     if (!wasm) {
       return undefined;
     }
-    const want = encodeDigest(digest);
     if (!crypto.subtle) {
       console.warn(
-        `\`crypto.subtle\` is unavailable, skipping validation of contract \`${want}\``,
+        `\`crypto.subtle\` is unavailable, skipping validation of contract \`${encodeDigest(digest)}\``,
       );
       return wasm;
     }
-    const got = encodeDigest(await computeDigest(wasm));
-    if (got !== want) {
+    const got = await computeDigest(wasm);
+    if (!got.every((b, i) => b === digest[i])) {
       throw new Error(
-        `contract digest mismatch: expected \`${want}\`, got \`${got}\``,
+        `contract digest mismatch: expected \`${encodeDigest(digest)}\`, got \`${encodeDigest(got)}\``,
       );
     }
     return wasm;
@@ -190,13 +189,13 @@ export class Ledger {
     digest: Uint8Array,
   ): Promise<Uint8Array | undefined> {
     const res = await contractRpc.getEnvelope(this.transport(), digest);
-    return unwrapGet(res, "digest");
+    return unwrapGet(res);
   }
 
   /** Get the transaction with `digest`, if any. */
   async getTransaction(digest: Uint8Array): Promise<Transaction | undefined> {
     const res = await transactionRpc.getTransaction(this.transport(), digest);
-    return unwrapGet(res, "digest");
+    return unwrapGet(res);
   }
 
   /** Get the signed envelope the transaction with `digest` was submitted in, if any. */
@@ -204,7 +203,7 @@ export class Ledger {
     digest: Uint8Array,
   ): Promise<Uint8Array | undefined> {
     const res = await transactionRpc.getEnvelope(this.transport(), digest);
-    return unwrapGet(res, "digest");
+    return unwrapGet(res);
   }
 
   /** Get the outputs of the genesis block. */
@@ -235,7 +234,7 @@ export class Ledger {
     id: TransactionInput,
   ): Promise<TransactionInput | undefined> {
     const res = await coroutineRpc.getTip(this.transport(), id);
-    return unwrapGet(res, "digest");
+    return unwrapGet(res);
   }
 
   private utxoUrl(output: TransactionInput): string {

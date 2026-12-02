@@ -7,38 +7,16 @@
 pub mod component;
 pub mod core;
 pub mod lexical;
-
-use k::builtin::KSequence;
+pub mod script;
+pub mod semantics;
 
 k::sorts! {
-    // Top-level WAT document: either a Core Wasm `(module ...)` or a
-    // Component Model `(component ...)`.
+    // Top-level WAT / WAST document: a single `(module ...)`, `(component ...)`,
+    // or a multi-command WAST execution script.
     WasmDocument;
-}
-
-/// Minimal syntax-checking configuration that holds a parsed `WasmDocument` in `<k>`.
-#[k::configuration]
-pub struct WasmSyntaxMachine {
-    #[k::cell]
-    pub k: KSequence,
-}
-
-impl WasmSyntaxMachine {
-    #[k::init]
-    pub fn init(pgm: WasmDocument) -> Self {
-        Self { k: k::k![pgm] }
-    }
-}
-
-/// Any parsed `WasmDocument` sitting in `<k>` is an accepted (`finished`) end.
-#[k::end(finished)]
-pub fn parsed(
-    doc: WasmDocument,
-    k::cells! {
-        k: k::configuration::KCell(doc),
-        ..
-    }: WasmSyntaxMachine,
-) {
+    // A single top-level WAST script command (`Module`, `Component`, `register`,
+    // `invoke`, `assert_return`, `assert_trap`).
+    ScriptCmd: WasmDocument;
 }
 
 #[cfg(test)]

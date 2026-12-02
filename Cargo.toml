@@ -21,6 +21,7 @@ members = [
   "starstream-interleaving-prover",
   "starstream-proving-runtime",
   "wasm-krs",
+  "wasm-krs/compare",
   "examples/sha256lib",
 ]
 
@@ -89,6 +90,7 @@ wasm-bindgen = "0.2.128"
 wasm-encoder = "0.263.0"
 wasm-wave = { version = "0.263.0", default-features = false }
 wasmprinter = "0.263.0"
+wast = "263.0.0"
 wat = "1.263.0"
 wasmparser = "0.263.0"
 wasmtime = { version = "51.0.0", default-features = false }

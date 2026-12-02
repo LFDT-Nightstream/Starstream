@@ -1,0 +1,24 @@
+[package]
+name = "wasm-krs-compare"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+wast = { workspace = true }
+wasmtime = { workspace = true, features = [
+  "anyhow",
+  "async",
+  "component-model",
+  "cranelift",
+  "debug",
+  "gc",
+  "gc-drc",
+  "runtime",
+] }
