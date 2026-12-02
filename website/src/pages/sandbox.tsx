@@ -159,7 +159,16 @@ function Tabs(props: {
 // Run tab: deploy a compiled component, mint UTXOs by calling `[static]`
 // constructors (the only way to create one) and invoke methods on them.
 
-const INT_KINDS = new Set(["s8", "u8", "s16", "u16", "s32", "u32", "s64", "u64"]);
+const INT_KINDS = new Set([
+  "s8",
+  "u8",
+  "s16",
+  "u16",
+  "s32",
+  "u32",
+  "s64",
+  "u64",
+]);
 
 // Parse a raw input string into the JSON value the runtime expects for `kind`.
 // Starstream's only scalar types are integers and `bool`; everything compound
@@ -448,7 +457,9 @@ function UtxoCard({
             // keep methods disabled until then, since which are callable is
             // still unknown.
             const loading = implementedSet === null;
-            const enabled = implementedSet ? implementedSet.has(m.export) : false;
+            const enabled = implementedSet
+              ? implementedSet.has(m.export)
+              : false;
             return (
               <FuncForm
                 key={m.export}
@@ -839,14 +850,12 @@ export function Sandbox() {
       );
     } else if (response.type == "contracts") {
       Promise.all(
-        response.contracts.map(
-          async (c): Promise<Contract> => ({
-            ...c,
-            digest: c.componentWasm
-              ? await sha256Hex(c.componentWasm)
-              : undefined,
-          }),
-        ),
+        response.contracts.map(async (c): Promise<Contract> => ({
+          ...c,
+          digest: c.componentWasm
+            ? await sha256Hex(c.componentWasm)
+            : undefined,
+        })),
       ).then((contracts) => {
         // Drop the result if a newer request went out while hashing.
         if (response.request_id === request_id.current) {
@@ -897,7 +906,13 @@ export function Sandbox() {
   // logs and results to the deploy warning or to the UTXO being called.
   type Pending =
     | { kind: "deploy"; name: string }
-    | { kind: "call"; key: string; digest: string; handle: number; label: string };
+    | {
+        kind: "call";
+        key: string;
+        digest: string;
+        handle: number;
+        label: string;
+      };
   const pending = useRef(new Map<number, Pending>());
 
   const run_request_id = useRef(0);
@@ -960,14 +975,12 @@ export function Sandbox() {
         ...prev,
         [key]: [
           { kind: "result", label: "constructed", text: "(minted)" },
-          ...events.map(
-            (e: AbiEvent): LogItem => ({
-              kind: "event",
-              instance: e.instance,
-              name: e.name,
-              params: e.params,
-            }),
-          ),
+          ...events.map((e: AbiEvent): LogItem => ({
+            kind: "event",
+            instance: e.instance,
+            name: e.name,
+            params: e.params,
+          })),
         ],
       }));
       // Fetch the new UTXO's initial storage and its callable methods.
@@ -994,14 +1007,12 @@ export function Sandbox() {
             : "(no return value)";
         const items: LogItem[] = [
           { kind: "result", label: request.label, text },
-          ...response.events.map(
-            (e: AbiEvent): LogItem => ({
-              kind: "event",
-              instance: e.instance,
-              name: e.name,
-              params: e.params,
-            }),
-          ),
+          ...response.events.map((e: AbiEvent): LogItem => ({
+            kind: "event",
+            instance: e.instance,
+            name: e.name,
+            params: e.params,
+          })),
         ];
         setUtxoLogs((prev) => ({
           ...prev,
@@ -1104,7 +1115,13 @@ export function Sandbox() {
         .map((a) => JSON.stringify(a))
         .join(", ")})`;
       const request_id = ++run_request_id.current;
-      pending.current.set(request_id, { kind: "call", key, digest, handle, label });
+      pending.current.set(request_id, {
+        kind: "call",
+        key,
+        digest,
+        handle,
+        label,
+      });
       runWorker.request({
         request_id,
         type: "call",
@@ -1175,9 +1192,7 @@ export function Sandbox() {
     <div className="flex--grow sandbox-container">
       <div className="sandbox-panel sandbox-panel--editor">
         {editorModule && (
-          <editorModule.Editor
-            onWorkspaceChanged={onWorkspaceChanged}
-          />
+          <editorModule.Editor onWorkspaceChanged={onWorkspaceChanged} />
         )}
       </div>
       <div className="sandbox-panel">
