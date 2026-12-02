@@ -196,9 +196,9 @@ pub enum NormInstrCtor {
     #[k::syntax("#niBrTable({targets}, {default})")] NBrTable { targets: IntList, default: Int },
     #[k::syntax("#niReturn")] NReturn(),
     #[k::syntax("#niCall({func})")] NCall { func: Int },
-    #[k::syntax("#niCallIndirect({table}, {ty})")] NCallIndirect { table: Int, ty: Int },
+    #[k::syntax("#niCallIndirect({table}, {p}, {r})")] NCallIndirect { table: Int, p: Int, r: Int },
     #[k::syntax("#niReturnCall({func})")] NReturnCall { func: Int },
-    #[k::syntax("#niReturnCallIndirect({table}, {ty})")] NReturnCallIndirect { table: Int, ty: Int },
+    #[k::syntax("#niReturnCallIndirect({table}, {p}, {r})")] NReturnCallIndirect { table: Int, p: Int, r: Int },
 
     #[k::syntax("#niDrop")] NDrop(),
     #[k::syntax("#niSelect")] NSelect(),
@@ -990,6 +990,22 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
+pub fn TypeUseInfoParamCount(info: Term<TypeUseInfo>) -> Term<Int>;
+
+k::equations! {
+    for TypeUseInfoParamCount;
+    tuipc: TypeUseInfoCtor::Info(_, ps, _, _) => NormValTypeListLen(ps);
+}
+
+#[k::function(total, internal)]
+pub fn TypeUseInfoResultCount(info: Term<TypeUseInfo>) -> Term<Int>;
+
+k::equations! {
+    for TypeUseInfoResultCount;
+    tuirc: TypeUseInfoCtor::Info(_, _, _, rs) => NormValTypeListLen(rs);
+}
+
+#[k::function(total, internal)]
 pub fn DecodeTypeUse(tu: Term<TypeUse>, env: Term<ModEnv>) -> Term<TypeUseInfo>;
 
 k::equations! {
@@ -1250,59 +1266,39 @@ k::equations! {
     epi_ret:     (Return(), _, _, _) => NReturn();
     epi_call:    (Call(f), Env(_, _, _, fids, _, _, _, _, _, _, _, _, _, _, _), _, _) =>
         NCall(ResolveIndex(f, fids));
-    epi_call_ind_empty: (CallIndirectEmpty(), env, _, _) =>
+    epi_call_ind_empty: (CallIndirectEmpty(), _, _, _) =>
+        NCallIndirect(0, 0, 0);
+    epi_call_ind: (CallIndirect(tu), env, _, _) =>
         NCallIndirect(
             0,
-            FinalizeTypeIdx(
-                TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil()),
-                env,
-            ),
+            TypeUseInfoParamCount(DecodeTypeUse(tu, env)),
+            TypeUseInfoResultCount(DecodeTypeUse(tu, env)),
         );
-    epi_call_ind: (CallIndirect(tu), env, _, _) =>
-        NCallIndirect(0, FinalizeTypeIdx(DecodeTypeUse(tu, env), env));
-    epi_call_ind_tbl_empty: (CallIndirectTableEmpty(tbl), Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd), _, _) =>
-        NCallIndirect(
-            ResolveIndex(tbl, tbids),
-            FinalizeTypeIdx(
-                TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil()),
-                Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd),
-            ),
-        );
+    epi_call_ind_tbl_empty: (CallIndirectTableEmpty(tbl), Env(_, _, _, _, _, tbids, _, _, _, _, _, _, _, _, _), _, _) =>
+        NCallIndirect(ResolveIndex(tbl, tbids), 0, 0);
     epi_call_ind_tbl: (CallIndirectTable(tbl, tu), Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd), _, _) =>
         NCallIndirect(
             ResolveIndex(tbl, tbids),
-            FinalizeTypeIdx(
-                DecodeTypeUse(tu, Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd)),
-                Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd),
-            ),
+            TypeUseInfoParamCount(DecodeTypeUse(tu, Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd))),
+            TypeUseInfoResultCount(DecodeTypeUse(tu, Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd))),
         );
     epi_ret_call: (ReturnCall(f), Env(_, _, _, fids, _, _, _, _, _, _, _, _, _, _, _), _, _) =>
         NReturnCall(ResolveIndex(f, fids));
-    epi_ret_call_ind_empty: (ReturnCallIndirectEmpty(), env, _, _) =>
+    epi_ret_call_ind_empty: (ReturnCallIndirectEmpty(), _, _, _) =>
+        NReturnCallIndirect(0, 0, 0);
+    epi_ret_call_ind: (ReturnCallIndirect(tu), env, _, _) =>
         NReturnCallIndirect(
             0,
-            FinalizeTypeIdx(
-                TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil()),
-                env,
-            ),
+            TypeUseInfoParamCount(DecodeTypeUse(tu, env)),
+            TypeUseInfoResultCount(DecodeTypeUse(tu, env)),
         );
-    epi_ret_call_ind: (ReturnCallIndirect(tu), env, _, _) =>
-        NReturnCallIndirect(0, FinalizeTypeIdx(DecodeTypeUse(tu, env), env));
-    epi_ret_call_ind_tbl_empty: (ReturnCallIndirectTableEmpty(tbl), Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd), _, _) =>
-        NReturnCallIndirect(
-            ResolveIndex(tbl, tbids),
-            FinalizeTypeIdx(
-                TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil()),
-                Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd),
-            ),
-        );
+    epi_ret_call_ind_tbl_empty: (ReturnCallIndirectTableEmpty(tbl), Env(_, _, _, _, _, tbids, _, _, _, _, _, _, _, _, _), _, _) =>
+        NReturnCallIndirect(ResolveIndex(tbl, tbids), 0, 0);
     epi_ret_call_ind_tbl: (ReturnCallIndirectTable(tbl, tu), Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd), _, _) =>
         NReturnCallIndirect(
             ResolveIndex(tbl, tbids),
-            FinalizeTypeIdx(
-                DecodeTypeUse(tu, Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd)),
-                Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd),
-            ),
+            TypeUseInfoParamCount(DecodeTypeUse(tu, Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd))),
+            TypeUseInfoResultCount(DecodeTypeUse(tu, Env(types, tids, nt, fids, nf, tbids, ntb, mids, nm, gids, ng, eids, ne, dids, nd))),
         );
 
     // Parametric

@@ -18,5 +18,7 @@ wasmtime = { workspace = true, features = [
   "component-model",
   "cranelift",
   "debug",
+  "gc",
+  "gc-drc",
   "runtime",
 ] }

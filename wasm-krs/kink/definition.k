@@ -3184,8 +3184,8 @@ module WASM
   syntax NormInstr ::= "#" "niBrTable" "(" IntList "," Int ")" [symbol(normInstrCtorNBrTable), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NCall { func }
   syntax NormInstr ::= "#" "niCall" "(" Int ")" [symbol(normInstrCtorNCall), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NCallIndirect { table, ty }
-  syntax NormInstr ::= "#" "niCallIndirect" "(" Int "," Int ")" [symbol(normInstrCtorNCallIndirect), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NCallIndirect { table, p, r }
+  syntax NormInstr ::= "#" "niCallIndirect" "(" Int "," Int "," Int ")" [symbol(normInstrCtorNCallIndirect), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NDataDrop { data }
   syntax NormInstr ::= "#" "niDataDrop" "(" Int ")" [symbol(normInstrCtorNDataDrop), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NDrop
@@ -3252,8 +3252,8 @@ module WASM
   syntax NormInstr ::= "#" "niReturn" [symbol(normInstrCtorNReturn), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NReturnCall { func }
   syntax NormInstr ::= "#" "niReturnCall" "(" Int ")" [symbol(normInstrCtorNReturnCall), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NReturnCallIndirect { table, ty }
-  syntax NormInstr ::= "#" "niReturnCallIndirect" "(" Int "," Int ")" [symbol(normInstrCtorNReturnCallIndirect), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NReturnCallIndirect { table, p, r }
+  syntax NormInstr ::= "#" "niReturnCallIndirect" "(" Int "," Int "," Int ")" [symbol(normInstrCtorNReturnCallIndirect), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NSelect
   syntax NormInstr ::= "#" "niSelect" [symbol(normInstrCtorNSelect), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NStore { kind, offset }
@@ -3543,6 +3543,10 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoCtor::Info { type_idx, params, param_ids, results }
   // `type_idx == -1` when inline-only (no explicit `(type ...)`).
   syntax TypeUseInfo ::= "#" "tyUseInfo" "(" Int "," NormValTypeList "," Map "," NormValTypeList ")" [symbol(typeUseInfoCtorInfo), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoParamCount
+  syntax Int ::= "typeUseInfoParamCount" "(" TypeUseInfo ")" [symbol(typeUseInfoParamCount), function, total]
+  // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoResultCount
+  syntax Int ::= "typeUseInfoResultCount" "(" TypeUseInfo ")" [symbol(typeUseInfoResultCount), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoToFuncType
   syntax NormFuncType ::= "typeUseInfoToFuncType" "(" TypeUseInfo ")" [symbol(typeUseInfoToFuncType), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseParamArity
@@ -5390,7 +5394,7 @@ module WASM
     requires Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])
   // KRS wasm-krs/src/semantics/core.rs: exec_call_indirect_lookup
   rule [exec-call-indirect-lookup]:
-    <k> # execInstr ( # niCallIndirect ( Tbl:Int , TyIdx:Int ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , modTypeParamCount ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , modTypeResultCount ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , false ) ... </k>
+    <k> # execInstr ( # niCallIndirect ( Tbl:Int , P:Int , R:Int ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , P:Int , R:Int , false ) ... </k>
     <valstack> # i32 ( ElemIdx:Int ) : Rest:ValStack => Rest:ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
@@ -5399,13 +5403,12 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int , 1 )
   // KRS wasm-krs/src/semantics/core.rs: exec_call_indirect_oob
   rule [exec-call-indirect-oob]:
-    <k> # execInstr ( # niCallIndirect ( Tbl:Int , _:Int ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
-    <valstack> # i32 ( ElemIdx:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niCallIndirect ( _Tbl:Int , _:Int , _:Int ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
+    <valstack> # i32 ( _ElemIdx:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int , 1 ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_data_drop
   rule [exec-data-drop]:
@@ -5544,13 +5547,13 @@ module WASM
     requires (((((loadWidth ( Kind:MemLoadKind ) >Int 0) andThenBool Mid:Int in_keys(Ms:Map)) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , Base:Int +Int Off:Int , loadWidth ( Kind:MemLoadKind ) )
   // KRS wasm-krs/src/semantics/core.rs: exec_load_oob
   rule [exec-load-oob]:
-    <k> # execInstr ( # niLoad ( Kind:MemLoadKind , Off:Int ) ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
-    <valstack> # i32 ( Base:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niLoad ( Kind:MemLoadKind , _Off:Int ) ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
+    <valstack> # i32 ( _Base:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <mems> Mems:Map </mems>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires (loadWidth ( Kind:MemLoadKind ) >Int 0) andThenBool (Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , Base:Int +Int Off:Int , loadWidth ( Kind:MemLoadKind ) )))))))
+    requires loadWidth ( Kind:MemLoadKind ) >Int 0
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_local_get
   rule [exec-local-get]:
@@ -5588,12 +5591,11 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: exec_mem_copy_oob
   rule [exec-mem-copy-oob]:
     <k> # execInstr ( # niMemCopy ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
-    <valstack> # i32 ( N:Int ) : # i32 ( S:Int ) : # i32 ( D:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <valstack> # i32 ( _N:Int ) : # i32 ( _S:Int ) : # i32 ( _D:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <mems> Mems:Map </mems>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]) andThenBool (notBool (((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , S:Int , N:Int )) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , D:Int , N:Int ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_mem_fill_ok
   rule [exec-mem-fill-ok]:
@@ -5607,12 +5609,11 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: exec_mem_fill_oob
   rule [exec-mem-fill-oob]:
     <k> # execInstr ( # niMemFill ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
-    <valstack> # i32 ( N:Int ) : _:Val : # i32 ( D:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <valstack> # i32 ( _N:Int ) : _:Val : # i32 ( _D:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <mems> Mems:Map </mems>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , D:Int , N:Int ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_mem_grow_fail
   rule [exec-mem-grow-fail]:
@@ -5645,14 +5646,13 @@ module WASM
     requires ((((((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) in_keys(Ds:Map)) andThenBool isDataInst(Ds:Map [ modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , D:Int , N:Int )) andThenBool (S:Int >=Int 0)) andThenBool (N:Int >=Int 0)) andThenBool ((S:Int +Int N:Int) <=Int (lengthBytes(dataBytes ( {Ds:Map [ modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) ]}:>DataInst ))))
   // KRS wasm-krs/src/semantics/core.rs: exec_mem_init_oob
   rule [exec-mem-init-oob]:
-    <k> # execInstr ( # niMemInit ( Didx:Int ) ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
-    <valstack> # i32 ( N:Int ) : # i32 ( S:Int ) : # i32 ( D:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niMemInit ( _Didx:Int ) ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
+    <valstack> # i32 ( _N:Int ) : # i32 ( _S:Int ) : # i32 ( _D:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <mems> Mems:Map </mems>
     <datas> Ds:Map </datas>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map) andThenBool (modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) in_keys(Ds:Map) andThenBool (isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]) andThenBool (isDataInst(Ds:Map [ modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) ]) andThenBool (notBool (((((((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) in_keys(Ds:Map)) andThenBool isDataInst(Ds:Map [ modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , D:Int , N:Int )) andThenBool (S:Int >=Int 0)) andThenBool (N:Int >=Int 0)) andThenBool ((S:Int +Int N:Int) <=Int (lengthBytes(dataBytes ( {Ds:Map [ modDataAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Didx:Int ) ]}:>DataInst )))))))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_mem_size
   rule [exec-mem-size]:
@@ -5710,7 +5710,7 @@ module WASM
     requires ((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modFuncAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Fidx:Int ) in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ modFuncAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Fidx:Int ) ])
   // KRS wasm-krs/src/semantics/core.rs: exec_return_call_indirect_lookup
   rule [exec-return-call-indirect-lookup]:
-    <k> # execInstr ( # niReturnCallIndirect ( Tbl:Int , TyIdx:Int ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , modTypeParamCount ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , modTypeResultCount ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , true ) ... </k>
+    <k> # execInstr ( # niReturnCallIndirect ( Tbl:Int , P:Int , R:Int ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , P:Int , R:Int , true ) ... </k>
     <valstack> # i32 ( ElemIdx:Int ) : Rest:ValStack => Rest:ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
@@ -5719,13 +5719,12 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int , 1 )
   // KRS wasm-krs/src/semantics/core.rs: exec_return_call_indirect_oob
   rule [exec-return-call-indirect-oob]:
-    <k> # execInstr ( # niReturnCallIndirect ( Tbl:Int , _:Int ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
-    <valstack> # i32 ( ElemIdx:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niReturnCallIndirect ( _Tbl:Int , _:Int , _:Int ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
+    <valstack> # i32 ( _ElemIdx:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int , 1 ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_select_false
   rule [exec-select-false]:
@@ -5754,13 +5753,13 @@ module WASM
     requires (((((storeWidth ( Kind:MemStoreKind ) >Int 0) andThenBool Mid:Int in_keys(Ms:Map)) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , Base:Int +Int Off:Int , storeWidth ( Kind:MemStoreKind ) )
   // KRS wasm-krs/src/semantics/core.rs: exec_store_oob
   rule [exec-store-oob]:
-    <k> # execInstr ( # niStore ( Kind:MemStoreKind , Off:Int ) ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
-    <valstack> _:Val : # i32 ( Base:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niStore ( Kind:MemStoreKind , _Off:Int ) ) => # trap ( #token("\"out of bounds memory access\"","String")::String ) ... </k>
+    <valstack> _:Val : # i32 ( _Base:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <mems> Mems:Map </mems>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires (storeWidth ( Kind:MemStoreKind ) >Int 0) andThenBool (Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , 0 ) ]}:>MemInst , Base:Int +Int Off:Int , storeWidth ( Kind:MemStoreKind ) )))))))
+    requires storeWidth ( Kind:MemStoreKind ) >Int 0
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_table_copy_ok
   rule [exec-table-copy-ok]:
@@ -5773,13 +5772,12 @@ module WASM
     requires ((((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) ]}:>TableInst , D:Int , N:Int )) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) ]}:>TableInst , S:Int , N:Int )
   // KRS wasm-krs/src/semantics/core.rs: exec_table_copy_oob
   rule [exec-table-copy-oob]:
-    <k> # execInstr ( # niTableCopy ( Dst:Int , Src:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
-    <valstack> # i32 ( N:Int ) : # i32 ( S:Int ) : # i32 ( D:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niTableCopy ( _Dst:Int , _Src:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
+    <valstack> # i32 ( _N:Int ) : # i32 ( _S:Int ) : # i32 ( _D:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) in_keys(Ts:Map) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) ]) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) ]) andThenBool (notBool (((((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Dst:Int ) ]}:>TableInst , D:Int , N:Int )) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Src:Int ) ]}:>TableInst , S:Int , N:Int ))))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_table_fill_ok
   rule [exec-table-fill-ok]:
@@ -5792,13 +5790,12 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , D:Int , N:Int )
   // KRS wasm-krs/src/semantics/core.rs: exec_table_fill_oob
   rule [exec-table-fill-oob]:
-    <k> # execInstr ( # niTableFill ( Tbl:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
-    <valstack> # i32 ( N:Int ) : _:Val : # i32 ( D:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niTableFill ( _Tbl:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
+    <valstack> # i32 ( _N:Int ) : _:Val : # i32 ( _D:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , D:Int , N:Int ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_table_get_ok
   rule [exec-table-get-ok]:
@@ -5811,13 +5808,12 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , Idx:Int , 1 )
   // KRS wasm-krs/src/semantics/core.rs: exec_table_get_oob
   rule [exec-table-get-oob]:
-    <k> # execInstr ( # niTableGet ( Tbl:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
-    <valstack> # i32 ( Idx:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niTableGet ( _Tbl:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
+    <valstack> # i32 ( _Idx:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , Idx:Int , 1 ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_table_grow_fail
   rule [exec-table-grow-fail]:
@@ -5850,14 +5846,13 @@ module WASM
     requires ((((((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) in_keys(Es:Map)) andThenBool isElemInst(Es:Map [ modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , D:Int , N:Int )) andThenBool (S:Int >=Int 0)) andThenBool (N:Int >=Int 0)) andThenBool ((S:Int +Int N:Int) <=Int valListLen ( elemVals ( {Es:Map [ modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) ]}:>ElemInst ) ))
   // KRS wasm-krs/src/semantics/core.rs: exec_table_init_oob
   rule [exec-table-init-oob]:
-    <k> # execInstr ( # niTableInit ( Tbl:Int , El:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
-    <valstack> # i32 ( N:Int ) : # i32 ( S:Int ) : # i32 ( D:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niTableInit ( _Tbl:Int , _El:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
+    <valstack> # i32 ( _N:Int ) : # i32 ( _S:Int ) : # i32 ( _D:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <elems> Es:Map </elems>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map) andThenBool (modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) in_keys(Es:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]) andThenBool (isElemInst(Es:Map [ modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) ]) andThenBool (notBool (((((((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) in_keys(Es:Map)) andThenBool isElemInst(Es:Map [ modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , D:Int , N:Int )) andThenBool (S:Int >=Int 0)) andThenBool (N:Int >=Int 0)) andThenBool ((S:Int +Int N:Int) <=Int valListLen ( elemVals ( {Es:Map [ modElemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , El:Int ) ]}:>ElemInst ) )))))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_table_set_ok
   rule [exec-table-set-ok]:
@@ -5870,13 +5865,12 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , Idx:Int , 1 )
   // KRS wasm-krs/src/semantics/core.rs: exec_table_set_oob
   rule [exec-table-set-oob]:
-    <k> # execInstr ( # niTableSet ( Tbl:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
-    <valstack> _:Val : # i32 ( Idx:Int ) : _Rest:ValStack => . ValStack </valstack>
+    <k> # execInstr ( # niTableSet ( _Tbl:Int ) ) => # trap ( #token("\"out of bounds table access\"","String")::String ) ... </k>
+    <valstack> _:Val : # i32 ( _Idx:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , Idx:Int , 1 ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: exec_table_size
   rule [exec-table-size]:
@@ -5940,7 +5934,6 @@ module WASM
     <mems> Mems:Map </mems>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , MemIdx:Int ) in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , MemIdx:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , MemIdx:Int ) in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , MemIdx:Int ) ])) andThenBool memFitsRange ( {Mems:Map [ modMemAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , MemIdx:Int ) ]}:>MemInst , Off:Int , lengthBytes(Db:Bytes) ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: finish_elem_active_ok
   rule [finish-elem-active-ok]:
@@ -5959,7 +5952,6 @@ module WASM
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
-    requires Mid:Int in_keys(Ms:Map) andThenBool (isModInst(Ms:Map [ Mid:Int ]) andThenBool (modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , TblIdx:Int ) in_keys(Ts:Map) andThenBool (isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , TblIdx:Int ) ]) andThenBool (notBool ((((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , TblIdx:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , TblIdx:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , TblIdx:Int ) ]}:>TableInst , Off:Int , valListLen ( Vals:ValList ) ))))))
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: finish_elem_item
   rule [finish-elem-item]:
@@ -9271,13 +9263,13 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call
   rule elabPlainInstr ( call F:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niCall ( resolveIndex ( F:Index , Fids:Map ) ) [label(wasm--semantics--elaborate--epi_call)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind
-  rule elabPlainInstr ( call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--epi_call_ind)]
+  rule elabPlainInstr ( call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) ) [label(wasm--semantics--elaborate--epi_call_ind)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind_empty
-  rule elabPlainInstr ( call_indirect , Env:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , finalizeTypeIdx ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--epi_call_ind_empty)]
+  rule elabPlainInstr ( call_indirect , _:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , 0 , 0 ) [label(wasm--semantics--elaborate--epi_call_ind_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind_tbl
-  rule elabPlainInstr ( call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) [label(wasm--semantics--elaborate--epi_call_ind_tbl)]
+  rule elabPlainInstr ( call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) ) [label(wasm--semantics--elaborate--epi_call_ind_tbl)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind_tbl_empty
-  rule elabPlainInstr ( call_indirect Tbl:Index , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , finalizeTypeIdx ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) [label(wasm--semantics--elaborate--epi_call_ind_tbl_empty)]
+  rule elabPlainInstr ( call_indirect Tbl:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , Tbids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , 0 , 0 ) [label(wasm--semantics--elaborate--epi_call_ind_tbl_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ddrop
   rule elabPlainInstr ( data . drop D:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , Dids:Map , _:Int ) , _:Map , _:StrList ) => # niDataDrop ( resolveIndex ( D:Index , Dids:Map ) ) [label(wasm--semantics--elaborate--epi_ddrop)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_drop
@@ -9457,13 +9449,13 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call
   rule elabPlainInstr ( return_call F:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niReturnCall ( resolveIndex ( F:Index , Fids:Map ) ) [label(wasm--semantics--elaborate--epi_ret_call)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind
-  rule elabPlainInstr ( return_call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind)]
+  rule elabPlainInstr ( return_call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind_empty
-  rule elabPlainInstr ( return_call_indirect , Env:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , finalizeTypeIdx ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_empty)]
+  rule elabPlainInstr ( return_call_indirect , _:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , 0 , 0 ) [label(wasm--semantics--elaborate--epi_ret_call_ind_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind_tbl
-  rule elabPlainInstr ( return_call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl)]
+  rule elabPlainInstr ( return_call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind_tbl_empty
-  rule elabPlainInstr ( return_call_indirect Tbl:Index , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , finalizeTypeIdx ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl_empty)]
+  rule elabPlainInstr ( return_call_indirect Tbl:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , Tbids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , 0 , 0 ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_rfunc
   rule elabPlainInstr ( ref . func F:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niRefFunc ( resolveIndex ( F:Index , Fids:Map ) ) [label(wasm--semantics--elaborate--epi_rfunc)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_risnull
@@ -9680,6 +9672,10 @@ module WASM
   rule resolveLabel ( Idx:Index , Labels:StrList ) => 0 [owise, label(wasm--semantics--elaborate--res_lbl_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: tuift
   rule typeUseInfoToFuncType ( # tyUseInfo ( _:Int , Ps:NormValTypeList , _:Map , Rs:NormValTypeList ) ) => # nFuncTy ( Ps:NormValTypeList , Rs:NormValTypeList ) [label(wasm--semantics--elaborate--tuift)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: tuipc
+  rule typeUseInfoParamCount ( # tyUseInfo ( _:Int , Ps:NormValTypeList , _:Map , _:NormValTypeList ) ) => normValTypeListLen ( Ps:NormValTypeList ) [label(wasm--semantics--elaborate--tuipc)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: tuirc
+  rule typeUseInfoResultCount ( # tyUseInfo ( _:Int , _:NormValTypeList , _:Map , Rs:NormValTypeList ) ) => normValTypeListLen ( Rs:NormValTypeList ) [label(wasm--semantics--elaborate--tuirc)]
   // KRS wasm-krs/src/semantics/elaborate.rs: tupa
   rule typeUseParamArity ( # tyUseInfo ( _:Int , Ps:NormValTypeList , _:Map , _:NormValTypeList ) ) => normValTypeListLen ( Ps:NormValTypeList ) [label(wasm--semantics--elaborate--tupa)]
   // KRS wasm-krs/src/semantics/elaborate.rs: tura
