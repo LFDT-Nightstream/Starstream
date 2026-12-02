@@ -99,7 +99,6 @@ impl starstream_runtime::Host for Ctx {
     async fn mint_token<'a>(
         _store: StoreContextMut<'a, Self>,
         instance_name: &Arc<str>,
-        _external_id: &Arc<str>,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )
