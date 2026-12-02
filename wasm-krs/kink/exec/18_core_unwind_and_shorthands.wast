@@ -98,3 +98,33 @@
 (assert_return (invoke $edge "mem_align" (i32.const 37)) (i32.const 42))
 (assert_return (invoke $edge "neg_hex_and_imports") (i32.const 91))
 (assert_return (invoke $edge "get_fn") (ref.func))
+
+;; Overlapping `table.copy` with `dst > src` on distinct functions AND
+;; `call_indirect` result-arity mismatch (same param count, different result count)
+(module $table_overlap_and_res_arity
+  (type $v_i32 (func (result i32)))
+  (type $i32_v (func (param i32)))
+  (type $i32_i32 (func (param i32) (result i32)))
+
+  (table $t 4 funcref)
+  (func $f10 (result i32) (i32.const 10))
+  (func $f20 (result i32) (i32.const 20))
+  (func $sink (param i32))
+  (elem (i32.const 0) $f10 $f20 $sink)
+
+  ;; Copy [0..2] = [$f10, $f20] to [1..3] (overlapping dst > src!):
+  ;; Must produce [$f10, $f10, $f20], NOT [$f10, $f10, $f10]!
+  (func (export "copy_overlap_bwd") (result i32)
+    (table.copy $t $t (i32.const 1) (i32.const 0) (i32.const 2))
+    (i32.add
+      (i32.mul (call_indirect $t (type $v_i32) (i32.const 1)) (i32.const 100))
+      (call_indirect $t (type $v_i32) (i32.const 2))))
+
+  ;; Slot 3 holds `$sink` (1 param, 0 results); call with (1 param, 1 result) -> must trap!
+  (func (export "bad_result_arity") (result i32)
+    (table.set $t (i32.const 3) (ref.func $sink))
+    (call_indirect $t (type $i32_i32) (i32.const 7) (i32.const 3)))
+)
+
+(assert_return (invoke $table_overlap_and_res_arity "copy_overlap_bwd") (i32.const 1020))
+(assert_trap (invoke $table_overlap_and_res_arity "bad_result_arity") "indirect call type mismatch")

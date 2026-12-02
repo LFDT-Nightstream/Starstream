@@ -454,6 +454,39 @@
 )
 (assert_trap (invoke $err_rep_unknown "go") "handle")
 
+;; 7h. Double-moving an `own` handle via `canon lower` must trap on second use
+(component $err_own_double_move
+  (type $r (resource (rep i32)))
+  (core func $new (canon resource.new $r))
+  (component $sink
+    (import "r" (type $r (sub resource)))
+    (core func $d (canon resource.drop $r))
+    (core instance $ops (export "d" (func $d)))
+    (core module $sm (import "ops" "d" (func $d (param i32))) (func (export "take") (param i32) (call $d (local.get 0))))
+    (core instance $si (instantiate $sm (with "ops" (instance $ops))))
+    (alias core export $si "take" (core func $ct))
+    (func $ft (param "x" (own $r)) (canon lift (core func $ct)))
+    (export "take" (func $ft))
+  )
+  (instance $si (instantiate $sink (with "r" (type $r))))
+  (alias export $si "take" (func $s_take))
+  (core func $l_take (canon lower (func $s_take)))
+  (core instance $env (export "new" (func $new)) (export "take" (func $l_take)))
+  (core module $m
+    (import "env" "new" (func $new (param i32) (result i32)))
+    (import "env" "take" (func $take (param i32)))
+    (func (export "go")
+      (local $h i32)
+      (local.set $h (call $new (i32.const 7)))
+      (call $take (local.get $h))
+      (call $take (local.get $h))))
+  (core instance $mi (instantiate $m (with "env" (instance $env))))
+  (alias core export $mi "go" (core func $cg))
+  (func $fg (canon lift (core func $cg)))
+  (export "go" (func $fg))
+)
+(assert_trap (invoke $err_own_double_move "go") "handle")
+
 ;; 8. Exhaustive UTF-8, invalid char in memory, and OOB string/list traps
 (component $bad_utf8_trunc2
   (core module $m
