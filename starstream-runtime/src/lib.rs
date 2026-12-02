@@ -219,7 +219,6 @@ pub trait Host:
     fn call_utxo_main<'a>(
         store: StoreContextMut<'a, Self>,
         instance_name: &Arc<str>,
-        external_id: &Arc<str>,
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -710,26 +709,20 @@ fn link_typed_utxo_main<T: Host>(
                 }
                 ps
             };
-            let utxo = T::call_utxo_main(
-                store.as_context_mut(),
-                &instance_name,
-                &contract.external_id,
-                export,
-                {
-                    let instance_name = Arc::clone(&instance_name);
-                    move |store, cx| {
-                        Box::pin(async move {
-                            let instance = contract.instantiate(&mut *store).await?;
-                            let cx_res = store.data_mut().table().push(cx.clone())?;
-                            let cx_res = cx_res.try_into_resource_any(&mut *store)?;
-                            params[0] = Val::Resource(cx_res);
-                            instance
-                                .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
-                                .await
-                        })
-                    }
-                },
-            )
+            let utxo = T::call_utxo_main(store.as_context_mut(), &instance_name, export, {
+                let instance_name = Arc::clone(&instance_name);
+                move |store, cx| {
+                    Box::pin(async move {
+                        let instance = contract.instantiate(&mut *store).await?;
+                        let cx_res = store.data_mut().table().push(cx.clone())?;
+                        let cx_res = cx_res.try_into_resource_any(&mut *store)?;
+                        params[0] = Val::Resource(cx_res);
+                        instance
+                            .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
+                            .await
+                    })
+                }
+            })
             .await?;
             let utxo = store.data_mut().table().push(utxo)?;
             let utxo = utxo.try_into_resource_any(store.as_context_mut())?;
@@ -2793,6 +2786,18 @@ pub struct Utxo<T> {
 }
 
 impl<T> Utxo<T> {
+    /// Name of the UTXO instance exported by its contract
+    #[must_use]
+    pub fn instance_name(&self) -> &Arc<str> {
+        &self.instance_name
+    }
+
+    /// `external-id` the UTXO's contract was compiled with
+    #[must_use]
+    pub fn external_id(&self) -> &Arc<str> {
+        &self.external_id
+    }
+
     #[must_use]
     pub fn instance(&self) -> Instance {
         self.instance
