@@ -423,14 +423,12 @@ async fn call_func<T: Host>(
         .starstream()
         .instance_stack
         .pop();
+    let mut store = store.as_context_mut();
+    let effect_stack = &mut store.data_mut().starstream().effect_stack;
+    let new_effect_stack_len = effect_stack.len();
+    effect_stack.truncate(effect_stack_len);
     result?;
 
-    let new_effect_stack_len = store
-        .as_context_mut()
-        .data_mut()
-        .starstream()
-        .effect_stack
-        .len();
     if effect_stack_len != new_effect_stack_len {
         bail!(
             "unbalanced effect stack push/pop (before: {effect_stack_len}, after: {new_effect_stack_len})"
