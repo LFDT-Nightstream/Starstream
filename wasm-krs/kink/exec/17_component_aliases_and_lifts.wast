@@ -73,3 +73,31 @@
 
 ;; add_g(7) = 12; both(7) = 12 + 12 = 24
 (assert_return (invoke "both" (u32.const 7)) (u32.const 24))
+
+;; Anonymous resource type `(type (resource (rep i32)))` referenced by index 0
+(component $anon_res
+  (type (resource (rep i32)))
+  (core func (canon resource.new 0))
+  (core func (canon resource.rep 0))
+  (core func (canon resource.drop 0))
+  (core instance
+    (export "new" (func 0))
+    (export "rep" (func 1))
+    (export "drop" (func 2)))
+  (core module
+    (import "ops" "new" (func $n (param i32) (result i32)))
+    (import "ops" "rep" (func $r (param i32) (result i32)))
+    (import "ops" "drop" (func $d (param i32)))
+    (func (export "roundtrip") (param i32) (result i32)
+      (local $h i32)
+      (local $v i32)
+      (local.set $h (call $n (local.get 0)))
+      (local.set $v (call $r (local.get $h)))
+      (call $d (local.get $h))
+      (local.get $v)))
+  (core instance (instantiate 0 (with "ops" (instance 0))))
+  (alias core export 1 "roundtrip" (core func))
+  (func (param "x" u32) (result u32) (canon lift (core func 3)))
+  (export "roundtrip" (func 0))
+)
+(assert_return (invoke $anon_res "roundtrip" (u32.const 99)) (u32.const 99))

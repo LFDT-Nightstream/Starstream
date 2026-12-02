@@ -639,3 +639,16 @@
   (export "f" (func $f))
 )
 (assert_trap (invoke $oob_list "f") "out of bounds")
+
+;; Misaligned indirect return pointer returned by a `canon lift`ed core function (`cabi-lift-after-core-trap`)
+(component $lift_misaligned_retptr
+  (core module $m
+    (memory (export "m") 1)
+    (func (export "f") (result i32) (i32.const 1)))
+  (core instance $mi (instantiate $m))
+  (alias core export $mi "m" (core memory $mem))
+  (alias core export $mi "f" (core func $cf))
+  (func $f (result (tuple u32 u32)) (canon lift (core func $cf) (memory $mem)))
+  (export "f" (func $f))
+)
+(assert_trap (invoke $lift_misaligned_retptr "f") "not aligned")

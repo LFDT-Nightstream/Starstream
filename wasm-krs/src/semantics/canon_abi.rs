@@ -1889,8 +1889,6 @@ pub enum CanonAbiControl {
     },
     #[k::syntax("#cabiUnpackTupleToCompVals")]
     CabiUnpackTupleToCompVals(),
-    #[k::syntax("#cabiWrapSingleValToCompVals")]
-    CabiWrapSingleValToCompVals(),
 
     // -- `canon lower` call from Core Wasm --
     #[k::syntax("#cabiLowerDispatch({caller_comp}, {target_func}, {opts}, {param_tys}, {result_tys}, {saved_stack})")]
@@ -4111,14 +4109,6 @@ k::rules! {
         status: Running(),
     } => {
         k: [CabiCompVals(vs), ..],
-        status: Running(),
-    };
-
-    cabi_wrap_single_val_to_comp_vals: {
-        k: [CabiVal(v), CabiWrapSingleValToCompVals(), ..],
-        status: Running(),
-    } => {
-        k: [CabiCompVals(CompValListCtor::Cons(v, CompValListCtor::Nil())), ..],
         status: Running(),
     };
 

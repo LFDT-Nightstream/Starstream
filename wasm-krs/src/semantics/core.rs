@@ -2038,14 +2038,6 @@ k::rules! {
         status: Running(),
     };
 
-    br_unwind_instr: {
-        k: [Br(d), ExecInstr(_), ..],
-        status: Running(),
-    } => {
-        k: [Br(d), ..],
-        status: Running(),
-    };
-
     // `Br(0)` hits its target `Label`!
     br_hit_label: {
         k: [Br(0), Label(br_arity, _, cont, saved_stack), ..],
@@ -2093,14 +2085,6 @@ k::rules! {
 
     ret_unwind_instrs: {
         k: [Return(), ExecInstrs(_), ..],
-        status: Running(),
-    } => {
-        k: [Return(), ..],
-        status: Running(),
-    };
-
-    ret_unwind_instr: {
-        k: [Return(), ExecInstr(_), ..],
         status: Running(),
     } => {
         k: [Return(), ..],
@@ -2268,14 +2252,6 @@ k::rules! {
     // TailCall unwinding: discard everything up to the enclosing `Frame`, keep the `Frame`, then call!
     tc_unwind_instrs: {
         k: [TailCall(a, args), ExecInstrs(_), ..],
-        status: Running(),
-    } => {
-        k: [TailCall(a, args), ..],
-        status: Running(),
-    };
-
-    tc_unwind_instr: {
-        k: [TailCall(a, args), ExecInstr(_), ..],
         status: Running(),
     } => {
         k: [TailCall(a, args), ..],

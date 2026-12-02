@@ -996,7 +996,6 @@ k::equations! {
     esv_ref_null_func: RefNull(RefTypesHeapType::Func()) => CoreRes(ValFuncRef(-1));
     esv_ref_null_ext:  RefNull(RefTypesHeapType::Extern()) => CoreRes(ValExternRef(-1));
     esv_ref_func_any:  RefFuncAny() => CoreRes(ValFuncRef(0));
-    esv_ref_func:      RefFunc(_) => CoreRes(ValFuncRef(0));
     esv_comp: CompVal(cv) => CompRes(EvalCompScriptVal(cv));
     #[k::equation(owise)]
     esv_other: _ => CoreRes(ValI32(0));
@@ -1025,9 +1024,7 @@ k::equations! {
 
     ecsv_list_empty: ListEmpty() => CVList(CompValListCtor::Nil());
     ecsv_list: List(elems) => CVList(ResultsToCompValList(EvalScriptVals(elems)));
-    ecsv_record_empty: RecordEmpty() => CVRecord(CompFieldValListCtor::Nil());
     ecsv_record: Record(fields) => CVRecord(EvalScriptRecordFields(fields));
-    ecsv_tuple_empty: TupleEmpty() => CVTuple(CompValListCtor::Nil());
     ecsv_tuple: Tuple(elems) => CVTuple(ResultsToCompValList(EvalScriptVals(elems)));
     ecsv_var_unit: VariantUnit(c) => CVVariant(DecodeWasmString(c), OptNone());
     ecsv_var_pay:  VariantPayload(c, p) => CVVariant(DecodeWasmString(c), OptSome(ExtractCompVal(EvalScriptVal(p))));
@@ -1248,23 +1245,7 @@ k::rules! {
         status: Running(),
     };
 
-    // `(assert_trap (invoke ...) <msg>?)`
-    script_assert_trap: {
-        k: [AssertTrap(action), ..],
-        valstack: s,
-        locals: l,
-        curmod: m,
-        results: r,
-        status: Running(),
-    } => {
-        k: [action, TrapHandler(s, l, m, r), ..],
-        valstack: s,
-        locals: l,
-        curmod: m,
-        results: ResultListCtor::Nil(),
-        status: Running(),
-    };
-
+    // `(assert_trap (invoke ...) <msg>)`
     script_assert_trap_msg: {
         k: [AssertTrapMsg(action, _), ..],
         valstack: s,
