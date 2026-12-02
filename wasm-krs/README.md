@@ -34,6 +34,7 @@ The grammar, elaboration, and execution rules are cross-checked against multiple
 | `core/reference_types.rs` | `reference-types` | `funcref`, `externref`, `ref.null`, `ref.is_null`, `ref.func`, `table.get`/`set`/`size`/`grow`/`fill`, typed `select (result ...)` |
 | `core/bulk_memory.rs` | `bulk-memory-operations` | `memory.init`/`copy`/`fill`, `data.drop`, `table.init`/`copy`, `elem.drop`, passive/declarative `elem` & `data` segments |
 | `core/tail_call.rs` | `tail-call` | `return_call`, `return_call_indirect` |
+| `core/mvp.rs` + `semantics/core.rs` | `extended-const` | `i32`/`i64.{add,sub,mul}` + `global.get` in `global`, `data`, and `elem` constant expressions (folded & unfolded) |
 | `core/annotations.rs` | `custom-annotations` | `(@custom "name" ...)` annotations (including embedded `(component ...)` and byte-string payloads as emitted by `wit-component` / `starstream-to-wasm`) |
 
 Proposals not currently needed by Starstream (`threads`, `simd`, `relaxed_simd`, `gc`, `exceptions`, `memory64`, `stack_switching`, `wide_arithmetic`) are omitted for now and can each be added later as a standalone module contributing to the existing open sorts.

@@ -900,7 +900,7 @@ k::equations! {
     cvl_to_res_cons: Cons(h, t) => ResultListCtor::Cons(ResultItemCtor::CompRes(h), CompValListToResults(t));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResultsToValList(rs: Term<ResultList>) -> Term<ValList>;
 
 k::equations! {
@@ -909,11 +909,9 @@ k::equations! {
 
     res_to_vl_nil:  Nil() => ValListCtor::Nil();
     res_to_vl_core: Cons(ResultItemCtor::CoreRes(v), t) => ValListCtor::Cons(v, ResultsToValList(t));
-    #[k::equation(owise)]
-    res_to_vl_other: Cons(_, t) => ResultsToValList(t);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResultsToCompValList(rs: Term<ResultList>) -> Term<CompValList>;
 
 k::equations! {
@@ -922,8 +920,6 @@ k::equations! {
 
     res_to_cvl_nil:  Nil() => CompValListCtor::Nil();
     res_to_cvl_comp: Cons(ResultItemCtor::CompRes(v), t) => CompValListCtor::Cons(v, ResultsToCompValList(t));
-    #[k::equation(owise)]
-    res_to_cvl_other: Cons(_, t) => ResultsToCompValList(t);
 }
 
 /// Bind a `ValList` into a `Map<Int, Val>` starting at index `idx`.
@@ -956,8 +952,6 @@ k::equations! {
     decode_sl_cons: crate::lexical::WasmStringsSeq::Cons(h, t) => StrListCtor::Cons(DecodeWasmString(h), DecodeStrList(t));
     #[k::requires(k::is!(crate::lexical::WasmString, s))]
     decode_sl_one: s => StrListCtor::Cons(DecodeWasmString(s), StrListCtor::Nil());
-    #[k::equation(owise)]
-    decode_sl_other: _ => StrListCtor::Nil();
 }
 
 /// Concatenate all `WasmStrings` byte literals into one `Bytes` buffer.
@@ -974,8 +968,6 @@ k::equations! {
     decode_wsb_cons: crate::lexical::WasmStringsSeq::Cons(h, t) => bytes::concat(tokens::DecodeWasmBytes(h), DecodeWasmStringsBytes(t));
     #[k::requires(k::is!(crate::lexical::WasmString, s))]
     decode_wsb_one: s => tokens::DecodeWasmBytes(s);
-    #[k::equation(owise)]
-    decode_wsb_other: _ => bytes::empty();
 }
 
 // ---------------------------------------------------------------------------
@@ -997,8 +989,6 @@ k::equations! {
     esv_ref_null_ext:  RefNull(RefTypesHeapType::Extern()) => CoreRes(ValExternRef(-1));
     esv_ref_func_any:  RefFuncAny() => CoreRes(ValFuncRef(0));
     esv_comp: CompVal(cv) => CompRes(EvalCompScriptVal(cv));
-    #[k::equation(owise)]
-    esv_other: _ => CoreRes(ValI32(0));
 }
 
 #[k::function(total, assumed = "all CompScriptVal variants covered", internal)]
@@ -1037,19 +1027,15 @@ k::equations! {
     ecsv_res_ok:   ResultOk(x) => CVResultOk(OptSome(ExtractCompVal(EvalScriptVal(x))));
     ecsv_res_err_u: ResultErrUnit() => CVResultErr(OptNone());
     ecsv_res_err:   ResultErr(x) => CVResultErr(OptSome(ExtractCompVal(EvalScriptVal(x))));
-    #[k::equation(owise)]
-    ecsv_other: _ => CVBool(false);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ExtractCompVal(r: Term<ResultItem>) -> Term<CompVal>;
 
 k::equations! {
     for ExtractCompVal;
 
     extract_cv_comp: ResultItemCtor::CompRes(v) => v;
-    #[k::equation(owise)]
-    extract_cv_other: _ => CompValCtor::CVBool(false);
 }
 
 #[k::function(
@@ -1065,8 +1051,6 @@ k::equations! {
     eval_svs_cons: ScriptValsSeq::Cons(h, t) => ResultListCtor::Cons(EvalScriptVal(h), EvalScriptVals(t));
     #[k::requires(k::is!(ScriptVal, v))]
     eval_svs_one: v => ResultListCtor::Cons(EvalScriptVal(v), ResultListCtor::Nil());
-    #[k::equation(owise)]
-    eval_svs_other: _ => ResultListCtor::Nil();
 }
 
 #[k::function(
@@ -1086,8 +1070,6 @@ k::equations! {
         );
     #[k::requires(k::is!(ScriptRecordField, f))]
     eval_srf_one: f => EvalSingleScriptRecordField(f);
-    #[k::equation(owise)]
-    eval_srf_other: _ => CompFieldValListCtor::Nil();
 }
 
 #[k::function(total, internal)]

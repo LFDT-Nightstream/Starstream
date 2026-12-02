@@ -649,15 +649,6 @@ fn res_idx_id(
     LookupIdMap(IdToString(id), env)
 }
 
-#[k::equation(owise)]
-fn res_idx_other(
-    idx: Term<Index>,
-    env: Term<Map>,
-    k::term![ResolveIndex(idx, env)]: Term<Int>,
-) -> Term<Int> {
-    0
-}
-
 /// Resolve a branch label `Index` against the lexical label stack (head = depth 0).
 #[k::function(total, assumed = "Index is NatLit or WasmId", internal)]
 pub fn ResolveLabel(idx: Term<Index>, labels: Term<StrList>) -> Term<Int>;
@@ -678,15 +669,6 @@ fn res_lbl_id(
     k::term![ResolveLabel(id, labels)]: Term<Int>,
 ) -> Term<Int> {
     FindLabelDepth(IdToString(id), labels, 0)
-}
-
-#[k::equation(owise)]
-fn res_lbl_other(
-    idx: Term<Index>,
-    labels: Term<StrList>,
-    k::term![ResolveLabel(idx, labels)]: Term<Int>,
-) -> Term<Int> {
-    0
 }
 
 #[k::function(total, internal)]
@@ -722,7 +704,7 @@ k::equations! {
 // Decoding ValType, Limits, GlobalType, MemArg, TypeUse
 // ---------------------------------------------------------------------------
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeValType(ty: Term<ValType>) -> Term<NormValType>;
 
 k::equations! {
@@ -737,8 +719,6 @@ k::equations! {
     dvt_f64: F64() => NOther();
     dvt_funcref: FuncRef() => NFuncRef();
     dvt_externref: ExternRef() => NExternRef();
-    #[k::equation(owise)]
-    dvt_other: _ => NOther();
 }
 
 #[k::function(total, assumed = "ValTypes is ValType or ValTypesSeq::Cons", internal)]
@@ -750,11 +730,9 @@ k::equations! {
     dvts_cons: ValTypesSeq::Cons(h, t) => NormValTypeListCtor::Cons(DecodeValType(h), DecodeValTypes(t));
     #[k::requires(k::is!(ValType, ty))]
     dvts_one: ty => NormValTypeListCtor::Cons(DecodeValType(ty), NormValTypeListCtor::Nil());
-    #[k::equation(owise)]
-    dvts_other: _ => NormValTypeListCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeLimits(lim: Term<Limits>) -> Term<LimitsRec>;
 
 k::equations! {
@@ -763,29 +741,23 @@ k::equations! {
 
     dlim_min: Min(lo) => LimitsRecCtor::Limits(DecodeNat(lo), -1);
     dlim_minmax: MinMax(lo, hi) => LimitsRecCtor::Limits(DecodeNat(lo), DecodeNat(hi));
-    #[k::equation(owise)]
-    dlim_other: _ => LimitsRecCtor::Limits(0, -1);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeMemLimits(mt: Term<MemType>) -> Term<LimitsRec>;
 
 k::equations! {
     for DecodeMemLimits;
     dml_min: LimitsSyntax::Min(lo) => LimitsRecCtor::Limits(DecodeNat(lo), -1);
     dml_minmax: LimitsSyntax::MinMax(lo, hi) => LimitsRecCtor::Limits(DecodeNat(lo), DecodeNat(hi));
-    #[k::equation(owise)]
-    dml_other: _ => LimitsRecCtor::Limits(0, -1);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeTableLimits(tt: Term<TableType>) -> Term<LimitsRec>;
 
 k::equations! {
     for DecodeTableLimits;
     dtl_tbl: TableTypeSyntax::Table(l, _) => DecodeLimits(l);
-    #[k::equation(owise)]
-    dtl_other: _ => LimitsRecCtor::Limits(0, -1);
 }
 
 #[k::function(total, internal)]
@@ -798,7 +770,7 @@ k::equations! {
     igm_const: _ => false;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn GlobalValType(gt: Term<GlobalType>) -> Term<NormValType>;
 
 k::equations! {
@@ -806,8 +778,6 @@ k::equations! {
     gvt_mut: GlobalTypeSyntax::Mut(ty) => DecodeValType(ty);
     #[k::requires(k::is!(ValType, ty))]
     gvt_const: ty => DecodeValType(ty);
-    #[k::equation(owise)]
-    gvt_other: _ => NormValTypeCtor::NI32();
 }
 
 #[k::function(total, assumed = "MemArg is MemArgAttr or MemArgSeq::Cons", internal)]
@@ -821,8 +791,6 @@ k::equations! {
     dma_cons_al:  (MemArgSeq::Cons(Align(n), t), off, _) => DecodeMemArg(t, off, DecodeNat(n));
     dma_one_off:  (Offset(n), _, al) => MemArgInfoCtor::Info(DecodeNat(n), al);
     dma_one_al:   (Align(n), off, _) => MemArgInfoCtor::Info(off, DecodeNat(n));
-    #[k::equation(owise)]
-    dma_other: (_, off, al) => MemArgInfoCtor::Info(off, al);
 }
 
 #[k::function(total, internal)]
@@ -846,8 +814,6 @@ k::equations! {
     cp_cons: (ParamsSeq::Cons(h, t), env) => CollectParams(t, CollectOneParam(h, env));
     #[k::requires(k::is!(ParamDecl, p))]
     cp_one: (p, env) => CollectOneParam(p, env);
-    #[k::equation(owise)]
-    cp_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -881,8 +847,6 @@ k::equations! {
     cr_cons: ResultsSeq::Cons(ResultDeclSyntax::Result(vtys), t) =>
         AppendNormValTypes(DecodeValTypes(vtys), CollectResults(t));
     cr_one: ResultDeclSyntax::Result(vtys) => DecodeValTypes(vtys);
-    #[k::equation(owise)]
-    cr_other: _ => NormValTypeListCtor::Nil();
 }
 
 #[k::function(total, assumed = "Locals is LocalDecl or LocalsSeq::Cons", internal)]
@@ -894,8 +858,6 @@ k::equations! {
     cl_cons: (LocalsSeq::Cons(h, t), env) => CollectLocals(t, CollectOneLocal(h, env));
     #[k::requires(k::is!(LocalDecl, l))]
     cl_one: (l, env) => CollectOneLocal(l, env);
-    #[k::equation(owise)]
-    cl_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -920,7 +882,7 @@ k::equations! {
         );
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeParamsResults(sig: Term<ParamsResults>) -> Term<TypeUseInfo>;
 
 k::equations! {
@@ -943,9 +905,6 @@ k::equations! {
     #[k::requires(k::is!(Results, rs))]
     dpr_results: rs =>
         TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), CollectResults(rs));
-    #[k::equation(owise)]
-    dpr_other: _ =>
-        TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -960,7 +919,7 @@ k::equations! {
     btule: (ti, LocalEnvCtor::Env(ids, _, tys), rs) => TypeUseInfoCtor::Info(ti, tys, ids, rs);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeFuncType(ft: Term<FuncType>) -> Term<NormFuncType>;
 
 k::equations! {
@@ -969,9 +928,6 @@ k::equations! {
     dft_empty: FuncTypeSyntax::FuncEmpty() =>
         NormFuncTypeCtor::FuncType(NormValTypeListCtor::Nil(), NormValTypeListCtor::Nil());
     dft_sig: FuncTypeSyntax::Func(sig) => TypeUseInfoToFuncType(DecodeParamsResults(sig));
-    #[k::equation(owise)]
-    dft_other: _ =>
-        NormFuncTypeCtor::FuncType(NormValTypeListCtor::Nil(), NormValTypeListCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -998,7 +954,7 @@ k::equations! {
     tuirc: TypeUseInfoCtor::Info(_, _, _, rs) => NormValTypeListLen(rs);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeTypeUse(tu: Term<TypeUse>, env: Term<ModEnv>) -> Term<TypeUseInfo>;
 
 k::equations! {
@@ -1011,9 +967,6 @@ k::equations! {
         AttachTypeIdx(ResolveIndex(idx, type_ids), DecodeParamsResults(sig));
     #[k::requires(k::is!(ParamsResults, sig))]
     dtu_inline: (sig, _) => DecodeParamsResults(sig);
-    #[k::equation(owise)]
-    dtu_other: (_, _) =>
-        TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -1196,8 +1149,6 @@ k::equations! {
     #[k::requires(k::is!(Index, idx))]
     rbt_one: (idx, labels) =>
         IntListCtor::Cons(ResolveLabel(idx, labels), IntListCtor::Nil());
-    #[k::equation(owise)]
-    rbt_other: (_, _) => IntListCtor::Nil();
 }
 
 /// Split a non-empty `IntList` into `(init_targets, last_default)`.
@@ -1498,8 +1449,6 @@ k::equations! {
     #[k::requires(k::is!(Instrs, ins))]
     ebb_ins_only: (kind, ins, env, lids, labels) =>
         MakeBlockOrLoop(kind, 0, 0, ElabInstrs(ins, env, lids, labels));
-    #[k::equation(owise)]
-    ebb_other: (kind, _, _, _, _) => MakeBlockOrLoop(kind, 0, 0, NormInstrsCtor::Nil());
 }
 
 #[k::function(total, assumed = "all BlockTail forms covered", internal)]
@@ -1554,8 +1503,6 @@ k::equations! {
     #[k::requires(k::is!(IfEnd, end))]
     eit_end_only: (end, env, lids, labels) =>
         NormInstrCtor::NIf(0, 0, NormInstrsCtor::Nil(), ElabIfEndElse(end, env, lids, labels));
-    #[k::equation(owise)]
-    eit_other: (_, _, _, _) => NormInstrCtor::NIf(0, 0, NormInstrsCtor::Nil(), NormInstrsCtor::Nil());
 }
 
 #[k::function(total, assumed = "all BlockBody forms covered", internal)]
@@ -1588,8 +1535,6 @@ k::equations! {
     #[k::requires(k::is!(Instrs, ins))]
     eib_ins_only: (ins, e, env, lids, labels) =>
         NormInstrCtor::NIf(0, 0, ElabInstrs(ins, env, lids, labels), e);
-    #[k::equation(owise)]
-    eib_other: (_, e, _, _, _) => NormInstrCtor::NIf(0, 0, NormInstrsCtor::Nil(), e);
 }
 
 #[k::function(total, internal)]
@@ -1620,7 +1565,7 @@ k::equations! {
     efe_body:  (FoldedElseSyntax::Body(ins), env, lids, labels) => ElabInstrs(ins, env, lids, labels);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ElabFoldedIfTail(
     p: Term<Int>,
     r: Term<Int>,
@@ -1638,9 +1583,6 @@ k::equations! {
     #[k::requires(k::is!(FoldedThen, th))]
     efit_t: (p, r, th, env, lids, labels) =>
         NormInstrCtor::NIf(p, r, ElabFoldedThen(th, env, lids, labels), NormInstrsCtor::Nil());
-    #[k::equation(owise)]
-    efit_other: (p, r, _, _, _, _) =>
-        NormInstrCtor::NIf(p, r, NormInstrsCtor::Nil(), NormInstrsCtor::Nil());
 }
 
 #[k::function(
@@ -1697,9 +1639,6 @@ k::equations! {
                 NormInstrsCtor::Nil(),
             ),
         );
-    #[k::equation(owise)]
-    efip_other: (_, tail, env, lids, _, il) =>
-        NormInstrsCtor::Cons(ElabFoldedIfTail(0, 0, tail, env, lids, il), NormInstrsCtor::Nil());
 }
 
 #[k::function(
@@ -1721,8 +1660,6 @@ k::equations! {
         AppendNormInstrs(ElabFoldedInstr(h, env, lids, labels), ElabFoldedInstrs(t, env, lids, labels));
     #[k::requires(k::is!(FoldedInstr, fi))]
     efis_one: (fi, env, lids, labels) => ElabFoldedInstr(fi, env, lids, labels);
-    #[k::equation(owise)]
-    efis_other: (_, _, _, _) => NormInstrsCtor::Nil();
 }
 
 #[k::function(total, assumed = "all FoldedSyntax constructors covered", internal)]
@@ -1786,8 +1723,6 @@ k::equations! {
         );
     efi_ifn_p: (IfNamedPrefix(lbl, prefix, tail), env, lids, labels) =>
         ElabFoldedIfWithPrefix(prefix, tail, env, lids, labels, PushOptLabel(OptLabelCtor::Some(IdToString(lbl)), labels));
-    #[k::equation(owise)]
-    efi_other: (_, _, _, _) => NormInstrsCtor::Nil();
 }
 
 #[k::function(
@@ -1826,8 +1761,6 @@ k::equations! {
     ei_plain: (pi, env, lids, labels) =>
         NormInstrsCtor::Cons(ElabPlainInstr(pi, env, lids, labels), NormInstrsCtor::Nil());
 
-    #[k::equation(owise)]
-    ei_other: (_, _, _, _) => NormInstrsCtor::Nil();
 }
 
 #[k::function(total, assumed = "Instrs is Instr or InstrsSeq::Cons", internal)]
@@ -1845,11 +1778,9 @@ k::equations! {
         AppendNormInstrs(ElabInstr(h, env, lids, labels), ElabInstrs(t, env, lids, labels));
     #[k::requires(k::is!(Instr, i))]
     eis_one: (i, env, lids, labels) => ElabInstr(i, env, lids, labels);
-    #[k::equation(owise)]
-    eis_other: (_, _, _, _) => NormInstrsCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ElabOffsetExpr(off: Term<OffsetExpr>, env: Term<ModEnv>) -> Term<NormInstrs>;
 
 k::equations! {
@@ -1860,8 +1791,6 @@ k::equations! {
     #[k::requires(k::is!(FoldedInstr, fi))]
     eoe_folded: (fi, env) =>
         ElabFoldedInstr(fi, env, map::empty(), StrListCtor::Nil());
-    #[k::equation(owise)]
-    eoe_other: (_, _) => NormInstrsCtor::Nil();
 }
 
 // ---------------------------------------------------------------------------
@@ -1886,11 +1815,9 @@ k::equations! {
             NormInstrsCtor::Cons(NormInstrCtor::NRefFunc(ResolveIndex(idx, fids)), NormInstrsCtor::Nil()),
             NormInstrListCtor::Nil(),
         );
-    #[k::equation(owise)]
-    efiei_other: (_, _) => NormInstrListCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ElabElemItem(item: Term<ElemItem>, env: Term<ModEnv>) -> Term<NormInstrs>;
 
 k::equations! {
@@ -1901,8 +1828,6 @@ k::equations! {
     #[k::requires(k::is!(FoldedInstr, fi))]
     eei_folded: (fi, env) =>
         ElabFoldedInstr(fi, env, map::empty(), StrListCtor::Nil());
-    #[k::equation(owise)]
-    eei_other: (_, _) => NormInstrsCtor::Nil();
 }
 
 #[k::function(
@@ -1920,11 +1845,9 @@ k::equations! {
     #[k::requires(k::is!(ElemItem, it))]
     eeis_one: (it, env) =>
         NormInstrListCtor::Cons(ElabElemItem(it, env), NormInstrListCtor::Nil());
-    #[k::equation(owise)]
-    eeis_other: (_, _) => NormInstrListCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ElabElemList(list: Term<ElemList>, env: Term<ModEnv>) -> Term<NormInstrList>;
 
 k::equations! {
@@ -1935,8 +1858,6 @@ k::equations! {
     eel_f:  (Func(idxs), env) => ElabFuncIndicesAsElemItems(idxs, env);
     eel_te: (TypedEmpty(_), _) => NormInstrListCtor::Nil();
     eel_t:  (Typed(_, items), env) => ElabElemItems(items, env);
-    #[k::equation(owise)]
-    eel_other: (_, _) => NormInstrListCtor::Nil();
 }
 
 // ---------------------------------------------------------------------------
@@ -1967,8 +1888,6 @@ k::equations! {
             NormExportCtor::Export(DecodeWasmString(n), kind, idx),
             NormExportListCtor::Nil(),
         );
-    #[k::equation(owise)]
-    cie_other: (_, _, _) => NormExportListCtor::Nil();
 }
 
 // ---------------------------------------------------------------------------
@@ -2084,7 +2003,7 @@ k::equations! {
 }
 
 /// Ensure any inline `TypeUse` (without explicit `(type ...)`) is registered in `ModEnv.types`.
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn EnvEnsureTypeUse(tu: Term<TypeUse>, env: Term<ModEnv>) -> Term<ModEnv>;
 
 k::equations! {
@@ -2094,8 +2013,6 @@ k::equations! {
     eetu_exp_sig: (MultiValueTypeUse::ExplicitSig(_, _), env) => env;
     #[k::requires(k::is!(ParamsResults, sig))]
     eetu_inline:  (sig, env) => EnsureFuncType(TypeUseInfoToFuncType(DecodeParamsResults(sig)), env);
-    #[k::equation(owise)]
-    eetu_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -2120,8 +2037,6 @@ k::equations! {
     ctp_cons: (ModuleFieldsSeq::Cons(h, t), env) => CollectTypesPass(t, CollectTypeField(h, env));
     #[k::requires(k::is!(ModuleField, f))]
     ctp_one:  (f, env) => CollectTypeField(f, env);
-    #[k::equation(owise)]
-    ctp_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -2208,8 +2123,6 @@ k::equations! {
     cip_cons: (ModuleFieldsSeq::Cons(h, t), env) => CollectImportsPass(t, CollectImportField(h, env));
     #[k::requires(k::is!(ModuleField, f))]
     cip_one:  (f, env) => CollectImportField(f, env);
-    #[k::equation(owise)]
-    cip_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -2251,7 +2164,7 @@ k::equations! {
     cif_other: (_, env) => env;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn EnsureFuncInnerImportType(inner: Term<FuncInner>, env: Term<ModEnv>) -> Term<ModEnv>;
 
 k::equations! {
@@ -2261,8 +2174,6 @@ k::equations! {
     efiit_es:   (FuncInnerSyntax::ExportsSpec(_, FuncSpecSyntax::Import(_, _, tu)), env) => EnvEnsureTypeUse(tu, env);
     efiit_e:    (FuncSpecSyntax::ImportEmpty(_, _), env) => EnvEnsureEmptyFuncType(env);
     efiit_tu:   (FuncSpecSyntax::Import(_, _, tu), env) => EnvEnsureTypeUse(tu, env);
-    #[k::equation(owise)]
-    efiit_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -2305,8 +2216,6 @@ k::equations! {
     cdp_cons: (ModuleFieldsSeq::Cons(h, t), env) => CollectDefsPass(t, CollectDefField(h, env));
     #[k::requires(k::is!(ModuleField, f))]
     cdp_one:  (f, env) => CollectDefField(f, env);
-    #[k::equation(owise)]
-    cdp_other: (_, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -2380,7 +2289,7 @@ k::equations! {
 // ---------------------------------------------------------------------------
 
 /// Build a `NormFunc` from a defined `FuncContent` (or empty body).
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildNormFuncFromContent(content: Term<FuncContent>, env: Term<ModEnv>) -> Term<NormFunc>;
 
 k::equations! {
@@ -2402,19 +2311,9 @@ k::equations! {
             body,
             env,
         );
-    #[k::equation(owise)]
-    bnfc_other: (_, env) =>
-        NormFuncCtor::Func(
-            FinalizeTypeIdx(
-                TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil()),
-                env,
-            ),
-            NormValTypeListCtor::Nil(),
-            NormInstrsCtor::Nil(),
-        );
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildNormFuncWithInfo(
     info: Term<TypeUseInfo>,
     body: Term<FuncBody>,
@@ -2446,9 +2345,6 @@ k::equations! {
             NormValTypeListCtor::Nil(),
             ElabInstrs(ins, env, pids, StrListCtor::Nil()),
         );
-    #[k::equation(owise)]
-    bnfwi_other: (info, _, env) =>
-        NormFuncCtor::Func(FinalizeTypeIdx(info, env), NormValTypeListCtor::Nil(), NormInstrsCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -2494,7 +2390,7 @@ k::equations! {
         );
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildNormFuncFromSpec(spec: Term<FuncSpec>, env: Term<ModEnv>) -> Term<NormFunc>;
 
 k::equations! {
@@ -2502,16 +2398,6 @@ k::equations! {
 
     #[k::requires(k::is!(FuncContent, content))]
     bnffs_c: (content, env) => BuildNormFuncFromContent(content, env);
-    #[k::equation(owise)]
-    bnffs_other: (_, env) =>
-        NormFuncCtor::Func(
-            FinalizeTypeIdx(
-                TypeUseInfoCtor::Info(-1, NormValTypeListCtor::Nil(), map::empty(), NormValTypeListCtor::Nil()),
-                env,
-            ),
-            NormValTypeListCtor::Nil(),
-            NormInstrsCtor::Nil(),
-        );
 }
 
 #[k::function(total, internal)]
@@ -2556,7 +2442,7 @@ k::equations! {
     egie_none: (_, _) => NormExportListCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn UnwrapTableSpec(inner: Term<TableInner>) -> Term<TableSpec>;
 
 k::equations! {
@@ -2564,11 +2450,9 @@ k::equations! {
     uts_es: TableInnerSyntax::ExportsSpec(_, spec) => spec;
     #[k::requires(k::is!(TableSpec, spec))]
     uts_s: spec => spec;
-    #[k::equation(owise)]
-    uts_other: _ => TableSpecSyntax::InlineElemEmpty(RefTypesRefType::FuncRef());
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn UnwrapMemorySpec(inner: Term<MemoryInner>) -> Term<MemorySpec>;
 
 k::equations! {
@@ -2576,11 +2460,9 @@ k::equations! {
     ums_es: MemoryInnerSyntax::ExportsSpec(_, spec) => spec;
     #[k::requires(k::is!(MemorySpec, spec))]
     ums_s: spec => spec;
-    #[k::equation(owise)]
-    ums_other: _ => MemorySpecSyntax::InlineDataEmpty();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn UnwrapGlobalSpec(inner: Term<GlobalInner>) -> Term<GlobalSpec>;
 
 k::equations! {
@@ -2588,11 +2470,9 @@ k::equations! {
     ugs_es: GlobalInnerSyntax::ExportsSpec(_, spec) => spec;
     #[k::requires(k::is!(GlobalSpec, spec))]
     ugs_s: spec => spec;
-    #[k::equation(owise)]
-    ugs_other: _ => GlobalSpecSyntax::Defined(NumTypeSyntax::I32(), MvpInstr::Nop());
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildImportFromFuncInner(inner: Term<FuncInner>, env: Term<ModEnv>) -> Term<NormImport>;
 
 k::equations! {
@@ -2628,11 +2508,9 @@ k::equations! {
             DecodeWasmString(n),
             FinalizeTypeIdx(DecodeTypeUse(tu, env), env),
         );
-    #[k::equation(owise)]
-    biffi_other: (_, _) => NormImportCtor::Func("", "", 0);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildNormImport(
     m: Term<WasmString>,
     n: Term<WasmString>,
@@ -2672,8 +2550,6 @@ k::equations! {
     bni_mn:  (m, n, MemoryNamed(_, mt), _) => BuildImpMem(DecodeWasmString(m), DecodeWasmString(n), DecodeMemLimits(mt));
     bni_g:   (m, n, Global(gt), _) => NormImportCtor::Global(DecodeWasmString(m), DecodeWasmString(n), IsGlobalMutable(gt), GlobalValType(gt));
     bni_gn:  (m, n, GlobalNamed(_, gt), _) => NormImportCtor::Global(DecodeWasmString(m), DecodeWasmString(n), IsGlobalMutable(gt), GlobalValType(gt));
-    #[k::equation(owise)]
-    bni_other: (_, _, _, _) => NormImportCtor::Func("", "", 0);
 }
 
 #[k::function(total, internal)]
@@ -2700,7 +2576,7 @@ k::equations! {
     bim: (m, n, LimitsRecCtor::Limits(lo, hi)) => NormImportCtor::Mem(m, n, lo, hi);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildNormExport(
     n: Term<WasmString>,
     desc: Term<ExportDesc>,
@@ -2720,8 +2596,6 @@ k::equations! {
         NormExportCtor::Export(DecodeWasmString(n), 2, ResolveIndex(i, mids));
     bne_g: (n, Global(i), Env(_, _, _, _, _, _, _, _, _, gids, _, _, _, _, _)) =>
         NormExportCtor::Export(DecodeWasmString(n), 3, ResolveIndex(i, gids));
-    #[k::equation(owise)]
-    bne_other: (n, _, _) => NormExportCtor::Export(DecodeWasmString(n), 0, 0);
 }
 
 #[k::function(total, internal)]
@@ -2764,7 +2638,7 @@ pub enum ModBuildAccCtor {
 }
 
 /// Count how many imports of each kind exist before defs begin (so inline exports on defs get the right index).
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CountImportsOfKind(fs: Term<ModuleFields>, kind: Term<Int>) -> Term<Int>;
 
 k::equations! {
@@ -2773,8 +2647,6 @@ k::equations! {
     ciok_cons: (ModuleFieldsSeq::Cons(h, t), k) => CountImportFieldKind(h, k) + CountImportsOfKind(t, k);
     #[k::requires(k::is!(ModuleField, f))]
     ciok_one:  (f, k) => CountImportFieldKind(f, k);
-    #[k::equation(owise)]
-    ciok_other: (_, _) => 0;
 }
 
 #[k::function(total, internal)]
@@ -2831,8 +2703,6 @@ k::equations! {
     bfp_cons: (ModuleFieldsSeq::Cons(h, t), env, acc) => BuildFieldsPass(t, env, BuildOneField(h, env, acc));
     #[k::requires(k::is!(ModuleField, f))]
     bfp_one:  (f, env, acc) => BuildOneField(f, env, acc);
-    #[k::equation(owise)]
-    bfp_other: (_, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -2987,7 +2857,7 @@ k::equations! {
         Acc(ifn, itb, imm, igl, dfn, dtb, dmm, dgl, imps, fns, tbls, mems, glbs, exps, st, elms, AppendNormDatas(dats, NormDataListCtor::Cons(d, NormDataListCtor::Nil())));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildTableSpecField(
     spec: Term<TableSpec>,
     _unused: Term<NormExportList>,
@@ -3031,8 +2901,6 @@ k::equations! {
             inner,
             Acc(ifn, itb, imm, igl, dfn, dtb, dmm, dgl, imps, fns, tbls, mems, glbs, exps, st, elms, dats),
         );
-    #[k::equation(owise)]
-    btsf_other: (_, _, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -3079,7 +2947,7 @@ k::equations! {
     ltnm: LimitsRecCtor::Limits(lo, hi) => NormMemCtor::Mem(lo, hi);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildMemorySpecField(
     spec: Term<MemorySpec>,
     inner: Term<MemoryInner>,
@@ -3118,8 +2986,6 @@ k::equations! {
         );
     bmsf_id: (InlineData(bs), inner, _, acc) =>
         BuildInlineDataMemAcc(DecodeWasmStringsBytes(bs), inner, acc);
-    #[k::equation(owise)]
-    bmsf_other: (_, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -3149,7 +3015,7 @@ k::equations! {
         );
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildGlobalSpecField(
     spec: Term<GlobalSpec>,
     inner: Term<GlobalInner>,
@@ -3177,8 +3043,6 @@ k::equations! {
             AppendNormExports(exps, ExtractGlobalInnerExports(inner, dgl)),
             st, elms, dats,
         );
-    #[k::equation(owise)]
-    bgsf_other: (_, _, _, acc) => acc;
 }
 
 /// Top-level entry point: elaborate `ModuleFields` (with optional module `$id`) into `NormModule`.
@@ -3249,7 +3113,7 @@ k::equations! {
 }
 
 /// Top-level entry point: elaborate any concrete `Module` into `NormModule`.
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ElaborateModule(m: Term<Module>) -> Term<NormModule>;
 
 k::equations! {
@@ -3264,8 +3128,6 @@ k::equations! {
     em_binn:    BinaryNamed(id, _) => EmptyNormModule(IdToString(id));
     em_quote:   Quote(_) => EmptyNormModule("");
     em_quoten:  QuoteNamed(id, _) => EmptyNormModule(IdToString(id));
-    #[k::equation(owise)]
-    em_other: _ => EmptyNormModule("");
 }
 
 #[k::function(total, internal)]

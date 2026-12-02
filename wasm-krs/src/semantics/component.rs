@@ -705,21 +705,19 @@ fn octi_other(idx: Term<Index>, k::term![OuterCountToInt(idx)]: Term<Int>) -> Te
     1
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ExtractResourceId(ty: Term<CompTypeRec>) -> Term<Int>;
 
 k::equations! {
     for ExtractResourceId;
     erid_res: CompTypeRecCtor::CTResource(id) => id;
-    #[k::equation(owise)]
-    erid_other: _ => -1;
 }
 
 // ---------------------------------------------------------------------------
 // Extern Name, Type, Options & Argument Decoding
 // ---------------------------------------------------------------------------
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeCompExternName(name: Term<CompExternName>) -> Term<string::String>;
 
 k::equations! {
@@ -727,11 +725,9 @@ k::equations! {
     #[k::requires(k::is!(WasmString, s))]
     dcen_str: s => DecodeWasmString(s);
     dcen_attr: CompExternNameSyntax::ExternName(s, _) => DecodeWasmString(s);
-    #[k::equation(owise)]
-    dcen_other: _ => "";
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeWasmStringsToStrList(ws: Term<WasmStrings>) -> Term<StrList>;
 
 k::equations! {
@@ -740,8 +736,6 @@ k::equations! {
     dwstsl_one: s => StrListCtor::Cons(DecodeWasmString(s), StrListCtor::Nil());
     dwstsl_cons: WasmStringsSeq::Cons(h, t) =>
         StrListCtor::Cons(DecodeWasmString(h), DecodeWasmStringsToStrList(t));
-    #[k::equation(owise)]
-    dwstsl_other: _ => StrListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -790,7 +784,7 @@ k::equations! {
     rcvt_other:  (_, _) => CTOpaque();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResolveRecordFields(fs: Term<RecordFields>, env: Term<CompEnv>) -> Term<NamedCompTypeList>;
 
 k::equations! {
@@ -800,8 +794,6 @@ k::equations! {
     #[k::requires(k::is!(RecordField, f))]
     rrf_one: (f, env) =>
         NamedCompTypeListCtor::Cons(ResolveSingleRecordField(f, env), NamedCompTypeListCtor::Nil());
-    #[k::equation(owise)]
-    rrf_other: (_, _) => NamedCompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -816,7 +808,7 @@ k::equations! {
         NamedCompTypeCtor::Entry(DecodeWasmString(n), ResolveCompValType(vt, env));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResolveVariantCases(
     cs: Term<VariantCases>,
     env: Term<CompEnv>,
@@ -829,8 +821,6 @@ k::equations! {
     #[k::requires(k::is!(VariantCase, c))]
     rvc_one: (c, env) =>
         NamedOptCompTypeListCtor::Cons(ResolveSingleVariantCase(c, env), NamedOptCompTypeListCtor::Nil());
-    #[k::equation(owise)]
-    rvc_other: (_, _) => NamedOptCompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -847,7 +837,7 @@ k::equations! {
         NamedOptCompTypeCtor::Entry(DecodeWasmString(n), OptCompTypeRecCtor::Some(ResolveCompValType(vt, env)));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResolveCompValTypes(vts: Term<CompValTypes>, env: Term<CompEnv>) -> Term<CompTypeList>;
 
 k::equations! {
@@ -857,11 +847,9 @@ k::equations! {
     #[k::requires(k::is!(CompValType, vt))]
     rcvts_one: (vt, env) =>
         CompTypeListCtor::Cons(ResolveCompValType(vt, env), CompTypeListCtor::Nil());
-    #[k::equation(owise)]
-    rcvts_other: (_, _) => CompTypeListCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResolveCompParams(ps: Term<CompParams>, env: Term<CompEnv>) -> Term<NamedCompTypeList>;
 
 k::equations! {
@@ -871,8 +859,6 @@ k::equations! {
     #[k::requires(k::is!(CompParam, p))]
     rcp_one: (p, env) =>
         NamedCompTypeListCtor::Cons(ResolveSingleCompParam(p, env), NamedCompTypeListCtor::Nil());
-    #[k::equation(owise)]
-    rcp_other: (_, _) => NamedCompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -887,7 +873,7 @@ k::equations! {
         NamedCompTypeCtor::Entry(DecodeWasmString(n), ResolveCompValType(vt, env));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResolveCompResults(rs: Term<CompResults>, env: Term<CompEnv>) -> Term<CompTypeList>;
 
 k::equations! {
@@ -897,8 +883,6 @@ k::equations! {
     #[k::requires(k::is!(CompResult, r))]
     rcr_one: (r, env) =>
         CompTypeListCtor::Cons(ResolveSingleCompResult(r, env), CompTypeListCtor::Nil());
-    #[k::equation(owise)]
-    rcr_other: (_, _) => CompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -910,7 +894,7 @@ k::equations! {
     rscr_n: (CompResultSyntax::ResultNamed(_, vt), env) => ResolveCompValType(vt, env);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn ResolveCompFuncSig(sig: Term<CompFuncSig>, env: Term<CompEnv>) -> Term<CompTypeRec>;
 
 k::equations! {
@@ -921,8 +905,6 @@ k::equations! {
     rcfs_p: (ps, env) => CompTypeRecCtor::CTFunc(ResolveCompParams(ps, env), CompTypeListCtor::Nil());
     #[k::requires(k::is!(CompResults, rs))]
     rcfs_r: (rs, env) => CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), ResolveCompResults(rs, env));
-    #[k::equation(owise)]
-    rcfs_o: (_, _) => CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -964,7 +946,7 @@ k::equations! {
         Ok(CanonOptRecCtor::Opts(OptsMemAddr(acc), OptsReallocAddr(acc), EnvGetCoreFunc(env, f)));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn DecodeCanonOpts(
     opts: Term<CanonOpts>,
     env: Term<CompEnv>,
@@ -977,8 +959,6 @@ k::equations! {
         DecodeCanonOptsChain(DecodeCanonOpt(h, env, acc), t, env);
     #[k::requires(k::is!(CanonOpt, o))]
     dcos_one: (o, env, acc) => DecodeCanonOpt(o, env, acc);
-    #[k::equation(owise)]
-    dcos_other: (_, _, acc) => CanonOptsResCtor::Ok(acc);
 }
 
 #[k::function(total, internal)]
@@ -996,7 +976,7 @@ k::equations! {
 
 // -- Core/Component Instantiation Argument & Inline Export Builders --
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildCoreInstArgMap(
     args: Term<CoreInstantiateArgs>,
     env: Term<CompEnv>,
@@ -1009,8 +989,6 @@ k::equations! {
         BuildCoreInstArgMap(t, env, AddSingleCoreInstArg(h, env, acc));
     #[k::requires(k::is!(CoreInstantiateArg, a))]
     bciam_one: (a, env, acc) => AddSingleCoreInstArg(a, env, acc);
-    #[k::equation(owise)]
-    bciam_other: (_, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -1026,7 +1004,7 @@ k::equations! {
         map::update(acc, DecodeWasmString(n), EnvGetCoreInst(env, i));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildCoreInlineExports(
     exps: Term<CoreInstanceExports>,
     env: Term<CompEnv>,
@@ -1039,8 +1017,6 @@ k::equations! {
         BuildCoreInlineExports(t, env, AddSingleCoreInlineExport(h, env, acc));
     #[k::requires(k::is!(CoreInstanceExport, e))]
     bcie_one: (e, env, acc) => AddSingleCoreInlineExport(e, env, acc);
-    #[k::equation(owise)]
-    bcie_other: (_, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -1093,7 +1069,7 @@ k::equations! {
     cdtev_d: CompDefRecCtor::Def(fs, _) => CompExternValCtor::CExtComp(fs);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildCompInstArgMap(
     args: Term<CompInstantiateArgs>,
     env: Term<CompEnv>,
@@ -1106,8 +1082,6 @@ k::equations! {
         BuildCompInstArgMap(t, env, AddSingleCompInstArg(h, env, acc));
     #[k::requires(k::is!(CompInstantiateArg, a))]
     bciam_1: (a, env, acc) => AddSingleCompInstArg(a, env, acc);
-    #[k::equation(owise)]
-    bciam_o: (_, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -1123,7 +1097,7 @@ k::equations! {
         map::update(acc, DecodeWasmString(n), ResolveCompItemRef(item, env));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn BuildCompInlineExports(
     exps: Term<CompInstanceExports>,
     env: Term<CompEnv>,
@@ -1136,8 +1110,6 @@ k::equations! {
         BuildCompInlineExports(t, env, AddSingleCompInlineExport(h, env, acc));
     #[k::requires(k::is!(CompInstanceExport, e))]
     bcie_1: (e, env, acc) => AddSingleCompInlineExport(e, env, acc);
-    #[k::equation(owise)]
-    bcie_o: (_, _, acc) => acc;
 }
 
 #[k::function(total, internal)]

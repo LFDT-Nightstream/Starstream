@@ -11,6 +11,7 @@
   (memory (export "mem") 1)
   (table (export "tbl") 2 funcref)
   (global (export "g") i32 (i32.const 100))
+  (func (export "noop"))
   (func $f0 (export "f0") (result i32) (i32.const 7))
   (elem (i32.const 0) $f0)
 )
@@ -29,6 +30,10 @@
   (memory (import "prov" "mem") 1)
   (table (import "prov" "tbl") 2 funcref)
   (global (import "prov" "g") i32)
+  ;; Inline import + inline export of 0-param 0-result func (`biffi_es_e`, `efiit_es_e`)
+  (func (export "re_noop") (import "prov" "noop"))
+  ;; Inline import with type-use and no inline export (`biffi_tu`, `efiit_tu`)
+  (func $imp_f0 (import "prov" "f0") (result i32))
 
   (func $callee (type $i32_to_i32)
     (i32.add (local.get 0) (i32.const 1)))
@@ -60,14 +65,24 @@
     (i32.const 999)
     (i32.add))
 
-  ;; Empty typed block, empty untyped block, empty `if (then)`, empty typed `if (then) (else)`
+  ;; Empty typed block, empty untyped block, empty `if (then)`, empty typed `if (then) (else)`,
+  ;; plus unfolded empty `block end`, `if end`, and `if (param i32) (result i32) else end`
   (func (export "empty_blocks") (param $x i32) (param $cond i32) (result i32)
     (block)
     (if (local.get $cond) (then))
+    block
+    end
+    local.get $cond
+    if
+    end
     (local.get $x)
     (block (param i32) (result i32))
     (local.get $cond)
-    (if (param i32) (result i32) (then) (else)))
+    (if (param i32) (result i32) (then) (else))
+    local.get $cond
+    if (param i32) (result i32)
+    else
+    end)
 
   ;; Explicit `align=` memargs (both with and without `offset=`)
   (func (export "mem_align") (param i32) (result i32)
@@ -77,11 +92,11 @@
       (i32.load align=4 (i32.const 16))
       (i32.load offset=4 align=2 (i32.const 16))))
 
-  ;; Signed negative hex constant + imported global + table call
+  ;; Signed negative hex constant + imported global + table call + inline-imported func
   (func (export "neg_hex_and_imports") (result i32)
     (i32.add
       (i32.add (i32.const -0x10) (global.get 0))
-      (call_indirect (type $void_to_i32) (i32.const 0))))
+      (i32.add (call_indirect (type $void_to_i32) (i32.const 0)) (call $imp_f0))))
 
   ;; Returning a non-null `funcref`
   (elem declare func $callee)
@@ -89,6 +104,7 @@
     (ref.func $callee))
 )
 
+(assert_return (invoke $edge "re_noop"))
 (assert_return (invoke $edge "empty_locals"))
 (assert_return (invoke $edge "br_unwind") (i32.const 11))
 (assert_return (invoke $edge "ret_unwind") (i32.const 22))
@@ -96,7 +112,7 @@
 (assert_return (invoke $edge "empty_blocks" (i32.const 77) (i32.const 1)) (i32.const 77))
 (assert_return (invoke $edge "empty_blocks" (i32.const 88) (i32.const 0)) (i32.const 88))
 (assert_return (invoke $edge "mem_align" (i32.const 37)) (i32.const 42))
-(assert_return (invoke $edge "neg_hex_and_imports") (i32.const 91))
+(assert_return (invoke $edge "neg_hex_and_imports") (i32.const 98))
 (assert_return (invoke $edge "get_fn") (ref.func))
 
 ;; Overlapping `table.copy` with `dst > src` on distinct functions AND

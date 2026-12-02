@@ -71,3 +71,424 @@ files = "refused/*.wast"
 [[program]]
 files = "malformed/*.wat"
 expect = { rejected = "parse" }
+
+# Explicit waivers for intentionally out-of-scope WASM.* rewrite rules:
+# - Floating-point execution (Starstream targets deterministic integer Wasm; float ops trap)
+# - Component Model `start` section (unimplemented in Wasmtime 51)
+# - `latin1+utf16` string encoding (only UTF-8 / UTF-16 are modeled in Canonical ABI)
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.exec-float-unsupported"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point execution is out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.exec-load-float"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point memory loads are out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.exec-store-float"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point memory stores are out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-start-args"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-start-both"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-start-res"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.finish-comp-start"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.finish-canon-lower-err"
+cites = "out-of-scope: latin1+utf16 encoding"
+reason = "only triggers on unsupported string-encoding=latin1+utf16 which Wasmtime accepts"
+
+# Floating-point load/store width helpers (out-of-scope: deterministic integer Wasm)
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--core--lw_f"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point memory load width helper is out of scope for Starstream"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--core--sw_f"
+cites = "out-of-scope: deterministic integer Wasm"
+reason = "floating-point memory store width helper is out of scope for Starstream"
+
+# `latin1+utf16` string-encoding helpers (out-of-scope: UTF-8 / UTF-16 only)
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--dco_latin"
+cites = "out-of-scope: latin1+utf16 encoding"
+reason = "latin1+utf16 string encoding is out of scope for Canonical ABI semantics"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--dcoc_err"
+cites = "out-of-scope: latin1+utf16 encoding"
+reason = "only triggers on unsupported string-encoding=latin1+utf16"
+
+# Component Model `start` section helpers (unimplemented in Wasmtime 51)
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsr_done"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result binding is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsr_step"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result binding is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--rsa_cons"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section argument resolution is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--rsa_one"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section argument resolution is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--rsa_other"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section argument resolution is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--rssa"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section argument resolution is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--srn_cons"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result naming is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--srn_one"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result naming is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--srn_other"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result naming is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--ssrn_n"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result naming is unimplemented in Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--ssrn_u"
+cites = "out-of-scope: Wasmtime 51 unimplemented"
+reason = "component start section result naming is unimplemented in Wasmtime 51"
+
+# Component Model `value` imports/exports (not in Component Model MVP / Wasmtime 51)
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_v"
+cites = "out-of-scope: Component Model post-MVP values"
+reason = "component value items are not in Component Model MVP / Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_vn"
+cites = "out-of-scope: Component Model post-MVP values"
+reason = "component value items are not in Component Model MVP / Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--eaei_v"
+cites = "out-of-scope: Component Model post-MVP values"
+reason = "component value exports/imports are not in Component Model MVP / Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idi_v"
+cites = "out-of-scope: Component Model post-MVP values"
+reason = "component value imports are not in Component Model MVP / Wasmtime 51"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--lookup_comp_val_1"
+cites = "out-of-scope: Component Model post-MVP values"
+reason = "component value lookups are not in Component Model MVP / Wasmtime 51"
+
+# Unsatisfied top-level component stub-import and stub-alias dispatchers
+# (exist only so syntax-only `cases/*.wat` files with unsatisfied imports terminate cleanly;
+# executable WAST tests require satisfied imports under Wasmtime)
+
+[[waiver]]
+check = "obligation"
+item = "rule:WASM.comp-field-import-stub-resource"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "unsatisfied top-level component resource imports are rejected by Wasmtime in executable WAST"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bind_stub_import_3"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "unsatisfied top-level component import stub dispatcher is only for syntax-only cases"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bind_stub_import_4"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "unsatisfied top-level component import stub dispatcher is only for syntax-only cases"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_c"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "stub alias target dispatcher is only reached on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_cm"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "stub alias target dispatcher is only reached on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_cmn"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "stub alias target dispatcher is only reached on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_cn"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "stub alias target dispatcher is only reached on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_i"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "stub alias target dispatcher is only reached on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--bsca_in"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "stub alias target dispatcher is only reached on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_c1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_c2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_c5"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_c6"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_cm1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_cm2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_cm5"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_cm6"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_f1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_f2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_f5"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_f6"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_i1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_i2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_i5"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_i6"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_t1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_t2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_v1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--idk_v2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportDescKind is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--iisr_1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "IsImportSubResource is only called on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--iisr_2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "IsImportSubResource is only called on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--itbe_1"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportTypeBoundEq is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--itbe_2"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportTypeBoundEq is only called by BindStubImport on unsatisfied top-level component imports"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--component--itbe_o"
+cites = "out-of-scope: syntax-only stub-import harness"
+reason = "ImportTypeBoundEq is only called by BindStubImport on unsatisfied top-level component imports"
+
+# Standalone #[k::end] helpers overridden by `ends.k` (`wasmFinished` / `wasmRefused`)
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--finished"
+cites = "out-of-scope: overridden by ends.k"
+reason = "kink-flow uses wasmFinished in ends.k rather than the standalone #[k::end] finished predicate"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--finished_otherwise"
+cites = "out-of-scope: overridden by ends.k"
+reason = "kink-flow uses wasmFinished in ends.k rather than the standalone #[k::end] finished predicate"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--trapped"
+cites = "out-of-scope: overridden by ends.k"
+reason = "kink-flow uses wasmRefused in ends.k rather than the standalone #[k::end] trapped predicate"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--trapped_otherwise"
+cites = "out-of-scope: overridden by ends.k"
+reason = "kink-flow uses wasmRefused in ends.k rather than the standalone #[k::end] trapped predicate"
+
+[[waiver]]
+check = "obligation"
+item = "rule:wasm--semantics--trapped_reason"
+cites = "out-of-scope: overridden by ends.k"
+reason = "kink-flow uses wasmRefused in ends.k rather than the standalone #[k::end] trapped_reason helper"

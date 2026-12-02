@@ -157,7 +157,7 @@ pub fn FlagsAlign(num_flags: Term<Int>) -> Term<Int> {
     }
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "only value types passed to CompTypeAlign", internal)]
 pub fn CompTypeAlign(ty: Term<CompTypeRec>) -> Term<Int>;
 
 k::equations! {
@@ -189,8 +189,6 @@ k::equations! {
     cta_opt:    CTOption(inner) => int::max(1, CompTypeAlign(inner));
     cta_res:    CTResult(ok, err) => int::max(1, int::max(OptCompTypeAlign(ok), OptCompTypeAlign(err)));
     cta_flags:  CTFlags(names) => FlagsAlign(StrListLen(names));
-    #[k::equation(owise)]
-    cta_other:  _ => 1;
 }
 
 #[k::function(total, internal)]
@@ -276,7 +274,7 @@ k::equations! {
         CompTypeListSize(rest, AlignTo(off, CompTypeAlign(t)) + CompTypeSize(t));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CompTypeSize(ty: Term<CompTypeRec>) -> Term<Int>;
 
 k::equations! {
@@ -319,8 +317,6 @@ k::equations! {
             CompTypeAlign(CTResult(ok, err)),
         );
     cts_flags:  CTFlags(names) => FlagsByteSize(StrListLen(names));
-    #[k::equation(owise)]
-    cts_other:  _ => 0;
 }
 
 // -- Flattening --
@@ -376,7 +372,7 @@ k::equations! {
     jftl_cons:  (Cons(ha, ta), Cons(hb, tb)) => Cons(JoinFlatType(ha, hb), JoinFlatTypeLists(ta, tb));
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn FlattenCompType(ty: Term<CompTypeRec>) -> Term<FlatTypeList>;
 
 k::equations! {
@@ -406,8 +402,6 @@ k::equations! {
     fct_opt:    CTOption(inner) => Cons(FlatI32(), FlattenCompType(inner));
     fct_res:    CTResult(ok, err) => Cons(FlatI32(), JoinFlatTypeLists(FlattenOptCompType(ok), FlattenOptCompType(err)));
     fct_var:    CTVariant(cases) => Cons(FlatI32(), FlattenVariantPayloads(cases));
-    #[k::equation(owise)]
-    fct_other:  _ => Nil();
 }
 
 #[k::function(total, internal)]
@@ -460,16 +454,6 @@ k::equations! {
     ncttl_nil:  Nil() => CompTypeListCtor::Nil();
     ncttl_cons: Cons(NamedCompTypeCtor::Entry(_, t), rest) =>
         CompTypeListCtor::Cons(t, NamedCompTypesToList(rest));
-}
-
-#[k::function(total, internal)]
-pub fn CompTypeListLen(ts: Term<CompTypeList>) -> Term<Int>;
-
-k::equations! {
-    for CompTypeListLen;
-    use CompTypeListCtor::*;
-    ctll_nil:  Nil() => 0;
-    ctll_cons: Cons(_, rest) => 1 + CompTypeListLen(rest);
 }
 
 // ---------------------------------------------------------------------------
@@ -785,8 +769,6 @@ k::equations! {
     #[k::requires(n_words > 0)]
     jfw_step: (Cons(ValCtor::ValI32(w), rest), n_words, shift, acc) =>
         JoinFlagsWords(rest, n_words - 1, shift + 32, int::bit_or(acc, int::shift_left(Chop32(w), shift)));
-    #[k::equation(owise)]
-    jfw_other: (_, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -4487,55 +4469,45 @@ k::equations! {
     cfiv_other: _ => false;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CompFuncCompId(cf: Term<CompFuncInst>) -> Term<Int>;
 
 k::equations! {
     for CompFuncCompId;
     cfcid: CompFuncInstCtor::CanonLiftFunc(cid, _, _, _) => cid;
-    #[k::equation(owise)]
-    cfcid_o: _ => -1;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CompFuncCoreAddr(cf: Term<CompFuncInst>) -> Term<Int>;
 
 k::equations! {
     for CompFuncCoreAddr;
     cfca: CompFuncInstCtor::CanonLiftFunc(_, _, core_addr, _) => core_addr;
-    #[k::equation(owise)]
-    cfca_o: _ => -1;
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CompFuncOpts(cf: Term<CompFuncInst>) -> Term<CanonOptRec>;
 
 k::equations! {
     for CompFuncOpts;
     cfo: CompFuncInstCtor::CanonLiftFunc(_, _, _, opts) => opts;
-    #[k::equation(owise)]
-    cfo_o: _ => CanonOptRecCtor::Opts(-1, -1, -1);
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CompFuncParamTypes(cf: Term<CompFuncInst>) -> Term<CompTypeList>;
 
 k::equations! {
     for CompFuncParamTypes;
     cfpt: CompFuncInstCtor::CanonLiftFunc(_, CompTypeRecCtor::CTFunc(params, _), _, _) =>
         NamedCompTypesToList(params);
-    #[k::equation(owise)]
-    cfpt_o: _ => CompTypeListCtor::Nil();
 }
 
-#[k::function(total, internal)]
+#[k::function(total, assumed = "all valid inputs covered", internal)]
 pub fn CompFuncResultTypes(cf: Term<CompFuncInst>) -> Term<CompTypeList>;
 
 k::equations! {
     for CompFuncResultTypes;
     cfrt: CompFuncInstCtor::CanonLiftFunc(_, CompTypeRecCtor::CTFunc(_, results), _, _) => results;
-    #[k::equation(owise)]
-    cfrt_o: _ => CompTypeListCtor::Nil();
 }
 
 k::rules! {
