@@ -17,7 +17,12 @@ use crate::protocol::Answer;
 
 enum ActiveInst {
     Core(wasmtime::Instance),
-    Component(wasmtime::component::Instance),
+    Component(usize),
+}
+
+struct CompSlot {
+    store: Store<()>,
+    inst: wasmtime::component::Instance,
 }
 
 pub fn run(source: &str) -> Answer {
@@ -49,10 +54,10 @@ fn make_engine() -> Result<Engine> {
 fn execute_script(wast: Wast<'_>) -> Result<Vec<KResultItem>> {
     let engine = make_engine()?;
     let mut core_store = Store::new(&engine, ());
-    let mut comp_store = Store::new(&engine, ());
     let mut core_linker: CoreLinker<()> = CoreLinker::new(&engine);
     let comp_linker: CompLinker<()> = CompLinker::new(&engine);
 
+    let mut comp_slots: Vec<CompSlot> = Vec::new();
     let mut active: Option<ActiveInst> = None;
     let mut named: HashMap<String, ActiveInst> = HashMap::new();
     let mut all_results: Vec<KResultItem> = Vec::new();
@@ -70,13 +75,16 @@ fn execute_script(wast: Wast<'_>) -> Result<Vec<KResultItem>> {
                 if is_comp {
                     let comp = Component::new(&engine, &bytes)
                         .context("component compilation/validation failed")?;
+                    let mut store = Store::new(&engine, ());
                     let inst = comp_linker
-                        .instantiate(&mut comp_store, &comp)
+                        .instantiate(&mut store, &comp)
                         .context("component instantiation failed")?;
+                    let slot_idx = comp_slots.len();
+                    comp_slots.push(CompSlot { store, inst });
                     if let Some(name) = id {
-                        named.insert(name, ActiveInst::Component(inst));
+                        named.insert(name, ActiveInst::Component(slot_idx));
                     }
-                    active = Some(ActiveInst::Component(inst));
+                    active = Some(ActiveInst::Component(slot_idx));
                 } else {
                     let module = Module::new(&engine, &bytes)
                         .context("core module compilation/validation failed")?;
@@ -107,7 +115,7 @@ fn execute_script(wast: Wast<'_>) -> Result<Vec<KResultItem>> {
             }
 
             WastDirective::Invoke(inv) => {
-                let vals = run_invoke(&active, &named, &mut core_store, &mut comp_store, &inv)?;
+                let vals = run_invoke(&active, &named, &mut core_store, &mut comp_slots, &inv)?;
                 all_results.extend(vals);
             }
 
@@ -123,7 +131,7 @@ fn execute_script(wast: Wast<'_>) -> Result<Vec<KResultItem>> {
                     &active,
                     &named,
                     &mut core_store,
-                    &mut comp_store,
+                    &mut comp_slots,
                     exec,
                 )?;
                 check_results(&actual, &expected)?;
@@ -138,7 +146,7 @@ fn execute_script(wast: Wast<'_>) -> Result<Vec<KResultItem>> {
                     &active,
                     &named,
                     &mut core_store,
-                    &mut comp_store,
+                    &mut comp_slots,
                     exec,
                 );
                 if outcome.is_ok() {
@@ -178,17 +186,18 @@ fn run_execute(
     active: &Option<ActiveInst>,
     named: &HashMap<String, ActiveInst>,
     core_store: &mut Store<()>,
-    comp_store: &mut Store<()>,
+    comp_slots: &mut [CompSlot],
     exec: WastExecute<'_>,
 ) -> Result<Vec<KResultItem>> {
     match exec {
-        WastExecute::Invoke(inv) => run_invoke(active, named, core_store, comp_store, &inv),
+        WastExecute::Invoke(inv) => run_invoke(active, named, core_store, comp_slots, &inv),
         WastExecute::Wat(mut wat) => {
             let is_comp = matches!(wat, Wat::Component(_));
             let bytes = wat.encode()?;
             if is_comp {
                 let comp = Component::new(engine, &bytes)?;
-                let _ = comp_linker.instantiate(comp_store, &comp)?;
+                let mut store = Store::new(engine, ());
+                let _ = comp_linker.instantiate(&mut store, &comp)?;
             } else {
                 let module = Module::new(engine, &bytes)?;
                 let _ = core_linker.instantiate(core_store, &module)?;
@@ -214,7 +223,7 @@ fn run_invoke(
     active: &Option<ActiveInst>,
     named: &HashMap<String, ActiveInst>,
     core_store: &mut Store<()>,
-    comp_store: &mut Store<()>,
+    comp_slots: &mut [CompSlot],
     inv: &WastInvoke<'_>,
 ) -> Result<Vec<KResultItem>> {
     let target = resolve_inst(active, named, inv.module.map(|id| id.name()))?;
@@ -235,16 +244,17 @@ fn run_invoke(
                 .map(|v| Ok(KResultItem::Core(core_val_to_k(v)?)))
                 .collect()
         }
-        ActiveInst::Component(inst) => {
-            let func = lookup_comp_func(inst, comp_store, inv.name)?;
+        ActiveInst::Component(slot_idx) => {
+            let slot = &mut comp_slots[*slot_idx];
+            let func = lookup_comp_func(&slot.inst, &mut slot.store, inv.name)?;
             let args: Vec<CompVal> = inv
                 .args
                 .iter()
                 .map(wast_arg_to_comp)
                 .collect::<Result<_>>()?;
-            let n_results = func.ty(&*comp_store).results().len();
+            let n_results = func.ty(&slot.store).results().len();
             let mut results = vec![CompVal::Bool(false); n_results];
-            func.call(&mut *comp_store, &args, &mut results)?;
+            func.call(&mut slot.store, &args, &mut results)?;
             results
                 .iter()
                 .map(|v| Ok(KResultItem::Comp(comp_val_to_k(v)?)))

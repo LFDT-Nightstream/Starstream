@@ -1431,12 +1431,6 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl_idx), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl_idx)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl_idx)), off, ValListLen(vals)))
-    )]
     #[k::rule(owise)]
     finish_elem_active_oob: {
         k: [FinishElemActive(tbl_idx, vals, _), ..],
@@ -1526,12 +1520,6 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModMemAddr(map::get(ms, mid), mem_idx), mems)
-          && k::is!(MemInst, map::get(mems, ModMemAddr(map::get(ms, mid), mem_idx)))
-          && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), mem_idx)), off, bytes::length(db)))
-    )]
     #[k::rule(owise)]
     finish_data_active_oob: {
         k: [FinishDataActive(mem_idx, db, _), ..],
@@ -2168,7 +2156,7 @@ k::rules! {
         status: Running(),
     };
 
-    // Indirect call: `call_indirect tbl ty`
+    // Indirect call: `call_indirect tbl p r`
     #[k::requires(
         map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
         && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
@@ -2176,14 +2164,14 @@ k::rules! {
         && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx, 1)
     )]
     exec_call_indirect_lookup: {
-        k: [ExecInstr(NCallIndirect(tbl, ty_idx)), ..],
+        k: [ExecInstr(NCallIndirect(tbl, p, r)), ..],
         valstack: [ValI32(elem_idx), rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
         status: Running(),
     } => {
-        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), ModTypeParamCount(map::get(ms, mid), ty_idx), ModTypeResultCount(map::get(ms, mid), ty_idx), false), ..],
+        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), p, r, false), ..],
         valstack: rest,
         curmod: mid,
         tables: ts,
@@ -2191,16 +2179,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx, 1))
-    )]
     #[k::rule(owise)]
     exec_call_indirect_oob: {
-        k: [ExecInstr(NCallIndirect(tbl, _)), ..],
-        valstack: [ValI32(elem_idx), _rest @ ..],
+        k: [ExecInstr(NCallIndirect(_tbl, _, _)), ..],
+        valstack: [ValI32(_elem_idx), _rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
@@ -2249,14 +2231,14 @@ k::rules! {
         && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx, 1)
     )]
     exec_return_call_indirect_lookup: {
-        k: [ExecInstr(NReturnCallIndirect(tbl, ty_idx)), ..],
+        k: [ExecInstr(NReturnCallIndirect(tbl, p, r)), ..],
         valstack: [ValI32(elem_idx), rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
         status: Running(),
     } => {
-        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), ModTypeParamCount(map::get(ms, mid), ty_idx), ModTypeResultCount(map::get(ms, mid), ty_idx), true), ..],
+        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), p, r, true), ..],
         valstack: rest,
         curmod: mid,
         tables: ts,
@@ -2264,16 +2246,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx, 1))
-    )]
     #[k::rule(owise)]
     exec_return_call_indirect_oob: {
-        k: [ExecInstr(NReturnCallIndirect(tbl, _)), ..],
-        valstack: [ValI32(elem_idx), _rest @ ..],
+        k: [ExecInstr(NReturnCallIndirect(_tbl, _, _)), ..],
+        valstack: [ValI32(_elem_idx), _rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
@@ -2581,16 +2557,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), idx, 1))
-    )]
     #[k::rule(owise)]
     exec_table_get_oob: {
-        k: [ExecInstr(NTableGet(tbl)), ..],
-        valstack: [ValI32(idx), _rest @ ..],
+        k: [ExecInstr(NTableGet(_tbl)), ..],
+        valstack: [ValI32(_idx), _rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
@@ -2626,16 +2596,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), idx, 1))
-    )]
     #[k::rule(owise)]
     exec_table_set_oob: {
-        k: [ExecInstr(NTableSet(tbl)), ..],
-        valstack: [_, ValI32(idx), _rest @ ..],
+        k: [ExecInstr(NTableSet(_tbl)), ..],
+        valstack: [_, ValI32(_idx), _rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
@@ -2737,16 +2701,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), d, n))
-    )]
     #[k::rule(owise)]
     exec_table_fill_oob: {
-        k: [ExecInstr(NTableFill(tbl)), ..],
-        valstack: [ValI32(n), _, ValI32(d), _rest @ ..],
+        k: [ExecInstr(NTableFill(_tbl)), ..],
+        valstack: [ValI32(_n), _, ValI32(_d), _rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
@@ -2791,19 +2749,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), tbl)))
-          && map::in_keys(ModElemAddr(map::get(ms, mid), el), es)
-          && k::is!(ElemInst, map::get(es, ModElemAddr(map::get(ms, mid), el)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), d, n)
-          && s >= 0 && n >= 0 && s + n <= ValListLen(ElemVals(map::get(es, ModElemAddr(map::get(ms, mid), el)))))
-    )]
     #[k::rule(owise)]
     exec_table_init_oob: {
-        k: [ExecInstr(NTableInit(tbl, el)), ..],
-        valstack: [ValI32(n), ValI32(s), ValI32(d), _rest @ ..],
+        k: [ExecInstr(NTableInit(_tbl, _el)), ..],
+        valstack: [ValI32(_n), ValI32(_s), ValI32(_d), _rest @ ..],
         curmod: mid,
         tables: ts,
         elems: es,
@@ -2867,19 +2816,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), dst), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), dst)))
-          && map::in_keys(ModTableAddr(map::get(ms, mid), src), ts)
-          && k::is!(TableInst, map::get(ts, ModTableAddr(map::get(ms, mid), src)))
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), dst)), d, n)
-          && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), src)), s, n))
-    )]
     #[k::rule(owise)]
     exec_table_copy_oob: {
-        k: [ExecInstr(NTableCopy(dst, src)), ..],
-        valstack: [ValI32(n), ValI32(s), ValI32(d), _rest @ ..],
+        k: [ExecInstr(NTableCopy(_dst, _src)), ..],
+        valstack: [ValI32(_n), ValI32(_s), ValI32(_d), _rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
@@ -2935,17 +2875,11 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        LoadWidth(kind) > 0
-        && !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-             && map::in_keys(ModMemAddr(map::get(ms, mid), 0), mems)
-             && k::is!(MemInst, map::get(mems, ModMemAddr(map::get(ms, mid), 0)))
-             && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), 0)), base + off, LoadWidth(kind)))
-    )]
+    #[k::requires(LoadWidth(kind) > 0)]
     #[k::rule(owise)]
     exec_load_oob: {
-        k: [ExecInstr(NLoad(kind, off)), ..],
-        valstack: [ValI32(base), _rest @ ..],
+        k: [ExecInstr(NLoad(kind, _off)), ..],
+        valstack: [ValI32(_base), _rest @ ..],
         curmod: mid,
         mems: mems,
         mods: ms,
@@ -2986,17 +2920,11 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        StoreWidth(kind) > 0
-        && !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-             && map::in_keys(ModMemAddr(map::get(ms, mid), 0), mems)
-             && k::is!(MemInst, map::get(mems, ModMemAddr(map::get(ms, mid), 0)))
-             && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), 0)), base + off, StoreWidth(kind)))
-    )]
+    #[k::requires(StoreWidth(kind) > 0)]
     #[k::rule(owise)]
     exec_store_oob: {
-        k: [ExecInstr(NStore(kind, off)), ..],
-        valstack: [_, ValI32(base), _rest @ ..],
+        k: [ExecInstr(NStore(kind, _off)), ..],
+        valstack: [_, ValI32(_base), _rest @ ..],
         curmod: mid,
         mems: mems,
         mods: ms,
@@ -3106,16 +3034,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModMemAddr(map::get(ms, mid), 0), mems)
-          && k::is!(MemInst, map::get(mems, ModMemAddr(map::get(ms, mid), 0)))
-          && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), 0)), d, n))
-    )]
     #[k::rule(owise)]
     exec_mem_fill_oob: {
         k: [ExecInstr(NMemFill()), ..],
-        valstack: [ValI32(n), _, ValI32(d), _rest @ ..],
+        valstack: [ValI32(_n), _, ValI32(_d), _rest @ ..],
         curmod: mid,
         mems: mems,
         mods: ms,
@@ -3160,17 +3082,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModMemAddr(map::get(ms, mid), 0), mems)
-          && k::is!(MemInst, map::get(mems, ModMemAddr(map::get(ms, mid), 0)))
-          && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), 0)), s, n)
-          && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), 0)), d, n))
-    )]
     #[k::rule(owise)]
     exec_mem_copy_oob: {
         k: [ExecInstr(NMemCopy()), ..],
-        valstack: [ValI32(n), ValI32(s), ValI32(d), _rest @ ..],
+        valstack: [ValI32(_n), ValI32(_s), ValI32(_d), _rest @ ..],
         curmod: mid,
         mems: mems,
         mods: ms,
@@ -3219,19 +3134,10 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(
-        !(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
-          && map::in_keys(ModMemAddr(map::get(ms, mid), 0), mems)
-          && k::is!(MemInst, map::get(mems, ModMemAddr(map::get(ms, mid), 0)))
-          && map::in_keys(ModDataAddr(map::get(ms, mid), didx), ds)
-          && k::is!(DataInst, map::get(ds, ModDataAddr(map::get(ms, mid), didx)))
-          && MemFitsRange(map::get(mems, ModMemAddr(map::get(ms, mid), 0)), d, n)
-          && s >= 0 && n >= 0 && s + n <= bytes::length(DataBytes(map::get(ds, ModDataAddr(map::get(ms, mid), didx)))))
-    )]
     #[k::rule(owise)]
     exec_mem_init_oob: {
-        k: [ExecInstr(NMemInit(didx)), ..],
-        valstack: [ValI32(n), ValI32(s), ValI32(d), _rest @ ..],
+        k: [ExecInstr(NMemInit(_didx)), ..],
+        valstack: [ValI32(_n), ValI32(_s), ValI32(_d), _rest @ ..],
         curmod: mid,
         mems: mems,
         datas: ds,

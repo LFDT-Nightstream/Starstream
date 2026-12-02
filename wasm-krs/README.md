@@ -77,12 +77,12 @@ Execution assumes valid modules/components (no static type-checking pass) and fo
 
 ## `kink` Syntax & Execution Test Corpus (`kink/`)
 
-- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~9,900 lines from 5,437 KRS host descriptors).
+- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~9,900 lines from 5,443 KRS host descriptors).
 - `kink/ends.k` — thin K wrapper exposing top-cell `wasmFinished`/`wasmRefused` `[[end]]` predicates for standalone `kink-flow`.
 - `compare/` (`wasm-krs-compare`) & `kink/comparators/` — `kink-implementation/6` comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm).
 - `kink/FLOW.toml` — `kink-flow` manifest covering:
   - `cases/*.wat` — 25 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, Component Model types/resources/canonicals/structure, and a real `starstream-to-wasm` snapshot).
-  - `exec/*.wast` — 7 end-to-end execution test suites exercising Core arithmetic/sign-ext/traps, structured multi-value control & tail calls, linear/bulk memory & tables, multi-module linking & `start`, Component Model compound types & variant coercion, UTF-8 strings / `list<record>` / `cabi_realloc` / `post-return` / >16-param spilling, component instance `may_enter` poisoning on trap, and cross-component linking (`canon lower` → `canon lift`) with resource ownership/borrowing/destructors/leak traps and Starstream `(implements ...)`.
+  - `exec/*.wast` — 13 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, structured multi-value control & tail calls, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, resource `rep`/compound handles/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/core aliases/ascribed exports, and Starstream `(implements ...)`.
   - `refused/*.wast` — uncaught runtime trap test verifying `#[k::end(refused)]`.
   - `malformed/*.wat` — 10 parse-negative documents with `expect = { rejected = "parse" }`.
   - `accepts` and `results` projections with `wasmtime` / `wabt` `[[implementation]]` legs and multi-comparator `[[check]]`s.
