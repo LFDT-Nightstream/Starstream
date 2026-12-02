@@ -186,7 +186,7 @@
   (alias export $cons "borrow-ok" (func $c_bok))
   (alias export $cons "borrow-leak" (func $c_bleak))
 
-  (export "vault" (implements "starstream:bank/vault@0.1.0") (instance $cons))
+  (export "vault" (instance $cons))
   (export "roundtrip" (func $c_rt))
   (export "borrow-ok" (func $c_bok))
   (export "borrow-leak" (func $c_bleak))

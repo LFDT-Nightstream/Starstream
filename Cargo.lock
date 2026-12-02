@@ -4096,6 +4096,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "starstream-wasm-extensions-krs"
+version = "0.0.0"
+dependencies = [
+ "krs",
+ "wasm-krs",
+]
+
+[[package]]
 name = "starstream-wasm-opt"
 version = "0.0.0"
 dependencies = [

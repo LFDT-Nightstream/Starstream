@@ -57,9 +57,9 @@
   (alias outer 0 0 (component))
   (alias outer 0 0 (component $aoc))
 
-  ;; Imports & exports with Starstream extern-name qualifiers (implements, version-suffix, external-id)
-  (import "starstream:utxo/counter" (implements "starstream:abi/counter") (external-id "starstream:utxo:Counter") (instance (type 0)))
-  (export "test2" (version-suffix "0.1.0") (external-id "starstream:test:Test") (func 0))
+  ;; Standard component imports & exports
+  (import "foo:bar/counter" (instance (type 0)))
+  (export "test2" (func 0))
   (export $ex1 "e1" (func 0))
   (export "e2" (func 0) (func (type 0)))
   (export $ex2 "e3" (func 0) (func (type 0)))

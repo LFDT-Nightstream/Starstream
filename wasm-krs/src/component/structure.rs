@@ -1,49 +1,19 @@
 //! WebAssembly Component Model top-level structure, aliases, instantiation,
-//! imports, exports, and Starstream extern-name extensions.
+//! imports, and exports.
 //!
-//! Includes `(external-id "...")`, `(implements "...")`, and
-//! `(version-suffix "...")` on `CompExternName` (matching `wasmprinter` and
-//! Starstream's `wasm_component_model_implements(true)` runtime config), and
-//! registers `Component` as an `AnnotationPayload` so Starstream's
-//! `(@custom "component-type" (component ...))` parses seamlessly.
+//! `CompExternName` is kept as an open sort in `wasm_krs::component` (with
+//! bare `WasmString` as its base member) so downstream extension crates such
+//! as `starstream-wasm-extensions-krs` can contribute extern-name qualifiers.
 
 use crate::component::{
-    CompAlias, CompAliasTarget, CompExternDesc, CompExternName, CompExternNameAttr,
-    CompExternNameAttrs, CompInstanceExport, CompInstanceExports, CompInstantiateArg,
-    CompInstantiateArgs, CompInstantiateExpr, CompItemRef, CompStartArg, CompStartResult,
-    CompStartTail, CompTypeDef, Component, ComponentField, ComponentFields, CoreAliasTarget,
-    CoreInstanceExport, CoreInstanceExports, CoreInstantiateArg, CoreInstantiateArgs,
-    CoreInstantiateExpr, CoreTypeDef, OuterAliasTarget,
+    CompAlias, CompAliasTarget, CompExternDesc, CompExternName, CompInstanceExport,
+    CompInstanceExports, CompInstantiateArg, CompInstantiateArgs, CompInstantiateExpr, CompItemRef,
+    CompStartArg, CompStartResult, CompStartTail, CompTypeDef, Component, ComponentField,
+    ComponentFields, CoreAliasTarget, CoreInstanceExport, CoreInstanceExports, CoreInstantiateArg,
+    CoreInstantiateArgs, CoreInstantiateExpr, CoreTypeDef, OuterAliasTarget,
 };
 use crate::core::{ExportDesc, ModuleFields};
 use crate::lexical::{Index, WasmId, WasmString, WasmStrings};
-
-/// Optional qualifiers attached to a Component Model extern name.
-#[k::constructors(sort = CompExternNameAttr, result = k::KResult)]
-#[rustfmt::skip]
-pub enum CompExternNameAttrSyntax {
-    /// Component Model `implements` proposal (`(implements "...")`).
-    #[k::syntax("(implements {name})")]
-    Implements { name: WasmString },
-    /// Component Model `version-suffix` qualifier (`(version-suffix "...")`).
-    #[k::syntax("(version-suffix {suffix})")]
-    VersionSuffix { suffix: WasmString },
-    /// Starstream / Component Model `external-id` qualifier (`(external-id "...")`).
-    #[k::syntax("(external-id {id})")]
-    ExternalId { id: WasmString },
-}
-
-/// Component extern name with one or more qualifiers (bare `"name"` is a
-/// `CompExternName` via `impl CompExternName for WasmString`).
-#[k::constructors(sort = CompExternName, result = k::KResult)]
-#[rustfmt::skip]
-pub enum CompExternNameSyntax {
-    #[k::syntax("{name} {attrs}")]
-    ExternName {
-        name: WasmString,
-        attrs: CompExternNameAttrs,
-    },
-}
 
 /// Target descriptor of `(alias core export ...)`.
 #[k::constructors(sort = CoreAliasTarget, result = k::KResult)]

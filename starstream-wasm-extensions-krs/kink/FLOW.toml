@@ -1,0 +1,61 @@
+# kink-flow test corpus for starstream-wasm-extensions-krs (composed with wasm-krs).
+
+[spec]
+entry = "ends.k"
+main_module = "STARSTREAM-WASM-KINK"
+syntax_module = "STARSTREAM-WASM-SYNTAX"
+
+[[end]]
+class = "finished"
+function = "wasmFinished"
+
+[[end]]
+class = "refused"
+function = "wasmRefused"
+
+[[projection]]
+name = "status"
+compare = ["status"]
+
+[[projection]]
+name = "accepts"
+kind = "accepts"
+domain = { exclude = ["cases/*.wat"] }
+
+[[projection]]
+name = "results"
+compare = ["results"]
+domain = { exclude = ["cases/*.wat"] }
+
+[[implementation]]
+name = "wasmtime"
+command = ["sh", "comparators/wasmtime.sh"]
+given = "inputs"
+views = [
+  { projection = "accepts" },
+  { projection = "results" },
+]
+
+[[check]]
+name = "exec-accepts"
+projection = "accepts"
+subjects = ["specification", "wasmtime"]
+required = false
+reason = "cross-check Starstream Wasm extensions against Wasmtime with component-model-implements"
+
+[[check]]
+name = "exec-results"
+projection = "results"
+subjects = ["specification", "wasmtime"]
+required = false
+reason = "cross-check invocation return values against Wasmtime with component-model-implements"
+
+[[program]]
+files = "cases/*.wat"
+
+[[program]]
+files = "exec/*.wast"
+
+[[program]]
+files = "malformed/*.wat"
+expect = { rejected = "parse" }

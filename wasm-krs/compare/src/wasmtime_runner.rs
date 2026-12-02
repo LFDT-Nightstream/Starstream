@@ -25,7 +25,7 @@ struct CompSlot {
     inst: wasmtime::component::Instance,
 }
 
-pub fn run(source: &str) -> Answer {
+pub fn run(source: &str, component_model_implements: bool) -> Answer {
     let buf = match ParseBuffer::new(source) {
         Ok(b) => b,
         Err(e) => return Answer::parse_rejected(format!("wast lex error: {e}")),
@@ -35,24 +35,24 @@ pub fn run(source: &str) -> Answer {
         Err(e) => return Answer::parse_rejected(format!("wast parse error: {e}")),
     };
 
-    match execute_script(wast) {
+    match execute_script(wast, component_model_implements) {
         Ok(results) => Answer::final_results(format_result_list(&results)),
         Err(e) => Answer::refused(format!("{e:#}")),
     }
 }
 
-fn make_engine() -> Result<Engine> {
+fn make_engine(component_model_implements: bool) -> Result<Engine> {
     let mut cfg = Config::new();
     cfg.wasm_tail_call(true)
         .wasm_component_model(true)
-        .wasm_component_model_implements(true)
+        .wasm_component_model_implements(component_model_implements)
         .wasm_multi_value(true)
         .wasm_bulk_memory(true);
     Engine::new(&cfg)
 }
 
-fn execute_script(wast: Wast<'_>) -> Result<Vec<KResultItem>> {
-    let engine = make_engine()?;
+fn execute_script(wast: Wast<'_>, component_model_implements: bool) -> Result<Vec<KResultItem>> {
+    let engine = make_engine(component_model_implements)?;
     let mut core_store = Store::new(&engine, ());
     let mut core_linker: CoreLinker<()> = CoreLinker::new(&engine);
     let comp_linker: CompLinker<()> = CompLinker::new(&engine);
