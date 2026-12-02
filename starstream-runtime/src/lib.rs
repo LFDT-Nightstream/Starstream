@@ -1310,7 +1310,6 @@ fn link_coordination_script_instance<T: Host>(
             types::ComponentItem::ComponentInstance(..) => {
                 bail!("coordination script instance component instance imports unsupported")
             }
-            // Parameter types can alias resources from the builtin interface.
             types::ComponentItem::Type(..) | types::ComponentItem::Resource(..) => {}
         }
     }
