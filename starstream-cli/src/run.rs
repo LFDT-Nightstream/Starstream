@@ -8,7 +8,8 @@ use std::sync::{Arc, Mutex};
 use clap::Args;
 use sha2::{Digest as _, Sha256};
 use starstream_runtime::{
-    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings,
+    Contract, ContractLookup, Host, ScriptValueType, StarstreamCtx, Token, Utxo, UtxoExport,
+    bindings,
 };
 use starstream_types::encode_digest;
 use tokio::fs;
@@ -221,6 +222,17 @@ pub async fn call(
 ) -> wasmtime::Result<String> {
     let mut store = Store::new(engine, Ctx::default());
     let script = contract.get_coordination_script(script)?;
+    ensure!(
+        !script.params().iter().any(ScriptValueType::has_handles),
+        "parameters with UTXOs or tokens are not supported"
+    );
+    ensure!(
+        script
+            .results()
+            .iter()
+            .all(|ty| *ty == ScriptValueType::Utxo || !ty.has_handles()),
+        "token results and results with nested UTXOs or tokens are not supported"
+    );
     let contract = contract.instantiate(&mut store).await?;
     let params_ty = script.ty().params();
     ensure!(
@@ -239,8 +251,11 @@ pub async fn call(
         .call_coordination_script(&mut store, &script, &params, &mut results)
         .await?;
     debug!(outputs = store.data().outputs.len(), "script returned");
-    'outer: for result in &mut results {
-        if let &mut Val::Resource(utxo) = result {
+    'outer: for (result, ty) in zip(&mut results, script.results()) {
+        if *ty == ScriptValueType::Utxo {
+            let Val::Resource(utxo) = *result else {
+                bail!("UTXO result is not a resource")
+            };
             let utxo = utxo
                 .try_into_resource(&mut store)
                 .context("result resource is not a UTXO")?;
