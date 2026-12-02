@@ -2227,12 +2227,12 @@ k::rules! {
 
     // String (UTF-8): allocate buffer, copy bytes, write (str_ptr, byte_len) at ptr
     cabi_store_string: {
-        k: [CabiStore(_, opts, ptr, CTString(), CVString(s)), ..],
+        k: [CabiStore(_, opts, ptr, CTString(), CVString(bs)), ..],
         status: Running(),
     } => {
         k: [
-            CabiAlloc(opts, 1, bytes::length(bytes::StringToBytes(s))),
-            CabiStoreStrCont(opts, ptr, bytes::StringToBytes(s)),
+            CabiAlloc(opts, 1, bytes::length(bs)),
+            CabiStoreStrCont(opts, ptr, bs),
             ..
         ],
         status: Running(),
@@ -2782,11 +2782,11 @@ k::rules! {
         status: Running(),
     } => {
         k: [
-            CabiVal(CVString(bytes::BytesToString(MemReadSlice(
+            CabiVal(CVString(MemReadSlice(
                 map::get(mems, OptsMemAddr(opts)),
                 ReadMemU32(map::get(mems, OptsMemAddr(opts)), ptr),
                 ReadMemU32(map::get(mems, OptsMemAddr(opts)), ptr + 4),
-            )))),
+            ))),
             ..
         ],
         mems: mems,
@@ -3205,12 +3205,12 @@ k::rules! {
 
     // Flat String (UTF-8) -> [ValI32(ptr), ValI32(len)]
     cabi_lf_string: {
-        k: [CabiLowerFlat(_, opts, CTString(), CVString(s)), ..],
+        k: [CabiLowerFlat(_, opts, CTString(), CVString(bs)), ..],
         status: Running(),
     } => {
         k: [
-            CabiAlloc(opts, 1, bytes::length(bytes::StringToBytes(s))),
-            CabiLowerFlatStrCont(opts, bytes::StringToBytes(s)),
+            CabiAlloc(opts, 1, bytes::length(bs)),
+            CabiLowerFlatStrCont(opts, bs),
             ..
         ],
         status: Running(),
@@ -3631,7 +3631,7 @@ k::rules! {
         mems: mems,
         status: Running(),
     } => {
-        k: [CabiVal(CVString(bytes::BytesToString(MemReadSlice(map::get(mems, OptsMemAddr(opts)), Chop32(ptr), Chop32(len))))), ..],
+        k: [CabiVal(CVString(MemReadSlice(map::get(mems, OptsMemAddr(opts)), Chop32(ptr), Chop32(len)))), ..],
         mems: mems,
         status: Running(),
     };

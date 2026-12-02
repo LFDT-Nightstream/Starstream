@@ -23,12 +23,14 @@ use k::builtin::{Bool, Bytes, Int, KSequence, Map, bytes, int, map, string};
 use crate::WasmDocument;
 use crate::core::reference_types::RefTypesHeapType;
 use crate::script::{
-    InvokeActionSyntax, ScriptCmdSyntax, ScriptRecordField, ScriptRecordFieldSyntax,
-    ScriptRecordFields, ScriptRecordFieldsSeq, ScriptVal, ScriptValSyntax, ScriptVals,
-    ScriptValsSeq, WasmDocumentSeq,
+    CompScriptVal, CompScriptValSyntax, InvokeActionSyntax, ScriptCmdSyntax, ScriptRecordField,
+    ScriptRecordFieldSyntax, ScriptRecordFields, ScriptRecordFieldsSeq, ScriptVal, ScriptValSyntax,
+    ScriptVals, ScriptValsSeq, WasmDocumentSeq,
 };
 use crate::semantics::elaborate::{NormFuncType, NormInstrs, NormModule};
-use crate::semantics::tokens::{DecodeIntVal, DecodeNat, DecodeWasmString, IdToString};
+use crate::semantics::tokens::{
+    DecodeIntVal, DecodeNat, DecodeWasmChar, DecodeWasmString, IdToString,
+};
 
 // ---------------------------------------------------------------------------
 // Shared internal runtime sorts
@@ -192,7 +194,7 @@ pub enum CompValCtor {
     #[k::syntax("#cvS64({v})")] CVS64 { v: Int },
     #[k::syntax("#cvU64({v})")] CVU64 { v: Int },
     #[k::syntax("#cvChar({v})")] CVChar { v: Int },
-    #[k::syntax("#cvString({v})")] CVString { v: string::String },
+    #[k::syntax("#cvString({v})")] CVString { v: Bytes },
     #[k::syntax("#cvRecord({fields})")] CVRecord { fields: CompFieldValList },
     #[k::syntax("#cvVariant({case}, {payload})")] CVVariant { case: string::String, payload: OptCompVal },
     #[k::syntax("#cvList({elems})")] CVList { elems: CompValList },
@@ -500,14 +502,15 @@ pub enum ExecStatusCtor {
 pub enum TrapStopCtor {
     /// Marks the end of a top-level WAST script.
     #[k::syntax("#scriptDone")] ScriptDone(),
-    /// Catches a `#trap(_)` for `(assert_trap ...)`, restoring saved machine state.
-    #[k::syntax("#trapHandler({saved_stack}, {saved_locals}, {saved_mod}, {saved_results}, {saved_compinsts})")]
+    /// Catches a `#trap(_)` for `(assert_trap ...)`, unwinding the call/value stack
+    /// while preserving store & component-instance state (so trapped components remain
+    /// poisoned with `may_enter = false`, per the Canonical ABI spec).
+    #[k::syntax("#trapHandler({saved_stack}, {saved_locals}, {saved_mod}, {saved_results})")]
     TrapHandler {
         saved_stack: ValStack,
         saved_locals: Map<Int, Val>,
         saved_mod: Int,
         saved_results: ResultList,
-        saved_compinsts: Map<Int, CompInst>,
     },
 }
 
@@ -964,8 +967,6 @@ pub fn EvalScriptVal(v: Term<ScriptVal>) -> Term<ResultItem>;
 
 k::equations! {
     for EvalScriptVal;
-    use CompValCtor::*;
-    use OptCompValCtor::*;
     use ResultItemCtor::*;
     use ScriptValSyntax::*;
     use ValCtor::*;
@@ -975,38 +976,51 @@ k::equations! {
     esv_ref_null_func: RefNull(RefTypesHeapType::Func()) => CoreRes(ValFuncRef(-1));
     esv_ref_null_ext:  RefNull(RefTypesHeapType::Extern()) => CoreRes(ValExternRef(-1));
     esv_ref_func: RefFunc(_) => CoreRes(ValFuncRef(0));
-
-    esv_bool: BoolConst(b) => CompRes(CVBool(b));
-    esv_s8:  S8Const(n) => CompRes(CVS8(DecodeIntVal(n)));
-    esv_u8:  U8Const(n) => CompRes(CVU8(DecodeNat(n)));
-    esv_s16: S16Const(n) => CompRes(CVS16(DecodeIntVal(n)));
-    esv_u16: U16Const(n) => CompRes(CVU16(DecodeNat(n)));
-    esv_s32: S32Const(n) => CompRes(CVS32(DecodeIntVal(n)));
-    esv_u32: U32Const(n) => CompRes(CVU32(DecodeNat(n)));
-    esv_s64: S64Const(n) => CompRes(CVS64(DecodeIntVal(n)));
-    esv_u64: U64Const(n) => CompRes(CVU64(DecodeNat(n)));
-    esv_char: CharConst(n) => CompRes(CVChar(DecodeNat(n)));
-    esv_str: StringConst(s) => CompRes(CVString(DecodeWasmString(s)));
-
-    esv_list_empty: ListEmpty() => CompRes(CVList(CompValListCtor::Nil()));
-    esv_list: List(elems) => CompRes(CVList(ResultsToCompValList(EvalScriptVals(elems))));
-    esv_record: Record(fields) => CompRes(CVRecord(EvalScriptRecordFields(fields)));
-    esv_tuple: Tuple(elems) => CompRes(CVTuple(ResultsToCompValList(EvalScriptVals(elems))));
-    esv_var_unit: VariantUnit(c) => CompRes(CVVariant(DecodeWasmString(c), OptNone()));
-    esv_var_pay:  VariantPayload(c, p) => CompRes(CVVariant(DecodeWasmString(c), OptSome(ExtractCompVal(EvalScriptVal(p)))));
-    esv_enum: Enum(c) => CompRes(CVEnum(DecodeWasmString(c)));
-    esv_flags_empty: FlagsEmpty() => CompRes(CVFlags(StrListCtor::Nil()));
-    esv_flags: Flags(ns) => CompRes(CVFlags(DecodeStrList(ns)));
-    esv_opt_none: OptionNone() => CompRes(CVOptionNone());
-    esv_opt_some: OptionSome(x) => CompRes(CVOptionSome(ExtractCompVal(EvalScriptVal(x))));
-    esv_res_ok_u: ResultOkUnit() => CompRes(CVResultOk(OptNone()));
-    esv_res_ok:   ResultOk(x) => CompRes(CVResultOk(OptSome(ExtractCompVal(EvalScriptVal(x)))));
-    esv_res_err_u: ResultErrUnit() => CompRes(CVResultErr(OptNone()));
-    esv_res_err:   ResultErr(x) => CompRes(CVResultErr(OptSome(ExtractCompVal(EvalScriptVal(x)))));
-    esv_own: Own(h) => CompRes(CVOwn(DecodeNat(h)));
-    esv_borrow: Borrow(h) => CompRes(CVBorrow(DecodeNat(h)));
+    esv_comp: CompVal(cv) => CompRes(EvalCompScriptVal(cv));
     #[k::equation(owise)]
     esv_other: _ => CoreRes(ValI32(0));
+}
+
+#[k::function(total, assumed = "all CompScriptVal variants covered", internal)]
+pub fn EvalCompScriptVal(v: Term<CompScriptVal>) -> Term<CompVal>;
+
+k::equations! {
+    for EvalCompScriptVal;
+    use CompScriptValSyntax::*;
+    use CompValCtor::*;
+    use OptCompValCtor::*;
+
+    ecsv_bool: BoolConst(b) => CVBool(b);
+    ecsv_s8:  S8Const(n) => CVS8(DecodeIntVal(n));
+    ecsv_u8:  U8Const(n) => CVU8(DecodeNat(n));
+    ecsv_s16: S16Const(n) => CVS16(DecodeIntVal(n));
+    ecsv_u16: U16Const(n) => CVU16(DecodeNat(n));
+    ecsv_s32: S32Const(n) => CVS32(DecodeIntVal(n));
+    ecsv_u32: U32Const(n) => CVU32(DecodeNat(n));
+    ecsv_s64: S64Const(n) => CVS64(DecodeIntVal(n));
+    ecsv_u64: U64Const(n) => CVU64(DecodeNat(n));
+    ecsv_char: CharConst(s) => CVChar(DecodeWasmChar(s));
+    ecsv_str: StrConst(s) => CVString(tokens::DecodeWasmBytes(s));
+
+    ecsv_list_empty: ListEmpty() => CVList(CompValListCtor::Nil());
+    ecsv_list: List(elems) => CVList(ResultsToCompValList(EvalScriptVals(elems)));
+    ecsv_record_empty: RecordEmpty() => CVRecord(CompFieldValListCtor::Nil());
+    ecsv_record: Record(fields) => CVRecord(EvalScriptRecordFields(fields));
+    ecsv_tuple_empty: TupleEmpty() => CVTuple(CompValListCtor::Nil());
+    ecsv_tuple: Tuple(elems) => CVTuple(ResultsToCompValList(EvalScriptVals(elems)));
+    ecsv_var_unit: VariantUnit(c) => CVVariant(DecodeWasmString(c), OptNone());
+    ecsv_var_pay:  VariantPayload(c, p) => CVVariant(DecodeWasmString(c), OptSome(ExtractCompVal(EvalScriptVal(p))));
+    ecsv_enum: Enum(c) => CVEnum(DecodeWasmString(c));
+    ecsv_flags_empty: FlagsEmpty() => CVFlags(StrListCtor::Nil());
+    ecsv_flags: Flags(ns) => CVFlags(DecodeStrList(ns));
+    ecsv_opt_none: OptionNone() => CVOptionNone();
+    ecsv_opt_some: OptionSome(x) => CVOptionSome(ExtractCompVal(EvalScriptVal(x)));
+    ecsv_res_ok_u: ResultOkUnit() => CVResultOk(OptNone());
+    ecsv_res_ok:   ResultOk(x) => CVResultOk(OptSome(ExtractCompVal(EvalScriptVal(x))));
+    ecsv_res_err_u: ResultErrUnit() => CVResultErr(OptNone());
+    ecsv_res_err:   ResultErr(x) => CVResultErr(OptSome(ExtractCompVal(EvalScriptVal(x))));
+    #[k::equation(owise)]
+    ecsv_other: _ => CVBool(false);
 }
 
 #[k::function(total, internal)]
@@ -1049,7 +1063,7 @@ k::equations! {
 
     eval_srf_cons: ScriptRecordFieldsSeq::Cons(ScriptRecordFieldSyntax::Field(n, v), t) =>
         CompFieldValListCtor::Cons(
-            CompFieldValCtor::Field(DecodeWasmString(n), ExtractCompVal(EvalScriptVal(v))),
+            CompFieldValCtor::Field(DecodeWasmString(n), EvalCompScriptVal(v)),
             EvalScriptRecordFields(t),
         );
     #[k::requires(k::is!(ScriptRecordField, f))]
@@ -1066,7 +1080,7 @@ k::equations! {
 
     eval_one_srf: ScriptRecordFieldSyntax::Field(n, v) =>
         CompFieldValListCtor::Cons(
-            CompFieldValCtor::Field(DecodeWasmString(n), ExtractCompVal(EvalScriptVal(v))),
+            CompFieldValCtor::Field(DecodeWasmString(n), EvalCompScriptVal(v)),
             CompFieldValListCtor::Nil(),
         );
 }
@@ -1219,15 +1233,13 @@ k::rules! {
         valstack: s,
         locals: l,
         curmod: m,
-        compinsts: cis,
         results: r,
         status: Running(),
     } => {
-        k: [action, TrapHandler(s, l, m, r, cis), ..],
+        k: [action, TrapHandler(s, l, m, r), ..],
         valstack: s,
         locals: l,
         curmod: m,
-        compinsts: cis,
         results: ResultListCtor::Nil(),
         status: Running(),
     };
@@ -1237,35 +1249,33 @@ k::rules! {
         valstack: s,
         locals: l,
         curmod: m,
-        compinsts: cis,
         results: r,
         status: Running(),
     } => {
-        k: [action, TrapHandler(s, l, m, r, cis), ..],
+        k: [action, TrapHandler(s, l, m, r), ..],
         valstack: s,
         locals: l,
         curmod: m,
-        compinsts: cis,
         results: ResultListCtor::Nil(),
         status: Running(),
     };
 
     // Action completed without trapping inside `assert_trap`: fail!
     assert_trap_did_not_trap: {
-        k: [TrapHandler(_, _, _, _, _), ..],
+        k: [TrapHandler(_, _, _, _), ..],
         status: Running(),
     } => {
         k: [Trap("assert_trap expected a trap"), ..],
         status: Running(),
     };
 
-    // Trap caught by `assert_trap` handler: restore saved state and continue!
+    // Trap caught by `assert_trap` handler: unwind stack/locals/results and continue,
+    // leaving store & component-instance poisoning intact!
     trap_caught_by_handler: {
-        k: [Trap(_), TrapHandler(s, l, m, r, cis), ..],
+        k: [Trap(_), TrapHandler(s, l, m, r), ..],
         valstack: _,
         locals: _,
         curmod: _,
-        compinsts: _,
         results: _,
         status: Running(),
     } => {
@@ -1273,7 +1283,6 @@ k::rules! {
         valstack: s,
         locals: l,
         curmod: m,
-        compinsts: cis,
         results: r,
         status: Running(),
     };

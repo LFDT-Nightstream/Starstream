@@ -50,7 +50,7 @@ Proposals not currently needed by Starstream (`threads`, `simd`, `relaxed_simd`,
 
 #### WAST Script Harness (`src/script.rs`)
 
-Top-level `WasmDocument` accepts either a single `(module ...)` / `(component ...)` or a multi-command WAST execution script: `(register "name" [$id])`, `(invoke [$id] "export" <val>*)` (including `"pkg:ns/iface#func"` interface-qualified component calls), `(assert_return <action> <val>*)`, and `(assert_trap <action> ["msg"])`, with both core (`i32`/`i64`/`ref.null`/`ref.func`) and component (`bool`, `s8`..`u64`, `char`, `string`, `list`, `record`, `tuple`, `variant`, `enum`, `flags`, `option`, `result`, `own`, `borrow`) value literals.
+Top-level `WasmDocument` accepts either a single `(module ...)` / `(component ...)` or a multi-command WAST execution script aligned with Bytecode Alliance's `wast` crate: `(register "name" [$id])`, `(invoke [$id] "export" <val>*)`, `(assert_return <action> <val>*)`, and `(assert_trap <action> ["msg"])`, with both core (`i32`/`i64`/`ref.null`/`ref.func`) and component (`bool`, `s8`..`u64`, `char`, `str`, `list`, `record`, `tuple`, `variant`, `enum`, `flags`, `option`, `result`) value literals.
 
 ### Operational Execution Semantics (`src/semantics/`)
 
@@ -77,12 +77,15 @@ Execution assumes valid modules/components (no static type-checking pass) and fo
 
 ## `kink` Syntax & Execution Test Corpus (`kink/`)
 
-- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~9,900 lines from 5,417 KRS host descriptors).
+- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~9,900 lines from 5,437 KRS host descriptors).
+- `kink/ends.k` — thin K wrapper exposing top-cell `wasmFinished`/`wasmRefused` `[[end]]` predicates for standalone `kink-flow`.
+- `compare/` (`wasm-krs-compare`) & `kink/comparators/` — `kink-implementation/6` comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm).
 - `kink/FLOW.toml` — `kink-flow` manifest covering:
   - `cases/*.wat` — 25 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, Component Model types/resources/canonicals/structure, and a real `starstream-to-wasm` snapshot).
-  - `exec/*.wast` — 7 end-to-end execution test suites exercising Core arithmetic/sign-ext/traps, structured multi-value control & tail calls, linear/bulk memory & tables, multi-module linking & `start`, Component Model compound types & variant coercion, UTF-8 strings / `list<record>` / `cabi_realloc` / `post-return` / >16-param spilling, and cross-component linking (`canon lower` → `canon lift`) with resource ownership/borrowing/destructors/leak traps and Starstream `(implements ...)`.
+  - `exec/*.wast` — 7 end-to-end execution test suites exercising Core arithmetic/sign-ext/traps, structured multi-value control & tail calls, linear/bulk memory & tables, multi-module linking & `start`, Component Model compound types & variant coercion, UTF-8 strings / `list<record>` / `cabi_realloc` / `post-return` / >16-param spilling, component instance `may_enter` poisoning on trap, and cross-component linking (`canon lower` → `canon lift`) with resource ownership/borrowing/destructors/leak traps and Starstream `(implements ...)`.
   - `refused/*.wast` — uncaught runtime trap test verifying `#[k::end(refused)]`.
   - `malformed/*.wat` — 10 parse-negative documents with `expect = { rejected = "parse" }`.
+  - `accepts` and `results` projections with `wasmtime` / `wabt` `[[implementation]]` legs and multi-comparator `[[check]]`s.
 - `kink/MUTATIONS.toml` & `kink/kink.lock` — locked grammar mutation corpus (700/700 syntax mutations).
 
 To validate with `cargo` and `kink-flow`:
@@ -91,8 +94,14 @@ To validate with `cargo` and `kink-flow`:
 # Validate Rust compilation, KRS macro expansion, and descriptor registration
 cargo test -p wasm-krs
 
+# Build the Wasmtime / WABT comparator binary
+cargo build -p wasm-krs-compare
+
 # Admit definition.k and check all syntax, execution, refused, and malformed cases
 kink-flow check wasm-krs/kink/FLOW.toml
+
+# Cross-check wasm-krs execution semantics against Wasmtime 51 and WABT
+kink-flow compare wasm-krs/kink/FLOW.toml --jobs auto --output text
 ```
 
 `krs-collector` / `krs-compiler` dev-dependencies remain omitted from `wasm-krs/Cargo.toml` so workspace builds stay lightweight and independent of `k-rust` compiler crates.

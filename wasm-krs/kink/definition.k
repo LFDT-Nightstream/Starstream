@@ -54,6 +54,7 @@ module WASM-SYNTAX
   syntax CompResult
   syntax CompResults
   syntax CompScopeEnv
+  syntax CompScriptVal
   syntax CompStartArg
   syntax CompStartArgs
   syntax CompStartResult
@@ -499,6 +500,62 @@ module WASM-SYNTAX
   syntax CompResult ::= "(" "result" WasmString CompValType ")" [symbol(compResultSyntaxResultNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/mod.rs: CompResultsSeq::Cons { head, tail }
   syntax CompResults ::= CompResult CompResults [symbol(compResultsSeqCons), group(krsgroup-efff6b25c7e7e0018e6cef76), format(%1 %2)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::BoolConst { value }
+  syntax CompScriptVal ::= "bool" "." "const" Bool [symbol(compScriptValSyntaxBoolConst), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::CharConst { value }
+  syntax CompScriptVal ::= "char" "." "const" WasmString [symbol(compScriptValSyntaxCharConst), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::Enum { case }
+  syntax CompScriptVal ::= "enum" "." "const" WasmString [symbol(compScriptValSyntaxEnum), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::Flags { names }
+  syntax CompScriptVal ::= "flags" "." "const" WasmStrings [symbol(compScriptValSyntaxFlags), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::FlagsEmpty
+  syntax CompScriptVal ::= "flags" "." "const" [symbol(compScriptValSyntaxFlagsEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::List { elems }
+  syntax CompScriptVal ::= "list" "." "const" ScriptVals [symbol(compScriptValSyntaxList), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ListEmpty
+  syntax CompScriptVal ::= "list" "." "const" [symbol(compScriptValSyntaxListEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::OptionNone
+  syntax CompScriptVal ::= "option" "." "none" [symbol(compScriptValSyntaxOptionNone), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::OptionSome { val }
+  syntax CompScriptVal ::= "option" "." "some" ScriptVal [symbol(compScriptValSyntaxOptionSome), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::Record { fields }
+  syntax CompScriptVal ::= "record" "." "const" ScriptRecordFields [symbol(compScriptValSyntaxRecord), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::RecordEmpty
+  syntax CompScriptVal ::= "record" "." "const" [symbol(compScriptValSyntaxRecordEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ResultErr { val }
+  syntax CompScriptVal ::= "result" "." "err" ScriptVal [symbol(compScriptValSyntaxResultErr), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ResultErrUnit
+  syntax CompScriptVal ::= "result" "." "err" [symbol(compScriptValSyntaxResultErrUnit), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ResultOk { val }
+  syntax CompScriptVal ::= "result" "." "ok" ScriptVal [symbol(compScriptValSyntaxResultOk), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::ResultOkUnit
+  syntax CompScriptVal ::= "result" "." "ok" [symbol(compScriptValSyntaxResultOkUnit), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::S16Const { value }
+  syntax CompScriptVal ::= "s16" "." "const" IntVal [symbol(compScriptValSyntaxS16Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::S32Const { value }
+  syntax CompScriptVal ::= "s32" "." "const" IntVal [symbol(compScriptValSyntaxS32Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::S64Const { value }
+  syntax CompScriptVal ::= "s64" "." "const" IntVal [symbol(compScriptValSyntaxS64Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::S8Const { value }
+  syntax CompScriptVal ::= "s8" "." "const" IntVal [symbol(compScriptValSyntaxS8Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::StrConst { value }
+  syntax CompScriptVal ::= "str" "." "const" WasmString [symbol(compScriptValSyntaxStrConst), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::Tuple { elems }
+  syntax CompScriptVal ::= "tuple" "." "const" ScriptVals [symbol(compScriptValSyntaxTuple), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::TupleEmpty
+  syntax CompScriptVal ::= "tuple" "." "const" [symbol(compScriptValSyntaxTupleEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::U16Const { value }
+  syntax CompScriptVal ::= "u16" "." "const" NatLit [symbol(compScriptValSyntaxU16Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::U32Const { value }
+  syntax CompScriptVal ::= "u32" "." "const" NatLit [symbol(compScriptValSyntaxU32Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::U64Const { value }
+  syntax CompScriptVal ::= "u64" "." "const" NatLit [symbol(compScriptValSyntaxU64Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::U8Const { value }
+  syntax CompScriptVal ::= "u8" "." "const" NatLit [symbol(compScriptValSyntaxU8Const), format(%1%2%3 %4)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::VariantPayload { case, val }
+  syntax CompScriptVal ::= "variant" "." "const" WasmString ScriptVal [symbol(compScriptValSyntaxVariantPayload), format(%1%2%3 %4 %5)]
+  // KRS wasm-krs/src/script.rs: CompScriptValSyntax::VariantUnit { case }
+  syntax CompScriptVal ::= "variant" "." "const" WasmString [symbol(compScriptValSyntaxVariantUnit), format(%1%2%3 %4)]
   // KRS wasm-krs/src/component/structure.rs: CompStartArgSyntax::Value { idx }
   syntax CompStartArg ::= "(" "value" Index ")" [symbol(compStartArgSyntaxValue), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/mod.rs: CompStartArgsSeq::Cons { head, tail }
@@ -1509,73 +1566,19 @@ module WASM-SYNTAX
   // Register a `$id`-named instance under an import name.
   syntax ScriptCmd ::= "(" "register" WasmString WasmId ")" [symbol(scriptCmdSyntaxRegisterNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/script.rs: ScriptRecordFieldSyntax::Field { name, val }
-  syntax ScriptRecordField ::= "(" "field" WasmString ScriptVal ")" [symbol(scriptRecordFieldSyntaxField), format(%1%2 %3 %4%5)]
+  syntax ScriptRecordField ::= "(" "field" WasmString CompScriptVal ")" [symbol(scriptRecordFieldSyntaxField), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/script.rs: ScriptRecordFieldsSeq::Cons { head, tail }
   syntax ScriptRecordFields ::= ScriptRecordField ScriptRecordFields [symbol(scriptRecordFieldsSeqCons), group(krsgroup-42bf80537c1257e57fc2b0a0), format(%1 %2)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::BoolConst { value }
-  syntax ScriptVal ::= "(" "bool" "." "const" Bool ")" [symbol(scriptValSyntaxBoolConst), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::Borrow { handle }
-  syntax ScriptVal ::= "(" "borrow" "." "const" NatLit ")" [symbol(scriptValSyntaxBorrow), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::CharConst { value }
-  syntax ScriptVal ::= "(" "char" "." "const" NatLit ")" [symbol(scriptValSyntaxCharConst), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::Enum { case }
-  syntax ScriptVal ::= "(" "enum" "." "const" WasmString ")" [symbol(scriptValSyntaxEnum), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::Flags { names }
-  syntax ScriptVal ::= "(" "flags" "." "const" WasmStrings ")" [symbol(scriptValSyntaxFlags), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::FlagsEmpty
-  syntax ScriptVal ::= "(" "flags" "." "const" ")" [symbol(scriptValSyntaxFlagsEmpty), format(%1%2%3%4%5)]
+  // KRS wasm-krs/src/script.rs: ScriptValSyntax::CompVal { val }
+  syntax ScriptVal ::= "(" CompScriptVal ")" [symbol(scriptValSyntaxCompVal), format(%1%2%3)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::I32Const { value }
   syntax ScriptVal ::= "(" "i32" "." "const" IntVal ")" [symbol(scriptValSyntaxI32Const), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::I64Const { value }
   syntax ScriptVal ::= "(" "i64" "." "const" IntVal ")" [symbol(scriptValSyntaxI64Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::List { elems }
-  syntax ScriptVal ::= "(" "list" "." "const" ScriptVals ")" [symbol(scriptValSyntaxList), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::ListEmpty
-  syntax ScriptVal ::= "(" "list" "." "const" ")" [symbol(scriptValSyntaxListEmpty), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::OptionNone
-  syntax ScriptVal ::= "(" "option" "." "none" ")" [symbol(scriptValSyntaxOptionNone), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::OptionSome { val }
-  syntax ScriptVal ::= "(" "option" "." "some" ScriptVal ")" [symbol(scriptValSyntaxOptionSome), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::Own { handle }
-  syntax ScriptVal ::= "(" "own" "." "const" NatLit ")" [symbol(scriptValSyntaxOwn), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::Record { fields }
-  syntax ScriptVal ::= "(" "record" "." "const" ScriptRecordFields ")" [symbol(scriptValSyntaxRecord), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefFunc { func }
   syntax ScriptVal ::= "(" "ref" "." "func" Index ")" [symbol(scriptValSyntaxRefFunc), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefNull { hty }
   syntax ScriptVal ::= "(" "ref" "." "null" HeapType ")" [symbol(scriptValSyntaxRefNull), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::ResultErr { val }
-  syntax ScriptVal ::= "(" "result" "." "err" ScriptVal ")" [symbol(scriptValSyntaxResultErr), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::ResultErrUnit
-  syntax ScriptVal ::= "(" "result" "." "err" ")" [symbol(scriptValSyntaxResultErrUnit), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::ResultOk { val }
-  syntax ScriptVal ::= "(" "result" "." "ok" ScriptVal ")" [symbol(scriptValSyntaxResultOk), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::ResultOkUnit
-  syntax ScriptVal ::= "(" "result" "." "ok" ")" [symbol(scriptValSyntaxResultOkUnit), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::S16Const { value }
-  syntax ScriptVal ::= "(" "s16" "." "const" IntVal ")" [symbol(scriptValSyntaxS16Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::S32Const { value }
-  syntax ScriptVal ::= "(" "s32" "." "const" IntVal ")" [symbol(scriptValSyntaxS32Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::S64Const { value }
-  syntax ScriptVal ::= "(" "s64" "." "const" IntVal ")" [symbol(scriptValSyntaxS64Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::S8Const { value }
-  syntax ScriptVal ::= "(" "s8" "." "const" IntVal ")" [symbol(scriptValSyntaxS8Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::StringConst { value }
-  syntax ScriptVal ::= "(" "string" "." "const" WasmString ")" [symbol(scriptValSyntaxStringConst), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::Tuple { elems }
-  syntax ScriptVal ::= "(" "tuple" "." "const" ScriptVals ")" [symbol(scriptValSyntaxTuple), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::U16Const { value }
-  syntax ScriptVal ::= "(" "u16" "." "const" NatLit ")" [symbol(scriptValSyntaxU16Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::U32Const { value }
-  syntax ScriptVal ::= "(" "u32" "." "const" NatLit ")" [symbol(scriptValSyntaxU32Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::U64Const { value }
-  syntax ScriptVal ::= "(" "u64" "." "const" NatLit ")" [symbol(scriptValSyntaxU64Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::U8Const { value }
-  syntax ScriptVal ::= "(" "u8" "." "const" NatLit ")" [symbol(scriptValSyntaxU8Const), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::VariantPayload { case, val }
-  syntax ScriptVal ::= "(" "variant" "." "const" WasmString ScriptVal ")" [symbol(scriptValSyntaxVariantPayload), format(%1%2%3%4 %5 %6%7)]
-  // KRS wasm-krs/src/script.rs: ScriptValSyntax::VariantUnit { case }
-  syntax ScriptVal ::= "(" "variant" "." "const" WasmString ")" [symbol(scriptValSyntaxVariantUnit), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValsSeq::Cons { head, tail }
   syntax ScriptVals ::= ScriptVal ScriptVals [symbol(scriptValsSeqCons), group(krsgroup-d6a51504f00fa7f70cd6b90d), format(%1 %2)]
   // KRS wasm-krs/src/core/sign_extension.rs: SignExtensionInstr::I32Extend16S
@@ -2238,7 +2241,7 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: CompValCtor::CVS8 { v }
   syntax CompVal ::= "#" "cvS8" "(" Int ")" [symbol(compValCtorCVS8), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: CompValCtor::CVString { v }
-  syntax CompVal ::= "#" "cvString" "(" String ")" [symbol(compValCtorCVString), format(%1%2%3%4%5)]
+  syntax CompVal ::= "#" "cvString" "(" Bytes ")" [symbol(compValCtorCVString), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: CompValCtor::CVTuple { elems }
   syntax CompVal ::= "#" "cvTuple" "(" CompValList ")" [symbol(compValCtorCVTuple), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: CompValCtor::CVU16 { v }
@@ -2401,6 +2404,8 @@ module WASM
   // Decode an unsigned decimal or `0x`-prefixed hexadecimal numeric string (with
   // optional `_` separators) into an `Int`.
   syntax Int ::= "decodeUnsignedStr" "(" String ")" [symbol(decodeUnsignedStr), function, total]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint
+  syntax Int ::= "decodeUtf8FirstCodepoint" "(" Bytes ")" [symbol(decodeUtf8FirstCodepoint), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: DecodeValType
   syntax NormValType ::= "decodeValType" "(" ValType ")" [symbol(decodeValType), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: DecodeValTypes
@@ -2410,6 +2415,10 @@ module WASM
   syntax Bytes ::= "decodeWasmBytes" "(" WasmString ")" [symbol(decodeWasmBytes), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmBytesRaw
   syntax Bytes ::= "decodeWasmBytesRaw" "(" String ")" [symbol(decodeWasmBytesRaw), function, total]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmChar
+  // Decode a single-character UTF-8 `WasmString` token (as in `(char.const "A")`)
+  // into its Unicode scalar codepoint `Int`.
+  syntax Int ::= "decodeWasmChar" "(" WasmString ")" [symbol(decodeWasmChar), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape
   syntax Bytes ::= "decodeWasmStrEscape" "(" String "," Int "," Int "," Bytes ")" [symbol(decodeWasmStrEscape), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrLoop
@@ -2592,6 +2601,8 @@ module WASM
   syntax Int ::= "envGetCoreTable" "(" CompEnv "," Index ")" [symbol(envGetCoreTable), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EnvGetNestedComp
   syntax CompDefRec ::= "envGetNestedComp" "(" CompEnv "," Index ")" [symbol(envGetNestedComp), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: EvalCompScriptVal
+  syntax CompVal ::= "evalCompScriptVal" "(" CompScriptVal ")" [symbol(evalCompScriptVal), function, total]
   // KRS wasm-krs/src/semantics/core.rs: EvalI32BinOp
   syntax Int ::= "evalI32BinOp" "(" IntBinOp "," Int "," Int ")" [symbol(evalI32BinOp), function, total]
   // KRS wasm-krs/src/semantics/core.rs: EvalI32UnOp
@@ -3524,9 +3535,11 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: TrapStopCtor::ScriptDone
   // Marks the end of a top-level WAST script.
   syntax TrapStop ::= "#" "scriptDone" [symbol(trapStopCtorScriptDone), format(%1%2)]
-  // KRS wasm-krs/src/semantics/mod.rs: TrapStopCtor::TrapHandler { saved_stack, saved_locals, saved_mod, saved_results, saved_compinsts }
-  // Catches a `#trap(_)` for `(assert_trap ...)`, restoring saved machine state.
-  syntax TrapStop ::= "#" "trapHandler" "(" ValStack "," Map "," Int "," ResultList "," Map ")" [symbol(trapStopCtorTrapHandler), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  // KRS wasm-krs/src/semantics/mod.rs: TrapStopCtor::TrapHandler { saved_stack, saved_locals, saved_mod, saved_results }
+  // Catches a `#trap(_)` for `(assert_trap ...)`, unwinding the call/value stack
+  // while preserving store & component-instance state (so trapped components remain
+  // poisoned with `may_enter = false`, per the Canonical ABI spec).
+  syntax TrapStop ::= "#" "trapHandler" "(" ValStack "," Map "," Int "," ResultList ")" [symbol(trapStopCtorTrapHandler), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoCtor::Info { type_idx, params, param_ids, results }
   // `type_idx == -1` when inline-only (no explicit `(type ...)`).
   syntax TypeUseInfo ::= "#" "tyUseInfo" "(" Int "," NormValTypeList "," Map "," NormValTypeList ")" [symbol(typeUseInfoCtorInfo), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
@@ -3707,7 +3720,7 @@ module WASM
 
   // KRS wasm-krs/src/semantics/mod.rs: assert_trap_did_not_trap
   rule [assert-trap-did-not-trap]:
-    <k> # trapHandler ( _:ValStack , _:Map , _:Int , _:ResultList , _:Map ) => # trap ( #token("\"assert_trap expected a trap\"","String")::String ) ... </k>
+    <k> # trapHandler ( _:ValStack , _:Map , _:Int , _:ResultList ) => # trap ( #token("\"assert_trap expected a trap\"","String")::String ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: bind_comp_alias_c
   rule [bind-comp-alias-c]:
@@ -4019,7 +4032,7 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lf_string
   rule [cabi-lf-string]:
-    <k> # cabiLowerFlat ( _:Int , Opts:CanonOptRec , # ctString , # cvString ( S:String ) ) => # cabiAlloc ( Opts:CanonOptRec , 1 , lengthBytes(String2Bytes(S:String)) ) ~> # cabiLowerFlatStrCont ( Opts:CanonOptRec , String2Bytes(S:String) ) ... </k>
+    <k> # cabiLowerFlat ( _:Int , Opts:CanonOptRec , # ctString , # cvString ( Bs:Bytes ) ) => # cabiAlloc ( Opts:CanonOptRec , 1 , lengthBytes(Bs:Bytes) ) ~> # cabiLowerFlatStrCont ( Opts:CanonOptRec , Bs:Bytes ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lf_string_cont
   rule [cabi-lf-string-cont]:
@@ -4237,7 +4250,7 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lift_string
   rule [cabi-lift-string]:
-    <k> # cabiLiftFlat ( _:Int , Opts:CanonOptRec , # ctString , # vcons ( # i32 ( Ptr:Int ) , # vcons ( # i32 ( Len:Int ) , _:ValList ) ) ) => # cabiVal ( # cvString ( Bytes2String(memReadSlice ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , chop32 ( Ptr:Int ) , chop32 ( Len:Int ) )) ) ) ... </k>
+    <k> # cabiLiftFlat ( _:Int , Opts:CanonOptRec , # ctString , # vcons ( # i32 ( Ptr:Int ) , # vcons ( # i32 ( Len:Int ) , _:ValList ) ) ) => # cabiVal ( # cvString ( memReadSlice ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , chop32 ( Ptr:Int ) , chop32 ( Len:Int ) ) ) ) ... </k>
     <mems> Mems:Map </mems>
     <status> # running </status>
     requires safeMemValidFlatStr ( Mems:Map , optsMemAddr ( Opts:CanonOptRec ) , chop32 ( Ptr:Int ) , chop32 ( Len:Int ) )
@@ -4419,7 +4432,7 @@ module WASM
     requires (optsMemAddr ( Opts:CanonOptRec ) in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ])) andThenBool memFitsRange ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , Ptr:Int , 8 )
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_load_string
   rule [cabi-load-string]:
-    <k> # cabiLoad ( _:Int , Opts:CanonOptRec , Ptr:Int , # ctString ) => # cabiVal ( # cvString ( Bytes2String(memReadSlice ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , readMemU32 ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , Ptr:Int ) , readMemU32 ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , Ptr:Int +Int 4 ) )) ) ) ... </k>
+    <k> # cabiLoad ( _:Int , Opts:CanonOptRec , Ptr:Int , # ctString ) => # cabiVal ( # cvString ( memReadSlice ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , readMemU32 ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , Ptr:Int ) , readMemU32 ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , Ptr:Int +Int 4 ) ) ) ) ... </k>
     <mems> Mems:Map </mems>
     <status> # running </status>
     requires safeMemValidStrAt ( Mems:Map , optsMemAddr ( Opts:CanonOptRec ) , Ptr:Int )
@@ -4698,7 +4711,7 @@ module WASM
     requires (optsMemAddr ( Opts:CanonOptRec ) in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ])) andThenBool memFitsRange ( {Mems:Map [ optsMemAddr ( Opts:CanonOptRec ) ]}:>MemInst , Ptr:Int , 8 )
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_store_string
   rule [cabi-store-string]:
-    <k> # cabiStore ( _:Int , Opts:CanonOptRec , Ptr:Int , # ctString , # cvString ( S:String ) ) => # cabiAlloc ( Opts:CanonOptRec , 1 , lengthBytes(String2Bytes(S:String)) ) ~> # cabiStoreStrCont ( Opts:CanonOptRec , Ptr:Int , String2Bytes(S:String) ) ... </k>
+    <k> # cabiStore ( _:Int , Opts:CanonOptRec , Ptr:Int , # ctString , # cvString ( Bs:Bytes ) ) => # cabiAlloc ( Opts:CanonOptRec , 1 , lengthBytes(Bs:Bytes) ) ~> # cabiStoreStrCont ( Opts:CanonOptRec , Ptr:Int , Bs:Bytes ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_store_string_cont
   rule [cabi-store-string-cont]:
@@ -6266,20 +6279,18 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: script_assert_trap
   rule [script-assert-trap]:
-    <k> ( assert_trap Action:InvokeAction ) => Action:InvokeAction ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList , Cis:Map ) ... </k>
+    <k> ( assert_trap Action:InvokeAction ) => Action:InvokeAction ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList ) ... </k>
     <valstack> S:ValStack </valstack>
     <locals> L:Map </locals>
     <curmod> M:Int </curmod>
-    <compinsts> Cis:Map </compinsts>
     <results> R:ResultList => . ResultList </results>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: script_assert_trap_msg
   rule [script-assert-trap-msg]:
-    <k> ( assert_trap Action:InvokeAction _:WasmString ) => Action:InvokeAction ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList , Cis:Map ) ... </k>
+    <k> ( assert_trap Action:InvokeAction _:WasmString ) => Action:InvokeAction ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList ) ... </k>
     <valstack> S:ValStack </valstack>
     <locals> L:Map </locals>
     <curmod> M:Int </curmod>
-    <compinsts> Cis:Map </compinsts>
     <results> R:ResultList => . ResultList </results>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: script_cons
@@ -6347,11 +6358,10 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: trap_caught_by_handler
   rule [trap-caught-by-handler]:
-    <k> # trap ( _:String ) ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList , Cis:Map ) => .K ... </k>
+    <k> # trap ( _:String ) ~> # trapHandler ( S:ValStack , L:Map , M:Int , R:ResultList ) => .K ... </k>
     <valstack> _:ValStack => S:ValStack </valstack>
     <locals> _:Map => L:Map </locals>
     <curmod> _:Int => M:Int </curmod>
-    <compinsts> _:Map => Cis:Map </compinsts>
     <results> _:ResultList => R:ResultList </results>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: trap_reaches_end
@@ -8302,6 +8312,64 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: drop_zero
   rule dropStackVals ( N:Int , S:ValStack ) => S:ValStack
     requires N:Int <=Int 0 [label(wasm--semantics--drop_zero)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_bool
+  rule evalCompScriptVal ( bool . const B:Bool ) => # cvBool ( B:Bool ) [label(wasm--semantics--ecsv_bool)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_char
+  rule evalCompScriptVal ( char . const S:WasmString ) => # cvChar ( decodeWasmChar ( S:WasmString ) ) [label(wasm--semantics--ecsv_char)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_enum
+  rule evalCompScriptVal ( enum . const C:WasmString ) => # cvEnum ( decodeWasmString ( C:WasmString ) ) [label(wasm--semantics--ecsv_enum)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_flags
+  rule evalCompScriptVal ( flags . const Ns:WasmStrings ) => # cvFlags ( decodeStrList ( Ns:WasmStrings ) ) [label(wasm--semantics--ecsv_flags)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_flags_empty
+  rule evalCompScriptVal ( flags . const ) => # cvFlags ( . StrList ) [label(wasm--semantics--ecsv_flags_empty)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_list
+  rule evalCompScriptVal ( list . const Elems:ScriptVals ) => # cvList ( resultsToCompValList ( evalScriptVals ( Elems:ScriptVals ) ) ) [label(wasm--semantics--ecsv_list)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_list_empty
+  rule evalCompScriptVal ( list . const ) => # cvList ( . CompValList ) [label(wasm--semantics--ecsv_list_empty)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_opt_none
+  rule evalCompScriptVal ( option . none ) => # cvOptionNone [label(wasm--semantics--ecsv_opt_none)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_opt_some
+  rule evalCompScriptVal ( option . some X:ScriptVal ) => # cvOptionSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) [label(wasm--semantics--ecsv_opt_some)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_other
+  rule evalCompScriptVal ( _:CompScriptVal ) => # cvBool ( false ) [owise, label(wasm--semantics--ecsv_other)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_record
+  rule evalCompScriptVal ( record . const Fields:ScriptRecordFields ) => # cvRecord ( evalScriptRecordFields ( Fields:ScriptRecordFields ) ) [label(wasm--semantics--ecsv_record)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_record_empty
+  rule evalCompScriptVal ( record . const ) => # cvRecord ( . CompFieldValList ) [label(wasm--semantics--ecsv_record_empty)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_res_err
+  rule evalCompScriptVal ( result . err X:ScriptVal ) => # cvResultErr ( # cvSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) ) [label(wasm--semantics--ecsv_res_err)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_res_err_u
+  rule evalCompScriptVal ( result . err ) => # cvResultErr ( # cvNone ) [label(wasm--semantics--ecsv_res_err_u)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_res_ok
+  rule evalCompScriptVal ( result . ok X:ScriptVal ) => # cvResultOk ( # cvSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) ) [label(wasm--semantics--ecsv_res_ok)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_res_ok_u
+  rule evalCompScriptVal ( result . ok ) => # cvResultOk ( # cvNone ) [label(wasm--semantics--ecsv_res_ok_u)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_s8
+  rule evalCompScriptVal ( s8 . const N:IntVal ) => # cvS8 ( decodeIntVal ( N:IntVal ) ) [label(wasm--semantics--ecsv_s8)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_s16
+  rule evalCompScriptVal ( s16 . const N:IntVal ) => # cvS16 ( decodeIntVal ( N:IntVal ) ) [label(wasm--semantics--ecsv_s16)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_s32
+  rule evalCompScriptVal ( s32 . const N:IntVal ) => # cvS32 ( decodeIntVal ( N:IntVal ) ) [label(wasm--semantics--ecsv_s32)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_s64
+  rule evalCompScriptVal ( s64 . const N:IntVal ) => # cvS64 ( decodeIntVal ( N:IntVal ) ) [label(wasm--semantics--ecsv_s64)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_str
+  rule evalCompScriptVal ( str . const S:WasmString ) => # cvString ( decodeWasmBytes ( S:WasmString ) ) [label(wasm--semantics--ecsv_str)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_tuple
+  rule evalCompScriptVal ( tuple . const Elems:ScriptVals ) => # cvTuple ( resultsToCompValList ( evalScriptVals ( Elems:ScriptVals ) ) ) [label(wasm--semantics--ecsv_tuple)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_tuple_empty
+  rule evalCompScriptVal ( tuple . const ) => # cvTuple ( . CompValList ) [label(wasm--semantics--ecsv_tuple_empty)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_u8
+  rule evalCompScriptVal ( u8 . const N:NatLit ) => # cvU8 ( decodeNat ( N:NatLit ) ) [label(wasm--semantics--ecsv_u8)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_u16
+  rule evalCompScriptVal ( u16 . const N:NatLit ) => # cvU16 ( decodeNat ( N:NatLit ) ) [label(wasm--semantics--ecsv_u16)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_u32
+  rule evalCompScriptVal ( u32 . const N:NatLit ) => # cvU32 ( decodeNat ( N:NatLit ) ) [label(wasm--semantics--ecsv_u32)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_u64
+  rule evalCompScriptVal ( u64 . const N:NatLit ) => # cvU64 ( decodeNat ( N:NatLit ) ) [label(wasm--semantics--ecsv_u64)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_var_pay
+  rule evalCompScriptVal ( variant . const C:WasmString P:ScriptVal ) => # cvVariant ( decodeWasmString ( C:WasmString ) , # cvSome ( extractCompVal ( evalScriptVal ( P:ScriptVal ) ) ) ) [label(wasm--semantics--ecsv_var_pay)]
+  // KRS wasm-krs/src/semantics/mod.rs: ecsv_var_unit
+  rule evalCompScriptVal ( variant . const C:WasmString ) => # cvVariant ( decodeWasmString ( C:WasmString ) , # cvNone ) [label(wasm--semantics--ecsv_var_unit)]
   // KRS wasm-krs/src/semantics/elaborate.rs: adta
   rule addDataToAcc ( D:NormData , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , appendNormDatas ( Dats:NormDataList , # ndatCons ( D:NormData , . NormDataList ) ) ) [label(wasm--semantics--elaborate--adta)]
   // KRS wasm-krs/src/semantics/elaborate.rs: aeta
@@ -9637,78 +9705,24 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: uts_s
   rule unwrapTableSpec ( Spec:TableSpec ) => Spec:TableSpec
     requires isTableSpec(Spec:TableSpec) [label(wasm--semantics--elaborate--uts_s)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_bool
-  rule evalScriptVal ( ( bool . const B:Bool ) ) => # compRes ( # cvBool ( B:Bool ) ) [label(wasm--semantics--esv_bool)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_borrow
-  rule evalScriptVal ( ( borrow . const H:NatLit ) ) => # compRes ( # cvBorrow ( decodeNat ( H:NatLit ) ) ) [label(wasm--semantics--esv_borrow)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_char
-  rule evalScriptVal ( ( char . const N:NatLit ) ) => # compRes ( # cvChar ( decodeNat ( N:NatLit ) ) ) [label(wasm--semantics--esv_char)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_enum
-  rule evalScriptVal ( ( enum . const C:WasmString ) ) => # compRes ( # cvEnum ( decodeWasmString ( C:WasmString ) ) ) [label(wasm--semantics--esv_enum)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_flags
-  rule evalScriptVal ( ( flags . const Ns:WasmStrings ) ) => # compRes ( # cvFlags ( decodeStrList ( Ns:WasmStrings ) ) ) [label(wasm--semantics--esv_flags)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_flags_empty
-  rule evalScriptVal ( ( flags . const ) ) => # compRes ( # cvFlags ( . StrList ) ) [label(wasm--semantics--esv_flags_empty)]
+  // KRS wasm-krs/src/semantics/mod.rs: esv_comp
+  rule evalScriptVal ( ( Cv:CompScriptVal ) ) => # compRes ( evalCompScriptVal ( Cv:CompScriptVal ) ) [label(wasm--semantics--esv_comp)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_i32
   rule evalScriptVal ( ( i32 . const N:IntVal ) ) => # coreRes ( # i32 ( chop32 ( decodeIntVal ( N:IntVal ) ) ) ) [label(wasm--semantics--esv_i32)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_i64
   rule evalScriptVal ( ( i64 . const N:IntVal ) ) => # coreRes ( # i64 ( chop64 ( decodeIntVal ( N:IntVal ) ) ) ) [label(wasm--semantics--esv_i64)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_list
-  rule evalScriptVal ( ( list . const Elems:ScriptVals ) ) => # compRes ( # cvList ( resultsToCompValList ( evalScriptVals ( Elems:ScriptVals ) ) ) ) [label(wasm--semantics--esv_list)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_list_empty
-  rule evalScriptVal ( ( list . const ) ) => # compRes ( # cvList ( . CompValList ) ) [label(wasm--semantics--esv_list_empty)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_opt_none
-  rule evalScriptVal ( ( option . none ) ) => # compRes ( # cvOptionNone ) [label(wasm--semantics--esv_opt_none)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_opt_some
-  rule evalScriptVal ( ( option . some X:ScriptVal ) ) => # compRes ( # cvOptionSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) ) [label(wasm--semantics--esv_opt_some)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_other
   rule evalScriptVal ( _:ScriptVal ) => # coreRes ( # i32 ( 0 ) ) [owise, label(wasm--semantics--esv_other)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_own
-  rule evalScriptVal ( ( own . const H:NatLit ) ) => # compRes ( # cvOwn ( decodeNat ( H:NatLit ) ) ) [label(wasm--semantics--esv_own)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_record
-  rule evalScriptVal ( ( record . const Fields:ScriptRecordFields ) ) => # compRes ( # cvRecord ( evalScriptRecordFields ( Fields:ScriptRecordFields ) ) ) [label(wasm--semantics--esv_record)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_func
   rule evalScriptVal ( ( ref . func _:Index ) ) => # coreRes ( # funcref ( 0 ) ) [label(wasm--semantics--esv_ref_func)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_ext
   rule evalScriptVal ( ( ref . null extern ) ) => # coreRes ( # externref ( -1 ) ) [label(wasm--semantics--esv_ref_null_ext)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_func
   rule evalScriptVal ( ( ref . null func ) ) => # coreRes ( # funcref ( -1 ) ) [label(wasm--semantics--esv_ref_null_func)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_res_err
-  rule evalScriptVal ( ( result . err X:ScriptVal ) ) => # compRes ( # cvResultErr ( # cvSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) ) ) [label(wasm--semantics--esv_res_err)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_res_err_u
-  rule evalScriptVal ( ( result . err ) ) => # compRes ( # cvResultErr ( # cvNone ) ) [label(wasm--semantics--esv_res_err_u)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_res_ok
-  rule evalScriptVal ( ( result . ok X:ScriptVal ) ) => # compRes ( # cvResultOk ( # cvSome ( extractCompVal ( evalScriptVal ( X:ScriptVal ) ) ) ) ) [label(wasm--semantics--esv_res_ok)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_res_ok_u
-  rule evalScriptVal ( ( result . ok ) ) => # compRes ( # cvResultOk ( # cvNone ) ) [label(wasm--semantics--esv_res_ok_u)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_s8
-  rule evalScriptVal ( ( s8 . const N:IntVal ) ) => # compRes ( # cvS8 ( decodeIntVal ( N:IntVal ) ) ) [label(wasm--semantics--esv_s8)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_s16
-  rule evalScriptVal ( ( s16 . const N:IntVal ) ) => # compRes ( # cvS16 ( decodeIntVal ( N:IntVal ) ) ) [label(wasm--semantics--esv_s16)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_s32
-  rule evalScriptVal ( ( s32 . const N:IntVal ) ) => # compRes ( # cvS32 ( decodeIntVal ( N:IntVal ) ) ) [label(wasm--semantics--esv_s32)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_s64
-  rule evalScriptVal ( ( s64 . const N:IntVal ) ) => # compRes ( # cvS64 ( decodeIntVal ( N:IntVal ) ) ) [label(wasm--semantics--esv_s64)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_str
-  rule evalScriptVal ( ( string . const S:WasmString ) ) => # compRes ( # cvString ( decodeWasmString ( S:WasmString ) ) ) [label(wasm--semantics--esv_str)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_tuple
-  rule evalScriptVal ( ( tuple . const Elems:ScriptVals ) ) => # compRes ( # cvTuple ( resultsToCompValList ( evalScriptVals ( Elems:ScriptVals ) ) ) ) [label(wasm--semantics--esv_tuple)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_u8
-  rule evalScriptVal ( ( u8 . const N:NatLit ) ) => # compRes ( # cvU8 ( decodeNat ( N:NatLit ) ) ) [label(wasm--semantics--esv_u8)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_u16
-  rule evalScriptVal ( ( u16 . const N:NatLit ) ) => # compRes ( # cvU16 ( decodeNat ( N:NatLit ) ) ) [label(wasm--semantics--esv_u16)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_u32
-  rule evalScriptVal ( ( u32 . const N:NatLit ) ) => # compRes ( # cvU32 ( decodeNat ( N:NatLit ) ) ) [label(wasm--semantics--esv_u32)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_u64
-  rule evalScriptVal ( ( u64 . const N:NatLit ) ) => # compRes ( # cvU64 ( decodeNat ( N:NatLit ) ) ) [label(wasm--semantics--esv_u64)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_var_pay
-  rule evalScriptVal ( ( variant . const C:WasmString P:ScriptVal ) ) => # compRes ( # cvVariant ( decodeWasmString ( C:WasmString ) , # cvSome ( extractCompVal ( evalScriptVal ( P:ScriptVal ) ) ) ) ) [label(wasm--semantics--esv_var_pay)]
-  // KRS wasm-krs/src/semantics/mod.rs: esv_var_unit
-  rule evalScriptVal ( ( variant . const C:WasmString ) ) => # compRes ( # cvVariant ( decodeWasmString ( C:WasmString ) , # cvNone ) ) [label(wasm--semantics--esv_var_unit)]
   // KRS wasm-krs/src/semantics/mod.rs: eval_one_srf
-  rule evalSingleScriptRecordField ( ( field N:WasmString V:ScriptVal ) ) => # cfcons ( # cfield ( decodeWasmString ( N:WasmString ) , extractCompVal ( evalScriptVal ( V:ScriptVal ) ) ) , . CompFieldValList ) [label(wasm--semantics--eval_one_srf)]
+  rule evalSingleScriptRecordField ( ( field N:WasmString V:CompScriptVal ) ) => # cfcons ( # cfield ( decodeWasmString ( N:WasmString ) , evalCompScriptVal ( V:CompScriptVal ) ) , . CompFieldValList ) [label(wasm--semantics--eval_one_srf)]
   // KRS wasm-krs/src/semantics/mod.rs: eval_srf_cons
-  rule evalScriptRecordFields ( ( field N:WasmString V:ScriptVal ) T:ScriptRecordFields ) => # cfcons ( # cfield ( decodeWasmString ( N:WasmString ) , extractCompVal ( evalScriptVal ( V:ScriptVal ) ) ) , evalScriptRecordFields ( T:ScriptRecordFields ) ) [label(wasm--semantics--eval_srf_cons)]
+  rule evalScriptRecordFields ( ( field N:WasmString V:CompScriptVal ) T:ScriptRecordFields ) => # cfcons ( # cfield ( decodeWasmString ( N:WasmString ) , evalCompScriptVal ( V:CompScriptVal ) ) , evalScriptRecordFields ( T:ScriptRecordFields ) ) [label(wasm--semantics--eval_srf_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: eval_srf_one
   rule evalScriptRecordFields ( F:ScriptRecordField ) => evalSingleScriptRecordField ( F:ScriptRecordField )
     requires isScriptRecordField(F:ScriptRecordField) [label(wasm--semantics--eval_srf_one)]
@@ -9797,6 +9811,30 @@ module WASM
     requires notBool ((lengthString(Clean:String)) >=Int 2) [label(wasm--semantics--tokens--decode_unsigned_clean_2)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeUnsignedStr
   rule decodeUnsignedStr ( Raw:String ) => decodeUnsignedClean ( strReplaceAll ( Raw:String , #token("\"_\"","String")::String , #token("\"\"","String")::String ) ) [label(wasm--semantics--tokens--decode_unsigned_str)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 1
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => 0
+    requires (lengthBytes(Bs:Bytes)) ==Int 0 [label(wasm--semantics--tokens--decode_utf8_first_codepoint_1)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 2
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => Bs:Bytes [ 0 ]
+    requires (notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool ((Bs:Bytes [ 0 ]) <Int 128)) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_2)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 3.1
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => (((Bs:Bytes [ 0 ]) -Int 192) *Int 64) +Int ((Bs:Bytes [ 1 ]) -Int 128)
+    requires (((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool ((Bs:Bytes [ 0 ]) <Int 224)) andThenBool ((lengthBytes(Bs:Bytes)) >=Int 2) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_3_1)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 3.2
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => 0
+    requires (((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool ((Bs:Bytes [ 0 ]) <Int 224)) andThenBool (notBool ((lengthBytes(Bs:Bytes)) >=Int 2)) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_3_2)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 4.1
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => ((((Bs:Bytes [ 0 ]) -Int 224) *Int 4096) +Int (((Bs:Bytes [ 1 ]) -Int 128) *Int 64)) +Int ((Bs:Bytes [ 2 ]) -Int 128)
+    requires ((((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 224))) andThenBool ((Bs:Bytes [ 0 ]) <Int 240)) andThenBool ((lengthBytes(Bs:Bytes)) >=Int 3) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_4_1)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 4.2
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => 0
+    requires ((((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 224))) andThenBool ((Bs:Bytes [ 0 ]) <Int 240)) andThenBool (notBool ((lengthBytes(Bs:Bytes)) >=Int 3)) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_4_2)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 5
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => (((((Bs:Bytes [ 0 ]) -Int 240) *Int 262144) +Int (((Bs:Bytes [ 1 ]) -Int 128) *Int 4096)) +Int (((Bs:Bytes [ 2 ]) -Int 128) *Int 64)) +Int ((Bs:Bytes [ 3 ]) -Int 128)
+    requires ((((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 224))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 240))) andThenBool ((lengthBytes(Bs:Bytes)) >=Int 4) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_5)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 6
+  rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => 0
+    requires ((((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 224))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 240))) andThenBool (notBool ((lengthBytes(Bs:Bytes)) >=Int 4)) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_6)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmBytes
   rule decodeWasmBytes ( Tok:WasmString ) => decodeWasmBytesRaw ( wasmStrToRawString ( Tok:WasmString ) ) [label(wasm--semantics--tokens--decode_wasm_bytes)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmBytesRaw, branch 1
@@ -9805,6 +9843,8 @@ module WASM
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmBytesRaw, branch 2
   rule decodeWasmBytesRaw ( Raw:String ) => decodeWasmStrLoop ( Raw:String , 1 , (lengthString(Raw:String)) -Int 1 , .Bytes )
     requires notBool ((lengthString(Raw:String)) <Int 2) [label(wasm--semantics--tokens--decode_wasm_bytes_raw_2)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmChar
+  rule decodeWasmChar ( Tok:WasmString ) => decodeUtf8FirstCodepoint ( decodeWasmBytes ( Tok:WasmString ) ) [label(wasm--semantics--tokens--decode_wasm_char)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 1
   rule decodeWasmStrEscape ( _:String , Idx:Int , Len:Int , Acc:Bytes ) => Acc:Bytes
     requires Idx:Int >=Int Len:Int [label(wasm--semantics--tokens--decode_wasm_str_escape_1)]
