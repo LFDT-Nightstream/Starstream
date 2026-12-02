@@ -176,7 +176,7 @@ export class Ledger {
       return wasm;
     }
     const got = await computeDigest(wasm);
-    if (!got.every((b, i) => b === digest[i])) {
+    if (got.length !== digest.length || !got.every((b, i) => b === digest[i])) {
       throw new Error(
         `contract digest mismatch: expected \`${encodeDigest(digest)}\`, got \`${encodeDigest(got)}\``,
       );
