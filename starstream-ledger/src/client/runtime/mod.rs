@@ -187,6 +187,9 @@ pub async fn compile_contract(
 ///
 /// Supplying a prover attaches a proof and propagates tracing and proving errors.
 /// Otherwise the trace check is best-effort and its result accompanies the transaction.
+///
+/// A failed call can leave entries in `store`'s resource table, so use a fresh `Store` after an
+/// error.
 #[allow(clippy::too_many_arguments)]
 pub async fn call_coordination_script(
     store: &mut Store<Ctx>,
@@ -201,7 +204,15 @@ pub async fn call_coordination_script(
     utxos: &mut Vec<Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
     prover: Option<&mut TransactionProver>,
 ) -> wasmtime::Result<(Transaction, wasmtime::Result<TracedCall>)> {
-    store.data_mut().required_signers.clear();
+    let cx = store.data_mut();
+    cx.required_signers.clear();
+    cx.events.clear();
+    cx.outputs.clear();
+    cx.starstream = StarstreamCtx::default();
+    #[cfg(feature = "proving")]
+    {
+        cx.traces = starstream_proving_runtime::WasmtimeTraceRegistry::default();
+    }
     let args_len = args.len();
     let param_len = export.ty().params().len();
     ensure!(
