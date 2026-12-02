@@ -25,7 +25,7 @@ use starstream_runtime::{
     Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings,
 };
 use starstream_runtime_web::{block_on, disable_cranelift_profiler};
-use starstream_types::{FileSystem, MemoryFs};
+use starstream_types::{FileSystem, MemoryFs, encode_digest};
 use wasmtime::component::{Component, Resource, ResourceTable, Type, Val, types};
 use wasmtime::error::Context as _;
 use wasmtime::{StoreContextMut, bail, format_err};
@@ -128,7 +128,7 @@ impl Host for Ctx {
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
         _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
+        _external_id: &Arc<str>,
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -445,8 +445,9 @@ fn handle_deploy(input_len: usize) -> wasmtime::Result<()> {
     starstream_runtime_web::configure_wasmtime(&mut engine_config)?;
     let engine = wasmtime::Engine::new(&engine_config)?;
     let component = Component::from_binary(&engine, wasm).context("failed to compile component")?;
+    let external_id = encode_digest(&Sha256::digest(wasm).into());
     let contract =
-        Contract::new(&component, None, NoContracts).context("failed to link contract")?;
+        Contract::new(&component, &external_id, NoContracts).context("failed to link contract")?;
     let describe = describe(&contract)?;
 
     CONTRACTS.with_borrow_mut(|contracts| {

@@ -99,7 +99,7 @@ impl Host for Ctx {
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
         _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
+        _external_id: &Arc<str>,
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -209,7 +209,7 @@ pub fn load(
         let component =
             Component::new(&engine, &wasm).context("failed to compile import contract")?;
         let digest = encode_digest(&Sha256::digest(&wasm).into());
-        let contract = Contract::new(&component, Some(&digest), &lookup)
+        let contract = Contract::new(&component, &digest, &lookup)
             .with_context(|| format!("failed to load import contract `{}`", import.display()))?;
         debug!(?digest, path = %import.display(), "imported contract");
         lookup.0.insert(digest, contract);
@@ -219,7 +219,7 @@ pub fn load(
     let component = Component::new(&engine, &wasm).context("failed to compile contract")?;
     let digest = encode_digest(&Sha256::digest(&wasm).into());
     let contract =
-        Contract::new(&component, Some(&digest), &lookup).context("failed to load contract")?;
+        Contract::new(&component, &digest, &lookup).context("failed to load contract")?;
     Ok((engine, contract))
 }
 

@@ -43,7 +43,7 @@ impl starstream_runtime::Host for Ctx {
     async fn call_utxo_main<'a>(
         _store: StoreContextMut<'a, Self>,
         instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
+        _external_id: &Arc<str>,
         _export: UtxoExport,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -100,7 +100,7 @@ impl starstream_runtime::Host for Ctx {
     async fn mint_token<'a>(
         _store: StoreContextMut<'a, Self>,
         instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
+        _external_id: &Arc<str>,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )

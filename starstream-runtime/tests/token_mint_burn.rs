@@ -2,10 +2,12 @@ pub mod common;
 
 use std::sync::LazyLock;
 
+use sha2::{Digest as _, Sha256};
 use starstream_runtime::{
     Contract, CoordinationScriptExport, Host, StorageExport, Token, TokenBurnExport, TokenExport,
     TokenMintExport, get_coordination_script_instance_import, utxo_imports,
 };
+use starstream_types::encode_digest;
 use tracing::{Instrument as _, info_span};
 use wasmtime::component::{Component, Val};
 use wasmtime::error::Context as _;
@@ -80,7 +82,8 @@ static CONTRACT: LazyLock<Contract<Ctx>> = LazyLock::new(|| {
     let ty = component.component_type();
     assert!(get_coordination_script_instance_import(&ENGINE, &ty).is_none());
     assert!(utxo_imports(&ENGINE, &ty).next().is_none());
-    Contract::new(&component, None, NoopContractLookup).expect("failed to create contract")
+    let external_id = encode_digest(&Sha256::digest(&wasm).into());
+    Contract::new(&component, &external_id, NoopContractLookup).expect("failed to create contract")
 });
 
 static MY_TOKEN: LazyLock<MyToken> = LazyLock::new(|| assert_my_token(&CONTRACT).unwrap());

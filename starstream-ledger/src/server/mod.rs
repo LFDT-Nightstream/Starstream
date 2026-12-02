@@ -248,10 +248,6 @@ impl Ledger {
             imports.insert(digest, contract);
         }
         let external_id = encode_digest(digest);
-        starstream_runtime::Contract::new(
-            &component,
-            Some(external_id.as_str()),
-            ContractLookup(imports),
-        )
+        starstream_runtime::Contract::new(&component, &external_id, ContractLookup(imports))
     }
 }
