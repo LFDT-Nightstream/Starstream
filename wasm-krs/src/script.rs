@@ -111,6 +111,7 @@ pub enum ScriptValSyntax {
     #[k::syntax("(i32.const {value})")] I32Const { value: IntVal },
     #[k::syntax("(i64.const {value})")] I64Const { value: IntVal },
     #[k::syntax("(ref.null {hty})")] RefNull { hty: HeapType },
+    #[k::syntax("(ref.func)")] RefFuncAny(),
     #[k::syntax("(ref.func {func})")] RefFunc { func: Index },
 
     // -- Component Model values --

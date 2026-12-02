@@ -1577,6 +1577,8 @@ module WASM-SYNTAX
   syntax ScriptVal ::= "(" "i64" "." "const" IntVal ")" [symbol(scriptValSyntaxI64Const), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefFunc { func }
   syntax ScriptVal ::= "(" "ref" "." "func" Index ")" [symbol(scriptValSyntaxRefFunc), format(%1%2%3%4 %5%6)]
+  // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefFuncAny
+  syntax ScriptVal ::= "(" "ref" "." "func" ")" [symbol(scriptValSyntaxRefFuncAny), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefNull { hty }
   syntax ScriptVal ::= "(" "ref" "." "null" HeapType ")" [symbol(scriptValSyntaxRefNull), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValsSeq::Cons { head, tail }
@@ -2016,6 +2018,10 @@ module WASM
   syntax ExecControl ::= "#" "cabiWrapVariant" "(" String ")" [symbol(canonAbiControlCabiWrapVariant), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CanonAbiControl::CallCompFunc { func_addr, args }
   syntax ExecControl ::= "#" "callCompFunc" "(" Int "," CompValList ")" [symbol(canonAbiControlCallCompFunc), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamsOf
+  syntax Int ::= "canonLowerCoreParamsOf" "(" CompFuncInst ")" [symbol(canonLowerCoreParamsOf), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf
+  syntax Int ::= "canonLowerCoreResultsOf" "(" CompFuncInst ")" [symbol(canonLowerCoreResultsOf), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: CanonOptRecCtor::Opts { mem_addr, realloc_addr, post_return_addr }
   // `mem_addr`, `realloc_addr`, `post_return_addr` are `-1` when omitted.
   syntax CanonOptRec ::= "#" "canonOpts" "(" Int "," Int "," Int ")" [symbol(canonOptRecCtorOpts), format(%1%2%3%4%5 %6%7 %8%9)]
@@ -2738,9 +2744,9 @@ module WASM
   syntax FlatTypeList ::= "flattenOptCompType" "(" OptCompTypeRec ")" [symbol(flattenOptCompType), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: FlattenVariantPayloads
   syntax FlatTypeList ::= "flattenVariantPayloads" "(" NamedOptCompTypeList ")" [symbol(flattenVariantPayloads), function, total]
-  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonLowerFunc { comp_id, target_comp_func, opts }
+  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonLowerFunc { comp_id, target_comp_func, opts, params, results }
   // Core function created by `canon lower`.
-  syntax FuncInst ::= "#" "canonLowerFunc" "(" Int "," Int "," CanonOptRec ")" [symbol(funcInstCtorCanonLowerFunc), format(%1%2%3%4%5 %6%7 %8%9)]
+  syntax FuncInst ::= "#" "canonLowerFunc" "(" Int "," Int "," CanonOptRec "," Int "," Int ")" [symbol(funcInstCtorCanonLowerFunc), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonResourceDrop { comp_id, res_id }
   syntax FuncInst ::= "#" "canonResourceDrop" "(" Int "," Int ")" [symbol(funcInstCtorCanonResourceDrop), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonResourceNew { comp_id, res_id }
@@ -2981,6 +2987,10 @@ module WASM
   syntax CompVal ::= "lookupRecordFieldVal" "(" CompFieldValList "," String ")" [symbol(lookupRecordFieldVal), function, total]
   // KRS wasm-krs/src/semantics/component.rs: LookupSubInstFunc
   syntax Int ::= "lookupSubInstFunc" "(" Map "," Int "," String ")" [symbol(lookupSubInstFunc), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerParamWords
+  syntax Int ::= "lowerParamWords" "(" Int ")" [symbol(lowerParamWords), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerRetptrExtra
+  syntax Int ::= "lowerRetptrExtra" "(" Int ")" [symbol(lowerRetptrExtra), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: MakeBlockOrLoop
   // Elaborate a `BlockBody` into `NormInstr` (`kind`: `0=block`, `1=loop`).
   syntax NormInstr ::= "makeBlockOrLoop" "(" Int "," Int "," Int "," NormInstrs ")" [symbol(makeBlockOrLoop), function, total]
@@ -3314,6 +3324,10 @@ module WASM
   syntax NormValTypeList ::= "." "NormValTypeList" [symbol(normValTypeListCtorNil), group(krsgroup-18d376f50caac2e25921e9a8), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeListLen
   syntax Int ::= "normValTypeListLen" "(" NormValTypeList ")" [symbol(normValTypeListLen), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: NormalizeCoreResultVal
+  syntax Val ::= "normalizeCoreResultVal" "(" Val ")" [symbol(normalizeCoreResultVal), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: NormalizeRefAddr
+  syntax Int ::= "normalizeRefAddr" "(" Int ")" [symbol(normalizeRefAddr), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: NumFlagsWords
   syntax Int ::= "numFlagsWords" "(" Int ")" [symbol(numFlagsWords), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: OptCompTypeAlign
@@ -3443,6 +3457,10 @@ module WASM
   syntax Bool ::= "safeCanDropHandle" "(" Map "," Int "," Int "," Int ")" [symbol(safeCanDropHandle), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle
   syntax Bool ::= "safeCanRepHandle" "(" Map "," Int "," Int "," Int ")" [symbol(safeCanRepHandle), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreParams
+  syntax Int ::= "safeCanonLowerCoreParams" "(" Map "," Int ")" [symbol(safeCanonLowerCoreParams), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreResults
+  syntax Int ::= "safeCanonLowerCoreResults" "(" Map "," Int ")" [symbol(safeCanonLowerCoreResults), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerReady
   syntax Bool ::= "safeCanonLowerReady" "(" Map "," Map "," Int "," Int ")" [symbol(safeCanonLowerReady), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompFuncCanEnter
@@ -4827,7 +4845,7 @@ module WASM
     requires Faddr:Int in_keys(Fs:Map) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])
   // KRS wasm-krs/src/semantics/canon_abi.rs: canon_lower_enter
   rule [canon-lower-enter]:
-    <k> # enterCoreFunc ( # canonLowerFunc ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec ) ) => # cabiLowerDispatch ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , compFuncParamTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , compFuncResultTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , S:ValStack ) ... </k>
+    <k> # enterCoreFunc ( # canonLowerFunc ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , _:Int , _:Int ) ) => # cabiLowerDispatch ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , compFuncParamTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , compFuncResultTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , S:ValStack ) ... </k>
     <valstack> S:ValStack </valstack>
     <compinsts> Cis:Map => Cis:Map [ CallerCid:Int <- compInstSetMayLeave ( {Cis:Map [ CallerCid:Int ]}:>CompInst , false ) ] </compinsts>
     <compfuncs> Cfs:Map </compfuncs>
@@ -4835,7 +4853,7 @@ module WASM
     requires safeCanonLowerReady ( Cis:Map , Cfs:Map , CallerCid:Int , Tfaddr:Int )
   // KRS wasm-krs/src/semantics/canon_abi.rs: canon_lower_enter_trap
   rule [canon-lower-enter-trap]:
-    <k> # enterCoreFunc ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec ) ) => # trap ( #token("\"cannot leave component instance\"","String")::String ) ... </k>
+    <k> # enterCoreFunc ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , _:Int , _:Int ) ) => # trap ( #token("\"cannot leave component instance\"","String")::String ) ... </k>
     <status> # running </status>
     [owise]
   // KRS wasm-krs/src/semantics/canon_abi.rs: canon_resource_drop_no_dtor
@@ -5306,7 +5324,7 @@ module WASM
     requires isResourceTypeDef ( Ty:CompTypeDef )
   // KRS wasm-krs/src/semantics/canon_abi.rs: enter_tail_canon_lower
   rule [enter-tail-canon-lower]:
-    <k> # enterTailWasmFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec ) , Args:ValList ) => # enterCoreFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec ) ) ... </k>
+    <k> # enterTailWasmFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec , P:Int , R:Int ) , Args:ValList ) => # enterCoreFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec , P:Int , R:Int ) ) ... </k>
     <valstack> S:ValStack => pushValList ( Args:ValList , S:ValStack ) </valstack>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: enter_tail_canon_res_drop
@@ -5910,7 +5928,8 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: finish_canon_lower_ok
   rule [finish-canon-lower-ok]:
     <k> # finishCanonLower ( Cid:Int , Name:String , Cf:Int , # canonOptsOk ( Opts:CanonOptRec ) , Env:CompEnv ) => # compEnvDone ( envAddCoreFunc ( Env:CompEnv , Name:String , Addr:Int ) ) ... </k>
-    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # canonLowerFunc ( Cid:Int , Cf:Int , Opts:CanonOptRec ) ] </funcs>
+    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # canonLowerFunc ( Cid:Int , Cf:Int , Opts:CanonOptRec , safeCanonLowerCoreParams ( Cfs:Map , Cf:Int ) , safeCanonLowerCoreResults ( Cfs:Map , Cf:Int ) ) ] </funcs>
+    <compfuncs> Cfs:Map </compfuncs>
     <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: finish_comp_start
@@ -6404,6 +6423,21 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: AlignTo, branch 2
   rule alignTo ( Ptr:Int , Alignment:Int ) => (((Ptr:Int +Int Alignment:Int) -Int 1) divInt Alignment:Int) *Int Alignment:Int
     requires notBool (Alignment:Int <=Int 1) [label(wasm--semantics--canon_abi--align_to_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamsOf, branch 1
+  rule canonLowerCoreParamsOf ( Cf:CompFuncInst ) => lowerParamWords ( flatTypeListLen ( flattenCompTypeList ( compFuncParamTypes ( Cf:CompFuncInst ) ) ) ) +Int lowerRetptrExtra ( flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) )
+    requires compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_params_of_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamsOf, branch 2
+  rule canonLowerCoreParamsOf ( Cf:CompFuncInst ) => 0
+    requires notBool compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_params_of_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf, branch 1.1
+  rule canonLowerCoreResultsOf ( Cf:CompFuncInst ) => flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) )
+    requires compFuncIsValid ( Cf:CompFuncInst ) andThenBool (flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) <=Int 1 /* MAX_FLAT_RESULTS */) [label(wasm--semantics--canon_abi--canon_lower_core_results_of_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf, branch 1.2
+  rule canonLowerCoreResultsOf ( Cf:CompFuncInst ) => 0
+    requires compFuncIsValid ( Cf:CompFuncInst ) andThenBool (notBool (flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) <=Int 1 /* MAX_FLAT_RESULTS */)) [label(wasm--semantics--canon_abi--canon_lower_core_results_of_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf, branch 2
+  rule canonLowerCoreResultsOf ( Cf:CompFuncInst ) => 0
+    requires notBool compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_results_of_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfca
   rule compFuncCoreAddr ( # canonLiftFunc ( _:Int , _:CompTypeRec , CoreAddr:Int , _:CanonOptRec ) ) => CoreAddr:Int [label(wasm--semantics--canon_abi--cfca)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfca_o
@@ -6838,6 +6872,18 @@ module WASM
   rule liftOwnHandle ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) , H:Int , ExpectedRes:Int ) => liftOwnHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) [label(wasm--semantics--canon_abi--loh)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lohe
   rule liftOwnHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , # handleEntry ( Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int ) , ExpectedRes:Int ) => liftOwnHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) [label(wasm--semantics--canon_abi--lohe)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerParamWords, branch 1
+  rule lowerParamWords ( Fp:Int ) => Fp:Int
+    requires Fp:Int <=Int 16 /* MAX_FLAT_PARAMS */ [label(wasm--semantics--canon_abi--lower_param_words_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerParamWords, branch 2
+  rule lowerParamWords ( Fp:Int ) => 1
+    requires notBool (Fp:Int <=Int 16 /* MAX_FLAT_PARAMS */) [label(wasm--semantics--canon_abi--lower_param_words_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerRetptrExtra, branch 1
+  rule lowerRetptrExtra ( Fr:Int ) => 1
+    requires Fr:Int >Int 1 /* MAX_FLAT_RESULTS */ [label(wasm--semantics--canon_abi--lower_retptr_extra_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerRetptrExtra, branch 2
+  rule lowerRetptrExtra ( Fr:Int ) => 0
+    requires notBool (Fr:Int >Int 1 /* MAX_FLAT_RESULTS */) [label(wasm--semantics--canon_abi--lower_retptr_extra_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lrfv_hit
   rule lookupRecordFieldVal ( # cfcons ( # cfield ( N:String , V:CompVal ) , _:CompFieldValList ) , Name:String ) => V:CompVal
     requires N:String ==String Name:String [label(wasm--semantics--canon_abi--lrfv_hit)]
@@ -6933,6 +6979,18 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 2
   rule safeCanRepHandle ( Cis:Map , Cid:Int , _:Int , _:Int ) => false
     requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--canon_abi--safe_can_rep_handle_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreParams, branch 1
+  rule safeCanonLowerCoreParams ( Cfs:Map , Faddr:Int ) => canonLowerCoreParamsOf ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst )
+    requires Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_params_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreParams, branch 2
+  rule safeCanonLowerCoreParams ( Cfs:Map , Faddr:Int ) => 0
+    requires notBool Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_params_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreResults, branch 1
+  rule safeCanonLowerCoreResults ( Cfs:Map , Faddr:Int ) => canonLowerCoreResultsOf ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst )
+    requires Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_results_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreResults, branch 2
+  rule safeCanonLowerCoreResults ( Cfs:Map , Faddr:Int ) => 0
+    requires notBool Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_results_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerReady, branch 1.1
   rule safeCanonLowerReady ( Cis:Map , Cfs:Map , CallerCid:Int , Tfaddr:Int ) => compFuncIsValid ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst )
     requires safeCompMayLeave ( Cis:Map , CallerCid:Int ) andThenBool Tfaddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_ready_1_1)]
@@ -8003,6 +8061,8 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: FillTableElems, branch 2
   rule fillTableElems ( Elems:Map , Idx:Int , N:Int , Val:Val ) => fillTableElems ( Elems:Map [ Idx:Int <- Val:Val ] , Idx:Int +Int 1 , N:Int -Int 1 , Val:Val )
     requires notBool (N:Int <=Int 0) [label(wasm--semantics--core--fill_table_elems_2)]
+  // KRS wasm-krs/src/semantics/core.rs: fpc_cl
+  rule funcParamCount ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , P:Int , _:Int ) ) => P:Int [label(wasm--semantics--core--fpc_cl)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_o
   rule funcParamCount ( _:FuncInst ) => 0 [owise, label(wasm--semantics--core--fpc_o)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_rd
@@ -8013,6 +8073,8 @@ module WASM
   rule funcParamCount ( # canonResourceRep ( _:Int , _:Int ) ) => 1 [label(wasm--semantics--core--fpc_rr)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_w
   rule funcParamCount ( # wasmFunc ( _:Int , P:Int , _:Int , _:ValList , _:NormInstrs ) ) => P:Int [label(wasm--semantics--core--fpc_w)]
+  // KRS wasm-krs/src/semantics/core.rs: frc_cl
+  rule funcResultCount ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , _:Int , R:Int ) ) => R:Int [label(wasm--semantics--core--frc_cl)]
   // KRS wasm-krs/src/semantics/core.rs: frc_o
   rule funcResultCount ( _:FuncInst ) => 0 [owise, label(wasm--semantics--core--frc_o)]
   // KRS wasm-krs/src/semantics/core.rs: frc_rd
@@ -9711,6 +9773,8 @@ module WASM
   rule evalScriptVal ( _:ScriptVal ) => # coreRes ( # i32 ( 0 ) ) [owise, label(wasm--semantics--esv_other)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_func
   rule evalScriptVal ( ( ref . func _:Index ) ) => # coreRes ( # funcref ( 0 ) ) [label(wasm--semantics--esv_ref_func)]
+  // KRS wasm-krs/src/semantics/mod.rs: esv_ref_func_any
+  rule evalScriptVal ( ( ref . func ) ) => # coreRes ( # funcref ( 0 ) ) [label(wasm--semantics--esv_ref_func_any)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_ext
   rule evalScriptVal ( ( ref . null extern ) ) => # coreRes ( # externref ( -1 ) ) [label(wasm--semantics--esv_ref_null_ext)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_func
@@ -9741,6 +9805,18 @@ module WASM
     ... </generatedTop> ) => true [label(wasm--semantics--finished)]
   // KRS wasm-krs/src/semantics/mod.rs: finished_otherwise
   rule endFinished ( _:GeneratedTopCell ) => false [owise, label(wasm--semantics--finished_otherwise)]
+  // KRS wasm-krs/src/semantics/mod.rs: ncrv_externref
+  rule normalizeCoreResultVal ( # externref ( A:Int ) ) => # externref ( normalizeRefAddr ( A:Int ) ) [label(wasm--semantics--ncrv_externref)]
+  // KRS wasm-krs/src/semantics/mod.rs: ncrv_funcref
+  rule normalizeCoreResultVal ( # funcref ( A:Int ) ) => # funcref ( normalizeRefAddr ( A:Int ) ) [label(wasm--semantics--ncrv_funcref)]
+  // KRS wasm-krs/src/semantics/mod.rs: ncrv_other
+  rule normalizeCoreResultVal ( V:Val ) => V:Val [owise, label(wasm--semantics--ncrv_other)]
+  // KRS wasm-krs/src/semantics/mod.rs: NormalizeRefAddr, branch 1
+  rule normalizeRefAddr ( A:Int ) => 0
+    requires A:Int >=Int 0 [label(wasm--semantics--normalize_ref_addr_1)]
+  // KRS wasm-krs/src/semantics/mod.rs: NormalizeRefAddr, branch 2
+  rule normalizeRefAddr ( A:Int ) => -1
+    requires notBool (A:Int >=Int 0) [label(wasm--semantics--normalize_ref_addr_2)]
   // KRS wasm-krs/src/semantics/mod.rs: push_vl_cons
   rule pushValList ( # vcons ( V:Val , Rest:ValList ) , S:ValStack ) => pushValList ( Rest:ValList , V:Val : S:ValStack ) [label(wasm--semantics--push_vl_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: push_vl_nil
@@ -9924,7 +10000,7 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: vl_len_nil
   rule valListLen ( . ValList ) => 0 [label(wasm--semantics--vl_len_nil)]
   // KRS wasm-krs/src/semantics/mod.rs: vl_to_res_cons
-  rule valListToResults ( # vcons ( H:Val , T:ValList ) ) => # rcons ( # coreRes ( H:Val ) , valListToResults ( T:ValList ) ) [label(wasm--semantics--vl_to_res_cons)]
+  rule valListToResults ( # vcons ( H:Val , T:ValList ) ) => # rcons ( # coreRes ( normalizeCoreResultVal ( H:Val ) ) , valListToResults ( T:ValList ) ) [label(wasm--semantics--vl_to_res_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: vl_to_res_nil
   rule valListToResults ( . ValList ) => . ResultList [label(wasm--semantics--vl_to_res_nil)]
 endmodule
