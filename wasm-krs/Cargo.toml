@@ -12,5 +12,6 @@ k.workspace = true
 
 [package.metadata.krs]
 k-namespace = "WASM"
+allow-raw-k = true
 
 [package.metadata.krs.definitions.main]

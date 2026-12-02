@@ -21,7 +21,7 @@ pub mod sign_extension;
 pub mod tail_call;
 
 use crate::lexical::{NatLit, WasmId, WasmString};
-use crate::{WasmDocument, WasmDocumentSort};
+use crate::{ScriptCmd, ScriptCmdSort};
 
 k::sorts! {
     // Non-empty space-separated sequence of value types.
@@ -146,7 +146,7 @@ k::sorts! {
     // Custom annotation (`(@custom "name" ...)`).
     CustomAnnotation: ModuleField;
     // Core Wasm module.
-    Module: WasmDocument + AnnotationPayload;
+    Module: ScriptCmd + AnnotationPayload;
 }
 
 /// Non-empty sequence of value types (`ValType+`).

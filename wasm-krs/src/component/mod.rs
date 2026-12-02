@@ -20,7 +20,7 @@ pub mod types;
 
 use crate::core::{AnnotationPayload, AnnotationPayloadSort, CustomAnnotation, FuncType};
 use crate::lexical::{Index, WasmString};
-use crate::{WasmDocument, WasmDocumentSort};
+use crate::{ScriptCmd, ScriptCmdSort};
 
 k::sorts! {
     // Non-empty sequence of component value types.
@@ -138,7 +138,7 @@ k::sorts! {
     CompStartResult: CompStartResults;
 
     // Top-level WebAssembly Component (also allowed inside `(@custom "component-type" ...)`).
-    Component: WasmDocument + AnnotationPayload;
+    Component: ScriptCmd + AnnotationPayload;
 
     impl CompValType for Index;
     impl CompExternName for WasmString;

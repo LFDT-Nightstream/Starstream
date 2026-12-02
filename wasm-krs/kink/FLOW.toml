@@ -1,20 +1,22 @@
-# kink-flow test corpus for wasm-krs concrete WAT + Component Model syntax.
+# kink-flow test corpus for wasm-krs concrete syntax and operational execution semantics.
 
 [spec]
 entry = "definition.k"
 main_module = "WASM"
 syntax_module = "WASM-SYNTAX"
 
-[[end]]
-class = "finished"
-function = "endParsed"
-
 [[projection]]
-name = "parse"
-kind = "accepts"
+name = "status"
+compare = ["status"]
 
 [[program]]
 files = "cases/*.wat"
+
+[[program]]
+files = "exec/*.wast"
+
+[[program]]
+files = "refused/*.wast"
 
 [[program]]
 files = "malformed/*.wat"
