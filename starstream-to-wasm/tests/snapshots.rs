@@ -324,11 +324,11 @@ fn run_tests(
     component_wasm: &[u8],
     contracts: &mut Imports,
 ) {
-    let component = Component::new(&engine, component_wasm).expect("failed to load component");
+    let component = Component::new(engine, component_wasm).expect("failed to load component");
     let ty = component.component_type();
 
     let mut tests = Vec::new();
-    for (name, value) in ty.exports(&engine) {
+    for (name, value) in ty.exports(engine) {
         if let Some(external) = value.external_id
             && let Some(description) = external.strip_prefix("starstream:test:")
         {
@@ -354,7 +354,7 @@ fn run_tests(
                     .get_coordination_script(name)
                     .expect("test is not a valid coordination script");
 
-                let mut store = wasmtime::Store::new(&engine, Ctx::default());
+                let mut store = wasmtime::Store::new(engine, Ctx::default());
 
                 let instance = contract.instantiate(&mut store).await.expect("instantiate");
                 instance
