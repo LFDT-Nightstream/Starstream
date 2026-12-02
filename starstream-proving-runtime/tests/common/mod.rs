@@ -272,7 +272,6 @@ impl Host for Ctx {
     async fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
         _instance_name: &Arc<str>,
-        _external_id: &Arc<str>,
         mint: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )

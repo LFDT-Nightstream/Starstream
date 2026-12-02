@@ -263,7 +263,6 @@ pub trait Host:
     fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
         _instance_name: &Arc<str>,
-        _external_id: &Arc<str>,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )
@@ -918,20 +917,15 @@ fn link_token_mint<T: Host>(
             let contract = contract
                 .as_contract()
                 .context("contract was not initialized")?;
-            let token = T::mint_token(
-                store.as_context_mut(),
-                &instance_name,
-                &contract.external_id,
-                |store| {
-                    let instance_name = Arc::clone(&instance_name);
-                    Box::pin(async move {
-                        let instance = contract.instantiate(&mut *store).await?;
-                        instance
-                            .construct_token(store, instance_idx, instance_name, idx, params)
-                            .await
-                    })
-                },
-            )
+            let token = T::mint_token(store.as_context_mut(), &instance_name, |store| {
+                let instance_name = Arc::clone(&instance_name);
+                Box::pin(async move {
+                    let instance = contract.instantiate(&mut *store).await?;
+                    instance
+                        .construct_token(store, instance_idx, instance_name, idx, params)
+                        .await
+                })
+            })
             .await?;
             let token = store.data_mut().table().push(token)?;
             let token = token.try_into_resource_any(store.as_context_mut())?;
