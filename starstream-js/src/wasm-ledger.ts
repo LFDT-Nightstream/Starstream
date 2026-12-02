@@ -1,3 +1,4 @@
+import { encodeDigest } from "./digest.ts";
 import {
   promising,
   RuntimeWeb,
@@ -33,8 +34,8 @@ interface Pending {
 
 /** Coordination script call producing genesis outputs. */
 export interface GenesisScript {
-  /** Digest of the contract exporting the coordination script, in its text form (see `encodeDigest`). */
-  contract: string;
+  /** Digest of the contract exporting the coordination script. */
+  contract: Uint8Array;
   /** Coordination script to call. */
   script: string;
   /** WAVE-encoded coordination script arguments. */
@@ -53,7 +54,7 @@ export interface WasmLedgerOptions {
   network: string;
   /** Ed25519 public key of the admin account. */
   admin: Uint8Array;
-  /** Genesis of the ledger, checked by the ledger as given. */
+  /** Genesis of the ledger, checked by the ledger. */
   genesis?: Genesis;
   /** Contracts the genesis scripts refer to. */
   imports?: Uint8Array[];
@@ -176,7 +177,13 @@ export class WasmLedger {
         admin: Array.from(admin)
           .map((b) => b.toString(16).padStart(2, "0"))
           .join(""),
-        genesis: genesis ?? {},
+        genesis: {
+          ...genesis,
+          scripts: genesis?.scripts?.map((script) => ({
+            ...script,
+            contract: encodeDigest(script.contract),
+          })),
+        },
         max_requests: maxRequests,
         fuel: fuel === undefined ? undefined : rawJSON(String(fuel)),
         cardano_block_height:
