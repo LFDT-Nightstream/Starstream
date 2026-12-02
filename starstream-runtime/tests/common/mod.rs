@@ -41,8 +41,10 @@ pub fn compile_contract(source: &str) -> wasmtime::Result<Vec<u8>> {
 pub fn method_hash(name: &str) -> (u64, u64, u64, u64) {
     let digest = Sha256::digest(name.as_bytes());
     let mut chunks = digest
-        .chunks_exact(8)
-        .map(|chunk| u64::from_le_bytes(chunk.try_into().unwrap()));
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|chunk| u64::from_le_bytes(*chunk));
     let hash = (
         chunks.next().unwrap(),
         chunks.next().unwrap(),
