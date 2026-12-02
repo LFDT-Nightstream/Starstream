@@ -11,11 +11,10 @@ use crate::component::resources::{
     ResourceCanonicalField, ResourceHandleType, ResourceTypeBound, ResourceTypeDef,
 };
 use crate::component::structure::{
-    CompAliasSyntax, CompAliasTargetSyntax, CompExternNameSyntax, CompInstanceExportSyntax,
-    CompInstantiateArgSyntax, CompInstantiateExprSyntax, CompItemRefSyntax, CompStartArgSyntax,
-    CompStartResultSyntax, ComponentFieldSyntax, ComponentSyntax, CoreAliasTargetSyntax,
-    CoreInstanceExportSyntax, CoreInstantiateArgSyntax, CoreInstantiateExprSyntax,
-    OuterAliasTargetSyntax,
+    CompAliasSyntax, CompAliasTargetSyntax, CompInstanceExportSyntax, CompInstantiateArgSyntax,
+    CompInstantiateExprSyntax, CompItemRefSyntax, CompStartArgSyntax, CompStartResultSyntax,
+    ComponentFieldSyntax, ComponentSyntax, CoreAliasTargetSyntax, CoreInstanceExportSyntax,
+    CoreInstantiateArgSyntax, CoreInstantiateExprSyntax, OuterAliasTargetSyntax,
 };
 use crate::component::types::{
     CompDefinedTypeSyntax, CompExternDescSyntax, CompFuncTypeSyntax, CompParamSyntax,
@@ -724,7 +723,6 @@ k::equations! {
     for DecodeCompExternName;
     #[k::requires(k::is!(WasmString, s))]
     dcen_str: s => DecodeWasmString(s);
-    dcen_attr: CompExternNameSyntax::ExternName(s, _) => DecodeWasmString(s);
 }
 
 #[k::function(total, assumed = "all valid inputs covered", internal)]

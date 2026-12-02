@@ -6,8 +6,8 @@
 //!   `(borrow ...)`, and resource canonicals (`canon resource.{new,drop,rep}`).
 //! - [`canonicals`]: `canon lift`, `canon lower`, and canonical options.
 //! - [`structure`]: `(component ...)`, `(core module ...)`, instantiation,
-//!   aliases, imports/exports (with Starstream's `(external-id ...)` and
-//!   `(implements ...)` extern names), and `(start ...)`.
+//!   aliases, imports/exports (`CompExternName` is an open sort extensible by
+//!   downstream crates such as `starstream-wasm-extensions-krs`), and `(start ...)`.
 //!
 //! Like Core Wasm, all space-separated sequences use right-recursive non-empty
 //! constructors so `krs-unparse` round-trips every component cleanly with zero
@@ -59,12 +59,8 @@ k::sorts! {
     TypeBound;
     // Extern type description (`(core module ...)`, `(func ...)`, `(value ...)`, `(type ...)`, `(instance ...)`, `(component ...)`).
     CompExternDesc;
-    // Component extern name (`"name"`, optionally qualified with `(implements "...")`, `(version-suffix "...")`, `(external-id "...")`).
+    // Component extern name (`"name"`; open sort so extension crates can attach qualifiers).
     CompExternName;
-    // Non-empty sequence of qualifiers on a `CompExternName`.
-    CompExternNameAttrs;
-    // Single qualifier on a `CompExternName`.
-    CompExternNameAttr: CompExternNameAttrs;
 
     // Non-empty sequence of core module type declarations.
     CoreModuleTypeDecls;
@@ -197,15 +193,6 @@ pub enum CompResultsSeq {
 pub enum CompFuncSigSyntax {
     #[k::syntax("{params} {results}")]
     Both { params: CompParams, results: CompResults },
-}
-
-/// Non-empty sequence of qualifiers on a `CompExternName` (`CompExternNameAttr+`).
-#[k::constructors(sort = CompExternNameAttrs, result = k::KResult)]
-#[k::precedence(right (Cons))]
-#[rustfmt::skip]
-pub enum CompExternNameAttrsSeq {
-    #[k::syntax("{head} {tail}")]
-    Cons { head: CompExternNameAttr, tail: CompExternNameAttrs },
 }
 
 /// Non-empty sequence of core module type declarations (`CoreModuleTypeDecl+`).

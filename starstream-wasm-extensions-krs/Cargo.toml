@@ -1,0 +1,19 @@
+[package]
+name = "starstream-wasm-extensions-krs"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+k.workspace = true
+wasm-krs = { path = "../wasm-krs" }
+
+[package.metadata.krs]
+k-namespace = "STARSTREAM-WASM"
+allow-raw-k = true
+
+[package.metadata.krs.definitions.main]
+dependencies = ["wasm-krs:main"]

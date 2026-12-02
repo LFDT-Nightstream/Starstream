@@ -16,14 +16,29 @@ use std::process::ExitCode;
 use protocol::{Answer, PROTOCOL, Request};
 
 fn main() -> ExitCode {
-    let engine = match env::args().nth(1).as_deref() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let engine = match args.first().map(String::as_str) {
         Some("wasmtime") => "wasmtime",
         Some("wabt") => "wabt",
         other => {
-            eprintln!("usage: wasm-krs-compare <wasmtime|wabt> (got {other:?})");
+            eprintln!(
+                "usage: wasm-krs-compare <wasmtime|wabt> [--component-model-implements] (got {other:?})"
+            );
             return ExitCode::from(2);
         }
     };
+    let mut component_model_implements = false;
+    for flag in args.iter().skip(1) {
+        match flag.as_str() {
+            "--component-model-implements" if engine == "wasmtime" => {
+                component_model_implements = true;
+            }
+            other => {
+                eprintln!("unknown flag `{other}` for engine `{engine}`");
+                return ExitCode::from(2);
+            }
+        }
+    }
 
     let mut raw = String::new();
     if let Err(e) = io::stdin().read_to_string(&mut raw) {
@@ -53,7 +68,7 @@ fn main() -> ExitCode {
     };
 
     let answer: Answer = match engine {
-        "wasmtime" => wasmtime_runner::run(&pgm.text),
+        "wasmtime" => wasmtime_runner::run(&pgm.text, component_model_implements),
         "wabt" => wabt_runner::run(&pgm.text),
         _ => unreachable!(),
     };

@@ -34,8 +34,6 @@ module WASM-SYNTAX
   syntax CompEnv
   syntax CompExternDesc
   syntax CompExternName
-  syntax CompExternNameAttr
-  syntax CompExternNameAttrs
   syntax CompExternVal
   syntax CompFieldVal
   syntax CompFieldValList
@@ -446,19 +444,6 @@ module WASM-SYNTAX
   syntax CompExternDesc ::= "(" "value" CompValType ")" [symbol(compExternDescSyntaxValue), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ValueNamed { id, ty }
   syntax CompExternDesc ::= "(" "value" WasmId CompValType ")" [symbol(compExternDescSyntaxValueNamed), format(%1%2 %3 %4%5)]
-  // KRS wasm-krs/src/component/structure.rs: CompExternNameAttrSyntax::ExternalId { id }
-  // Starstream / Component Model `external-id` qualifier (`(external-id "...")`).
-  syntax CompExternNameAttr ::= "(" "external" "-" "id" WasmString ")" [symbol(compExternNameAttrSyntaxExternalId), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/component/structure.rs: CompExternNameAttrSyntax::Implements { name }
-  // Component Model `implements` proposal (`(implements "...")`).
-  syntax CompExternNameAttr ::= "(" "implements" WasmString ")" [symbol(compExternNameAttrSyntaxImplements), format(%1%2 %3%4)]
-  // KRS wasm-krs/src/component/structure.rs: CompExternNameAttrSyntax::VersionSuffix { suffix }
-  // Component Model `version-suffix` qualifier (`(version-suffix "...")`).
-  syntax CompExternNameAttr ::= "(" "version" "-" "suffix" WasmString ")" [symbol(compExternNameAttrSyntaxVersionSuffix), format(%1%2%3%4 %5%6)]
-  // KRS wasm-krs/src/component/mod.rs: CompExternNameAttrsSeq::Cons { head, tail }
-  syntax CompExternNameAttrs ::= CompExternNameAttr CompExternNameAttrs [symbol(compExternNameAttrsSeqCons), group(krsgroup-858cbd76c9484808c4d9ece6), format(%1 %2)]
-  // KRS wasm-krs/src/component/structure.rs: CompExternNameSyntax::ExternName { name, attrs }
-  syntax CompExternName ::= WasmString CompExternNameAttrs [symbol(compExternNameSyntaxExternName), format(%1 %2)]
   // KRS wasm-krs/src/component/mod.rs: CompFuncSigSyntax::Both { params, results }
   syntax CompFuncSig ::= CompParams CompResults [symbol(compFuncSigSyntaxBoth), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: CompFuncTypeSyntax::Func { sig }
@@ -1711,7 +1696,6 @@ module WASM-SYNTAX
   syntax ComponentTypeDecl ::= CompAlias
   syntax InstanceTypeDecls ::= InstanceTypeDecl
   syntax ComponentTypeDecls ::= ComponentTypeDecl
-  syntax CompExternNameAttrs ::= CompExternNameAttr
   syntax CompInstanceExports ::= CompInstanceExport
   syntax CompInstantiateArgs ::= CompInstantiateArg
   syntax CoreInstanceExports ::= CoreInstanceExport
@@ -1719,39 +1703,38 @@ module WASM-SYNTAX
   syntax CoreModuleTypeDecls ::= CoreModuleTypeDecl
   syntax CanonOpts ::= CanonOpt
 
-  syntax right krsgroup-46bcc32485850ea2696cfb6a
+  syntax right krsgroup-d5020dfe9751866ba57e1c60
+  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
+  syntax right krsgroup-739254ca57476362102db3f7
   syntax right krsgroup-87592d75abbd9c48bfab2cdd
   syntax right krsgroup-f913c32ac523c80eb00d9535
-  syntax right krsgroup-0c59077839a5ca65a21b6b0a
-  syntax right krsgroup-6d26c1fecdfe366b77d28297
-  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
-  syntax right krsgroup-54fc4f8ae138c23459189bd3
-  syntax right krsgroup-858cbd76c9484808c4d9ece6
-  syntax right krsgroup-739254ca57476362102db3f7
-  syntax right krsgroup-69f89c8518da61a1178c05c8
-  syntax right krsgroup-856060290f693c6705e452ca
-  syntax right krsgroup-36e8919bc96064a0fdf76631
-  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
-  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
-  syntax right krsgroup-e19479e531a40f66774a5439
-  syntax right krsgroup-dbd8a595293151dcd642e6a1
-  syntax right krsgroup-6fe857c9bbb2239f17c396b5
-  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
-  syntax right krsgroup-d5020dfe9751866ba57e1c60
-  syntax right krsgroup-081bc12da75e7ec8d3d714ab
-  syntax right krsgroup-24d0e1e65339d5bdc14021c7
-  syntax right krsgroup-627d20baa993d714f5af7a60
-  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
-  syntax right krsgroup-d6a51504f00fa7f70cd6b90d
-  syntax right krsgroup-efff6b25c7e7e0018e6cef76
-  syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
-  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
-  syntax right krsgroup-42bf80537c1257e57fc2b0a0
-  syntax right krsgroup-0b46d09f4bab5a43333fa091
   syntax right krsgroup-a35a4acea5bcca858d976e45
   syntax right krsgroup-db6fca7f7301ace33254566f
-  syntax right krsgroup-da89453b7b730d38ce5724ab
+  syntax right krsgroup-69f89c8518da61a1178c05c8
+  syntax right krsgroup-e19479e531a40f66774a5439
+  syntax right krsgroup-856060290f693c6705e452ca
   syntax right krsgroup-4bcd3259bc6389051eb92a4e
+  syntax right krsgroup-081bc12da75e7ec8d3d714ab
+  syntax right krsgroup-6fe857c9bbb2239f17c396b5
+  syntax right krsgroup-24d0e1e65339d5bdc14021c7
+  syntax right krsgroup-dbd8a595293151dcd642e6a1
+  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
+  syntax right krsgroup-0c59077839a5ca65a21b6b0a
+  syntax right krsgroup-42bf80537c1257e57fc2b0a0
+  syntax right krsgroup-da89453b7b730d38ce5724ab
+  syntax right krsgroup-d6a51504f00fa7f70cd6b90d
+  syntax right krsgroup-54fc4f8ae138c23459189bd3
+  syntax right krsgroup-6d26c1fecdfe366b77d28297
+  syntax right krsgroup-46bcc32485850ea2696cfb6a
+  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
+  syntax right krsgroup-efff6b25c7e7e0018e6cef76
+  syntax right krsgroup-627d20baa993d714f5af7a60
+  syntax right krsgroup-36e8919bc96064a0fdf76631
+  syntax right krsgroup-0b46d09f4bab5a43333fa091
+  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
+  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
+  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
+  syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
 
   syntax lexical Digit = r"[0-9]"
   syntax lexical Exp = r"[eE]{Sign}?{Num}"
@@ -7196,8 +7179,6 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: CompBindOptId, branch 2
   rule compBindOptId ( Name:String , Idx:Int , Ids:Map ) => Ids:Map [ Name:String <- Idx:Int ]
     requires notBool (Name:String ==String #token("\"\"","String")::String) [label(wasm--semantics--component--comp_bind_opt_id_2)]
-  // KRS wasm-krs/src/semantics/component.rs: dcen_attr
-  rule decodeCompExternName ( S:WasmString _:CompExternNameAttrs ) => decodeWasmString ( S:WasmString ) [label(wasm--semantics--component--dcen_attr)]
   // KRS wasm-krs/src/semantics/component.rs: dcen_str
   rule decodeCompExternName ( S:WasmString ) => decodeWasmString ( S:WasmString )
     requires isWasmString(S:WasmString) [label(wasm--semantics--component--dcen_str)]
