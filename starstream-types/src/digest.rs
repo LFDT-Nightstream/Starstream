@@ -15,11 +15,23 @@ pub enum DigestParseError {
     Code(u64),
     #[error("unexpected multihash size {0}")]
     Size(u8),
+    #[error(
+        "digest is not `b` followed by 55 characters from a-z and 2-7, the base32-lower multibase encoding of a sha2-256 multihash"
+    )]
+    NotCanonical,
 }
 
+/// Parse a digest from its canonical text form, the one [`encode_digest`] produces.
 pub fn parse_digest(s: &str) -> Result<[u8; 32], DigestParseError> {
+    if s.len() != 56 || !s.starts_with('b') {
+        return Err(DigestParseError::NotCanonical);
+    }
     let (_, buf) = multibase::decode(s).map_err(DigestParseError::Base)?;
-    parse_multihash(&buf)
+    let digest = parse_multihash(&buf)?;
+    if encode_digest(&digest) != s {
+        return Err(DigestParseError::NotCanonical);
+    }
+    Ok(digest)
 }
 
 /// Parse a binary sha2-256 multihash into the raw SHA-256 digest.
@@ -49,4 +61,24 @@ pub fn encode_multihash(digest: &[u8; 32]) -> Vec<u8> {
         unreachable!();
     };
     digest.to_bytes()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_digest_accepts_only_canonical_form() {
+        let digest = [0xab; 32];
+        let s = encode_digest(&digest);
+        assert_eq!(parse_digest(&s).unwrap(), digest);
+        assert!(matches!(
+            parse_digest(&s.to_uppercase()),
+            Err(DigestParseError::NotCanonical)
+        ));
+        assert!(matches!(
+            parse_digest(&"ab".repeat(32)),
+            Err(DigestParseError::NotCanonical)
+        ));
+    }
 }

@@ -21,6 +21,7 @@ use starstream_ledger::client::runtime::UtxoCtx;
 use starstream_ledger::client::runtime::{Client, Ctx, call_coordination_script, compile_contract};
 use starstream_ledger::{
     APPLICATION_WASM, CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest,
+    parse_digest,
 };
 use starstream_runtime::{ScriptValueType, Utxo};
 use tokio::fs;
@@ -228,7 +229,7 @@ enum ScriptCommand {
         #[arg(long, default_value_t = 0)]
         cardano_current_slot: i64,
 
-        /// Digest of the published contract, either as multibase multihash or `sha256:HEX`.
+        /// Digest of the published contract, as base32-lower multibase multihash.
         #[arg(value_parser = parse_digest)]
         digest: [u8; 32],
 
@@ -236,7 +237,7 @@ enum ScriptCommand {
         script: Box<str>,
 
         /// Script arguments. UTXO parameters are given as `[TRANSACTION]:INDEX` input
-        /// references, where `TRANSACTION` is a digest as multibase multihash or `sha256:HEX`
+        /// references, where `TRANSACTION` is a digest as base32-lower multibase multihash
         /// and an empty `TRANSACTION` refers to the genesis block.
         /// All other parameters are WAVE-encoded.
         args: Vec<Box<str>>,
@@ -287,7 +288,7 @@ enum NetworkCommand {
 enum TransactionCommand {
     /// Get a transaction from the ledger.
     Get {
-        /// Digest of the transaction, either as multibase multihash or `sha256:HEX`.
+        /// Digest of the transaction, as base32-lower multibase multihash.
         #[arg(value_parser = parse_digest)]
         digest: [u8; 32],
     },
@@ -300,8 +301,8 @@ enum TransactionCommand {
 
 #[derive(Debug, clap::Args)]
 struct UtxoArgs {
-    /// Digest of the transaction that produced the UTXO, either as multibase multihash
-    /// or `sha256:HEX`, defaults to the genesis block.
+    /// Digest of the transaction that produced the UTXO, as base32-lower multibase
+    /// multihash, defaults to the genesis block.
     #[arg(long, value_name = "DIGEST", value_parser = parse_digest)]
     transaction: Option<[u8; 32]>,
 
@@ -382,17 +383,6 @@ async fn read_signing_key(path: &Path) -> anyhow::Result<SigningKey> {
     let mut buf = Zeroizing::new([0u8; 32]);
     hex::decode_to_slice(key.trim(), &mut *buf).context("key hex is not valid")?;
     Ok(SigningKey::from_bytes(&buf))
-}
-
-fn parse_digest(s: &str) -> anyhow::Result<[u8; 32]> {
-    if let Some(hex) = s.strip_prefix("sha256:") {
-        let mut buf = [0u8; 32];
-        hex::decode_to_slice(hex, &mut buf).context("sha256 digest hex is not valid")?;
-        return Ok(buf);
-    }
-    let digest =
-        starstream_ledger::parse_digest(s).context("digest is not a valid multibase multihash")?;
-    Ok(digest)
 }
 
 fn parse_input(s: &str) -> anyhow::Result<TransactionInput> {

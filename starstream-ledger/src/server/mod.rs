@@ -232,7 +232,7 @@ impl Ledger {
                 continue;
             }
             let digest = parse_digest(external_id).with_context(|| {
-                format!("failed to parse `external-id` `{external_id}` as multibase multihash")
+                format!("failed to parse `external-id` `{external_id}` as a digest")
             })?;
             let wasm = {
                 let contracts = self.contracts.read().await;

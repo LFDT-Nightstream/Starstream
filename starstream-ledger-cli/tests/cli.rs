@@ -241,14 +241,14 @@ async fn cli() {
         &account_file.path().to_string_lossy(),
         "--output-transaction",
         &tx_file.path().to_string_lossy(),
-        &format!("sha256:{}", hex::encode(Sha256::digest(&*SCORE_WASM))),
+        &encode_digest(&Sha256::digest(&*SCORE_WASM).into()),
         "example",
     ])
     .await
     .unwrap();
     assert_eq!(stdout, b"()\n");
     let tx = fs::read(&tx_file).await.unwrap();
-    let tx_digest = format!("sha256:{}", hex::encode(Sha256::digest(&tx)));
+    let tx_digest = encode_digest(&Sha256::digest(&tx).into());
     let tx = assert_score_transaction(&tx, score_digest);
     assert_eq!(
         tx.nonces,
@@ -344,10 +344,7 @@ interface utxo {
         "script",
         "call",
         "--simulate",
-        &format!(
-            "sha256:{}",
-            hex::encode(Sha256::digest(&*REQUIRE_HASH_PREIMAGE_WASM))
-        ),
+        &encode_digest(&Sha256::digest(&*REQUIRE_HASH_PREIMAGE_WASM).into()),
         "--import",
         &require_hash_preimage_wasm.path().to_string_lossy(),
         "create-hash",

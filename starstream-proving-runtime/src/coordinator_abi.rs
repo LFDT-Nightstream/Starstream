@@ -18,6 +18,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use sha2::{Digest, Sha256};
+use starstream_types::parse_digest;
 use wasm_encoder::Encode;
 use wit_parser::abi::AbiVariant;
 use wit_parser::{Function, Resolve, Type, TypeDefKind, WorldItem};
@@ -52,24 +53,8 @@ fn error(message: impl Into<String>) -> TemplateBuildError {
     }
 }
 
-/// Decode the compiler/CLI's hex digest or the ledger's multibase multihash.
-/// Encoding choices never become part of the script identity.
 pub(super) fn decode_contract_digest(id: &str) -> Result<[u8; 32], TemplateBuildError> {
-    if id.len() == 64 && id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        let mut digest = [0; 32];
-        for (i, byte) in digest.iter_mut().enumerate() {
-            *byte = u8::from_str_radix(&id[i * 2..i * 2 + 2], 16).unwrap();
-        }
-        return Ok(digest);
-    }
-    let (_, bytes) =
-        multibase::decode(id).map_err(|e| error(format!("invalid script contract digest: {e}")))?;
-    let hash = multihash::Multihash::<32>::from_bytes(&bytes)
-        .map_err(|e| error(format!("invalid script contract multihash: {e}")))?;
-    if hash.code() != 0x12 || hash.size() != 32 {
-        return Err(error("script contract digest must be SHA-256 (32 bytes)"));
-    }
-    Ok(hash.digest().try_into().unwrap())
+    parse_digest(id).map_err(|e| error(format!("invalid script contract digest: {e}")))
 }
 
 impl CoordinatorAbis {
@@ -402,25 +387,21 @@ mod tests {
     }
 
     #[test]
-    fn identity_is_independent_of_contract_digest_encoding() {
+    fn decodes_only_canonical_contract_digests() {
+        use starstream_types::encode_digest;
+
         let digest = [0xab; 32];
-        let declaration = "export foo: func(x: s64) -> s64;";
-        let expected = script_for_digest(&digest, declaration, Signature::ByValue).unwrap();
+        assert_eq!(
+            decode_contract_digest(&encode_digest(&digest)).unwrap(),
+            digest
+        );
         let hash = multihash::Multihash::<32>::wrap(0x12, &digest).unwrap();
-        let encodings = [
+        for id in [
             "ab".repeat(32),
-            "AB".repeat(32),
-            multibase::encode(multibase::Base::Base32Lower, hash.to_bytes()),
             multibase::encode(multibase::Base::Base32Upper, hash.to_bytes()),
             multibase::encode(multibase::Base::Base58Btc, hash.to_bytes()),
-        ];
-        for id in encodings {
-            let decoded = decode_contract_digest(&id).unwrap();
-            assert_eq!(decoded, digest);
-            assert_eq!(
-                script_for_digest(&decoded, declaration, Signature::Scalar).unwrap(),
-                expected,
-            );
+        ] {
+            assert!(decode_contract_digest(&id).is_err());
         }
     }
 
