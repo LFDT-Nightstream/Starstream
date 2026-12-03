@@ -52,8 +52,8 @@ function Port({ utxo, at }: { utxo: UtxoInfo; at: Point }) {
 }
 
 /**
- * Flow of the ledger: a row per block, after one for the genesis outputs,
- * with each UTXO linked to the input of the transaction spending it.
+ * Flow of the ledger: a row per block, with each UTXO linked to the input of
+ * the transaction spending it.
  */
 export function Graph({
   state,
@@ -272,22 +272,6 @@ export function Graph({
     y += height + GAP_Y;
   };
 
-  const genesis = byTransaction.get("") ?? [];
-  if (genesis.length) {
-    block("Genesis", { kind: "block", height: 0n }, [
-      (x, y) =>
-        card(
-          x,
-          y,
-          "genesis outputs",
-          "Outputs of the genesis block",
-          { kind: "block", height: 0n },
-          [],
-          genesis,
-          styles.genesis,
-        ),
-    ]);
-  }
   state.blocks.forEach(({ height, envelopes }) =>
     block(
       `Block ${height}`,
@@ -324,7 +308,7 @@ export function Graph({
         <g>{paths}</g>
         <g>{nodes}</g>
       </svg>
-      {!blocks && !genesis.length ? (
+      {!blocks ? (
         <p className={styles.graphEmpty}>
           <span>
             The ledger is empty. Drop a Starstream source (<code>.star</code>)

@@ -196,11 +196,6 @@
   position: relative;
 }
 .graphEmpty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin: 0;
   padding: 16px;
   color: var(--ledger-muted);
@@ -233,10 +228,6 @@
   fill: var(--ifm-background-surface-color);
   stroke: var(--ledger-tx);
   stroke-width: 1.5;
-}
-.genesis rect {
-  stroke: var(--ledger-muted);
-  stroke-dasharray: 4 3;
 }
 .cardTitle {
   font-weight: 600;
@@ -588,13 +579,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.85rem;
 }
 .advanced {
   margin-top: 20px;

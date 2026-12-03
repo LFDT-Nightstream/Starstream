@@ -64,8 +64,6 @@ function Explorer() {
   const [info, setInfo] = useState<NodeInfo>();
   const [explorer, setExplorer] = useState<ExplorerMessage>();
   const [files, setFiles] = useState<string[]>([]);
-  const [revisions, setRevisions] = useState<Record<string, number>>({});
-  const [libraries, setLibraries] = useState<string[]>([]);
   const [selection, setSelection] = useState<Selection>();
   const [panel, setPanel] = useState<Panel>("details");
   const [terminal, setTerminal] = useState(false);
@@ -74,7 +72,6 @@ function Explorer() {
   const [publishing, setPublishing] = useState(false);
   const [funding, setFunding] = useState(false);
   const [error, setError] = useState<string>();
-  const [preset, setPreset] = useState<Partial<NodeConfig>>();
   const [ledgerPath, setLedgerPath] = useState<string>();
   const replies = useRef(
     new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>(),
@@ -147,8 +144,6 @@ function Explorer() {
           return;
         case "files":
           setFiles(data.paths);
-          setRevisions(data.revisions);
-          setLibraries(data.libraries);
           return;
         case "reply": {
           const reply = replies.current.get(data.id);
@@ -357,7 +352,7 @@ function Explorer() {
           onClick={() => setPanel("node")}
         >
           {info?.running
-            ? `${info.remote ? new URL(info.url).host : "in-browser"} · ${info.network} · block ${state ? String(state.height) : "…"}`
+            ? `${info.remote ? new URL(info.url).host : "in-browser"} · ${info.network} · height ${state ? String(state.height) : "…"}`
             : info?.error
               ? "failed"
               : info
@@ -529,24 +524,16 @@ function Explorer() {
                 published={explorer?.published ?? {}}
                 call={call}
                 perform={perform}
-                onGenesis={(genesisContract, genesisScript) => {
-                  setPreset({ genesisContract, genesisScript });
-                  setPanel("node");
-                }}
                 onSelect={select}
               />
             ) : null}
             <div hidden={panel !== "node"}>
               <NodeSettings
                 info={info}
-                preset={preset}
-                files={files.filter((path) => !libraries.includes(path))}
-                revisions={revisions}
-                call={call}
-                onStart={(config: NodeConfig) => {
-                  setPreset(undefined);
-                  post(worker, { type: "start", config });
-                }}
+                files={files}
+                onStart={(config: NodeConfig) =>
+                  post(worker, { type: "start", config })
+                }
                 onStop={() => post(worker, { type: "stop" })}
                 onConnect={(url) => post(worker, { type: "connect", url })}
                 onDownload={(path) => post(worker, { type: "download", path })}

@@ -9,6 +9,7 @@ use anyhow::{Context as _, bail};
 use bytes::{Bytes, BytesMut};
 use coset::{CoseSign1Builder, HeaderBuilder, TaggedCborSerializable as _, iana};
 use ed25519_dalek::Signer as _;
+use futures::stream;
 use http::header::{
     ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS, ACCESS_CONTROL_ALLOW_ORIGIN,
     ACCESS_CONTROL_MAX_AGE, ACCESS_CONTROL_REQUEST_HEADERS, ACCESS_CONTROL_REQUEST_METHOD, ALLOW,
@@ -28,14 +29,13 @@ use starstream_ledger::client::{build_fund_envelope, build_publish_envelope};
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
-    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Message, Transaction,
-    TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
+    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Fund, Message,
+    Transaction, TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::codec::Encoder as _;
 use wasmtime::Store;
 use wasmtime::component::{Component, Type, Val};
-use wasmtime_wizer::WasmtimeWizerComponent;
 use wrpc::wasmtime::ValEncoder;
 use wrpc::{FrameEncoder, FrameRef, HeaderEncoder, HeaderRef};
 
@@ -100,9 +100,7 @@ async fn http() {
     starstream_ledger::configure_wasmtime(&mut engine_config);
     let engine = wasmtime::Engine::new(&engine_config).unwrap();
 
-    let wizer = wasmtime_wizer::Wizer::new();
-    let (wizer_cx, score) = wizer.instrument_component(&SCORE_WASM).unwrap();
-    let score = Component::from_binary(&engine, &score)
+    let score = Component::from_binary(&engine, &SCORE_WASM)
         .map_err(anyhow::Error::from)
         .unwrap();
     let score = starstream_runtime::Contract::new(
@@ -125,7 +123,6 @@ async fn http() {
     let [score_progress_utxo] = outputs.as_slice() else {
         panic!("invalid outputs: {outputs:?}")
     };
-    let score_progress_utxo_instance = score_progress_utxo.instance();
     let score_progress_utxo_storage = score_progress_utxo
         .storage(score_progress_utxo_storage_export)
         .call_get(&mut store)
@@ -140,40 +137,6 @@ async fn http() {
         &mut score_progress_utxo_storage_buf,
     )
     .unwrap();
-    let score_progress_utxo = wizer
-        .snapshot_component(
-            &wizer_cx,
-            &mut WasmtimeWizerComponent {
-                store: &mut store,
-                instance: score_progress_utxo_instance,
-            },
-        )
-        .await
-        .unwrap();
-    let score_progress_genesis_utxo = TransactionOutput {
-        contract: *SCORE_WASM_DIGEST,
-        instance: "score-progress".into(),
-        methods: SCORE_EXAMPLE_METHODS.clone(),
-        storage: score_progress_utxo_storage_buf.to_vec().into(),
-        state: starstream_ledger::runtime::parse_state(&score_progress_utxo)
-            .collect::<Result<_, _>>()
-            .unwrap(),
-        input: None,
-        coroutine: CoroutineId {
-            seed: coroutine_seed(&BTreeMap::default()),
-            index: 0,
-        },
-    };
-    let genesis = [
-        score_progress_genesis_utxo.clone(),
-        TransactionOutput {
-            coroutine: CoroutineId {
-                index: 1,
-                ..score_progress_genesis_utxo.coroutine
-            },
-            ..score_progress_genesis_utxo
-        },
-    ];
 
     let mut engine_config = wasmtime::Config::default();
     starstream_ledger::server::configure_wasmtime(&mut engine_config);
@@ -185,9 +148,11 @@ async fn http() {
         false,
         NETWORK,
         ADMIN.verifying_key(),
-        genesis.clone(),
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await
+    .unwrap();
     let ledger = Arc::new(ledger);
     let (lis, addr) = bind_tcp_listener().await.unwrap();
     let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
@@ -344,9 +309,6 @@ async fn http() {
     let block = client.get_block(1).await.unwrap();
     assert_eq!(block, None);
 
-    let outputs = client.get_genesis().await.unwrap();
-    assert_eq!(outputs, genesis);
-
     let score_publish_envelope = build_publish_envelope(
         ADMIN.clone(),
         NETWORK,
@@ -428,7 +390,7 @@ async fn http() {
         },
     )
     .unwrap();
-    let block = client.get_block(1).await.unwrap();
+    let block = client.get_block(0).await.unwrap();
     assert_eq!(block, Some(vec![Bytes::from(fund_envelope)]));
 
     let req = build_fund_request(
@@ -551,9 +513,9 @@ async fn http() {
         .unwrap();
     assert_eq!(nonce, Some(2));
 
-    let block = client.get_block(3).await.unwrap();
+    let block = client.get_block(2).await.unwrap();
     assert_eq!(block, Some(vec![Bytes::from(score_publish_envelope)]));
-    let block = client.get_block(4).await.unwrap();
+    let block = client.get_block(3).await.unwrap();
     assert_eq!(block, None);
 
     let score_contract = compile_contract(
@@ -636,13 +598,23 @@ async fn http() {
         )
     );
 
-    let err = client
+    let setup_outputs = [
+        outputs[0].clone(),
+        TransactionOutput {
+            coroutine: CoroutineId {
+                index: 1,
+                ..outputs[0].coroutine
+            },
+            ..outputs[0].clone()
+        },
+    ];
+    let setup = client
         .transact(
             ADMIN.clone(),
             NETWORK,
             Transaction {
-                inputs: vec![TransactionInput::genesis(0), TransactionInput::genesis(0)],
-                outputs: outputs.clone(),
+                inputs: Vec::default(),
+                outputs: setup_outputs.to_vec(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
                 proof: proof.clone(),
@@ -650,16 +622,44 @@ async fn http() {
             },
         )
         .await
+        .unwrap();
+    let height = client.block_height().await.unwrap();
+    assert_eq!(height, 4);
+
+    let err = client
+        .transact(
+            ADMIN.clone(),
+            NETWORK,
+            Transaction {
+                inputs: vec![
+                    TransactionInput::new(setup, 0),
+                    TransactionInput::new(setup, 0),
+                ],
+                outputs: outputs.clone(),
+                events: events.clone(),
+                required_signers: required_signers.clone(),
+                proof: proof.clone(),
+                nonces: admin_nonce(4),
+            },
+        )
+        .await
         .expect_err("duplicate inputs must be rejected");
     assert_eq!(err.to_string(), "duplicate input");
 
+    let outputs = vec![TransactionOutput {
+        coroutine: CoroutineId {
+            seed: coroutine_seed(&admin_nonce(4)),
+            index: 0,
+        },
+        ..outputs[0].clone()
+    }];
     let tx = Transaction {
-        inputs: vec![TransactionInput::genesis(0)],
+        inputs: vec![TransactionInput::new(setup, 0)],
         outputs: outputs.clone(),
         events,
         required_signers,
         proof,
-        nonces: admin_nonce(3),
+        nonces: admin_nonce(4),
     };
     let tx_cbor = minicbor::to_vec(&tx).unwrap();
     let tx_digest: [u8; 32] = Sha256::digest(&tx_cbor).into();
@@ -669,11 +669,11 @@ async fn http() {
         .unwrap();
     assert_eq!(digest, tx_digest);
     let height = client.block_height().await.unwrap();
-    assert_eq!(height, 4);
+    assert_eq!(height, 5);
     let got = client.get_transaction(tx_digest).await.unwrap();
     assert_eq!(got.unwrap(), tx);
     let tip = client
-        .get_coroutine_tip(genesis[0].coroutine)
+        .get_coroutine_tip(setup_outputs[0].coroutine)
         .await
         .unwrap();
     assert_eq!(tip, None);
@@ -734,7 +734,7 @@ async fn http() {
     assert_eq!(
         err.to_string(),
         format!(
-            "nonce of `{}` must be higher than 3, got 3",
+            "nonce of `{}` must be higher than 4, got 4",
             hex::encode(ADMIN.verifying_key().as_bytes())
         )
     );
@@ -745,7 +745,7 @@ async fn http() {
             NETWORK,
             Transaction {
                 outputs: Vec::default(),
-                nonces: admin_nonce(4),
+                nonces: admin_nonce(5),
                 ..tx
             },
         )
@@ -766,9 +766,9 @@ async fn http() {
     assert_eq!(body, include_str!("../wit/ledger.wit"));
 
     let rx = client
-        .call_utxo_method(&TransactionInput::genesis(1), "get-chips", &[])
+        .call_utxo_method(&TransactionInput::new(setup, 1), "get-chips", &[])
         .await
-        .expect("genesis output must remain callable");
+        .expect("unspent output must remain callable");
     assert_eq!(rx, [42].as_slice());
 
     let rx = client
@@ -778,11 +778,11 @@ async fn http() {
     assert_eq!(rx, [42].as_slice());
 
     let mut tx = Transaction {
-        inputs: vec![TransactionInput::genesis(1)],
+        inputs: vec![TransactionInput::new(setup, 1)],
         outputs,
         events: Vec::default(),
         proof: Box::default(),
-        nonces: admin_nonce(4),
+        nonces: admin_nonce(5),
         required_signers: Default::default(),
     };
     for output in &mut tx.outputs {
@@ -798,7 +798,7 @@ async fn http() {
     );
     for output in &mut tx.outputs {
         output.input = Some(0);
-        output.coroutine = genesis[1].coroutine;
+        output.coroutine = setup_outputs[1].coroutine;
     }
     let mut moved = tx.clone();
     for output in &mut moved.outputs {
@@ -825,7 +825,7 @@ async fn http() {
     let got = client.get_transaction(tx_digest).await.unwrap();
     assert_eq!(got.unwrap(), tx);
     let tip = client
-        .get_coroutine_tip(genesis[1].coroutine)
+        .get_coroutine_tip(setup_outputs[1].coroutine)
         .await
         .unwrap();
     assert_eq!(tip, Some(TransactionInput::new(tx_digest, 0)));
@@ -862,9 +862,11 @@ async fn serve() -> (
         false,
         NETWORK,
         ADMIN.verifying_key(),
-        [],
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await
+    .unwrap();
     let ledger = Arc::new(ledger);
     let (lis, addr) = bind_tcp_listener().await.unwrap();
     let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
@@ -983,6 +985,80 @@ script fn create() {
 }
 
 #[tokio::test]
+async fn initial_envelopes() {
+    let mut engine_config = wasmtime::Config::default();
+    starstream_ledger::server::configure_wasmtime(&mut engine_config);
+    let engine = wasmtime::Engine::new(&engine_config).unwrap();
+    let new = async |blocks: Vec<Vec<Bytes>>| {
+        Ledger::new(
+            engine.clone(),
+            128,
+            1_000_000,
+            false,
+            NETWORK,
+            ADMIN.verifying_key(),
+            stream::iter(blocks.into_iter().map(Ok)),
+            CardanoCtx::default(),
+        )
+        .await
+    };
+    let fund = |nonce, amount| {
+        let envelope = build_fund_envelope(
+            ADMIN.clone(),
+            NETWORK,
+            Fund {
+                nonce,
+                account: ADMIN.verifying_key().to_bytes(),
+                amount,
+            },
+        )
+        .unwrap();
+        Bytes::from(envelope)
+    };
+
+    let first = fund(1, 1);
+    let Err(err) = new(vec![vec![first.clone(), first.clone()]]).await else {
+        panic!("a rejected envelope must be rejected")
+    };
+    assert_eq!(
+        format!("{err:#}"),
+        "failed to admit envelope 1 of block 0: nonce must be higher than 1, got 1"
+    );
+
+    let second = fund(2, 2);
+    let third = fund(3, 3);
+    let Ok(ledger) = new(vec![
+        vec![first.clone(), second.clone()],
+        vec![third.clone()],
+    ])
+    .await
+    else {
+        panic!("valid envelopes must be admitted")
+    };
+    let ledger = Arc::new(ledger);
+    let (lis, addr) = bind_tcp_listener().await.unwrap();
+    let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
+    let ledger = tokio::spawn(ledger);
+    let http = hyper_util::client::legacy::Client::builder(TokioExecutor::new());
+    let api_base = Uri::from_str(&format!("http://{addr}")).unwrap();
+    let client = ClientBuilder::from_hyper(http, HttpConnector::new(), api_base).build();
+    let height = client.block_height().await.unwrap();
+    assert_eq!(height, 2);
+    let block = client.get_block(0).await.unwrap();
+    assert_eq!(block, Some(vec![first, second]));
+    let block = client.get_block(1).await.unwrap();
+    assert_eq!(block, Some(vec![third]));
+    let balance = client
+        .get_account_balance(&ADMIN.verifying_key())
+        .await
+        .unwrap();
+    assert_eq!(balance, Some(6));
+
+    shutdown.notify_one();
+    ledger.await.expect("ledger task panicked")
+}
+
+#[tokio::test]
 async fn stalled_connections_are_closed() {
     let mut engine_config = wasmtime::Config::default();
     starstream_ledger::server::configure_wasmtime(&mut engine_config);
@@ -994,9 +1070,11 @@ async fn stalled_connections_are_closed() {
         false,
         NETWORK,
         ADMIN.verifying_key(),
-        [],
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await
+    .unwrap();
     let ledger = Arc::new(ledger);
     let (lis, addr) = bind_tcp_listener().await.unwrap();
     let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_millis(100));

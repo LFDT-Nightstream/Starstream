@@ -42,15 +42,13 @@ export function utxoId({
 }
 
 export function utxoLabel(utxo: { transaction: string; index: number }) {
-  return utxo.transaction
-    ? `${digest(utxo.transaction)}:${utxo.index}`
-    : `genesis:${utxo.index}`;
+  return `${digest(utxo.transaction)}:${utxo.index}`;
 }
 
 /** The input spending `utxo`. */
 export function input({ transaction, index }: UtxoRef): TransactionInput {
   return {
-    transaction: transaction ? parseDigest(transaction) : undefined,
+    transaction: parseDigest(transaction),
     index,
   };
 }

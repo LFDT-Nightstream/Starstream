@@ -1,17 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_CONFIG, type NodeConfig } from "../../ledger-config";
-import type { Func, NodeInfo } from "../../ledger.worker";
-import type { Call } from "./Details";
+import type { NodeInfo } from "../../ledger.worker";
 import styles from "./styles.module.css";
-import {
-  genesisCallable,
-  initialDrafts,
-  ParamFields,
-  signature,
-  toArgs,
-  toWave,
-  type Draft,
-} from "./ValueInput";
 
 function Copyable({ label, value }: { label: string; value?: string }) {
   return (
@@ -54,30 +44,17 @@ function TextField({
   );
 }
 
-/** Coordination scripts of the component at a path, as loaded. */
-type Scripts = { path: string; imports: string; revision: string } & (
-  { funcs: Func[]; error?: undefined } | { funcs?: undefined; error: string }
-);
-
 /** Status and configuration of the ledger the page is connected to. */
 export function NodeSettings({
   info,
-  preset,
   files,
-  revisions,
-  call,
   onStart,
   onStop,
   onConnect,
   onDownload,
 }: {
   info: NodeInfo | undefined;
-  /** Changes to the configuration to suggest. */
-  preset: Partial<NodeConfig> | undefined;
   files: string[];
-  /** Revision of each file, which changes whenever the file does. */
-  revisions: Record<string, number>;
-  call: Call;
   onStart: (config: NodeConfig) => void;
   onStop: () => void;
   onConnect: (url: string) => void;
@@ -88,9 +65,6 @@ export function NodeSettings({
   const [config, setConfig] = useState<NodeConfig>(
     info?.config ?? DEFAULT_CONFIG,
   );
-  const [scripts, setScripts] = useState<Scripts>();
-  const [form, setForm] = useState<{ func: Func; drafts: Draft[] }>();
-  const [invalid, setInvalid] = useState<string>();
   useEffect(() => {
     if (info?.running && !info.error) {
       setRemote(info.remote);
@@ -101,94 +75,9 @@ export function NodeSettings({
       }
     }
   }, [info]);
-  useEffect(() => {
-    if (preset) {
-      setRemote(false);
-      setConfig((config) => ({ ...config, ...preset }));
-    }
-  }, [preset]);
-  const contract = config.genesisContract;
-  const wasm = files.filter((path) => path.endsWith(".wasm"));
-  const imports = JSON.stringify(
-    config.imports.filter((path) => wasm.includes(path)),
-  );
-  const revision = JSON.stringify(
-    [contract, ...(JSON.parse(imports) as string[])].map(
-      (path) => revisions[path],
-    ),
-  );
-  useEffect(() => {
-    if (!contract) {
-      setScripts(undefined);
-      return;
-    }
-    let current = true;
-    call({
-      op: "fileScripts",
-      path: contract,
-      imports: JSON.parse(imports) as string[],
-    }).then(
-      (funcs) =>
-        current &&
-        setScripts({
-          path: contract,
-          imports,
-          revision,
-          funcs: (funcs as Func[]).filter(genesisCallable),
-        }),
-      (err: unknown) =>
-        current &&
-        setScripts({
-          path: contract,
-          imports,
-          revision,
-          error: err instanceof Error ? err.message : String(err),
-        }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [call, contract, imports, revision]);
-  const loaded =
-    scripts?.path === contract &&
-    scripts.imports === imports &&
-    scripts.revision === revision;
-  const func = loaded
-    ? scripts.funcs?.find(({ name }) => name === config.genesisScript)
-    : undefined;
-  const drafts = func
-    ? form?.func === func
-      ? form.drafts
-      : initialDrafts(func)
-    : [];
-  const set =
-    (key: keyof Omit<NodeConfig, "imports" | "genesisArgs">) =>
-    (value: string) =>
-      setConfig((config) => ({ ...config, [key]: value }));
+  const set = (key: keyof NodeConfig) => (value: string) =>
+    setConfig((config) => ({ ...config, [key]: value }));
   const running = info?.running ?? false;
-
-  const start = () => {
-    setInvalid(undefined);
-    let genesisArgs: string[] = [];
-    if (contract) {
-      if (!func) {
-        setInvalid("choose the genesis script to run");
-        return;
-      }
-      try {
-        const args = toArgs(func, drafts);
-        genesisArgs = func.params.map(({ ty }, i) => toWave(ty, args[i]));
-      } catch (err) {
-        setInvalid((err as Error).message);
-        return;
-      }
-    }
-    onStart({
-      ...config,
-      imports: config.imports.filter((path) => wasm.includes(path)),
-      genesisArgs,
-    });
-  };
 
   return (
     <div>
@@ -253,7 +142,7 @@ export function NodeSettings({
               <button
                 className="button button--sm button--primary"
                 disabled={!info}
-                onClick={start}
+                onClick={() => onStart(config)}
               >
                 {running && !info?.remote ? "Restart" : "Start"}
               </button>
@@ -272,101 +161,10 @@ export function NodeSettings({
                 Download admin key
               </button>
             </div>
-            {invalid ? (
-              <div className="alert alert--danger margin-top--sm">
-                {invalid}
-              </div>
-            ) : null}
             <p className={styles.hint}>
               Starting the node starts a new, empty ledger. Pages of this site
               in this browser reach it at its URL while this page is open.
             </p>
-          </div>
-
-          <h4 className={styles.sectionTitle}>Genesis</h4>
-          <div className={styles.section}>
-            <Field label="Contract">
-              <select
-                value={contract}
-                onChange={(e) =>
-                  setConfig((config) => ({
-                    ...config,
-                    genesisContract: e.target.value,
-                    genesisScript: "",
-                  }))
-                }
-              >
-                <option value="">none, start without UTXOs</option>
-                {wasm.map((path) => (
-                  <option key={path}>{path}</option>
-                ))}
-              </select>
-            </Field>
-            {contract ? (
-              !loaded ? (
-                <p className={styles.hint}>loading…</p>
-              ) : scripts.error !== undefined ? (
-                <p className={styles.error}>{scripts.error}</p>
-              ) : scripts.funcs.length === 0 ? (
-                <p className={styles.hint}>
-                  No coordination script of <code>{contract}</code> can run at
-                  genesis, which runs only scripts taking no UTXOs, as none
-                  exist yet, and no parameters this page does not support.
-                </p>
-              ) : (
-                <>
-                  <Field label="Coordination script">
-                    <select
-                      value={config.genesisScript}
-                      onChange={(e) => set("genesisScript")(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        choose a script
-                      </option>
-                      {scripts.funcs.map((func) => (
-                        <option key={func.name} value={func.name}>
-                          {signature(func)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  {func ? (
-                    <div className={styles.invoke}>
-                      <ParamFields
-                        func={func}
-                        utxos={[]}
-                        drafts={drafts}
-                        onChange={(drafts) => setForm({ func, drafts })}
-                      />
-                    </div>
-                  ) : null}
-                </>
-              )
-            ) : null}
-            {wasm.length > (contract ? 1 : 0) ? (
-              <fieldset className={styles.field}>
-                <span>Other contracts to import</span>
-                {wasm
-                  .filter((path) => path !== contract)
-                  .map((path) => (
-                    <label key={path} className={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={config.imports.includes(path)}
-                        onChange={(e) =>
-                          setConfig((config) => ({
-                            ...config,
-                            imports: e.target.checked
-                              ? [...config.imports, path]
-                              : config.imports.filter((p) => p !== path),
-                          }))
-                        }
-                      />
-                      {path}
-                    </label>
-                  ))}
-              </fieldset>
-            ) : null}
           </div>
 
           <details className={styles.advanced}>

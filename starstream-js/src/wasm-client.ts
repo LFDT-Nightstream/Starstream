@@ -213,8 +213,7 @@ export interface CoordinationScriptOptions {
   /**
    * Ed25519 public key of the signer whose nonce the transaction carries,
    * which determines the IDs of the coroutines it creates. Without it, the
-   * transaction carries no nonces, its coroutines get the IDs of genesis
-   * coroutines, and it cannot be submitted.
+   * transaction carries no nonces and cannot be submitted.
    */
   signer?: Uint8Array;
   /**

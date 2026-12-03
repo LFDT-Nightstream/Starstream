@@ -70,7 +70,6 @@ export type LedgerCall =
       signer: Signer;
     }
   | { op: "scripts"; contract: string }
-  | { op: "fileScripts"; path: string; imports: string[] }
   | { op: "utxoMethods"; contract: string; instance: string }
   | {
       op: "utxo";
@@ -127,10 +126,6 @@ export type LedgerWorkerResponse =
   | {
       type: "files";
       paths: string[];
-      /** Revision of each file, which changes whenever the file does. */
-      revisions: Record<string, number>;
-      /** Paths of the Wasm libraries sources were published with. */
-      libraries: string[];
     }
   | { type: "reply"; id: number; result?: unknown; error?: string };
 
@@ -170,11 +165,6 @@ function errorMessage(err: unknown): string {
 // Files
 
 const root = new Directory([]);
-/**
- * Wasm libraries sources were published with, by path, with the data written
- * then, so that they stop being ones once overwritten.
- */
-const libraries = new Map<string, Uint8Array>();
 
 /** Components of `path` from the root, which has no parent. */
 function names(path: string): string[] {
@@ -253,41 +243,17 @@ function files(dir = root, prefix = ""): [string, Uint8Array][] {
     });
 }
 
-/** Files as last sent, by path, with their revision. */
-let sent = new Map<string, { data: Uint8Array; revision: number }>();
-let revision = 0;
-
 function sendFiles(): void {
   const all = files();
   const current = new Map(all);
-  for (const [path, data] of libraries) {
-    if (current.get(path) !== data) {
-      libraries.delete(path);
-    }
-  }
   for (const [contract, { path, data }] of published) {
     if (current.get(path) !== data) {
       published.delete(contract);
     }
   }
-  sent = new Map(
-    all.map(([path, data]) => {
-      const file = sent.get(path);
-      return [
-        path,
-        file?.data === data ? file : { data, revision: ++revision },
-      ] as const;
-    }),
-  );
   send({
     type: "files",
     paths: all.map(([path]) => path),
-    revisions: Object.fromEntries(
-      [...sent].map(([path, { revision }]) => [path, revision]),
-    ),
-    libraries: all
-      .filter(([path]) => libraries.has(path))
-      .map(([path]) => path),
   });
 }
 
@@ -447,27 +413,12 @@ async function connectRemote(url: string): Promise<void> {
 async function startNode(config: NodeConfig): Promise<void> {
   try {
     const admin = await adminKey();
-    const imports = config.imports.map(readFile);
-    const scripts = [];
-    if (config.genesisContract) {
-      const wasm = readFile(config.genesisContract);
-      if (!config.imports.includes(config.genesisContract)) {
-        imports.push(wasm);
-      }
-      scripts.push({
-        contract: await digest(wasm),
-        script: config.genesisScript,
-        args: config.genesisArgs,
-      });
-    }
     const fuel = optional(config.fuel, (s) => integer(s, "fuel", 64));
     const next = await WasmLedger.start(
       await loadModule(starstreamLedgerWasm),
       {
         network: config.network.trim() || "dev",
         admin,
-        genesis: { scripts },
-        imports,
         fuel,
         maxRequests: optional(config.maxRequests, (s) =>
           Number(integer(s, "maximum requests", 32)),
@@ -810,16 +761,6 @@ async function offline<T>(f: (client: WasmClient) => T): Promise<Awaited<T>> {
   }
 }
 
-async function describe(
-  wasm: Uint8Array,
-  imports: Uint8Array[],
-): Promise<Func[]> {
-  const scripts = await offline((client) =>
-    client.getContractCoordinationScripts(wasm, imports),
-  );
-  return scripts.map(func);
-}
-
 function secretKey(path: string): Uint8Array {
   const file = lookup(path);
   if (!(file instanceof File)) {
@@ -946,9 +887,6 @@ async function publish(
   for (const { path, data } of named) {
     const at = written.get(path)!;
     writeFile(at, data);
-    if (imported.has(path) && path.endsWith(".wasm")) {
-      libraries.set(at, readFile(at));
-    }
   }
   sendFiles();
   const digests = [];
@@ -1040,8 +978,6 @@ async function perform(call: LedgerCall): Promise<unknown> {
       );
       return scripts.map(func);
     }
-    case "fileScripts":
-      return describe(readFile(call.path), call.imports.map(readFile));
     case "utxoMethods": {
       const methods = await running().client.getUtxoMethods(
         parseDigest(call.contract),

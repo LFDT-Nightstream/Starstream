@@ -3904,7 +3904,6 @@ dependencies = [
  "toml",
  "tracing",
  "wasm-encoder 0.263.0",
- "wasm-wave",
  "wasmparser 0.263.0",
  "wasmprinter",
  "wasmtime",
@@ -3923,6 +3922,7 @@ dependencies = [
  "bytes",
  "clap",
  "ed25519-dalek",
+ "futures",
  "hex",
  "http",
  "http-body-util",
@@ -3959,14 +3959,15 @@ dependencies = [
  "bytes",
  "clap",
  "ed25519-dalek",
+ "futures",
  "hex",
  "sha2",
  "starstream-ledger",
  "tokio",
- "toml",
  "tracing",
  "tracing-subscriber",
  "wasmtime",
+ "wrpc",
 ]
 
 [[package]]

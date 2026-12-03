@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use anyhow::{Context as _, ensure};
 use ed25519_dalek::SigningKey;
+use futures::stream;
 use sha2::{Digest as _, Sha256};
 use starstream_ledger::client::build_publish_envelope;
 use starstream_ledger::server::Ledger;
@@ -113,9 +114,11 @@ async fn cli() {
         false,
         NETWORK,
         ADMIN.verifying_key(),
-        [],
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await
+    .unwrap();
     let ledger = Arc::new(ledger);
     let (lis, addr) = bind_tcp_listener().await.unwrap();
     let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
@@ -272,7 +275,6 @@ async fn cli() {
         &format!("http://{addr}"),
         "utxo",
         "wit",
-        "--transaction",
         &tx_digest,
         "0",
     ])
@@ -304,7 +306,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "get-chips",
@@ -318,7 +319,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "plus-chips",
