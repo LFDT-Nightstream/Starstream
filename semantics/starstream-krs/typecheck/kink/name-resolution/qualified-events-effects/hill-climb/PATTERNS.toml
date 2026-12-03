@@ -1,0 +1,62 @@
+[[pattern]]
+id = "qualified-emit-keeps-provider-event"
+programs = ["generated/qualified-emit.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # checkedDiscard(# typedEmitExpr(# declaredAbiEvent("defs.star", "Events", "Ping"), _:List), _:TypedBody)
+      ))
+    ), _:Map, _:List)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "qualified-raise-keeps-effect"
+programs = ["generated/qualified-raise.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedTail(# typedRaiseExpr(# effectOfAbi("events", "ask"), .List, _:ValueType))
+      ))
+    ), _:Map, _:List)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "qualified-handler-keeps-effect"
+programs = ["generated/qualified-handler.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedTryWith(_:TypedBody,
+          ListItem(# typedHandlerClause(# effectOfAbi("events", "ask"), .List, _:ValueType, _:TypedBody)),
+          _:TypedBody)
+      ))
+    ), _:Map, _:List)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+'''

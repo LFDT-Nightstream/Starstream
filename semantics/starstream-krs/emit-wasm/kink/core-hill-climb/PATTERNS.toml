@@ -1,0 +1,75 @@
+[[pattern]]
+id = "checked-add-invokes-overflow-guard"
+programs = ["generated/add-checked.toml"]
+pattern = '''
+<artifact> # coreEmitted ((module _:ModuleField
+  (func (export #token("\"add\"", "WasmString")) (param i64 i64) (result i64) local.get #token("0", "NatLit") local.get #token("1", "NatLit") call #token("0", "NatLit"))))
+</artifact>
+'''
+
+[[pattern]]
+id = "wrapping-add-needs-no-helper"
+programs = ["generated/add-wrapping.toml"]
+pattern = '''
+<artifact> # coreEmitted ((module
+  (func (export #token("\"add\"", "WasmString")) (param i64 i64) (result i64) local.get #token("0", "NatLit") local.get #token("1", "NatLit") i64.add)))
+</artifact>
+'''
+
+[[pattern]]
+id = "value-conditional-has-result-in-both-nested-branches"
+programs = ["generated/conditional-value.toml"]
+pattern = '''
+<artifact> # coreEmitted ((module _:ModuleField
+  (func (export #token("\"main\"", "WasmString")) (result i64) i32.const #token("0", "NatLit")
+    (if (result i64) (then i64.const #token("1", "NatLit"))
+      (else i32.const #token("1", "NatLit") (if (result i64) (then i64.const #token("2", "NatLit")) (else i64.const #token("3", "NatLit"))))))))
+</artifact>
+'''
+
+[[pattern]]
+id = "unit-branches-consume-each-discarded-value"
+programs = ["generated/conditional-unit.toml"]
+pattern = '''
+<artifact> # coreEmitted ((module _:ModuleField
+  (func (export #token("\"main\"", "WasmString")) i32.const #token("0", "NatLit")
+    (if (then i64.const #token("1", "NatLit") drop)
+      (else i32.const #token("1", "NatLit") (if (then i64.const #token("2", "NatLit") drop) (else i64.const #token("3", "NatLit") drop)))))))
+</artifact>
+'''
+
+[[pattern]]
+id = "neighboring-loop-body-is-refused"
+programs = ["generated/unsupported-loop-body.toml"]
+pattern = '''
+<artifact> # coreRefused ( "unsupported-core-body" ) </artifact>
+'''
+
+[[pattern]]
+id = "radix-local-carriers-and-slot-order"
+programs = ["generated/integer-radix.toml"]
+pattern = '''
+<artifact> # coreEmitted ((module _:ModuleField
+  (func (export #token("\"main\"", "WasmString")) (result i64) (local i64 i32 i32 i64)
+    i64.const #token("255", "NatLit") local.set #token("0", "NatLit")
+    i32.const #token("15", "NatLit") local.set #token("1", "NatLit")
+    i32.const #token("10", "NatLit") local.set #token("2", "NatLit")
+    i64.const #token("16", "NatLit") i64.const #token("1", "NatLit") call #token("0", "NatLit")
+    i64.const #token("7", "NatLit") call #token("0", "NatLit")
+    i64.const #token("9", "NatLit") call #token("0", "NatLit") local.set #token("3", "NatLit")
+    local.get #token("0", "NatLit") local.get #token("3", "NatLit") call #token("0", "NatLit"))))
+</artifact>
+'''
+
+[[pattern]]
+id = "locals-follow-parameters-with-typed-reads"
+programs = ["generated/parameter-offset.toml"]
+pattern = '''
+<artifact> # coreEmitted ((module _:ModuleField
+  (func (export #token("\"shifted\"", "WasmString")) (param i64) (result i64) (local i32 i32 i64)
+    i32.const #token("255", "NatLit") local.set #token("1", "NatLit")
+    local.get #token("1", "NatLit") local.set #token("2", "NatLit")
+    local.get #token("0", "NatLit") i64.const #token("3", "NatLit") call #token("0", "NatLit")
+    local.set #token("3", "NatLit") local.get #token("3", "NatLit"))))
+</artifact>
+'''

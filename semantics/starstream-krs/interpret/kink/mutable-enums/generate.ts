@@ -33,7 +33,7 @@ for (const entry of new Set(cases.map(({ entry }) => entry))) {
   assert.equal(local?.name, "state");
   assert.equal(local.mutable, true);
   const [empty, full] = entry === "option.star" ? ["None", "Some"] : ["Empty", "Full"];
-  const ty = { Enum: { variants: [
+  const ty = { Enum: { representation: entry === "option.star" ? "Option" : "Variant", variants: [
     { Case: { name: empty, payload: "Unit" } },
     { Case: { name: full, payload: { Tuple: { members: { More: { head: "I64", rest: "End" } } } } } },
   ] } };

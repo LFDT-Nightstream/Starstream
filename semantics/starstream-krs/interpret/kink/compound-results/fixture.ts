@@ -9,7 +9,7 @@ const payload = (head: "I64" | "Bool") => ({ Tuple: { members: { More: { head, r
 export const fixtures = [
   {
     entry: "option-result-export.star", name: "option_value", nativeLine: 301,
-    type: { Enum: { variants: [
+    type: { Enum: { representation: "Option", variants: [
       { Case: { name: "None", payload: "Unit" } },
       { Case: { name: "Some", payload: payload("I64") } },
     ] } },
@@ -20,7 +20,7 @@ export const fixtures = [
   },
   {
     entry: "result-result-export.star", name: "result_value", nativeLine: 302,
-    type: { Enum: { variants: [
+    type: { Enum: { representation: "Result", variants: [
       { Case: { name: "Ok", payload: payload("I64") } },
       { Case: { name: "Err", payload: payload("Bool") } },
     ] } },

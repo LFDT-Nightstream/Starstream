@@ -37,7 +37,7 @@ view = "closed-prelude-constructor-result"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "3abc0063a0da6ccd011ceaa7d8c1bf6c9b6c3e8bddb6e75f6083ad889b97db25"
+request_sha256 = "d3e66686571e1d4d8f4bb711a94ba3084c162cf4da8997de75c0feebe2d1c00f"
 
 [[compare.verdict]]
 implementation = "native-prelude-constructor-core"
@@ -46,7 +46,7 @@ view = "closed-prelude-constructor-result"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "80d8f6b4e01341cdf96a6000854493145a2f5cd054f862bd0d573e2f3967754b"
+request_sha256 = "0b1b3e6378733d12f74da51cda4738271dbf295de1b0ba4e5536a991f605cb17"
 
 [[compare.verdict]]
 implementation = "native-prelude-constructor-core"
@@ -55,7 +55,7 @@ view = "closed-prelude-constructor-result"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "d1ea01d1bec8199df474554f9cd77e2028b7f19098130e371d2f87160c5c0b93"
+request_sha256 = "0b664e9b0116a72fb4ad6178d0de0ecefaf3faf5f4bdd6645857f7d649be5f02"
 
 [[compare.verdict]]
 implementation = "native-prelude-constructor-core"
@@ -64,7 +64,7 @@ view = "closed-prelude-constructor-result"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "1fdb821df4e2900cf6e07a471a7d45e82b97e0e8799d4231b9b3e1c82088e533"
+request_sha256 = "7904c69b8ccaa38680e43dac9c337846276024d86d6f8796232e7a3fe8b62e30"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are

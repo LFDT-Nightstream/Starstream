@@ -10,6 +10,7 @@ use crate::image::{
 };
 use k::builtin::{Int, List, kequal, list, map};
 use starstream_typed_ast::effect::{Capture, CaptureSource, EffectIdentity};
+use starstream_typed_ast::structural_type::StructuralType;
 use starstream_typed_ast::TypedParameter;
 
 k::sorts! {
@@ -229,7 +230,7 @@ k::rules! {
             Selection::Found(Closure::Clause(_, parameters, body, _)), _), ..], instances, tokens,
     } => { k: [SignalTrap(raiser, "effect-signature-mismatch"), ..] };
 
-    #[k::requires(kequal::eq(expected, ty))]
+    #[k::requires(kequal::eq(StructuralType(expected), StructuralType(ty)))]
     resume_effect_raiser: {
         k: [Returned(owner, ty, value),
             Control::ResumeCall(Call::Pending(raiser, effect, _, expected, destination, activation), owner, saved), ..],
@@ -241,7 +242,7 @@ k::rules! {
             list::item(Event::ReturnEffect(owner, effect, ty, value)),
             list::item(Event::ResumeEffect(raiser, effect, ty, value)))),
     };
-    #[k::requires(!kequal::eq(expected, ty))]
+    #[k::requires(!kequal::eq(StructuralType(expected), StructuralType(ty)))]
     invalid_effect_result: {
         k: [Returned(owner, ty, _),
             Control::ResumeCall(Call::Pending(raiser, _, _, expected, _, _), owner, saved), ..],

@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "../generated/wide-variant.checked.json" }
+ENTRY = "wide-variant.star"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["diagnostics"]
+[expect.cells]
+diagnostics = [{ TooManyFlatParameters = { module = "wide-variant.star", declaration = "wide", count = 17 } }]

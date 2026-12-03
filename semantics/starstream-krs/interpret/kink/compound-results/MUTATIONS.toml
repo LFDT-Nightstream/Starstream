@@ -5,7 +5,7 @@ expect = "kill"
 
 [[mutation.edit]]
 rule = "starstream_interpret--lower--enum_result"
-find = "# enumShape ( Variants:List )"
+find = "# enumShape ( Representation:EnumRepresentation , Variants:List )"
 replace = "unitType"
 
 [[mutation]]

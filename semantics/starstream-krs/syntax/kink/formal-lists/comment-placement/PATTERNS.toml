@@ -1,0 +1,97 @@
+[[pattern]]
+id = "tree-sitter-comments-empty-formals"
+programs = ["comments"]
+pattern = '''
+
+<ast> script fn main() {} </ast>
+'''
+
+[[pattern]]
+id = "comment-between-name-and-colon"
+programs = ["different-formal-comment-before-colon"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-name"
+programs = ["different-formal-comment-before-name"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-type"
+programs = ["different-formal-comment-before-type"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-close"
+programs = ["different-formal-comment-before-close"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "block-comment-only-formals"
+programs = ["different-formal-comment-only-block"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id () {} </ast>
+'''
+
+[[pattern]]
+id = "line-comment-only-formals"
+programs = ["different-formal-comment-only-line"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id () {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-comma"
+programs = ["different-formal-comment-before-comma"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id (
+  #token("x","Id")::Id : (i64)::TypeAnnotation,
+  #token("y","Id")::Id : (bool)::TypeAnnotation
+) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-after-formal-comma"
+programs = ["different-formal-comment-after-comma"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id (
+  #token("x","Id")::Id : (i64)::TypeAnnotation,
+  #token("y","Id")::Id : (bool)::TypeAnnotation
+) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-after-formal-trailing-comma"
+programs = ["different-formal-comment-after-trailing-comma"]
+pattern = '''
+
+<ast> fn #token("documented","Id")::Id (
+  #token("x","Id")::Id : (i64)::TypeAnnotation,
+) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-after-formal-public"
+programs = ["different-formal-comment-after-public"]
+pattern = '''
+
+<ast> script fn #token("documented","Id")::Id (
+  pub #token("x","Id")::Id : (i64)::TypeAnnotation
+) {} </ast>
+'''

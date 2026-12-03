@@ -1531,6 +1531,7 @@ dependencies = [
  "krs",
  "starstream-syntax",
  "starstream-typed-ast",
+ "wasm-krs",
  "wat",
  "wit-component",
  "wit-parser",
@@ -2020,6 +2021,13 @@ checksum = "0b883a26aea02eaabe2d2c3fba7eb039ef5cdcb5d5201ae5551e73d5e251a81f"
 dependencies = [
  "leb128fmt",
  "wasmparser 0.263.0",
+]
+
+[[package]]
+name = "wasm-krs"
+version = "0.0.0"
+dependencies = [
+ "krs",
 ]
 
 [[package]]

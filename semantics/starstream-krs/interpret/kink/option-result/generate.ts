@@ -33,11 +33,11 @@ const definitions = Module.program.Definitions.definitions;
 function tuplePayload(head: string) {
   return { Tuple: { members: { More: { head, rest: "End" } } } };
 }
-const option = { Enum: { variants: [
+const option = { Enum: { representation: "Option", variants: [
   { Case: { name: "None", payload: "Unit" } },
   { Case: { name: "Some", payload: tuplePayload("I64") } },
 ] } };
-const result = { Enum: { variants: [
+const result = { Enum: { representation: "Result", variants: [
   { Case: { name: "Ok", payload: tuplePayload("I64") } },
   { Case: { name: "Err", payload: tuplePayload("Bool") } },
 ] } };

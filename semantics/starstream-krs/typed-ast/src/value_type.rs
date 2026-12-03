@@ -8,6 +8,7 @@ use starstream_syntax::PrimitiveType;
 k::sorts! {
     ValueType;
     ValueTypes;
+    EnumRepresentation;
     impl ValueType for PrimitiveType;
 }
 
@@ -21,8 +22,8 @@ pub enum AggregateType {
     Tuple { members: ValueTypes },
     #[k::syntax("#recordShape({fields})")]
     Record { fields: List<RecordField> },
-    #[k::syntax("#enumShape({variants})")]
-    Enum { variants: List<EnumVariant> },
+    #[k::syntax("#enumShape({representation}, {variants})")]
+    Enum { representation: EnumRepresentation, variants: List<EnumVariant> },
     #[k::syntax("#resourceType({declaration})")]
     Resource { declaration: DeclarationId },
     #[k::syntax("#abiValueType({declaration})")]
@@ -33,6 +34,17 @@ pub enum AggregateType {
     AnyToken(),
     #[k::syntax("#concreteTokenType({declaration})")]
     ConcreteToken { declaration: DeclarationId },
+}
+
+/// The component representation carried by an otherwise structural sum.
+#[k::constructors(sort = EnumRepresentation, result = k::KResult, internal)]
+pub enum Representation {
+    #[k::syntax("#variantRepresentation")]
+    Variant(),
+    #[k::syntax("#optionRepresentation")]
+    Option(),
+    #[k::syntax("#resultRepresentation")]
+    Result(),
 }
 
 #[k::constructors(sort = ValueTypes, result = k::KResult, internal)]

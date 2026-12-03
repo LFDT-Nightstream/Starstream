@@ -1,0 +1,392 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "mutable-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9b79cc6c18f2bf87ee456cc60bffd1bb355341c532fd611be34868201410b0f5"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "mutable-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8c46b950ce6f5b5cb9db4b4992a187a6b5188e3312c368731287a2dd5470418f"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "nested-annotation"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e631b68c28cf93b35678b1faf6b5fead8de643276e596a211ff572f7f9eb51f5"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "nonpublic-product-initializer"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0045\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7591821f3e9168f5a8b8386b3335c21b237635405c51ba6421cdd5e7d4ba4608"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "private-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fcb7c8809f53694755822dcea34b1d6564b58c796f03f810c9179983f7adb9ed"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "private-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9e8061cd8ef5005f6417ddc02ecb545a550bc7d554dd77377850cecfa0076ad8"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "public-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "aef91eb827009d70c701f336e4ae1b8e52b66413341bf904c973202dffb4cfd6"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "public-mutable-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cf1cbe4866541ce3a44dee4fdf7219bf45da8a99d11683b6fbaa2c5dbc2952c9"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "public-mutable-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7179c2b83fe23e79eba397ea53ce6412029d9af1d9363551c55dc874e59747a6"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "public-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "95d0695d6773ec66c70a48ffe23b3cfbfbf08ccf5f81d137b741f96991b6881b"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "scalar-annotation"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0056\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "148334cd6c332d5d98f08be5d0f0ba737fd1a22111dbb13153c3077418a03096"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "wrong-element-type"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0008\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e2da285b0f5cdc647805a5fd4038c9943ff60e922a295c8f888b2b017f186040"
+
+[[compare.verdict]]
+implementation = "krs-annotated-tuple-checker"
+program = "wrong-pattern-arity"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0056\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "291a0b1c124e6770a188abf0d3d4e80b27d3c0e9508aa0edb84d979a85c062f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "mutable-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9b79cc6c18f2bf87ee456cc60bffd1bb355341c532fd611be34868201410b0f5"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "mutable-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8c46b950ce6f5b5cb9db4b4992a187a6b5188e3312c368731287a2dd5470418f"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "nested-annotation"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e631b68c28cf93b35678b1faf6b5fead8de643276e596a211ff572f7f9eb51f5"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "nonpublic-product-initializer"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0045\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7591821f3e9168f5a8b8386b3335c21b237635405c51ba6421cdd5e7d4ba4608"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "private-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fcb7c8809f53694755822dcea34b1d6564b58c796f03f810c9179983f7adb9ed"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "private-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9e8061cd8ef5005f6417ddc02ecb545a550bc7d554dd77377850cecfa0076ad8"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "public-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "aef91eb827009d70c701f336e4ae1b8e52b66413341bf904c973202dffb4cfd6"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "public-mutable-continuing"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cf1cbe4866541ce3a44dee4fdf7219bf45da8a99d11683b6fbaa2c5dbc2952c9"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "public-mutable-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7179c2b83fe23e79eba397ea53ce6412029d9af1d9363551c55dc874e59747a6"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "public-terminal"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"codes\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "95d0695d6773ec66c70a48ffe23b3cfbfbf08ccf5f81d137b741f96991b6881b"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "scalar-annotation"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0056\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "148334cd6c332d5d98f08be5d0f0ba737fd1a22111dbb13153c3077418a03096"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "wrong-element-type"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0008\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e2da285b0f5cdc647805a5fd4038c9943ff60e922a295c8f888b2b017f186040"
+
+[[compare.verdict]]
+implementation = "pinned-native-annotated-tuple-checker"
+program = "wrong-pattern-arity"
+view = "annotated-tuple-checker-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"codes\":[\"E0056\"]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "291a0b1c124e6770a188abf0d3d4e80b27d3c0e9508aa0edb84d979a85c062f8"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "mutable-continuing"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "mutable-terminal"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "nested-annotation"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "nonpublic-product-initializer"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "private-continuing"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "private-terminal"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "public-continuing"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "public-mutable-continuing"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "public-mutable-terminal"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "public-terminal"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "scalar-annotation"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "wrong-element-type"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+[[compare.check]]
+check = "annotated-tuple-native-agreement"
+program = "wrong-pattern-arity"
+verdict = "holds"
+classes = [["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-annotated-tuple-checker"
+view = "annotated-tuple-checker-outcome"
+required = false
+compared = 13
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-annotated-tuple-checker"
+view = "annotated-tuple-checker-outcome"
+required = false
+compared = 13
+agreeing = 0

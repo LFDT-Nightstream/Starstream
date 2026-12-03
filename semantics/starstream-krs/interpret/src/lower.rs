@@ -112,7 +112,7 @@ k::equations! {
     unit_result: (ResultType::Unit()) => AggregateType::Unit();
     tuple_result: (ResultType::Tuple(members)) => AggregateType::Tuple(members);
     record_result: (ResultType::Record(fields)) => AggregateType::Record(fields);
-    enum_result: (ResultType::Enum(variants)) => AggregateType::Enum(variants);
+    enum_result: (ResultType::Enum(representation, variants)) => AggregateType::Enum(representation, variants);
 
     concrete_utxo_result: (ResultType::Resource(declaration)) => AggregateType::Resource(declaration);
     erased_utxo_result: (ResultType::AnyUtxo()) => AggregateType::AnyUtxo();

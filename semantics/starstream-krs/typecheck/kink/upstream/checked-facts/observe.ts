@@ -38,11 +38,13 @@ type Expression =
     result: CheckedType;
   } };
 type Body =
+  | "Resume"
   | { Tail: { value: Expression } }
   | { Return: { value: Expression } }
   | { Let: NameType & { mutable: boolean; slot: number; value: Expression; next: Body } }
   | { LetValue: NameType & { mutable: boolean; slot: number; value: Expression; next: Body } }
   | { Assign: { slot: number; value: Expression; next: Body } }
+  | { Discard: { value: Expression | "Error"; next: Body } }
   | { StorageWrite: { field: string; value: Expression; next: Body } }
   | { Yield: { abis: Declaration[]; next: Body } }
   | { If: { condition: Expression; yes: Body; no: Body } }
@@ -50,15 +52,19 @@ type Body =
   | { While: { condition: Expression; body: Body; next: Body } };
 type Routine = { name: string; parameters: Parameter[]; body: Body };
 type ReturningRoutine = Routine & { result: CheckedType };
-type UtxoPart = { Constructor: Routine } | { PublicMethod: { method: { Method: ReturningRoutine } } };
+type AbiSignature = Omit<ReturningRoutine, "body">;
+type UtxoPart = { Constructor: Routine } | { PublicMethod: { method: { Method: ReturningRoutine } } }
+  | { AbiImplementation: { abi: Declaration; methods: { Method: ReturningRoutine }[]; method_order: string[] } };
 type Definition =
   | { Helper: ReturningRoutine }
   | { Script: ReturningRoutine }
   | { Aggregate: { name: string; shape: CheckedType } }
+  | { Abi: { name: string; methods: { Method: AbiSignature }[] } }
   | { Utxo: { name: string; fields: { Field: NameType }[]; parts: UtxoPart[] } };
 type CheckedProgram = { Definitions: { definitions: Definition[] } };
-type CheckedGraph = { Modules: { modules: { Module: { program: CheckedProgram } }[] } };
-type Scope = { parameters: Map<number, NameType>; locals: Map<number, NameType>; fields: Map<string, CheckedType> };
+type CheckedGraph = { Modules: { modules: { Module: { id: string; program: CheckedProgram } }[] } };
+type AbiDeclarations = { names: Set<string>; module?: string };
+type Scope = { parameters: Map<number, NameType>; locals: Map<number, NameType>; fields: Map<string, CheckedType>; abis: AbiDeclarations };
 type ExpressionFact = { kind: string; type: FactType; [field: string]: unknown };
 type BlockFacts = { statements: unknown[]; result: ExpressionFact };
 type Request = {
@@ -67,7 +73,7 @@ type Request = {
 };
 
 const arithmeticOperators = new Map([["Add", "+"], ["Multiply", "*"]]);
-const comparisonOperators = new Map([["Less", "<"], ["Greater", ">"]]);
+const comparisonOperators = new Map([["Less", "<"], ["Greater", ">"], ["GreaterEqual", ">="], ["Equal", "=="]]);
 const unit = { kind: "unit", type: "unit" };
 
 function resolvedType(ty: CheckedType): FactType {
@@ -114,6 +120,13 @@ function binding(bindings: Map<number, NameType>, slot: number): NameType {
   return target;
 }
 
+function abiName({ Declared }: Declaration, abis: AbiDeclarations): string {
+  if (Declared.kind !== "Abi" || !abis.names.has(Declared.name) || (abis.module !== undefined && Declared.module !== abis.module)) {
+    throw new Error(`Expected a local ABI declaration, got ${JSON.stringify(Declared)}`);
+  }
+  return Declared.name;
+}
+
 function expression(term: Expression, scope: Scope): ExpressionFact {
   if (term === "Unit") return unit;
   if ("Integer" in term) return { kind: "integer", type: resolvedType(term.Integer.ty) };
@@ -155,14 +168,15 @@ function expression(term: Expression, scope: Scope): ExpressionFact {
     const arithmetic = arithmeticOperators.get(op);
     const operator = arithmetic ?? comparisonOperators.get(op);
     if (!operator) throw new Error(`Unsupported binary operator ${op}`);
-    const operandType = resolvedType(ty);
+    const operand = arithmetic ? expression : literalFact;
+    const leftFact = operand(left, scope);
     return {
       kind: "binary",
-      type: arithmetic ? operandType : "bool",
+      type: arithmetic ? resolvedType(ty) : "bool",
       operator,
-      operandType,
-      left: expression(left, scope),
-      right: expression(right, scope),
+      operandType: leftFact.type,
+      left: leftFact,
+      right: operand(right, scope),
     };
   }
   if ("Call" in term) {
@@ -217,9 +231,13 @@ function block(body: Body, outer: Scope): BlockFacts {
   const statements: unknown[] = [];
   let current = body;
   while (true) {
+    if (current === "Resume") {
+      statements.push({ kind: "resume" });
+      return { statements, result: unit };
+    }
     if ("Tail" in current) return { statements, result: expression(current.Tail.value, scope) };
     if ("Return" in current) {
-      statements.push({ kind: "return", value: expression(current.Return.value, scope) });
+      statements.push({ kind: "return", value: literalFact(current.Return.value, scope) });
       return { statements, result: unit };
     }
     if ("Let" in current || "LetValue" in current) {
@@ -233,6 +251,14 @@ function block(body: Body, outer: Scope): BlockFacts {
       const { name, ty } = binding(scope.locals, slot);
       statements.push({ kind: "assign", name, type: resolvedType(ty), value: expression(value, scope) });
       current = next;
+    } else if ("Discard" in current) {
+      const { value, next } = current.Discard;
+      if (value === "Error") {
+        statements.push({ kind: "trap" });
+        return { statements, result: unit };
+      }
+      statements.push({ kind: "discard", value: literalFact(value, scope) });
+      current = next;
     } else if ("StorageWrite" in current) {
       const { field, value, next } = current.StorageWrite;
       const ty = scope.fields.get(field);
@@ -240,7 +266,7 @@ function block(body: Body, outer: Scope): BlockFacts {
       statements.push({ kind: "storage-write", name: field, type: resolvedType(ty), value: expression(value, scope) });
       current = next;
     } else if ("Yield" in current) {
-      statements.push({ kind: "yield", abis: current.Yield.abis.map(({ Declared }) => Declared.name) });
+      statements.push({ kind: "yield", abis: current.Yield.abis.map(abi => abiName(abi, scope.abis)) });
       current = current.Yield.next;
     } else if ("If" in current || "IfThen" in current) {
       const branch = "If" in current ? current.If : current.IfThen;
@@ -266,41 +292,59 @@ function block(body: Body, outer: Scope): BlockFacts {
   }
 }
 
-function routine(routine: Routine, fields: Scope["fields"]) {
-  const parameters = new Map(routine.parameters.map((parameter) => {
-    const param = "Parameter" in parameter ? parameter.Parameter : parameter.Value;
-    return [param.slot, param];
-  }));
+function parameterTerm(parameter: Parameter) {
+  return "Parameter" in parameter ? parameter.Parameter : parameter.Value;
+}
+
+function typedParameters(parameters: NameType[]) {
+  return parameters.map(({ name, ty }) => ({ name, type: resolvedType(ty) }));
+}
+
+function routine(routine: Routine, fields: Scope["fields"], abis: AbiDeclarations) {
+  const parameters = new Map(routine.parameters.map(parameterTerm).map(param => [param.slot, param]));
   return {
     name: routine.name,
-    parameters: [...parameters.values()].map(({ name, ty }) => ({ name, type: resolvedType(ty) })),
-    body: block(routine.body, { parameters, locals: new Map(), fields }),
+    parameters: typedParameters([...parameters.values()]),
+    body: block(routine.body, { parameters, locals: new Map(), fields, abis }),
   };
 }
 
-function krsFacts(program: CheckedProgram) {
+function krsFacts(program: CheckedProgram, module?: string) {
   const definitions = program.Definitions.definitions;
   if (!definitions.length) throw new Error("Expected a checked helper or UTXO");
+  const abis = { names: new Set(definitions.flatMap(definition => "Abi" in definition ? [definition.Abi.name] : [])), module };
+  const methodFacts = (method: ReturningRoutine, fields: Scope["fields"]) =>
+    ({ ...routine(method, fields, abis), result: resolvedType(method.result) });
   return definitions.map((definition) => {
-    if ("Helper" in definition) return { ...routine(definition.Helper, new Map()), result: resolvedType(definition.Helper.result) };
+    if ("Helper" in definition) return methodFacts(definition.Helper, new Map());
     if ("Script" in definition) {
-      return { kind: "script", ...routine(definition.Script, new Map()), result: resolvedType(definition.Script.result) };
+      return { kind: "script", ...methodFacts(definition.Script, new Map()) };
     }
     if ("Aggregate" in definition) {
       const { name, shape } = definition.Aggregate;
       return { kind: "record", name, fields: recordFields(resolvedType(shape)) };
+    }
+    if ("Abi" in definition) {
+      const { name, methods } = definition.Abi;
+      return { kind: "abi", name, methods: methods.map(({ Method }) => ({
+        name: Method.name, parameters: typedParameters(Method.parameters.map(parameterTerm)), result: resolvedType(Method.result),
+      })) };
     }
     if ("Utxo" in definition) {
       const { name, fields, parts } = definition.Utxo;
       const storage = new Map(fields.map(({ Field }) => [Field.name, Field.ty]));
       const constructors = [];
       const publicMethods = [];
+      const implementations = [];
       for (const part of parts) {
-        if ("Constructor" in part) constructors.push(routine(part.Constructor, storage));
+        if ("Constructor" in part) constructors.push(routine(part.Constructor, storage, abis));
         else if ("PublicMethod" in part) {
-          const method = part.PublicMethod.method.Method;
-          publicMethods.push({ ...routine(method, storage), result: resolvedType(method.result) });
-        } else throw new Error("Expected a checked UTXO constructor or public method");
+          publicMethods.push(methodFacts(part.PublicMethod.method.Method, storage));
+        } else if ("AbiImplementation" in part) {
+          const { abi, methods, method_order } = part.AbiImplementation;
+          implementations.push({ abi: abiName(abi, abis), methodOrder: method_order,
+            methods: methods.map(({ Method }) => methodFacts(Method, storage)) });
+        } else throw new Error("Expected a checked UTXO constructor, public method, or ABI implementation");
       }
       return {
         kind: "utxo",
@@ -308,6 +352,7 @@ function krsFacts(program: CheckedProgram) {
         fields: fields.map(({ Field: field }) => ({ name: field.name, type: resolvedType(field.ty) })),
         constructors,
         ...(publicMethods.length ? { publicMethods } : {}),
+        ...(implementations.length ? { implementations } : {}),
       };
     }
     throw new Error("Expected a checked helper or UTXO");
@@ -351,7 +396,7 @@ async function observe(source: string) {
       const graph = elaborateGraph(loadModuleGraph(file, directory)) as CheckedGraph;
       const [entry, ...rest] = graph.Modules.modules;
       if (!entry?.Module || rest.length) throw new Error("Expected one checked source entry without imports");
-      return krsFacts(entry.Module.program);
+      return krsFacts(entry.Module.program, entry.Module.id);
     }
     const end = runDefinition("starstream-typecheck", "main", file);
     if (end.class !== "finished" || end.cells.typed_program === undefined) {

@@ -240,7 +240,7 @@ fn tuple_destructure(
     pattern: TuplePattern, value: SourceExpr, next: Body, result: BodyDestination, scope: Scope, id: Int,
     k::term![PlanDestructure(pattern, value, next, result, scope, id)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanProductBinding(pattern, false, value, next, result, scope, id)
+    PlanProductBinding(pattern, Expected::Inferred(id), PatternContext::Let(false, false), value, next, result, scope, id)
 }
 
 k::equations! {
@@ -306,7 +306,7 @@ k::equations! {
     // The positional binder currently admits only identifier and wildcard fields.
     // These cover every payload once the selected constructor is the only variant.
     #[k::requires(list::size(variants) == 1)]
-    single_variant_covers_type: (true, Expected::Fixed(AggregateType::Enum(variants)), solution) => solution;
+    single_variant_covers_type: (true, Expected::Fixed(AggregateType::Enum(_, variants)), solution) => solution;
     #[k::equation(owise)]
     refutable_binding_needs_fallback: (true, _, solution) => WithError(solution, "refutable-let-pattern");
 }
@@ -768,7 +768,7 @@ k::equations! {
 
 k::equations! {
     for CheckEnumCoverage;
-    ordinary_enum: (Expected::Fixed(AggregateType::Enum(variants)), arms, solution) =>
+    ordinary_enum: (Expected::Fixed(AggregateType::Enum(_, variants)), arms, solution) =>
         CheckEnumArms(arms, [Region::Region(map::empty())], list::size(variants), solution);
     prelude_enum: (Expected::PreludeEnum(_, _), arms, solution) =>
         CheckEnumArms(arms, [Region::Region(map::empty())], 2, solution);

@@ -55,7 +55,7 @@ view = "native-effect-signature-failure"
 required = true
 verdict = "equal"
 outcome = "rejected"
-request_sha256 = "d7da22ea01f73d2e198d892f000be9623d722b0151fb3a70cd59348c18596607"
+request_sha256 = "d8e675c5a02609032fc7975ebd2eb7410d6e373f98947558045ff47175e4d787"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are

@@ -21,10 +21,6 @@ outcome = "admitted"
 # program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
 # or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
 # decided neither way, and at any other reason the mutation's author must fix it).
-# A killed row's `killed_by`, where it has one, is every program whose comparison
-# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
-# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
-# it did not compare every program (a first-kill run), so it says nothing of the others.
 # Each row's `projections` gives the mutation's status under each projection `run` lists, with
 # its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
 # does not judge that projection).
@@ -32,12 +28,6 @@ outcome = "admitted"
 id = "erase-enum-result-shape"
 status = "killed"
 killer = "generated/option-some.toml"
-killed_by = [
-  "generated/option-none.toml",
-  "generated/option-some.toml",
-  "generated/result-err.toml",
-  "generated/result-ok.toml",
-]
 projections = [
   { name = "checked-guest-result", status = "killed", killer = "generated/option-some.toml" },
 ]
@@ -46,10 +36,6 @@ projections = [
 id = "erase-nonzero-variant-index"
 status = "killed"
 killer = "generated/option-some.toml"
-killed_by = [
-  "generated/option-some.toml",
-  "generated/result-err.toml",
-]
 projections = [
   { name = "checked-guest-result", status = "killed", killer = "generated/option-some.toml" },
 ]
@@ -123,7 +109,7 @@ view = "native-compound-result-codegen"
 required = true
 verdict = "equal"
 outcome = "rejected"
-request_sha256 = "a34f35752b7218e451d01be0e43dc8d431a2c2808b9fdcd01416ebb2c573227b"
+request_sha256 = "a438cb878fa0699d52d0931312798572f1af48a2ca29cdce9677d497e41bb820"
 
 [[compare.verdict]]
 implementation = "pinned-starstream-compound-result"
@@ -141,7 +127,7 @@ view = "native-compound-result-codegen"
 required = true
 verdict = "equal"
 outcome = "rejected"
-request_sha256 = "fe38a0a5455c04bbaa33f6f60fc93788195cb4be0def1a1c8d30d9f35ff9fffc"
+request_sha256 = "baa861e4fd140288d13c20bbca8388007c51a9ac5fe13593d9ba5f0cc4369269"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are

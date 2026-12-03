@@ -1,0 +1,5 @@
+[spec]
+krs = { package = "starstream-emit-wasm", definition = "script-abi" }
+
+[[program]]
+cases = "cases/*.toml"

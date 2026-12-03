@@ -1,0 +1,154 @@
+--- a/src/transfer.rs
++++ b/src/transfer.rs
+@@ -5,0 +6,8 @@
++use neo_wasm::host_event_bindings::{EventBlock, SlotBinding};
++use sha2::{Digest, Sha256};
++use starstream_interleaving_spec::{MethodHash, QuintVerifier, ResourceHandle, Step, Trace};
++use starstream_interleaving_spec::interleaver::interleave_transaction_with_inputs;
++use starstream_proving_runtime::{
++    ComponentTemplates, build_component_templates, decode_captured_instance, enable_tracing,
++    register_tracing_component,
++};
+@@ -27,3 +35,4 @@
+-fn contract(source: &str) -> wasmtime::Result<Contract<Ctx>> {
+-    let component = Component::from_binary(&ENGINE, &compile_contract(source)?)?;
+-    Contract::new(&component, None, NoopContractLookup)
++fn contract(source: &str) -> wasmtime::Result<(Contract<Ctx>, Vec<u8>)> {
++    let wasm = compile_contract(source)?;
++    let component = Component::from_binary(&ENGINE, &wasm)?;
++    Ok((Contract::new(&component, None, NoopContractLookup)?, wasm))
+@@ -31,0 +41,91 @@
++fn blocks(blocks: &[EventBlock]) -> Value {
++    json!(blocks.iter().map(|block| {
++        let first = match block.block[0] {
++            SlotBinding::Const(value) => Some(value),
++            _ => None,
++        };
++        json!({ "absorb": block.absorb, "leading_constant": first })
++    }).collect::<Vec<_>>())
++}
++
++fn token_templates(templates: &ComponentTemplates) -> Value {
++    let imports = templates.import_frefs.iter().filter_map(|((module, name), fref)| {
++        if !(name.contains("attach") || name.contains("detach")) { return None; }
++        let template = &templates.bindings.imports[fref];
++        Some(json!({
++            "module": module, "name": name, "fref": fref, "entry": blocks(&template.events),
++            "exit": template.return_events.as_deref().map(blocks),
++        }))
++    }).collect::<Vec<_>>();
++    let exports = templates.export_frefs.iter().filter_map(|(name, fref)| {
++        if !(name.contains("attach") || name.contains("detach")) { return None; }
++        let template = &templates.bindings.exports[fref];
++        Some(json!({ "name": name, "fref": fref, "entry": blocks(&template.entry), "exit": blocks(&template.exit) }))
++    }).collect::<Vec<_>>();
++    json!({ "imports": imports, "exports": exports })
++}
++
++fn capture_bindings(
++    store: &mut Store<Ctx>, contract: &Contract<Ctx>, wasm: &[u8],
++) -> wasmtime::Result<ComponentTemplates> {
++    let names = contract.coordination_script_names().collect::<Vec<_>>();
++    let templates = build_component_templates(wasm, &names, &Sha256::digest(wasm).into())
++        .map_err(|error| wasmtime::format_err!("template build: {error:#}"))?;
++    register_tracing_component(store.data_mut(), wasm, &templates.bindings)?;
++    Ok(templates)
++}
++
++fn decode(
++    store: &Store<Ctx>, input_methods: &[Vec<MethodHash>], owner: u32,
++) -> wasmtime::Result<Value> {
++    let registry = &store.data().traces;
++    let mut decoded = Vec::new();
++    for (id, captured) in registry.instances().map_err(|e| wasmtime::format_err!("{e}"))? {
++        // First pass uncovers the root entry handles. Setter histories need one
++        // real local handle, which is assigned below from that root's three arguments.
++        let pass = decode_captured_instance(captured, &mut [ResourceHandle(0)].into_iter());
++        match pass {
++            Ok(trace) => decoded.push((id, trace)),
++            Err(error) => return Ok(json!({ "stage": "decode", "instance": id, "error": format!("{error:#}"), "earlier": decoded })),
++        }
++    }
++    let root = decoded.iter().find_map(|(_, Trace(steps))| {
++        steps.iter().find_map(|step| match step {
++            Step::EnterCall { arguments, .. } => Some(arguments.clone()), _ => None,
++        })
++    });
++    let Some(arguments) = root else {
++        return Ok(json!({ "stage": "capture", "error": "root entry unavailable", "decoded": decoded }));
++    };
++    let [token_handle, source_handle, destination_handle, 0] = arguments.0 else {
++        return Ok(json!({ "stage": "entry-shape", "arguments": arguments, "decoded": decoded }));
++    };
++    let mut utxo_handles = [source_handle, destination_handle].into_iter();
++    let mut token_used = false;
++    let mut traces = Vec::new();
++    for (id, Trace(steps)) in &decoded {
++        let first = steps.first();
++        let handle = match first {
++            Some(Step::SetStorage { kind: starstream_interleaving_spec::StorageKind::Utxo, .. }) => utxo_handles.next(),
++            Some(Step::SetStorage { kind: starstream_interleaving_spec::StorageKind::Token { .. }, .. }) if !token_used => {
++                token_used = true;
++                Some(token_handle)
++            }
++            _ => None,
++        };
++        let mut entries = handle.map(u32::try_from).transpose()?.map(ResourceHandle).into_iter();
++        traces.push(decode_captured_instance(registry.instance(*id).map_err(|e| wasmtime::format_err!("{e}"))?, &mut entries)?);
++    }
++    let result = match interleave_transaction_with_inputs(&traces, input_methods, &[owner]) {
++        Ok(transaction) => {
++            let verified = QuintVerifier::new().and_then(|mut verifier| verifier.verify_transaction(&transaction.trace, &transaction.statement));
++            match verified {
++                Ok(()) => json!({ "stage": "quint", "accepted": true }),
++                Err(error) => json!({ "stage": "quint", "accepted": false, "error": error.to_string(), "trace": transaction.trace, "statement": transaction.statement }),
++            }
++        }
++        Err(error) => json!({ "stage": "interleave", "accepted": false, "error": error.to_string(), "kind": format!("{error:?}") }),
++    };
++    Ok(json!({ "entry": arguments, "traces": traces, "result": result }))
++}
++
+@@ -91,2 +191,2 @@
+-pub(super) async fn evaluate(inputs: &Value) -> wasmtime::Result<Value> {
+-    let payment = contract(&format!(
++pub(super) async fn evaluate(inputs: &Value, distinct_coordinator: bool) -> wasmtime::Result<Value> {
++    let (payment, payment_wasm) = contract(&format!(
+@@ -97 +197 @@
+-    let tokens = contract(&format!(
++    let (tokens, token_wasm) = contract(&format!(
+@@ -156 +256,9 @@
+-    let token_instance = tokens.instantiate(&mut store).await?;
++    let templates = match capture_bindings(&mut store, &tokens, &token_wasm) {
++        Ok(templates) => templates,
++        Err(error) => return Ok(json!({ "stage": "token-templates", "failure": format!("{error:#}") })),
++    };
++    if let Err(error) = capture_bindings(&mut store, &payment, &payment_wasm) {
++        return Ok(json!({ "stage": "payment-templates", "failure": format!("{error:#}"), "token_bindings": token_templates(&templates) }));
++    }
++    enable_tracing(&mut store)?;
++    let coordinator = tokens.instantiate(&mut store).await?;
+@@ -157,0 +266,2 @@
++    let mut loaded_holders = Vec::new();
++    let mut input_methods = Vec::new();
+@@ -158,0 +269 @@
++        input_methods.push(saved.methods.iter().map(|&(a,b,c,d)| MethodHash::from_u64_words([a,b,c,d])).collect());
+@@ -160,0 +272 @@
++        loaded_holders.push(holder.clone());
+@@ -167,0 +280 @@
++    let token_instance = if distinct_coordinator { tokens.instantiate(&mut store).await? } else { coordinator.clone() };
+@@ -184 +297 @@
+-    token_instance
++    coordinator
+@@ -193,0 +307,7 @@
++    for holder in loaded_holders {
++        holder.storage(holder_storage).call_get(&mut store).await?;
++    }
++    let captured = match decode(&store, &input_methods, initial_owner.try_into()?) {
++        Ok(decoded) => decoded,
++        Err(error) => json!({ "stage": "decode", "error": format!("{error:#}") }),
++    };
+@@ -227,0 +348,3 @@
++            "token_bindings": token_templates(&templates),
++            "captured": captured,
++            "distinct_coordinator": distinct_coordinator,

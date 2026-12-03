@@ -13,14 +13,14 @@ function payloadField(slot: number, ty: string) {
 }
 
 const result = {
-  type: { Enum: { variants: [
+  type: { Enum: { representation: "Result", variants: [
     { Case: { name: "Ok", payload: tuplePayload("I64") } },
     { Case: { name: "Err", payload: tuplePayload("Bool") } },
   ] } },
   bindings: [payloadField(1, "I64"), payloadField(2, "Bool")],
 };
 const option = {
-  type: { Enum: { variants: [
+  type: { Enum: { representation: "Option", variants: [
     { Case: { name: "None", payload: "Unit" } },
     { Case: { name: "Some", payload: tuplePayload("I64") } },
   ] } },

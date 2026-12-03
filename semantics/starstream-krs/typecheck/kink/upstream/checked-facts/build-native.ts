@@ -10,11 +10,16 @@ type Manifest = { workspace: { members: string[]; "default-members"?: string[] }
 
 const directory = import.meta.dir;
 const repository = resolve(directory, "../../../../../..");
-const executable = "starstream-checked-facts-oracle";
 const inputs = Bun.argv.slice(2);
+const codegen = inputs[0] === "--codegen";
+if (codegen) inputs.shift();
+const executable = codegen ? "starstream-codegen-oracle" : "starstream-checked-facts-oracle";
+const nativeCrates = ["starstream-compiler", "starstream-types"];
+if (codegen) nativeCrates.push("starstream-to-wasm", "starstream-wasm-opt", "starstream-runtime");
 if (inputs.length !== 0 && inputs.length !== 2) {
-  throw new Error("Usage: bun build-native.ts [<Rust observer source> <output executable>]");
+  throw new Error("Usage: bun build-native.ts [--codegen] [<Rust observer source> <output executable>]");
 }
+if (codegen && inputs.length === 0) throw new Error("Codegen mode requires observer source and output");
 const source = inputs[0] === undefined ? join(directory, "native.rs") : resolve(inputs[0]);
 const binary = inputs[1] === undefined ? join(directory, ".native-oracle") : resolve(inputs[1]);
 
@@ -32,14 +37,14 @@ const scratch = await mkdtemp(join(tmpdir(), "starstream-checked-facts-oracle-")
 try {
   const archive = join(scratch, "source.tar");
   await run(["git", "archive", "--output", archive, target,
-    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "starstream-compiler", "starstream-types", "docs/errors", "docs/warnings",
+    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ...nativeCrates, "docs/errors", "docs/warnings",
   ], repository);
   await run(["tar", "-xf", archive], scratch);
 
   const manifestPath = join(scratch, "Cargo.toml");
   const lockPath = join(scratch, "Cargo.lock");
   const [manifest, original] = await Promise.all([readToml<Manifest>(manifestPath), readToml<Lock>(lockPath)]);
-  manifest.workspace.members = ["starstream-compiler", "starstream-types", executable];
+  manifest.workspace.members = [...nativeCrates, executable];
   delete manifest.workspace["default-members"];
   const tool = join(scratch, executable);
   await mkdir(join(tool, "src"), { recursive: true });
@@ -56,10 +61,10 @@ publish = false
 serde_json.workspace = true
 starstream-compiler.workspace = true
 starstream-types.workspace = true
-`),
+${codegen ? "starstream-to-wasm.workspace = true\n" : ""}`),
   ]);
   const targetDirectory = Bun.env.CARGO_TARGET_DIR ? resolve(Bun.env.CARGO_TARGET_DIR) : join(scratch, "target");
-  await run(["cargo", "build", "--offline", "--release", "-p", executable], scratch, {
+  await run(["cargo", "build", "--offline", ...(codegen ? [] : ["--release"]), "-p", executable], scratch, {
     ...Bun.env,
     CARGO_TARGET_DIR: targetDirectory,
   });
@@ -70,9 +75,9 @@ starstream-types.workspace = true
       throw new Error(`Compiler dependency differs from the pinned lock: ${dependency.name} ${dependency.version}`);
     }
   }
-  await copyFile(join(targetDirectory, "release", executable), binary);
+  await copyFile(join(targetDirectory, codegen ? "debug" : "release", executable), binary);
   await chmod(binary, 0o755);
-  console.log(`Built the checked-facts oracle from Starstream ${target}`);
+  console.log(`Built ${executable} from Starstream ${target}`);
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

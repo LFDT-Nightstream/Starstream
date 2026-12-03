@@ -2,11 +2,11 @@ type Declaration = { Declared: { module: string; kind: string; name: string } };
 type NamedType = { name: string; ty: ValueType };
 type Fields = { Named: NamedType }[];
 type Members = "End" | { More: { head: ValueType; rest: Members } };
-type ValueType =
+export type ValueType =
   | string
   | { Tuple: { members: Members } }
   | { Record: { fields: Fields } }
-  | { Enum: { variants: { Case: { name: string; payload: ValueType } }[] } }
+  | { Enum: { representation: "Option" | "Result" | "Variant"; variants: { Case: { name: string; payload: ValueType } }[] } }
   | { Resource: { declaration: Declaration } }
   | { ConcreteToken: { declaration: Declaration } }
   | { Abi: { declaration: Declaration } };
@@ -148,13 +148,22 @@ function checkedGraph(end: End): CheckedGraph {
   return end.cells.typed_module_graph;
 }
 
-export function checkedFacts(end: End): Facts {
+function checkedEntry(end: End): SourceModule {
   const graph = checkedGraph(end);
   const { entries } = graph.Modules;
   if (entries.length !== 1) throw Error("Expected one selected source entry");
   const module = sourceModules(graph).find(node => node.id === entries[0]);
   if (!module) throw Error("Selected source module is absent from the checked graph");
-  return facts(module);
+  return module;
+}
+
+export function checkedFacts(end: End): Facts {
+  return facts(checkedEntry(end));
+}
+
+export function checkedScripts(end: End): Routine[] {
+  return checkedEntry(end).program.Definitions.definitions.flatMap(definition =>
+    definition !== "Contract" && "Script" in definition ? [definition.Script] : []);
 }
 
 export function checkedWorkspaceFacts(end: End) {

@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "multifile/cross_file_argument_label/main.star"
+file = "starstream-to-wasm/tests/multifile/cross_file_argument_label/main.star"
+
+[[program]]
+id = "multifile/cross_file_argument_label/helpers/flags.star"
+file = "starstream-to-wasm/tests/multifile/cross_file_argument_label/helpers/flags.star"
+
+[[program]]
+id = "multifile/helper_type_error/main.star"
+file = "starstream-to-wasm/tests/multifile/helper_type_error/main.star"
+
+[[program]]
+id = "multifile/helper_type_error/helpers/negate.star"
+file = "starstream-to-wasm/tests/multifile/helper_type_error/helpers/negate.star"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "native-starstream-parser"
+command = ["../../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

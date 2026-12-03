@@ -269,9 +269,9 @@ k::equations! {
 k::equations! {
     for SupportsResult;
     unit_result: (AggregateType::Unit()) => true;
-    tuple_result: (AggregateType::Tuple(members)) => SupportsDataTuple(members, CompoundValue::Exclude());
-    record_result: (AggregateType::Record(fields)) => SupportsDataFields(fields, CompoundValue::Exclude());
-    enum_result: (AggregateType::Enum(_)) => true;
+    tuple_result: (AggregateType::Tuple(members)) => SupportsDataTuple(members, CompoundValue::Closed());
+    record_result: (AggregateType::Record(fields)) => SupportsDataFields(fields, CompoundValue::Closed());
+    enum_result: (AggregateType::Enum(_, _)) => true;
 
     concrete_utxo_result: (AggregateType::Resource(_)) => true;
     erased_utxo_result: (AggregateType::AnyUtxo()) => true;
@@ -288,7 +288,7 @@ k::equations! {
     nominal_abi_local: (AggregateType::Abi(_), _) => true;
     token_abi: (AggregateType::AnyToken(), _) => true;
     concrete_token: (AggregateType::ConcreteToken(_), _) => true;
-    enum_value: (AggregateType::Enum(_), _) => true;
+    enum_value: (AggregateType::Enum(_, _), _) => true;
     #[k::equation(owise)]
     value_type: (ty, compound) => SupportsDataValue(ty, compound);
 }
@@ -321,7 +321,7 @@ pub fn ValidateEnumArms(
 
 k::equations! {
     for ValidateMatch;
-    checked_enum: (AggregateType::Enum(_), arms, types) => ValidateEnumArms(arms, types);
+    checked_enum: (AggregateType::Enum(_, _), arms, types) => ValidateEnumArms(arms, types);
     checked_boolean: (Type::Bool(), arms, types) =>
         ValidateScalarArms(arms, types, set::empty(), 2);
     checked_unit: (AggregateType::Unit(), arms, types) =>
@@ -447,11 +447,11 @@ k::equations! {
     for SupportsDataValue;
     component_record: (AggregateType::Record(fields), enums) => SupportsDataFields(fields, enums);
     component_tuple: (AggregateType::Tuple(members), enums) => SupportsDataTuple(members, enums);
-    excluded_enum: (AggregateType::Enum(_), CompoundValue::Exclude()) => false;
-    open_enum: (AggregateType::Enum(_), CompoundValue::Open()) => true;
-    immutable_local_enum: (AggregateType::Enum(_), CompoundValue::ImmutableLocal()) => true;
+    excluded_enum: (AggregateType::Enum(_, _), CompoundValue::Exclude()) => false;
+    open_enum: (AggregateType::Enum(_, _), CompoundValue::Open()) => true;
+    immutable_local_enum: (AggregateType::Enum(_, _), CompoundValue::ImmutableLocal()) => true;
     nominal_abi_in_local_aggregate: (AggregateType::Abi(_), CompoundValue::ImmutableLocal()) => true;
-    closed_enum: (AggregateType::Enum(variants), CompoundValue::Closed()) => ClosedEnumVariants(variants);
+    closed_enum: (AggregateType::Enum(_, variants), CompoundValue::Closed()) => ClosedEnumVariants(variants);
     #[k::equation(owise)]
     component_scalar: (ty, _) => SupportsScalar(ty);
 }

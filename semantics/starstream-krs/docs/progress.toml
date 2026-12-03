@@ -3,32 +3,29 @@
 
 [[package]]
 id = "syntax"
-state = "working"
-assignment = "Public tuple binding syntax with plain and mutable controls"
-focus = "All 194 original parser comparisons, 40 original Wasm source AST comparisons, and seven parser mutation corpora passed locked. Pinned Rust exposes the original helper's operand range through provenance. Typed Wasm term and scanner ranges remain open."
+state = "queued"
+focus = "The scratch Wasm bridge preserves source origins through graph normalization and reproduces the ordinary typed graphs on both original diagnostic workspaces. UTF-8 sibling, shebang and malformed-source controls passed. Workspace integration and checked diagnostic propagation remain open."
 
 [[package]]
 id = "typed-ast"
-state = "on hold"
-focus = "All 40 original single-file Wasm fixtures and eight original workspaces passed selected checked-artifact comparisons. Ten ordinary sources, five effect sources and two enum sources also agree on selected body or declaration facts."
+state = "queued"
+focus = "Eleven live locked signature comparisons agree with native 9a13dc8, including Option, Result and user Variant discrimination. The nested return corpus passed three native comparisons and a checked-graph pattern, and killed the Option tag-erasure mutant in a locked run."
 shared_corpora = ["typecheck/kink", "typecheck/kink/handoffs", "typecheck/kink/named-variants", "typecheck/kink/integer-inference"]
 
 [[package]]
 id = "typecheck"
-state = "working"
-assignment = "Public tuple checking and warning observations"
-focus = "The latest locked replay has 163 original acceptance agreements. Eight imported ABI exposure cases pass live locked. Exact checked-body observations now include both explicit return branches and the independent i64 helper in multiple_functions.star."
+state = "queued"
+focus = "Fourteen original Wasm fixtures pass the locked checked-body comparison, including ABI method order, yield identity, and terminal resume. All 24 qualified-name cases and three hill-climb admissions passed locked after the shared sum change. All three artifact patterns hit and both mutants were killed."
 
 [[package]]
 id = "interpret"
-state = "on hold"
-focus = "Six original effect cases agree on all 24 phase roots. Both same-instance resource callback cases passed locked for events and staged methods. After rejection, native getter refusal and KRS temporary state are recorded separately."
+state = "queued"
+focus = "Regenerated all 16 source-derived affected checked artifacts across nine corpora. Four original Option/Result calls and four constructor calls agree with native in locked runs. The two effect signature snapshots and guest patterns passed locked. Both nested sum calls return the declared tags and payloads."
 
 [[package]]
 id = "integration"
-state = "working"
-assignment = "Locate the attached-token transfer cutoff in native trace capture and replay"
-focus = "The original Score HTTP replay, live Spinner output, and detached-token entry storage agree. Linked external Score now passes a required native comparison for the attested components with exact checked source companions."
+state = "queued"
+focus = "The attached-token fixture passed two native trace snapshots and one native/KRS guest-prefix comparison locked. Full attached replay remains open. The exact native release proof CI plan is retained as an inactive example."
 
 [[package]]
 id = "starstream-ledger-krs"
@@ -38,19 +35,19 @@ focus = "All five registered ledger selectors have scoped agreement. The integra
 [[package]]
 id = "starstream-interleaving-krs"
 state = "on hold"
-focus = "Pinned Quint replayed four coordinator histories, rejected three altered identities, and agreed with live KRS on the skipped scope owner and all 16 effect-route events across the two exact effect-scope executions. The pinned replay has no detach transition."
+focus = "Both attached-token finalization checks passed locked. The supplied post-guest checkpoint advances the getter for the observed new owner and disables it for the stale owner. The pinned replay still has no detach transition. Release proof execution is deferred."
 
 [[package]]
 id = "cardano-ledger-krs"
 state = "verified"
 parked_corpora = ["../cardano-ledger-krs/kink"]
-focus = "The typed guest has five locked comparisons and five pattern hits. Two native rejection observations and three patterns verify the host-reply cases, and both authored mutants were killed. The legacy scratch comparison invoked the parked emitter through its existing adapter. The current replay uses the typed guest and host-rejection corpora."
+focus = "The typed guest has five locked comparisons and five pattern hits. The new recovery corpus has one locked peer comparison across argument refusal, host request failure, and a fresh invocation. Its native Store snapshot distinguishes both retry outcomes. Earlier host-reply work killed both authored mutants."
 
 [[package]]
 id = "emit-wasm"
-directory = "emit-wasm"
-state = "parked"
-focus = "Outside the implementation scope. Existing code, comparison manifests, and locks are displayed for review."
+state = "queued"
+parked_corpora = ["emit-wasm/kink/graph", "emit-wasm/kink/linking", "emit-wasm/kink/scalar-control", "emit-wasm/kink/upstream"]
+focus = "Three script ABI diagnostics agree with the pinned compiler, including the original helper rejection. The direct ABI corpus passes three patterns and kills both authored mutants with unchanged locks. The primary helper label range remains open. The existing scalar Core comparisons are separate."
 
 [shared_assignment]
 name = "Original module-checker assertions"
@@ -60,20 +57,36 @@ focus = "Eleven of eleven original variants have saved agreement. The recovery c
 [[verification]]
 id = "corpus"
 state = "working"
-focus = "All 398 in-scope baseline Rust selectors are registered, and 388 have saved scoped agreement. All 48 original Wasm fixtures have independent source and selected checker comparisons. The two aggregate wrappers still have open checker assertions. All 18 target selectors are registered."
+focus = "All 398 in-scope baseline Rust selectors are registered, and 388 have saved scoped agreement. All 48 original Wasm fixtures have independent source and selected checker comparisons. The two aggregate wrappers still have open checker assertions. The target delta records 35 changed selectors with 21 scoped comparisons. The pending rows identify exact proof and circuit assertions separately from the saved guest and replay stages."
 evidence = "docs/wasm-snapshot-assertion-audit.md"
 
 [[verification]]
 id = "hill-climb"
 state = "working"
-focus = "The six ledger Tier-one reports record 595 covered and 821 open obligation occurrences. The checkpoint and funding refresh passed 64 queries and all 14 authored mutants. The brace and imported yield batches passed ordinary locked replay with six authored kills. KINK's verify-only mode has a documented named-projection refusal."
+focus = "The emitter Tier-one run covers 176 of 1,211 obligations in the composed definition. Seven patterns passed locked and all three authored mutants were killed. The compound-result Tier-one run covers 222 of 2,146 interpreter obligations. The six ledger Tier-one reports still leave 821 open obligation occurrences."
 evidence = "interpret/kink/overflow/hill-climb/kink.lock"
 
 [[verification]]
 id = "agreement"
 state = "working"
-focus = "All 435 native core tests freshly passed at the target pin with the same selectors as the earlier census. All twenty original embedded tests have saved independent agreement for their named observations. The aggregate has nine open obligations and two pending native proof selectors."
+focus = "All 435 native core tests passed at the target pin with the same selectors as the earlier census. The reconciled boundary delta adds 17 changed-selector entries to the audit. Fourteen target rows remain pending, with separate guest and native proof evidence. Proof execution is on hold."
 evidence = "docs/parity-inventory.toml"
+
+[[handoff]]
+artifact = "Checked sum representation and structural layouts"
+from = "typecheck"
+to = "interpret"
+state = "verified"
+detail = "The checker keeps Option, Result and Variant in the shared term. The guest preserves declared tags in returns, including four checked conversion controls. Four return patterns passed locked and two mutations were killed."
+evidence = "interpret/kink/compound-results/kink.lock"
+
+[[handoff]]
+artifact = "Selected checked i64 export to typed Core Wasm"
+from = "typed-ast"
+to = "emit-wasm"
+state = "verified"
+detail = "The original add.star graph lowers to shared Wasm module and instruction terms. Direct execution in wasm-krs and serialized byte execution each matched the native scalar result and both signed overflow traps in a locked run."
+evidence = "emit-wasm/kink/typed-core/kink.lock"
 
 [[handoff]]
 artifact = "Public method signatures at the ledger boundary"

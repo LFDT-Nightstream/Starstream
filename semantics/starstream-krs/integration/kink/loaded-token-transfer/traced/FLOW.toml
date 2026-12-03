@@ -1,0 +1,66 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/transfer-attached-input-token-traced"
+text = "run-test"
+inputs = { source = { "$file" = "examples/pay_to_public_key.star" }, entry_path = "pay_to_public_key.star", fixture_paths = ["token_attach.star", "prepare.star", "transfer.star"], fixture_sources = [
+  { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" },
+  { "$file" = "semantics/starstream-krs/integration/kink/loaded-token-transfer/prepare.star" },
+  { "$file" = "semantics/starstream-krs/integration/kink/loaded-token-transfer/transfer.star" }
+], workspace = false }
+
+[[projection]]
+name = "same-instance-native-decode"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "distinct-coordinator-native-interleave"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "loaded-token-prefix-and-ownership"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-same-instance"
+command = ["bun", "observe.ts", "same-instance"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "same-instance-native-decode", required = true }]
+
+[[implementation]]
+name = "pinned-native-distinct-coordinator"
+command = ["bun", "observe.ts", "distinct-coordinator"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "distinct-coordinator-native-interleave", required = true }]
+
+[[implementation]]
+name = "pinned-native-guest-prefix"
+command = ["bun", "observe.ts", "native-prefix"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "loaded-token-prefix-and-ownership", required = false }]
+
+[[implementation]]
+name = "checked-guest-prefix"
+command = ["bun", "observe.ts", "krs-prefix"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "loaded-token-prefix-and-ownership", required = false }]
+
+[[check]]
+name = "loaded-token-prefix-preserves-identity-and-changes-owner"
+projection = "loaded-token-prefix-and-ownership"
+subjects = ["pinned-native-guest-prefix", "checked-guest-prefix"]
+required = true

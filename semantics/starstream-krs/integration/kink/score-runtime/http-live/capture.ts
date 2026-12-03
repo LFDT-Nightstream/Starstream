@@ -21,6 +21,10 @@ export type Capture = {
   continued_genesis_tip_moved: boolean;
   new_height: number;
   final_height: number;
+  duplicate_submission: {
+    digest: string; status: number; message: string; height: number; account_nonce: number;
+    record_unchanged: boolean; block_unchanged: boolean; tips_unchanged: boolean;
+  };
   rejections: Record<Rejection, string>;
   rejected_digests: Record<Rejection, string>;
 };
@@ -53,8 +57,17 @@ export function nativeProjection(capture: Capture) {
       { reference: genesis(1), snapshot: normalizeSnapshot(encodeSnapshot(g1)), result: capture.getters[0] },
       { reference: transaction(published), snapshot: normalizeSnapshot(encodeSnapshot(created)), result: capture.getters[1] },
     ],
+    duplicate_submission: normalizeDuplicateSubmission(capture),
     rejections: normalizeRejections(capture.rejections, account),
   };
+}
+
+function normalizeDuplicateSubmission(capture: Capture) {
+  const { digest, status, message, ...state } = capture.duplicate_submission;
+  strictEqual(digest, capture.published);
+  strictEqual(status, 409);
+  strictEqual(/^transaction `[^`]+` already exists$/.test(message), true);
+  return { digest, reason: "already-exists", ...state };
 }
 
 function normalizeRejections(observed: Capture["rejections"], account: string) {

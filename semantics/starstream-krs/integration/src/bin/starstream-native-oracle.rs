@@ -32,7 +32,7 @@ mod module_checker_diagnostics;
 mod replay;
 #[allow(dead_code, clippy::chunks_exact_to_as_chunks)]
 #[path = "starstream-native-oracle/runtime_fixture.rs"]
-mod runtime_fixture;
+mod common;
 #[path = "../../../typecheck/kink/native-typed-ast.rs"]
 mod typed;
 #[path = "../../../typecheck/kink/upstream/native-typecheck-snapshot.rs"]

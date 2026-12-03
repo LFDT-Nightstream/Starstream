@@ -35,6 +35,7 @@ pattern = '''
   _:List
   ListItem(# guestReturnEffect(_:Receiver, # effectOfAbi("effects", "probe"),
     (# enumShape(
+      # optionRepresentation,
       ListItem(# enumVariant("None", # unitVariantPayload))
       ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
     ) #as T:ValueType), variantValue(1, ListItem(42))))

@@ -1,0 +1,20 @@
+[[pattern]]
+id = "attributes-wide-export-to-helper"
+programs = ["cases/helper_codegen_error.toml"]
+pattern = '''
+<diagnostics> ListItem(# tooManyFlatParameters("helpers/wide.star", "wide", 17)) </diagnostics>
+'''
+
+[[pattern]]
+id = "accepts-exact-flat-budget"
+programs = ["cases/flat-budget-boundary.toml"]
+pattern = '''
+<diagnostics> .List </diagnostics>
+'''
+
+[[pattern]]
+id = "flattens-variant-with-record-payload"
+programs = ["cases/wide-variant.toml"]
+pattern = '''
+<diagnostics> ListItem(# tooManyFlatParameters("wide-variant.star", "wide", 17)) </diagnostics>
+'''

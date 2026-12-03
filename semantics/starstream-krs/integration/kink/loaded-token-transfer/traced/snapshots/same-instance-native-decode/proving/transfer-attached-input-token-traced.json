@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"refusal\":{\"error\":\"same-instance reentry under an atomic import\",\"stage\":\"decode\"},\"detach_import\":[{\"name\":\"[method]token.detach\",\"entry\":[],\"exit\":null}],\"detach_export\":[{\"name\":\"my-token#[method]token.detach\",\"entry\":[{\"absorb\":true,\"leading_constant\":7},{\"absorb\":true,\"leading_constant\":346651557},{\"absorb\":false,\"leading_constant\":null}],\"exit\":[{\"absorb\":true,\"leading_constant\":5}]}]}"
+  },
+  "end": "final"
+}

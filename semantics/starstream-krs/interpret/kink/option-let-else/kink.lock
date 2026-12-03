@@ -37,7 +37,7 @@ view = "option-let-else-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "6fe1a312fad74cbc7fbfd9f05d9f46dd6cea2cb401f6031669519876a5c05ded"
+request_sha256 = "de1dbef590774ce522c6f5c0b1239993c0d47a0f55e1c26ea00d42e7eb491e0b"
 
 [[compare.verdict]]
 implementation = "native-wasmtime-option-let-else"
@@ -46,7 +46,7 @@ view = "option-let-else-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "b28b64dc8116a42c5535dc920ca680f4d05a9c15ce7c6b4458bd9f09ea4c6cbb"
+request_sha256 = "0c5a5b6c34856c502a8ad46b6deab6d1620dbec184e0232b412af7496193c8d5"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are

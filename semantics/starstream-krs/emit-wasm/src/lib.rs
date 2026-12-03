@@ -1,28 +1,51 @@
 //! Lower a checked Starstream program or selected contract to core Wasm and WIT.
 
+#[cfg(emit_mode = "typed_core")]
+mod core;
+
+#[cfg(emit_mode = "script_abi")]
+mod script_abi;
+
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 mod component;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 mod coordinator;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 mod graph;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 mod imports;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 mod integer;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 mod lower;
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use component::EmitWorld;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use coordinator::MissingDigests;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use graph::{EmitGraphModule, EmitGraphWorld, GraphCoordinatorImports, GraphHostPackages};
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use imports::{CollectHostPackages, Imports};
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use k::builtin::{Bool, KSequence, List, Map, Set, list, map, set, string};
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use lower::EmitModule;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use starstream_typed_ast::call::DeclarationId;
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use starstream_typed_ast::module_graph::{Graph, ReachableFrom, TypedModule, TypedModuleGraph};
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 use starstream_typed_ast::{Program, TypedProgram};
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 k::sorts! {
     WasmControl: k::KItem;
     WasmArtifact;
     impl WasmArtifact for TypedProgram, TypedModuleGraph;
 }
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 #[k::constructors(sort = WasmControl, result = k::KResult, internal)]
 pub enum Control {
     #[k::syntax("#emitWasm({program}, {entry}, {checked})")]
@@ -48,6 +71,7 @@ pub enum Control {
     },
 }
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 #[k::configuration]
 pub struct Codegen {
     #[k::cell]
@@ -64,6 +88,7 @@ pub struct Codegen {
     pub dependencies: List<string::String>,
 }
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 impl Codegen {
     #[k::init]
     pub fn init(
@@ -83,6 +108,7 @@ impl Codegen {
     }
 }
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 k::rules! {
     for Codegen;
 
@@ -148,6 +174,7 @@ k::rules! {
     } => { k: [], reason: "unknown-contract-entry" };
 }
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 #[k::end(finished)]
 #[k::requires(string::ne(wat, ""))]
 pub fn emitted(
@@ -156,6 +183,7 @@ pub fn emitted(
 ) {
 }
 
+#[cfg(not(any(emit_mode = "typed_core", emit_mode = "script_abi")))]
 #[k::end(refused)]
 #[k::requires(string::ne(reason, ""))]
 pub fn refused(

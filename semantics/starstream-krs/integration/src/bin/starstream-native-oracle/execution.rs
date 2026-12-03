@@ -5,7 +5,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Component as PathPart, Path};
 use std::sync::{Arc, Mutex};
 
-use super::runtime_fixture::{CardanoFixture, Ctx, ENGINE, UtxoCtx, method_hash};
+use super::common::{CardanoFixture, Ctx, ENGINE, UtxoCtx, method_hash};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

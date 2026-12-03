@@ -2,7 +2,7 @@
 
 The [package and KINK progress report](docs/progress.html) shows current work assignments, which artifact each downstream task depends on, parked packages, and saved verdicts down to individual cases.
 Packages sharing an assignment appear in the same lane count. The separate live-run count shows tracked KINK processes at report generation time.
-Run `bun progress.ts` to refresh the page from the roadmap, [`docs/progress.toml`](docs/progress.toml), and KINK locks.
+Run `bun progress.ts` to refresh the report and the [architecture's manifest index](docs/architecture.html#test-flow-index) from the roadmap, [`docs/progress.toml`](docs/progress.toml), and KINK corpora.
 To record a new KINK run on that page, use `KRS="$KRS" bun progress.ts run typecheck typecheck/diagnostics-kink/parity compare --locked`.
 
 The [package dependency map](docs/architecture.html#package-order) shows the native and KRS transaction paths, the artifacts they pass, and the order for verifying their handoffs.
@@ -63,7 +63,7 @@ Resource KINK cases feed the generated typed input to the integration wrapper, w
 The existing direct source-to-image adapter still handles the wider historical corpus during migration.
 The graph checker now preserves module identities, dependency-only imports, and selected contract entries in `TypedModuleGraph`.
 The interpreter accepts the graph directly and selects a declared entry.
-It exposes scripts from the selected module and its reachable helper modules. Scalar calls within that component use resolved declaration identities. The scalar KRS Wasm prototype and its evidence are parked.
+It exposes scripts from the selected module and its reachable helper modules. Scalar calls within that component use resolved declaration identities.
 The [module graph execution flow](interpret/kink/graph/FLOW.toml) compares the generated graph’s execution with the native compiler’s multi-file path.
 The [KINK implementation fixture input request](docs/kink-implementation-fixture-inputs.md) describes how to pair the native source bundle with a checked artifact without adding it to the checker or interpreter’s inputs.
 Use `bun typecheck/run.ts --entry <entry.star>` for the source-to-graph entry point or `bun typecheck/run.ts --graph` for the serialized source graph.
@@ -128,6 +128,11 @@ KRS="$KRS" bun typecheck/test-handoff.ts
 
 ## Wasm output
 
+The emitter rewrite targets shared module and instruction terms from [Wasm KRS](../../wasm-krs/README.md).
+The first milestone lowers a selected checked scalar export and compares its invocation with native compilation. [Rewrite status and boundaries](docs/architecture.html#wasm-mode)
+
+### Earlier scalar prototype
+
 The [Wasm package](emit-wasm/) consumes a shared checked program or a selected contract from a `TypedModuleGraph` and emits core WebAssembly text and a WIT world.
 The Bun entry point uses `wasm-tools` to package and validate the component.
 The scalar backend lowers branches directly to structured Wasm and supports checked and wrapping arithmetic at all eight integer widths.
@@ -142,7 +147,7 @@ bun install --frozen-lockfile
 KRS="$KRS" bun emit-wasm/kink/compare-execution.ts
 ```
 
-The backend comparison reuses calls from existing KINK cases and their locked interpreter expectations. The current run has 223 native agreements and one separately reported unreachable-tail defect witness.
+The prototype comparison reuses calls from existing KINK cases and their locked interpreter expectations. Its saved evidence has 223 native agreements and one separately reported unreachable-tail defect witness.
 It runs the emitted components with Wasmtime and compares the results and traps to the native compiler and runtime. [KINK component observer request](docs/kink-component-execution-observer.md)
 Run it after building the native oracle. The Bun script reads KINK’s TOML with BigInt support to preserve full-width integer arguments on both execution paths.
 
@@ -252,7 +257,7 @@ bun audit-upstream-assertions.ts /tmp/starstream-compare.json /tmp/starstream-qu
 
 The [parity inventory](docs/parity-inventory.toml) records canonical evidence and pending obligations. Historical cases remain available as source fixtures. [Archived verdicts](docs/legacy-execution.lock) · [Dependency roadmap](docs/semantics-roadmap.toml) · [Semantics review](docs/semantics-review.md)
 The roadmap pins the current native reference and defines completion gates for each package. The parity report identifies the earlier baseline used by the seed inventory while the native delta is reconciled.
-Run `bun parity-status.ts --require-complete` to enforce the inventory prerequisites for completion. Verify the package gates, recorded native defects, and the aggregate audit against scoped runs before closing the goal.
+Run `bun parity-status.ts --require-complete` to enforce the inventory prerequisites and surface unresolved original and changed selectors. Verify the package gates, fresh locked runs and aggregate audit before closing the goal.
 Run `bun parity-status.ts --missing-historical` to list historical execution case IDs that lack a matching current execution verdict.
 
 The native baseline records how the scoped upstream suites ran at the pinned revision. Its census lists Rust harness outcomes, Wasm snapshot fixtures, and the embedded Starstream test entries they exercise. [Native baseline](docs/native-baseline.toml) · [Native test census](docs/native-test-census.toml)

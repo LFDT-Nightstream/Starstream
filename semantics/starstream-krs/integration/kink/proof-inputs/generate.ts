@@ -1,4 +1,5 @@
-import { join, resolve } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { readToml } from "../../../kink-evidence";
 import type { ReferenceTarget } from "../../../upstream-reference-presence";
 
@@ -30,6 +31,8 @@ if (extra.length || (mode !== undefined && mode !== "--check")) {
 const payment = pinned(paymentPath);
 const ledger = pinned("starstream-ledger/tests/proving.rs");
 const runtime = pinned("starstream-proving-runtime/tests/runtime_e2e.rs");
+const common = pinned("starstream-proving-runtime/tests/common/mod.rs");
+const rayon = pinned("starstream-proving-runtime/tests/rayon_proving.rs");
 if (await Bun.file(join(repository, paymentPath)).text() !== payment) {
   throw new Error(`${paymentPath} differs from the pinned native proof input`);
 }
@@ -72,19 +75,112 @@ inputs = { ${inputs} }
 `;
 }
 
-const files = [
+const files: [string, string][] = [
   ["signer/pay-to-public-key-spend.star", payment + signerSuffix],
   ["minted/mint-payment.star", mintExtension],
   ["signer/FLOW.toml", flow("signer-binding", "proving/pay-to-public-key-spend-proof-input", signerSelector, "compile",
     `source = { "$file" = "${sourcePath}" }, create_export = "${createExport}", spend_export = "${spendExport}"`)],
   ["minted/FLOW.toml", flow("token-replay", "proving/minted-payment-proof-input", mintSelector, "observe-token-replay",
     `source = { "$file" = "${paymentPath}" }, extension = { "$file" = "${extensionPath}" }, script = "${mintExport}"`)],
-] as const;
+];
+
+function body(source: string, selector: string): string {
+  const name = selector.split("::").at(-1);
+  const declaration = new RegExp(`^([ \\t]*)async fn ${name}\\(\\) [^\\n]*\\{\\n([\\s\\S]*?)^\\1\\}`, "m");
+  const match = declaration.exec(source);
+  if (!match) throw new Error(`Could not find the body of ${selector} at ${revision}`);
+  return match[2];
+}
+
+function rawConstant(name: string): string {
+  return extract(common, new RegExp(`^pub const ${name}: &str = r#"([\\s\\S]*?)"#;`, "m"), name);
+}
+
+function transactionSource(name: string, content: string): string {
+  const path = `transactions/${name}.star`;
+  files.push([path, content]);
+  return `${corpus}/${path}`;
+}
+
+const scorePath = "examples/score.star";
+if (!common.includes('pub const SCORE: &str = include_str!("../../../examples/score.star");') ||
+    await Bun.file(join(repository, scorePath)).text() !== pinned(scorePath)) {
+  throw new Error("Expected the pinned Score include");
+}
+const distinct = rawConstant("DISTINCT_UTXO_TYPES");
+const sources = new Map([
+  ["MINIMAL_METHOD_CALL", transactionSource("minimal-method-call", rawConstant("MINIMAL_METHOD_CALL"))],
+  ["STORAGE_COUNTER", transactionSource("storage-counter", rawConstant("STORAGE_COUNTER"))],
+  ["MULTI_UTXO", transactionSource("multiple-utxos", rawConstant("MULTI_UTXO"))],
+  ["DISTINCT_UTXO_TYPES", transactionSource("distinct-utxo-types", distinct)],
+  ["MINT_PAYMENT", transactionSource("minted-payment", payment + mintSource)],
+  ["SCORE", scorePath],
+]);
+
+const transactionPrograms: { selector: string; variant?: string; source: string; script: string }[] = [];
+const runtimeSelectors = [
+  "minimal_method_call_transaction_satisfies_the_circuit",
+  "score_transaction_satisfies_the_circuit",
+  "storage_counter_transaction_satisfies_the_circuit",
+  "multiple_utxos_finalize_in_allocation_order_with_consumed_gap",
+  "proving::minimal_method_call_transaction_proves_and_verifies",
+  "proving::minimal_method_call_wasm_and_interleaving_proofs_verify",
+];
+const rayonSelector = "warm_proof_on_the_only_global_rayon_worker_verifies";
+for (const [testSource, selector] of [
+  ...runtimeSelectors.map((selector) => [runtime, selector] as const),
+  [rayon, rayonSelector] as const,
+]) {
+  const call = /\btrace_coordination_script(?:_with_registry)?\(\s*(?:common::)?([A-Z_]+),\s*"([^"]+)"\s*\)/
+    .exec(body(testSource, selector));
+  const path = call && sources.get(call[1]);
+  if (!call || !path) throw new Error(`Could not locate the traced source and export for ${selector}`);
+  transactionPrograms.push({ selector, source: path, script: call[2] });
+}
+
+const twoUtxos = "proving::two_utxo_proofs_keep_order_and_bind_each_finalized_root";
+const twoUtxoBody = body(runtime, twoUtxos);
+const splitAt = extract(twoUtxoBody, /\.split_once\("([^"]+)"\)/, "two-UTXO source split");
+const script = extract(twoUtxoBody, /trace_coordination_script_with_registry\(&source, "([^"]+)"\)/, twoUtxos);
+const suffix = extract(twoUtxoBody, /format!\(\s*"\{contracts\}([^"]+)"\s*\)/, "two-UTXO source format");
+const boundary = distinct.indexOf(splitAt);
+if (boundary < 0) throw new Error("Expected the pinned two-UTXO source split marker");
+transactionPrograms.push({
+  selector: twoUtxos,
+  source: transactionSource("two-utxo-proof", distinct.slice(0, boundary) + suffix.replaceAll("{{", "{").replaceAll("}}", "}")),
+  script,
+});
+
+const aggregate = "traced_transactions_satisfy_the_quint_specification";
+const variants = extract(body(runtime, aggregate), /for \(name, source, script\) in \[([\s\S]+?)\] \{/, aggregate);
+const entries = [...variants.matchAll(/\(\s*"([^"]+)",\s*(?:common::)?([A-Z_]+),\s*"([^"]+)",?\s*\)/g)];
+if (entries.length !== 5) throw new Error("Expected the five pinned aggregate variants");
+for (const [, name, constant, script] of entries) {
+  const path = sources.get(constant);
+  if (!path) throw new Error(`Unknown source for aggregate variant ${name}`);
+  transactionPrograms.push({ selector: aggregate, variant: name.toLowerCase().replaceAll(" ", "-"), source: path, script });
+}
+
+files.push(["transactions/FLOW.toml", `# Generated by ../generate.ts from Starstream ${revision}.
+# These programs register exact tracing inputs. Proof and circuit results are recorded separately.
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "tracing-invocation" }
+
+[corpus]
+root = "../../../../../.."
+
+${transactionPrograms.map(({ selector, variant, source, script }) => `[[program]]
+id = ${JSON.stringify(["proving", selector, variant].filter(Boolean).join("/"))}
+text = "observe-invocation"
+inputs = { source = { "$file" = ${JSON.stringify(source)} }, entry_path = "main.star", script = ${JSON.stringify(script)} }
+`).join("\n")}`]);
+
 for (const [name, content] of files) {
   const path = join(import.meta.dir, name);
   if (mode === "--check") {
     if (await Bun.file(path).text() !== content) throw new Error(`Stale pinned proof input ${name}`);
   } else {
+    await mkdir(dirname(path), { recursive: true });
     await Bun.write(path, content);
   }
 }

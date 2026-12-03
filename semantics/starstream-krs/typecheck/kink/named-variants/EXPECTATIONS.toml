@@ -6,6 +6,7 @@ pattern = '''
 <typedProgram>
   # typedProgram(
     ListItem(# typedAggregate("Payment", # enumShape(
+      # variantRepresentation,
       ListItem(# enumVariant("Invoice", # recordVariantPayload(
         ListItem(# recordField("amount", i64))
         ListItem(# recordField("fee", i64)))))

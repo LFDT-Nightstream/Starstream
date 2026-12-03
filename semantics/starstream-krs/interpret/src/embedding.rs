@@ -12,6 +12,7 @@ use crate::runtime::token::TokenState;
 use crate::runtime::utxo::{FreshResource, Instance, Lifecycle, MatchesLiveResource, Resource};
 use crate::runtime::{Environment, Step, Target};
 use k::builtin::{Bool, Int, List, Map, Set, bool, kequal, list, map, set, string};
+use starstream_typed_ast::structural_type::StructuralType;
 use starstream_typed_ast::call::{DeclId, DeclKind, DeclarationId};
 
 k::sorts! { HostTerminalCheckpoint; HostTerminalReading; }
@@ -226,7 +227,7 @@ k::rules! {
         k: [], outcome: "refused", reason: "invalid-host-method",
         guest_outcome: Outcome::Refused("invalid-host-method"),
     };
-    #[k::requires(id == handle && kequal::eq(ty, declared))]
+    #[k::requires(id == handle && kequal::eq(StructuralType(ty), StructuralType(declared)))]
     host_method_returned: {
         k: [Step::Returned(Target::Utxo(id), ty, value), ResourceCall::MethodComplete(handle, declared), Control::Next()],
         instances, instance_events,
@@ -234,7 +235,7 @@ k::rules! {
         k: [ResourceCall::SaveResult(handle, Outcome::Returned(declared, value, ResourceViews(instances))), Control::Next()],
         instance_events: list::concat(instance_events, list::item(Event::Return(Target::Utxo(id), ty, value))),
     };
-    #[k::requires(id == handle && !kequal::eq(ty, declared))]
+    #[k::requires(id == handle && !kequal::eq(StructuralType(ty), StructuralType(declared)))]
     inconsistent_method_result: {
         k: [Step::Returned(Target::Utxo(id), ty, _), ResourceCall::MethodComplete(handle, declared), Control::Next()],
         outcome: _, reason: _, guest_outcome: _,

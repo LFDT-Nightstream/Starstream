@@ -2,13 +2,16 @@ use super::{LocalLedger, NETWORK, original_score_fund, output_snapshot, score_pu
 use anyhow::{Result, ensure};
 use bytes::BytesMut;
 use ed25519_dalek::SigningKey;
-use http::{StatusCode, Uri};
+use http::{Request, StatusCode, Uri};
+use http_body_util::{BodyExt as _, Full};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use starstream_ledger::client::http::ClientBuilder;
+use starstream_ledger::client::http::{ClientBuilder, build_transaction_request};
 use starstream_ledger::client::runtime::{Ctx, compile_contract};
 use starstream_ledger::server::Ledger;
-use starstream_ledger::{CardanoCtx, Transaction, TransactionInput, TransactionOutput};
+use starstream_ledger::{
+    CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest,
+};
 use starstream_runtime::{Contract, ContractLookup};
 use tokio_util::codec::Encoder as _;
 use wasmtime::component::{Component, Type, Val};
@@ -210,6 +213,43 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     let first_tip = client.get_coroutine_tip(&first_genesis).await?;
     let new_tip = client.get_coroutine_tip(&first_output).await?;
     ensure!(first_tip.is_none() && new_tip == Some(first_output.clone()));
+    let original_envelope = client
+        .get_transaction_envelope(&first)
+        .await?
+        .ok_or_else(|| anyhow::anyhow!("missing accepted transaction envelope"))?;
+    let original_block = client.get_block(height).await?;
+    ensure!(original_block == Some(vec![original_envelope.clone()]));
+    let original_nonce = client.get_account_nonce(&key).await?;
+    ensure!(original_nonce == Some(3));
+    let second_genesis_tip = client.get_coroutine_tip(&second_genesis).await?;
+    ensure!(second_genesis_tip.as_ref() == Some(&second_genesis));
+
+    let request = build_transaction_request(&base, admin.clone(), NETWORK, transaction.clone())?;
+    let (parts, body) = request.into_parts();
+    let replayed_envelope = body.collect().await?.to_bytes();
+    ensure!(
+        replayed_envelope == original_envelope,
+        "the replay must reuse the accepted signed bytes"
+    );
+    let response = ledger
+        .handle_http(Request::from_parts(parts, Full::new(replayed_envelope)))
+        .await?;
+    let replay_status = response.status();
+    let replay_message = response.into_body().collect().await?.to_bytes();
+    let replay_message = std::str::from_utf8(&replay_message)?;
+    ensure!(replay_status == StatusCode::CONFLICT);
+    ensure!(replay_message == format!("transaction `{}` already exists", encode_digest(&first)));
+
+    let replay_height = client.block_height().await?;
+    let replay_nonce = client.get_account_nonce(&key).await?;
+    let record_unchanged = client.get_transaction(first).await?.as_ref() == Some(&transaction)
+        && client.get_transaction_envelope(&first).await?.as_ref() == Some(&original_envelope);
+    let block_unchanged = client.get_block(height).await? == original_block;
+    let tips_unchanged = client.get_coroutine_tip(&first_genesis).await? == first_tip
+        && client.get_coroutine_tip(&first_output).await? == new_tip
+        && client.get_coroutine_tip(&second_genesis).await? == second_genesis_tip;
+    ensure!(replay_height == height && replay_nonce == original_nonce);
+    ensure!(record_unchanged && block_unchanged && tips_unchanged);
     let (stale_digest, stale) = reject(Transaction {
         outputs: vec![],
         ..transaction.clone()
@@ -262,6 +302,11 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
         "first_genesis_tip_absent": first_tip.is_none(), "new_output_is_tip": new_tip == Some(first_output),
         "continued_genesis_tip_moved": second_tip == Some(TransactionInput::new(second, 0)),
         "new_height": height, "final_height": client.block_height().await?,
+        "duplicate_submission": {
+            "digest": hex::encode(first), "status": replay_status.as_u16(), "message": replay_message,
+            "height": replay_height, "account_nonce": replay_nonce, "record_unchanged": record_unchanged,
+            "block_unchanged": block_unchanged, "tips_unchanged": tips_unchanged,
+        },
         "rejected_digests": { "missing_nonce": missing_digest, "duplicate_input": duplicate_digest,
             "reused_nonce": stale_digest, "spent_input": spent_digest, "missing_continuation": out_of_range_digest, "changed_instance": different_digest },
         "rejections": { "missing_nonce": missing, "duplicate_input": duplicate, "reused_nonce": stale,

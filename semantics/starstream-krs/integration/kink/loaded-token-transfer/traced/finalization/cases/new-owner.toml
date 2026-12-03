@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "new-owner.json" }
+
+[provenance]
+found_by = "The distinct-coordinator capture of the exact attached-token transfer"
+reason = "The captured getter reports token 0 and storage [1, 0, 0, 0]. The observed recipient is holder 1."

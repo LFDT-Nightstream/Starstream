@@ -15,3 +15,9 @@ k-namespace = "WASM"
 allow-raw-k = true
 
 [package.metadata.krs.definitions.main]
+
+[package.metadata.krs.definitions.core-syntax]
+cfg = ["wasm_mode=core_syntax"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(wasm_mode, values("core_syntax"))'] }

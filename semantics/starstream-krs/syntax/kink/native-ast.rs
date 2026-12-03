@@ -909,6 +909,29 @@ fn binding(
             fields["pattern"] = project_pattern(pattern, source)?;
             "LetMutableProduct"
         }
+        (Pattern::AnonTuple { .. }, None) if ty.is_some() => {
+            fields["pattern"] = project_pattern(pattern, source)?;
+            fields["mode"] = json!(match (public, mutable) {
+                (false, false) => "PrivateTupleBinding",
+                (false, true) => "PrivateMutableTupleBinding",
+                (true, false) => "PublicTupleBinding",
+                (true, true) => "PublicMutableTupleBinding",
+            });
+            if has_next {
+                "LetAnnotatedProduct"
+            } else {
+                "LetAnnotatedProductLast"
+            }
+        }
+        (Pattern::AnonTuple { .. }, None) if public && ty.is_none() => {
+            fields["pattern"] = project_pattern(pattern, source)?;
+            match (mutable, has_next) {
+                (false, true) => "LetPublicProduct",
+                (false, false) => "LetPublicProductLast",
+                (true, true) => "LetPublicMutableProduct",
+                (true, false) => "LetPublicMutableProductLast",
+            }
+        }
         (Pattern::Literal { .. }, Some(fallback)) if !public && !mutable && has_next => {
             fields["pattern"] = project_pattern(pattern, source)?;
             fields["fallback"] = block(fallback, source)?;

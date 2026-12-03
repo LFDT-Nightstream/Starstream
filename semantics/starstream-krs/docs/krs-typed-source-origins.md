@@ -4,6 +4,38 @@ Starstream's checked module graph needs real source origins for resolved import 
 Its KRS parser currently exports AST terms without source ranges. The native compiler's diagnostic snapshots retain their own locations.
 The checked KRS artifact represents an unavailable origin explicitly.
 
+## Wasm prototype at the pinned revision
+
+A prototype against k-rust `69d19e5b4ad58098c3338947be32229ab6a20e2c` adds `parseProgramWithProvenance` as an opt-in Wasm API.
+Its success result preserves the current presented KAST and adds `{ sourceName, byteLength, occurrences }`. Each occurrence contains a zero-based KAST child path and the fields `startByte` and `endByte`.
+On source parse refusal it returns a diagnostic kind, message, and available range. Definition loading and invocation failures retain their existing exception behavior.
+
+The prototype built for `wasm32-unknown-unknown`, passed 28 native binding tests and the TypeScript check, and ran the rebuilt Wasm in Bun.
+It located the original unsigned operand at `[28, 29)`, distinguished repeated equal terms after multibyte text, and reported the malformed semicolon at `[25, 26)`.
+The patch digest is `56b9e98f1a91ded0b45676ea43b8693a005c33c6c1c23e81f3d6370c36bd45e4`.
+The Starstream workspace still uses the pinned dependency.
+
+## Checked graph handoff prototype
+
+The follow-up prototype feeds the Wasm parser's typed KAST into the existing k-rust configuration assembler as a whole `$kast` input.
+The Starstream syntax facet runs `ProgramOf` and publishes a path rebase plan derived from the typed declaration-list and shebang constructors.
+The Bun loader applies the plan and retains a per-module origin sidecar through module discovery.
+The ordinary and provenance-aware loaders returned identical typed graphs for both original diagnostic workspaces.
+
+| Source occurrence | Normalized path | Byte range |
+| --- | --- | --- |
+| `helpers/negate.star` operand `1` | `[2, 0]` | `[28, 29)` |
+| `cross_file_argument_label/main.star` import path | `[1, 0, 1]` | `[38, 60)` |
+| `cross_file_argument_label/main.star` argument `5` | `[1, 1, 2, 1]` | `[103, 104)` |
+
+Repeated equal UTF-8 terms retain separate paths with and without a shebang. Empty and shebang-only source normalize to an empty program.
+The located loader preserves the malformed input's range.
+The k-rust typed ingress patch digest is `c550dc7ba47c4da8c6f0a39bb5f6f5bd2389dcd3e6da69271d8a15ebcfcf2fd8`.
+The Starstream normalization patch digest is `3818e7c1d6191673941dce64f5d0d876b47ba6c5d2956f552e1851df3bf2c46c`.
+These are scratch results. Integration still requires the k-rust API and propagation through diagnostic rules. Scanner layout remains a separate API dependency.
+
+## Source origin requirements
+
 The k-rust Rust parser already has `ProgramParser::parse_with_provenance`.
 Expose a typed location sidecar alongside the term in KRS parse output and the Wasm binding.
 Include source identity and half-open byte offsets, and associate each location with a term occurrence so equal sibling subterms remain distinguishable.

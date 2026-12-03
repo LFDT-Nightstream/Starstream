@@ -7,9 +7,9 @@ use std::io::{self, Read};
 use serde_json::{Value, json};
 use starstream_compiler::{TypecheckOptions, parse_program, typecheck_program};
 use starstream_types::{
-    FunctionExport, Literal, NameId, RecordType, StaticFunction, Type, TypedBlock, TypedDefinition,
-    TypedExpr, TypedExprKind, TypedFunctionDef, TypedIfCondition, TypedMatchArm, TypedPattern,
-    TypedStatement, TypedUtxoDef, TypedUtxoPart, UnaryOp,
+    AbiType, BinaryOp, FunctionExport, Literal, NameId, RecordType, StaticFunction, Type, TypedBlock,
+    TypedDefinition, TypedExpr, TypedExprKind, TypedFunctionDef, TypedFunctionParam, TypedIfCondition,
+    TypedMatchArm, TypedPattern, TypedStatement, TypedUtxoDef, TypedUtxoPart, UnaryOp,
 };
 
 type Observation<T> = Result<T, Box<dyn Error>>;
@@ -34,20 +34,31 @@ struct MemberTarget<'a> {
 }
 
 type ResourceTargets<'a> = BTreeMap<NameId, MemberTarget<'a>>;
+type AbiDeclarations<'a> = BTreeMap<&'a str, &'a AbiType>;
 
 #[derive(Clone)]
 struct Scope<'a> {
     bindings: BTreeMap<String, Binding>,
     targets: &'a ResourceTargets<'a>,
+    abis: &'a AbiDeclarations<'a>,
 }
 
 impl<'a> Scope<'a> {
-    fn new(targets: &'a ResourceTargets<'a>) -> Self {
+    fn new(targets: &'a ResourceTargets<'a>, abis: &'a AbiDeclarations<'a>) -> Self {
         Self {
             bindings: BTreeMap::new(),
             targets,
+            abis,
         }
     }
+}
+
+fn local_abi<'a>(abi: &'a AbiType, scope: &Scope<'_>) -> Observation<&'a str> {
+    let name = abi.name.as_str();
+    if scope.abis.get(name).copied() != Some(abi) {
+        return Err(format!("expected local ABI {name}").into());
+    }
+    Ok(name)
 }
 
 fn record_fields(record: &RecordType) -> Observation<Vec<Value>> {
@@ -205,10 +216,18 @@ fn expression(expr: &TypedExpr, scope: &Scope) -> Observation<Value> {
                 .ok_or("expected a resolved lexical reference")?;
             Ok(json!({ "kind": binding.kind, "name": name, "type": ty }))
         }
-        TypedExprKind::Binary { op, left, right } => Ok(json!({
-            "kind": "binary", "type": ty, "operator": op.as_str(), "operandType": resolved_type(&left.node.ty)?,
-            "left": expression(&left.node, scope)?, "right": expression(&right.node, scope)?,
-        })),
+        TypedExprKind::Binary { op, left, right } => {
+            let operand = match op {
+                BinaryOp::Less | BinaryOp::Greater | BinaryOp::GreaterEqual | BinaryOp::Equal => {
+                    literal_fact
+                }
+                _ => expression,
+            };
+            Ok(json!({
+                "kind": "binary", "type": ty, "operator": op.as_str(), "operandType": resolved_type(&left.node.ty)?,
+                "left": operand(&left.node, scope)?, "right": operand(&right.node, scope)?,
+            }))
+        }
         TypedExprKind::Call { callee, args } => {
             if let Type::Function(signature) = &callee.node.ty
                 && let Some(StaticFunction::Named(id)) = signature.callee
@@ -351,14 +370,22 @@ fn block(body: &TypedBlock, outer: &Scope) -> Observation<Value> {
                 }));
             }
             TypedStatement::Expression(expr) => {
-                if let TypedExprKind::Yield { abis } = &expr.node.kind {
-                    let abis: Vec<_> = abis.iter().map(|abi| abi.name.as_str()).collect();
-                    statements.push(json!({ "kind": "yield", "abis": abis }));
-                } else {
-                    if expr.node.ty != Type::Unit {
-                        return Err("expected a unit-valued conditional statement".into());
+                match &expr.node.kind {
+                    TypedExprKind::Yield { abis } => {
+                        let abis = abis.iter().map(|abi| local_abi(abi, &scope))
+                            .collect::<Observation<Vec<_>>>()?;
+                        statements.push(json!({ "kind": "yield", "abis": abis }));
                     }
-                    statements.push(branch(&expr.node, &scope)?);
+                    TypedExprKind::Error => {
+                        statements.push(json!({ "kind": "trap" }));
+                        return Ok(json!({ "statements": statements, "result": unit() }));
+                    }
+                    TypedExprKind::If { .. } if expr.node.ty == Type::Unit => {
+                        statements.push(branch(&expr.node, &scope)?);
+                    }
+                    _ => statements.push(json!({
+                        "kind": "discard", "value": literal_fact(&expr.node, &scope)?,
+                    })),
                 }
             }
             TypedStatement::While { condition, body } => {
@@ -369,16 +396,25 @@ fn block(body: &TypedBlock, outer: &Scope) -> Observation<Value> {
             }
             TypedStatement::Return(value) => {
                 let value = match value {
-                    Some(value) => expression(&value.node, &scope)?,
+                    Some(value) => literal_fact(&value.node, &scope)?,
                     None => unit(),
                 };
                 statements.push(json!({ "kind": "return", "value": value }));
                 return Ok(json!({ "statements": statements, "result": unit() }));
             }
+            TypedStatement::Resume => statements.push(json!({ "kind": "resume" })),
             _ => return Err("statement is outside the checked facts projection".into()),
         }
     }
     let result = match &body.tail_expression {
+        Some(tail) if let TypedExprKind::Block(inner) = &tail.node.kind => {
+            let mut nested = block(inner, &scope)?;
+            let Value::Array(inner_statements) = nested["statements"].take() else {
+                return Err("expected checked block statements".into());
+            };
+            statements.extend(inner_statements);
+            nested["result"].take()
+        }
         Some(tail)
             if tail.node.ty == Type::Unit && matches!(tail.node.kind, TypedExprKind::If { .. }) =>
         {
@@ -423,8 +459,20 @@ fn function(function: &TypedFunctionDef, scope: &Scope) -> Observation<Value> {
     Ok(facts)
 }
 
-fn storage_facts(utxo: &TypedUtxoDef, targets: &ResourceTargets) -> Observation<Value> {
-    let mut scope = Scope::new(targets);
+fn parameter_fact(parameter: &TypedFunctionParam) -> Observation<Value> {
+    Ok(json!({ "name": parameter.name.as_str(), "type": resolved_type(&parameter.ty)? }))
+}
+
+fn abi_facts(abi: &AbiType) -> Observation<Value> {
+    let methods = abi.methods.iter().map(|method| {
+        let parameters = method.ty.params.iter().map(parameter_fact).collect::<Observation<Vec<_>>>()?;
+        Ok(json!({ "name": method.name.as_str(), "parameters": parameters, "result": resolved_type(&method.ty.result)? }))
+    }).collect::<Observation<Vec<_>>>()?;
+    Ok(json!({ "kind": "abi", "name": abi.name.as_str(), "methods": methods }))
+}
+
+fn storage_facts(utxo: &TypedUtxoDef, outer: &Scope) -> Observation<Value> {
+    let mut scope = outer.clone();
     let mut fields = Vec::new();
     for part in &utxo.parts {
         if let TypedUtxoPart::Storage(globals) = part {
@@ -444,6 +492,7 @@ fn storage_facts(utxo: &TypedUtxoDef, targets: &ResourceTargets) -> Observation<
     }
     let mut constructors = Vec::new();
     let mut public_methods = Vec::new();
+    let mut implementations = Vec::new();
     for part in &utxo.parts {
         match part {
             TypedUtxoPart::Storage(_) => {}
@@ -458,12 +507,21 @@ fn storage_facts(utxo: &TypedUtxoDef, targets: &ResourceTargets) -> Observation<
             {
                 public_methods.push(function(member, &scope)?);
             }
-            _ => return Err("expected a checked UTXO constructor or public method".into()),
+            TypedUtxoPart::AbiImpl { abi, parts, .. } => {
+                let owner = local_abi(abi, &scope)?;
+                let method_order: Vec<_> = abi.methods.iter().map(|method| method.name.as_str()).collect();
+                let methods = parts.iter().map(|method| function(method, &scope)).collect::<Observation<Vec<_>>>()?;
+                implementations.push(json!({ "abi": owner, "methodOrder": method_order, "methods": methods }));
+            }
+            _ => return Err("expected a checked UTXO constructor, public method, or ABI implementation".into()),
         }
     }
     let mut facts = json!({ "kind": "utxo", "name": utxo.name.as_str(), "fields": fields, "constructors": constructors });
     if !public_methods.is_empty() {
         facts["publicMethods"] = json!(public_methods);
+    }
+    if !implementations.is_empty() {
+        facts["implementations"] = json!(implementations);
     }
     Ok(facts)
 }
@@ -511,7 +569,11 @@ fn main() -> Observation<()> {
     .map_err(|errors| format!("native check failed: {errors:?}"))?;
     let definitions = &checked.program.definitions;
     let targets = resource_targets(definitions);
-    let outer = Scope::new(&targets);
+    let abis = definitions.iter().filter_map(|definition| match definition {
+        TypedDefinition::Abi(abi) => Some((abi.ty.name.as_str(), abi.ty.as_ref())),
+        _ => None,
+    }).collect();
+    let outer = Scope::new(&targets, &abis);
     let facts = definitions
         .iter()
         .map(|definition| match definition {
@@ -519,7 +581,8 @@ fn main() -> Observation<()> {
             TypedDefinition::Struct(record) => Ok(json!({
                 "kind": "record", "name": record.ty.name.as_str(), "fields": record_fields(&record.ty)?,
             })),
-            TypedDefinition::Utxo(utxo) => storage_facts(utxo, &targets),
+            TypedDefinition::Abi(abi) => abi_facts(&abi.ty),
+            TypedDefinition::Utxo(utxo) => storage_facts(utxo, &outer),
             _ => Err("expected a checked helper or UTXO".into()),
         })
         .collect::<Observation<Vec<_>>>()?;

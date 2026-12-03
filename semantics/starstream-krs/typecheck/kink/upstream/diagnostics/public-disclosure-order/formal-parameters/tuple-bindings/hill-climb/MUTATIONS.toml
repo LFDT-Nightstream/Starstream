@@ -1,0 +1,19 @@
+[[mutation]]
+id = "public-tuple-skips-initializer-publicity"
+misunderstanding = "A public tuple declaration can bind a private initializer when its private elements are discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--save_destructured_value"
+find = "requirePublic ( patternPublic ( Context:ProductPatternContext ) ,"
+replace = "requirePublic ( false ,"
+
+[[mutation]]
+id = "projected-tuple-slots-lose-publicity"
+misunderstanding = "Even a public tuple declaration stores its projected bindings in private slots."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--bind_projected_member"
+find = "localPlace ( patternPublic ( Context:ProductPatternContext ) , Id:Int )"
+replace = "localPlace ( false , Id:Int )"

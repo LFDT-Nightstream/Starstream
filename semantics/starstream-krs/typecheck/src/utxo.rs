@@ -30,6 +30,7 @@ use starstream_typed_ast::call::{Callee, DeclId, DeclarationId};
 use starstream_typed_ast::utxo::{
     ResourceMethod, StorageField, TypedResourceMethod, TypedStorageField, TypedUtxoPart, UtxoPart,
 };
+use starstream_typed_ast::structural_type::{StructuralType, StructuralTypes};
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
 use starstream_typed_ast::{Body as TypedBlock, Definition, Expr, ResultType, TypedParameter};
 
@@ -558,10 +559,10 @@ k::equations! {
     #[k::requires(list::size(implemented) != list::size(declared))]
     parameter_count: (ResourceMethod::Method(_, implemented, _, _), AbiMethod::Method(_, declared, _), _) =>
         PartsCheck::BodyRejected("call-argument-count");
-    #[k::requires(list::size(implemented) == list::size(declared) && !kequal::eq(ParameterTypes(implemented, 0), ParameterTypes(declared, 0)))]
+    #[k::requires(list::size(implemented) == list::size(declared) && !kequal::eq(StructuralTypes(ParameterTypes(implemented, 0)), StructuralTypes(ParameterTypes(declared, 0))))]
     parameter_types: (ResourceMethod::Method(_, implemented, _, _), AbiMethod::Method(_, declared, _), _) =>
         PartsCheck::BodyRejected("call-argument-type");
-    #[k::requires(list::size(implemented) == list::size(declared) && kequal::eq(ParameterTypes(implemented, 0), ParameterTypes(declared, 0)) && !kequal::eq(found, expected))]
+    #[k::requires(list::size(implemented) == list::size(declared) && kequal::eq(StructuralTypes(ParameterTypes(implemented, 0)), StructuralTypes(ParameterTypes(declared, 0))) && !kequal::eq(StructuralType(crate::invoke::AbiMethodResult(found)), StructuralType(crate::invoke::AbiMethodResult(expected))))]
     result_type: (ResourceMethod::Method(_, implemented, found, _), AbiMethod::Method(_, declared, expected), _) =>
         PartsCheck::BodyRejected("return-mismatch");
     #[k::equation(owise)]

@@ -38,7 +38,7 @@ k::equations! {
     #[k::requires(list::size(fields) == list::size(values))]
     matching_record: (AggregateType::Record(fields), ValueData::Record(values)) => RecordMatchesType(fields, values, 0);
     #[k::requires(index >= 0 && index < list::size(variants))]
-    matching_variant: (AggregateType::Enum(variants), ValueData::Variant(index, values)) =>
+    matching_variant: (AggregateType::Enum(_, variants), ValueData::Variant(index, values)) =>
         VariantMatchesType(list::get(variants, index), values);
     #[k::equation(owise)]
     wrong_value_type: (_, _) => false;

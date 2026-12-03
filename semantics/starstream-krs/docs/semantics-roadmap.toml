@@ -2,7 +2,7 @@ schema = 1
 
 [scope]
 target = "The Starstream source language, checked artifacts, interpreter, and language-facing host behavior at the pinned revisions. Include the fixture transport and observable ledger and proving interactions."
-boundary = "Use native compiled components and Wasmtime as references where appropriate. Building the KRS Wasm emitter and formalizing core Wasm semantics are deferred. Standalone ledger node operations, user interfaces, editor tooling, and proof algorithm internals are separate products."
+boundary = "Use native compiled components and Wasmtime as references where appropriate. The emitter rewrite proceeds as a parallel milestone against shared wasm-krs terms. The pinned source and guest parity gates keep their existing inventory. Core Wasm execution belongs to wasm-krs. Standalone ledger node operations, user interfaces, editor tooling, and proof algorithm internals are separate products."
 completion = "Close the feature-parity goal only after baseline-parity passes. Completed implementation milestones are checkpoints."
 
 [reference_target]
@@ -121,6 +121,15 @@ checks = [
     "Verify a typed invocation and host reply or failure for each exposed operation with stage-owned or composed executable evidence.",
 ]
 evidence = ["../cardano-ledger-krs/kink/interface.ts", "../cardano-ledger-krs/kink/interpreter/kink.lock"]
+
+[[package_gate]]
+id = "emit-wasm"
+directory = "emit-wasm"
+checks = [
+    "Consume the selected contract from the checked module graph and publish actual wasm-krs terms. Verify the first core export on the original scalar source and compare its execution with native compilation on the same inputs.",
+    "Keep serialization and binary packaging at the output boundary. Record explicit unsupported inputs and the supported overflow and trap behavior.",
+    "Extend the typed output to component and WIT construction as checked type and linking evidence becomes available. Review new wasm-krs pins using stage-owned comparisons.",
+]
 
 [design]
 architecture = "architecture.html"

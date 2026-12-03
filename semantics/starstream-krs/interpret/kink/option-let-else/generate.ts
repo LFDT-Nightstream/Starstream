@@ -32,7 +32,7 @@ assert.equal(Module.program.Definitions.definitions.length, 1);
 const [{ Script }] = Module.program.Definitions.definitions;
 assert.equal(Script.name, target);
 assert.equal(Script.result, "I64");
-const option = { Enum: { variants: [
+const option = { Enum: { representation: "Option", variants: [
   { Case: { name: "None", payload: "Unit" } },
   { Case: { name: "Some", payload: { Tuple: { members: { More: { head: "I64", rest: "End" } } } } } },
 ] } };
@@ -42,7 +42,7 @@ assert.deepEqual(Script.body, { MatchVariants: {
   arms: [
     { Case: { index: 1, bindings: [{ Field: { index: 0, slot: 0, ty: "I64" } }],
       body: { Tail: { value: { Local: { slot: 0, ty: "I64" } } } } } },
-    { Case: { index: 0, bindings: [],
+    { Default: {
       body: { Return: { value: { Integer: { ty: "I64", value: 0 } } } } } },
   ],
 } });

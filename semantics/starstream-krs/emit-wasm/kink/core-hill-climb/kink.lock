@@ -1,0 +1,137 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-emit-wasm:core"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "checked-add-uses-wrapping-instruction"
+status = "killed"
+killer = "generated/add-checked.toml"
+projections = [
+  { name = "typed-core-emission", status = "killed", killer = "generated/add-checked.toml" },
+]
+
+[[run.mutation]]
+id = "discard-leaves-value-on-stack"
+status = "killed"
+killer = "generated/conditional-unit.toml"
+projections = [
+  { name = "typed-core-emission", status = "killed", killer = "generated/conditional-unit.toml" },
+]
+
+[[run.mutation]]
+id = "local-set-ignores-parameter-offset"
+status = "killed"
+killer = "generated/parameter-offset.toml"
+projections = [
+  { name = "typed-core-emission", status = "killed", killer = "generated/parameter-offset.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "typed-core-emission"
+killed = 3
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "generated/add-checked.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/add-wrapping.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/conditional-unit.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/conditional-value.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/integer-radix.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/parameter-offset.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/unsupported-loop-body.toml"
+expectation = "holds"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "checked-add-invokes-overflow-guard"
+status = "hit"
+witness = "generated/add-checked.toml"
+
+[[query.pattern]]
+id = "wrapping-add-needs-no-helper"
+status = "hit"
+witness = "generated/add-wrapping.toml"
+
+[[query.pattern]]
+id = "value-conditional-has-result-in-both-nested-branches"
+status = "hit"
+witness = "generated/conditional-value.toml"
+
+[[query.pattern]]
+id = "unit-branches-consume-each-discarded-value"
+status = "hit"
+witness = "generated/conditional-unit.toml"
+
+[[query.pattern]]
+id = "neighboring-loop-body-is-refused"
+status = "hit"
+witness = "generated/unsupported-loop-body.toml"
+
+[[query.pattern]]
+id = "radix-local-carriers-and-slot-order"
+status = "hit"
+witness = "generated/integer-radix.toml"
+
+[[query.pattern]]
+id = "locals-follow-parameters-with-typed-reads"
+status = "hit"
+witness = "generated/parameter-offset.toml"

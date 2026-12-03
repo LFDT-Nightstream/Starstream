@@ -13,6 +13,7 @@ mod component_interface;
 pub mod host;
 pub mod integer_bounds;
 pub mod module_graph;
+pub mod structural_type;
 pub mod test;
 pub mod token;
 pub mod utxo;
@@ -52,8 +53,8 @@ pub enum ResultType {
     Unit(),
     #[k::syntax("#checkedTupleResult({members})")]
     Tuple { members: value_type::ValueTypes },
-    #[k::syntax("#checkedEnumResult({variants})")]
-    Enum { variants: List<aggregate::EnumVariant> },
+    #[k::syntax("#checkedEnumResult({representation}, {variants})")]
+    Enum { representation: value_type::EnumRepresentation, variants: List<aggregate::EnumVariant> },
 
     #[k::syntax("#checkedRecordResult({fields})")]
     Record { fields: List<aggregate::RecordField> },

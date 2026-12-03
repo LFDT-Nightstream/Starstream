@@ -1,0 +1,9 @@
+[[mutation]]
+id = "erase-nested-option-representation"
+misunderstanding = "A builtin Option can use the generic Variant representation when its cases and payloads have the same layout."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--prelude_option_type"
+find = "# enumShape ( # optionRepresentation ,"
+replace = "# enumShape ( # variantRepresentation ,"

@@ -1,0 +1,98 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "comments"
+text = "#!/usr/bin/starstream\n// ^ hypothetical future, just to illustrate it's allowed\nscript fn main(/* no args yet...*/) {}\n"
+
+[[program]]
+id = "different-formal-comment-before-colon"
+text = "fn documented(x/* colon */: i64) {}"
+
+[[program]]
+id = "comments-erased"
+text = "#!/usr/bin/starstream\n// ^ hypothetical future, just to illustrate it's allowed\nscript fn main() {}\n"
+
+[[program]]
+id = "different-formal-comment-before-colon-erased"
+text = "fn documented(x: i64) {}"
+
+[[program]]
+id = "different-formal-comment-only-block"
+text = "fn documented(/* no arguments */) {}"
+
+[[program]]
+id = "different-formal-comment-only-line"
+text = "fn documented(// no arguments\n) {}"
+
+[[program]]
+id = "different-formal-comment-before-name"
+text = "fn documented(/* name */ x: i64) {}"
+
+[[program]]
+id = "different-formal-comment-before-type"
+text = "fn documented(x:/* type */ i64) {}"
+
+[[program]]
+id = "different-formal-comment-before-comma"
+text = "fn documented(x: i64/* comma */, y: bool) {}"
+
+[[program]]
+id = "different-formal-comment-after-comma"
+text = "fn documented(x: i64,/* next */ y: bool) {}"
+
+[[program]]
+id = "different-formal-comment-before-close"
+text = "fn documented(x: i64/* close */) {}"
+
+[[program]]
+id = "different-formal-comment-after-trailing-comma"
+text = "fn documented(x: i64,/* trailing */) {}"
+
+[[program]]
+id = "different-formal-comment-after-public"
+text = "script fn documented(pub/* name */ x: i64) {}"
+
+[[program]]
+id = "empty-formals-erased"
+text = "fn documented() {}"
+
+[[program]]
+id = "two-formals-erased"
+text = "fn documented(x: i64, y: bool) {}"
+
+[[program]]
+id = "trailing-comma-erased"
+text = "fn documented(x: i64,) {}"
+
+[[program]]
+id = "public-formal-erased"
+text = "script fn documented(pub x: i64) {}"
+
+[[projection]]
+name = "native-comment-placement"
+kind = "accepts"
+domain = { exclude = ["*-erased"] }
+
+[[projection]]
+name = "native-comment-rejection"
+kind = "accepts"
+relation = "snapshot"
+domain = { exclude = ["*-erased"] }
+
+[[projection]]
+name = "comment-erased-ast"
+kind = "end"
+compare = ["ast"]
+domain = ["*-erased"]
+
+[[implementation]]
+name = "native-starstream-parser"
+command = ["../../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [
+  { projection = "native-comment-placement", required = false },
+  { projection = "native-comment-rejection", required = true },
+  { projection = "comment-erased-ast", required = true },
+]

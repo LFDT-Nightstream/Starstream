@@ -124,6 +124,13 @@ variant_count = 48
 
 # These peers record entry diagnostic families on the original workspace inputs.
 [[mapped_presence_partial]]
+native_suite = "starstream-to-wasm/multifile"
+selector = "helper_codegen_error_names_helper"
+variant = "starstream-to-wasm/multifile/helper_codegen_error_names_helper"
+observation = "component ABI rejection of the original 17-slot script, attributed to declaration wide in helpers/wide.star"
+peer = { corpus = "wasm_script_abi_budget", check = "same-flat-script-parameter-budget", program = "multifile/helper_codegen_error", subjects = ["krs-script-abi", "pinned-native-codegen"] }
+
+[[mapped_presence_partial]]
 native_suite = "starstream-compiler/lib"
 selector = "typecheck::tests::duplicate_path_namespace_import_error"
 variant = "typecheck::tests::duplicate_path_namespace_import_error/1"
@@ -424,12 +431,131 @@ obligations = ["ledger.language-facing-reference-width", "ledger.transaction-sig
 observation = "Carry the canonical contract digest through the ledger boundary and reject submissions with a missing or reused signer nonce."
 evidence = "verified"
 native_evidence = "semantics/starstream-ledger-krs/kink/native-evidence.toml"
+locked_peers = { http = [
+  { corpus = "score_http_live", check = "score-http-exact-submission-and-live-getter", program = "starstream-ledger/http#score-live-getter-and-lineage", subjects = ["native-score-http", "krs-score-http"] },
+] }
 locked_queries = { http = [
   { corpus = "ledger_read", pattern = "contract-digest-resolves-to-the-associated-component", program = "cases/contract-digest.toml" },
   { corpus = "ledger_submit", pattern = "http-new-output-establishes-its-own-coroutine", program = "cases/http-new-output.toml" },
   { corpus = "ledger_submit", pattern = "missing-nonce-rejected-without-account-update", program = "cases/http-missing-signer-nonce.toml" },
   { corpus = "ledger_submit", pattern = "reused-nonce-rejected-before-spending", program = "cases/http-reused-signer-nonce.toml" },
 ] }
+
+[[target_delta]]
+native_source = "starstream-ledger/tests/ledger.rs"
+tests = ["rpc_trap"]
+owner = "integration"
+obligations = ["ledger.rpc-interface-from-live-output"]
+observation = "Use the published Spinner component and an admitted nonce-3 transaction at output index 0. Compare the live reference, delegated method and post-refusal getter. The pinned native observer separately checks fuel exhaustion and HTTP 422."
+evidence = "verified"
+native_evidence = "semantics/starstream-krs/integration/kink/ledger-rpc-trap/live/README.md"
+locked_peers = { rpc_trap = [
+  { corpus = "spinner_live_rpc", check = "spinner-live-output-rpc-matches-native", program = "rpc_trap/spinner-live-ledger-rpc", subjects = ["pinned-native-spinner-rpc", "krs-spinner-rpc"] },
+] }
+
+[[target_delta]]
+native_source = "starstream-ledger/tests/ledger.rs"
+tests = ["rpc_get_utxo_wit"]
+owner = "starstream-ledger-krs"
+obligations = ["ledger.rpc-interface-from-live-output", "ledger.language-facing-reference-width", "ledger.transaction-signer-nonces"]
+observation = "Publish the original Counter component, admit its nonce-3 transaction and resolve output 0 by its transaction digest. The typed output interface agrees with the native binary WIT response. The exact native WIT text and transport are separate observations."
+evidence = "verified"
+native_evidence = "semantics/starstream-ledger-krs/kink/rpc-read/README.md"
+locked_cases = { rpc_get_utxo_wit = ["ledger_rpc_read:cases/rpc_get_utxo_wit.toml"] }
+
+[[target_delta]]
+native_source = "starstream-ledger/tests/proving.rs"
+tests = ["coordination_script_loads_existing_utxo"]
+owner = "integration"
+obligations = ["ledger.hydrated-utxo-transaction", "ledger.language-facing-reference-width"]
+observation = "Restore the original Score output at index 0 through the pinned fixture's zero-filled 32-byte transaction digest. Compare continuation lineage, unchanged method set, changed logical storage and the separate end branch's finish event."
+evidence = "verified"
+native_evidence = "semantics/starstream-krs/integration/kink/ledger-score/README.md"
+locked_peers = { coordination_script_loads_existing_utxo = [
+  { corpus = "ledger_score", check = "ledger-score-matches-native", program = "starstream-ledger/proving/coordination_script_loads_existing_utxo", subjects = ["pinned-native-ledger-score", "krs-ledger-score"] },
+] }
+
+[[target_delta]]
+native_source = "starstream-ledger/tests/proving.rs"
+tests = ["coordination_script_calls_utxo_from_another_contract"]
+owner = "integration"
+obligations = ["ledger.hydrated-utxo-transaction", "ledger.language-facing-reference-width"]
+observation = "Resolve the exact binary Score digest and dispatch the original coordinator against that provider. Its single output retains the same provider digest, and the two execution histories are nonempty."
+evidence = "verified"
+native_evidence = "semantics/starstream-krs/integration/kink/ledger-external-score/linked-dispatch/README.md"
+locked_peers = { coordination_script_calls_utxo_from_another_contract = [
+  { corpus = "ledger_external_score", check = "external-provider-lookup-matches-native", program = "starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract", subjects = ["pinned-native-external-provider-lookup", "krs-external-provider-lookup"] },
+  { corpus = "ledger_external_score_dispatch", check = "external-score-logical-dispatch-matches-native", program = "starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract", subjects = ["pinned-native-linked-score", "krs-linked-score"] },
+] }
+
+[[target_delta]]
+native_source = "starstream-ledger/tests/proving.rs"
+tests = ["authorized_amount_execution_is_checked"]
+owner = "integration"
+obligations = ["ledger.authorized-amount-execution", "ledger.language-facing-reference-width"]
+observation = "Restore the prior output through its 32-byte transaction reference and index 0. Each engine binds its own transaction representation. The ordinary execution peer compares the denied and admitted spends and the admitted spend's event, input and empty outputs."
+evidence = "verified"
+native_evidence = "semantics/starstream-krs/integration/kink/ledger-authorization/README.md"
+locked_peers = { authorized_amount_execution_is_checked = [
+  { corpus = "ledger_authorization", check = "ledger-authorization-matches-native", program = "starstream-ledger/proving/authorized_amount_execution_is_checked", subjects = ["pinned-native-ledger-authorization", "krs-ledger-authorization"] },
+] }
+
+[[target_delta]]
+native_source = "starstream-ledger/tests/proving.rs"
+tests = ["authorized_amount_transactions_prove_and_verify", "coordination_script_transactions_prove_and_verify"]
+owner = "integration"
+obligations = ["ledger.transaction-and-proof", "ledger.language-facing-reference-width"]
+observation = "The original release proof workflows now pass a binary digest when restoring an input. Verification of the generated proof against that input and the original output statement remains pending."
+evidence = "pending"
+native_evidence = "semantics/starstream-krs/docs/proof-assertion-audit.md"
+
+[[target_delta]]
+native_source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+tests = ["traced_transactions_satisfy_the_quint_specification"]
+owner = "integration"
+obligations = ["proving.minted-token-output", "ledger.transaction-and-proof"]
+observation = "The aggregate now checks minted-payment's execution-only and full-transaction histories in Quint. The exact minted transaction has a saved scoped replay comparison. An exact minted execution-only comparison and the combined upstream selector's result remain pending. Its distinct-UTXO negative also runs a circuit check."
+evidence = "pending"
+native_evidence = "semantics/starstream-krs/integration/kink/token-replay/README.md"
+locked_peers = { traced_transactions_satisfy_the_quint_specification = [
+  { corpus = "token_replay", check = "krs-mint-and-attach-token-statement", program = "proving/mint-and-attach", subjects = ["native-token-capture", "krs-mint-and-attach-replay"] },
+] }
+
+[[target_delta]]
+native_source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+tests = ["minimal_method_call_transaction_satisfies_the_circuit", "score_transaction_satisfies_the_circuit", "storage_counter_transaction_satisfies_the_circuit", "multiple_utxos_finalize_in_allocation_order_with_consumed_gap"]
+owner = "integration"
+obligations = ["ledger.transaction-and-proof"]
+observation = "The exact statement assertions now require empty input token, output token and signer collections in addition to their existing entry and UTXO assertions. Scoped guest and output observations do not exercise the original native circuit checks."
+evidence = "pending"
+native_evidence = "semantics/starstream-krs/docs/proof-assertion-audit.md"
+
+[[target_delta]]
+native_source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+tests = ["proving::two_utxo_proofs_keep_order_and_bind_each_finalized_root", "proving::minimal_method_call_transaction_proves_and_verifies", "proving::minimal_method_call_wasm_and_interleaving_proofs_verify"]
+owner = "integration"
+obligations = ["ledger.transaction-and-proof"]
+observation = "The two-UTXO proof now requires the ordered typed owner descriptors Coord(1), Utxo(0), Utxo(1). The shared minimal-method proof routine mutates the packed Coord(1) root after verifying the original statement and commitments. Proof acceptance and rejection remain pending on those fixtures."
+evidence = "pending"
+native_evidence = "semantics/starstream-krs/docs/proof-assertion-audit.md"
+
+[[target_delta]]
+native_source = "starstream-proving-runtime/tests/rayon_proving.rs"
+tests = ["warm_proof_on_the_only_global_rayon_worker_verifies"]
+owner = "integration"
+obligations = ["ledger.transaction-and-proof"]
+observation = "The warm proof descriptor assertion names Coord(1) and Utxo(0) in order with the target packing. Exact proof execution is pending. Rayon worker scheduling and circuit-cache timing are proof implementation observations outside the KRS guest model."
+evidence = "pending"
+native_evidence = "semantics/starstream-krs/docs/proof-assertion-audit.md"
+
+[[target_delta]]
+native_source = "starstream-interleaving-prover/tests/transaction_conformance.rs"
+tests = ["transaction_digest_rejects_wrong_instance_roots"]
+owner = "starstream-interleaving-krs"
+obligations = ["ledger.transaction-and-proof"]
+observation = "For both retained and consumed UTXO fixtures, flip a word in each typed live instance root. The original circuit assertion distinguishes aggregate transaction commitment rejection from an earlier semantic rejection. Logical replay does not establish that distinction."
+evidence = "pending"
+native_evidence = "semantics/starstream-krs/docs/proof-assertion-audit.md"
 
 [[target_delta]]
 native_source = "starstream-ledger/tests/proving.rs"
@@ -909,9 +1035,9 @@ reason = "The ignored harness prints a profiling census of Wasm witness rows. It
 [[disposition]]
 native_source = "starstream-to-wasm/tests/multifile.rs"
 test = "helper_codegen_error_names_helper"
-status = "parked-emission-assertion"
-reason = "The graph and checker comparisons accept the exact workspace. Checking the backend refusal and its label on the helper name requires the parked KRS Wasm emitter."
-evidence = "docs/wasm-snapshot-assertion-audit.md"
+status = "typed-source-origin-needed"
+reason = "The original workspace checks successfully, and the KRS ABI check agrees with native on the flat-parameter rejection and declaration wide in helpers/wide.star. The KRS primary source range still needs origin propagation."
+evidence = "emit-wasm/kink/script-abi/README.md"
 
 [[disposition]]
 native_source = "starstream-to-wasm/tests/multifile.rs"
@@ -1649,7 +1775,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "integration/kink/score-runtime/http-live"
 run_status = "locked"
-fixture_adaptation = "Recreate the original Score component, Wizer snapshots and signed requests in the pinned ledger. KRS preserves the captured physical snapshots in decoded ledger state and independently derives the logical checkpoint before invoking both getters."
+fixture_adaptation = "Recreate the original Score component, Wizer snapshots and signed requests in the pinned ledger. KRS preserves the captured physical snapshots in decoded ledger state and independently derives the logical checkpoint before invoking both getters. A follow-on control resubmits the exact signed creation envelope and compares rejection and preserved state."
 cases = [
   { test = "http", line = 599, case = "starstream-ledger/http#score-live-getter-and-lineage", observations = ["score-http-live-getter-and-lineage"] },
 ]
@@ -2823,6 +2949,21 @@ cases = [
 
 [[snapshot_observation_evidence]]
 section = "Workspace"
+observation = "diagnostic-workspace-parsed-asts"
+baseline_observation = "native-workspace-graph"
+cases = [
+  { fixture = "starstream-to-wasm/tests/multifile/cross_file_argument_label", comparison_evidence = [
+    { corpus = "syntax_diagnostic_workspace_asts", view = "ast", program = "multifile/cross_file_argument_label/main.star", implementation = "native-starstream-parser" },
+    { corpus = "syntax_diagnostic_workspace_asts", view = "ast", program = "multifile/cross_file_argument_label/helpers/flags.star", implementation = "native-starstream-parser" },
+  ] },
+  { fixture = "starstream-to-wasm/tests/multifile/helper_type_error", comparison_evidence = [
+    { corpus = "syntax_diagnostic_workspace_asts", view = "ast", program = "multifile/helper_type_error/main.star", implementation = "native-starstream-parser" },
+    { corpus = "syntax_diagnostic_workspace_asts", view = "ast", program = "multifile/helper_type_error/helpers/negate.star", implementation = "native-starstream-parser" },
+  ] },
+]
+
+[[snapshot_observation_evidence]]
+section = "Workspace"
 observation = "checked-workspace-declarations-and-signatures"
 baseline_observation = "native-workspace-graph"
 cases = [
@@ -2841,14 +2982,18 @@ baseline_observation = "native-typed-ast"
 cases = [
   { fixture = "starstream-to-wasm/tests/inputs/add.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/add.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/empty.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/empty.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/error.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/error.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/if_elseif_else.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/if_elseif_else.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/if_expression.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/if_expression.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/integer_radix.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/integer_radix.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/multiple_functions.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/multiple_functions.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/struct_definition.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/struct_definition.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/struct_param.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/struct_param.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/utxo_impl_abi.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/utxo_nothing.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/utxo_nothing.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/utxo_storage.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/utxo_storage.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
   { fixture = "starstream-to-wasm/tests/inputs/while_simple.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/while_simple.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/yield.star", peer_evidence = [{ corpus = "wasm_checked_source_facts", check = "original-wasm-checked-source-facts", program = "inputs/yield.star", subjects = ["krs-checked-source-facts", "native-checked-source-facts"] }] },
 ]
 
 [[snapshot_observation_evidence]]
@@ -2873,12 +3018,39 @@ cases = [
 ]
 
 [[snapshot_observation_evidence]]
+section = "Typed AST"
+observation = "checked-prelude-sum-body-facts"
+baseline_observation = "native-typed-ast"
+cases = [
+  { fixture = "starstream-to-wasm/tests/inputs/let_else.star", peer_evidence = [{ corpus = "wasm_checked_prelude_sum_facts", check = "original-wasm-checked-prelude-sum-bodies", program = "inputs/let_else.star", subjects = ["krs-checked-prelude-sum-facts", "native-checked-prelude-sum-facts"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/option_result.star", peer_evidence = [{ corpus = "wasm_checked_prelude_sum_facts", check = "original-wasm-checked-prelude-sum-bodies", program = "inputs/option_result.star", subjects = ["krs-checked-prelude-sum-facts", "native-checked-prelude-sum-facts"] }] },
+]
+
+[[snapshot_observation_evidence]]
+section = "Typed AST"
+observation = "checked-event-declarations-and-body-facts"
+baseline_observation = "native-typed-ast"
+cases = [
+  { fixture = "starstream-to-wasm/tests/inputs/events.star", peer_evidence = [{ corpus = "wasm_checked_event_facts", check = "original-wasm-checked-event-body-facts", program = "inputs/events.star", subjects = ["krs-wasm-input-events", "native-wasm-input-events"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/utxo_main_fn.star", peer_evidence = [{ corpus = "wasm_checked_event_facts", check = "original-wasm-checked-event-body-facts", program = "inputs/utxo_main_fn.star", subjects = ["krs-wasm-input-events", "native-wasm-input-events"] }] },
+  { fixture = "starstream-to-wasm/tests/inputs/utxo_fn.star", peer_evidence = [{ corpus = "wasm_checked_event_facts", check = "original-wasm-checked-event-body-facts", program = "inputs/utxo_fn.star", subjects = ["krs-wasm-input-events", "native-wasm-input-events"] }] },
+]
+
+[[snapshot_observation_evidence]]
 section = "Type error"
 observation = "ordered-workspace-checker-diagnostics"
 baseline_observation = "native-diagnostic-snapshot"
 cases = [
   { fixture = "starstream-to-wasm/tests/multifile/cross_file_argument_label", peer_evidence = [{ corpus = "wasm_checked_workspaces", check = "original-wasm-workspace-checked-boundaries", program = "multifile/cross_file_argument_label", subjects = ["native-wasm-workspace-checker", "krs-wasm-workspace-checker"] }] },
   { fixture = "starstream-to-wasm/tests/multifile/helper_type_error", peer_evidence = [{ corpus = "wasm_checked_workspaces", check = "original-wasm-workspace-checked-boundaries", program = "multifile/helper_type_error", subjects = ["native-wasm-workspace-checker", "krs-wasm-workspace-checker"] }] },
+]
+
+[[snapshot_observation_evidence]]
+section = "main.star"
+observation = "script-abi-budget-diagnostic"
+baseline_observation = "native-diagnostic-snapshot"
+cases = [
+  { fixture = "starstream-to-wasm/tests/multifile/helper_codegen_error", peer_evidence = [{ corpus = "wasm_script_abi_budget", check = "same-flat-script-parameter-budget", program = "multifile/helper_codegen_error", subjects = ["krs-script-abi", "pinned-native-codegen"] }] },
 ]
 
 # These flows compare normalized AST terms for the original snapshot inputs.
@@ -2990,6 +3162,47 @@ observation = "ordered-utxo-abi-diagnostics"
 baseline_observation = "native-diagnostic-snapshot"
 cases = [
   { fixture = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star", peer_evidence = [{ corpus = "utxo_abi_diagnostic_order", check = "utxo-abi-ordered-checker-recovery", program = "inputs/utxo_impl_abi_err.star", subjects = ["krs-utxo-abi-checker", "pinned-native-utxo-abi-checker"] }] },
+]
+
+[[snapshot_observation_evidence]]
+section = "Core WebAssembly"
+observation = "typed-core-add-return-and-overflow"
+baseline_observation = "native-core-wasm"
+cases = [
+  { fixture = "starstream-to-wasm/tests/inputs/add.star", peer_evidence = [
+    { corpus = "wasm_typed_core_runtime", check = "native-and-typed-core-execution", program = "native-add-star/ordinary", subjects = ["typed-core-guest", "pinned-native-core-guest"] },
+    { corpus = "wasm_typed_core_runtime", check = "native-and-typed-core-execution", program = "native-add-star/positive-overflow", subjects = ["typed-core-guest", "pinned-native-core-guest"] },
+    { corpus = "wasm_typed_core_runtime", check = "native-and-typed-core-execution", program = "native-add-star/negative-overflow", subjects = ["typed-core-guest", "pinned-native-core-guest"] },
+    { corpus = "wasm_typed_core_runtime", check = "native-and-wasm-krs-core-execution", program = "native-add-star/ordinary", subjects = ["wasm-krs-core-guest", "pinned-native-core-guest"] },
+    { corpus = "wasm_typed_core_runtime", check = "native-and-wasm-krs-core-execution", program = "native-add-star/positive-overflow", subjects = ["wasm-krs-core-guest", "pinned-native-core-guest"] },
+    { corpus = "wasm_typed_core_runtime", check = "native-and-wasm-krs-core-execution", program = "native-add-star/negative-overflow", subjects = ["wasm-krs-core-guest", "pinned-native-core-guest"] },
+  ] },
+]
+
+[[snapshot_observation_evidence]]
+section = "Core WebAssembly"
+observation = "typed-core-conditional-return-and-unit"
+baseline_observation = "native-core-wasm"
+cases = [
+  { fixture = "starstream-to-wasm/tests/inputs/if_expression.star", peer_evidence = [
+    { corpus = "wasm_typed_conditionals_runtime", check = "native-and-typed-core-execution", program = "starstream-to-wasm/tests/inputs/if_expression.star", subjects = ["typed-core-guest", "pinned-native-conditional-guest"] },
+    { corpus = "wasm_typed_conditionals_runtime", check = "native-and-wasm-krs-core-execution", program = "starstream-to-wasm/tests/inputs/if_expression.star", subjects = ["wasm-krs-core-guest", "pinned-native-conditional-guest"] },
+  ] },
+  { fixture = "starstream-to-wasm/tests/inputs/if_elseif_else.star", peer_evidence = [
+    { corpus = "wasm_typed_conditionals_runtime", check = "native-and-typed-core-execution", program = "starstream-to-wasm/tests/inputs/if_elseif_else.star", subjects = ["typed-core-guest", "pinned-native-conditional-guest"] },
+    { corpus = "wasm_typed_conditionals_runtime", check = "native-and-wasm-krs-core-execution", program = "starstream-to-wasm/tests/inputs/if_elseif_else.star", subjects = ["wasm-krs-core-guest", "pinned-native-conditional-guest"] },
+  ] },
+]
+
+[[snapshot_observation_evidence]]
+section = "Core WebAssembly"
+observation = "typed-core-local-execution"
+baseline_observation = "native-core-wasm"
+cases = [
+  { fixture = "starstream-to-wasm/tests/inputs/integer_radix.star", peer_evidence = [
+    { corpus = "wasm_typed_locals_runtime", check = "native-and-typed-core-execution", program = "starstream-to-wasm/tests/inputs/integer_radix.star", subjects = ["typed-core-guest", "pinned-native-local-guest"] },
+    { corpus = "wasm_typed_locals_runtime", check = "native-and-wasm-krs-core-execution", program = "starstream-to-wasm/tests/inputs/integer_radix.star", subjects = ["wasm-krs-core-guest", "pinned-native-local-guest"] },
+  ] },
 ]
 
 # These runtime probes execute the core code from the pinned fixture snapshot.
@@ -4581,6 +4794,7 @@ cases = [
   { test = "local_assignment_without_disclose_ok", case = "typecheck::tests::local_assignment_without_disclose_ok", expected = "accepted", observations = ["resolved-helper-facts"] },
   { test = "if_branch_traces", case = "typecheck::tests::if_branch_traces", expected = "accepted", observations = ["resolved-helper-facts"] },
   { test = "while_loop_traces", case = "typecheck::tests::while_loop_traces", expected = "accepted", observations = ["resolved-helper-facts"] },
+  { test = "return_on_every_path_in_tail", case = "typecheck::tests::return_on_every_path_in_tail", expected = "accepted", observations = ["resolved-helper-facts"] },
   { test = "call_expression_chained", case = "typecheck::tests::call_expression_chained", expected = "accepted", observations = ["resolved-helper-facts"] },
   { test = "call_expression_no_args", case = "typecheck::tests::call_expression_no_args", expected = "accepted", observations = ["resolved-helper-facts"] },
   { test = "call_expression_traces", case = "typecheck::tests::call_expression_traces", expected = "accepted", observations = ["resolved-helper-facts"] },
@@ -4598,6 +4812,7 @@ cases = [
   { selector = "typecheck::tests::local_assignment_without_disclose_ok", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::local_assignment_without_disclose_ok", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },
   { selector = "typecheck::tests::if_branch_traces", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::if_branch_traces", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },
   { selector = "typecheck::tests::while_loop_traces", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::while_loop_traces", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },
+  { selector = "typecheck::tests::return_on_every_path_in_tail", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::return_on_every_path_in_tail", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },
   { selector = "typecheck::tests::call_expression_chained", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::call_expression_chained", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },
   { selector = "typecheck::tests::call_expression_no_args", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::call_expression_no_args", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },
   { selector = "typecheck::tests::call_expression_traces", peer_evidence = [{ corpus = "upstream_typecheck_facts", check = "upstream-checked-source-facts", program = "typecheck::tests::call_expression_traces", subjects = ["krs-checked-source-facts","native-checked-source-facts"] }] },

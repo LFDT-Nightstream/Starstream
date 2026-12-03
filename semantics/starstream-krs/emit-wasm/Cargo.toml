@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+wasm-krs = { path = "../../../wasm-krs" }
 k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
 starstream-typed-ast = { path = "../typed-ast" }
 starstream-syntax = { path = "../syntax" }
@@ -22,6 +23,18 @@ required-features = ["component-tools"]
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-EMIT-WASM"
+allow-raw-k = true
 
 [package.metadata.krs.definitions.emit]
 dependencies = ["starstream-typed-ast:terms", "starstream-syntax:ast"]
+
+[package.metadata.krs.definitions.core]
+cfg = ["emit_mode=typed_core", "wasm_mode=core_syntax"]
+dependencies = ["starstream-typed-ast:terms", "starstream-syntax:ast", "wasm-krs:core-syntax"]
+
+[package.metadata.krs.definitions.script-abi]
+cfg = ["emit_mode=script_abi"]
+dependencies = ["starstream-typed-ast:terms", "starstream-syntax:ast"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(emit_mode, values("typed_core", "script_abi"))'] }

@@ -1,7 +1,8 @@
 //! Check tuples and irrefutable structural bindings.
 
+use crate::annotations::{AnnotationResolution, ResolvedAnnotation};
 use crate::names::IdentifierText;
-use crate::plan::{ValueScope, ValueScopeFor,
+use crate::plan::{LocalPlace, RequirePublic, ValueScope, ValueScopeFor,
     Binding, BindingName, BindingPlace, BodyDestination, BoundName, Child, Collect, Lexical,
     Pending, Place, Plan, PlanBody, PlanValue, Scope,
 };
@@ -9,7 +10,7 @@ use crate::types::{Equate, Expected, RefMembers, Solution, TypeRef, TypeRefs};
 use k::builtin::{Bool, Int, Map, map, set, string};
 use starstream_syntax::{
     BindingElements, BindingItems, BindingPattern, Body, SourceExpr, SourceIdentifier,
-    TupleElements, TupleExpr, TupleItems, TuplePattern, TuplePatternSyntax, TupleSyntax, UnitExpr,
+    TupleBinding, TupleBindingMode, TupleElements, TupleExpr, TupleItems, TuplePattern, TuplePatternSyntax, TupleSyntax, UnitExpr,
 };
 use starstream_typed_ast::value_type::AggregateType;
 
@@ -148,8 +149,8 @@ pub enum BindingStep {
 
 #[k::constructors(sort = ProductPatternContext, result = k::KResult, internal)]
 pub enum PatternContext {
-    #[k::syntax("#productLetPattern({mutable})")]
-    Let { mutable: Bool },
+    #[k::syntax("#productLetPattern({mutable}, {public})")]
+    Let { mutable: Bool, public: Bool },
     #[k::syntax("#productMatchPattern")]
     Match(),
 }
@@ -170,7 +171,7 @@ pub fn ExtractProductTests(steps: k::Term<PatternSteps>, tests: k::Term<ProductT
 
 k::equations! {
     for PatternMutable;
-    binding_mutability: (PatternContext::Let(mutable)) => mutable;
+    binding_mutability: (PatternContext::Let(mutable, _)) => mutable;
     readonly_match: (PatternContext::Match()) => false;
 }
 
@@ -183,10 +184,20 @@ k::equations! {
     all_product_tests: (BindingStep::End(), tests) => tests;
 }
 
+#[k::function(total)]
+fn PatternPublic(context: k::Term<ProductPatternContext>) -> k::Term<Bool>;
+
+k::equations! {
+    for PatternPublic;
+    binding_visibility: (PatternContext::Let(_, public)) => public;
+    private_match: (PatternContext::Match()) => false;
+}
+
 #[k::function(partial, internal)]
 pub fn PlanProductBinding(
     pattern: k::Term<TuplePattern>,
-    mutable: k::Term<Bool>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
     value: k::Term<SourceExpr>,
     next: k::Term<Body>,
     destination: k::Term<BodyDestination>,
@@ -208,11 +219,44 @@ pub fn ApplyBindingSteps(steps: k::Term<PatternSteps>, body: k::Term<Plan>) -> k
 k::equations! {
     for PlanProductBinding;
     use Lexical::Scope;
-    save_destructured_value: (pattern, mutable, value, next, destination, Scope(visible, declared), id) =>
-        Pending::Initialize(id, PlanValue(value, Expected::Inferred(id), ValueScopeFor(visible, destination), Child(id, 1)),
-            PlanBoundBody(BindProduct(pattern, Expected::Inferred(id), BindingPlace::Local(id), PatternContext::Let(mutable),
+    save_destructured_value: (pattern, ty, context, value, next, destination, Scope(visible, declared), id) =>
+        Pending::Initialize(id, RequirePublic(PatternPublic(context),
+            PlanValue(value, ty, ValueScopeFor(visible, destination), Child(id, 1))),
+            PlanBoundBody(BindProduct(pattern, ty, BindingPlace::Local(id), context,
                 BindingState::Ready(Scope(visible, declared), BindingStep::End()), Child(id, 2)),
                 next, destination, Child(id, 3)));
+}
+
+#[k::function(total)]
+fn TupleBindingContext(mode: k::Term<TupleBindingMode>) -> k::Term<ProductPatternContext>;
+
+k::equations! {
+    for TupleBindingContext;
+    use TupleBinding::*;
+    private_tuple_mode: (PrivateTupleBinding()) => PatternContext::Let(false, false);
+    private_mutable_tuple_mode: (PrivateMutableTupleBinding()) => PatternContext::Let(true, false);
+    public_tuple_mode: (PublicTupleBinding()) => PatternContext::Let(false, true);
+    public_mutable_tuple_mode: (PublicMutableTupleBinding()) => PatternContext::Let(true, true);
+}
+
+#[k::function(partial, internal)]
+pub fn PlanAnnotatedProductBinding(
+    mode: k::Term<TupleBindingMode>,
+    pattern: k::Term<TuplePattern>,
+    annotation: k::Term<AnnotationResolution>,
+    value: k::Term<SourceExpr>,
+    next: k::Term<Body>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanAnnotatedProductBinding;
+    annotated_product: (mode, pattern, ResolvedAnnotation::Known(ty), value, next, destination, scope, id) =>
+        PlanProductBinding(pattern, Expected::Fixed(ty), TupleBindingContext(mode), value, next, destination, scope, id);
+    invalid_product_type: (_, _, ResolvedAnnotation::Rejected(reason), _, _, _, _, _) => Pending::Error(reason);
+    unsupported_product_type: (_, _, ResolvedAnnotation::Unsupported(), _, _, _, _, _) => Pending::Unsupported();
 }
 
 k::equations! {
@@ -392,7 +436,7 @@ fn bind_named_pattern(
     id: Int,
     k::term![BindChild(name, place, context, state, id)]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
-    BindName(name, place, PatternMutable(context), state, id)
+    BindName(name, place, context, state, id)
 }
 
 #[k::function(total, internal)]
@@ -415,7 +459,7 @@ k::equations! {
 pub fn BindName(
     name: k::Term<SourceIdentifier>,
     place: k::Term<Place>,
-    mutable: k::Term<Bool>,
+    context: k::Term<ProductPatternContext>,
     state: k::Term<PatternState>,
     id: k::Term<Int>,
 ) -> k::Term<PatternState>;
@@ -429,9 +473,9 @@ k::equations! {
     #[k::requires(set::contains(IdentifierText(name), declared))]
     duplicate_pattern_binding: (name, _, _, Ready(Scope(_, declared), _), _) => Error("duplicate-local");
     #[k::requires(!set::contains(IdentifierText(name), declared))]
-    bind_projected_member: (name, place, mutable, Ready(Scope(visible, declared), steps), id) =>
+    bind_projected_member: (name, place, context, Ready(Scope(visible, declared), steps), id) =>
         Ready(Scope(map::update(visible, IdentifierText(name),
-                BoundName::Bound(BindingPlace::Local(id), Expected::Inferred(id), mutable)),
+                BoundName::Bound(LocalPlace(PatternPublic(context), id), Expected::Inferred(id), PatternMutable(context))),
                 set::union(declared, set::item(IdentifierText(name)))),
             BindingStep::Copy(id, place, Expected::Inferred(id), steps));
 }

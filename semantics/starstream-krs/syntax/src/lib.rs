@@ -40,6 +40,7 @@ k::sorts! {
     ScalarLiteral: ScalarPattern;
     UnitExpr: SourceExpr + ScalarLiteral + BindingPattern + TypeAnnotation;
     TupleExpr: SourceExpr;
+    TupleBindingMode;
     TupleElements;
     BindingPattern: BindingElements;
     TuplePattern: pattern::StructuredBindingPattern;
@@ -297,7 +298,7 @@ pub enum FormalParameters {
 }
 
 #[k::constructors(sort = Body, result = k::KResult)]
-#[k::precedence((While, DiscardLast, LetLast, LetMutableLast, LetTypedLast, LetMutableTypedLast, LetDestructureLast, LetPublicLast, LetPublicMutableLast, LetPublicTypedLast, LetPublicMutableTypedLast, LetElseDestructureLast, AssignLast, BareYield, AbiYield, Resume, Return, ReturnUnit) > right (BlockExpressionThen, TryThen, WhileThen, Discard, Let, LetMutable, LetTyped, LetMutableTyped, LetDestructure, LetMutableProduct, LetPublic, LetPublicMutable, LetPublicTyped, LetPublicMutableTyped, LetElse, LetElseTyped, LetElseDestructure, Assignment, BareYieldThen, AbiYieldThen, ReturnThen, ReturnUnitThen))]
+#[k::precedence((While, DiscardLast, LetLast, LetMutableLast, LetTypedLast, LetMutableTypedLast, LetDestructureLast, LetPublicProductLast, LetPublicMutableProductLast, LetAnnotatedProductLast, LetPublicLast, LetPublicMutableLast, LetPublicTypedLast, LetPublicMutableTypedLast, LetElseDestructureLast, AssignLast, BareYield, AbiYield, Resume, Return, ReturnUnit) > right (BlockExpressionThen, TryThen, WhileThen, Discard, Let, LetMutable, LetTyped, LetMutableTyped, LetDestructure, LetMutableProduct, LetPublicProduct, LetPublicMutableProduct, LetAnnotatedProduct, LetPublic, LetPublicMutable, LetPublicTyped, LetPublicMutableTyped, LetElse, LetElseTyped, LetElseDestructure, Assignment, BareYieldThen, AbiYieldThen, ReturnThen, ReturnUnitThen))]
 pub enum Block {
     #[k::syntax("let {name} = {value}; {next}")]
     Let {
@@ -411,6 +412,43 @@ pub enum Block {
         pattern: TuplePattern,
         value: SourceExpr,
         next: Body,
+    },
+    #[k::syntax("let pub {pattern} = {value}; {next}")]
+    LetPublicProduct {
+        pattern: TuplePattern,
+        value: SourceExpr,
+        next: Body,
+    },
+    #[k::syntax("let pub {pattern} = {value};")]
+    LetPublicProductLast {
+        pattern: TuplePattern,
+        value: SourceExpr,
+    },
+    #[k::syntax("let pub mut {pattern} = {value}; {next}")]
+    LetPublicMutableProduct {
+        pattern: TuplePattern,
+        value: SourceExpr,
+        next: Body,
+    },
+    #[k::syntax("let pub mut {pattern} = {value};")]
+    LetPublicMutableProductLast {
+        pattern: TuplePattern,
+        value: SourceExpr,
+    },
+    #[k::syntax("{mode} {pattern}: {ty} = {value}; {next}")]
+    LetAnnotatedProduct {
+        mode: TupleBindingMode,
+        pattern: TuplePattern,
+        ty: TypeAnnotation,
+        value: SourceExpr,
+        next: Body,
+    },
+    #[k::syntax("{mode} {pattern}: {ty} = {value};")]
+    LetAnnotatedProductLast {
+        mode: TupleBindingMode,
+        pattern: TuplePattern,
+        ty: TypeAnnotation,
+        value: SourceExpr,
     },
     #[k::syntax("let {pattern} = {value} else {{ {fallback} }}; {next}")]
     LetElse {
@@ -728,6 +766,18 @@ pub enum TupleItems {
     },
     #[k::syntax("{element},")]
     Trailing { element: SourceExpr },
+}
+
+#[k::constructors(sort = TupleBindingMode, result = k::KResult)]
+pub enum TupleBinding {
+    #[k::syntax("let")]
+    PrivateTupleBinding(),
+    #[k::syntax("let mut")]
+    PrivateMutableTupleBinding(),
+    #[k::syntax("let pub")]
+    PublicTupleBinding(),
+    #[k::syntax("let pub mut")]
+    PublicMutableTupleBinding(),
 }
 
 #[k::constructors(sort = TuplePattern, result = k::KResult)]

@@ -188,6 +188,12 @@ Capture checks retain the enclosing lexical place, type, visibility, and mutabil
 
 The exact `TokenReleased` handler opens and closes a scope for the imported WIT identity in KRS. The pinned compiler accepts the source but fails during code generation. The original effect returning `Option<i64>` reaches native component validation, where the declared import signature and the core Wasm signature disagree. KRS raises the effect and traps when no handler is active. A separate handled control resumes with `Some(42)` at `Option<i64>` and emits `42`. [Paired effect corpus](../interpret/kink/effect-signatures/README.md)
 
+### Builtin sums at the coordination boundary
+
+At `9a13dc8`, the native runtime classifies `Option<i64>` and `Result<i64, bool>` as builtin sums in a component signature. Same-layout user enums produce generic variants. The KRS checker now preserves these representations in its checked terms. Eleven locked comparisons cover ordered signatures, nested handles, and both representation discriminators. [Signature corpus](../typed-ast/kink/coordination-signatures/README.md)
+
+Both checkers accept an `Option<i64>` return and a same-layout user enum return from either parameter type. Native component lowering panics while storing each declared result type in both same-type and cross-type controls. The KRS guest returns the declared representation and payload on the corresponding checked calls. [Reproducers and saved evidence](../typed-ast/kink/coordination-signatures/IDENTITY-GAP.md) · [Native result storage](../../../starstream-to-wasm/src/component_abi.rs#L300)
+
 ### Numeric lexing
 
 The former signed integer scanner rejected compact subtraction such as `7-2` and accepted unary `+1`, which the native parser rejects.

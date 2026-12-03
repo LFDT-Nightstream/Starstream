@@ -1,0 +1,95 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "mutable-continuing"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/mutable-continuing.star" }, entry_path = "mutable-continuing.star" }
+
+[[program]]
+id = "mutable-terminal"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/mutable-terminal.star" }, entry_path = "mutable-terminal.star" }
+
+[[program]]
+id = "nested-annotation"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/nested-annotation.star" }, entry_path = "nested-annotation.star" }
+
+[[program]]
+id = "nonpublic-product-initializer"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/nonpublic-product-initializer.star" }, entry_path = "nonpublic-product-initializer.star" }
+
+[[program]]
+id = "private-continuing"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/private-continuing.star" }, entry_path = "private-continuing.star" }
+
+[[program]]
+id = "private-terminal"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/private-terminal.star" }, entry_path = "private-terminal.star" }
+
+[[program]]
+id = "public-continuing"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/public-continuing.star" }, entry_path = "public-continuing.star" }
+
+[[program]]
+id = "public-mutable-continuing"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/public-mutable-continuing.star" }, entry_path = "public-mutable-continuing.star" }
+
+[[program]]
+id = "public-mutable-terminal"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/public-mutable-terminal.star" }, entry_path = "public-mutable-terminal.star" }
+
+[[program]]
+id = "public-terminal"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/public-terminal.star" }, entry_path = "public-terminal.star" }
+
+[[program]]
+id = "scalar-annotation"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/scalar-annotation.star" }, entry_path = "scalar-annotation.star" }
+
+[[program]]
+id = "wrong-element-type"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/wrong-element-type.star" }, entry_path = "wrong-element-type.star" }
+
+[[program]]
+id = "wrong-pattern-arity"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/annotated-tuple-bindings/cases/wrong-pattern-arity.star" }, entry_path = "wrong-pattern-arity.star" }
+
+[[projection]]
+name = "annotated-tuple-checker-outcome"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-annotated-tuple-checker"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "annotated-tuple-checker-outcome", required = false }]
+
+[[implementation]]
+name = "pinned-native-annotated-tuple-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "annotated-tuple-checker-outcome", required = false }]
+
+[[check]]
+name = "annotated-tuple-native-agreement"
+projection = "annotated-tuple-checker-outcome"
+subjects = ["krs-annotated-tuple-checker", "pinned-native-annotated-tuple-checker"]

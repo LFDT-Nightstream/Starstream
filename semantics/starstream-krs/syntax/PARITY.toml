@@ -178,9 +178,9 @@ id = "source.functions"
 native = ["starstream-compiler/src/parser/definition/function.rs#function", "starstream-compiler/src/parser/type_annotation.rs#parser"]
 status = "partial"
 compared = ["Ordinary and script declarations", "Types and parameters including public parameters", "Empty unit and explicitly typed bodies with or without parameters", "Trailing separators after a single parameter or a parameter list, including public and private final parameters and a final tuple annotation", "Malformed formal separators, missing names and annotations, and repeated public markers", "Repeated formal identifiers preserved in parse order"]
-evidence = ["kink/language/FLOW.toml", "kink/formal-lists/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::function::tests::function_with_public_param", "kink/upstream/FLOW.toml#parser::definition::function::tests::function_with_tuple_types"]
-remaining = ["Resolve the ten recorded disagreements in formal-list comment placement"]
-tooling = "Formal productions see comment-erased terminals. Use the source observation boundary for comment placement. See kink/formal-lists/README.md."
+evidence = ["kink/language/FLOW.toml", "kink/formal-lists/FLOW.toml", "kink/formal-lists/comment-placement/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::function::tests::function_with_public_param", "kink/upstream/FLOW.toml#parser::definition::function::tests::function_with_tuple_types"]
+remaining = ["Preserve exact comment byte ranges independently of the AST"]
+tooling = "Formal productions see comment-erased terminals. All ten source-level differences have pinned native refusal snapshots and KRS AST claims. The language specification permits comments between terminal tokens."
 observation = "The native parser collects parameters into an ordered vector. The AST adapter reads the original source from the last native parameter's name span to recover the optional separator that the KRS source tree retains."
 
 [[surface]]
@@ -262,4 +262,4 @@ native = ["starstream-compiler/src/parser/mod.rs#parse_module", "starstream-type
 status = "tooling-limited"
 compared = ["Module identity is carried at the graph boundary"]
 remaining = ["Compare AST and import occurrence byte spans by module"]
-tooling = "Request per-node source locations from typed KRS parsing. See ../docs/krs-typed-source-origins.md."
+tooling = "An opt-in k-rust Wasm prototype returns byte ranges by KAST occurrence. Source graph normalization, diagnostic location propagation, and scanner layout ranges remain open. See ../docs/krs-typed-source-origins.md."

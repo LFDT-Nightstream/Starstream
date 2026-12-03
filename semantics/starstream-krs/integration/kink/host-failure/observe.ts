@@ -1,4 +1,4 @@
-import { deepStrictEqual, strictEqual } from "node:assert";
+import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { join } from "node:path";
 import { invokeExport, interpretProgram } from "../../../interpret/run";
 import { elaborateGraph } from "../../../typecheck/run";
@@ -7,7 +7,7 @@ import { loadModuleGraph } from "../../../syntax/module-graph";
 const entry = "reentry.star";
 const sourcePath = join(import.meta.dir, entry);
 
-type Result = { outcome: "returned" | "unhandled-effect"; events: number };
+type Result = { outcome: "returned" | "unhandled-effect"; events: number; remaining_effect_scopes: number };
 type NativeRun = {
   first_instance: string;
   second_instance: string;
@@ -25,28 +25,31 @@ function native(source: Buffer) {
   const runs = JSON.parse(result.stdout.toString()) as Record<string, NativeRun>;
 
   const failed = runs.same_instance_healthy;
-  strictEqual(failed.failure?.instance_frames, 0);
-  strictEqual(failed.failure?.effect_frames, 1);
+  ok(failed.failure);
+  strictEqual(failed.failure.instance_frames, 0);
+  strictEqual(failed.failure.effect_frames, 0);
   for (const name of ["same_instance_healthy", "new_instance_healthy", "new_instance_probe", "new_instance_probe_after_explicit_clear"]) {
     const run = runs[name];
     strictEqual(run.next_error?.includes("cannot enter component instance"), true, name);
     strictEqual(run.events, 0, name);
+    strictEqual(run.effect_frames, 0, name);
   }
   strictEqual(runs.new_instance_healthy.first_instance === runs.new_instance_healthy.second_instance, false);
-  strictEqual(runs.new_instance_probe_after_explicit_clear.effect_frames, 0);
   strictEqual(runs.fresh_store_healthy.effect_frames, 0);
   strictEqual(runs.fresh_store_probe.effect_frames, 0);
 
-  function observed(error: string | null, events: number, effect?: string): Result {
-    if (error === null) return { outcome: "returned", events };
+  function observed(error: string | null, events: number, remaining_effect_scopes: number, effect?: string): Result {
+    if (error === null) return { outcome: "returned", events, remaining_effect_scopes };
     if (!effect || !error.includes(`effect not handled: hooks::${effect}[]`)) throw new Error(error);
-    return { outcome: "unhandled-effect", events };
+    return { outcome: "unhandled-effect", events, remaining_effect_scopes };
   }
 
   return {
-    original: observed(failed.failure?.error ?? "expected initial failure", failed.events, "reject"),
-    freshHealthy: observed(runs.fresh_store_healthy.next_error, runs.fresh_store_healthy.events),
-    freshProbe: observed(runs.fresh_store_probe.next_error, runs.fresh_store_probe.events, "keep"),
+    original: observed(failed.failure.error, failed.events, failed.failure.effect_frames, "reject"),
+    freshHealthy: observed(runs.fresh_store_healthy.next_error, runs.fresh_store_healthy.events,
+      runs.fresh_store_healthy.effect_frames),
+    freshProbe: observed(runs.fresh_store_probe.next_error, runs.fresh_store_probe.events,
+      runs.fresh_store_probe.effect_frames, "keep"),
   };
 }
 
@@ -66,11 +69,12 @@ function observedGuest(end: GuestEnd): Result {
   const { outcome, guest_outcome, guest } = end.cells as GuestCells;
   deepStrictEqual(guest.effect_scopes, []);
   const events = guest.trace.application_events.length;
-  if (outcome === "completed") return { outcome: "returned", events };
+  const remaining_effect_scopes = guest.effect_scopes.length;
+  if (outcome === "completed") return { outcome: "returned", events, remaining_effect_scopes };
   strictEqual(outcome, "trap");
   strictEqual(guest_outcome.Trapped?.kind, "unhandled-effect");
   strictEqual(guest.trace.instance_events.some((event) => "EnterEffect" in event), false);
-  return { outcome: "unhandled-effect", events };
+  return { outcome: "unhandled-effect", events, remaining_effect_scopes };
 }
 
 function guest() {

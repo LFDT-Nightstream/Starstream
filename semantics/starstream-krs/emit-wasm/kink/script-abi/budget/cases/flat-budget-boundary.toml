@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "../generated/flat-budget-boundary.checked.json" }
+ENTRY = "flat-budget.star"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["diagnostics"]
+[expect.cells]
+diagnostics = []

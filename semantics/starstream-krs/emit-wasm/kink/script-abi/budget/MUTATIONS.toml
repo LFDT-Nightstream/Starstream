@@ -1,0 +1,19 @@
+[[mutation]]
+id = "rejects-sixteen-flat-parameters"
+misunderstanding = "The export limit permits only fifteen flat slots."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_emit_wasm--script_abi--script_parameter_budget"
+find = '#token("16","Int")::Int'
+replace = '#token("15","Int")::Int'
+
+[[mutation]]
+id = "variant-omits-discriminant-slot"
+misunderstanding = "A variant only uses the width of its widest payload."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_emit_wasm--script_abi--sum"
+find = '#token("1","Int")::Int +Int flatVariants ( Variants:List , #token("0","Int")::Int )'
+replace = 'flatVariants ( Variants:List , #token("0","Int")::Int )'

@@ -12,7 +12,7 @@ const expectedHash = new Map([
 
 type Shared = string | { tuple: Shared[] } | { option: Shared } | { result: { ok: Shared; err: Shared } };
 type Signature = { name: string; parameters: { name: string; type: Shared }[]; result: Shared };
-type CheckedType = string | { Tuple: { members: CheckedMembers } } | { Enum: { variants: { Case: { name: string; payload: CheckedType } }[] } };
+type CheckedType = string | { Tuple: { members: CheckedMembers } } | { Enum: { representation: "Option" | "Result" | "Variant"; variants: { Case: { name: string; payload: CheckedType } }[] } };
 type CheckedMembers = "End" | { More: { head: CheckedType; rest: CheckedMembers } };
 type CheckedParameter = { name: string; ty: CheckedType; slot: number };
 type CheckedMethod = { name: string; parameters: ({ Value: CheckedParameter } | { Parameter: CheckedParameter })[]; result: CheckedType };
@@ -50,7 +50,11 @@ function checkedType(type: CheckedType): Shared {
     assert.equal(type.tuple.length, 1);
     return type.tuple[0];
   };
-  if (variants.get("None") === "unit" && variants.has("Some")) return { option: payload("Some") };
+  if (type.Enum.representation === "Option") {
+    assert.equal(variants.get("None"), "unit");
+    return { option: payload("Some") };
+  }
+  assert.equal(type.Enum.representation, "Result", "Expected a builtin sum in the public method signature");
   return { result: { ok: payload("Ok"), err: payload("Err") } };
 }
 

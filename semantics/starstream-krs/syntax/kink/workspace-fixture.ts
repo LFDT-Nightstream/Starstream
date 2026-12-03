@@ -21,7 +21,9 @@ async function writeSource(root: string, path: string, source: Bytes) {
   await Bun.write(file, Buffer.from(source.$hex, "hex"));
 }
 
-export async function loadFixtureGraph(inputs: WorkspaceFixture) {
+export async function withWorkspaceFixture<T>(
+  inputs: WorkspaceFixture, observe: (root: string, entry: string) => T | Promise<T>,
+): Promise<T> {
   if (inputs.fixture_paths.length !== inputs.fixture_sources.length) {
     throw new Error("Fixture paths and sources have different lengths");
   }
@@ -34,10 +36,14 @@ export async function loadFixtureGraph(inputs: WorkspaceFixture) {
       paths.add(path);
       await writeSource(root, path, inputs.fixture_sources[index]);
     }
-    return inputs.workspace
-      ? loadWorkspaceGraph(root)
-      : loadModuleGraph(join(root, inputs.entry_path), root);
+    return await observe(root, join(root, inputs.entry_path));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+export function loadFixtureGraph(inputs: WorkspaceFixture) {
+  return withWorkspaceFixture(inputs, (root, entry) => inputs.workspace
+    ? loadWorkspaceGraph(root)
+    : loadModuleGraph(entry, root));
 }

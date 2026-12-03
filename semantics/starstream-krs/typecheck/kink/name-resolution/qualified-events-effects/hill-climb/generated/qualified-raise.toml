@@ -1,0 +1,2 @@
+[inputs]
+PGM = { "$data-file" = "qualified-raise.json" }

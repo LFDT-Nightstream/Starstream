@@ -3,7 +3,8 @@
 use starstream_syntax::{Integer, IntegerType, Type};
 use starstream_typed_ast::aggregate::{Payload, Variant};
 use starstream_typed_ast::call::{DeclId, DeclKind};
-use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
+use starstream_typed_ast::structural_type::StructuralType;
+use starstream_typed_ast::value_type::{AggregateType, Members, Representation, ValueType, ValueTypes};
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 
 use crate::capture::CaptureUse;
@@ -166,7 +167,7 @@ pub fn Shape(members: k::Term<ValueTypes>) -> k::Term<TypeRefs>;
 
 #[k::function(total, internal)]
 pub fn PreludeOptionType(payload: k::Term<ValueType>) -> k::Term<ValueType> {
-    AggregateType::Enum(list::concat(
+    AggregateType::Enum(Representation::Option(), list::concat(
         list::item(Variant::Case("None", Payload::Unit())),
         list::item(Variant::Case("Some", Payload::Tuple(Members::More(payload, Members::End())))),
     ))
@@ -174,7 +175,7 @@ pub fn PreludeOptionType(payload: k::Term<ValueType>) -> k::Term<ValueType> {
 
 #[k::function(total, internal)]
 pub fn PreludeResultType(ok: k::Term<ValueType>, err: k::Term<ValueType>) -> k::Term<ValueType> {
-    AggregateType::Enum([
+    AggregateType::Enum(Representation::Result(), [
         Variant::Case("Ok", Payload::Tuple(Members::More(ok, Members::End()))),
         Variant::Case("Err", Payload::Tuple(Members::More(err, Members::End()))),
     ])
@@ -188,18 +189,30 @@ k::equations! {
     #[k::requires(!map::in_keys(id, bindings))]
     unbound_variable: (Inferred(id), bindings) => Inferred(id);
     annotated_product: (Fixed(AggregateType::Tuple(members)), _) => Product(Shape(members));
-    annotated_option: (Fixed(AggregateType::Enum([
-        Variant::Case("None", Payload::Unit()),
-        Variant::Case("Some", Payload::Tuple(Members::More(payload, Members::End()))),
-    ])), _) => PreludeEnum(Prelude::Option(), RefMembers::More(Fixed(payload), RefMembers::End()));
-    annotated_result: (Fixed(AggregateType::Enum([
-        Variant::Case("Ok", Payload::Tuple(Members::More(ok, Members::End()))),
-        Variant::Case("Err", Payload::Tuple(Members::More(err, Members::End()))),
-    ])), _) => PreludeEnum(Prelude::Result(),
-        RefMembers::More(Fixed(ok), RefMembers::More(Fixed(err), RefMembers::End())));
+    annotated_builtin_option: (Fixed(ty @ AggregateType::Enum(Representation::Option(), _)), _) => PreludeShape(ty);
+    annotated_builtin_result: (Fixed(ty @ AggregateType::Enum(Representation::Result(), _)), _) => PreludeShape(ty);
     already_a_product: (Product(members), _) => Product(members);
     #[k::equation(owise)]
     concrete_type: (ty, _) => ty;
+}
+
+#[k::function(total)]
+fn PreludeShape(ty: k::Term<ValueType>) -> k::Term<TypeRef>;
+
+k::equations! {
+    for PreludeShape;
+    use Expected::*;
+    option_shape: (AggregateType::Enum(_, [
+        Variant::Case("None", Payload::Unit()),
+        Variant::Case("Some", Payload::Tuple(Members::More(payload, Members::End()))),
+    ])) => Expected::PreludeEnum(Prelude::Option(), RefMembers::More(Fixed(payload), RefMembers::End()));
+    result_shape: (AggregateType::Enum(_, [
+        Variant::Case("Ok", Payload::Tuple(Members::More(ok, Members::End()))),
+        Variant::Case("Err", Payload::Tuple(Members::More(err, Members::End()))),
+    ])) => Expected::PreludeEnum(Prelude::Result(),
+        RefMembers::More(Fixed(ok), RefMembers::More(Fixed(err), RefMembers::End())));
+    #[k::equation(owise)]
+    other_shape: (ty) => Expected::Fixed(ty);
 }
 
 k::equations! {
@@ -322,14 +335,32 @@ k::equations! {
     bind_product_right: (Product(members), Inferred(id), types, used) => Bind(id, Product(members), types, used);
     bind_prelude_enum_left: (Inferred(id), ty @ PreludeEnum(_, _), types, used) => Bind(id, ty, types, used);
     bind_prelude_enum_right: (ty @ PreludeEnum(_, _), Inferred(id), types, used) => Bind(id, ty, types, used);
-    #[k::requires(kequal::eq(left, right))]
-    equal_primitives: (Fixed(left), Fixed(right), types, used) => Solved::Yes(types, used);
+    #[k::requires(kequal::eq(StructuralType(left), StructuralType(right)))]
+    equal_fixed_shapes: (Fixed(left), Fixed(right), types, used) => Solved::Yes(types, used);
+    builtin_left: (left @ PreludeEnum(_, _), Fixed(right), types, used) =>
+        UnifyWithPreludeShape(left, PreludeShape(right), types, used);
+    builtin_right: (Fixed(left), right @ PreludeEnum(_, _), types, used) =>
+        UnifyWithPreludeShape(right, PreludeShape(left), types, used);
     equal_products: (Product(left), Product(right), types, used) => UnifyMembers(left, right, Solved::Yes(types, used));
     #[k::requires(kequal::eq(left_scheme, right_scheme))]
     equal_prelude_enum_shapes: (PreludeEnum(left_scheme, left), PreludeEnum(right_scheme, right), types, used) =>
         UnifyMembers(left, right, Solved::Yes(types, used));
     #[k::equation(owise)]
     incompatible_type_shapes: (_, _, _, progress) => Solved::Error("type-mismatch", progress);
+}
+
+#[k::function(partial)]
+fn UnifyWithPreludeShape(
+    builtin: k::Term<TypeRef>, shape: k::Term<TypeRef>,
+    types: k::Term<Substitution>, used: k::Term<CheckProgress>,
+) -> k::Term<Solution>;
+
+k::equations! {
+    for UnifyWithPreludeShape;
+    matching_prelude_layout: (builtin, shape @ Expected::PreludeEnum(_, _), types, used) =>
+        Unify(builtin, shape, types, used);
+    #[k::equation(owise)]
+    incompatible_prelude_layout: (_, _, _, used) => Solved::Error("type-mismatch", used);
 }
 
 k::equations! {

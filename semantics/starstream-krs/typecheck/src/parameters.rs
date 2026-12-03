@@ -126,7 +126,7 @@ k::equations! {
     unit_parameter: (name, slot, AggregateType::Unit()) => Parameter::Value(name, slot, AggregateType::Unit());
     resource_parameter: (name, slot, AggregateType::Resource(declaration)) => Parameter::Resource(name, slot, declaration);
     record_parameter: (name, slot, ty @ AggregateType::Record(_)) => Parameter::Value(name, slot, ty);
-    enum_parameter: (name, slot, ty @ AggregateType::Enum(_)) => Parameter::Value(name, slot, ty);
+    enum_parameter: (name, slot, ty @ AggregateType::Enum(_, _)) => Parameter::Value(name, slot, ty);
     tuple_parameter: (name, slot, AggregateType::Tuple(members)) => Parameter::Value(name, slot, AggregateType::Tuple(members));
     erased_utxo_parameter: (name, slot, AggregateType::AnyUtxo()) => Parameter::Value(name, slot, AggregateType::AnyUtxo());
     nominal_abi_parameter: (name, slot, ty @ AggregateType::Abi(_)) => Parameter::Value(name, slot, ty);

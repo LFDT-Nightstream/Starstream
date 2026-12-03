@@ -1,0 +1,24 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "private-unused-product-element"
+file = "fixtures/private-unused-product-element.star"
+
+[[program]]
+id = "public-product"
+file = "fixtures/public-product.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["public-tuple-warnings"]
+
+[[projection]]
+name = "public-tuple-warnings"
+kind = "end"
+compare = ["outcome", "reason", "warnings"]

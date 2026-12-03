@@ -19,7 +19,7 @@ use starstream_typed_ast::aggregate::{
 };
 use starstream_syntax::{utxo::Utxo, token::Token};
 use starstream_typed_ast::call::{DeclId, DeclKind};
-use starstream_typed_ast::value_type::{AggregateType, Members as TypeMembers, ValueType, ValueTypes};
+use starstream_typed_ast::value_type::{AggregateType, Representation, Members as TypeMembers, ValueType, ValueTypes};
 
 k::sorts! { AggregateRegistry; AggregateMembers; }
 
@@ -226,7 +226,7 @@ fn RegisterEnumShape(
     if !ReservedType(name) && !TypeNameOccupied(name, scope) && map::in_keys(Qualified::Namespace(name), scope) {
         RecordTypeFailure(name, "duplicate-module-namespace", types, scope, names, issues)
     } else {
-        RegisterShape(name, AggregateType::Enum(variants), types, scope, names, issues)
+        RegisterShape(name, AggregateType::Enum(Representation::Variant(), variants), types, scope, names, issues)
     }
 }
 

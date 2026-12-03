@@ -10,6 +10,8 @@ The original Tree-sitter `comments` case remains in its upstream corpus and repr
 Its block comment sits between the script's formal-list delimiters.
 The language specification permits comments between terminal tokens. [Original Tree-sitter case](../../../../../tree-sitter-starstream/test/corpus/comments.txt) · [Language specification](../../../../../docs/language-spec.md#comments-and-whitespace)
 
+All ten formal-list differences and the original Tree-sitter input have pinned rejection snapshots and independent KRS AST claims. Six comment-erased controls agree on the normalized AST. [Paired parser evidence](comment-placement/README.md)
+
 KRS recognizes line and block comments as default layout.
 The scanner consumes those ranges before the formal-list productions match, so the grammar receives the same terminals for a comment and whitespace in the same gap.
 Source-level comment placement and exact spans need the original skipped ranges.

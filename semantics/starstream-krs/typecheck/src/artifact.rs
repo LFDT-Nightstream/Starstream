@@ -31,7 +31,7 @@ k::equations! {
     unit_result: (AggregateType::Unit()) => ResultType::Unit();
     tuple_result: (AggregateType::Tuple(members)) => ResultType::Tuple(members);
     record_result: (AggregateType::Record(fields)) => ResultType::Record(fields);
-    enum_result: (AggregateType::Enum(variants)) => ResultType::Enum(variants);
+    enum_result: (AggregateType::Enum(representation, variants)) => ResultType::Enum(representation, variants);
 
     concrete_utxo_result: (AggregateType::Resource(declaration)) => ResultType::Resource(declaration);
     erased_utxo_result: (AggregateType::AnyUtxo()) => ResultType::AnyUtxo();
@@ -193,7 +193,7 @@ pub fn PublishVariantBinding(
 
 k::equations! {
     for PublishVariantBinding;
-    branch_by_variant: (AggregateType::Enum(_), subject, arms, types, locals) =>
+    branch_by_variant: (AggregateType::Enum(_, _), subject, arms, types, locals) =>
         TypedBlock::MatchVariants(subject, TypedVariantArms(arms, types, locals));
 }
 
@@ -206,10 +206,10 @@ pub fn TypedMatch(
 k::equations! {
     for TypedMatch;
     #[k::requires(!HasCatchAllArm(arms))]
-    variant_match: (AggregateType::Enum(_), _, subject, arms, types, locals) =>
+    variant_match: (AggregateType::Enum(_, _), _, subject, arms, types, locals) =>
         TypedBlock::MatchVariants(subject, TypedVariantArms(arms, types, locals));
     #[k::requires(HasCatchAllArm(arms))]
-    variant_match_with_default: (ty @ AggregateType::Enum(_), slot, subject, arms, types, locals) =>
+    variant_match_with_default: (ty @ AggregateType::Enum(_, _), slot, subject, arms, types, locals) =>
         TypedBlock::Assign(LocalSlot(locals, slot), subject,
             TypedBlock::MatchVariants(TypedLocalValue(LocalSlot(locals, slot), ty),
                 TypedVariantArms(arms, types, locals)));
@@ -399,7 +399,7 @@ k::equations! {
         TypedBlock::LetValue(name, slot, ty, mutable, value, next);
     tuple_binding: (name, slot, AggregateType::Tuple(members), mutable, value, next) =>
         TypedBlock::LetValue(name, slot, AggregateType::Tuple(members), mutable, value, next);
-    enum_binding: (name, slot, ty @ AggregateType::Enum(_), mutable, value, next) =>
+    enum_binding: (name, slot, ty @ AggregateType::Enum(_, _), mutable, value, next) =>
         TypedBlock::LetValue(name, slot, ty, mutable, value, next);
     erased_utxo_binding: (name, slot, ty @ AggregateType::AnyUtxo(), mutable, value, next) =>
         TypedBlock::LetValue(name, slot, ty, mutable, value, next);
@@ -423,7 +423,7 @@ k::equations! {
     resource_local: (slot, AggregateType::Resource(declaration)) => TypedExpr::ResourceLocal(slot, declaration);
     record_local: (slot, ty @ AggregateType::Record(_)) => TypedExpr::ValueLocal(slot, ty);
     tuple_local: (slot, AggregateType::Tuple(members)) => TypedExpr::ValueLocal(slot, AggregateType::Tuple(members));
-    enum_local: (slot, ty @ AggregateType::Enum(_)) => TypedExpr::ValueLocal(slot, ty);
+    enum_local: (slot, ty @ AggregateType::Enum(_, _)) => TypedExpr::ValueLocal(slot, ty);
     erased_utxo_local: (slot, ty @ AggregateType::AnyUtxo()) => TypedExpr::ValueLocal(slot, ty);
     nominal_abi_local: (slot, ty @ AggregateType::Abi(_)) => TypedExpr::ValueLocal(slot, ty);
     token_abi_local: (slot, ty @ AggregateType::AnyToken()) => TypedExpr::ValueLocal(slot, ty);
@@ -515,7 +515,7 @@ k::equations! {
     for TypedArgumentValue;
     resource_argument: (slot, AggregateType::Resource(declaration)) => TypedExpr::ResourceArgument(slot, declaration);
     record_argument: (slot, ty @ AggregateType::Record(_)) => TypedExpr::ValueArgument(slot, ty);
-    enum_argument: (slot, ty @ AggregateType::Enum(_)) => TypedExpr::ValueArgument(slot, ty);
+    enum_argument: (slot, ty @ AggregateType::Enum(_, _)) => TypedExpr::ValueArgument(slot, ty);
     tuple_argument: (slot, AggregateType::Tuple(members)) => TypedExpr::ValueArgument(slot, AggregateType::Tuple(members));
     erased_utxo_argument: (slot, ty @ AggregateType::AnyUtxo()) => TypedExpr::ValueArgument(slot, ty);
     nominal_abi_argument: (slot, ty @ AggregateType::Abi(_)) => TypedExpr::ValueArgument(slot, ty);

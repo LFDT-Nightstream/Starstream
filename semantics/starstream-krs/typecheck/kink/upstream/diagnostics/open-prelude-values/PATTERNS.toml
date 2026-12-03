@@ -5,8 +5,8 @@ pattern = '''
 <outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
-    # typedLetValue("x", 0, # enumShape(ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
-      # typedVariant(0, .List, # enumShape(ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
+    # typedLetValue("x", 0, # enumShape(# optionRepresentation, ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
+      # typedVariant(0, .List, # enumShape(# optionRepresentation, ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
 </typedProgram>
 '''
 
@@ -17,8 +17,8 @@ pattern = '''
 <outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
-    # typedLetValue("x", 0, # enumShape(ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
-      # typedVariant(0, ListItem(# typedInteger(42, i64)), # enumShape(ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
+    # typedLetValue("x", 0, # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
+      # typedVariant(0, ListItem(# typedInteger(42, i64)), # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
 </typedProgram>
 '''
 
@@ -29,7 +29,7 @@ pattern = '''
 <outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
-    # typedLetValue("x", 0, # enumShape(ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))), false,
-      # typedVariant(1, ListItem(# typedBoolean(false)), # enumShape(ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes)))))), _:TypedBody))))
+    # typedLetValue("x", 0, # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))), false,
+      # typedVariant(1, ListItem(# typedBoolean(false)), # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes)))))), _:TypedBody))))
 </typedProgram>
 '''

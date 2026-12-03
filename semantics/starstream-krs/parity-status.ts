@@ -13,6 +13,7 @@ import {
   type QueryWitness,
 } from "./kink-evidence.ts";
 import { auditTargetPresence, type TargetMigration } from "./upstream-reference-presence.ts";
+import { auditUpstreamPresence } from "./upstream-presence.ts";
 
 type Obligation = {
   id: string;
@@ -168,8 +169,18 @@ console.log(`Inventory evidence baseline · Starstream ${baseline.starstream.sli
 const blockers = [];
 if (!currentBaseline) blockers.push("the inventory baseline differs from the target revisions");
 if (openObligations.length) blockers.push(`${openObligations.length} open obligations`);
-const unverifiedChangedTests = changedTests.rows.filter(({ krsVerified }) => !krsVerified);
+const unverifiedChangedTests = changedTests.rows.filter(({ krsVerified, nativeReceipt }) =>
+  !krsVerified || nativeReceipt === "ci-registered");
 if (unverifiedChangedTests.length) blockers.push(`${unverifiedChangedTests.length} changed native tests with pending verification`);
+const upstreamPresence = values["require-complete"] ? await auditUpstreamPresence() : undefined;
+if (upstreamPresence) {
+  if (upstreamPresence.scope.unauditedRustPasses) blockers.push(`${upstreamPresence.scope.unauditedRustPasses} unaudited original selectors`);
+  if (upstreamPresence.openSelectors.length) blockers.push(`${upstreamPresence.openSelectors.length} original selectors without saved agreement`);
+  if (upstreamPresence.savedEvidenceIssues.length) blockers.push(`${upstreamPresence.savedEvidenceIssues.length} upstream evidence issues`);
+  for (const family of upstreamPresence.artifactFamilies) {
+    if (family.agreed < family.denominator) blockers.push(`${family.denominator - family.agreed} cases without agreement in ${family.id}`);
+  }
+}
 if (blockers.length) {
   console.log(`Inventory completion check remains open (${blockers.join(", ")})`);
   if (values["require-complete"]) {
@@ -177,6 +188,13 @@ if (blockers.length) {
     for (const { owner, selector, disposition, nativeReceipt } of unverifiedChangedTests) {
       const native = nativeReceipt === "ci-registered" ? " · native CI registered, receipt pending" : "";
       console.log(`  Open target selector · ${selector} · ${owner} · ${disposition}${native}`);
+    }
+    for (const { suite, selector, disposition } of upstreamPresence?.openSelectors ?? []) {
+      const reason = disposition ? ` · ${disposition.reason}` : "";
+      console.log(`  Open original selector · ${suite}::${selector}${reason}`);
+    }
+    for (const { corpus, reason } of upstreamPresence?.savedEvidenceIssues ?? []) {
+      console.log(`  Upstream evidence issue · ${corpus} · ${reason}`);
     }
     process.exitCode = 1;
   }

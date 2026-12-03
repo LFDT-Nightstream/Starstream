@@ -182,12 +182,16 @@ function accepted(request: Submission, previous: State) {
 }
 
 function rejected(request: Submission, previous: State) {
+  return rejectWithoutChanges(request, previous).reason;
+}
+
+function rejectWithoutChanges(request: Submission, previous: State) {
   const end = submit(request, previous);
   strictEqual(end.status, "refused");
   strictEqual(end.outcome, "rejected");
   deepStrictEqual(normalizeState(end.state), normalizeState(previous));
   ok(end.reason);
-  return end.reason;
+  return { reason: end.reason, state: end.state };
 }
 
 function read(request: unknown, inputs: Record<string, unknown>) {
@@ -361,8 +365,11 @@ export async function replay(capture: Capture, source: Buffer) {
   const rejections = {} as Record<Rejection, string>;
   rejections.missing_nonce = rejected(submission(rejectedDigests.missing_nonce, [], [created]), initial);
   rejections.duplicate_input = rejected(submission(rejectedDigests.duplicate_input, [g0, g0], [created], 3), initial);
-  const afterCreate = accepted(submission(capture.published, [g0], [created], 3), initial);
+  const creation = submission(capture.published, [g0], [created], 3);
+  const afterCreate = accepted(creation, initial);
   deepStrictEqual(afterCreate.account_nonces, [[admin, 3]]);
+  const replay = rejectWithoutChanges(creation, afterCreate);
+  strictEqual(replay.reason, "already-exists");
   rejections.reused_nonce = rejected(submission(rejectedDigests.reused_nonce, [g0], [], 3), afterCreate);
   rejections.spent_input = rejected(submission(rejectedDigests.spent_input, [g0], [], 4), afterCreate);
 
@@ -386,6 +393,16 @@ export async function replay(capture: Capture, source: Buffer) {
       genesis1: find(afterContinue.tips, g1) ?? null,
     },
     getters,
+    duplicate_submission: {
+      digest: creation.Submit.digest.$hex,
+      reason: replay.reason,
+      height: submittedHeight(replay.state, capture.published),
+      account_nonce: find(replay.state.account_nonces, admin),
+      record_unchanged: Bun.deepEquals(readTransaction(capture.published, replay.state),
+        readTransaction(capture.published, afterCreate)),
+      block_unchanged: Bun.deepEquals(replay.state.blocks, afterCreate.blocks),
+      tips_unchanged: Bun.deepEquals(entries(replay.state.tips), entries(afterCreate.tips)),
+    },
     rejections,
   };
 }

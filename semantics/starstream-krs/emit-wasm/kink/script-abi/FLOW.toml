@@ -1,0 +1,46 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "multifile/helper_codegen_error"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/wide.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/helpers/wide.star" }] }
+
+[[program]]
+id = "flat-budget-boundary"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/script-abi/flat-budget.star" }, entry_path = "flat-budget.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "wide-variant"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/script-abi/wide-variant.star" }, entry_path = "wide-variant.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "script-abi-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-script-abi"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "script-abi-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-codegen"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "script-abi-diagnostics", required = false }]
+
+[[check]]
+name = "same-flat-script-parameter-budget"
+projection = "script-abi-diagnostics"
+subjects = ["krs-script-abi", "pinned-native-codegen"]

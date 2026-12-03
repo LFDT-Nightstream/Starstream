@@ -1,0 +1,318 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "private-continuing"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "89fd930191d59b2bce3f6c4c84b00f75738fff3874d62b46d72761f57582b943"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "private-terminal"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "166aa72f49022dd5b57373c1fd1f4be027feca08d632a24b179df075e8acb935"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "mutable-continuing"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c7cf0de12b1b1b0091baf1a0628a1235e09b3c3c7ccd1888ed226757abd158a"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "mutable-terminal"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "105a0444d604db0d0f3e89cfa5e52dd30c725e3aa2aca64a2ac8dca989595131"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "public-continuing"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e120ea982662ffe47db039d806c8ac638df14c685f9654bce5d0e6ebb9c1741a"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "public-terminal"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "217e2c5b24bac370176f958c917b2a5d451c0c5c5a52d63bd7cb09f3a6a7d57f"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "public-mutable-continuing"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf8ee06744b3afb4e6238392defebd9a22525d0a2ed9aa0aac55fdad9124a0f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "public-mutable-terminal"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f6ec61858d215ecc1ea50c05f42ccd0fcf5223eeba735136c8c0cccb8ccb49a"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "nested-annotation"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9b0545ae882c2fd07d27415185644ca171ba735c51699991042b3ac3d9849580"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "wrong-element-type"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "443debca3b2827ebac01fa3f3eb95ef2175e5ba7011a67610017adb96df78359"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "wrong-pattern-arity"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "566f503ba6bcd9b8a3527b41044f8178af8e79f4423a5fd9a2abdd6a681bb1c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "scalar-annotation"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd0becabd7475ad12cacebde31d3bdb2d99bdc7b4a2423b86c01df5a9067ba87"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "nonpublic-product-initializer"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6ade842554cdcbe383b268027d2098423a0cd302a7f1fa56c627b6fcc8b22c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "empty-annotation"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3f09d6be7d4cf1bd49346ff30d3232dc5658c94cf19ecb901f155ea333501101"
+
+[[compare.verdict]]
+implementation = "pinned-native-parser"
+program = "missing-initializer"
+view = "annotated-tuple-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2fc176f562302f668e88011bf716cabd33f60eb39e900c0669b9afb50d566e29"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "private-continuing"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "89fd930191d59b2bce3f6c4c84b00f75738fff3874d62b46d72761f57582b943"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "private-terminal"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "166aa72f49022dd5b57373c1fd1f4be027feca08d632a24b179df075e8acb935"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "mutable-continuing"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c7cf0de12b1b1b0091baf1a0628a1235e09b3c3c7ccd1888ed226757abd158a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "mutable-terminal"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "105a0444d604db0d0f3e89cfa5e52dd30c725e3aa2aca64a2ac8dca989595131"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "public-continuing"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e120ea982662ffe47db039d806c8ac638df14c685f9654bce5d0e6ebb9c1741a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "public-terminal"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "217e2c5b24bac370176f958c917b2a5d451c0c5c5a52d63bd7cb09f3a6a7d57f"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "public-mutable-continuing"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf8ee06744b3afb4e6238392defebd9a22525d0a2ed9aa0aac55fdad9124a0f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "public-mutable-terminal"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f6ec61858d215ecc1ea50c05f42ccd0fcf5223eeba735136c8c0cccb8ccb49a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "nested-annotation"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9b0545ae882c2fd07d27415185644ca171ba735c51699991042b3ac3d9849580"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "wrong-element-type"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "443debca3b2827ebac01fa3f3eb95ef2175e5ba7011a67610017adb96df78359"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "wrong-pattern-arity"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "566f503ba6bcd9b8a3527b41044f8178af8e79f4423a5fd9a2abdd6a681bb1c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "scalar-annotation"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd0becabd7475ad12cacebde31d3bdb2d99bdc7b4a2423b86c01df5a9067ba87"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "nonpublic-product-initializer"
+view = "annotated-tuple-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6ade842554cdcbe383b268027d2098423a0cd302a7f1fa56c627b6fcc8b22c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "empty-annotation"
+view = "annotated-tuple-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "missing-initializer"
+view = "annotated-tuple-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-parser"
+view = "annotated-tuple-admission"
+required = true
+compared = 15
+agreeing = 15
+
+[[compare.view]]
+implementation = "pinned-native-ast"
+view = "annotated-tuple-ast"
+required = true
+compared = 13
+agreeing = 13

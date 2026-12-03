@@ -7,6 +7,7 @@ use crate::capture::{BodySlots, HandlerCaptures, HandlerSlots};
 use crate::control::{BlockResult, Diverges};
 use crate::invoke::{FindBinding, FindCallName, PlanCallArguments};
 use crate::names::IdentifierText;
+use crate::qualified::{QualifiedKeywordBinding, ResolveQualifiedNamespace};
 use crate::parameters::{AddTypedParameter, CheckResourceParameters, CheckedParameters, ParameterCheck, ParameterTypes, TypedParameterOf};
 use crate::plan::{ValueScope, Binding, BindingName, BindingPlace, Place, BodyDestination, BoundName, Child, Collect, DiscardDestination, EmptyTail, HandlerDestination, Lexical, Pending, Plan, PlanBody, WithError};
 use crate::types::{ClassifyMismatch, Equate, Expected, Solution, Substitution, TypeRef};
@@ -17,6 +18,7 @@ use starstream_syntax::effects::{EffectHandler, Handler as SourceHandler, Handle
 use starstream_syntax::pattern::{PatternArgumentList, PatternArguments};
 use starstream_syntax::{Arguments, BindingPattern, Body, Scope as SourceScope, ScopedName, SourceDeclarations, SourceIdentifier, SourceProgram, TypeAnnotation, UnitSyntax};
 use starstream_syntax::utxo::UtxoParameters;
+use starstream_typed_ast::aggregate::Payload;
 use starstream_typed_ast::effect::{CaptureSource, EffectFor, EffectIdentity, Handler, TypedHandler};
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
 use starstream_typed_ast::{Definition, TypedBody, TypedDefinition, TypedParameter};
@@ -162,7 +164,8 @@ fn plain_effect_name(
 
 k::equations! {
     for FindEffect;
-    unknown_effect_namespace: (SourceScope::Qualified(_, _), _) => BoundName::MissingNamespace();
+    qualified_effect_name: (SourceScope::Qualified(prefix, rest), scope) =>
+        QualifiedKeywordBinding(ResolveQualifiedNamespace(IdentifierText(prefix), rest, scope));
 }
 
 #[k::function(partial, internal)]
@@ -201,6 +204,7 @@ k::equations! {
     missing_effect: (BoundName::Missing()) => Pending::Error("unbound-name");
     missing_namespace: (BoundName::MissingNamespace()) => Pending::Error("unknown-namespace");
     ordinary_function: (BoundName::Bound(BindingPlace::Function(_, _), _, _)) => Pending::Error("raise-not-required");
+    tuple_constructor_raise: (BoundName::Bound(BindingPlace::Variant(_, Payload::Tuple(_)), _, _)) => Pending::Error("raise-not-required");
     ordinary_parameterless_function: (BoundName::Bound(BindingPlace::Callable(starstream_typed_ast::call::Callee::Script(_)), _, _)) =>
         Pending::Error("raise-not-required");
     runtime_keyword: (BoundName::Bound(BindingPlace::Callable(starstream_typed_ast::call::Callee::Host(_)), _, _)) =>
@@ -320,6 +324,7 @@ k::equations! {
     unknown_handler: (BoundName::Missing()) => PlannedHandler::Rejected("unbound-name");
     unknown_handler_namespace: (BoundName::MissingNamespace()) => PlannedHandler::Rejected("unknown-namespace");
     handler_requires_effect: (BoundName::Bound(BindingPlace::Function(_, _), _, _)) => PlannedHandler::Rejected("with-requires-effect");
+    tuple_constructor_handler: (BoundName::Bound(BindingPlace::Variant(_, Payload::Tuple(_)), _, _)) => PlannedHandler::Rejected("with-requires-effect");
     direct_handler_requires_effect: (BoundName::Bound(BindingPlace::Callable(_), _, _)) => PlannedHandler::Rejected("with-requires-effect");
     event_handler_requires_effect: (BoundName::Bound(BindingPlace::Event(_, _), _, _)) => PlannedHandler::Rejected("with-requires-effect");
     #[k::equation(owise)]

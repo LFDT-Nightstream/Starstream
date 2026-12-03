@@ -15,6 +15,7 @@ use starstream_syntax::pattern::{
 };
 use starstream_syntax::{ActualArguments, Arguments, BindingPattern, Body, Scope, ScopedName, SourceExpr, SourceIdentifier};
 use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant, VariantPayload};
+use starstream_typed_ast::structural_type::StructuralType;
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
 
 k::sorts! { VariantSelection; PlannedVariantBinding; VariantBindings; }
@@ -94,7 +95,7 @@ pub fn VariantOfType(binding: k::Term<Binding>, name: k::Term<string::String>) -
 
 k::equations! {
     for VariantOfType;
-    find_enum_variant: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(ty @ AggregateType::Enum(variants)), _), name) =>
+    find_enum_variant: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(ty @ AggregateType::Enum(_, variants)), _), name) =>
         FindVariant(variants, 0, name, ty);
     prelude_none_pattern: (BoundName::PreludeOption(), "None") => Selected::OptionNone();
     prelude_some_pattern: (BoundName::PreludeOption(), "Some") => Selected::OptionSome();
@@ -176,10 +177,21 @@ pub fn PlanNamedVariant(
 #[k::function(total, internal)]
 pub fn TagNamedVariant(record: k::Term<Plan>, index: k::Term<Int>, ty: k::Term<ValueType>) -> k::Term<Plan>;
 
+#[k::function(total)]
+fn PlanBareTupleConstructor(expected: k::Term<TypeRef>) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanBareTupleConstructor;
+    typed_data_context: (Expected::Fixed(_)) => Pending::Error("type-mismatch");
+    #[k::equation(owise)]
+    first_class_constructor_required: (_) => Pending::Unsupported();
+}
+
 k::equations! {
     for PlanUnitVariant;
     unit_value: (Selected::Known(index, Payload::Unit(), ty), expected, _) =>
         Pending::Variant(index, [], Expected::Fixed(ty), expected, "record-field-type");
+    tuple_constructor_value: (Selected::Known(_, Payload::Tuple(_), _), expected, _) => PlanBareTupleConstructor(expected);
     option_none_value: (Selected::OptionNone(), expected, site) =>
         Pending::Variant(0, [], Expected::PreludeEnum(Prelude::Option(),
             RefMembers::More(Expected::Inferred(Child(site, 1)), RefMembers::End())), expected, "call-argument-type");
@@ -610,12 +622,12 @@ fn BindNestedVariant(
 
 k::equations! {
     for BindNestedVariant;
-    #[k::requires(kequal::eq(actual, expected))]
+    #[k::requires(kequal::eq(StructuralType(actual), StructuralType(expected)))]
     match_nested_enum: (Selected::Known(tag, payload, actual), pattern,
-            Expected::Fixed(expected @ AggregateType::Enum(variants)), field, slot, bindings, scope) =>
+            Expected::Fixed(expected @ AggregateType::Enum(_, variants)), field, slot, bindings, scope) =>
         FinishNestedFields(BindNestedFields(pattern, payload, slot, scope), field, Expected::Fixed(expected), tag,
             list::size(variants), bindings);
-    #[k::requires(!kequal::eq(actual, expected))]
+    #[k::requires(!kequal::eq(StructuralType(actual), StructuralType(expected)))]
     wrong_nested_enum: (Selected::Known(_, _, actual), _, Expected::Fixed(expected), _, _, _, _) =>
         BoundFields::Error("enum-scrutinee-mismatch");
     unknown_nested_namespace: (Selected::MissingNamespace(_), _, _, _, _, _, _) => BoundFields::Error("unknown-namespace");

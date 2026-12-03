@@ -14,6 +14,8 @@ type Handoff = {
 };
 type SharedAssignment = { name: string; state: "working" | "waiting" | "verified"; focus: string };
 type VerificationState = { id: string; state: "working" | "waiting" | "verified"; focus: string; evidence?: string };
+type RevisionStatus = { starstream: string; state: string; focus: string };
+type NativeBaseline = { branch_update?: RevisionStatus; wasm_upstream_preview?: RevisionStatus };
 type Progress = {
   package: PackageState[]; verification: VerificationState[]; handoff?: Handoff[]; shared_assignment?: SharedAssignment;
 };
@@ -164,6 +166,30 @@ async function corpusList(directory: string, shared: string[] = []) {
   const glob = new Bun.Glob("{kink,diagnostics-kink,acceptance-kink}/**/FLOW.toml");
   for await (const path of glob.scan({ cwd: root })) paths.add(dirname(join(root, path)));
   return [...paths].sort();
+}
+
+async function updateArchitectureCorpusIndex(groups: { name: string; directory: string; corpora: string[] }[]) {
+  const architecture = join(docs, "architecture.html");
+  const file = Bun.file(architecture);
+  if (!(await file.exists())) return;
+  const html = await file.text();
+  const start = "<!-- kink-corpus-index:start -->";
+  const end = "<!-- kink-corpus-index:end -->";
+  const first = html.indexOf(start);
+  const last = html.indexOf(end);
+  if (first === -1 || last < first) return;
+  const wasmDirectory = "../../wasm-krs";
+  const entries = [...groups, { name: "wasm-krs", directory: wasmDirectory, corpora: await corpusList(wasmDirectory) }];
+  const total = entries.reduce((sum, { corpora }) => sum + corpora.length, 0);
+  const index = `<p><strong>${total} KINK manifests</strong> across ${entries.length} packages. Open a package to find its flows. <a href="progress.html">Saved comparison and coverage reports</a></p>\n` +
+    entries.map(({ name, directory, corpora }) => {
+      const root = resolve(workspace, directory);
+      return `<details><summary><code>${escape(name)}</code> · ${corpora.length} ${corpora.length === 1 ? "manifest" : "manifests"}</summary><ul>${
+        corpora.map(corpus => `<li>${link(join(corpus, "FLOW.toml"), relative(root, corpus))}</li>`).join("")
+      }</ul></details>`;
+    }).join("\n");
+  const updated = html.slice(0, first + start.length) + `\n${index}\n` + html.slice(last);
+  if (updated !== html) await atomicWrite(architecture, updated);
 }
 
 async function coverageEvidence(directory: string, receipt: CoverageReport) {
@@ -333,10 +359,11 @@ async function atomicWrite(path: string, value: string) {
 }
 
 async function render() {
-  const [{ roadmap, packages, handoffs, verification, sharedAssignment }, runs, inventory, presenceAudit] = await Promise.all([
+  const [{ roadmap, packages, handoffs, verification, sharedAssignment }, runs, inventory, presenceAudit, nativeBaseline] = await Promise.all([
     loadPackages(), readRuns(), readToml<Inventory>(join(docs, "parity-inventory.toml")),
     auditUpstreamPresence().then((summary) => ({ summary, error: undefined }))
       .catch((error: unknown) => ({ summary: undefined, error: String(error) })),
+    readToml<NativeBaseline>(join(docs, "native-baseline.toml")),
   ]);
   const presence = presenceAudit.summary;
   const inScopeRust = presence && presence.rust.passed - presence.scope.outsideSemanticSlice;
@@ -355,6 +382,11 @@ async function render() {
     .then((ids) => ({ ids, error: undefined }))
     .catch((error: unknown) => ({ ids: new Set<string>(), error: String(error) }));
   const openObligations = applicable.filter(({ id, status }) => status !== "verified" && !pairedDefects.ids.has(id));
+  const openProofSelectors = presence?.openSelectors.filter(({ suite }) => suite.startsWith("starstream-proving-runtime/")).length;
+  const openCompilerSelectors = presence?.openSelectors.filter(({ suite }) => suite.startsWith("starstream-to-wasm/")).length;
+  const pendingProofReceipts = presence?.referenceFamilies
+    .find(({ id }) => id === "target-delta")?.rows
+    .filter(({ nativeReceipt, krsVerified }) => nativeReceipt === "ci-registered" && !krsVerified).length;
   const runStates = new Map(runs.map((run) => [run.id, runStatus(run)]));
   const activeRuns = runs.filter((run) => runStates.get(run.id) === "Running");
   const coverageRuns = new Map<string, Run>();
@@ -410,7 +442,13 @@ async function render() {
       <ul class="corpora">${results.map((result) => result.html).join("")}</ul>
       ${parkedResults.length ? `<details><summary>${stateBadge("parked")} · Earlier corpus evidence</summary>
         <ul class="corpora">${parkedResults.map(result => result.html).join("")}</ul></details>` : ""}</section>`;
-    return { summary, detail };
+    const packageDirectory = resolve(workspace, item.directory);
+    const corpusIndex = {
+      name: item.id,
+      directory: item.directory,
+      corpora: discovered.filter(path => path.startsWith(`${packageDirectory}${sep}`)),
+    };
+    return { summary, detail, corpusIndex };
   }));
   const target = roadmap.reference_target;
   await atomicWrite(output, `<!doctype html>
@@ -453,15 +491,93 @@ async function render() {
   .corpora { list-style: none; margin: 0; padding: 0; } .corpora > li { border-top: 1px solid #d9e1e1; padding: .6rem .1rem; }
   summary { cursor: pointer; overflow-wrap: anywhere; }
   details .table-wrap { max-height: 28rem; margin-bottom: .75rem; } code { overflow-wrap: anywhere; }
+  .completion-graph { display: grid; align-items: center; gap: .55rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 2.35fr) auto minmax(0, 1.25fr) auto minmax(0, 1fr); }
+  .completion-step { background: #f3f8f8; border: 1px solid #cad8d9; border-radius: 8px; padding: .72rem .8rem; }
+  .completion-step[data-kind="external"] { background: #fff8e8; border-color: #e3c48c; }
+  .completion-step[data-kind="gate"] { background: #ebf5ee; border-color: #afcebb; }
+  .completion-graph h3, .completion-graph h4 { font-size: 1rem; line-height: 1.3; margin: 0; }
+  .completion-graph p { font-size: .9rem; margin: .35rem 0 0; }
+  .completion-lanes { display: grid; gap: .48rem; }
+  .completion-arrow { color: #466266; font-size: 1.4rem; font-weight: 700; text-align: center; }
+  .completion-method { margin: 1.1rem 0 .2rem; }
+  .completion-method dt { font-weight: 650; }
+  .completion-method dd { margin: .2rem 0 .75rem; }
+  @media (max-width: 950px) {
+    .completion-graph { grid-template-columns: 1fr; gap: .36rem; }
+    .completion-arrow { rotate: 90deg; }
+  }
 </style></head><body><main>
-<header><a href="architecture.html#review">Current architecture and gaps</a> · <a href="architecture.html#adapter-boundary">Rules, adapters and native references</a> · <a href="progress.toml">Work assignments</a>
+<header><a href="#completion">Path to 100%</a> · <a href="architecture.html#review">Current architecture and gaps</a> · <a href="architecture.html#adapter-boundary">Rules, adapters and native references</a> · <a href="progress.toml">Work assignments</a>
 <h1>Starstream semantics progress</h1>
 <p>Target Starstream <code>${escape(target.starstream.slice(0, 12))}</code> · k-rust <code>${escape(target.k_rust.slice(0, 12))}</code><br>
 <a href="parity-inventory.toml">Inventory</a> evidence baseline <code>${escape(inventory.baseline.starstream.slice(0, 12))}</code> · Report generated ${new Date().toISOString()}</p>
+${nativeBaseline.branch_update ? `<p>Native revision on the branch <code>${escape(nativeBaseline.branch_update.starstream.slice(0, 12))}</code> ${stateBadge(nativeBaseline.branch_update.state)}<br>${escape(nativeBaseline.branch_update.focus)} <a href="native-baseline.toml">Revision audit</a></p>` : ""}
+${nativeBaseline.wasm_upstream_preview ? `<p>Upstream Wasm preview <code>${escape(nativeBaseline.wasm_upstream_preview.starstream.slice(0, 12))}</code> ${stateBadge(nativeBaseline.wasm_upstream_preview.state)}<br>${escape(nativeBaseline.wasm_upstream_preview.focus)} <a href="native-baseline.toml">Preview evidence</a></p>` : ""}
 ${progressMeters([inventoryMetric], "No applicable baseline obligations")}
 <p><strong>${assignedLanes.size} assigned package ${assignedLanes.size === 1 ? "lane" : "lanes"}</strong> · ${activeRuns.length} active tracked KINK ${activeRuns.length === 1 ? "run" : "runs"} at generation</p>
 ${sharedAssignment ? `<p><strong>Shared assignment</strong> · ${escape(sharedAssignment.name)} ${stateBadge(sharedAssignment.state)}<br>${escape(sharedAssignment.focus)}</p>` : ""}
 <p>Each ring shows saved evidence within its stated denominator. The same source can have separate parser, checker, guest and native observations. The cohort tables below distinguish canonical stage comparisons, compatibility flows and native-only evidence. Coverage badges compare a receipt to the emitted K. The architecture page identifies the current owner and remaining work for each boundary.</p></header>
+<section id="completion" aria-labelledby="completion-heading">
+<h2 id="completion-heading">Path to 100% at the parity target</h2>
+<p>${rustCounts && inScopeRust ? `<strong>${rustCounts.present}/${inScopeRust} original Rust selectors registered</strong> and <strong>${rustCounts.agreed}/${inScopeRust} with saved agreement</strong>. ` : ""}
+<strong>${inventoryMetric.count}/${applicable.length} applicable obligations marked verified</strong>, with ${pairedDefects.ids.size} additional paired native defect dispositions and ${openObligations.length} obligations still open.
+Completion requires all three gates below at the same target, including each applicable assertion within an aggregate wrapper. Coverage percentages track the rules exercised by a run. The hill-climb gate accounts for remaining rules and meaningful mutants.</p>
+<div class="completion-graph" role="group" aria-label="Dependency graph from pin reconciliation and parallel work through integration to the final parity gate">
+  <div class="completion-step">
+    <h3>Target pin and assertion list</h3>
+    <p>Use <code>${escape(target.starstream.slice(0, 12))}</code> for new receipts and start from the existing assertion map. Each lane can begin with its named fixtures.</p>
+    <p><a href="native-baseline.toml">Revision evidence</a></p>
+  </div>
+  <div class="completion-arrow" aria-hidden="true">→</div>
+  <div class="completion-lanes">
+    <h3>Parallel work at the frozen target</h3>
+    <div class="completion-step" data-kind="external">
+      <h4>Native release proof runner</h4>
+      <p>Release proof execution is on hold. The inactive workflow example records how to collect satisfiability and tamper outcomes${openProofSelectors === undefined ? "" : ` for ${openProofSelectors} baseline selectors`}${pendingProofReceipts === undefined ? "" : ` and the ${pendingProofReceipts} pending target receipts`}.</p>
+      <p><a href="proof-assertion-audit.md">Exact selectors and commands</a></p>
+    </div>
+    <div class="completion-step" data-kind="external">
+      <h4>Typed source origins and compiler assertions</h4>
+      <p>Preserve occurrences through k-rust parsing and the checked graph, then compare exact label ranges and the scoped helper codegen refusal. Typed expression comparisons can proceed in parallel${openCompilerSelectors === undefined ? "" : ` across the ${openCompilerSelectors} open compiler selectors`}.</p>
+      <p><a href="krs-typed-source-origins.md">Source origin dependency</a> · <a href="wasm-snapshot-assertion-audit.md">Wrapper assertions</a></p>
+    </div>
+    <div class="completion-step">
+      <h4>Grammar, names and static resource rules</h4>
+      <p>Group grammar by production and name resolution with module visibility. Agree on disclosure, capability and resource-use behavior at shared checked terms, then add original cases, neighboring negatives and mutations.</p>
+      <p><a href="parity-inventory.toml">Open obligation IDs</a></p>
+    </div>
+    <div class="completion-step">
+      <h4>Handler capture and host transitions</h4>
+      <p>Settle mutable capture and its visibility across suspension. In the same shared runtime, verify callback, rejection and rollback behavior against the observable native guest and host state.</p>
+      <p><a href="semantics-review.md#enclosing-locals-in-effect-handlers">Handler evidence</a> · <a href="../../cardano-ledger-krs/kink/host-rejection/reentry/README.md">Host recovery evidence</a></p>
+    </div>
+    <div class="completion-step" data-kind="external">
+      <h4>Attached-token transaction replay</h4>
+      <p>Resolve distinct native trace refusals and specify the missing detach transition. Verify full replay through finalization before binding the projected trace and outputs to the proof statement.</p>
+      <p><a href="../integration/kink/loaded-token-transfer/traced/README.md">Attached-token evidence</a></p>
+    </div>
+  </div>
+  <div class="completion-arrow" aria-hidden="true">→</div>
+  <div class="completion-step">
+    <h3>Integrate and refresh evidence</h3>
+    <p>Reconcile the earlier census against the target selector by selector using the existing core receipt and the boundary delta. Join native receipts and KRS witnesses at their named boundaries. Refresh affected locks and audit all disagreements.</p>
+  </div>
+  <div class="completion-arrow" aria-hidden="true">→</div>
+  <div class="completion-step" data-kind="gate">
+    <h3>Final locked run</h3>
+    <p>On the final definitions, pass the corpus, KINK hill-climb and native agreement gates. Preserve justified exclusions and paired defects in the audit.</p>
+  </div>
+</div>
+<dl class="completion-method">
+  <dt>Batch implementation after the boundary is known</dt>
+  <dd>Agree on the source, typed artifact and observable outcome before fan-out. Write related rules, fixtures and mutations together, share one warm build per definition before starting timed observers, and try the mutation’s intended witness first. Batch document and inventory edits with no build.</dd>
+  <dt>Prepare the external paths early</dt>
+  <dd>Start release proof runner setup and the k-rust source-origin work alongside the local batches. Keep the broader typed Wasm emitter on its own milestone. The original helper codegen label has a narrow assertion that still needs a disposition or executable evidence.</dd>
+  <dt>Refresh evidence where it can change a decision</dt>
+  <dd>Run each changed boundary’s focused cases at integration. Evidence from its previous definition stays provisional until refreshed. Run the complete in-scope campaign once on the final integrated definitions. Classify unreachable or equivalent rules with a reason and keep unexplained results open.</dd>
+</dl>
+</section>
 <section aria-labelledby="verification-heading"><h2 id="verification-heading">Verification gates</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">Gate</th><th scope="col">State</th><th scope="col">Current work</th><th scope="col">Completion condition</th></tr></thead>
 <tbody>${verification.map((gate) => `<tr><th scope="row">${escape(gate.title)}</th>
@@ -567,6 +683,7 @@ ${handoffs.length ? `<section aria-labelledby="handoffs-heading"><h2 id="handoff
     <td>${escape(handoff.detail)}${handoff.evidence ? ` ${link(resolve(workspace, handoff.evidence), "Evidence")}` : ""}</td></tr>`).join("")}</tbody></table></div></section>` : ""}
 ${pages.map((page) => page.detail).join("")}
 </main></body></html>\n`);
+  await updateArchitectureCorpusIndex(pages.map(({ corpusIndex }) => corpusIndex));
   console.log(output);
 }
 

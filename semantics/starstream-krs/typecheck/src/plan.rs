@@ -11,13 +11,13 @@ use crate::effects::{
 use crate::host::IsRuntimeCallee;
 use crate::invoke::{
     ArgumentCount, CheckDeferredMethod, CheckMethod, CollectCallArguments, FindBinding, FindCallName, MethodArgument, PlanCallArguments, PlanConstructorCall,
-    PlanConstructorWithoutArguments, PlanEventCall, PlanEventWithoutArguments, PlanMethodCall,
+    PlanConstructorWithoutArguments, EmitWithArguments, EmitWithoutArguments, PlanEventCall, PlanEventWithoutArguments, PlanMethodCall,
     PlanMethodWithoutArguments, PlanNamedCall,
     PlanNoArguments,
 };
 use crate::names::IdentifierText;
-use crate::product::{CollectProducts, PlanProduct, PlanProductBinding, PlannedMembers, ProductPlan};
-use crate::qualified::{IsEnumType, PlanQualifiedCall, PlanQualifiedCallWithoutArguments, ResolveQualifiedNamespace};
+use crate::product::{CollectProducts, PatternContext, PlanAnnotatedProductBinding, PlanProduct, PlanProductBinding, PlannedMembers, ProductPlan};
+use crate::qualified::{QualifiedKeywordBinding, IsEnumType, PlanQualifiedCall, PlanQualifiedCallWithoutArguments, ResolveQualifiedMember, ResolveQualifiedNamespace};
 use crate::record::{CheckRecordField, PlanEmptyRecord, PlanRecord};
 use crate::types::{
     CheckProblem, ClassifyMismatch, Equate, Expected, JoinControlTypes, Problem,
@@ -35,6 +35,7 @@ use starstream_syntax::aggregate::StructConstruction;
 use starstream_syntax::abi::YieldAbis;
 use starstream_typed_ast::call::{CallTarget, Callee, DeclarationId};
 use starstream_typed_ast::abi::TypedAbiMethod;
+use starstream_typed_ast::aggregate::VariantPayload;
 use starstream_typed_ast::effect::EffectIdentity;
 use starstream_typed_ast::integer_bounds::Minimum;
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
@@ -97,6 +98,8 @@ pub enum BindingPlace {
     },
     #[k::syntax("#effectPlace({effect}, {parameters})")]
     Effect { effect: EffectIdentity, parameters: List<ValueType> },
+    #[k::syntax("#variantPlace({index}, {payload})")]
+    Variant { index: Int, payload: VariantPayload },
     #[k::syntax("#capturedPlace({origin})")]
     Capture { origin: Place },
     #[k::syntax("#captureAt({handler}, {origin})")]
@@ -672,7 +675,19 @@ k::equations! {
     final_destructure: (LetDestructureLast(pattern, value), destination, scope, id) =>
         PlanDestructure(pattern, value, BracedBlockSyntax::EmptyBlock(), destination, scope, id);
     let_mutable_product: (LetMutableProduct(pattern, value, next), destination, scope, id) =>
-        PlanProductBinding(pattern, true, value, next, destination, scope, id);
+        PlanProductBinding(pattern, Expected::Inferred(id), PatternContext::Let(true, false), value, next, destination, scope, id);
+    let_public_product: (LetPublicProduct(pattern, value, next), destination, scope, id) =>
+        PlanProductBinding(pattern, Expected::Inferred(id), PatternContext::Let(false, true), value, next, destination, scope, id);
+    final_public_product: (LetPublicProductLast(pattern, value), destination, scope, id) =>
+        PlanProductBinding(pattern, Expected::Inferred(id), PatternContext::Let(false, true), value, BracedBlockSyntax::EmptyBlock(), destination, scope, id);
+    let_public_mutable_product: (LetPublicMutableProduct(pattern, value, next), destination, scope, id) =>
+        PlanProductBinding(pattern, Expected::Inferred(id), PatternContext::Let(true, true), value, next, destination, scope, id);
+    final_public_mutable_product: (LetPublicMutableProductLast(pattern, value), destination, scope, id) =>
+        PlanProductBinding(pattern, Expected::Inferred(id), PatternContext::Let(true, true), value, BracedBlockSyntax::EmptyBlock(), destination, scope, id);
+    let_annotated_product: (LetAnnotatedProduct(mode, pattern, annotation, value, next), destination, scope @ Scope(visible, _), id) =>
+        PlanAnnotatedProductBinding(mode, pattern, ScopedAnnotation(annotation, visible), value, next, destination, scope, id);
+    final_annotated_product: (LetAnnotatedProductLast(mode, pattern, annotation, value), destination, scope @ Scope(visible, _), id) =>
+        PlanAnnotatedProductBinding(mode, pattern, ScopedAnnotation(annotation, visible), value, BracedBlockSyntax::EmptyBlock(), destination, scope, id);
     inferred_let_else: (LetElse(pattern, value, fallback, next), ty, scope, id) =>
         PlanLetElse(pattern, Expected::Inferred(id), value, fallback, next, ty, scope, id);
     annotated_let_else: (LetElseTyped(pattern, annotation, value, fallback, next), ty, scope, id) =>
@@ -1117,6 +1132,10 @@ k::equations! {
             Expected::Inferred(Child(id, 1)), name, ty, ValueBindings(scope));
     emit_with_arguments: (Emit(event, args), ty, scope, id) => PlanEventCall(event, args, ty, scope, id);
     emit_without_arguments: (EmitNoArguments(event), ty, scope, _) => PlanEventWithoutArguments(event, ty, ValueBindings(scope));
+    qualified_emit: (QualifiedEmit(event, arguments), ty, scope, id) =>
+        EmitWithArguments(QualifiedKeywordBinding(ResolveQualifiedMember(event, ValueBindings(scope))), arguments, ty, scope, id);
+    qualified_emit_without_arguments: (QualifiedEmitNoArguments(event), ty, scope, _) =>
+        EmitWithoutArguments(QualifiedKeywordBinding(ResolveQualifiedMember(event, ValueBindings(scope))), ty);
     raise_effect: (Raise(effect, arguments), ty, scope, id) =>
         PlanRaise(FindEffect(effect, ValueBindings(scope)), arguments, ty, scope, id);
     raise_parameterless_effect: (RaiseNoArguments(effect), ty, scope, _) =>
@@ -1182,10 +1201,20 @@ fn plan_conditional_expression(
 
 #[k::equation]
 fn plan_unit_variant(
-    name: starstream_syntax::QualifiedName, ty: TypeRef, scope: ValueScope, site: Int,
-    k::term![PlanValue(name, ty, scope, site)]: k::Term<Plan>,
+    owner: SourceIdentifier, member: SourceIdentifier, ty: TypeRef, scope: ValueScope, site: Int,
+    k::term![PlanValue(SourceScope::Qualified(owner, member), ty, scope, site)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    crate::variants::PlanUnitVariant(crate::variants::SelectVariant(name, ValueBindings(scope)), ty, site)
+    crate::variants::PlanUnitVariant(
+        crate::variants::SelectVariant(SourceScope::Qualified(owner, member), ValueBindings(scope)), ty, site)
+}
+
+#[k::equation]
+fn plan_nested_qualified_value(
+    prefix: SourceIdentifier, rest: starstream_syntax::QualifiedName, ty: TypeRef, scope: ValueScope, site: Int,
+    k::term![PlanValue(SourceScope::Qualified(prefix, rest), ty, scope, site)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    crate::qualified::PlanQualifiedValue(
+        ResolveQualifiedNamespace(IdentifierText(prefix), rest, ValueBindings(scope)), ty, site)
 }
 
 #[k::function(partial, internal)]

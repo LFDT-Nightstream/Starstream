@@ -86,6 +86,11 @@ id = "typecheck::tests::storage_assignment_with_disclose_ok"
 text = "compile"
 inputs = { source = { "$file" = "cases/storage_assignment_with_disclose_ok.star" }, entry_path = "storage_assignment_with_disclose_ok.star" }
 
+[[program]]
+id = "typecheck::tests::return_on_every_path_in_tail"
+text = "compile"
+inputs = { source = { "$file" = "cases/return_on_every_path_in_tail.star" }, entry_path = "return_on_every_path_in_tail.star" }
+
 [[projection]]
 name = "checked-source-facts"
 kind = "end"

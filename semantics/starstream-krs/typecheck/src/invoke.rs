@@ -12,6 +12,7 @@ use crate::types::{ClassifyMismatch, Equate, Expected, Resolved, Solution, Solve
 use k::builtin::{Bool, Int, List, Map, kequal, list, map, string};
 use starstream_syntax::{ActualArguments, Arguments, PrimitiveType, SourceExpr, SourceIdentifier};
 use starstream_typed_ast::abi::{AbiMethod, TypedAbiMethod};
+use starstream_typed_ast::aggregate::Payload;
 use starstream_typed_ast::call::{CallTarget, Callee};
 use starstream_typed_ast::token::{TokenAction, TokenOperation};
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
@@ -549,7 +550,7 @@ k::equations! {
     unit_abi_result: (ResultType::Unit()) => AggregateType::Unit();
     tuple_abi_result: (ResultType::Tuple(members)) => AggregateType::Tuple(members);
     record_abi_result: (ResultType::Record(fields)) => AggregateType::Record(fields);
-    enum_abi_result: (ResultType::Enum(variants)) => AggregateType::Enum(variants);
+    enum_abi_result: (ResultType::Enum(representation, variants)) => AggregateType::Enum(representation, variants);
 
     concrete_utxo_abi_result: (ResultType::Resource(declaration)) => AggregateType::Resource(declaration);
     erased_utxo_abi_result: (ResultType::AnyUtxo()) => AggregateType::AnyUtxo();
@@ -679,9 +680,11 @@ pub fn InvalidEmit(binding: k::Term<Binding>) -> k::Term<Plan>;
 k::equations! {
     for InvalidEmit;
     unknown_emit_target: (BoundName::Missing()) => Pending::Error("unknown-event");
+    missing_emit_namespace: (BoundName::MissingNamespace()) => Pending::Error("unknown-namespace");
     #[k::requires(!IsRuntimeCallee(callee))]
     ordinary_emit_target: (BoundName::Bound(BindingPlace::Function(callee, _), _, _)) => Pending::Error("emit-not-required");
     parameterless_emit_target: (BoundName::Bound(BindingPlace::Callable(Callee::Script(_)), _, _)) => Pending::Error("emit-not-required");
+    tuple_constructor_emit: (BoundName::Bound(BindingPlace::Variant(_, Payload::Tuple(_)), _, _)) => Pending::Error("emit-not-required");
     effect_emit_target: (BoundName::Bound(BindingPlace::Effect(_, _), _, _)) => Pending::Error("wrong-call-keyword");
     runtime_emit_target: (BoundName::Bound(BindingPlace::Function(Callee::Host(_), _), _, _)) => Pending::Error("wrong-call-keyword");
     #[k::equation(owise)]
