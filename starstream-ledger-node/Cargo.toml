@@ -9,7 +9,6 @@ license.workspace = true
 
 [dependencies]
 anyhow = { workspace = true }
-bytes = { workspace = true }
 clap = { workspace = true, features = [
     "color",
     "derive",
@@ -22,7 +21,6 @@ clap = { workspace = true, features = [
 ] }
 ed25519-dalek = { workspace = true, features = ["fast", "zeroize"] }
 hex = { workspace = true, features = ["std"] }
-minicbor = { workspace = true, features = ["std"] }
 sha2 = { workspace = true }
 starstream-ledger = { workspace = true, features = [
     "http",

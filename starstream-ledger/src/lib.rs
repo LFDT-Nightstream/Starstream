@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
 use mediatype::MediaType;
-use minicbor::bytes::ByteArray;
+use minicbor::bytes::{ByteArray, ByteSlice};
 use minicbor::{Decode, Decoder, Encode, Encoder};
 use serde::Serialize;
 use sha2::{Digest as _, Sha256};
@@ -355,6 +355,45 @@ pub struct Block {
     pub actions: Box<[Action]>,
 }
 
+/// Encode a ledger state: a CBOR array of `blocks`, each an array of signed
+/// envelopes as byte strings.
+pub fn encode_state(
+    blocks: impl IntoIterator<Item = impl IntoIterator<Item = impl AsRef<[u8]>>>,
+) -> Result<Vec<u8>, minicbor::encode::Error<core::convert::Infallible>> {
+    let blocks: Vec<Vec<_>> = blocks
+        .into_iter()
+        .map(|block| block.into_iter().collect())
+        .collect();
+    let blocks: Vec<Vec<&ByteSlice>> = blocks
+        .iter()
+        .map(|block| {
+            block
+                .iter()
+                .map(|envelope| envelope.as_ref().into())
+                .collect()
+        })
+        .collect();
+    minicbor::to_vec(blocks)
+}
+
+/// Decode a ledger state encoded by [`encode_state`].
+pub fn decode_state(buf: &[u8]) -> Result<Vec<Vec<Bytes>>, minicbor::decode::Error> {
+    let mut d = Decoder::new(buf);
+    let blocks: Vec<Vec<&ByteSlice>> = d.decode()?;
+    if d.position() != buf.len() {
+        return Err(minicbor::decode::Error::message("trailing data").at(d.position()));
+    }
+    Ok(blocks
+        .into_iter()
+        .map(|block| {
+            block
+                .into_iter()
+                .map(|envelope| Bytes::copy_from_slice(envelope))
+                .collect()
+        })
+        .collect())
+}
+
 /// The Cardano context a contract can observe via the `starstream:std/cardano`
 /// host functions.
 #[derive(Clone, Copy, Debug, Default)]
@@ -437,5 +476,18 @@ mod tests {
             let mut d = Decoder::new(e.writer());
             decode_nonces(&mut d, &mut ()).expect_err("unordered keys must be rejected");
         }
+    }
+
+    #[test]
+    fn state_round_trips_and_rejects_trailing_data() {
+        let blocks = vec![
+            vec![Bytes::from_static(b"a"), Bytes::from_static(b"bc")],
+            vec![Bytes::from_static(b"d")],
+        ];
+        let mut buf = encode_state(&blocks).unwrap();
+        assert_eq!(decode_state(&buf).unwrap(), blocks);
+
+        buf.push(0);
+        decode_state(&buf).expect_err("trailing data must be rejected");
     }
 }

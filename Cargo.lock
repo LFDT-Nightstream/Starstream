@@ -3955,11 +3955,9 @@ name = "starstream-ledger-node"
 version = "0.0.0"
 dependencies = [
  "anyhow",
- "bytes",
  "clap",
  "ed25519-dalek",
  "hex",
- "minicbor",
  "sha2",
  "starstream-ledger",
  "tokio",

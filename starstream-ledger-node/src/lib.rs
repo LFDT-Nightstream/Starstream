@@ -7,16 +7,14 @@ use core::time::Duration;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use anyhow::{Context as _, anyhow, ensure};
-use bytes::Bytes;
+use anyhow::{Context as _, anyhow};
 use clap::Parser;
 use ed25519_dalek::VerifyingKey;
-use minicbor::bytes::ByteVec;
 use sha2::{Digest as _, Sha256};
-use starstream_ledger::CardanoCtx;
 use starstream_ledger::server::{
     DEFAULT_FUEL, DEFAULT_IO_TIMEOUT, DEFAULT_MAX_REQUESTS, Ledger, configure_wasmtime,
 };
+use starstream_ledger::{CardanoCtx, decode_state};
 use tokio::fs;
 use tokio::net::TcpSocket;
 use tokio::signal;
@@ -132,20 +130,8 @@ async fn exec(args: Args) -> anyhow::Result<()> {
     let buf = fs::read(&state)
         .await
         .with_context(|| format!("failed to read `{}`", state.display()))?;
-    let mut decoder = minicbor::Decoder::new(&buf);
-    let blocks: Vec<Vec<ByteVec>> = decoder
-        .decode()
-        .with_context(|| format!("failed to decode `{}`", state.display()))?;
-    ensure!(
-        decoder.position() == buf.len(),
-        "trailing data in `{}`",
-        state.display()
-    );
-    let blocks = blocks.into_iter().map(|block| {
-        block
-            .into_iter()
-            .map(|envelope| Bytes::from(Vec::from(envelope)))
-    });
+    let blocks =
+        decode_state(&buf).with_context(|| format!("failed to decode `{}`", state.display()))?;
 
     let mut config = wasmtime::Config::default();
     configure_wasmtime(&mut config);
