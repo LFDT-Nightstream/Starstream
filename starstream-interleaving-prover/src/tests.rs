@@ -1028,14 +1028,84 @@ fn rejects_call_to_unregistered_method() {
     assert!(
         matches!(
             &error,
-            Error::Unsatisfied(Unsatisfied::Memory(MemoryCheckError::ZeroReadMismatch {
-                memory: MemoryId::EnabledMethodLogUtxo,
-                row: 7,
-                ..
-            }))
+            Error::Unsatisfied(Unsatisfied::Constraint { step: 7, constraint, .. }) if constraint == "current ABI membership"
         ),
         "{error:?}"
     );
+}
+
+#[test]
+fn has_method_checks_the_current_generation_and_receiver() {
+    let old = MethodHash([1, 0, 1, 0, 1, 0, 1, 0]);
+    let current = MethodHash([2, 0, 1, 0, 1, 0, 1, 0]);
+    let mut trace = method_reyield_trace(current);
+    let before_call = trace
+        .0
+        .iter()
+        .rposition(|step| matches!(step, Step::CallMethod { .. }))
+        .unwrap();
+    for (method, present) in [(old, false), (current, true), (MethodHash([0; 8]), false)] {
+        trace.0.insert(
+            before_call,
+            Step::HasMethod {
+                resource: ResourceHandle(0),
+                method,
+                present: present.into(),
+            },
+        );
+        verify_sat(&trace, &Default::default()).unwrap();
+        trace.0[before_call] = Step::HasMethod {
+            resource: ResourceHandle(0),
+            method,
+            present: (!present).into(),
+        };
+        assert!(verify_sat(&trace, &Default::default()).is_err());
+        trace.0.remove(before_call);
+    }
+    trace.0.insert(
+        before_call,
+        Step::HasMethod {
+            resource: ResourceHandle(99),
+            method: old,
+            present: false.into(),
+        },
+    );
+    assert!(verify_sat(&trace, &Default::default()).is_err());
+}
+
+#[test]
+fn zero_hash_query_requires_a_populated_dictionary_index() {
+    let method = MethodHash([0; 8]);
+    let mut trace = constructor_trace([0; 4]);
+    trace.0[4] = Step::RegisterMethod { method };
+    let query = trace.0.len() - 1;
+    trace.0.insert(
+        query,
+        Step::HasMethod {
+            resource: ResourceHandle(0),
+            method,
+            present: false.into(),
+        },
+    );
+
+    let mut normalized = normalize(&trace);
+    let unused = normalized.method_table.len() as u32;
+    let mut preload = crate::memory::preload_tables(&normalized.method_table);
+    // The native checker requires explicit ROM cells. Model the proof backend's
+    // zero-filled tail, where the unused slot has the same eight hash limbs.
+    for limb in 0..8 {
+        preload.insert(MemoryId::MethodTable, vec![8 * unused + limb], 0);
+    }
+    normalized.steps[query].method_index = unused;
+    normalized.steps[query].membership_version = 0;
+    let rows: Vec<_> = normalized
+        .steps
+        .iter()
+        .map(crate::witness::build_witness_vector)
+        .collect();
+    assert!(matches!(verify_witness_rows(&rows, &preload),
+        Err(Error::Unsatisfied(Unsatisfied::Constraint { step, constraint, .. }))
+            if step == query && constraint == "method dictionary length"));
 }
 
 #[test]
@@ -1049,11 +1119,7 @@ fn rejects_stale_method_after_yield() {
     assert!(
         matches!(
             &error,
-            Error::Unsatisfied(Unsatisfied::Memory(MemoryCheckError::ZeroReadMismatch {
-                memory: MemoryId::EnabledMethodLogUtxo,
-                row: 13,
-                ..
-            }))
+            Error::Unsatisfied(Unsatisfied::Constraint { step: 13, constraint, .. }) if constraint == "current ABI membership"
         ),
         "{error:?}"
     );
@@ -1377,7 +1443,7 @@ fn effect_skip_searches_for_the_pending_effect() {
     for column in COL_METHOD_HASH_VALUE
         .into_iter()
         .chain(COL_METHOD_TABLE_ADDR)
-        .chain([COL_METHOD_INDEX])
+        .chain([COL_METHOD_INDEX, COL_METHODS_AFTER_INDEX])
     {
         skip[column] = add_other[column];
     }

@@ -116,16 +116,10 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
         wit[COL_ABI_METHOD_COUNT_ADDR] = if count_read {
             input.boundary_coroutine_id.local_index()
         } else {
-            input.abi_generation_address.local_index()
+            input.abi_utxo.local_index()
         };
         wit[COL_ABI_METHOD_COUNT_BEFORE] = F::new(u64::from(input.abi_method_count_before));
         wit[COL_ABI_METHOD_COUNT_AFTER] = F::new(u64::from(input.abi_method_count_after));
-    }
-    if input.opcode.appends_method() {
-        wit[COL_ENABLED_METHOD_LOG_ORDINAL] = wit[COL_ABI_METHOD_COUNT_BEFORE];
-    }
-    if input.opcode == Opcode::ReadAbi {
-        wit[COL_ENABLED_METHOD_LOG_ORDINAL] = wit[COL_ABI_READ_ORDINAL_BEFORE];
     }
     if input.opcode == Opcode::GetStorage {
         wit[COL_ABI_METHOD_COUNT_INVERSE] = wit[COL_ABI_METHOD_COUNT_BEFORE]
@@ -162,15 +156,12 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
     wit[COL_NEXT_TOKEN_ID_AFTER] = F::from_u32(input.next_token_id_after);
     wit[COL_NEXT_UTXO_ID_BEFORE] = F::new(u64::from(input.next_utxo_id_before));
     wit[COL_NEXT_UTXO_ID_AFTER] = F::new(u64::from(input.next_utxo_id_after));
-    wit[COL_ENABLED_METHOD_LOG_LEN_BEFORE] = F::new(u64::from(input.enabled_method_log_len_before));
-    wit[COL_ENABLED_METHOD_LOG_LEN_AFTER] = F::new(u64::from(input.enabled_method_log_len_after));
+    wit[COL_METHOD_DICTIONARY_LEN_BEFORE] = F::from_usize(input.method_dictionary_len);
+    wit[COL_METHOD_DICTIONARY_LEN_AFTER] = wit[COL_METHOD_DICTIONARY_LEN_BEFORE];
     wit[COL_METHOD_INDEX] = F::new(u64::from(input.method_index));
-    wit[COL_ABI_GENERATION_ADDR] = input.abi_generation_address.local_index();
+    wit[COL_ABI_UTXO_INDEX] = input.abi_utxo.local_index();
     wit[COL_ABI_GENERATION_BEFORE] = F::new(u64::from(input.abi_generation_before));
     wit[COL_ABI_GENERATION_AFTER] = F::new(u64::from(input.abi_generation_after));
-    wit[COL_ENABLED_METHOD_LOG_ADDR] = F::new(u64::from(input.enabled_method_log_address));
-    wit[COL_ENABLED_METHOD_LOG_UTXO] = input.enabled_method_log_utxo.field();
-    wit[COL_ENABLED_METHOD_LOG_GENERATION] = F::new(u64::from(input.enabled_method_log_generation));
 
     wit[COL_TOKEN_INTERFACE] = F::from_u32(input.token_interface);
     wit[COL_RESOLVER_SECOND_READ] =
@@ -183,6 +174,12 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
     wit[COL_RESOURCE_RESOLVER_ADDR_CID] = input.resolver_address.0.field();
     wit[COL_RESOURCE_RESOLVER_ADDR_HANDLE] = F::new(u64::from(input.resolver_address.1.0));
     wit[COL_RESOURCE_RESOLVER_VALUE] = input.resolver_value.field();
+    wit[COL_METHOD_PRESENT] = F::from_bool(input.method_present);
+    wit[COL_MEMBERSHIP_VERSION] = F::new(input.membership_version);
+    if input.opcode == Opcode::HasMethod {
+        let difference = wit[COL_ABI_GENERATION_BEFORE] + F::ONE - wit[COL_MEMBERSHIP_VERSION];
+        wit[COL_MEMBERSHIP_DIFF_INVERSE] = difference.try_inverse().unwrap_or(F::ZERO);
+    }
     if input.opcode == Opcode::Upcast {
         wit[COL_UPCAST_HANDLE_DIFF_INVERSE] = (wit[COL_RESOURCE_RESOLVER_ADDR_HANDLE]
             - wit[COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE])
@@ -200,6 +197,7 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
         || matches!(
             input.opcode,
             Opcode::CallMethod
+                | Opcode::HasMethod
                 | Opcode::ReadAbi
                 | Opcode::RaiseEffect
                 | Opcode::EnterEffectHandler
@@ -212,10 +210,15 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
 
     wit[COL_ABI_GENERATION_READ] = F::from_bool(
         input.opcode.appends_method()
-            || matches!(input.opcode, Opcode::CallMethod | Opcode::ReadAbi),
+            || matches!(input.opcode, Opcode::CallMethod | Opcode::HasMethod),
     );
 
     if wit[COL_METHOD_LOOKUP] == F::ONE {
+        wit[COL_METHODS_AFTER_INDEX] = F::from_usize(
+            input
+                .method_dictionary_len
+                .saturating_sub(input.method_index as usize + 1),
+        );
         for (offset, address) in COL_METHOD_TABLE_ADDR.iter().enumerate() {
             wit[*address] = F::new(u64::from(input.method_index) * 8 + offset as u64);
         }

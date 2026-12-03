@@ -113,6 +113,7 @@ fn final_instance_roots_are_authenticated_by_memory() {
 #[test]
 fn count_ram_resets_and_outputs_accept_multiple_registrations() {
     let method = MethodHash([1; 8]);
+    let stale = MethodHash([2; 8]);
     let (mut trace, _) = fixture();
     trace.0.insert(trace.0.len() - 2, Step::ReadAbi { method });
     // Two more preloads while loading, then a call in the entry body.
@@ -120,7 +121,7 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
         2..2,
         [
             Step::PreloadMethod { method },
-            Step::PreloadMethod { method },
+            Step::PreloadMethod { method: stale },
         ],
     );
     let body = 4 + crate::tests::ENTRY_STEPS;
@@ -150,15 +151,6 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
     );
     let normalized = normalize(&trace);
     let rows: Vec<_> = normalized.steps.iter().map(build_witness_vector).collect();
-    // Calls choose the latest duplicate; enumeration chooses each ordinal in
-    // the current generation, not the matching methods from before the reset.
-    let lookup_addresses = normalized
-        .steps
-        .iter()
-        .filter(|step| matches!(step.opcode, Opcode::CallMethod | Opcode::ReadAbi))
-        .map(|step| step.enabled_method_log_address)
-        .collect::<Vec<_>>();
-    assert_eq!(lookup_addresses, [2, 3, 4]);
     let preload = crate::memory::preload_tables(&normalized.method_table);
     crate::verify_witness_rows(&rows, &preload).unwrap();
     let index = normalized
@@ -168,7 +160,6 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
         .unwrap();
     assert_eq!(rows[index][COL_ABI_METHOD_COUNT_BEFORE], F::new(3));
     assert_eq!(rows[index][COL_ABI_METHOD_COUNT_AFTER], F::ZERO);
-    assert_eq!(rows[index + 1][COL_ENABLED_METHOD_LOG_ORDINAL], F::ZERO);
     let output = normalized
         .steps
         .iter()
@@ -176,38 +167,24 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
         .unwrap();
     assert_eq!(rows[output][COL_ABI_METHOD_COUNT_BEFORE], F::new(2));
 
-    let read = output + 1;
-    let mut old_generation = rows.clone();
-    // Same method, UTXO and ordinal exist in generation zero. All local
-    // lookup equalities still hold; the current-generation RAM must reject it.
-    old_generation[read][COL_ENABLED_METHOD_LOG_ADDR] = F::ZERO;
-    old_generation[read][COL_ENABLED_METHOD_LOG_GENERATION] = F::ZERO;
-    old_generation[read][COL_ABI_GENERATION_BEFORE] = F::ZERO;
-    range_check_layout()
-        .assign_bits(&mut old_generation[read])
-        .unwrap();
-    assert!(matches!(
-        crate::verify_witness_rows(&old_generation, &preload),
-        Err(Error::Unsatisfied(Unsatisfied::Memory { .. }))
-    ));
+    // After the reset the two registrations are enumerated at ordinals 0 and 1.
+    assert_eq!(rows[output + 1][COL_ABI_READ_ORDINAL_BEFORE], F::ZERO);
+    assert_eq!(rows[output + 2][COL_ABI_READ_ORDINAL_BEFORE], F::ONE);
 
-    // Duplicate methods still need distinct ordinals; rereading the first
-    // registration cannot stand in for the second one.
-    let mut duplicate_read = rows.clone();
-    duplicate_read[read + 1][COL_ENABLED_METHOD_LOG_ADDR] = rows[read][COL_ENABLED_METHOD_LOG_ADDR];
-    range_check_layout()
-        .assign_bits(&mut duplicate_read[read + 1])
-        .unwrap();
+    // The previous generation wrote stale at ordinal 2. The cell still
+    // matches the requested method, but the new ABI ends at ordinal 1.
+    let extra = output + 3;
+    trace.0.insert(extra, Step::ReadAbi { method: stale });
+    let (extended, preload) = crate::build_witness_rows(&trace);
     assert!(matches!(
-        crate::verify_witness_rows(&duplicate_read, &preload),
-        Err(Error::Unsatisfied(Unsatisfied::Memory { .. }))
+        crate::verify_witness_rows(&extended, &preload),
+        Err(Error::Unsatisfied(Unsatisfied::Constraint { step, .. })) if step == extra
     ));
 
     // Locally consistent increments must still read the actual RAM count.
     let mut changed = rows;
     changed[index + 1][COL_ABI_METHOD_COUNT_BEFORE] = F::new(3);
     changed[index + 1][COL_ABI_METHOD_COUNT_AFTER] = F::new(4);
-    changed[index + 1][COL_ENABLED_METHOD_LOG_ORDINAL] = F::new(3);
     range_check_layout()
         .assign_bits(&mut changed[index + 1])
         .unwrap();
@@ -254,10 +231,6 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
             assert_eq!(
                 row[COL_ABI_METHOD_COUNT_BEFORE],
                 F::new(256 - from_end as u64)
-            );
-            assert_eq!(
-                row[COL_ENABLED_METHOD_LOG_ORDINAL],
-                row[COL_ABI_METHOD_COUNT_BEFORE]
             );
             let result = neo_ccs::check_ccs_rowwise_zero(
                 relation.r1cs().structure(),
@@ -511,7 +484,7 @@ fn transaction_witness_tampering_is_rejected() {
     crate::verify_witness_rows(&rows, &preload).unwrap();
     check_statement(&rows, &statement, None).unwrap();
 
-    use crate::CoroutineId::{Coord, Token, Utxo};
+    use crate::CoroutineId::{Coord, Token};
     for (opcode, column, value) in [
         (Opcode::SetStorage, COL_TX_PHASE_BEFORE, F::ONE),
         (Opcode::BeginExecution, COL_TX_PHASE_BEFORE, F::ONE),
@@ -523,21 +496,10 @@ fn transaction_witness_tampering_is_rejected() {
         (Opcode::Return, COL_TX_PHASE_BEFORE, F::new(2)),
         (Opcode::PreloadMethod, COL_METHOD_APPEND, F::ZERO),
         (Opcode::PreloadMethod, COL_ABI_METHOD_COUNT_AFTER, F::ZERO),
-        (
-            Opcode::PreloadMethod,
-            COL_ENABLED_METHOD_LOG_ORDINAL,
-            F::ONE,
-        ),
         (Opcode::GetStorage, COL_EVENT_OWNER, Coord(1).field()),
         (Opcode::GetStorage, COL_EVENT_OWNER, Token(0).field()),
-        (Opcode::ReadAbi, COL_ENABLED_METHOD_LOG_ORDINAL, F::ONE),
-        (Opcode::ReadAbi, COL_ENABLED_METHOD_LOG_ADDR, F::ONE),
-        (Opcode::ReadAbi, COL_ENABLED_METHOD_LOG_GENERATION, F::ONE),
-        (
-            Opcode::ReadAbi,
-            COL_ENABLED_METHOD_LOG_UTXO,
-            Utxo(1).field(),
-        ),
+        (Opcode::ReadAbi, COL_ABI_UTXO_INDEX, F::ONE),
+        (Opcode::ReadAbi, COL_ABI_READ_ORDINAL_BEFORE, F::ONE),
         (Opcode::ReadAbi, COL_ABI_READ_REMAINING_AFTER, F::ONE),
         (Opcode::GetStorage, COL_OUTPUT_REMAINING, F::ONE),
         (Opcode::FinishTransaction, COL_OUTPUT_CURSOR_BEFORE, F::ZERO),

@@ -239,7 +239,7 @@ fn scopes_cannot_change_during_a_pending_search() {
             step: 9,
             constraint,
             ..
-        })) if constraint == "scope changes and signer assertions require a live guest body"));
+        })) if constraint == "host operations within a live guest body"));
 }
 
 #[test]
@@ -279,7 +279,7 @@ fn scope_mutation_cannot_skip_the_handler_exit() {
             step: 7,
             constraint,
             ..
-        })) if constraint == "scope changes and signer assertions require a live guest body"));
+        })) if constraint == "host operations within a live guest body"));
 }
 
 #[test]

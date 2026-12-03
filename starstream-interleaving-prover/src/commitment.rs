@@ -25,6 +25,7 @@ fn kind(op: Opcode) -> Option<EventKind> {
         Opcode::YieldBegin => EventKind::YieldBegin,
         Opcode::RegisterMethod => EventKind::RegisterMethod,
         Opcode::Return => EventKind::Return,
+        Opcode::HasMethod => EventKind::HasMethod,
         Opcode::Upcast => EventKind::Upcast,
         Opcode::Attach => EventKind::Attach,
         Opcode::EnterAttach => EventKind::EnterAttach,
@@ -85,6 +86,7 @@ fn source(word: Word) -> (usize, F) {
         Word::Result(i) => (COL_RESULT_ROOT[i], F::ONE),
         Word::TokenInterface => (COL_TOKEN_INTERFACE, F::ONE),
         Word::IsToken => (COL_TOKEN_LOAD, F::ONE),
+        Word::MethodPresent => (COL_METHOD_PRESENT, F::ONE),
         Word::Handled => (COL_EFFECT_HANDLED, F::ONE),
         Word::FrameId => (COL_EFFECT_FRAME_ID, F::ONE),
     }
