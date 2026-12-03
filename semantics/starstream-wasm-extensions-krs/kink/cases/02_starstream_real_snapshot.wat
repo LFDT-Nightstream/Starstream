@@ -3,20 +3,19 @@
   (type (;0;) (func (param i32)))
   (type (;1;) (func (param i64 i64 i64 i64)))
   (type (;2;) (func))
-  (type (;3;) (func (param i32) (result i32)))
   (import "starstream:std/builtin" "push-effect-handler-frame" (func (;0;) (type 0)))
   (import "starstream:std/builtin" "add-effect-handler" (func (;1;) (type 1)))
   (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;2;) (type 2)))
   (import "starstream:effects/foo" "hello" (func (;3;) (type 2)))
   (import "starstream:events/foo" "log" (func (;4;) (type 0)))
-  (func (;5;) (type 3) (param i32) (result i32)
+  (func (;5;) (type 0) (param i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
           (local.get 0)
           (i32.const 1)))
       (return_call 4))
-    (i32.const 0)
+    (unreachable)
   )
   (@custom "component-type"
     (component
