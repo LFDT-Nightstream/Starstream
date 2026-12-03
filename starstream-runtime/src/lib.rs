@@ -487,6 +487,32 @@ fn link_event_instance<T: Host>(
     Ok(())
 }
 
+/// Prepare a parameter lifted by a dynamic host function for a call into
+/// another guest. A borrowed UTXO or token handle becomes a borrow without
+/// host table state, which would otherwise trap at the end of the host call.
+fn forward_param<T: Host>(
+    mut store: impl AsContextMut<Data = T>,
+    param: &Val,
+) -> wasmtime::Result<Val> {
+    let Val::Resource(resource) = param else {
+        return Ok(param.clone());
+    };
+    if resource.owned() {
+        return Ok(param.clone());
+    }
+    let ty = resource.ty();
+    let resource = if ty == ResourceType::host::<Token>() {
+        let token = resource.try_into_resource::<Token>(&mut store)?;
+        token.try_into_resource_any(&mut store)?
+    } else if ty == ResourceType::host::<Utxo<T::UtxoContext>>() {
+        let utxo = resource.try_into_resource::<Utxo<T::UtxoContext>>(&mut store)?;
+        utxo.try_into_resource_any(&mut store)?
+    } else {
+        return Ok(param.clone());
+    };
+    Ok(Val::Resource(resource))
+}
+
 /// Link ABI effect [`types::ComponentFunc`] in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
 fn link_effect_function<T: Host>(
@@ -527,10 +553,13 @@ fn link_effect_function<T: Host>(
 
                 debug!(frame = ?i, id = ?frame.id, handler = ?idx);
 
+                let mut params_with_id = vec![Val::U32(frame.id)];
+                for param in params {
+                    let param = forward_param(store.as_context_mut(), param)?;
+                    params_with_id.push(param);
+                }
                 // Truncate stack, call handler, then restore stack.
                 store.as_context_mut().data_mut().starstream().effect_stack = stack[..i].to_vec();
-                let mut params_with_id = vec![Val::U32(frame.id)];
-                params_with_id.extend_from_slice(params);
                 // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
                 let call_result = call_func(store.as_context_mut(), &instance, idx, &params_with_id, results).await;
                 store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();

@@ -1795,12 +1795,13 @@ impl Compiler {
         func.instructions().unreachable().end();
 
         let func = self.add_function(&func_ty, func.into_raw_body());
+        let borrow_drops = self.param_borrow_drops(&effect.ty.params, 1);
         if let Some(func_idx) = self.make_component_export_wrapper_fn(
             effect.ty.name_span,
             &sig,
             func,
             &func_ty,
-            Vec::new(),
+            borrow_drops,
         ) {
             let iface_name = format!("starstream:effect-handler/{}", effect.abi_name);
             self.export_core_fn(&format!("{}#{}", iface_name, effect.effect_name), func_idx);
