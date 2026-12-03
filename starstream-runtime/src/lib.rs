@@ -1221,10 +1221,25 @@ fn link_coordination_script_function<T: Host>(
         let export = export.clone();
         let contract = contract.clone();
         Box::new(async move {
-            let instance = contract.instantiate(&mut store).await?;
-            instance
-                .call_coordination_script(&mut store, &export, params, results)
-                .await
+            let result = async {
+                let instance = contract.instantiate(&mut store).await?;
+                instance
+                    .call_coordination_script(&mut store, &export, params, results)
+                    .await
+            }
+            .await;
+            // Dynamic lifting leaves a host-side borrow for each resource argument.
+            // Forwarding it into a second instance does not release that borrow.
+            let mut cleanup = Ok(());
+            for param in params {
+                if let Val::Resource(handle) = param
+                    && !handle.owned()
+                {
+                    let dropped = handle.resource_drop_async(&mut store).await;
+                    cleanup = cleanup.and(dropped);
+                }
+            }
+            result.and(cleanup)
         })
     })
 }
@@ -1267,10 +1282,7 @@ fn link_coordination_script_instance<T: Host>(
             types::ComponentItem::ComponentInstance(..) => {
                 bail!("coordination script instance component instance imports unsupported")
             }
-            types::ComponentItem::Type(..) => {}
-            types::ComponentItem::Resource(..) => {
-                bail!("coordination script instance resource imports unsupported")
-            }
+            types::ComponentItem::Type(..) | types::ComponentItem::Resource(..) => {}
         }
     }
     Ok(())

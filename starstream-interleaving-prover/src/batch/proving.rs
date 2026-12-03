@@ -635,7 +635,8 @@ fn initial_state() -> Vec<F> {
             | COL_OUTPUT_CURSOR_BEFORE
             | COL_ENABLED_METHOD_LOG_LEN_BEFORE => F::ZERO,
             column
-                if COL_IO_BEFORE.contains(&column)
+                if COL_PENDING_RESOURCES_BEFORE.contains(&column)
+                    || COL_IO_BEFORE.contains(&column)
                     || COL_PENDING_VALUE_BEFORE.contains(&column)
                     || COL_PENDING_METHOD_BEFORE.contains(&column) =>
             {

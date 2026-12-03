@@ -1,9 +1,8 @@
 //! Coordination-script and UTXO-constructor identities from component metadata.
 //!
-//! Imports are scalar-only: a contract cannot call a script whose signature
-//! carries resources or aggregates. Exports get an identity whenever their
-//! arguments and result are passed by value, so such a script can be a
-//! transaction's entry; a non-scalar one is simply uncallable through an import.
+//! Coordinator calls can pass scalar arguments or up to four direct
+//! resource borrows alongside direct values. Their WIT signature fixes the
+//! kinds and order of the handle slots in both caller and callee events.
 //!
 //! Entry events commit to core Wasm values. A signature that passes a pointer
 //! (lists, strings, or more flat values than the canonical ABI passes directly)
@@ -19,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sha2::{Digest, Sha256};
 use wasm_encoder::Encode;
-use wit_parser::abi::AbiVariant;
+use wit_parser::abi::{AbiVariant, FlatTypes, WasmType};
 use wit_parser::{Function, Resolve, Type, TypeDefKind, WorldItem};
 
 use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError};
@@ -31,10 +30,16 @@ pub(crate) const TYPED_UTXO_INTERFACE_PREFIX: &str = "starstream:utxo/";
 
 type ConstructorSignatures = BTreeMap<String, BTreeMap<String, [u8; 32]>>;
 
+pub(crate) struct ScriptAbi {
+    pub identity: ScriptIdentity,
+    /// Core parameter index and kind (UTXO=1, token=2), in WIT order.
+    pub resources: Vec<(usize, u8)>,
+}
+
 #[derive(Default)]
 pub(crate) struct CoordinatorAbis {
-    pub imports: BTreeMap<String, ScriptIdentity>,
-    pub exports: BTreeMap<String, ScriptIdentity>,
+    pub imports: BTreeMap<String, ScriptAbi>,
+    pub exports: BTreeMap<String, ScriptAbi>,
     /// Constructor parameter signatures keyed by the core interface and field names.
     pub constructor_imports: ConstructorSignatures,
     pub constructor_exports: ConstructorSignatures,
@@ -147,15 +152,10 @@ impl CoordinatorAbis {
                     .external_id
                     .as_deref()
                     .ok_or_else(|| error(format!("script import {name} has no external-id")))?;
-                abis.imports.insert(
-                    name.clone(),
-                    identity(
-                        &resolve,
-                        &decode_contract_digest(id)?,
-                        function,
-                        Signature::Scalar,
-                    )?,
-                );
+                let digest = decode_contract_digest(id)?;
+                let script =
+                    script_abi(&resolve, &mut types, &digest, function, ScriptSide::Import)?;
+                abis.imports.insert(name.clone(), script);
             }
         }
         for (key, item) in &resolve.worlds[world].exports {
@@ -181,10 +181,14 @@ impl CoordinatorAbis {
             let WorldItem::Function(function) = item else {
                 return Err(error(format!("script export {name} is not a function")));
             };
-            abis.exports.insert(
-                name,
-                identity(&resolve, contract_digest, function, Signature::ByValue)?,
-            );
+            let script = script_abi(
+                &resolve,
+                &mut types,
+                contract_digest,
+                function,
+                ScriptSide::Export,
+            )?;
+            abis.exports.insert(name, script);
         }
         for name in exports {
             if !abis.exports.contains_key(*name) {
@@ -197,25 +201,10 @@ impl CoordinatorAbis {
     }
 }
 
-/// Which signatures may be given an identity.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Signature {
-    /// Callable through an import: every type is a scalar.
-    Scalar,
-    /// An export: other by-value types are marked opaque. No import can name
-    /// such an identity, and the contract digest already fixes the
-    /// full type.
-    ByValue,
-}
-
-/// Type code of anything that is not a supported scalar.
-const OPAQUE: u8 = 0xff;
-
-fn type_code(resolve: &Resolve, ty: Type, mode: Signature) -> Result<u8, TemplateBuildError> {
-    match scalar(resolve, ty) {
-        Err(_) if mode == Signature::ByValue => Ok(OPAQUE),
-        code => code,
-    }
+#[derive(Clone, Copy)]
+enum ScriptSide {
+    Import,
+    Export,
 }
 
 /// Whether the canonical ABI represents `ty` by its flat values alone, with
@@ -245,73 +234,158 @@ pub(super) fn by_value(resolve: &Resolve, ty: Type, allow_handles: bool) -> bool
     }
 }
 
-fn scalar(resolve: &Resolve, mut ty: Type) -> Result<u8, TemplateBuildError> {
+fn require_scalar(resolve: &Resolve, mut ty: Type) -> Result<(), TemplateBuildError> {
     while let Type::Id(id) = ty {
         if let TypeDefKind::Type(inner) = resolve.types[id].kind {
             ty = inner;
         } else {
-            return Err(error(
-                "coordinator calls currently support only scalar arguments/results; resources and aggregates are deferred",
-            ));
+            return Err(error("expected a scalar coordinator parameter or result"));
         }
     }
-    Ok(match ty {
-        Type::Bool => 1,
-        Type::U8 => 2,
-        Type::S8 => 3,
-        Type::U16 => 4,
-        Type::S16 => 5,
-        Type::U32 => 6,
-        Type::S32 => 7,
-        Type::U64 => 8,
-        Type::S64 => 9,
-        _ => return Err(error("unsupported coordinator scalar type")),
-    })
+    match ty {
+        Type::Bool
+        | Type::U8
+        | Type::S8
+        | Type::U16
+        | Type::S16
+        | Type::U32
+        | Type::S32
+        | Type::U64
+        | Type::S64 => Ok(()),
+        _ => Err(error("unsupported coordinator scalar type")),
+    }
 }
 
-fn identity(
-    resolve: &Resolve,
-    contract_digest: &[u8; 32],
-    function: &Function,
-    mode: Signature,
-) -> Result<ScriptIdentity, TemplateBuildError> {
-    if mode == Signature::Scalar && function.params.len() > 16 {
-        return Err(error(
-            "coordinator calls with indirect canonical ABI arguments are deferred (maximum 16 scalar parameters)",
-        ));
-    }
-    if mode == Signature::ByValue {
-        let signature = resolve.wasm_signature(AbiVariant::GuestExport, function);
-        let types = function.params.iter().map(|param| param.ty);
-        if signature.indirect_params
-            || signature.retptr
-            || !types
-                .chain(function.result)
-                .all(|ty| by_value(resolve, ty, true))
-        {
-            return Err(error(format!(
-                "script export {} passes arguments or its result through memory, which entry events do not commit to yet",
-                function.name
-            )));
+fn resource_borrow_kind(resolve: &Resolve, mut ty: Type) -> Option<u8> {
+    use wit_parser::{Handle, TypeOwner};
+    let mut borrowed = false;
+    while let Type::Id(id) = ty {
+        let def = &resolve.types[id];
+        match def.kind {
+            TypeDefKind::Type(inner) => ty = inner,
+            TypeDefKind::Handle(Handle::Borrow(id)) if !borrowed => {
+                borrowed = true;
+                ty = Type::Id(id);
+            }
+            TypeDefKind::Resource if borrowed => {
+                let TypeOwner::Interface(owner) = def.owner else {
+                    return None;
+                };
+                let interface = resolve.id_of(owner)?;
+                let builtin = interface == "starstream:std/builtin";
+                let local = interface.starts_with("starstream:self/");
+                return match def.name.as_deref()? {
+                    "utxo" if builtin || local || interface.starts_with("starstream:utxo/") => {
+                        Some(1)
+                    }
+                    "token" if builtin || local || interface.starts_with("starstream:token/") => {
+                        Some(2)
+                    }
+                    _ => None,
+                };
+            }
+            _ => return None,
         }
     }
+    None
+}
+
+fn script_abi(
+    resolve: &Resolve,
+    types: &mut crate::constructor_types::ConstructorTypes<'_>,
+    digest: &[u8; 32],
+    function: &Function,
+    side: ScriptSide,
+) -> Result<ScriptAbi, TemplateBuildError> {
+    let resources = script_resource_slots(resolve, function, side)?;
     let mut hash = Sha256::new();
     hash.update(b"starstream:coordinator:v1\0");
-    hash.update(contract_digest);
+    hash.update(digest);
     hash.update((function.name.len() as u64).to_le_bytes());
     hash.update(function.name.as_bytes());
     hash.update((function.params.len() as u64).to_le_bytes());
     for param in &function.params {
-        hash.update([type_code(resolve, param.ty, mode)?]);
+        hash.update(types.digest(param.ty)?);
     }
-    hash.update([match function.result {
-        Some(ty) => type_code(resolve, ty, mode)?,
-        None => 0,
-    }]);
+    types.hash_optional_type(&mut hash, function.result)?;
     let digest = hash.finalize();
-    Ok(ScriptIdentity(std::array::from_fn(|i| {
-        u32::from_le_bytes(digest[i * 4..i * 4 + 4].try_into().unwrap())
-    })))
+    let identity = ScriptIdentity(std::array::from_fn(|i| {
+        u32::from_le_bytes(digest[4 * i..4 * i + 4].try_into().unwrap())
+    }));
+    Ok(ScriptAbi {
+        identity,
+        resources,
+    })
+}
+
+/// Validate the call shape and locate each direct borrow in the flattened Wasm parameters.
+fn script_resource_slots(
+    resolve: &Resolve,
+    function: &Function,
+    side: ScriptSide,
+) -> Result<Vec<(usize, u8)>, TemplateBuildError> {
+    if !function
+        .params
+        .iter()
+        .any(|p| resource_borrow_kind(resolve, p.ty).is_some())
+    {
+        let mut types = function
+            .params
+            .iter()
+            .map(|param| param.ty)
+            .chain(function.result);
+        match side {
+            ScriptSide::Import => {
+                if function.params.len() > Resolve::MAX_FLAT_PARAMS {
+                    return Err(error(
+                        "coordinator calls with indirect canonical ABI arguments are deferred (maximum 16 scalar parameters)",
+                    ));
+                }
+                for ty in types {
+                    require_scalar(resolve, ty)?;
+                }
+            }
+            ScriptSide::Export => {
+                let signature = resolve.wasm_signature(AbiVariant::GuestExport, function);
+                if signature.indirect_params
+                    || signature.retptr
+                    || !types.all(|ty| by_value(resolve, ty, true))
+                {
+                    return Err(error(format!(
+                        "script export {} passes arguments or its result through memory, which entry events do not commit to yet",
+                        function.name
+                    )));
+                }
+            }
+        }
+        return Ok(Vec::new());
+    }
+    let mut buffer = [WasmType::I32; Resolve::MAX_FLAT_PARAMS];
+    let mut flat = FlatTypes::new(&mut buffer);
+    let mut resources = Vec::new();
+    for param in &function.params {
+        if let Some(kind) = resource_borrow_kind(resolve, param.ty) {
+            if resources.len() == 4 {
+                return Err(error(
+                    "coordinator calls support at most four resource arguments",
+                ));
+            }
+            resources.push((flat.to_vec().len(), kind));
+        } else if !by_value(resolve, param.ty, false) {
+            return Err(error(
+                "resource calls require direct arguments without nested handles",
+            ));
+        }
+        if !resolve.push_flat(&param.ty, &mut flat) {
+            return Err(error(
+                "resource call arguments must fit the direct canonical ABI",
+            ));
+        }
+    }
+    if let Some(result) = function.result {
+        require_scalar(resolve, result)?;
+    }
+    Ok(resources)
 }
 
 /// Identity committed by `NewUtxo` and by the constructor's `EnterConstructor`.
@@ -358,7 +432,7 @@ pub fn coordination_script_identity(
     digest: &[u8; 32],
     name: &str,
 ) -> Result<ScriptIdentity, TemplateBuildError> {
-    Ok(CoordinatorAbis::decode(wasm, &[name], digest)?.exports[name])
+    Ok(CoordinatorAbis::decode(wasm, &[name], digest)?.exports[name].identity)
 }
 
 #[cfg(test)]
@@ -366,21 +440,21 @@ mod tests {
     use super::*;
 
     fn script(id: &str, declaration: &str) -> ScriptIdentity {
-        try_script(id, declaration, Signature::Scalar).unwrap()
+        try_script(id, declaration, ScriptSide::Import).unwrap()
     }
 
     fn try_script(
         id: &str,
         declaration: &str,
-        mode: Signature,
+        side: ScriptSide,
     ) -> Result<ScriptIdentity, TemplateBuildError> {
-        script_for_digest(&Sha256::digest(id.as_bytes()).into(), declaration, mode)
+        script_for_digest(&Sha256::digest(id.as_bytes()).into(), declaration, side)
     }
 
     fn script_for_digest(
         digest: &[u8; 32],
         declaration: &str,
-        mode: Signature,
+        side: ScriptSide,
     ) -> Result<ScriptIdentity, TemplateBuildError> {
         let mut resolve = Resolve::default();
         let package = resolve
@@ -398,14 +472,87 @@ mod tests {
                 _ => None,
             })
             .unwrap();
-        identity(&resolve, digest, function, mode)
+        let mut types = crate::constructor_types::ConstructorTypes::new(&resolve, world, digest);
+        Ok(script_abi(&resolve, &mut types, digest, function, side)?.identity)
+    }
+
+    #[test]
+    fn typed_utxo_script_import_matches_its_defining_contract_export() {
+        fn decode_world(
+            imports: &[&str],
+            world: &str,
+            digest: &[u8; 32],
+            exports: &[&str],
+        ) -> CoordinatorAbis {
+            let mut resolve = Resolve::default();
+            for package in imports {
+                resolve.push_str("dependency.wit", package).unwrap();
+            }
+            let package = resolve.push_str("world.wit", world).unwrap();
+            let world = resolve.packages[package].worlds["root"];
+            let mut wasm = wasm_encoder::Module::new().finish();
+            wit_component::embed_component_metadata(
+                &mut wasm,
+                &resolve,
+                world,
+                wit_component::StringEncoding::UTF8,
+                false,
+            )
+            .unwrap();
+            CoordinatorAbis::decode(&wasm, exports, digest).unwrap()
+        }
+
+        let owner = [0x11; 32];
+        let owner_hex = "11".repeat(32);
+        let callee = decode_world(
+            &["package starstream:self; interface coin { resource utxo; }"],
+            "package fixture:callee; world root {
+                import starstream:self/coin;
+                use starstream:self/coin.{utxo};
+                export spend: func(coin: borrow<utxo>);
+            }",
+            &owner,
+            &["spend"],
+        );
+        let scripts = format!(
+            r#"package starstream:contract; interface scripts {{
+            use starstream:utxo/coin.{{utxo}};
+            @external-id("{owner_hex}") spend: func(coin: borrow<utxo>);
+        }}"#
+        );
+        let caller = |resource_owner: &str| {
+            let world = format!(
+                r#"package fixture:caller; world root {{
+                @external-id("{resource_owner}") import starstream:utxo/coin;
+                import starstream:contract/scripts;
+            }}"#
+            );
+            decode_world(
+                &[
+                    "package starstream:utxo; interface coin { resource utxo; }",
+                    &scripts,
+                ],
+                &world,
+                &[0x22; 32],
+                &[],
+            )
+        };
+        let exported = &callee.exports["spend"];
+        let imported = &caller(&owner_hex).imports["spend"];
+        assert_eq!(exported.resources, [(0, 1)]);
+        assert_eq!(imported.resources, exported.resources);
+        assert_eq!(imported.identity, exported.identity);
+        assert_ne!(
+            caller(&"33".repeat(32)).imports["spend"].identity,
+            exported.identity
+        );
     }
 
     #[test]
     fn identity_is_independent_of_contract_digest_encoding() {
         let digest = [0xab; 32];
         let declaration = "export foo: func(x: s64) -> s64;";
-        let expected = script_for_digest(&digest, declaration, Signature::ByValue).unwrap();
+        let expected = script_for_digest(&digest, declaration, ScriptSide::Export).unwrap();
         let hash = multihash::Multihash::<32>::wrap(0x12, &digest).unwrap();
         let encodings = [
             "ab".repeat(32),
@@ -418,7 +565,7 @@ mod tests {
             let decoded = decode_contract_digest(&id).unwrap();
             assert_eq!(decoded, digest);
             assert_eq!(
-                script_for_digest(&decoded, declaration, Signature::Scalar).unwrap(),
+                script_for_digest(&decoded, declaration, ScriptSide::Import).unwrap(),
                 expected,
             );
         }
@@ -441,17 +588,17 @@ mod tests {
     }
 
     #[test]
-    fn only_scalar_scripts_can_be_imported() {
+    fn scalar_identity_rejects_aggregates_and_user_defined_resources() {
         for declaration in [
             "record pair { a: s64, b: s64 } export foo: func(x: pair);",
             "resource r; export foo: func(x: borrow<r>);",
             "export foo: func(x: option<u8>) -> s64;",
         ] {
             // An importer cannot name the script...
-            assert!(try_script("contract-a", declaration, Signature::Scalar).is_err());
+            assert!(try_script("contract-a", declaration, ScriptSide::Import).is_err());
             // ...but it still has an identity as a transaction's entry, which
             // no scalar signature can collide with.
-            let entry = try_script("contract-a", declaration, Signature::ByValue).unwrap();
+            let entry = try_script("contract-a", declaration, ScriptSide::Export).unwrap();
             assert_ne!(entry, script("contract-a", "export foo: func(x: s64);"));
             assert_ne!(entry, script("contract-a", "export foo: func() -> s64;"));
             assert_ne!(
@@ -469,13 +616,28 @@ mod tests {
             "export foo: func() -> tuple<s64, s64>;",
             &format!("export foo: func({});", wide.join(", ")),
         ] {
-            assert!(try_script("contract-a", declaration, Signature::ByValue).is_err());
+            assert!(try_script("contract-a", declaration, ScriptSide::Export).is_err());
         }
         // A scalar signature has the same identity on both sides.
         let declaration = "export foo: func(x: s64) -> s64;";
         assert_eq!(
-            try_script("contract-a", declaration, Signature::ByValue).unwrap(),
+            try_script("contract-a", declaration, ScriptSide::Export).unwrap(),
             script("contract-a", declaration)
+        );
+    }
+
+    #[test]
+    fn identity_binds_structural_parameter_and_result_types() {
+        let entry =
+            |declaration| try_script("contract-a", declaration, ScriptSide::Export).unwrap();
+        let base = entry("record pair { a: s64, b: u64 } export foo: func(x: pair) -> tuple<u32>;");
+        assert_ne!(
+            base,
+            entry("record pair { a: u64, b: s64 } export foo: func(x: pair) -> tuple<u32>;")
+        );
+        assert_ne!(
+            base,
+            entry("record pair { a: s64, b: u64 } export foo: func(x: pair) -> tuple<s32>;")
         );
     }
 

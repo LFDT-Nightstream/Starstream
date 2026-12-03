@@ -1,7 +1,7 @@
 use super::*;
 use crate::{step::normalize, witness::build_witness_vector};
 use starstream_interleaving_spec::{
-    InputUtxo, MethodHash, OutputUtxo, ResourceHandle, StarstreamValue, Step,
+    InputUtxo, MethodHash, OutputUtxo, ResourceArguments, ResourceHandle, StarstreamValue, Step,
 };
 
 const CONSTRUCTOR: MethodHash = MethodHash([0xc; 8]);
@@ -35,7 +35,10 @@ pub(crate) fn fixture() -> (Trace, TransactionStatement) {
             input_tokens: Vec::new(),
             output_tokens: Vec::new(),
             signers: Default::default(),
-            entry: crate::tests::ENTRY,
+            entry: starstream_interleaving_spec::EntryCall {
+                resource_ids: [1, 0, 0, 0],
+                ..crate::tests::ENTRY
+            },
             inputs: vec![InputUtxo {
                 storage: storage.clone(),
                 methods: vec![method],
@@ -130,6 +133,7 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
                 arguments: StarstreamValue::UNIT_VALUE,
             },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method,
                 arguments: StarstreamValue::UNIT_VALUE,
             },
@@ -221,7 +225,7 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
         let mut trace = Trace::new([base.0[0].clone()]);
         if opcode == Opcode::RegisterMethod {
             trace.0.push(Step::PreloadMethod { method });
-            trace.0.extend(crate::tests::entered([]).0);
+            trace.0.extend_from_slice(&base.0[2..4]);
             trace.0.extend([
                 Step::CallMethod {
                     resource: ResourceHandle(0),
@@ -229,6 +233,7 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
                     arguments: StarstreamValue::UNIT_VALUE,
                 },
                 Step::EnterCall {
+                    resources: ResourceArguments::EMPTY,
                     method,
                     arguments: StarstreamValue::UNIT_VALUE,
                 },
@@ -400,6 +405,31 @@ fn execution_phase_transition_is_one_way() {
             }
         }
     }
+}
+
+#[test]
+fn resource_free_entry_rejects_an_in_range_public_input_id() {
+    use crate::CoroutineId::{Coord, Utxo};
+    let (mut trace, mut statement) = fixture();
+    let Step::EnterCall { resources, .. } = &mut trace.0[3] else {
+        unreachable!()
+    };
+    *resources = Default::default();
+    let roots = crate::commitment::tests::expected(&trace, &[Utxo(0), Coord(1), Coord(1), Utxo(0)]);
+    let set_entry_id = |trace: &mut Trace, statement: &mut TransactionStatement, id| {
+        let Step::BeginExecution { resource_ids, .. } = &mut trace.0[2] else {
+            unreachable!()
+        };
+        resource_ids[0] = id;
+        statement.entry.resource_ids = *resource_ids;
+    };
+    set_entry_id(&mut trace, &mut statement, 0);
+    verify_transaction_sat(&trace, 2, &statement, &roots).unwrap();
+    set_entry_id(&mut trace, &mut statement, Utxo(0).encoded());
+    assert!(matches!(
+        verify_transaction_sat(&trace, 2, &statement, &roots),
+        Err(Error::Unsatisfied(Unsatisfied::Constraint { step: 3, .. }))
+    ));
 }
 
 #[test]
@@ -719,6 +749,10 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
     let traces = [
         Trace::new([
             Step::EnterCall {
+                resources: ResourceArguments {
+                    kinds: 2,
+                    handles: [4, 0, 0, 0],
+                },
                 method,
                 arguments: unit.clone(),
             },
@@ -751,6 +785,26 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
             verify_transaction_sat(trace, 3, statement, roots)
         };
     verify(&tx.trace, &tx.statement, &roots).unwrap();
+    assert_eq!(
+        tx.statement.entry.resource_ids,
+        [Token(1).encoded(), 0, 0, 0]
+    );
+    let mut wrong_input = tx.statement.clone();
+    wrong_input.entry.resource_ids[0] = Token(0).encoded();
+    assert!(verify(&tx.trace, &wrong_input, &roots).is_err());
+    // Setter capture metadata does not affect the circuit; the public entry names the token.
+    let mut swapped = tx.trace.clone();
+    for step in &mut swapped.0 {
+        if let Step::SetStorage {
+            kind: StorageKind::Token { .. },
+            entry_handle,
+            ..
+        } = step
+        {
+            *entry_handle = ResourceHandle(if entry_handle.0 == 3 { 4 } else { 3 });
+        }
+    }
+    verify(&swapped, &tx.statement, &roots).unwrap();
     let digest = crate::transaction_commitment(&tx.statement, &roots).unwrap();
 
     // Both UTXOs survive, so only the owner RAM distinguishes these claims.

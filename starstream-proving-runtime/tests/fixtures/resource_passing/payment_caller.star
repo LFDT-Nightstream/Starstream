@@ -1,0 +1,26 @@
+contract;
+
+import { send_single_token } from "../../../../examples/pay_to_public_key.star";
+import { PublicKey } from starstream:std/ledger;
+
+token PaymentToken {
+    storage {
+        let mut attachments: u64;
+    }
+
+    mint fn issue() {
+        attachments = 0;
+    }
+
+    impl Token {
+        fn attach(to: Utxo) {
+            attachments = attachments + 1;
+        }
+        fn detach(source: Utxo) {}
+    }
+}
+
+script fn payment_caller() {
+    let token: Token = PaymentToken::issue();
+    send_single_token(PublicKey { dummy: 17 }, token);
+}

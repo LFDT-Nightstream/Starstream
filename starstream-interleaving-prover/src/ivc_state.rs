@@ -168,6 +168,11 @@ pub(crate) fn build_ivc_state_continuity_links() -> Vec<ContinuityGroup> {
                 .into_iter()
                 .zip(COL_PENDING_VALUE_BEFORE)
                 .chain(
+                    COL_PENDING_RESOURCES_AFTER
+                        .into_iter()
+                        .zip(COL_PENDING_RESOURCES_BEFORE),
+                )
+                .chain(
                     COL_PENDING_METHOD_AFTER
                         .into_iter()
                         .zip(COL_PENDING_METHOD_BEFORE),

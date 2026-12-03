@@ -5,12 +5,13 @@ use starstream_interleaving_prover::{
     CoroutineId, Error, TraceCommitments, Unsatisfied, verify_transaction_sat,
 };
 use starstream_interleaving_spec::{
-    EntryCall, InputUtxo, MethodHash, OutputUtxo, QuintError, QuintVerifier, ResourceHandle,
-    StarstreamValue, Step, Trace, TransactionStatement, events,
+    EntryCall, InputUtxo, MethodHash, OutputUtxo, QuintError, QuintVerifier, ResourceArguments,
+    ResourceHandle, StarstreamValue, Step, Trace, TransactionStatement, events,
 };
 
 /// The entry script call that every fixture runs, with a non-unit argument root.
 const ENTRY: EntryCall = EntryCall {
+    resource_ids: [0; 4],
     script: MethodHash([9, 0, 10, 0, 11, 0, 12, 0]),
     arguments: StarstreamValue([31, 32, 33, 34]),
 };
@@ -19,10 +20,12 @@ const ENTRY: EntryCall = EntryCall {
 fn entry_steps() -> [Step; 2] {
     [
         Step::BeginExecution {
+            resource_ids: [0; 4],
             script: ENTRY.script,
             arguments: ENTRY.arguments,
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: ENTRY.script,
             arguments: ENTRY.arguments,
         },
@@ -90,7 +93,21 @@ fn fixture_with_handle(
         },
         Step::PreloadMethod { method: METHOD },
     ]);
-    trace.0.extend(entry_steps());
+    trace.0.extend([
+        Step::BeginExecution {
+            resource_ids: [1, 0, 0, 0],
+            script: ENTRY.script,
+            arguments: ENTRY.arguments,
+        },
+        Step::EnterCall {
+            resources: ResourceArguments {
+                kinds: 1,
+                handles: [handle.0, 0, 0, 0],
+            },
+            method: ENTRY.script,
+            arguments: ENTRY.arguments,
+        },
+    ]);
     trace.0.extend([
         Step::CallMethod {
             resource: handle,
@@ -98,6 +115,7 @@ fn fixture_with_handle(
             arguments: UNIT,
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: METHOD,
             arguments: UNIT,
         },
@@ -155,7 +173,10 @@ fn fixture_with_handle(
         input_tokens: Vec::new(),
         output_tokens: Vec::new(),
         signers: Default::default(),
-        entry: ENTRY,
+        entry: EntryCall {
+            resource_ids: [1, 0, 0, 0],
+            ..ENTRY
+        },
         inputs: vec![InputUtxo {
             storage: input,
             methods: vec![METHOD],
@@ -658,6 +679,7 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
     }
     let mut mismatched_event = trace.clone();
     mismatched_event.0[3] = Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
         method: OTHER,
         arguments: ENTRY.arguments,
     };
@@ -697,6 +719,7 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
                 arguments: UNIT,
             },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: METHOD,
                 arguments: UNIT,
             },
@@ -726,8 +749,8 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
     changed.inputs.clear();
     cases.push(("excess input", trace.clone(), changed, commitments.clone()));
     let mut changed = trace.clone();
-    if let Step::SetStorage { entry_handle, .. } = &mut changed.0[0] {
-        *entry_handle = ResourceHandle(9);
+    if let Step::EnterCall { resources, .. } = &mut changed.0[3] {
+        resources.handles[0] = 9;
     }
     cases.push((
         "call through an unbound input handle",

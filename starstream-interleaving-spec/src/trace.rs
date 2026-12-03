@@ -34,6 +34,25 @@ impl StarstreamValue {
 #[serde(transparent)]
 pub struct ResourceHandle(pub u32);
 
+/// Up to four direct resource arguments in WIT parameter order. Each pair of
+/// bits in `kinds` is 0 (unused), 1 (UTXO) or 2 (token), starting at the LSB.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResourceArguments {
+    pub kinds: u8,
+    pub handles: [u32; 4],
+}
+
+impl ResourceArguments {
+    pub const EMPTY: Self = Self {
+        kinds: 0,
+        handles: [0; 4],
+    };
+
+    pub fn kind(self, lane: usize) -> u8 {
+        (self.kinds >> (lane * 2)) & 3
+    }
+}
+
 /// SHA-256 event identity as eight little-endian `u32` limbs, in event/RAM
 /// order. Each pair is the low then high half of a `starstream-to-wasm`/WIT
 /// `u64` limb.
@@ -146,7 +165,7 @@ pub enum Step {
     SetStorage {
         kind: StorageKind,
         storage: StarstreamValue,
-        /// Host-supplied Coord(1)-local binding, not a wasm return value.
+        /// Capture metadata linking this input to a guest handle. EnterCall binds the handle in the proof.
         /// Excluded from both the program event and transaction IO commitments.
         entry_handle: ResourceHandle,
     },
@@ -174,12 +193,14 @@ pub enum Step {
     /// script, after loading; no program event. Bound by the statement's
     /// [`EntryCall`] and matched by the entry coordinator's `EnterCall`.
     BeginExecution {
+        resource_ids: [u32; 4],
         script: ScriptIdentity,
         arguments: StarstreamValue,
     },
-    /// Imported script call. Identity binds contract, export name, and scalar ABI.
+    /// Imported script call. Identity binds contract, export name, and parameter types.
     /// The fresh callee opens with a matching `EnterCall`.
     CallCoordinator {
+        resources: ResourceArguments,
         script: ScriptIdentity,
         arguments: StarstreamValue,
     },
@@ -241,6 +262,7 @@ pub enum Step {
     /// Entry into a called export: a UTXO method (method hash) or a
     /// coordination script (script identity), including the entry script.
     EnterCall {
+        resources: ResourceArguments,
         method: EventIdentity,
         arguments: StarstreamValue,
     },
@@ -315,9 +337,11 @@ pub struct OutputToken {
     pub storage: StarstreamValue,
 }
 
-/// The script the transaction runs, and its (opaque) argument root.
+/// The entry script, ordinary value root and bindings for direct resource arguments.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EntryCall {
+    /// Packed input coroutine IDs in parameter order; zero pads unused slots.
+    pub resource_ids: [u32; 4],
     pub script: ScriptIdentity,
     pub arguments: StarstreamValue,
 }
@@ -343,14 +367,20 @@ impl Trace {
 
     /// An interleaved execution of `body`, the entry coordinator's steps after
     /// its entry event: `BeginExecution` and the matching `EnterCall` first.
-    pub fn with_entry(entry: &EntryCall, body: impl IntoIterator<Item = Step>) -> Self {
+    pub fn with_entry(
+        entry: &EntryCall,
+        resources: ResourceArguments,
+        body: impl IntoIterator<Item = Step>,
+    ) -> Self {
         Self(
             [
                 Step::BeginExecution {
+                    resource_ids: entry.resource_ids,
                     script: entry.script,
                     arguments: entry.arguments.clone(),
                 },
                 Step::EnterCall {
+                    resources,
                     method: entry.script,
                     arguments: entry.arguments.clone(),
                 },
