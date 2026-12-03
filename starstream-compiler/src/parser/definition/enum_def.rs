@@ -10,27 +10,47 @@ use crate::parser::{
 pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, EnumDef, Extra<'a>> {
     let type_parser = type_annotation::parser().boxed();
 
-    let tuple_payload = type_parser
+    let comments_padding = comment::comments_and_whitespace();
+    let comma_sep = comments_padding
         .clone()
-        .separated_by(just(',').padded())
-        .allow_trailing()
-        .collect::<Vec<_>>()
+        .then(just(','))
+        .then(comments_padding.clone());
+
+    let tuple_payload = comments_padding
+        .clone()
+        .then(
+            type_parser
+                .clone()
+                .separated_by(comma_sep.clone())
+                .allow_trailing()
+                .collect::<Vec<_>>(),
+        )
+        .then(comments_padding.clone())
+        .map(|((_, items), _)| items)
         .delimited_by(just('(').padded(), just(')').padded())
         .map(EnumVariantPayload::Tuple);
 
     let struct_field = primitives::identifier()
-        .then_ignore(just(':').padded())
+        .then(comments_padding.clone())
+        .then_ignore(just(':'))
+        .then(comments_padding.clone())
         .then(type_parser)
-        .map_with(|(name, ty), extra| StructField {
+        .map_with(|(((name, _), _), ty), extra| StructField {
             name,
             ty,
             span: extra.span(),
         });
 
-    let struct_payload = struct_field
-        .separated_by(just(',').padded())
-        .allow_trailing()
-        .collect::<Vec<_>>()
+    let struct_payload = comments_padding
+        .clone()
+        .then(
+            struct_field
+                .separated_by(comma_sep)
+                .allow_trailing()
+                .collect::<Vec<_>>(),
+        )
+        .then(comments_padding.clone())
+        .map(|((_, fields), _)| fields)
         .delimited_by(just('{').padded(), just('}').padded())
         .map(EnumVariantPayload::Struct);
 
@@ -39,43 +59,39 @@ pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, EnumDef, Extra<'a>> {
         .map(|p| p.unwrap_or(EnumVariantPayload::Unit))
         .boxed();
 
-    // Collect comments for CommentMap.
-    // WARNING: Must use .then() not .ignore_then() - chumsky optimizes away side effects in ignored parsers.
-    let comments_padding = comment::comment_collecting()
-        .padded()
-        .repeated()
-        .collect::<Vec<_>>();
-
     // Parse variant body: name with optional payload (boxed to allow cloning)
     let variant_body = primitives::identifier()
+        .then(comments_padding.clone())
         .then(payload)
-        .map_with(|(name, payload), extra| EnumVariant {
+        .map_with(|((name, _), payload), extra| EnumVariant {
             name,
             payload,
             span: extra.span(),
         })
         .boxed();
 
-    // Variant with mandatory comma (handles inline comments after comma)
+    // Variant with mandatory comma (handles inline comments before and after comma)
     let variant_with_comma = comments_padding
         .clone()
         .then(variant_body.clone())
+        .then(comments_padding.clone())
         .then(just(',').padded().then(comments_padding.clone()))
-        .map(|((_, variant), _)| variant);
+        .map(|(((_, variant), _), _)| variant);
 
     // Last variant without trailing comma
     let last_variant = comments_padding
         .clone()
         .then(variant_body)
-        .then(comments_padding)
+        .then(comments_padding.clone())
         .map(|((_, variant), _)| variant);
 
-    // Variants: zero or more with commas, then optionally one without
+    // Variants: zero or more with commas, optionally one without, plus any trailing comments
     let variants = variant_with_comma
         .repeated()
         .collect::<Vec<_>>()
         .then(last_variant.or_not())
-        .map(|(mut variants, last)| {
+        .then(comments_padding)
+        .map(|((mut variants, last), _)| {
             variants.extend(last);
             variants
         });
