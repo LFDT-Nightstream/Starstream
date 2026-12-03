@@ -12,8 +12,6 @@ k::sorts! {
 
 #[k::constructors(sort = WireDigest, result = k::KResult)]
 pub enum Field {
-    #[k::syntax("nullDigest")]
-    Null(),
     #[k::syntax("multihash({payload})")]
     Multihash { payload: Bytes },
 }
@@ -75,18 +73,12 @@ fn EncodeValidatedReference(reference: k::Term<OutputRef>) -> k::Term<ReferenceR
 
 k::equations! {
     for EncodeValidatedReference;
-    encode_genesis: (Reference::Genesis(index)) => Wire::Encoded(Field::Null(), index);
     encode_transaction: (Reference::Transaction(digest, index)) =>
         Wire::Encoded(Field::Multihash(bytes::concat(Sha256Header(), digest)), index);
 }
 
 k::rules! {
     for ReferenceCodec;
-
-    #[k::requires(ValidIndex(index))]
-    decode_genesis: {
-        k: [Request::Decode(Field::Null(), index)], result: _,
-    } => { k: [], result: Wire::Decoded(Reference::Genesis(index)) };
 
     #[k::requires(ValidIndex(index) && CanonicalMultihash(payload))]
     decode_transaction: {
@@ -97,11 +89,6 @@ k::rules! {
     refuse_multihash: {
         k: [Request::Decode(Field::Multihash(payload), _)], result: _,
     } => { k: [], result: Wire::Refused("invalid-transaction-multihash") };
-
-    #[k::requires(!ValidIndex(index))]
-    refuse_genesis_index: {
-        k: [Request::Decode(Field::Null(), index)], result: _,
-    } => { k: [], result: Wire::Refused("invalid-output-index") };
 
     #[k::requires(CanonicalMultihash(payload) && !ValidIndex(index))]
     refuse_transaction_index: {

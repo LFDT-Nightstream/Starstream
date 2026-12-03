@@ -38,8 +38,6 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax TransactionEvent ::= "transactionEvent" "(" String "," String "," Bytes ")" [symbol(eventEvent), format(%1%2%3%4 %5%6 %7%8)]
   // KRS starstream-ledger-krs/src/wire.rs: Field::Multihash { payload }
   syntax WireDigest ::= "multihash" "(" Bytes ")" [symbol(fieldMultihash), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/wire.rs: Field::Null
-  syntax WireDigest ::= "nullDigest" [symbol(fieldNull), format(%1)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Global::F32 { bits }
   syntax GlobalValue ::= "wasmF32" "(" Int ")" [symbol(globalF32), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Global::F64 { bits }
@@ -62,8 +60,6 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
   syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
-  syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
   syntax OutputRef ::= "transactionOutput" "(" Bytes "," Int ")" [symbol(referenceTransaction), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/wire.rs: Request::Decode { transaction, index }
@@ -142,11 +138,6 @@ module STARSTREAM-LEDGER
     <result> # referenceConversionPending </result>
 
 
-  // KRS starstream-ledger-krs/src/wire.rs: decode_genesis
-  rule [decode-genesis]:
-    <k> decodeReference ( nullDigest , Index:Int ) => .K </k>
-    <result> _:ReferenceResult => # decodedReference ( genesisOutput ( Index:Int ) ) </result>
-    requires validIndex ( Index:Int )
   // KRS starstream-ledger-krs/src/wire.rs: decode_transaction
   rule [decode-transaction]:
     <k> decodeReference ( multihash ( Payload:Bytes ) , Index:Int ) => .K </k>
@@ -162,11 +153,6 @@ module STARSTREAM-LEDGER
     <k> encodeReference ( Reference:OutputRef ) => .K </k>
     <result> _:ReferenceResult => # referenceConversionRejected ( referenceError ( Reference:OutputRef ) ) </result>
     requires notBool (referenceError ( Reference:OutputRef ) ==String "")
-  // KRS starstream-ledger-krs/src/wire.rs: refuse_genesis_index
-  rule [refuse-genesis-index]:
-    <k> decodeReference ( nullDigest , Index:Int ) => .K </k>
-    <result> _:ReferenceResult => # referenceConversionRejected ( "invalid-output-index" ) </result>
-    requires notBool validIndex ( Index:Int )
   // KRS starstream-ledger-krs/src/wire.rs: refuse_multihash
   rule [refuse-multihash]:
     <k> decodeReference ( multihash ( Payload:Bytes ) , _:Int ) => .K </k>
@@ -182,9 +168,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/reference.rs: invalid_contract
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) => "invalid-contract-digest"
     requires notBool validDigest ( Contract:Bytes ) [label(starstream_ledger--reference--invalid_contract)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_genesis_index
-  rule referenceError ( genesisOutput ( Index:Int ) ) => "invalid-output-index"
-    requires notBool validIndex ( Index:Int ) [label(starstream_ledger--reference--invalid_genesis_index)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_lineage
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => "invalid-previous-input-index"
     requires validDigest ( Contract:Bytes ) andThenBool (notBool validOrigin ( Input:PreviousInput )) [label(starstream_ledger--reference--invalid_lineage)]
@@ -198,9 +181,6 @@ module STARSTREAM-LEDGER
   rule validOrigin ( newCoroutine ) => true [label(starstream_ledger--reference--new_output)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   rule validDigest ( Digest:Bytes ) => (lengthBytes(Digest:Bytes)) ==Int 32 [label(starstream_ledger--reference--valid_digest)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_genesis
-  rule referenceError ( genesisOutput ( Index:Int ) ) => ""
-    requires validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_genesis)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
   rule validIndex ( Index:Int ) => (Index:Int >=Int 0) andThenBool (Index:Int <=Int 4294967295) [label(starstream_ledger--reference--valid_index)]
   // KRS starstream-ledger-krs/src/reference.rs: valid_snapshot
@@ -222,8 +202,6 @@ module STARSTREAM-LEDGER
     ... </generatedTop> ) => true [label(starstream_ledger--wire--decoded)]
   // KRS starstream-ledger-krs/src/wire.rs: decoded_otherwise
   rule endDecoded ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--wire--decoded_otherwise)]
-  // KRS starstream-ledger-krs/src/wire.rs: encode_genesis
-  rule encodeValidatedReference ( genesisOutput ( Index:Int ) ) => # encodedReference ( nullDigest , Index:Int ) [label(starstream_ledger--wire--encode_genesis)]
   // KRS starstream-ledger-krs/src/wire.rs: encode_transaction
   rule encodeValidatedReference ( transactionOutput ( Digest:Bytes , Index:Int ) ) => # encodedReference ( multihash ( sha256Header ( ) +Bytes Digest:Bytes ) , Index:Int ) [label(starstream_ledger--wire--encode_transaction)]
   // KRS starstream-ledger-krs/src/wire.rs: encoded

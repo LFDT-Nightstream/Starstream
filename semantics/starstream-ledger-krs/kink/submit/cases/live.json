@@ -1,10 +1,10 @@
 {
   "$map": [
     [
-      {"Genesis": {"index": 0}},
+      {"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}},
       {
         "Unspent": {
-          "coroutine": {"Genesis": {"index": 0}},
+          "coroutine": {"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}},
           "output": {
             "Snapshot": {
               "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},

@@ -31,11 +31,9 @@ archive_test_path = "starstream-ledger/tests/ledger_wire_reference.rs"
 archive_preparation = "Copy the native test to archive_test_path in an archive of the pinned revision. Set STARSTREAM_WIRE_CASES to the absolute path of kink/wire/cases."
 command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--features", "toml/parse", "--test", "ledger_wire_reference", "--", "--exact", "compare_wire_reference_cases", "--nocapture"]
 passed = [
-  "decode-genesis",
   "decode-index-overflow",
   "decode-negative-index",
   "decode-transaction",
-  "encode-genesis",
   "encode-index-overflow",
   "encode-short-digest",
   "encode-transaction-index-overflow",

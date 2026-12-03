@@ -5,7 +5,8 @@
     },
     "inputs": [
       {
-        "Genesis": {
+        "Transaction": {
+          "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
           "index": 1
         }
       }

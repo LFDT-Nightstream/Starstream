@@ -5,7 +5,7 @@ use crate::live::LiveOutput;
 use crate::lookup::{OutputView, ResolveLiveOutput, ResolveOutput};
 use crate::reference::ValidDigest;
 use crate::rpc_interface::{Public, RpcInstance};
-use crate::snapshot::{Output, OutputSnapshot};
+use crate::snapshot::Output;
 use crate::transaction::PublishedTransaction;
 use crate::{OutputRef, Read, ReadRequest, ReadResult, Result};
 use k::builtin::{Bytes, KSequence, List, Map, list, map, string};
@@ -29,8 +29,6 @@ pub struct LedgerRead {
     #[k::cell]
     pub k: KSequence,
     #[k::cell]
-    pub genesis: List<OutputSnapshot>,
-    #[k::cell]
     pub transactions: Map<Bytes, PublishedTransaction>,
     #[k::cell]
     pub live: Map<OutputRef, LiveOutput>,
@@ -44,12 +42,11 @@ impl LedgerRead {
     #[k::init]
     pub fn init(
         #[k::config_var(name = "PGM", main)] request: ReadRequest,
-        #[k::config_var(name = "GENESIS", default = [])] genesis: List<OutputSnapshot>,
         #[k::config_var(name = "TRANSACTIONS", default = map::empty())] transactions: Map<Bytes, PublishedTransaction>,
         #[k::config_var(name = "LIVE", default = map::empty())] live: Map<OutputRef, LiveOutput>,
         #[k::config_var(name = "CONTRACTS", default = map::empty())] contracts: Map<Bytes, PublishedComponent>,
     ) -> Self {
-        Self { k: k::k![request], genesis, transactions, live, contracts, result: Result::Pending() }
+        Self { k: k::k![request], transactions, live, contracts, result: Result::Pending() }
     }
 }
 
@@ -123,13 +120,9 @@ k::equations! {
 k::rules! {
     for LedgerRead;
 
-    lookup_genesis: {
-        k: [Read::GetGenesis()], genesis, result: _,
-    } => { k: [], result: Result::GenesisOutputs(genesis) };
-
     lookup_output: {
-        k: [Read::GetInput(reference)], genesis, transactions, result: _,
-    } => { k: [], result: ResolveOutput(reference, genesis, OutputView::Transactions(transactions)) };
+        k: [Read::GetInput(reference)], transactions, result: _,
+    } => { k: [], result: ResolveOutput(reference, OutputView::Transactions(transactions)) };
 
     lookup_rpc_interface: {
         k: [RpcLookup::GetRpcInterface(reference)], live, contracts, result: _,
@@ -167,11 +160,6 @@ k::rules! {
         k: [Read::GetContract(digest)], result: _,
     } => { k: [], result: Result::Rejected("invalid-contract-digest") };
 }
-
-#[k::end(finished)]
-pub fn found_genesis(
-    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Result::GenesisOutputs(_)), .. }: LedgerRead,
-) {}
 
 #[k::end(finished)]
 pub fn found_output(

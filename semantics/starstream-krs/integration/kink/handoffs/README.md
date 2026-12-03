@@ -14,7 +14,7 @@ The enclosing expression and the incompatible argument exercise the static inter
 
 For transaction cases, the input vector is the root's seed followed by the two setup values.
 The native observer invokes the setup script separately for each value in fresh stores.
-The two resulting snapshots become two genesis-indexed references for the fixture client.
+The two resulting snapshots become outputs 0 and 1 of one fixture setup transaction for the fixture client.
 The root receives the seed and those two references as arguments.
 The three seeds select the source paths for A surviving, B surviving, and a trap in the second imported call.
 The flow contains source and parameters. KINK snapshots record the reviewed native captures.

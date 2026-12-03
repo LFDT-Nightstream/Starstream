@@ -48,11 +48,11 @@ scope = "client"
 status = "unreachable-through-valid-reference"
 items = ["output_found:index >= 0:false", "output_not_found:index < 0:true"]
 reason = "ResolveOutput checks ReferenceError before FindOutput can call OutputAt. The unsigned index requirement excludes a negative list index."
-evidence = ["cases/prepare-genesis-negative-index.toml", "../../src/reference.rs", "../../src/lookup.rs"]
+evidence = ["cases/prepare-transaction-negative-index.toml", "../../src/reference.rs", "../../src/lookup.rs"]
 
 [[completion_target.disposition]]
 scope = "client"
 status = "observed-by-locked-pattern"
 items = ["Method::Hash", "Module::Snapshot", "Global::I32", "Global::I64", "Data::Segment"]
-reason = "The client copies the captured snapshots with their complete method sets, module state, globals and memory data. The query checks equality with both concrete genesis inputs as the outputs are prepared in reversed reference order."
+reason = "The client copies the captured snapshots with their complete method sets, module state, globals and memory data. The query checks equality with both concrete setup inputs as the outputs are prepared in reversed reference order."
 evidence = ["cases/prepare.toml", "cases/input-a.json", "cases/input-b.json", "kink.lock"]
