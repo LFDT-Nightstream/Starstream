@@ -98,7 +98,6 @@ impl Host for Ctx {
     #[instrument(level = "trace", skip_all, ret)]
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _instance_name: &Arc<str>,
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,

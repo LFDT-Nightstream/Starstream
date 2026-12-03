@@ -42,7 +42,6 @@ impl starstream_runtime::Host for Ctx {
 
     async fn call_utxo_main<'a>(
         _store: StoreContextMut<'a, Self>,
-        instance_name: &Arc<str>,
         _export: UtxoExport,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -51,7 +50,7 @@ impl starstream_runtime::Host for Ctx {
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
-        bail!("attempted to call `main fn` of UTXO `{instance_name}`")
+        bail!("attempted to call a UTXO `main fn`")
     }
 
     fn has_method(
@@ -98,14 +97,13 @@ impl starstream_runtime::Host for Ctx {
 
     async fn mint_token<'a>(
         _store: StoreContextMut<'a, Self>,
-        instance_name: &Arc<str>,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )
             -> Pin<Box<dyn Future<Output = wasmtime::Result<Token>> + Send + 'b>>
         + Send,
     ) -> wasmtime::Result<Token> {
-        bail!("attempted to mint token `{instance_name}`")
+        bail!("attempted to mint a token")
     }
 
     async fn burn_token<'a>(

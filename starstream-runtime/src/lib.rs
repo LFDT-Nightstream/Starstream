@@ -218,7 +218,6 @@ pub trait Host:
 
     fn call_utxo_main<'a>(
         store: StoreContextMut<'a, Self>,
-        instance_name: &Arc<str>,
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -257,12 +256,11 @@ pub trait Host:
 
     fn drop_token(store: StoreContextMut<Self>, cx: Resource<Token>) -> wasmtime::Result<()>;
 
-    /// Mint a token of token instance `instance_name` by calling `f`, which calls its `mint fn`.
+    /// Mint a token by calling `f`, which calls the token contract's `mint fn`.
     ///
     /// A host rejecting the token returned by `f` must drop it.
     fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _instance_name: &Arc<str>,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )
@@ -708,19 +706,16 @@ fn link_typed_utxo_main<T: Host>(
                 }
                 ps
             };
-            let utxo = T::call_utxo_main(store.as_context_mut(), &instance_name, export, {
-                let instance_name = Arc::clone(&instance_name);
-                move |store, cx| {
-                    Box::pin(async move {
-                        let instance = contract.instantiate(&mut *store).await?;
-                        let cx_res = store.data_mut().table().push(cx.clone())?;
-                        let cx_res = cx_res.try_into_resource_any(&mut *store)?;
-                        params[0] = Val::Resource(cx_res);
-                        instance
-                            .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
-                            .await
-                    })
-                }
+            let utxo = T::call_utxo_main(store.as_context_mut(), export, move |store, cx| {
+                Box::pin(async move {
+                    let instance = contract.instantiate(&mut *store).await?;
+                    let cx_res = store.data_mut().table().push(cx.clone())?;
+                    let cx_res = cx_res.try_into_resource_any(&mut *store)?;
+                    params[0] = Val::Resource(cx_res);
+                    instance
+                        .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
+                        .await
+                })
             })
             .await?;
             let utxo = store.data_mut().table().push(utxo)?;
@@ -956,8 +951,7 @@ fn link_token_mint<T: Host>(
                 .iter()
                 .map(|param| forward_param(store.as_context_mut(), param))
                 .collect::<wasmtime::Result<Vec<_>>>()?;
-            let token = T::mint_token(store.as_context_mut(), &instance_name, |store| {
-                let instance_name = Arc::clone(&instance_name);
+            let token = T::mint_token(store.as_context_mut(), |store| {
                 Box::pin(async move {
                     let instance = contract.instantiate(&mut *store).await?;
                     instance
