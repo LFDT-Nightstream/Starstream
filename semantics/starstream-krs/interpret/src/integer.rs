@@ -2,7 +2,7 @@
 
 use crate::image::{EvaluatedValue, Evaluation, Integer, IntegerType};
 use k::builtin::{Bool, Int, int};
-pub use starstream_typed_ast::integer_bounds::{Minimum, Modulus};
+pub use starstream_typed_ast::integer_bounds::{BitWidth, Minimum, Modulus};
 
 k::sorts! { IntegerOperator; }
 
@@ -18,6 +18,16 @@ pub enum Operator {
     Quotient(),
     #[k::syntax("remainder")]
     Remainder(),
+    #[k::syntax("#integerBitAnd")]
+    BitAnd(),
+    #[k::syntax("#integerBitXor")]
+    BitXor(),
+    #[k::syntax("#integerBitOr")]
+    BitOr(),
+    #[k::syntax("#integerShiftLeft")]
+    ShiftLeft(),
+    #[k::syntax("#integerShiftRight")]
+    ShiftRight(),
     #[k::syntax("#integerLess")]
     Less(),
     #[k::syntax("#integerLessEqual")]
@@ -126,6 +136,23 @@ k::equations! {
     remainder_by_zero: (Remainder(), _, _, _, 0) => Trap();
     #[k::requires(rhs != 0)]
     remainder: (Remainder(), _, _, lhs, rhs) => Value(lhs - FloorQuotient(lhs, rhs) * rhs);
+    bit_and: (BitAnd(), width, _, lhs, rhs) => IntegerResult(int::bit_and(lhs, rhs), width, false);
+    bit_xor: (BitXor(), width, _, lhs, rhs) => IntegerResult(int::bit_xor(lhs, rhs), width, false);
+    bit_or: (BitOr(), width, _, lhs, rhs) => IntegerResult(int::bit_or(lhs, rhs), width, false);
+    #[k::requires(rhs < 0 || rhs >= BitWidth(width))]
+    checked_shift_left_oob: (ShiftLeft(), width, true, _, rhs) => Trap();
+    #[k::requires(rhs >= 0 && rhs < BitWidth(width))]
+    checked_shift_left: (ShiftLeft(), width, true, lhs, rhs) =>
+        IntegerResult(int::shift_left(lhs, rhs), width, false);
+    wrapping_shift_left: (ShiftLeft(), width, false, lhs, rhs) =>
+        IntegerResult(int::shift_left(lhs, int::rem_euclid(rhs, BitWidth(width))), width, false);
+    #[k::requires(rhs < 0 || rhs >= BitWidth(width))]
+    checked_shift_right_oob: (ShiftRight(), width, true, _, rhs) => Trap();
+    #[k::requires(rhs >= 0 && rhs < BitWidth(width))]
+    checked_shift_right: (ShiftRight(), width, true, lhs, rhs) =>
+        Value(int::shift_right(lhs, rhs));
+    wrapping_shift_right: (ShiftRight(), width, false, lhs, rhs) =>
+        Value(int::shift_right(lhs, int::rem_euclid(rhs, BitWidth(width))));
 }
 
 // The compiler emits these widths' native signed div instructions. They trap

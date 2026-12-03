@@ -1,0 +1,708 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/precedence"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:12","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b334651de03e0b1d34ae49b978dc4703154541a437cea52815d012833bd6fa9"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shl-normal"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:48","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b057f79fee0f72035f666c3e117bc6e49b5c0dce871be48c1abd59892f7ece36"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shl-sign-bit"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-9223372036854775808","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9c8e4eec77004785ff104a2258a3534da393fe28ff9b3da6f12873f982d3ec75"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shl-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3c7fa14a6b9acc231f69c87655d99093f3d323a382840aeb7f859fb2518ad7ab"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shl-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ecbb1d66851207a4f027c91a64b59487c165154f6358d4097164f81bf59be5cb"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shr-positive"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "47f4b66b8475b597ac4b4ff2fee47856a32d97972650ae4339c401317a8496e2"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shr-arithmetic-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e16abc9af58020567c086bf68f5c4736407bc507302872053f628fcc8fd31d66"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shr-min-63"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-1","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b6f5c927f00c8e86bc49747a6a9c3d02562fbcbb5f0d8ac907b8485ad615b36a"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shr-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "310075d6f9f7064c8e2b8be3271a356a8d45fb59100b01543f613b9973bad256"
+
+[[compare.verdict]]
+implementation = "typed-core-guest"
+program = "bitwise/shr-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c504903509f1b3eb0104f138ac94fcd9bb7b5ac4836790ea4baf369511dd5ba4"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/precedence"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:12","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b334651de03e0b1d34ae49b978dc4703154541a437cea52815d012833bd6fa9"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shl-normal"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:48","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b057f79fee0f72035f666c3e117bc6e49b5c0dce871be48c1abd59892f7ece36"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shl-sign-bit"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-9223372036854775808","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9c8e4eec77004785ff104a2258a3534da393fe28ff9b3da6f12873f982d3ec75"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shl-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3c7fa14a6b9acc231f69c87655d99093f3d323a382840aeb7f859fb2518ad7ab"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shl-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ecbb1d66851207a4f027c91a64b59487c165154f6358d4097164f81bf59be5cb"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shr-positive"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "47f4b66b8475b597ac4b4ff2fee47856a32d97972650ae4339c401317a8496e2"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shr-arithmetic-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e16abc9af58020567c086bf68f5c4736407bc507302872053f628fcc8fd31d66"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shr-min-63"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-1","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b6f5c927f00c8e86bc49747a6a9c3d02562fbcbb5f0d8ac907b8485ad615b36a"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shr-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "310075d6f9f7064c8e2b8be3271a356a8d45fb59100b01543f613b9973bad256"
+
+[[compare.verdict]]
+implementation = "pinned-native-core-guest"
+program = "bitwise/shr-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c504903509f1b3eb0104f138ac94fcd9bb7b5ac4836790ea4baf369511dd5ba4"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/precedence"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:12","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b334651de03e0b1d34ae49b978dc4703154541a437cea52815d012833bd6fa9"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shl-normal"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:48","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b057f79fee0f72035f666c3e117bc6e49b5c0dce871be48c1abd59892f7ece36"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shl-sign-bit"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-9223372036854775808","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9c8e4eec77004785ff104a2258a3534da393fe28ff9b3da6f12873f982d3ec75"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shl-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3c7fa14a6b9acc231f69c87655d99093f3d323a382840aeb7f859fb2518ad7ab"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shl-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ecbb1d66851207a4f027c91a64b59487c165154f6358d4097164f81bf59be5cb"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shr-positive"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "47f4b66b8475b597ac4b4ff2fee47856a32d97972650ae4339c401317a8496e2"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shr-arithmetic-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e16abc9af58020567c086bf68f5c4736407bc507302872053f628fcc8fd31d66"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shr-min-63"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-1","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b6f5c927f00c8e86bc49747a6a9c3d02562fbcbb5f0d8ac907b8485ad615b36a"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shr-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "310075d6f9f7064c8e2b8be3271a356a8d45fb59100b01543f613b9973bad256"
+
+[[compare.verdict]]
+implementation = "wasm-krs-core-guest"
+program = "bitwise/shr-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c504903509f1b3eb0104f138ac94fcd9bb7b5ac4836790ea4baf369511dd5ba4"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/precedence"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:12","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b334651de03e0b1d34ae49b978dc4703154541a437cea52815d012833bd6fa9"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shl-normal"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:48","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b057f79fee0f72035f666c3e117bc6e49b5c0dce871be48c1abd59892f7ece36"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shl-sign-bit"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-9223372036854775808","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9c8e4eec77004785ff104a2258a3534da393fe28ff9b3da6f12873f982d3ec75"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shl-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3c7fa14a6b9acc231f69c87655d99093f3d323a382840aeb7f859fb2518ad7ab"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shl-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ecbb1d66851207a4f027c91a64b59487c165154f6358d4097164f81bf59be5cb"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shr-positive"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "47f4b66b8475b597ac4b4ff2fee47856a32d97972650ae4339c401317a8496e2"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shr-arithmetic-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-4","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e16abc9af58020567c086bf68f5c4736407bc507302872053f628fcc8fd31d66"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shr-min-63"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"i64:-1","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b6f5c927f00c8e86bc49747a6a9c3d02562fbcbb5f0d8ac907b8485ad615b36a"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shr-oob-high"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "310075d6f9f7064c8e2b8be3271a356a8d45fb59100b01543f613b9973bad256"
+
+[[compare.verdict]]
+implementation = "starstream-interpreter-guest"
+program = "bitwise/shr-oob-neg"
+view = "typed-core-i64-export"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"integer-trap","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c504903509f1b3eb0104f138ac94fcd9bb7b5ac4836790ea4baf369511dd5ba4"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/precedence"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/precedence"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/precedence"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/precedence"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shl-normal"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shl-normal"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shl-normal"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shl-normal"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shl-sign-bit"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shl-sign-bit"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shl-sign-bit"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shl-sign-bit"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shl-oob-high"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shl-oob-high"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shl-oob-high"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shl-oob-high"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shl-oob-neg"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shl-oob-neg"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shl-oob-neg"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shl-oob-neg"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shr-positive"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shr-positive"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shr-positive"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shr-positive"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shr-arithmetic-neg"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shr-arithmetic-neg"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shr-arithmetic-neg"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shr-arithmetic-neg"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shr-min-63"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shr-min-63"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shr-min-63"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shr-min-63"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shr-oob-high"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shr-oob-high"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shr-oob-high"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shr-oob-high"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+[[compare.check]]
+check = "native-and-typed-core-execution"
+program = "bitwise/shr-oob-neg"
+verdict = "holds"
+classes = [["typed-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "native-and-wasm-krs-core-execution"
+program = "bitwise/shr-oob-neg"
+verdict = "holds"
+classes = [["wasm-krs-core-guest", "pinned-native-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-typed-core-execution"
+program = "bitwise/shr-oob-neg"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "typed-core-guest"]]
+
+[[compare.check]]
+check = "interpreter-and-wasm-krs-core-execution"
+program = "bitwise/shr-oob-neg"
+verdict = "holds"
+classes = [["starstream-interpreter-guest", "wasm-krs-core-guest"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "typed-core-guest"
+view = "typed-core-i64-export"
+required = false
+compared = 10
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-core-guest"
+view = "typed-core-i64-export"
+required = false
+compared = 10
+agreeing = 0
+
+[[compare.view]]
+implementation = "wasm-krs-core-guest"
+view = "typed-core-i64-export"
+required = false
+compared = 10
+agreeing = 0
+
+[[compare.view]]
+implementation = "starstream-interpreter-guest"
+view = "typed-core-i64-export"
+required = false
+compared = 10
+agreeing = 0

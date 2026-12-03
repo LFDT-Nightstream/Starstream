@@ -1172,6 +1172,11 @@ k::equations! {
     product: (Multiply(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Multiply(), lhs, rhs, ty, scope, id);
     division: (Divide(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Divide(), lhs, rhs, ty, scope, id);
     remainder: (Remainder(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::Remainder(), lhs, rhs, ty, scope, id);
+    bit_and: (BitAnd(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::BitAnd(), lhs, rhs, ty, scope, id);
+    bit_xor: (BitXor(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::BitXor(), lhs, rhs, ty, scope, id);
+    bit_or: (BitOr(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::BitOr(), lhs, rhs, ty, scope, id);
+    shift_left: (ShiftLeft(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::ShiftLeft(), lhs, rhs, ty, scope, id);
+    shift_right: (ShiftRight(lhs, rhs), ty, scope, id) => PlanIntegerPair(Operation::ShiftRight(), lhs, rhs, ty, scope, id);
     negation: (Negate(value), ty, scope, id) =>
         Pending::Negation(Expected::Inferred(Child(id, 3)), ty,
             PlanValue(value, Expected::Inferred(Child(id, 3)), scope, Child(id, 1)));

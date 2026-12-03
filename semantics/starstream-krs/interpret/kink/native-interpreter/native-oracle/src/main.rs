@@ -98,6 +98,11 @@ enum Operator {
     Multiply,
     Divide,
     Remainder,
+    BitAnd,
+    BitXor,
+    BitOr,
+    ShiftLeft,
+    ShiftRight,
 }
 
 impl Operator {
@@ -107,6 +112,11 @@ impl Operator {
             Self::Multiply => BinaryOp::Multiply,
             Self::Divide => BinaryOp::Divide,
             Self::Remainder => BinaryOp::Remainder,
+            Self::BitAnd => BinaryOp::BitAnd,
+            Self::BitXor => BinaryOp::BitXor,
+            Self::BitOr => BinaryOp::BitOr,
+            Self::ShiftLeft => BinaryOp::ShiftLeft,
+            Self::ShiftRight => BinaryOp::ShiftRight,
         }
     }
 }

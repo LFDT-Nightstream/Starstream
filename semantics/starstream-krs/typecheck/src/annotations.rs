@@ -72,9 +72,22 @@ k::equations! {
     tuple_type: (Annotation::Tuple(first, rest), scope) =>
         ScopedTupleType(ResolveTupleMembers(first, rest, scope));
     generic_type: (Annotation::GenericType(name, args), scope) => ScopedGenericAnnotation(name, args, scope);
+    nested_generic_type: (Annotation::NestedGenericType(name, open), scope) =>
+        ScopedGenericAnnotation(name, CloseOpenGeneric(open), scope);
     empty_generic_type: (Annotation::EmptyGenericType(name), scope) => EmptyScopedGenericAnnotation(name, scope);
     #[k::equation(owise)]
     ordinary_type: (annotation, _) => ResolvedAnnotation::Known(Annotated(annotation));
+}
+
+#[k::function(total, internal)]
+pub fn CloseOpenGeneric(open: k::Term<starstream_syntax::OpenGenericElements>) -> k::Term<AnnotationElements>;
+
+k::equations! {
+    for CloseOpenGeneric;
+    close_tail: (starstream_syntax::OpenGenericItems::Tail(name, args)) =>
+        Annotation::GenericType(name, args);
+    close_more: (starstream_syntax::OpenGenericItems::More(element, rest)) =>
+        AnnotationItems::More(element, CloseOpenGeneric(rest));
 }
 
 #[k::function(partial, internal)]

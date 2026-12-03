@@ -4,12 +4,12 @@ use std::ops::{Add, ControlFlow, Div, Mul, Neg, Not, Rem, Sub};
 use std::{cell::Cell, collections::BTreeMap, rc::Rc};
 
 use starstream_types::{
-    BinaryOp, Literal, TypedBlock, TypedDefinition, TypedExpr, TypedExprKind, TypedFunctionDef,
-    TypedIfCondition, TypedPattern, TypedProgram, TypedStatement, UnaryOp,
+    BinaryOp, Literal, Type, TypedBlock, TypedDefinition, TypedExpr, TypedExprKind,
+    TypedFunctionDef, TypedIfCondition, TypedPattern, TypedProgram, TypedStatement, UnaryOp,
 };
 
 #[cfg(test)]
-use starstream_types::{IntegerLiteral, Spanned, Type};
+use starstream_types::{IntegerLiteral, Spanned};
 
 // ----------------------------------------------------------------------------
 // Tree walker
@@ -151,12 +151,91 @@ pub fn eval(expr: &TypedExpr, locals: &Locals) -> ControlFlow<Value, Value> {
             op: UnaryOp::Not,
             expr,
         } => !eval(&expr.node, locals)?,
-        // TypedExprKind::BitNot(lhs) => eval(&lhs.node, locals).bitnot(),
-        // TypedExprKind::BitAnd(lhs, rhs) => eval(&lhs.node, locals) & eval(&rhs.node, locals),
-        // TypedExprKind::BitOr(lhs, rhs) => eval(&lhs.node, locals) | eval(&rhs.node, locals),
-        // TypedExprKind::BitXor(lhs, rhs) => eval(&lhs.node, locals) ^ eval(&rhs.node, locals),
-        // TypedExprKind::LShift(lhs, rhs) => eval(&lhs.node, locals) << eval(&rhs.node, locals),
-        // TypedExprKind::RShift(lhs, rhs) => eval(&lhs.node, locals) >> eval(&rhs.node, locals),
+        TypedExprKind::Binary {
+            op: BinaryOp::BitAnd,
+            left,
+            right,
+        } => {
+            let (Value::Number(lhs), Value::Number(rhs)) =
+                (eval(&left.node, locals)?, eval(&right.node, locals)?)
+            else {
+                panic!("bad: & operands");
+            };
+            Value::Number(lhs & rhs)
+        }
+        TypedExprKind::Binary {
+            op: BinaryOp::BitXor,
+            left,
+            right,
+        } => {
+            let (Value::Number(lhs), Value::Number(rhs)) =
+                (eval(&left.node, locals)?, eval(&right.node, locals)?)
+            else {
+                panic!("bad: ^ operands");
+            };
+            Value::Number(lhs ^ rhs)
+        }
+        TypedExprKind::Binary {
+            op: BinaryOp::BitOr,
+            left,
+            right,
+        } => {
+            let (Value::Number(lhs), Value::Number(rhs)) =
+                (eval(&left.node, locals)?, eval(&right.node, locals)?)
+            else {
+                panic!("bad: | operands");
+            };
+            Value::Number(lhs | rhs)
+        }
+        TypedExprKind::Binary {
+            op: BinaryOp::ShiftLeft,
+            left,
+            right,
+        } => {
+            let (Value::Number(lhs), Value::Number(rhs)) =
+                (eval(&left.node, locals)?, eval(&right.node, locals)?)
+            else {
+                panic!("bad: << operands");
+            };
+            let bits = match &left.node.ty {
+                Type::Int(w) => w.bit_width() as i64,
+                _ => 64,
+            };
+            assert!(rhs >= 0 && rhs < bits, "shift count out of range: {rhs}");
+            let shifted = lhs.wrapping_shl(rhs as u32);
+            let normalized = match &left.node.ty {
+                Type::Int(starstream_types::IntWidth::I8) => (shifted as i8) as i64,
+                Type::Int(starstream_types::IntWidth::I16) => (shifted as i16) as i64,
+                Type::Int(starstream_types::IntWidth::I32) => (shifted as i32) as i64,
+                Type::Int(starstream_types::IntWidth::U8) => (shifted as u8) as i64,
+                Type::Int(starstream_types::IntWidth::U16) => (shifted as u16) as i64,
+                Type::Int(starstream_types::IntWidth::U32) => (shifted as u32) as i64,
+                _ => shifted,
+            };
+            Value::Number(normalized)
+        }
+        TypedExprKind::Binary {
+            op: BinaryOp::ShiftRight,
+            left,
+            right,
+        } => {
+            let (Value::Number(lhs), Value::Number(rhs)) =
+                (eval(&left.node, locals)?, eval(&right.node, locals)?)
+            else {
+                panic!("bad: >> operands");
+            };
+            let (bits, signed) = match &left.node.ty {
+                Type::Int(w) => (w.bit_width() as i64, w.is_signed()),
+                _ => (64, true),
+            };
+            assert!(rhs >= 0 && rhs < bits, "shift count out of range: {rhs}");
+            let shifted = if signed {
+                lhs.wrapping_shr(rhs as u32)
+            } else {
+                ((lhs as u64).wrapping_shr(rhs as u32)) as i64
+            };
+            Value::Number(shifted)
+        }
         // Comparison operators
         TypedExprKind::Binary {
             op: BinaryOp::Equal,
@@ -277,6 +356,59 @@ fn eval_math() {
             &Default::default()
         ),
         ControlFlow::Continue(Value::Number(50))
+    );
+}
+
+#[test]
+fn eval_bitwise() {
+    use starstream_types::IntWidth;
+    let bin = |ty: Type, op: BinaryOp, lhs: i128, rhs: i128| {
+        eval(
+            &TypedExpr::new(
+                ty.clone(),
+                TypedExprKind::Binary {
+                    op,
+                    left: Box::new(Spanned::none(TypedExpr::new(
+                        ty.clone(),
+                        TypedExprKind::Literal(Literal::Integer(IntegerLiteral::from(lhs))),
+                    ))),
+                    right: Box::new(Spanned::none(TypedExpr::new(
+                        ty,
+                        TypedExprKind::Literal(Literal::Integer(IntegerLiteral::from(rhs))),
+                    ))),
+                },
+            ),
+            &Default::default(),
+        )
+    };
+
+    assert_eq!(
+        bin(Type::Int(IntWidth::I64), BinaryOp::BitAnd, 0b1100, 0b1010),
+        ControlFlow::Continue(Value::Number(0b1000))
+    );
+    assert_eq!(
+        bin(Type::Int(IntWidth::I64), BinaryOp::BitXor, 0b1100, 0b1010),
+        ControlFlow::Continue(Value::Number(0b0110))
+    );
+    assert_eq!(
+        bin(Type::Int(IntWidth::I64), BinaryOp::BitOr, 0b1100, 0b1010),
+        ControlFlow::Continue(Value::Number(0b1110))
+    );
+    assert_eq!(
+        bin(Type::Int(IntWidth::I64), BinaryOp::ShiftLeft, 1, 63),
+        ControlFlow::Continue(Value::Number(i64::MIN))
+    );
+    assert_eq!(
+        bin(Type::Int(IntWidth::I64), BinaryOp::ShiftRight, -8, 1),
+        ControlFlow::Continue(Value::Number(-4))
+    );
+    assert_eq!(
+        bin(Type::Int(IntWidth::U8), BinaryOp::ShiftRight, 0x80, 1),
+        ControlFlow::Continue(Value::Number(0x40))
+    );
+    assert_eq!(
+        bin(Type::Int(IntWidth::I8), BinaryOp::ShiftLeft, 1, 7),
+        ControlFlow::Continue(Value::Number(-128))
     );
 }
 

@@ -1356,6 +1356,10 @@ fn precedence_binary(op: &BinaryOp) -> u8 {
         BinaryOp::Less | BinaryOp::LessEqual | BinaryOp::Greater | BinaryOp::GreaterEqual => {
             PREC_COMPARISON
         }
+        BinaryOp::BitOr => PREC_BITWISE_OR,
+        BinaryOp::BitXor => PREC_BITWISE_XOR,
+        BinaryOp::BitAnd => PREC_BITWISE_AND,
+        BinaryOp::ShiftLeft | BinaryOp::ShiftRight => PREC_SHIFT,
         BinaryOp::Add | BinaryOp::Subtract => PREC_ADDITIVE,
         BinaryOp::Multiply | BinaryOp::Divide | BinaryOp::Remainder => PREC_MULTIPLICATIVE,
     }
@@ -1390,11 +1394,15 @@ const PREC_OR: u8 = 1;
 const PREC_AND: u8 = 2;
 const PREC_EQUALITY: u8 = 3;
 const PREC_COMPARISON: u8 = 4;
-const PREC_ADDITIVE: u8 = 5;
-const PREC_MULTIPLICATIVE: u8 = 6;
-const PREC_UNARY: u8 = 7;
-const PREC_FIELD_ACCESS: u8 = 8;
-const PREC_PRIMARY: u8 = 9;
+const PREC_BITWISE_OR: u8 = 5;
+const PREC_BITWISE_XOR: u8 = 6;
+const PREC_BITWISE_AND: u8 = 7;
+const PREC_SHIFT: u8 = 8;
+const PREC_ADDITIVE: u8 = 9;
+const PREC_MULTIPLICATIVE: u8 = 10;
+const PREC_UNARY: u8 = 11;
+const PREC_FIELD_ACCESS: u8 = 12;
+const PREC_PRIMARY: u8 = 13;
 const INDENT: isize = 4;
 
 #[cfg(test)]
@@ -2400,5 +2408,26 @@ mod tests {
             }
             "#,
         );
+    }
+
+    #[test]
+    fn bitwise_precedence_formatting() {
+        let source = "\
+fn f(a: i64, b: i64, c: i64) -> bool {
+    let x = (a|b)&c;
+    let y = (a<<b)+c;
+    let z = a<<b+c;
+    a&b==0&&x|y^z!=0
+}
+";
+        let expected = "\
+fn f(a: i64, b: i64, c: i64) -> bool {
+    let x = (a | b) & c;
+    let y = (a << b) + c;
+    let z = a << b + c;
+    a & b == 0 && x | y ^ z != 0
+}
+";
+        assert_eq!(formatted(source), expected);
     }
 }

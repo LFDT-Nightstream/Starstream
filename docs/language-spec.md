@@ -195,6 +195,10 @@ expression ::=
   | unary_expression
   | multiplicative_expression
   | additive_expression
+  | shift_expression
+  | bitwise_and_expression
+  | bitwise_xor_expression
+  | bitwise_or_expression
   | comparison_expression
   | equality_expression
   | logical_and_expression
@@ -285,6 +289,14 @@ unary_expression ::= ("-" | "!") expression
 multiplicative_expression ::= expression ( "*" | "/" | "%" ) expression
 
 additive_expression ::= expression ( "+" | "-" ) expression
+
+shift_expression ::= expression ( "<<" | ">>" ) expression
+
+bitwise_and_expression ::= expression "&" expression
+
+bitwise_xor_expression ::= expression "^" expression
+
+bitwise_or_expression ::= expression "|" expression
 
 comparison_expression ::= expression ( "<" | "<=" | ">" | ">=" ) expression
 
@@ -400,16 +412,20 @@ displayed in IDE hover tooltips above the type information.
 
 ### Precedence and associativity
 
-| Precedence  | Operator             | Associativity | Description        |
-| ----------- | -------------------- | ------------- | ------------------ |
-| 8 (highest) | `.`, `()`            | Left          | Field access, Call |
-| 7           | `!`, `-`             | Right         | Unary operators    |
-| 6           | `*`, `/`, `%`        | Left          | Multiplicative     |
-| 5           | `+`, `-`             | Left          | Additive           |
-| 4           | `<`, `<=`, `>`, `>=` | Left          | Comparison         |
-| 3           | `==`, `!=`           | Left          | Equality           |
-| 2           | `&&`                 | Left          | Logical AND        |
-| 1 (lowest)  | `\|\|`               | Left          | Logical OR         |
+| Precedence   | Operator             | Associativity | Description        |
+| ------------ | -------------------- | ------------- | ------------------ |
+| 12 (highest) | `.`, `()`            | Left          | Field access, Call |
+| 11           | `!`, `-`             | Right         | Unary operators    |
+| 10           | `*`, `/`, `%`        | Left          | Multiplicative     |
+| 9            | `+`, `-`             | Left          | Additive           |
+| 8            | `<<`, `>>`           | Left          | Bitwise shift      |
+| 7            | `&`                  | Left          | Bitwise AND        |
+| 6            | `^`                  | Left          | Bitwise XOR        |
+| 5            | `\|`                 | Left          | Bitwise OR         |
+| 4            | `<`, `<=`, `>`, `>=` | Left          | Comparison         |
+| 3            | `==`, `!=`           | Left          | Equality           |
+| 2            | `&&`                 | Left          | Logical AND        |
+| 1 (lowest)   | `\|\|`               | Left          | Logical OR         |
 
 ## Types
 
@@ -695,6 +711,12 @@ visibility modifier:
   - Integer overflow and underflow is checked at runtime and traps.
   - `/` and `%` are floored for signed types. `%` has the same sign as the divisor.
   - For unsigned types, `/` and `%` are standard unsigned division and remainder.
+- Bitwise operators: `&`, `^`, `|`, `<<`, `>>` work over integers of the same type.
+  - Both operands must have the same integer type; cross-type or boolean bitwise operations are type errors.
+  - `&`, `^`, `|` perform two's-complement bit-level AND, XOR, and OR over the type's bit width and never trap.
+  - `<<` (shift left) and `>>` (shift right) trap at runtime if the right-hand shift count is `< 0` or `>= bit_width(T)` in checked mode (or mask the shift count modulo `bit_width(T)` in wrapping mode).
+  - `<<` shifts left and truncates high bits to `bit_width(T)`.
+  - `>>` performs an arithmetic (sign-extending) right shift on signed integers (`i8`..`i64`) and a logical (zero-extending) right shift on unsigned integers (`u8`..`u64`).
 - Unary `-` applies to signed integers only. Negating an unsigned integer is a type error. Unary `!` applies to booleans.
 - Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=` accept (integer, integer) of the same type or (boolean, boolean) and
   produce booleans.
@@ -718,6 +740,11 @@ visibility modifier:
 | expression % expression     | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs\ \%\ rhs : Int}$                                  | Integer remainder                 |
 | expression + expression     | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs + rhs : Int}$                                     | Integer addition                  |
 | expression - expression     | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs - rhs : Int}$                                     | Integer subtraction               |
+| expression &lt;&lt; expression | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs \ll rhs : Int}$                                | Bitwise shift left                |
+| expression &gt;&gt; expression | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs \gg rhs : Int}$                                | Bitwise shift right               |
+| expression &amp; expression | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs\ \&\ rhs : Int}$                                  | Bitwise AND                       |
+| expression ^ expression     | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs \oplus rhs : Int}$                                | Bitwise XOR                       |
+| expression \| expression    | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs\ \|\ rhs : Int}$                                  | Bitwise OR                        |
 | expression < expression     | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs < rhs : bool}$                                    | Integer less-than                 |
 |                             | $\dfrac{Γ ⊢ lhs : bool ∧ Γ ⊢ rhs : bool}{Γ ⊢ lhs < rhs : bool}$                                  | See [truth tables]                |
 | expression &lt;= expression | $\dfrac{Γ ⊢ lhs : Int ∧ Γ ⊢ rhs : Int}{Γ ⊢ lhs <= rhs : bool}$                                   | Integer less-or-equal             |

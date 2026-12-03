@@ -23,6 +23,10 @@ pub enum CheckedOp {
     /// Signed 8- and 16-bit floored division only: `MIN / -1` fits in the
     /// `i32` they're computed in. Wider types trap natively.
     Div,
+    /// Shift left with shift-count bounds check (`0 <= rhs < bit_width`).
+    Shl,
+    /// Shift right with shift-count bounds check (`0 <= rhs < bit_width`).
+    Shr,
 }
 
 /// A signed division operation, rounding the quotient toward negative
@@ -70,11 +74,17 @@ impl Compiler {
             return idx;
         }
 
-        let code = match width {
-            IntWidth::I64 => checked_i64(op),
-            IntWidth::U64 => checked_u64(op),
-            IntWidth::I32 | IntWidth::U32 => checked_32(op, width.is_signed()),
-            IntWidth::I8 | IntWidth::I16 | IntWidth::U8 | IntWidth::U16 => checked_sub32(op, width),
+        let code = if matches!(op, CheckedOp::Shl | CheckedOp::Shr) {
+            checked_shift(op, width)
+        } else {
+            match width {
+                IntWidth::I64 => checked_i64(op),
+                IntWidth::U64 => checked_u64(op),
+                IntWidth::I32 | IntWidth::U32 => checked_32(op, width.is_signed()),
+                IntWidth::I8 | IntWidth::I16 | IntWidth::U8 | IntWidth::U16 => {
+                    checked_sub32(op, width)
+                }
+            }
         };
         let ty = if width.is_64bit() {
             ValType::I64
@@ -121,7 +131,73 @@ fn checked_i64(op: CheckedOp) -> wasm_encoder::Function {
         CheckedOp::Sub => i64_sub_checked(),
         CheckedOp::Mul => i64_mul_checked(),
         CheckedOp::Div => unreachable!("64-bit division traps natively on overflow"),
+        CheckedOp::Shl | CheckedOp::Shr => unreachable!("shifts use checked_shift"),
     }
+}
+
+/// Shift left or right with runtime shift-count check (`rhs < 0 || rhs >= bit_width` traps).
+fn checked_shift(op: CheckedOp, width: IntWidth) -> wasm_encoder::Function {
+    let mut code = wasm_encoder::Function::new_with_locals_types([]);
+    let mut sink = code.instructions();
+    let bits = width.bit_width();
+    if width.is_64bit() {
+        sink.local_get(1)
+            .i64_const(bits as i64)
+            .i64_ge_u()
+            .if_(BlockType::Empty)
+            .unreachable()
+            .end();
+        sink.local_get(0).local_get(1);
+        match (op, width.is_signed()) {
+            (CheckedOp::Shl, _) => {
+                sink.i64_shl();
+            }
+            (CheckedOp::Shr, true) => {
+                sink.i64_shr_s();
+            }
+            (CheckedOp::Shr, false) => {
+                sink.i64_shr_u();
+            }
+            _ => unreachable!(),
+        }
+    } else {
+        sink.local_get(1)
+            .i32_const(bits as i32)
+            .i32_ge_u()
+            .if_(BlockType::Empty)
+            .unreachable()
+            .end();
+        sink.local_get(0).local_get(1);
+        match (op, width.is_signed()) {
+            (CheckedOp::Shl, _) => {
+                sink.i32_shl();
+                match width {
+                    IntWidth::I8 => {
+                        sink.i32_extend8_s();
+                    }
+                    IntWidth::I16 => {
+                        sink.i32_extend16_s();
+                    }
+                    IntWidth::U8 => {
+                        sink.i32_const(0xFF).i32_and();
+                    }
+                    IntWidth::U16 => {
+                        sink.i32_const(0xFFFF).i32_and();
+                    }
+                    _ => {}
+                }
+            }
+            (CheckedOp::Shr, true) => {
+                sink.i32_shr_s();
+            }
+            (CheckedOp::Shr, false) => {
+                sink.i32_shr_u();
+            }
+            _ => unreachable!(),
+        }
+    }
+    sink.end();
+    code
 }
 
 /// Body of `__starstream_i64_add_checked`, for overflow-checked addition.
@@ -316,6 +392,7 @@ fn checked_u64(op: CheckedOp) -> wasm_encoder::Function {
             sink.end(); //  [product, (product/y)!=x]
         }
         CheckedOp::Div => unreachable!("unsigned division can't overflow"),
+        CheckedOp::Shl | CheckedOp::Shr => unreachable!("shifts use checked_shift"),
     }
     sink.if_(BlockType::Empty).unreachable().end(); //  [result]
     sink.end();
@@ -342,6 +419,7 @@ fn checked_32(op: CheckedOp, signed: bool) -> wasm_encoder::Function {
         CheckedOp::Sub => sink.i64_sub(),
         CheckedOp::Mul => sink.i64_mul(),
         CheckedOp::Div => unreachable!("32-bit division traps natively on overflow"),
+        CheckedOp::Shl | CheckedOp::Shr => unreachable!("shifts use checked_shift"),
     };
     sink.local_tee(wide); //  [wide]
     if signed {
@@ -386,6 +464,7 @@ fn checked_sub32(op: CheckedOp, width: IntWidth) -> wasm_encoder::Function {
             assert!(width.is_signed(), "unsigned division can't overflow");
             floored_div(&mut sink, false);
         }
+        CheckedOp::Shl | CheckedOp::Shr => unreachable!("shifts use checked_shift"),
     }
     sink.local_tee(result); //  [result]
     sink.local_get(result);

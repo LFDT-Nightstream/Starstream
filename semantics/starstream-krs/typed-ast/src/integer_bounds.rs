@@ -9,6 +9,9 @@ pub fn Minimum(width: k::Term<IntegerType>) -> k::Term<Int>;
 #[k::function(total, internal)]
 pub fn Modulus(width: k::Term<IntegerType>) -> k::Term<Int>;
 
+#[k::function(total, internal)]
+pub fn BitWidth(width: k::Term<IntegerType>) -> k::Term<Int>;
+
 k::equations! {
     for Minimum;
     use Integer::*;
@@ -33,4 +36,17 @@ k::equations! {
     unsigned16_modulus: (U16()) => 65536;
     unsigned32_modulus: (U32()) => 4294967296;
     unsigned64_modulus: (U64()) => 18446744073709551616;
+}
+
+k::equations! {
+    for BitWidth;
+    use Integer::*;
+    signed8_bits: (I8()) => 8;
+    signed16_bits: (I16()) => 16;
+    signed32_bits: (I32()) => 32;
+    signed64_bits: (I64()) => 64;
+    unsigned8_bits: (U8()) => 8;
+    unsigned16_bits: (U16()) => 16;
+    unsigned32_bits: (U32()) => 32;
+    unsigned64_bits: (U64()) => 64;
 }

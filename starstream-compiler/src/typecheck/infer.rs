@@ -3019,7 +3019,12 @@ impl Inferencer {
                     | BinaryOp::Subtract
                     | BinaryOp::Multiply
                     | BinaryOp::Divide
-                    | BinaryOp::Remainder => {
+                    | BinaryOp::Remainder
+                    | BinaryOp::BitAnd
+                    | BinaryOp::BitXor
+                    | BinaryOp::BitOr
+                    | BinaryOp::ShiftLeft
+                    | BinaryOp::ShiftRight => {
                         let both_int = self.is_int_like(&left_ty) && self.is_int_like(&right_ty);
                         if !both_int {
                             let left_display = self.apply_for_display(&typed_left.node.ty);
@@ -3150,6 +3155,11 @@ impl Inferencer {
                     BinaryOp::Multiply => "T-Bin-Mul",
                     BinaryOp::Divide => "T-Bin-Div",
                     BinaryOp::Remainder => "T-Bin-Rem",
+                    BinaryOp::ShiftLeft => "T-Bin-Shl",
+                    BinaryOp::ShiftRight => "T-Bin-Shr",
+                    BinaryOp::BitAnd => "T-Bin-BitAnd",
+                    BinaryOp::BitXor => "T-Bin-BitXor",
+                    BinaryOp::BitOr => "T-Bin-BitOr",
                     BinaryOp::Less => "T-Bin-Lt",
                     BinaryOp::LessEqual => "T-Bin-Le",
                     BinaryOp::Greater => "T-Bin-Gt",

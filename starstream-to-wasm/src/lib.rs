@@ -2792,7 +2792,9 @@ impl Compiler {
                     | BinaryOp::Subtract
                     | BinaryOp::Multiply
                     | BinaryOp::Divide
-                    | BinaryOp::Remainder,
+                    | BinaryOp::Remainder
+                    | BinaryOp::ShiftLeft
+                    | BinaryOp::ShiftRight,
                 ..
             } => {
                 self.visit_expr_stack(func, bb, locals, span, expr)?;
@@ -2862,7 +2864,7 @@ impl Compiler {
 
                 *bb = bb_end;
             }
-            // Comparisons can't trap, so only their operands need evaluating.
+            // Comparisons and non-shift bitwise ops can't trap, so only their operands need evaluating.
             TypedExprKind::Binary {
                 op:
                     BinaryOp::Less
@@ -2870,7 +2872,10 @@ impl Compiler {
                     | BinaryOp::Greater
                     | BinaryOp::GreaterEqual
                     | BinaryOp::Equal
-                    | BinaryOp::NotEqual,
+                    | BinaryOp::NotEqual
+                    | BinaryOp::BitAnd
+                    | BinaryOp::BitXor
+                    | BinaryOp::BitOr,
                 left,
                 right,
             } => {
@@ -3217,6 +3222,114 @@ impl Compiler {
                     }
                     (lhs, rhs) => {
                         Err(self.push_error(span, format!("TODO: Remainder({lhs:?}, {rhs:?})")))
+                    }
+                }
+            }
+            TypedExprKind::Binary {
+                op: op @ (BinaryOp::BitAnd | BinaryOp::BitXor | BinaryOp::BitOr),
+                left,
+                right,
+            } => {
+                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
+                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
+                lhs?;
+                rhs?;
+                match (&left.node.ty, &right.node.ty) {
+                    (Type::Int(w), Type::Int(_)) => {
+                        match (op, w.is_64bit()) {
+                            (BinaryOp::BitAnd, true) => {
+                                func.instructions(bb).i64_and();
+                            }
+                            (BinaryOp::BitAnd, false) => {
+                                func.instructions(bb).i32_and();
+                            }
+                            (BinaryOp::BitXor, true) => {
+                                func.instructions(bb).i64_xor();
+                            }
+                            (BinaryOp::BitXor, false) => {
+                                func.instructions(bb).i32_xor();
+                            }
+                            (BinaryOp::BitOr, true) => {
+                                func.instructions(bb).i64_or();
+                            }
+                            (BinaryOp::BitOr, false) => {
+                                func.instructions(bb).i32_or();
+                            }
+                            _ => unreachable!(),
+                        }
+                        Ok(())
+                    }
+                    (lhs, rhs) => {
+                        Err(self.push_error(span, format!("TODO: {op:?}({lhs:?}, {rhs:?})")))
+                    }
+                }
+            }
+            TypedExprKind::Binary {
+                op: BinaryOp::ShiftLeft,
+                left,
+                right,
+            } => {
+                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
+                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
+                lhs?;
+                rhs?;
+                match (&left.node.ty, &right.node.ty) {
+                    (Type::Int(w), Type::Int(_)) => {
+                        if self.options.check_overflows {
+                            let checked_shl = self.get_or_create_checked(CheckedOp::Shl, *w);
+                            func.instructions(bb).call(checked_shl);
+                        } else if w.is_64bit() {
+                            func.instructions(bb).i64_shl();
+                        } else {
+                            if w.is_sub32() {
+                                func.instructions(bb).i32_const((w.bit_width() - 1) as i32);
+                                func.instructions(bb).i32_and();
+                            }
+                            func.instructions(bb).i32_shl();
+                            self.emit_truncate(func, bb, *w);
+                        }
+                        Ok(())
+                    }
+                    (lhs, rhs) => {
+                        Err(self.push_error(span, format!("TODO: ShiftLeft({lhs:?}, {rhs:?})")))
+                    }
+                }
+            }
+            TypedExprKind::Binary {
+                op: BinaryOp::ShiftRight,
+                left,
+                right,
+            } => {
+                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
+                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
+                lhs?;
+                rhs?;
+                match (&left.node.ty, &right.node.ty) {
+                    (Type::Int(w), Type::Int(_)) => {
+                        if self.options.check_overflows {
+                            let checked_shr = self.get_or_create_checked(CheckedOp::Shr, *w);
+                            func.instructions(bb).call(checked_shr);
+                        } else if w.is_64bit() {
+                            if w.is_signed() {
+                                func.instructions(bb).i64_shr_s();
+                            } else {
+                                func.instructions(bb).i64_shr_u();
+                            }
+                        } else {
+                            if w.is_sub32() {
+                                func.instructions(bb).i32_const((w.bit_width() - 1) as i32);
+                                func.instructions(bb).i32_and();
+                            }
+                            if w.is_signed() {
+                                func.instructions(bb).i32_shr_s();
+                            } else {
+                                func.instructions(bb).i32_shr_u();
+                            }
+                        }
+                        Ok(())
+                    }
+                    (lhs, rhs) => {
+                        Err(self.push_error(span, format!("TODO: ShiftRight({lhs:?}, {rhs:?})")))
                     }
                 }
             }

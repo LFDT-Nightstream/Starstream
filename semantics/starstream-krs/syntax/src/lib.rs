@@ -27,6 +27,7 @@ k::sorts! {
     Parameters;
     TypeAnnotation: AnnotationElements;
     AnnotationElements;
+    OpenGenericElements;
     impl TypeAnnotation for PrimitiveType;
     Body;
     ConditionalExpr: BlockBodiedExpr;
@@ -613,7 +614,7 @@ pub enum ArmsSyntax {
 }
 
 #[k::constructors(sort = SourceExpr, result = k::KResult)]
-#[k::precedence((RuntimeCall, QualifiedRuntimeCall, RuntimeCallWithArguments, Raise, RaiseNoArguments, Call, CallNoArguments, ConstructorCall, ConstructorCallNoArguments, QualifiedCall, QualifiedCallNoArguments, Emit, EmitNoArguments, QualifiedEmit, QualifiedEmitNoArguments, Error) > left (MethodCall, MethodCallNoArguments, FieldAccess) > (Negate, Not, Disclose) > left (Multiply, Divide, Remainder) > left (Add, Subtract) > left (LessThan, LessEqual, GreaterThan, GreaterEqual) > left (Equal, NotEqual) > left (And) > left (Or))]
+#[k::precedence((RuntimeCall, QualifiedRuntimeCall, RuntimeCallWithArguments, Raise, RaiseNoArguments, Call, CallNoArguments, ConstructorCall, ConstructorCallNoArguments, QualifiedCall, QualifiedCallNoArguments, Emit, EmitNoArguments, QualifiedEmit, QualifiedEmitNoArguments, Error) > left (MethodCall, MethodCallNoArguments, FieldAccess) > (Negate, Not, Disclose) > left (Multiply, Divide, Remainder) > left (Add, Subtract) > left (ShiftLeft, ShiftRight) > left (BitAnd) > left (BitXor) > left (BitOr) > left (LessThan, LessEqual, GreaterThan, GreaterEqual) > left (Equal, NotEqual) > left (And) > left (Or))]
 pub enum Expr {
     #[k::syntax("runtime {name}()")]
     RuntimeCall { name: SourceIdentifier },
@@ -714,6 +715,16 @@ pub enum Expr {
     Add { lhs: SourceExpr, rhs: SourceExpr },
     #[k::syntax("{lhs} - {rhs}")]
     Subtract { lhs: SourceExpr, rhs: SourceExpr },
+    #[k::syntax("{lhs} << {rhs}")]
+    ShiftLeft { lhs: SourceExpr, rhs: SourceExpr },
+    #[k::syntax("{lhs} >> {rhs}")]
+    ShiftRight { lhs: SourceExpr, rhs: SourceExpr },
+    #[k::syntax("{lhs} & {rhs}")]
+    BitAnd { lhs: SourceExpr, rhs: SourceExpr },
+    #[k::syntax("{lhs} ^ {rhs}")]
+    BitXor { lhs: SourceExpr, rhs: SourceExpr },
+    #[k::syntax("{lhs} | {rhs}")]
+    BitOr { lhs: SourceExpr, rhs: SourceExpr },
     #[k::syntax("{lhs} * {rhs}")]
     Multiply { lhs: SourceExpr, rhs: SourceExpr },
     #[k::syntax("{lhs} / {rhs}")]
@@ -812,6 +823,11 @@ pub enum Annotation {
         name: ScopedName,
         arguments: AnnotationElements,
     },
+    #[k::syntax("{name}<{open}>>")]
+    NestedGenericType {
+        name: ScopedName,
+        open: OpenGenericElements,
+    },
     #[k::syntax("{name}< >")]
     EmptyGenericType { name: ScopedName },
     #[k::syntax("({first}, {rest})")]
@@ -831,6 +847,21 @@ pub enum AnnotationItems {
     },
     #[k::syntax("{element},")]
     Trailing { element: TypeAnnotation },
+}
+
+#[k::constructors(sort = OpenGenericElements, result = k::KResult)]
+#[k::precedence((Tail) > right (More))]
+pub enum OpenGenericItems {
+    #[k::syntax("{name}<{arguments}")]
+    Tail {
+        name: ScopedName,
+        arguments: AnnotationElements,
+    },
+    #[k::syntax("{element}, {rest}")]
+    More {
+        element: TypeAnnotation,
+        rest: OpenGenericElements,
+    },
 }
 
 #[k::constructors(sort = IntegerType, result = k::KResult)]

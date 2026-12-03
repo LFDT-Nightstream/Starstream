@@ -1,0 +1,112 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "bitwise/precedence"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/precedence.star" }, entry_path = "precedence.star", test_name = "prec", fixture_arguments = [4, 72, 127] }
+
+[[program]]
+id = "bitwise/shl-normal"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star" }, entry_path = "shl.star", test_name = "shl", fixture_arguments = [3, 4] }
+
+[[program]]
+id = "bitwise/shl-sign-bit"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star" }, entry_path = "shl.star", test_name = "shl", fixture_arguments = [1, 63] }
+
+[[program]]
+id = "bitwise/shl-oob-high"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star" }, entry_path = "shl.star", test_name = "shl", fixture_arguments = [1, 64] }
+
+[[program]]
+id = "bitwise/shl-oob-neg"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star" }, entry_path = "shl.star", test_name = "shl", fixture_arguments = [1, -1] }
+
+[[program]]
+id = "bitwise/shr-positive"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star" }, entry_path = "shr.star", test_name = "shr", fixture_arguments = [16, 2] }
+
+[[program]]
+id = "bitwise/shr-arithmetic-neg"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star" }, entry_path = "shr.star", test_name = "shr", fixture_arguments = [-8, 1] }
+
+[[program]]
+id = "bitwise/shr-min-63"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star" }, entry_path = "shr.star", test_name = "shr", fixture_arguments = [-9223372036854775808, 63] }
+
+[[program]]
+id = "bitwise/shr-oob-high"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star" }, entry_path = "shr.star", test_name = "shr", fixture_arguments = [1, 64] }
+
+[[program]]
+id = "bitwise/shr-oob-neg"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star" }, entry_path = "shr.star", test_name = "shr", fixture_arguments = [-8, -1] }
+
+[[projection]]
+name = "typed-core-i64-export"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "typed-core-guest"
+command = ["bun", "../typed-core/observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-i64-export", required = false }]
+
+[[implementation]]
+name = "pinned-native-core-guest"
+command = ["bun", "../typed-core/observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-i64-export", required = false }]
+
+[[implementation]]
+name = "wasm-krs-core-guest"
+command = ["bun", "../typed-core/observe.ts", "--wasm-krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-i64-export", required = false }]
+
+[[implementation]]
+name = "starstream-interpreter-guest"
+command = ["bun", "../typed-core/observe.ts", "--interpret"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-i64-export", required = false }]
+
+[[check]]
+name = "native-and-typed-core-execution"
+projection = "typed-core-i64-export"
+subjects = ["typed-core-guest", "pinned-native-core-guest"]
+
+[[check]]
+name = "native-and-wasm-krs-core-execution"
+projection = "typed-core-i64-export"
+subjects = ["wasm-krs-core-guest", "pinned-native-core-guest"]
+
+[[check]]
+name = "interpreter-and-typed-core-execution"
+projection = "typed-core-i64-export"
+subjects = ["starstream-interpreter-guest", "typed-core-guest"]
+
+[[check]]
+name = "interpreter-and-wasm-krs-core-execution"
+projection = "typed-core-i64-export"
+subjects = ["starstream-interpreter-guest", "wasm-krs-core-guest"]

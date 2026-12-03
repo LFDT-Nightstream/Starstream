@@ -426,6 +426,11 @@ fn expression(expr: &TypedExpr, bindings: &Bindings) -> Observation<Value> {
                 BinaryOp::Multiply => "Multiply",
                 BinaryOp::Divide => "Divide",
                 BinaryOp::Remainder => "Remainder",
+                BinaryOp::BitAnd => "BitAnd",
+                BinaryOp::BitXor => "BitXor",
+                BinaryOp::BitOr => "BitOr",
+                BinaryOp::ShiftLeft => "ShiftLeft",
+                BinaryOp::ShiftRight => "ShiftRight",
                 BinaryOp::Equal => "Equal",
                 _ => return Err("operator is outside the typed artifact observation".into()),
             };
