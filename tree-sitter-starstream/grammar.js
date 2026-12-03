@@ -285,15 +285,24 @@ module.exports = grammar({
       choice(
         $._postfix_expression,
 
-        prec.left(7, seq("!", $.expression)),
-        prec.left(7, seq("-", $.expression)),
+        prec.left(11, seq("!", $.expression)),
+        prec.left(11, seq("-", $.expression)),
 
-        prec.left(6, seq($.expression, "*", $.expression)),
-        prec.left(6, seq($.expression, "/", $.expression)),
-        prec.left(6, seq($.expression, "%", $.expression)),
+        prec.left(10, seq($.expression, "*", $.expression)),
+        prec.left(10, seq($.expression, "/", $.expression)),
+        prec.left(10, seq($.expression, "%", $.expression)),
 
-        prec.left(5, seq($.expression, "+", $.expression)),
-        prec.left(5, seq($.expression, "-", $.expression)),
+        prec.left(9, seq($.expression, "+", $.expression)),
+        prec.left(9, seq($.expression, "-", $.expression)),
+
+        prec.left(8, seq($.expression, "<<", $.expression)),
+        prec.left(8, seq($.expression, ">>", $.expression)),
+
+        prec.left(7, seq($.expression, "&", $.expression)),
+
+        prec.left(6, seq($.expression, "^", $.expression)),
+
+        prec.left(5, seq($.expression, "|", $.expression)),
 
         prec.left(4, seq($.expression, "<", $.expression)),
         prec.left(4, seq($.expression, "<=", $.expression)),

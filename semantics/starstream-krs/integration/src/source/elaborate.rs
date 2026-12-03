@@ -383,4 +383,9 @@ k::equations! {
     mul_opcode: (Operation::Multiply()) => Operator::Times();
     div_opcode: (Operation::Divide()) => Operator::Quotient();
     rem_opcode: (Operation::Remainder()) => Operator::Remainder();
+    bit_and_opcode: (Operation::BitAnd()) => Operator::BitAnd();
+    bit_xor_opcode: (Operation::BitXor()) => Operator::BitXor();
+    bit_or_opcode: (Operation::BitOr()) => Operator::BitOr();
+    shl_opcode: (Operation::ShiftLeft()) => Operator::ShiftLeft();
+    shr_opcode: (Operation::ShiftRight()) => Operator::ShiftRight();
 }

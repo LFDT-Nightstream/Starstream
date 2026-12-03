@@ -362,6 +362,11 @@ k::equations! {
     multiply: (Operation::Multiply()) => Operator::Times();
     divide: (Operation::Divide()) => Operator::Quotient();
     remainder: (Operation::Remainder()) => Operator::Remainder();
+    bit_and: (Operation::BitAnd()) => Operator::BitAnd();
+    bit_xor: (Operation::BitXor()) => Operator::BitXor();
+    bit_or: (Operation::BitOr()) => Operator::BitOr();
+    shift_left: (Operation::ShiftLeft()) => Operator::ShiftLeft();
+    shift_right: (Operation::ShiftRight()) => Operator::ShiftRight();
     less_than: (Operation::Less()) => Operator::Less();
     less_than_or_equal: (Operation::LessEqual()) => Operator::LessEqual();
     greater_than: (Operation::Greater()) => Operator::Greater();

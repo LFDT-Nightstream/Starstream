@@ -18,6 +18,7 @@ type Inputs = {
 
 function exactInteger(value: unknown): bigint {
   if (typeof value === "number" && Number.isSafeInteger(value)) return BigInt(value);
+  if (typeof value === "string" && /^-?\d+$/.test(value)) return BigInt(value);
   if (JSON.isRawJSON(value)) return BigInt(JSON.stringify(value));
   if (typeof value === "object" && value !== null && "$int" in value && typeof value.$int === "string") {
     return BigInt(value.$int);
@@ -102,9 +103,10 @@ async function checkFixture(inputs: Inputs) {
 }
 
 function executeBinary(artifact: CoreWasmModule, name: string, args: bigint[]): string {
-  const binary = Bun.spawnSync([Bun.env.WASM_TOOLS ?? "wasm-tools", "parse", "-"], {
-    stdin: Buffer.from(renderCoreWat(artifact)),
-  });
+  const wat = Buffer.from(renderCoreWat(artifact));
+  const wasmTools = Bun.env.WASM_TOOLS ?? Bun.which("wasm-tools");
+  const cmd = wasmTools ? [wasmTools, "parse", "-"] : [Bun.env.WAT2WASM ?? "wat2wasm", "-", "-o", "-"];
+  const binary = Bun.spawnSync(cmd, { stdin: wat });
   assert.equal(binary.exitCode, 0, binary.stderr.toString());
   const executable = new WebAssembly.Module(binary.stdout);
   const instance = new WebAssembly.Instance(executable);
@@ -170,7 +172,7 @@ async function executeSemantics(artifact: CoreWasmModule, name: string, args: bi
     const resultList = results as { Cons: { head: { CoreRes: { val: { ValI64: { v: unknown } } } }; tail: unknown } };
     const { head, tail } = resultList.Cons;
     assert.equal(tail, "Nil");
-    return `i64:${exactInteger(head.CoreRes.val.ValI64.v)}`;
+    return `i64:${BigInt.asIntN(64, exactInteger(head.CoreRes.val.ValI64.v))}`;
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

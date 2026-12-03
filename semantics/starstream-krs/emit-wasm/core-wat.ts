@@ -13,7 +13,11 @@ type Signature = AnonymousTypes | Results | { Both: { params: AnonymousTypes; re
 const simpleInstructions = {
   I64Add: "i64.add",
   I64And: "i64.and",
+  I64Or: "i64.or",
   I64Xor: "i64.xor",
+  I64Shl: "i64.shl",
+  I64ShrS: "i64.shr_s",
+  I64GeU: "i64.ge_u",
   I64LtS: "i64.lt_s",
   Unreachable: "unreachable",
   Nop: "nop",

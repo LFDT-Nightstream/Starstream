@@ -31,6 +31,9 @@ macro_rules! assert_expression_snapshot {
 }
 
 mod additive;
+mod bitwise_and;
+mod bitwise_or;
+mod bitwise_xor;
 mod comparison;
 mod equality;
 mod logical_and;
@@ -38,6 +41,7 @@ mod logical_or;
 mod multiplicative;
 mod postfix;
 mod primary;
+mod shift;
 mod unary;
 
 pub use primary::primary;
@@ -51,7 +55,11 @@ pub fn expr<'a>(
     let unary = unary::parser(postfix).boxed();
     let multiplicative = multiplicative::parser(unary).boxed();
     let additive = additive::parser(multiplicative).boxed();
-    let comparison = comparison::parser(additive).boxed();
+    let shift = shift::parser(additive).boxed();
+    let bitwise_and = bitwise_and::parser(shift).boxed();
+    let bitwise_xor = bitwise_xor::parser(bitwise_and).boxed();
+    let bitwise_or = bitwise_or::parser(bitwise_xor).boxed();
+    let comparison = comparison::parser(bitwise_or).boxed();
     let equality = equality::parser(comparison).boxed();
     let logical_and = logical_and::parser(equality).boxed();
 

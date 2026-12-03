@@ -340,6 +340,16 @@ pub enum Operation {
     Divide(),
     #[k::syntax("#typedRemainder")]
     Remainder(),
+    #[k::syntax("#typedBitAnd")]
+    BitAnd(),
+    #[k::syntax("#typedBitXor")]
+    BitXor(),
+    #[k::syntax("#typedBitOr")]
+    BitOr(),
+    #[k::syntax("#typedShiftLeft")]
+    ShiftLeft(),
+    #[k::syntax("#typedShiftRight")]
+    ShiftRight(),
     #[k::syntax("#typedEqual")]
     Equal(),
     #[k::syntax("#typedLess")]

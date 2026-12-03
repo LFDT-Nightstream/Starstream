@@ -1284,6 +1284,11 @@ fn expression(expr: &Spanned<Expr>, source: &str) -> Projection<Value> {
                 BinaryOp::Multiply => "Multiply",
                 BinaryOp::Divide => "Divide",
                 BinaryOp::Remainder => "Remainder",
+                BinaryOp::ShiftLeft => "ShiftLeft",
+                BinaryOp::ShiftRight => "ShiftRight",
+                BinaryOp::BitAnd => "BitAnd",
+                BinaryOp::BitXor => "BitXor",
+                BinaryOp::BitOr => "BitOr",
                 BinaryOp::And => "And",
                 BinaryOp::Or => "Or",
             };

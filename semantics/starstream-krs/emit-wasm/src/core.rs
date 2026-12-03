@@ -260,9 +260,45 @@ fn LowerScript(
 k::equations! {
     for LowerScript;
     lower_with_locals: (name, result, body, count, checked, LocalLayout::Slots(locals)) =>
-        Assemble(name, result, count, checked, locals, LowerBody(body, result, count, checked, locals));
+        Assemble(name, result, count, checked, BodyUsesShift(body), locals, LowerBody(body, result, count, checked, locals));
     invalid_local_layout: (_, _, _, _, _, LocalLayout::Invalid()) =>
         Artifact::Refused("unsupported-core-local-layout");
+}
+
+#[k::function(total)]
+fn BodyUsesShift(body: Term<TypedBody>) -> Term<Bool>;
+
+k::equations! {
+    for BodyUsesShift;
+    shift_in_tail: (Body::Tail(value)) => ExprUsesShift(value);
+    shift_in_return: (Body::Return(value)) => ExprUsesShift(value);
+    shift_in_let: (Body::Let(_, _, _, _, value, next)) => ExprUsesShift(value) || BodyUsesShift(next);
+    shift_in_discard: (Body::Discard(value, next)) => ExprUsesShift(value) || BodyUsesShift(next);
+    shift_in_if: (Body::If(_, yes, no)) => BodyUsesShift(yes) || BodyUsesShift(no);
+    #[k::equation(owise)]
+    shift_in_other_body: (_) => false;
+}
+
+#[k::function(total)]
+fn IsShiftOp(op: Term<starstream_typed_ast::TypedOperator>) -> Term<Bool>;
+
+k::equations! {
+    for IsShiftOp;
+    is_shift_left: (Operation::ShiftLeft()) => true;
+    is_shift_right: (Operation::ShiftRight()) => true;
+    #[k::equation(owise)]
+    is_not_shift: (_) => false;
+}
+
+#[k::function(total)]
+fn ExprUsesShift(expr: Term<TypedExpression>) -> Term<Bool>;
+
+k::equations! {
+    for ExprUsesShift;
+    binary_uses_shift: (Expr::Binary(op, _, left, right)) =>
+        IsShiftOp(op) || ExprUsesShift(left) || ExprUsesShift(right);
+    #[k::equation(owise)]
+    other_expr_no_shift: (_) => false;
 }
 
 #[k::function(partial)]
@@ -367,6 +403,21 @@ k::equations! {
     i64_add: (Expr::Binary(Operation::Add(), Integer::I64(), left, right), count, checked, locals, rest) =>
         LowerValue(left, count, checked, locals,
             LowerValue(right, count, checked, locals, Prepend(AddInstruction(checked), rest)));
+    i64_bit_and: (Expr::Binary(Operation::BitAnd(), Integer::I64(), left, right), count, checked, locals, rest) =>
+        LowerValue(left, count, checked, locals,
+            LowerValue(right, count, checked, locals, Prepend(MvpInstr::I64And(), rest)));
+    i64_bit_xor: (Expr::Binary(Operation::BitXor(), Integer::I64(), left, right), count, checked, locals, rest) =>
+        LowerValue(left, count, checked, locals,
+            LowerValue(right, count, checked, locals, Prepend(MvpInstr::I64Xor(), rest)));
+    i64_bit_or: (Expr::Binary(Operation::BitOr(), Integer::I64(), left, right), count, checked, locals, rest) =>
+        LowerValue(left, count, checked, locals,
+            LowerValue(right, count, checked, locals, Prepend(MvpInstr::I64Or(), rest)));
+    i64_shift_left: (Expr::Binary(Operation::ShiftLeft(), Integer::I64(), left, right), count, checked, locals, rest) =>
+        LowerValue(left, count, checked, locals,
+            LowerValue(right, count, checked, locals, Prepend(ShiftLeftInstruction(checked), rest)));
+    i64_shift_right: (Expr::Binary(Operation::ShiftRight(), Integer::I64(), left, right), count, checked, locals, rest) =>
+        LowerValue(left, count, checked, locals,
+            LowerValue(right, count, checked, locals, Prepend(ShiftRightInstruction(checked), rest)));
     #[k::equation(owise)]
     unsupported_expression: (_, _, _, _, _) => Instructions::Unsupported("unsupported-core-expression");
 }
@@ -415,6 +466,24 @@ k::equations! {
 }
 
 #[k::function(partial)]
+fn ShiftLeftInstruction(checked: Term<Bool>) -> Term<Instr>;
+
+k::equations! {
+    for ShiftLeftInstruction;
+    wrapping_shl: (false) => MvpInstr::I64Shl();
+    invoke_checked_shl: (true) => MvpInstr::Call(NatToken("2"));
+}
+
+#[k::function(partial)]
+fn ShiftRightInstruction(checked: Term<Bool>) -> Term<Instr>;
+
+k::equations! {
+    for ShiftRightInstruction;
+    wrapping_shr: (false) => MvpInstr::I64ShrS();
+    invoke_checked_shr: (true) => MvpInstr::Call(NatToken("3"));
+}
+
+#[k::function(partial)]
 fn InstrSequence(items: Term<List<Instr>>) -> Term<Instrs>;
 
 k::equations! {
@@ -448,16 +517,17 @@ k::equations! {
 #[k::function(partial)]
 fn Assemble(
     name: Term<string::String>, result: Term<CheckedResult>, count: Term<Int>,
-    checked: Term<Bool>, locals: Term<List<PrimitiveType>>, body: Term<CoreInstructions>,
+    checked: Term<Bool>, has_shifts: Term<Bool>, locals: Term<List<PrimitiveType>>,
+    body: Term<CoreInstructions>,
 ) -> Term<CoreArtifact>;
 
 k::equations! {
     for Assemble;
-    assemble_script: (name, result, count, checked, locals, Instructions::Sequence(items)) =>
-        Artifact::Emitted(CoreModule(checked, MvpModuleField::Func(FuncInnerSyntax::ExportsSpec(
+    assemble_script: (name, result, count, checked, has_shifts, locals, Instructions::Sequence(items)) =>
+        Artifact::Emitted(CoreModule(checked, has_shifts, MvpModuleField::Func(FuncInnerSyntax::ExportsSpec(
             InlineExportSyntax::Export(WasmNameToken(string::concat(string::chr(34), string::concat(name, string::chr(34))))),
             FunctionSpec(result, count, FunctionBody(locals, items))))));
-    refuse_script: (_, _, _, _, _, Instructions::Unsupported(reason)) => Artifact::Refused(reason);
+    refuse_script: (_, _, _, _, _, _, Instructions::Unsupported(reason)) => Artifact::Refused(reason);
 }
 
 #[k::function(partial)]
@@ -515,12 +585,57 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CoreModule(checked: Term<Bool>, script: Term<wasm_krs::core::ModuleField>) -> Term<Module>;
+fn CoreModule(
+    checked: Term<Bool>, has_shifts: Term<Bool>, script: Term<wasm_krs::core::ModuleField>,
+) -> Term<Module>;
 
 k::equations! {
     for CoreModule;
-    wrap_module: (false, script) => MvpModule::Text(script);
-    checked_module: (true, script) => MvpModule::Text(ModuleFieldsSeq::Cons(CheckedAdd(), script));
+    wrap_module: (false, _, script) => MvpModule::Text(script);
+    checked_module: (true, false, script) => MvpModule::Text(ModuleFieldsSeq::Cons(CheckedAdd(), script));
+    checked_shift_module: (true, true, script) => MvpModule::Text(
+        ModuleFieldsSeq::Cons(
+            CheckedAdd(),
+            ModuleFieldsSeq::Cons(
+                script,
+                ModuleFieldsSeq::Cons(CheckedShl(), CheckedShrS()),
+            ),
+        ),
+    );
+}
+
+#[k::function(partial)]
+fn CheckedShl() -> Term<wasm_krs::core::ModuleField> {
+    // Reject negative shift counts and counts >= 64 via unsigned comparison.
+    MvpModuleField::Func(FuncContentSyntax::TypedBody(
+        Signature(2),
+        InstrSequence([
+            MvpInstr::LocalGet(NatToken("1")),
+            MvpInstr::I64Const(NatToken("64")),
+            MvpInstr::I64GeU(),
+            MvpBlockInstr::If(IfTailSyntax::Body(MvpInstr::Unreachable(), BlockEndSyntax::End())),
+            MvpInstr::LocalGet(NatToken("0")),
+            MvpInstr::LocalGet(NatToken("1")),
+            MvpInstr::I64Shl(),
+        ]),
+    ))
+}
+
+#[k::function(partial)]
+fn CheckedShrS() -> Term<wasm_krs::core::ModuleField> {
+    // Reject negative shift counts and counts >= 64 via unsigned comparison.
+    MvpModuleField::Func(FuncContentSyntax::TypedBody(
+        Signature(2),
+        InstrSequence([
+            MvpInstr::LocalGet(NatToken("1")),
+            MvpInstr::I64Const(NatToken("64")),
+            MvpInstr::I64GeU(),
+            MvpBlockInstr::If(IfTailSyntax::Body(MvpInstr::Unreachable(), BlockEndSyntax::End())),
+            MvpInstr::LocalGet(NatToken("0")),
+            MvpInstr::LocalGet(NatToken("1")),
+            MvpInstr::I64ShrS(),
+        ]),
+    ))
 }
 
 #[k::function(partial)]

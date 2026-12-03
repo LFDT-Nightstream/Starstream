@@ -10,9 +10,9 @@ pub fn parser<'a>(
 ) -> impl Parser<'a, ParserInput<'a>, Spanned<Expr>, Extra<'a>> {
     let operator = choice((
         just("<=").to(BinaryOp::LessEqual),
-        just('<').to(BinaryOp::Less),
+        just('<').and_is(just("<<").not()).to(BinaryOp::Less),
         just(">=").to(BinaryOp::GreaterEqual),
-        just('>').to(BinaryOp::Greater),
+        just('>').and_is(just(">>").not()).to(BinaryOp::Greater),
     ))
     .padded();
 
