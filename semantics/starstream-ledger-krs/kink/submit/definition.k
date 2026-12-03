@@ -65,14 +65,10 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
   syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
-  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
   syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
   syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
-  syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
   syntax OutputRef ::= "transactionOutput" "(" Bytes "," Int ")" [symbol(referenceTransaction), format(%1%2%3%4 %5%6)]
 endmodule
@@ -92,8 +88,6 @@ module STARSTREAM-LEDGER
 
   // KRS starstream-ledger-krs/src/submit.rs: AddOutput
   syntax SpendResult ::= "addOutput" "(" OutputRef "," OutputSnapshot "," SpendResult ")" [symbol(addOutput), function]
-  // KRS starstream-ledger-krs/src/submit.rs: Authorized
-  syntax Bool ::= "authorized" "(" OutputRef "," Bool ")" [symbol(authorized), function, total]
   // KRS starstream-ledger-krs/src/nonce.rs: CheckFreshNonce
   syntax String ::= "checkFreshNonce" "(" List "," Map "," Map "," Int "," Bytes ")" [symbol(checkFreshNonce), private, function]
   // KRS starstream-ledger-krs/src/nonce.rs: CheckNonceWidth
@@ -131,7 +125,7 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/submit.rs: PlanOutputs
   syntax SubmissionResult ::= "planOutputs" "(" Bytes "," List "," Int "," SpendResult ")" [symbol(planOutputs), function]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission
-  syntax SubmissionResult ::= "planSubmission" "(" Bytes "," List "," List "," Map "," Set "," List "," Bytes "," Map "," Map "," Map "," Map ")" [symbol(planSubmission), function]
+  syntax SubmissionResult ::= "planSubmission" "(" Bytes "," List "," List "," Map "," Set "," List "," Map "," Map "," Map "," Map ")" [symbol(planSubmission), function]
   // KRS starstream-ledger-krs/src/transaction.rs: Published::Contents { inputs, outputs, events, nonces, required_signers }
   syntax PublishedTransaction ::= "transactionContents" "(" List "," List "," List "," Map "," Set ")" [symbol(publishedContents), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
   // KRS starstream-ledger-krs/src/reference.rs: ReferenceError
@@ -141,11 +135,9 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/submit.rs: RemoveOutput
   syntax SpendResult ::= "removeOutput" "(" OutputRef "," LiveOutput "," SpendResult ")" [symbol(removeOutput), function, total]
   // KRS starstream-ledger-krs/src/submit.rs: ResolveInputs
-  syntax SpendResult ::= "resolveInputs" "(" List "," Int "," Bool "," SpendResult ")" [symbol(resolveInputs), function]
+  syntax SpendResult ::= "resolveInputs" "(" List "," Int "," SpendResult ")" [symbol(resolveInputs), function]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
   syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
-  syntax ReadResult ::= "#" "resolvedGenesis" "(" List ")" [symbol(resultGenesisOutputs), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Output { output }
   syntax ReadResult ::= "#" "resolvedOutput" "(" OutputSnapshot ")" [symbol(resultOutput), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Pending
@@ -159,7 +151,7 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/submit.rs: SnapshotWidth
   syntax String ::= "snapshotWidth" "(" List "," Int "," String ")" [symbol(snapshotWidth), private, function]
   // KRS starstream-ledger-krs/src/submit.rs: Spend
-  syntax SpendResult ::= "spend" "(" OutputRef "," Bool "," SpendResult ")" [symbol(spend), function]
+  syntax SpendResult ::= "spend" "(" OutputRef "," SpendResult ")" [symbol(spend), function]
   // KRS starstream-ledger-krs/src/submit.rs: Spending::Rejected { reason }
   syntax SpendResult ::= "#" "inputRejected" "(" String ")" [symbol(spendingRejected), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/submit.rs: Spending::Resolved { spent, live, tips }
@@ -192,7 +184,6 @@ module STARSTREAM-LEDGER
     <accountNonces> $ACCOUNT_NONCES:Map </accountNonces>
     <blocks> $BLOCKS:List </blocks>
     <signers> $SIGNERS:List </signers>
-    <admin> $ADMIN:Bytes </admin>
     <outcome> "pending" </outcome>
     <reason> "" </reason>
 
@@ -208,13 +199,12 @@ module STARSTREAM-LEDGER
     <outcome> _:String => "accepted" </outcome>
   // KRS starstream-ledger-krs/src/submit.rs: plan_submission
   rule [plan-submission]:
-    <k> submit ( Digest:Bytes , Inputs:List , Outputs:List , Events:List , Nonces:Map , RequiredSigners:Set ) => # applyTransaction ( Digest:Bytes , transactionContents ( Inputs:List , Outputs:List , Events:List , Nonces:Map , RequiredSigners:Set ) , planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , Admin:Bytes , Published:Map , Live:Map , Tips:Map , AccountNonces:Map ) ) </k>
+    <k> submit ( Digest:Bytes , Inputs:List , Outputs:List , Events:List , Nonces:Map , RequiredSigners:Set ) => # applyTransaction ( Digest:Bytes , transactionContents ( Inputs:List , Outputs:List , Events:List , Nonces:Map , RequiredSigners:Set ) , planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , Published:Map , Live:Map , Tips:Map , AccountNonces:Map ) ) </k>
     <published> Published:Map </published>
     <live> Live:Map </live>
     <tips> Tips:Map </tips>
     <accountNonces> AccountNonces:Map </accountNonces>
     <signers> Signers:List </signers>
-    <admin> Admin:Bytes </admin>
   // KRS starstream-ledger-krs/src/submit.rs: reject_submission
   rule [reject-submission]:
     <k> # applyTransaction ( _:Bytes , _:PublishedTransaction , # submissionRejected ( Error:String ) ) => .K </k>
@@ -263,9 +253,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/reference.rs: invalid_contract
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) => "invalid-contract-digest"
     requires notBool validDigest ( Contract:Bytes ) [label(starstream_ledger--reference--invalid_contract)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_genesis_index
-  rule referenceError ( genesisOutput ( Index:Int ) ) => "invalid-output-index"
-    requires notBool validIndex ( Index:Int ) [label(starstream_ledger--reference--invalid_genesis_index)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_lineage
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => "invalid-previous-input-index"
     requires validDigest ( Contract:Bytes ) andThenBool (notBool validOrigin ( Input:PreviousInput )) [label(starstream_ledger--reference--invalid_lineage)]
@@ -279,9 +266,6 @@ module STARSTREAM-LEDGER
   rule validOrigin ( newCoroutine ) => true [label(starstream_ledger--reference--new_output)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   rule validDigest ( Digest:Bytes ) => (lengthBytes(Digest:Bytes)) ==Int 32 [label(starstream_ledger--reference--valid_digest)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_genesis
-  rule referenceError ( genesisOutput ( Index:Int ) ) => ""
-    requires validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_genesis)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
   rule validIndex ( Index:Int ) => (Index:Int >=Int 0) andThenBool (Index:Int <=Int 4294967295) [label(starstream_ledger--reference--valid_index)]
   // KRS starstream-ledger-krs/src/reference.rs: valid_snapshot
@@ -291,7 +275,7 @@ module STARSTREAM-LEDGER
   rule referenceError ( transactionOutput ( Digest:Bytes , Index:Int ) ) => ""
     requires validDigest ( Digest:Bytes ) andThenBool validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_transaction)]
   // KRS starstream-ledger-krs/src/submit.rs: absent_input
-  rule spend ( Reference:OutputRef , _:Bool , # inputsResolved ( _:List , Live:Map , _:Map ) ) => # inputRejected ( "input-not-found" )
+  rule spend ( Reference:OutputRef , # inputsResolved ( _:List , Live:Map , _:Map ) ) => # inputRejected ( "input-not-found" )
     requires notBool Reference:OutputRef in_keys(Live:Map) [label(starstream_ledger--submit--absent_input)]
   // KRS starstream-ledger-krs/src/submit.rs: accepted
   rule endAccepted ( <generatedTop>
@@ -304,7 +288,7 @@ module STARSTREAM-LEDGER
   rule uniqueContinuations ( Outputs:List , Index:Int , _:Set ) => true
     requires Index:Int ==Int size(Outputs:List) [label(starstream_ledger--submit--all_checked)]
   // KRS starstream-ledger-krs/src/submit.rs: all_inputs
-  rule resolveInputs ( Inputs:List , Index:Int , _:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => # inputsResolved ( Spent:List , Live:Map , Tips:Map )
+  rule resolveInputs ( Inputs:List , Index:Int , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => # inputsResolved ( Spent:List , Live:Map , Tips:Map )
     requires Index:Int ==Int size(Inputs:List) [label(starstream_ledger--submit--all_inputs)]
   // KRS starstream-ledger-krs/src/submit.rs: all_outputs
   rule planOutputs ( _:Bytes , Outputs:List , Index:Int , # inputsResolved ( _:List , Live:Map , Tips:Map ) ) => # submissionAccepted ( Live:Map , Tips:Map )
@@ -332,52 +316,50 @@ module STARSTREAM-LEDGER
   rule removeOutput ( _:OutputRef , _:LiveOutput , # inputRejected ( Reason:String ) ) => # inputRejected ( Reason:String ) [label(starstream_ledger--submit--failed_before_remove)]
   // KRS starstream-ledger-krs/src/submit.rs: fresh
   rule inspectContinuation ( snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , newCoroutine ) , Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set ) [label(starstream_ledger--submit--fresh)]
-  // KRS starstream-ledger-krs/src/submit.rs: genesis
-  rule authorized ( genesisOutput ( _:Int ) , Admin:Bool ) => Admin:Bool [label(starstream_ledger--submit--genesis)]
   // KRS starstream-ledger-krs/src/submit.rs: inspect_next
   rule uniqueContinuations ( Outputs:List , Index:Int , Seen:Set ) => inspectContinuation ( {Outputs:List [ Index:Int ]}:>OutputSnapshot , Outputs:List , Index:Int +Int 1 , Seen:Set )
     requires Index:Int <Int size(Outputs:List) [label(starstream_ledger--submit--inspect_next)]
   // KRS starstream-ledger-krs/src/submit.rs: live_input
-  rule spend ( Reference:OutputRef , Admin:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => removeOutput ( Reference:OutputRef , {Live:Map [ Reference:OutputRef ]}:>LiveOutput , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) )
-    requires Reference:OutputRef in_keys(Live:Map) andThenBool authorized ( Reference:OutputRef , Admin:Bool ) [label(starstream_ledger--submit--live_input)]
+  rule spend ( Reference:OutputRef , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => removeOutput ( Reference:OutputRef , {Live:Map [ Reference:OutputRef ]}:>LiveOutput , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) )
+    requires Reference:OutputRef in_keys(Live:Map) [label(starstream_ledger--submit--live_input)]
   // KRS starstream-ledger-krs/src/submit.rs: mismatched_continuation
   rule continueOutput ( _:OutputRef , snapshot ( Contract:Bytes , Instance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) , liveOutput ( _:OutputRef , snapshot ( PriorContract:Bytes , PriorInstance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) , _:SpendResult ) => # inputRejected ( "output-coroutine-mismatch" )
     requires (notBool (Contract:Bytes ==K PriorContract:Bytes)) orElseBool (notBool (Instance:String ==String PriorInstance:String)) [label(starstream_ledger--submit--mismatched_continuation)]
   // KRS starstream-ledger-krs/src/submit.rs: next_input
-  rule resolveInputs ( Inputs:List , Index:Int , Admin:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => resolveInputs ( Inputs:List , Index:Int +Int 1 , Admin:Bool , spend ( {Inputs:List [ Index:Int ]}:>OutputRef , Admin:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) )
+  rule resolveInputs ( Inputs:List , Index:Int , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => resolveInputs ( Inputs:List , Index:Int +Int 1 , spend ( {Inputs:List [ Index:Int ]}:>OutputRef , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) )
     requires Index:Int <Int size(Inputs:List) [label(starstream_ledger--submit--next_input)]
   // KRS starstream-ledger-krs/src/submit.rs: next_output
   rule planOutputs ( Digest:Bytes , Outputs:List , Index:Int , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => planOutputs ( Digest:Bytes , Outputs:List , Index:Int +Int 1 , addOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , {Outputs:List [ Index:Int ]}:>OutputSnapshot , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) )
     requires Index:Int <Int size(Outputs:List) [label(starstream_ledger--submit--next_output)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 1
-  rule planSubmission ( Digest:Bytes , _:List , _:List , _:Map , _:Set , _:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "invalid-transaction-digest" )
+  rule planSubmission ( Digest:Bytes , _:List , _:List , _:Map , _:Set , _:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "invalid-transaction-digest" )
     requires notBool validDigest ( Digest:Bytes ) [label(starstream_ledger--submit--plan_submission_1)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 2
-  rule planSubmission ( Digest:Bytes , _:List , _:List , _:Map , RequiredSigners:Set , _:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "input-unauthorized" )
+  rule planSubmission ( Digest:Bytes , _:List , _:List , _:Map , RequiredSigners:Set , _:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "input-unauthorized" )
     requires (notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (size(RequiredSigners:Set) =/=Int 0) [label(starstream_ledger--submit--plan_submission_2)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 3
-  rule planSubmission ( Digest:Bytes , _:List , _:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( nonceCoverage ( Signers:List , Nonces:Map ) )
+  rule planSubmission ( Digest:Bytes , _:List , _:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( nonceCoverage ( Signers:List , Nonces:Map ) )
     requires ((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")) [label(starstream_ledger--submit--plan_submission_3)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 4
-  rule planSubmission ( Digest:Bytes , Inputs:List , _:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( inputWidths ( Inputs:List , 0 ) )
+  rule planSubmission ( Digest:Bytes , Inputs:List , _:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( inputWidths ( Inputs:List , 0 ) )
     requires (((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")) [label(starstream_ledger--submit--plan_submission_4)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 5
-  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( outputWidths ( Outputs:List , 0 ) )
+  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( outputWidths ( Outputs:List , 0 ) )
     requires ((((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")))) andThenBool (notBool (outputWidths ( Outputs:List , 0 ) ==String "")) [label(starstream_ledger--submit--plan_submission_5)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 6
-  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "input-duplicate" )
+  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "input-duplicate" )
     requires (((((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")))) andThenBool (notBool (notBool (outputWidths ( Outputs:List , 0 ) ==String "")))) andThenBool (size(List2Set(Inputs:List)) =/=Int size(Inputs:List)) [label(starstream_ledger--submit--plan_submission_6)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 7
-  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "output-input-duplicate" )
+  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "output-input-duplicate" )
     requires ((((((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")))) andThenBool (notBool (notBool (outputWidths ( Outputs:List , 0 ) ==String "")))) andThenBool (notBool (size(List2Set(Inputs:List)) =/=Int size(Inputs:List)))) andThenBool (notBool uniqueContinuations ( Outputs:List , 0 , .Set )) [label(starstream_ledger--submit--plan_submission_7)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 8
-  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , Published:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "already-exists" )
+  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , Published:Map , _:Map , _:Map , _:Map ) => # submissionRejected ( "already-exists" )
     requires (((((((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")))) andThenBool (notBool (notBool (outputWidths ( Outputs:List , 0 ) ==String "")))) andThenBool (notBool (size(List2Set(Inputs:List)) =/=Int size(Inputs:List)))) andThenBool (notBool (notBool uniqueContinuations ( Outputs:List , 0 , .Set )))) andThenBool Digest:Bytes in_keys(Published:Map) [label(starstream_ledger--submit--plan_submission_8)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 9
-  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , _:Bytes , Published:Map , _:Map , _:Map , AccountNonces:Map ) => # submissionRejected ( nonceFreshness ( Signers:List , Nonces:Map , AccountNonces:Map , 0 ) )
+  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , Published:Map , _:Map , _:Map , AccountNonces:Map ) => # submissionRejected ( nonceFreshness ( Signers:List , Nonces:Map , AccountNonces:Map , 0 ) )
     requires ((((((((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")))) andThenBool (notBool (notBool (outputWidths ( Outputs:List , 0 ) ==String "")))) andThenBool (notBool (size(List2Set(Inputs:List)) =/=Int size(Inputs:List)))) andThenBool (notBool (notBool uniqueContinuations ( Outputs:List , 0 , .Set )))) andThenBool (notBool Digest:Bytes in_keys(Published:Map))) andThenBool (notBool (nonceFreshness ( Signers:List , Nonces:Map , AccountNonces:Map , 0 ) ==String "")) [label(starstream_ledger--submit--plan_submission_9)]
   // KRS starstream-ledger-krs/src/submit.rs: PlanSubmission, branch 10
-  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , Admin:Bytes , Published:Map , Live:Map , Tips:Map , AccountNonces:Map ) => planOutputs ( Digest:Bytes , Outputs:List , 0 , resolveInputs ( Inputs:List , 0 , Admin:Bytes in List2Set(Signers:List) , # inputsResolved ( .List , Live:Map , Tips:Map ) ) )
+  rule planSubmission ( Digest:Bytes , Inputs:List , Outputs:List , Nonces:Map , RequiredSigners:Set , Signers:List , Published:Map , Live:Map , Tips:Map , AccountNonces:Map ) => planOutputs ( Digest:Bytes , Outputs:List , 0 , resolveInputs ( Inputs:List , 0 , # inputsResolved ( .List , Live:Map , Tips:Map ) ) )
     requires ((((((((notBool (notBool validDigest ( Digest:Bytes ))) andThenBool (notBool (size(RequiredSigners:Set) =/=Int 0))) andThenBool (notBool (notBool (nonceCoverage ( Signers:List , Nonces:Map ) ==String "")))) andThenBool (notBool (notBool (inputWidths ( Inputs:List , 0 ) ==String "")))) andThenBool (notBool (notBool (outputWidths ( Outputs:List , 0 ) ==String "")))) andThenBool (notBool (size(List2Set(Inputs:List)) =/=Int size(Inputs:List)))) andThenBool (notBool (notBool uniqueContinuations ( Outputs:List , 0 , .Set )))) andThenBool (notBool Digest:Bytes in_keys(Published:Map))) andThenBool (notBool (notBool (nonceFreshness ( Signers:List , Nonces:Map , AccountNonces:Map , 0 ) ==String ""))) [label(starstream_ledger--submit--plan_submission_10)]
   // KRS starstream-ledger-krs/src/submit.rs: publish_live_tip
   rule writeOutput ( Reference:OutputRef , Coroutine:OutputRef , Output:OutputSnapshot , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => # inputsResolved ( Spent:List , Live:Map [ Reference:OutputRef <- liveOutput ( Coroutine:OutputRef , Output:OutputSnapshot ) ] , Tips:Map [ Coroutine:OutputRef <- Reference:OutputRef ] ) [label(starstream_ledger--submit--publish_live_tip)]
@@ -394,7 +376,7 @@ module STARSTREAM-LEDGER
     <reason> Reason:String </reason>
     ... </generatedTop> ) => true [label(starstream_ledger--submit--rejected)]
   // KRS starstream-ledger-krs/src/submit.rs: rejected_input_plan
-  rule resolveInputs ( _:List , _:Int , _:Bool , # inputRejected ( Reason:String ) ) => # inputRejected ( Reason:String ) [label(starstream_ledger--submit--rejected_input_plan)]
+  rule resolveInputs ( _:List , _:Int , # inputRejected ( Reason:String ) ) => # inputRejected ( Reason:String ) [label(starstream_ledger--submit--rejected_input_plan)]
   // KRS starstream-ledger-krs/src/submit.rs: rejected_otherwise
   rule endRejected ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--submit--rejected_otherwise)]
   // KRS starstream-ledger-krs/src/submit.rs: rejected_output_plan
@@ -413,11 +395,6 @@ module STARSTREAM-LEDGER
     requires notBool (Error:String ==String "") [label(starstream_ledger--submit--snapshot_width_2)]
   // KRS starstream-ledger-krs/src/submit.rs: spend_input
   rule removeOutput ( Reference:OutputRef , liveOutput ( Coroutine:OutputRef , Output:OutputSnapshot ) , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => # inputsResolved ( Spent:List ListItem(liveOutput ( Coroutine:OutputRef , Output:OutputSnapshot )) , Live:Map [ Reference:OutputRef <- undef ] , Tips:Map [ Coroutine:OutputRef <- undef ] ) [label(starstream_ledger--submit--spend_input)]
-  // KRS starstream-ledger-krs/src/submit.rs: transaction
-  rule authorized ( transactionOutput ( _:Bytes , _:Int ) , _:Bool ) => true [label(starstream_ledger--submit--transaction)]
-  // KRS starstream-ledger-krs/src/submit.rs: unauthorized_input
-  rule spend ( Reference:OutputRef , Admin:Bool , # inputsResolved ( _:List , Live:Map , _:Map ) ) => # inputRejected ( "input-unauthorized" )
-    requires Reference:OutputRef in_keys(Live:Map) andThenBool (notBool authorized ( Reference:OutputRef , Admin:Bool )) [label(starstream_ledger--submit--unauthorized_input)]
   // KRS starstream-ledger-krs/src/submit.rs: unique_input
   rule inspectContinuation ( snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , continuedInput ( Input:Int ) ) , Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set |Set SetItem(Input:Int) )
     requires notBool Input:Int in Seen:Set [label(starstream_ledger--submit--unique_input)]

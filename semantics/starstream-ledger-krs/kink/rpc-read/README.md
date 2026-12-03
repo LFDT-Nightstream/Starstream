@@ -4,7 +4,7 @@
 The index has the same `Map<OutputRef, LiveOutput>` shape and values that submission emits after applying a transaction.
 The live snapshot supplies the contract digest and instance name.
 The digest selects the published record in the shared component registry, and the name selects its typed RPC interface.
-`GetInput` continues to read the historical transaction or genesis snapshot.
+`GetInput` continues to read the historical transaction snapshot.
 `GetContract` returns its component bytes from the shared registry entry.
 
 The original positive uses `starstream-ledger/tests/ledger.rs::rpc_get_utxo_wit` at `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`.
