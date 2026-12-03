@@ -28,6 +28,6 @@ cargo test -p starstream-wasm-extensions-krs
 cargo build -p wasm-krs-compare
 
 # Check and cross-compare against Wasmtime 51 (--component-model-implements)
-kink-flow check starstream-wasm-extensions-krs/kink/FLOW.toml
-kink-flow compare starstream-wasm-extensions-krs/kink/FLOW.toml --jobs auto --output text
+kink-flow check semantics/starstream-wasm-extensions-krs/kink/FLOW.toml
+kink-flow compare semantics/starstream-wasm-extensions-krs/kink/FLOW.toml --jobs auto --output text
 ```

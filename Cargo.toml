@@ -20,9 +20,9 @@ members = [
   "starstream-interleaving-spec",
   "starstream-interleaving-prover",
   "starstream-proving-runtime",
-  "wasm-krs",
-  "wasm-krs/compare",
-  "starstream-wasm-extensions-krs",
+  "semantics/wasm-krs",
+  "semantics/wasm-krs/compare",
+  "semantics/starstream-wasm-extensions-krs",
   "examples/sha256lib",
 ]
 

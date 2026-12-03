@@ -101,10 +101,10 @@ cargo test -p wasm-krs
 cargo build -p wasm-krs-compare
 
 # Admit definition.k and check all syntax, execution, refused, and malformed cases
-kink-flow check wasm-krs/kink/FLOW.toml
+kink-flow check semantics/wasm-krs/kink/FLOW.toml
 
 # Cross-check wasm-krs execution semantics against Wasmtime 51 and WABT
-kink-flow compare wasm-krs/kink/FLOW.toml --jobs auto --output text
+kink-flow compare semantics/wasm-krs/kink/FLOW.toml --jobs auto --output text
 ```
 
-`krs-collector` / `krs-compiler` dev-dependencies remain omitted from `wasm-krs/Cargo.toml` so workspace builds stay lightweight and independent of `k-rust` compiler crates.
+`krs-collector` / `krs-compiler` dev-dependencies remain omitted from `semantics/wasm-krs/Cargo.toml` so workspace builds stay lightweight and independent of `k-rust` compiler crates.
