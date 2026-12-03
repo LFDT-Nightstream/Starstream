@@ -1,6 +1,6 @@
 //! Starstream ledger server.
 
-#![cfg_attr(not(all(feature = "http", feature = "tcp")), allow(dead_code))]
+#![cfg_attr(not(feature = "tcp"), allow(dead_code))]
 
 use core::sync::atomic::AtomicU64;
 use core::time::Duration;
@@ -8,7 +8,8 @@ use core::time::Duration;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use bytes::{Bytes, BytesMut};
+use anyhow::ensure;
+use bytes::Bytes;
 use ed25519_dalek::VerifyingKey;
 use starstream_runtime::{
     CoordinationScriptImport, StarstreamCtx, TokenImport, UtxoImport,
@@ -19,17 +20,12 @@ use tracing::error;
 use wasmtime::component::{Component, ResourceTable};
 use wasmtime::error::Context as _;
 
-use crate::wrpc::bindings;
 use crate::{Block, CardanoCtx, TransactionOutput, parse_digest};
 
-#[cfg(feature = "genesis")]
-mod genesis;
-#[cfg(feature = "http")]
 mod http;
 mod runtime;
 mod wit;
 
-#[cfg(feature = "http")]
 pub use http::build_text_response;
 
 /// Default maximum amount of concurrent requests.
@@ -85,10 +81,10 @@ struct Contract {
     utxo_wits: HashMap<Box<str>, (Bytes, Bytes)>,
 }
 
-/// Reference to a transaction output, `transaction` is `None` for genesis.
+/// Reference to a transaction output.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 struct OutputRef {
-    transaction: Option<[u8; 32]>,
+    transaction: [u8; 32],
     index: u32,
 }
 
@@ -106,11 +102,6 @@ struct Transaction {
     encoded: Bytes,
 }
 
-struct Genesis {
-    outputs: RwLock<Box<[Option<Utxo>]>>,
-    encoded: Bytes,
-}
-
 /// Starstream ledger
 pub struct Ledger {
     engine: wasmtime::Engine,
@@ -121,7 +112,6 @@ pub struct Ledger {
     /// Tips of the unspent coroutines, keyed by the output that created them.
     coroutines: RwLock<HashMap<OutputRef, OutputRef>>,
     admin: AdminAccount,
-    genesis: Genesis,
     network: Arc<str>,
     cardano: CardanoCtx,
     max_requests: u32,
@@ -130,19 +120,21 @@ pub struct Ledger {
 }
 
 impl Ledger {
-    /// Create a new ledger.
+    /// Create a new ledger from `blocks` of signed envelopes, admitting each
+    /// envelope in order like a posted one.
     ///
+    /// Fails if there are no blocks, a block is empty or an envelope is rejected.
     /// Each UTXO method call over `/rpc` runs with `fuel` units of fuel.
     /// `engine` must be configured with [`configure_wasmtime`].
-    pub fn new(
+    pub async fn new(
         engine: wasmtime::Engine,
         max_requests: u32,
         fuel: u64,
         network: impl Into<Arc<str>>,
         admin: VerifyingKey,
-        genesis: impl Into<Box<[TransactionOutput]>>,
+        blocks: impl IntoIterator<Item = impl IntoIterator<Item = Bytes>>,
         cardano: CardanoCtx,
-    ) -> Self {
+    ) -> anyhow::Result<Self> {
         let max_requests = usize::try_from(max_requests)
             .unwrap_or(Semaphore::MAX_PERMITS)
             .min(Semaphore::MAX_PERMITS);
@@ -150,43 +142,39 @@ impl Ledger {
             key: admin,
             last_nonce: AtomicU64::default(),
         };
-        let genesis: Vec<bindings::starstream::ledger::types::TransactionOutput> =
-            genesis.into().into_iter().map(Into::into).collect();
-        let mut encoded = BytesMut::new();
-        wrpc::pack(&genesis, &mut encoded).expect("failed to encode genesis");
-        let mut coroutines = HashMap::with_capacity(genesis.len());
-        let outputs = (0..)
-            .zip(genesis)
-            .map(|(index, output)| {
-                let coroutine = OutputRef {
-                    transaction: None,
-                    index,
-                };
-                coroutines.insert(coroutine, coroutine);
-                Some(Utxo {
-                    coroutine,
-                    output: Arc::new(output.into()),
-                })
-            })
-            .collect();
-        Self {
+        let mut ledger = Self {
             engine,
             blocks: RwLock::default(),
             contracts: RwLock::default(),
             accounts: RwLock::default(),
             transactions: RwLock::default(),
-            coroutines: RwLock::new(coroutines),
+            coroutines: RwLock::default(),
             admin,
-            genesis: Genesis {
-                outputs: RwLock::new(outputs),
-                encoded: encoded.freeze(),
-            },
             network: network.into(),
             cardano,
             max_requests: max_requests as _,
             permits: Semaphore::new(max_requests),
             fuel,
+        };
+        for (height, envelopes) in blocks.into_iter().enumerate() {
+            let mut actions = Vec::default();
+            for (i, envelope) in envelopes.into_iter().enumerate() {
+                ledger
+                    .admit_envelope(envelope)
+                    .await
+                    .context(format!("failed to admit envelope {i} of block {height}"))?;
+                let Some(Block { actions: admitted }) = ledger.blocks.get_mut().pop() else {
+                    unreachable!("admitted envelope did not append a block");
+                };
+                actions.extend(admitted);
+            }
+            ensure!(!actions.is_empty(), "block {height} is empty");
+            ledger.blocks.get_mut().push(Block {
+                actions: actions.into(),
+            });
         }
+        ensure!(!ledger.blocks.get_mut().is_empty(), "no blocks");
+        Ok(ledger)
     }
 
     async fn compile(

@@ -98,9 +98,6 @@ enum Command {
         path: PathBuf,
     },
 
-    /// Print the genesis outputs.
-    Genesis,
-
     /// Manage signing keys.
     #[command(subcommand)]
     Key(KeyCommand),
@@ -252,9 +249,8 @@ enum ScriptCommand {
         /// Script to call.
         script: Box<str>,
 
-        /// Script arguments. UTXO parameters are given as `[TRANSACTION]:INDEX` input
-        /// references, where `TRANSACTION` is a digest as base32-lower multibase multihash
-        /// and an empty `TRANSACTION` refers to the genesis block.
+        /// Script arguments. UTXO parameters are given as `TRANSACTION:INDEX` input
+        /// references, where `TRANSACTION` is a digest as base32-lower multibase multihash.
         /// All other parameters are WAVE-encoded.
         args: Vec<Box<str>>,
     },
@@ -281,7 +277,7 @@ impl<T: runtime::Client> runtime::Client for ImportClient<'_, T> {
 #[derive(Debug, Subcommand)]
 enum CoroutineCommand {
     /// Print the unspent output at the tip of the coroutine created by a UTXO,
-    /// as `[TRANSACTION]:INDEX`.
+    /// as `TRANSACTION:INDEX`.
     Tip {
         #[command(flatten)]
         utxo: UtxoArgs,
@@ -318,9 +314,9 @@ enum TransactionCommand {
 #[derive(Debug, clap::Args)]
 struct UtxoArgs {
     /// Digest of the transaction that produced the UTXO, as base32-lower multibase
-    /// multihash, defaults to the genesis block.
-    #[arg(long, value_name = "DIGEST", value_parser = parse_digest)]
-    transaction: Option<[u8; 32]>,
+    /// multihash.
+    #[arg(value_parser = parse_digest)]
+    transaction: [u8; 32],
 
     /// Index of the UTXO in the transaction outputs.
     index: u32,
@@ -402,11 +398,8 @@ fn read_signing_key(path: &Path) -> anyhow::Result<SigningKey> {
 fn parse_input(s: &str) -> anyhow::Result<TransactionInput> {
     let (transaction, index) = s
         .rsplit_once(':')
-        .context("input must be formatted as `[TRANSACTION]:INDEX`")?;
+        .context("input must be formatted as `TRANSACTION:INDEX`")?;
     let index = index.parse().context("input index is not valid")?;
-    if transaction.is_empty() {
-        return Ok(TransactionInput::genesis(index));
-    }
     let transaction = parse_digest(transaction).context("transaction digest is not valid")?;
     Ok(TransactionInput::new(transaction, index))
 }
@@ -478,13 +471,6 @@ where
             let digest = Sha256::digest(&buf);
             writeln!(std::io::stdout(), "{}", encode_digest(&digest.into()))
                 .context("failed to write digest to stdout")
-        }
-        Command::Genesis => {
-            let outputs = client.get_genesis().await?;
-            let outputs = toml::Value::try_from(outputs).context("failed to encode TOML")?;
-            let genesis = toml::Table::from_iter([("outputs".to_string(), outputs)]);
-            let genesis = toml::to_string_pretty(&genesis).context("failed to encode TOML")?;
-            write!(std::io::stdout(), "{genesis}").context("failed to write genesis to stdout")
         }
         Command::Contract(ContractCommand::Publish {
             key,
@@ -671,7 +657,7 @@ where
             else {
                 bail!("coroutine not found")
             };
-            let transaction = transaction.as_ref().map(encode_digest).unwrap_or_default();
+            let transaction = encode_digest(&transaction);
             writeln!(std::io::stdout(), "{transaction}:{index}")
                 .context("failed to write coroutine tip to stdout")
         }

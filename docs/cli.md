@@ -98,7 +98,7 @@ fire.
 ## Ledger: `starstream node`, `starstream ledger`
 
 ```
-starstream node [OPTIONS]
+starstream node --state PATH [OPTIONS]
 starstream ledger [--url URL] [--pool-idle-timeout SECONDS] <COMMAND>
 ```
 
@@ -110,9 +110,8 @@ Under WASI, `run`, `test` and `ledger contract script call` run each script
 with 1,000,000,000 units of fuel.
 
 - **`starstream node`** runs a development ledger node serving the ledger
-  HTTP API, optionally with a genesis UTXO set built from coordination
-  scripts. Also available as the standalone `starstream-ledger-node`
-  binary.
+  HTTP API, starting from the blocks of an initial ledger state. Also
+  available as the standalone `starstream-ledger-node` binary.
 - **`starstream ledger`** is the client: it manages keys and accounts,
   publishes contracts, runs coordination scripts locally and submits the
   resulting transactions, calls methods of unspent outputs, and queries

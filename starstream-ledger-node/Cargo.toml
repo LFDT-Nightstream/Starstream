@@ -22,9 +22,9 @@ clap = { workspace = true, features = [
 ] }
 ed25519-dalek = { workspace = true, features = ["fast", "zeroize"] }
 hex = { workspace = true, features = ["std"] }
+minicbor = { workspace = true, features = ["std"] }
 sha2 = { workspace = true }
 starstream-ledger = { workspace = true, features = [
-    "genesis",
     "http",
     "proving",
     "server",
@@ -38,7 +38,6 @@ tokio = { workspace = true, features = [
     "signal",
     "time",
 ] }
-toml = { workspace = true, features = ["parse", "serde"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = [
     "ansi",

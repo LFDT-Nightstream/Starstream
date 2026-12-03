@@ -112,9 +112,11 @@ async fn cli() {
         u64::MAX,
         NETWORK,
         ADMIN.verifying_key(),
-        [],
+        [[fund_envelope(&ADMIN.verifying_key(), 0)]],
         CardanoCtx::default(),
-    );
+    )
+    .await
+    .unwrap();
     let ledger = Arc::new(ledger);
     let (lis, addr) = bind_tcp_listener().await.unwrap();
     let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
@@ -158,7 +160,7 @@ async fn cli() {
     let stdout = run_cli(["--url", &format!("http://{addr}"), "admin", "nonce"])
         .await
         .unwrap();
-    assert_eq!(stdout, b"1\n");
+    assert_eq!(stdout, b"2\n");
 
     let stdout = run_cli([
         "--url",
@@ -271,7 +273,6 @@ async fn cli() {
         &format!("http://{addr}"),
         "utxo",
         "wit",
-        "--transaction",
         &tx_digest,
         "0",
     ])
@@ -303,7 +304,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "get-chips",
@@ -317,7 +317,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "plus-chips",
