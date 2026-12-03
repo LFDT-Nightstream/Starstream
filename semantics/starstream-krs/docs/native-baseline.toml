@@ -152,7 +152,7 @@ focus = "Upstream main separates generic Wasm execution from Starstream componen
 core_results = ["add ordinary returns i64 42", "add positive overflow traps", "add negative overflow traps", "if_expression returns i64 2", "if_elseif_else completes with Unit"]
 reference_definition = "wasm-krs:main"
 extension_definition = "starstream-wasm-extensions-krs:main"
-extension_case = "starstream-wasm-extensions-krs/kink/exec/01_component_implements.wast"
+extension_case = "semantics/starstream-wasm-extensions-krs/kink/exec/01_component_implements.wast"
 extension_results = [15, 42]
 notes = [
   "The generic Core syntax sources and the compiler, runtime, ledger and proving sources used by the current native references are unchanged between these revisions.",

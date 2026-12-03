@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 if [ -x "$REPO_ROOT/target/release/wasm-krs-compare" ]; then
   exec "$REPO_ROOT/target/release/wasm-krs-compare" wasmtime
 elif [ -x "$REPO_ROOT/target/debug/wasm-krs-compare" ]; then

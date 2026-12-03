@@ -128,7 +128,7 @@ KRS="$KRS" bun typecheck/test-handoff.ts
 
 ## Wasm output
 
-The emitter rewrite targets shared module and instruction terms from [Wasm KRS](../../wasm-krs/README.md).
+The emitter rewrite targets shared module and instruction terms from [Wasm KRS](../wasm-krs/README.md).
 The first milestone lowers a selected checked scalar export and compares its invocation with native compilation. [Rewrite status and boundaries](docs/architecture.html#wasm-mode)
 
 ### Earlier scalar prototype

@@ -178,7 +178,7 @@ async function updateArchitectureCorpusIndex(groups: { name: string; directory: 
   const first = html.indexOf(start);
   const last = html.indexOf(end);
   if (first === -1 || last < first) return;
-  const wasmDirectory = "../../wasm-krs";
+  const wasmDirectory = "../wasm-krs";
   const entries = [...groups, { name: "wasm-krs", directory: wasmDirectory, corpora: await corpusList(wasmDirectory) }];
   const total = entries.reduce((sum, { corpora }) => sum + corpora.length, 0);
   const index = `<p><strong>${total} KINK manifests</strong> across ${entries.length} packages. Open a package to find its flows. <a href="progress.html">Saved comparison and coverage reports</a></p>\n` +
