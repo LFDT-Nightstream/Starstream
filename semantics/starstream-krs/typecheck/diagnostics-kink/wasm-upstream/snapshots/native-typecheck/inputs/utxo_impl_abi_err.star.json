@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0048 (https://starstream.nightstream.dev/errors/E0048)\n\n  x ABI `MyAbi` has no method named `goodbye`\n   ,-[7:12]\n 6 |     impl MyAbi {\n 7 |         fn goodbye() { }\n   :            ^^^^^^^\n 8 |     }\n   `----\nE0048 (https://starstream.nightstream.dev/errors/E0048)\n\n  x ABI `MyAbi` has no method named `hello`\n    ,-[12:10]\n 11 | utxo MyUtxo2 {\n 12 |     impl MyAbi { }\n    :          ^^^^^\n 13 | }\n    `----\nE0030 (https://starstream.nightstream.dev/errors/E0030)\n\n  x function expects 0 arguments but 1 was provided\n   ,-[2:8]\n 1 | abi MyAbi {\n 2 |     fn hello();\n   :        ^^|^^\n   :          `-- declared with 0 parameters here\n 3 | }\n   `----\n    ,-[17:12]\n 16 |     impl MyAbi {\n 17 |         fn hello(x: i32) { }\n    :            ^^|^^\n    :              `-- implemented with 1 parameter here\n 18 |     }\n    `----\nE0009 (https://starstream.nightstream.dev/errors/E0009)\n\n  x return type `i32` does not match function signature `()`\n   ,-[2:8]\n 1 | abi MyAbi {\n 2 |     fn hello();\n   :        ^^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,63 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "public-utxo-events"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+
+[[projection]]
+name = "public-utxo-outputs"
+kind = "end"
+compare = ["observations"]
+
+[[projection]]
+name = "public-utxo-suspension"
+kind = "end"
+compare = ["outcome", "guest_outcome"]
+
+[[implementation]]
+name = "native-public-utxo-events"
+command = ["bun", "observe.ts", "--native-events"]
+given = "inputs"
+omits = [
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
+    "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "public-utxo-events", required = true }]
+
+[[implementation]]
+name = "native-public-utxo-outputs"
+command = ["bun", "observe.ts", "--native-outputs"]
+given = "inputs"
+omits = [
+    "guest", "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "outcome", "reason",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "public-utxo-outputs", required = false }]
+
+[[implementation]]
+name = "krs-public-utxo-outputs"
+command = ["bun", "observe.ts", "--krs-outputs"]
+given = "inputs"
+omits = [
+    "guest", "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "outcome", "reason",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "public-utxo-outputs", required = false }]
+
+[[check]]
+name = "public-utxo-output-contexts"
+projection = "public-utxo-outputs"
+subjects = ["native-public-utxo-outputs", "krs-public-utxo-outputs"]

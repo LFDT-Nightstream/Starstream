@@ -1,0 +1,54 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "assignment-before-warning"
+text = "compile"
+inputs = { entry_path = "assignment-before-warning.star", source = { "$file" = "fixtures/assignment-before-warning.star" } }
+
+[[program]]
+id = "initializer-before-warning"
+text = "compile"
+inputs = { entry_path = "initializer-before-warning.star", source = { "$file" = "fixtures/initializer-before-warning.star" } }
+
+[[program]]
+id = "warning-before-initializer"
+text = "compile"
+inputs = { entry_path = "warning-before-initializer.star", source = { "$file" = "fixtures/warning-before-initializer.star" } }
+
+[[program]]
+id = "private-method-parameter"
+text = "compile"
+inputs = { entry_path = "private-method-parameter.star", source = { "$file" = "warnings/fixtures/private-method-parameter.star" } }
+
+[[projection]]
+name = "public-local-warnings-and-errors"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-public-local-warning-order"
+command = ["bun", "../../disclosure-warnings/observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "public-local-warnings-and-errors", required = false }]
+
+[[implementation]]
+name = "native-public-local-warning-order"
+command = ["bun", "../../disclosure-warnings/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "public-local-warnings-and-errors", required = false }]
+
+[[check]]
+name = "public-local-warning-order-matches-native"
+projection = "public-local-warnings-and-errors"
+subjects = ["krs-public-local-warning-order", "native-public-local-warning-order"]
+required = true

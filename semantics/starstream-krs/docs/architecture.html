@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starstream and KRS · Architecture map</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f6f5ef; --white: #fffefa; --ink: #1e2927; --muted: #52625d;
+    --line: #d8ded4; --dark: #18342c; --green: #226847; --wash: #e2f0e1;
+    --sand: #f7ebcb; --ochre: #705015; --bluewash: #e8edf2; --blue: #384f64;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 system-ui, sans-serif; }
+  a { color: var(--green); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, select:focus-visible, pre:focus-visible { outline: 3px solid #33856a; outline-offset: 4px; }
+  .wrap { width: min(1160px, calc(100% - 48px)); margin: auto; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { color: var(--dark); font-weight: 750; text-decoration: none; }
+  nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  nav a { font-size: .84rem; color: var(--muted); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  .hero { padding: 48px 0 27px; max-width: 820px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { max-width: 740px; font-size: clamp(2.35rem, 6vw, 4.35rem); line-height: 1.02; letter-spacing: -.064em; color: var(--dark); }
+  .hero p { margin-top: 16px; max-width: 710px; font-size: clamp(1rem, 2.1vw, 1.16rem); color: var(--muted); }
+  .baseline { margin-top: 17px; font: .77rem/1.5 ui-monospace, monospace; color: var(--muted); }
+  .diagram { margin-top: 38px; border: 1px solid var(--line); background: var(--white); border-radius: 20px; overflow: hidden; }
+  h2 { font-size: clamp(1.45rem, 3vw, 2.2rem); letter-spacing: -.045em; line-height: 1.15; color: var(--dark); }
+  .map-heading { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; justify-content: space-between; padding: 20px 24px 8px; }
+  .map-heading h2 { margin: 0 0 5px; }
+  .map-heading p, .map-inspector p { font-size: .89rem; color: var(--muted); }
+  .map-controls { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; }
+  .map-controls button, #map-reset { cursor: pointer; background: none; border: 0; padding: 6px 11px; border-radius: 7px; color: var(--muted); font: inherit; font-size: .8rem; }
+  .map-controls button[aria-pressed="true"], #map-reset:hover { background: var(--wash); color: var(--dark); }
+  .map-key { display: flex; flex-wrap: wrap; gap: 5px 20px; list-style: none; padding: 0 24px 13px; margin: 0; color: var(--muted); font-size: .78rem; }
+  .map-key li { display: flex; align-items: center; gap: 6px; }
+  .map-key span { display: inline-block; width: 20px; border-top: 2px solid; }
+  .map-key .line-native { color: #3e626f; }
+  .map-key .line-krs { color: #2c7453; }
+  .map-key .line-fixture { color: #956329; border-top-style: dashed; }
+  .map-key .line-open { color: #866a91; border-top-style: dashed; }
+  .map-scroll { overflow-x: auto; border-block: 1px solid var(--line); background: #f0f3ec; }
+  .map-scroll:focus-visible { outline: 3px solid #33856a; outline-offset: -3px; }
+  .map-grid { min-width: 950px; position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, 104px); gap: 51px 68px; padding: 42px 42px 32px; }
+  .map-grid canvas { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; z-index: 1; }
+  .map-lane { position: relative; z-index: 2; grid-column: 1 / -1; align-self: start; transform: translateY(-23px); justify-self: start; color: var(--muted); font-size: .71rem; pointer-events: none; }
+  .map-node { z-index: 2; min-width: 0; position: relative; cursor: pointer; text-align: left; align-self: stretch; padding: 10px 11px; background: var(--white); border: 1px solid #c6d0c4; border-radius: 11px; font: inherit; color: var(--ink); }
+  .map-node strong, .map-node small { display: block; }
+  .map-node strong { font-size: .93rem; color: var(--dark); line-height: 1.22; }
+  .map-node small { margin-top: 4px; color: var(--muted); font: .69rem/1.36 ui-monospace, monospace; overflow-wrap: anywhere; }
+  .map-node .tag { font-size: .68rem; margin-top: 6px; }
+  .map-node:hover, .map-node[aria-pressed="true"] { border-color: var(--green); background: #fbfff8; }
+  .map-node[aria-pressed="true"] { box-shadow: 0 0 0 2px #33856a; }
+  .map-node.is-muted { opacity: .56; }
+  .map-node.is-muted:focus-visible, .map-node.is-muted:hover { opacity: 1; }
+  .map-inspector { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 10px 19px; align-items: start; padding: 15px 24px 19px; }
+  .map-inspector h3 { color: var(--dark); font-size: .95rem; margin-bottom: 3px; }
+  .map-inspector .refs { margin-top: 7px; }
+  .map-connections ul { margin: 0; padding-left: 18px; font-size: .82rem; }
+  .map-connections li + li { margin-top: 4px; }
+  .map-noscript { padding: 10px 20px; }
+  @media (max-width: 740px) {
+    .map-inspector { grid-template-columns: 1fr; }
+    #map-reset { justify-self: start; padding-left: 0; }
+  }
+  .lower { margin: 38px 0 0; }
+  .section-head { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 13px; }
+  .section-head p { color: var(--muted); margin-top: 6px; }
+  .filter { display: inline-flex; align-items: center; gap: 8px; font-size: .83rem; color: var(--muted); }
+  select { color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; }
+  [hidden] { display: none !important; }
+  .matrix { display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: minmax(125px, .7fr) 1.05fr 1.4fr; gap: 20px; padding: 16px 18px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 14px; }
+  .row:target { border-color: #4d8d66; box-shadow: 0 0 0 3px #e1eddc; }
+  .row h3 { color: var(--dark); letter-spacing: -.022em; line-height: 1.2; font-size: 1.07rem; }
+  .row p { font-size: .9rem; }
+  .row p + p { margin-top: 6px; }
+  .tag { display: inline-block; border-radius: 5px; padding: 2px 6px; margin-top: 8px; font-size: .72rem; line-height: 1.35; font-weight: 680; }
+  .source { background: var(--wash); color: var(--green); }
+  .image { background: var(--sand); color: var(--ochre); }
+  .boundary { background: var(--bluewash); color: var(--blue); }
+  .refs { color: var(--muted); font-size: .78rem !important; }
+  .refs a { margin-right: 8px; }
+  .scope { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 13px; }
+  .scope article { padding: 16px 18px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+  .scope h3 { color: var(--dark); font-size: .98rem; margin-bottom: 7px; }
+  .scope p { color: var(--muted); font-size: .88rem; }
+  .proposal-intro { color: var(--muted); max-width: 77ch; margin: 8px 0 17px; }
+  .proposal-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .panel { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 17px 18px; }
+  .panel h3 { color: var(--dark); margin-bottom: 6px; font-size: 1.08rem; }
+  .panel p { font-size: .9rem; }
+  .panel p + p, .panel pre + p { margin-top: 9px; }
+  .panel dt { color: var(--dark); font-size: .9rem; }
+  .panel dd { margin: 3px 0 12px; color: var(--muted); font-size: .88rem; }
+  .panel ol, .panel ul { margin: 9px 0 0; padding-left: 22px; font-size: .9rem; }
+  .panel li + li { margin-top: 6px; }
+  .stack { display: grid; gap: 14px; min-width: 0; }
+  pre { margin: 10px 0 0; padding: 12px; overflow: auto; color: var(--dark); background: #edf3ec; border-radius: 8px; font: .79rem/1.58 ui-monospace, monospace; tab-size: 2; }
+  :not(pre) > code { font-size: .86em; overflow-wrap: anywhere; }
+  .tree pre { margin-top: 8px; }
+  .tree-note { color: var(--muted); }
+  .configurations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .configurations .panel { height: 100%; }
+  .configuration-note { margin-top: 13px; }
+  .walkthrough { margin-top: 13px; }
+  .package-lane + .package-lane { margin-top: 16px; }
+  .package-lane h3 { margin-bottom: 0; font-size: .92rem; }
+  .package-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr) minmax(85px, .65fr)) minmax(0, 1fr); align-items: stretch; margin-top: 12px; }
+  .package-flow + p { margin-top: 10px; }
+  .package-step, .package-edge { padding: 10px; }
+  .package-step { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
+  .package-step a { font-weight: 720; }
+  .package-step small, .package-edge small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+  .package-edge { display: grid; place-content: center; text-align: center; }
+  .package-edge span { color: var(--green); font-size: 1.4rem; line-height: 1.15; }
+  .package-edge span::before { content: "→"; }
+  .package-native .package-step { background: var(--bluewash); }
+  .package-native .package-step a, .package-native .package-edge span { color: var(--blue); }
+  .package-joins { margin: 16px 0 10px; border-collapse: collapse; width: 100%; font-size: .87rem; }
+  .package-joins caption { margin-bottom: 5px; text-align: left; color: var(--dark); font-weight: 700; }
+  .package-joins th, .package-joins td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .package-joins th { color: var(--dark); }
+  .package-joins thead { background: var(--wash); }
+  .table-wrap { overflow-x: auto; }
+  .tag.parked { background: #eee8fa; color: #563781; }
+  footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 7px 19px; padding: 20px 0 30px; margin-top: 35px; font-size: .82rem; }
+  @media(max-width: 740px) {
+    .wrap { width: calc(100% - 28px); }
+    .hero { padding-top: 35px; }
+    .row { grid-template-columns: 1fr; gap: 10px; }
+    .scope, .proposal-grid, .configurations { grid-template-columns: 1fr; }
+    .package-flow { grid-template-columns: 1fr; }
+    .package-edge { place-content: initial; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .package-edge span::before { content: "↓"; }
+    .package-joins th, .package-joins td { padding-inline: 5px; overflow-wrap: anywhere; }
+  }
+  .flow-group th { background: #e8f0f0; text-align: left; }
+  .flow-gallery { margin: 16px 0 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); overflow: hidden; }
+  .flow-controls { display: flex; flex-wrap: wrap; gap: 6px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  .flow-controls a { padding: 5px 9px; border-radius: 6px; font-size: .81rem; font-weight: 650; text-decoration: none; color: var(--muted); }
+  .flow-controls a:hover, .flow-controls a[aria-current] { color: var(--dark); background: var(--wash); }
+  .flow-view { padding: 16px; scroll-margin-top: 12px; }
+  .flow-view h3 { color: var(--dark); font-size: 1.05rem; margin-bottom: 5px; }
+  .flow-view p { font-size: .87rem; color: var(--muted); max-width: 105ch; }
+  .flow-scroll { margin: 12px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: #f1f4ee; }
+  .flow-scroll:focus-visible { outline: 3px solid #33856a; outline-offset: 2px; }
+  .flow-board { position: relative; isolation: isolate; display: grid; min-width: calc(90px + var(--flow-columns) * 145px); grid-template-columns: repeat(var(--flow-columns), minmax(0, 1fr)); grid-template-rows: repeat(var(--flow-rows), minmax(62px, auto)); gap: 13px 30px; align-items: center; padding: 17px; }
+  .flow-board canvas { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .flow-step { z-index: 1; padding: 8px 9px; border: 1px solid #bbcad1; border-left-width: 3px; border-radius: 8px; background: var(--bluewash); color: var(--blue); line-height: 1.3; }
+  .flow-step strong, .flow-step small { display: block; overflow-wrap: anywhere; }
+  .flow-step strong { font-size: .82rem; }
+  .flow-step small { margin-top: 4px; font-size: .72rem; color: var(--muted); }
+  .flow-step[data-flow-kind="input"] { background: var(--sand); border-color: #c9ad68; color: var(--ochre); }
+  .flow-step[data-flow-kind="krs"] { background: var(--wash); border-color: #88ad99; color: var(--dark); }
+  .flow-step[data-flow-kind="model"] { background: #eee8f3; border-color: #b7a1c4; color: #573769; }
+  .flow-step[data-flow-kind="saved"] { background: var(--white); border-style: dashed; border-color: #9ba9a3; color: var(--dark); }
+  .flow-step[data-flow-kind="check"] { color: #fffefa; background: var(--dark); border-color: var(--dark); }
+  .flow-step[data-flow-kind="check"] small { color: #d9eee2; }
+  .flow-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; }
+  .flow-details { margin-top: 13px; }
+  .flow-details > summary { cursor: pointer; color: var(--dark); font-weight: 700; }
+  .flow-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .flow-index { margin-top: 1rem; }
+  .flow-index summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+  .flow-index details { margin-top: .55rem; }
+  .flow-index ul { columns: 2 19rem; overflow-wrap: anywhere; padding-left: 1.5rem; }
+  .flow-index li { break-inside: avoid; }
+  @media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: white; }
+    .wrap { width: 100%; }
+    header, .filter { display: none !important; }
+    .row[hidden] { display: grid !important; }
+    .flow-controls { display: none !important; }
+    .flow-board { min-width: 0; }
+    .row, .diagram, .panel { break-inside: avoid; }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">Starstream / KRS</a>
+    <nav aria-label="On this page">
+      <a href="#review">Current and remaining</a><a href="#package-order">Package order</a><a href="#map">Transaction graph</a><a href="#layout">File tree</a><a href="#composition">Transaction example</a><a href="#test-flows">Test flows</a><a href="#traces">Traces and refinement</a><a href="#editor-tooling">Editor tooling</a><a href="#comparison">Current coverage</a><a href="progress.html">Package progress</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <h1>How Starstream fits together</h1>
+    <p>The client runs a coordination script against ledger inputs to build a transaction. The ledger applies the submitted transaction. The pages below show how the live KRS configurations split those responsibilities, where adapters connect them, and where native evidence is still required.</p>
+    <div class="baseline"><a href="semantics-roadmap.toml">Parity target</a> Starstream 87d5d7a · k-rust 69d19e5 · <a href="native-baseline.toml">Native revision audit</a> branch 9a13dc8 · earlier evidence 80e891c</div>
+  </div>
+
+  <section class="lower" id="review" aria-labelledby="review-heading">
+    <h2 id="review-heading">Current architecture and remaining work</h2>
+    <p class="proposal-intro">The main source-to-guest pipeline and the separate ledger and interleaving packages are in place. Their coverage is partial. The remaining work is to verify more language behavior, finish specific handoffs, and obtain the pending native proof evidence. <a href="progress.html#verification-heading">Verification gates</a></p>
+    <div class="panel table-wrap">
+      <table class="package-joins">
+        <caption>What runs today and what is still open</caption>
+        <thead><tr><th scope="col">Boundary</th><th scope="col">Running in the repository</th><th scope="col">Remaining scope</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#source-to-ast">Source and imports</a></th><td><code>syntax:parse</code> produces a source AST. The Bun loader resolves filesystem edges and builds the source module graph.</td><td>Finish grammar coverage and propagate native-comparable byte ranges through the typed parser API.</td></tr>
+          <tr><th scope="row"><a href="#ast-to-typed-ast">Static checking</a></th><td><code>typecheck:graph</code> checks source and import declarations and emits the shared <code>TypedModuleGraph</code> or diagnostic state. <code>typed-ast</code> owns these terms. Constructor <code>yield</code> carries resolved ABI identities. Checked sums retain their Option, Result, or user variant representation.</td><td>Finish visibility, resource capabilities, and exact diagnostics. Refresh comparisons that consume the changed sum terms. Overlapping implemented method names still need a decision at the execution boundary.</td></tr>
+          <tr><th scope="row"><a href="#dynamic-mode">Guest interpretation</a></th><td><code>interpret:run</code> executes checked source with its own image and continuations. It models nested calls, effects, UTXO and token transitions, and typed host requests. <code>interpret:guest</code> supplies the same rules to the integration configuration.</td><td>Resolve mutable handler captures and broaden host re-entry, resource and ABI behavior. General imported binary execution is open.</td></tr>
+          <tr><th scope="row"><a href="#ledger-mode">Ledger host and persistence</a></th><td>The sibling Starstream ledger package models read, client assembly and submit, with funding, publication, and shared account, block and live-output state. Integration composes those stages with guest execution in selected cases. Cardano supplies its own WIT signatures and host observations.</td><td>Expand persistence and admission comparisons, finish the ledger proof boundary, and resolve native token persistence where the interface exposes it.</td></tr>
+          <tr><th scope="row"><a href="#traces">Replay and proving</a></th><td>The guest records logical per-instance events. Integration projects selected histories to the existing interleaver. The sibling KRS package independently models selected UTXO and token replay checkpoints. Pinned Quint independently checks logical traces and altered actions.</td><td>Finish replay invariants and ownership transitions, including attached-token detachment. Native circuit claims and release proof receipts require their own evidence.</td></tr>
+          <tr><th scope="row"><a href="#wasm-mode">Wasm emission</a></th><td><code>emit-wasm:core</code> produces typed modules using <code>wasm-krs:core-syntax</code>. Direct Wasm KRS execution and serialized Bun execution each matched native Wasmtime and the KRS interpreter for addition, conditionals and scalar locals. <a href="#flow-interpreter-emitter">Execution comparisons</a></td><td>Extend Core coverage and review the upstream Starstream extension facet for component packaging.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <article class="panel configuration-note" id="adapter-boundary">
+      <h3>What the code outside the KRS rules does</h3>
+      <dl>
+        <dt><strong>Host and composition adapters</strong></dt>
+        <dd>Bun reads files, supplies WIT catalogs, invokes definitions, and translates artifacts between workspaces. The adapter converts prepared snapshots to guest inputs and reports handle-to-input bindings. The KRS ledger client uses those bindings to assign output lineage and assemble the transaction.</dd>
+        <dt><strong>Comparison and projection code</strong></dt>
+        <dd>Bun and Rust observers choose comparable AST, diagnostic, guest, or transaction fields and bind them to original inputs. Logical interleaving projection, trace commitment encoding, and the exact Score source-companion link live here. Each is evidence for its stated boundary. Moving an adapter’s decisions into the specification or proving their correspondence would require a separate change.</dd>
+        <dt><strong>Native references</strong></dt>
+        <dd>The pinned compiler, Wasmtime, native ledger, and Quint supply independent observations. Some assertions have only native snapshots or harness receipts, such as physical Wasm traces and rendered diagnostic labels. The progress page records their evidence separately from an independent KRS comparison.</dd>
+        <dt><strong>Compatibility flows</strong></dt>
+        <dd><code>starstream-krs:main</code> and <code>starstream-krs:check</code>, both under <code>integration/</code>, still have a direct source-to-image path. They retain historical coverage while cases move to the source AST, checked graph and reusable guest. The progress table distinguishes these cases from canonical stage agreement.</dd>
+      </dl>
+      <p class="refs"><a href="../integration/kink/handoffs/README.md">Composition and observer contracts</a><a href="../integration/kink/ledger-external-score/linked-dispatch/README.md">Exact Score source-companion comparison</a><a href="../typecheck/kink/upstream/checked-facts/enum-inputs/README.md">Exact enum checked-artifact comparison</a><a href="kink-upstream-migration.toml">Assertion inventory</a></p>
+    </article>
+  </section>
+
+  <section class="lower" id="package-order" aria-labelledby="package-order-heading">
+    <h2 id="package-order-heading">Package dependencies and build order</h2>
+    <p class="proposal-intro">The two paths use the same original source fixtures where applicable. The arrows name the artifacts passed between stages. KINK compares selected observations from both paths. <a href="progress.html">Current package status</a></p>
+    <article class="panel">
+      <div class="package-lane">
+        <h3>KRS path</h3>
+        <div class="package-flow">
+          <div class="package-step"><a href="#source-to-ast">syntax</a><small>KRS parses each file. A Bun adapter loads the graph.</small></div>
+          <div class="package-edge"><small>Source module graph</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="#ast-to-typed-ast">typecheck</a><small>Resolve names, types and capabilities</small></div>
+          <div class="package-edge"><small><code>TypedModuleGraph</code></small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../interpret/run.ts">interpret</a><small>Run the selected coordination export</small></div>
+          <div class="package-edge"><small>Outcome, resource changes and instance events</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../integration/kink/handoffs/observe-krs-transaction.ts">integration</a><small>Compose the guest and ledger client. Project replay observations.</small></div>
+        </div>
+      </div>
+      <div class="package-lane package-native">
+        <h3>Native reference path</h3>
+        <div class="package-flow">
+          <div class="package-step"><a href="../../../starstream-compiler/">starstream-compiler</a><small>Parse and load modules</small></div>
+          <div class="package-edge"><small>Native module graph</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../../../starstream-compiler/">starstream-compiler</a><small>Type-check the module graph</small></div>
+          <div class="package-edge"><small><code>starstream-to-wasm</code> builds linked components</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../../../starstream-runtime/">starstream-runtime / Wasmtime</a><small>Execute the component export</small></div>
+          <div class="package-edge"><small>Outputs, events and trace capture</small><span aria-hidden="true"></span></div>
+          <div class="package-step"><a href="../integration/kink/handoffs/native-ledger-oracle/src/transaction_handoff.rs">Native ledger observer</a><small>Capture the client transaction and available replay statement</small></div>
+        </div>
+      </div>
+      <table class="package-joins">
+        <caption>Shared definitions and inputs to the KRS path</caption>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Consumer</th><th scope="col">Why it depends on it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="../syntax/Cargo.toml">syntax:ast</a></th><td><code>typed-ast</code>, <code>typecheck</code>, <code>interpret</code></td><td>Exports the source AST vocabulary and shared terms such as primitive types and integer widths. The <code>parse</code> facet uses that vocabulary to produce a tree from text.</td></tr>
+          <tr><th scope="row"><a href="../typed-ast/Cargo.toml">typed-ast:terms</a></th><td><code>typecheck</code>, <code>interpret</code>, <code>emit-wasm</code></td><td>Defines the checked vocabulary. The checker publishes it, the guest executes it, and the emitter consumes the selected contract.</td></tr>
+          <tr><th scope="row"><a href="../../../wasm-krs/README.md">wasm-krs:core-syntax</a></th><td><code>emit-wasm:core</code></td><td>Supplies the module and instruction terms for the output. The full Wasm execution configuration remains a separate runnable definition.</td></tr>
+          <tr><th scope="row"><a href="../../cardano-ledger-krs/README.md">cardano-ledger-krs</a></th><td>Cardano checker and guest cases</td><td>Supplies WIT signatures for resolving imports and fixture replies for typed host calls.</td></tr>
+          <tr><th scope="row"><a href="../../starstream-ledger-krs/README.md">starstream-ledger-krs</a></th><td>Integration transaction fixture</td><td><code>client</code> prepares ordered input snapshots before invocation and assembles outputs with input lineage after return. <code>submit</code> has its own corpus.</td></tr>
+          <tr><th scope="row"><a href="../../starstream-interleaving-krs/README.md">starstream-interleaving-krs</a></th><td>Integration replay comparison</td><td>The integration adapter passes a verifier checkpoint and a declared statement. The interleaving configuration applies the token getter using its output cursor and live ownership relation. Quint supplies the reference transition.</td></tr>
+          <tr><th scope="row"><a href="../integration/kink/fixture-input/Cargo.toml">integration fixture-input</a></th><td>KINK comparison adapters</td><td>Gives the KRS and native observers the same files, entry and fixture values. This is test transport.</td></tr>
+        </tbody>
+      </table>
+      <p>The <a href="#composition">two-UTXO fixture</a> exercises nested coordination calls, surviving output lineage and a trap path. A rejected source stops at checking. A mismatched input resource stops before guest entry.</p>
+    </article>
+    <article class="panel configuration-note" id="source-to-ast" aria-labelledby="source-to-ast-heading">
+      <h3 id="source-to-ast-heading">How source text becomes an AST</h3>
+      <div class="package-flow">
+        <div class="package-step"><strong><code>.star</code> text</strong><small>A single file</small></div>
+        <div class="package-edge"><small>KRS grammar and precedence</small><span aria-hidden="true"></span></div>
+        <div class="package-step"><a href="../syntax/src/parse.rs"><code>SourceFile</code></a><small>Parsed declarations and optional shebang</small></div>
+        <div class="package-edge"><small>KRS <code>ProgramOf</code> equations</small><span aria-hidden="true"></span></div>
+        <div class="package-step"><a href="../syntax/src/lib.rs"><code>SourceProgram</code></a><small>Source AST for one module</small></div>
+        <div class="package-edge"><small>Bun module loader</small><span aria-hidden="true"></span></div>
+        <div class="package-step"><a href="../syntax/src/module_graph.rs"><code>SourceModuleGraph</code></a><small>ASTs, module IDs, import paths and entries</small></div>
+      </div>
+      <p>The grammar is the text-to-tree mapping. The declaration <code>#[k::syntax("{lhs} + {rhs}")]</code> attaches that spelling to the <code>Add</code> constructor. In <code>1 + 2 * 3</code>, the precedence declaration tells the KRS parser to build <code>Add(1, Multiply(2, 3))</code>. The <code>ProgramOf</code> equations normalize the file wrapper and declaration list. The Bun loader calls that parser and adds filesystem edges around the resulting ASTs.</p>
+      <p>Keep the grammar and tree vocabulary together and give the source AST its own test boundary. Preserve source distinctions the checker or diagnostics use. Make substantive normalization explicit as it arises, with its own tests. The current terms preserve grouping and module identity. Per-node byte spans through the typed parser API remain open.</p>
+      <p class="refs"><a href="../syntax/run.ts">Parser entry point</a><a href="../syntax/kink/handoffs/ast/FLOW.toml">KINK AST comparison</a><a href="krs-typed-source-origins.md">Source locations</a></p>
+    </article>
+    <article class="panel configuration-note" id="ast-to-typed-ast" aria-labelledby="ast-to-typed-ast-heading">
+      <h3 id="ast-to-typed-ast-heading">How the source AST becomes a typed AST</h3>
+      <p><code>syntax/</code> owns the grammar and the source AST. KRS rules and equations in <code>typecheck/</code> implement the transformation. <code>typed-ast/</code> defines the output terms. The graph checker links imports and builds scopes, resolves names and solves type constraints, then publishes each checked body. A successful graph check returns a <code>TypedModuleGraph</code>. A rejected check returns diagnostics.</p>
+      <pre><code>Source AST          MethodCall(receiver: t, name: attach, arguments: [send_to])
+                       ↓ typecheck resolves Token.attach and its Utxo parameter
+Checked expression  MethodCall(receiver: argument 1 of type Token,
+                      callee: TokenOperation(Attach),
+                      arguments: [ResourceUpcast(local 0, to: Utxo)],
+                      result: Unit)</code></pre>
+      <p>Here <code>send_to</code> has concrete type <code>PayToPublicKey</code>. The checker records the conversion to the generic <code>Utxo</code> type required by <code>attach</code>. For <code>t.attach(true)</code>, it reports an argument-type error. The interpreter starts with the resolved target and checked argument types.</p>
+      <p>The loader stores a binary import’s workspace-relative module ID and raw bytes. The checker adapter decodes WIT signatures from the bytes. Checked calls and typed host requests refer to that binary module and a selected export. The original hash-preimage fixture exercises this path. A published ledger component is separately identified by its digest.</p>
+      <p class="refs"><a href="../typecheck/src/module_graph.rs">Graph checking rules</a><a href="../typecheck/src/artifact.rs">Checked expression construction</a><a href="../typed-ast/src/lib.rs">Typed terms</a><a href="../typecheck/kink/handoffs/FLOW.toml">KINK checked graph comparison</a><a href="../interpret/kink/host/hash-preimage/README.md">Hash-preimage corpus</a></p>
+    </article>
+    <article class="panel configuration-note">
+      <h3>Implementation order for each feature</h3>
+      <ol>
+        <li><strong>Define the terms.</strong> Agree on the source AST owned by <code>syntax</code> and the resolved terms owned by <code>typed-ast</code>. Reuse the existing terms when they already express the feature.</li>
+        <li><strong>Build the stages in parallel.</strong> The parser takes <code>.star</code> files, the checker can take AST fixtures, and the guest can take checked fixtures. Ledger client, Cardano host, and replay tests can use their own boundary inputs.</li>
+        <li><strong>Verify the joins in order.</strong> Run the original source through syntax, checking and execution. Where the feature crosses a host or ledger boundary, also compare the guest requests, transaction fields and replay observations it affects.</li>
+      </ol>
+      <p>The <a href="../integration/kink/signer-binding/README.md">signer fixture</a> joins these stages on the full native source. The checker resolves the imported public-key record. The interpreter saves it in a UTXO and restores it on spend. Integration derives the signer from the guest’s host call and checks the same signer in ledger assembly and replay.</p>
+      <p>The <code>emit-wasm</code> rewrite builds on the checked graph and the shared Wasm terms. The native reference path uses <code>starstream-to-wasm</code>.</p>
+    </article>
+  </section>
+
+  <section class="diagram" id="map" aria-labelledby="native-title">
+    <div class="map-heading">
+      <div>
+        <h2 id="native-title">Native transaction path and KRS configurations</h2>
+        <p>Select a concept to follow its inputs, outputs, and current KRS counterpart. <a href="#package-order">See the package build order</a>.</p>
+      </div>
+      <div class="map-controls" role="group" aria-label="Visible graph connections">
+        <button type="button" data-layer="all" aria-pressed="true">Both</button>
+        <button type="button" data-layer="native" aria-pressed="false">Native</button>
+        <button type="button" data-layer="krs" aria-pressed="false">KRS</button>
+      </div>
+    </div>
+    <ul class="map-key" aria-label="Connection legend">
+      <li><span class="line-native"></span>Native interaction</li>
+      <li><span class="line-krs"></span>KRS artifact or rule connection</li>
+      <li><span class="line-fixture"></span>Adapter, fixture or parked prototype</li>
+    </ul>
+
+    <div class="map-scroll" tabindex="0" aria-label="Architecture graph, horizontally scrollable on narrow screens">
+      <div class="map-grid" id="concept-graph">
+        <canvas aria-hidden="true"></canvas>
+        <span class="map-lane" style="grid-row: 1">Source and backends</span>
+        <span class="map-lane" style="grid-row: 2">Transaction execution</span>
+        <span class="map-lane" style="grid-row: 3">Resources and submission</span>
+        <span class="map-lane" style="grid-row: 4">Fixtures and verification</span>
+
+        <button type="button" class="map-node" data-concept="syntax" style="grid-area:1 / 1" aria-pressed="false"><strong>Source parser</strong><small>syntax:parse</small><span class="tag source">Source AST</span></button>
+        <button type="button" class="map-node" data-concept="checker" style="grid-area:1 / 2" aria-pressed="false"><strong>Static checker</strong><small>typecheck:graph</small><span class="tag source">Partial source coverage</span></button>
+        <button type="button" class="map-node" data-concept="typed" style="grid-area:1 / 3" aria-pressed="false"><strong>Typed module graph</strong><small>typed-ast:terms</small><span class="tag source">Shared artifact</span></button>
+        <button type="button" class="map-node" data-concept="wasm" style="grid-area:1 / 4" aria-pressed="false"><strong>Wasm emission</strong><small>emit-wasm:emit</small><span class="tag source">Rewrite in progress</span></button>
+
+        <button type="button" class="map-node" data-concept="ledger" style="grid-area:2 / 1" aria-pressed="false"><strong>Ledger state</strong><small>starstream-ledger-krs</small><span class="tag image">Decoded state rules</span></button>
+        <button type="button" class="map-node" data-concept="client" style="grid-area:2 / 2" aria-pressed="false"><strong>Client / transaction host</strong><small>starstream-ledger-krs:client</small><span class="tag image">Composed fixture</span></button>
+        <button type="button" class="map-node" data-concept="script" style="grid-area:2 / 3" aria-pressed="false"><strong>Coordination script</strong><small>interpret:run</small><span class="tag source">Partial source execution</span></button>
+        <button type="button" class="map-node" data-concept="runtime" style="grid-area:2 / 4" aria-pressed="false"><strong>Runtime / WIT</strong><small>interpret:guest / host.rs</small><span class="tag source">Partial host interface</span></button>
+
+        <button type="button" class="map-node" data-concept="submit" style="grid-area:3 / 1" aria-pressed="false"><strong>Transaction submission</strong><small>starstream-ledger-krs:submit</small><span class="tag image">Decoded inputs</span></button>
+        <button type="button" class="map-node" data-concept="effects" style="grid-area:3 / 2" aria-pressed="false"><strong>Effects and handlers</strong><small>interpret:guest / runtime</small><span class="tag source">Scoped handler rules</span></button>
+        <button type="button" class="map-node" data-concept="utxos" style="grid-area:3 / 3" aria-pressed="false"><strong>UTXO instances</strong><small>interpret / runtime / utxo.rs</small><span class="tag image">Source + fixture actions</span></button>
+        <button type="button" class="map-node" data-concept="tokens" style="grid-area:3 / 4" aria-pressed="false"><strong>Tokens</strong><small>interpret / runtime / token.rs</small><span class="tag source">Lifecycle and ownership</span></button>
+
+        <button type="button" class="map-node" data-concept="fixtures" style="grid-area:4 / 2" aria-pressed="false"><strong>Integration fixtures</strong><small>starstream-krs:typed-runtime</small><span class="tag image">Scripted actions</span></button>
+        <button type="button" class="map-node" data-concept="interleave" style="grid-area:4 / 4" aria-pressed="false"><strong>Interleaving &amp; proving</strong><small>Quint, circuit, and KRS replay</small><span class="tag image">Scoped replay checkpoints</span></button>
+      </div>
+    </div>
+    <noscript><p class="map-noscript">The interactive graph requires JavaScript. <a href="#comparison">Read the concept-by-concept comparison.</a></p></noscript>
+    <div class="map-inspector" id="map-inspector" aria-live="polite">
+      <div>
+        <h3 id="map-detail-title">The transaction crosses several boundaries</h3>
+        <p id="map-detail">The client loads inputs, invokes a coordination script, and submits the transaction it constructs. The runtime dispatches resource and host calls. The interleaving model observes the execution trace and transaction statement. In KRS, the guest and ledger run in separate configurations, with fixtures covering selected boundaries.</p>
+        <p class="refs" id="map-detail-refs"><a href="#comparison">Coverage by concept</a><a href="#configurations">Configuration shapes</a></p>
+      </div>
+      <div class="map-connections" id="map-connections" hidden>
+        <h3>Connections in this view</h3>
+        <ul id="map-connection-list"></ul>
+      </div>
+      <button type="button" id="map-reset" hidden>Clear selection</button>
+    </div>
+  </section>
+
+  <section class="lower" id="layout" aria-labelledby="layout-heading">
+    <h2 id="layout-heading">Current file tree and project boundaries</h2>
+    <div class="proposal-grid">
+      <article class="panel tree" id="current-layout">
+        <h3>Semantics folders today</h3>
+        <pre tabindex="0" aria-label="Current semantics folder tree"><code>semantics/
+├── starstream-krs/
+│   ├── syntax/
+│   │   ├── src/               KRS grammar, parser and source terms
+│   │   │   ├── utxo.rs, token.rs, abi.rs, effects.rs
+│   │   │   └── lib.rs          Shared declarations, expressions and bodies
+│   │   ├── module-graph.ts    Filesystem loading and import edges
+│   │   └── kink/              Parser and source-graph evidence
+│   ├── typed-ast/
+│   │   └── src/               Shared checked terms
+│   │       └── module_graph.rs, call.rs, utxo.rs, value_type.rs
+│   ├── typecheck/
+│   │   ├── src/               Graph, symbol, type, resource and effect rules
+│   │   │   └── module_graph.rs, utxo.rs, token.rs, effects.rs
+│   │   ├── kink/              Checked artifacts, negative cases and mutations
+│   │   └── diagnostics-kink/  Native diagnostics and stage comparisons
+│   ├── interpret/
+│   │   ├── src/               Guest, lowering, host and execution rules
+│   │   │   ├── guest.rs, host.rs, lower_graph.rs, lower_utxo.rs
+│   │   │   └── runtime/       utxo.rs, token.rs, effect.rs, snapshot.rs
+│   │   └── kink/              Checked inputs, returns, traps and traces
+│   ├── integration/
+│   │   ├── src/testing/       Fixture actions around the reusable guest
+│   │   ├── src/source/        Compatibility source-to-image elaboration
+│   │   └── kink/              Transport, adapters and cross-stage comparisons
+│   ├── emit-wasm/             Typed Wasm rewrite and earlier scalar evidence
+│   └── docs/                  Architecture, assertion inventory and progress
+├── starstream-ledger-krs/
+│   ├── src/                   Read, client, submit, funding, publication
+│   │   └── account.rs, block.rs, snapshot.rs, client.rs, submit.rs
+│   └── kink/                  Ledger-stage and native HTTP/RPC comparisons
+├── starstream-interleaving-krs/
+│   ├── src/                   UTXO scan, token attachment and token getter
+│   └── kink/                  Comparisons against native replay checkpoints
+└── cardano-ledger-krs/
+    ├── starstream-wit-bindings.json
+    └── kink/                  Typed interpreter and host rejection comparisons</code></pre>
+      </article>
+      <div class="stack">
+        <article class="panel tree">
+          <h3>Local package dependencies</h3>
+          <pre><code>typed-ast   imports syntax
+typecheck   imports syntax, typed-ast
+interpret   imports syntax, typed-ast
+integration imports syntax, typed-ast, typecheck, interpret
+emit-wasm   imports syntax, typed-ast · wasm-krs terms handoff in progress</code></pre>
+          <p>The interpreter imports the checked terms. The checker’s rules live in their own package. Across workspaces, ledger and replay compositions pass data through Bun adapters. The Cardano folder supplies an interface catalog and cases.</p>
+          <p class="refs"><a href="#package-order">Data flow and build order</a><a href="#adapter-boundary">Adapter responsibilities</a></p>
+        </article>
+        <article class="panel">
+          <h3>Projects alongside the semantics</h3>
+          <p><code>starstream-interleaving-spec/</code> contains the pinned Quint replay model. At the repository root, <code>wasm-krs/</code> owns Wasm syntax, elaboration, execution, and its KINK corpus. <code>starstream-compiler/</code>, <code>starstream-to-wasm/</code>, <code>starstream-runtime/</code>, and <code>starstream-ledger/</code> supply native references. <code>tree-sitter-starstream/</code> owns editor syntax.</p>
+          <p class="refs"><a href="../../../wasm-krs/README.md">Wasm semantics</a><a href="../../../starstream-interleaving-spec/README.md">Quint model</a><a href="#editor-tooling">Editor tooling</a><a href="#review">Remaining work by boundary</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower" id="representations" aria-labelledby="representations-heading">
+    <h2 id="representations-heading">Representations across phases</h2>
+    <p class="proposal-intro">Align with native Starstream at the level of language constructs and phase results. Each implementation can choose how to represent syntax lists, names, and administrative nodes.</p>
+    <div class="panel">
+      <pre><code>KRS .star source → SourceProgram → SourceModuleGraph → TypedModuleGraph → interpreter
+Future KRS backend input: checked graph → component + WIT
+Native reference: .star source → native AST and checked modules → component + WIT</code></pre>
+      <ol>
+        <li><strong>AST.</strong> KRS parser terms are the source AST. Use the native AST and the language spec to identify meaningful distinctions such as UTXO <code>main</code>, token <code>mint</code>, explicit <code>return</code>, and a block’s tail expression. Grammar-only structure can differ. Keep source origins where diagnostics and trace attribution need them. <a href="../../../starstream-types/src/ast.rs#L213">Native AST</a></li>
+        <li><strong>Typed AST.</strong> The checked tree retains resolved types, names, calls, and capabilities, including <code>yield</code>, <code>resume</code>, and <code>raise</code>. The interpreter consumes the graph. The emitter uses the same checked vocabulary. The native interpreter evaluates native typed blocks and expressions. <a href="../../../starstream-types/src/typed_ast.rs#L19">Native typed AST</a> · <a href="../../../starstream-interpreter/src/lib.rs#L35">Native interpreter</a></li>
+        <li><strong>Wasm output.</strong> The native backend lowers its checked modules to a component and interface. A <code>yield</code> requires continuation layout and a resume entry point. The native CFG view is for debugging. The KRS interpreter has its own private image and continuations. <a href="../../../starstream-to-wasm/src/lib.rs#L1546">Native Wasm lowering and graph debugging</a></li>
+      </ol>
+    </div>
+    <div class="scope" aria-label="Source and checked AST example">
+      <article>
+        <h3>Source AST</h3>
+        <p>The parser sees a parameter and two operands. The literal carries its source spelling or value. Exact byte origins need the parser provenance handoff.</p>
+        <pre><code>script fn run(x: u8) -&gt; u8 { x + 1 }
+
+Script(name = "run", parameters = [("x", "u8")],
+  result = "u8",
+  body = Add(Name("x"), IntegerLiteral(1)))</code></pre>
+      </article>
+      <article>
+        <h3>Checked AST · <code>TypedProgram</code></h3>
+        <p>This is one module’s typed AST. At workspace scale, the checker returns a TypedModuleGraph carrying typed modules and resolved imports. Entry selection and coordination export lookup use that checked graph.</p>
+        <pre><code>Script(id = Main.run, parameters = [(p0, U8)],
+  result = U8,
+  body = Add(Parameter(p0, U8), Literal(1, U8), U8))
+
+exports = { "run": Main.run }</code></pre>
+      </article>
+    </div>
+  </section>
+
+  <section class="lower" id="handoffs" aria-labelledby="handoffs-heading">
+    <h2 id="handoffs-heading">Stage outputs and rule groups</h2>
+    <p class="proposal-intro">A stage has a result another definition can consume or test on its own. A rule group supplies part of the behavior within a stage or a composed execution.</p>
+    <div class="scope">
+      <article><h3>Give every stage its own inputs</h3><p>The parser receives source text. The loader assigns module identities while building the graph. Checking receives that graph and dependency interfaces. Execution receives a checked graph, a selected entry, typed arguments, resource snapshots and a host. The future emitter boundary uses the checked graph and a compilation target.</p></article>
+      <article><h3>Project what each stage promises</h3><p>Use the KRS grammar to parse source. Give the parsing corpus an outcome and an AST view that preserves language constructs and values. For checking, compare outcomes, resolved types, bindings and capabilities. For execution, compare results, traps and effects. For Wasm output, compare ABI and executable behavior. Reuse the same .star corpus across the flows.</p></article>
+      <article><h3>Share rules for one operation</h3><p>Module resolution and type inference can share a checker configuration. Guest execution and request/reply handling compose through the interpreter’s host interface. Split out a new stage when its output is consumed independently, like the checked program used by both execution and code generation.</p></article>
+      <article><h3>Define the hand-off as a typed term</h3><p>Share the artifact’s sort and constructor identities across producer and consumer facets. A separate run can read an artifact cell from <code>krs run --output end</code> and feed its typed JSON to the next definition with <code>--input</code>. An end-to-end definition can compose the transitions in one run. Keep KINK’s comparison view separate from the artifact consumed by later stages.</p></article>
+    </div>
+  </section>
+
+  <section class="lower" id="composition" aria-labelledby="composition-heading">
+    <h2 id="composition-heading">Transactions across scripts, resources, and imports</h2>
+    <p class="proposal-intro">The composed KRS fixture links two contracts and a source helper, runs a root coordinator with two loaded UTXOs, and assembles a transaction. Native KINK snapshots and harness cases also cover a broader set of language and ledger behaviors.</p>
+    <div class="scope">
+      <article>
+        <h3>Imports determine how a target is linked</h3>
+        <p>The source loader records workspace-relative module IDs and import edges. The checker resolves the fixture’s named imports to local helpers and separately packaged coordination exports. Calls retain their typed arguments and result type in the checked expression. Native codegen also supports Wasm imports and binds WIT calls to the embedding. Typed source ranges in KRS require parser provenance transport.</p>
+        <p class="refs"><a href="../../../starstream-to-wasm/src/lib.rs#L163">Native graph codegen</a><a href="../typed-ast/src/module_graph.rs">Current typed graph</a><a href="../interpret/src/lower_graph.rs">Interpreter graph lowering</a></p>
+      </article>
+      <article>
+        <h3>One root invocation can run many scripts</h3>
+        <p>The ledger client selects one root coordination export. Each imported coordination call creates a fresh callee instance in the same execution. The two calls in the fixture share a script identity and have separate instance identities and traces. Ordinary helper calls use the guest’s call frames. The composed case covers the proving ABI’s scalar import slice. Native tests also exercise nested calls with effects.</p>
+        <p class="refs"><a href="../../../starstream-runtime/src/lib.rs#L1197">Native coordinator link</a><a href="../../../starstream-proving-runtime/tests/coordinator_calls.rs">Nested, repeated, and effect-handler calls</a><a href="../../../starstream-proving-runtime/src/coordinator_abi.rs#L426">Proving ABI import constraints</a></p>
+      </article>
+      <article>
+        <h3>The guest and ledger own different resource identities</h3>
+        <p>The <code>client</code> facet resolves ordered input references. The interpreter restores its own snapshots and binds each UTXO to a guest handle with storage, continuation and capabilities. On success the client assembles surviving outputs and events. The continuing output carries its index in the ledger input list. The decoded submission facet separately checks liveness and updates durable coroutine tips.</p>
+        <p class="refs"><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L187">Native transaction construction</a><a href="../interpret/src/runtime/utxo.rs">Guest UTXO rules</a><a href="../../starstream-ledger-krs/src/submit.rs">Decoded submission</a></p>
+      </article>
+      <article>
+        <h3>Wasm emission owns component metadata</h3>
+        <p>The native compiler puts encoded interface metadata in the core module’s <code>component-type</code> custom section. The final component also carries interface import and export annotations such as <code>external-id</code>, which the runtime uses for linking and the native harness uses to identify test exports. The parked scalar prototype used <code>wasm-tools</code> to package WAT and WIT. Current Cardano comparisons run native components and the typed KRS guest with the same host inputs. Component metadata and resource ABI remain separate layers. Artifact bytes matter where an import or published digest identifies them.</p>
+        <p class="refs"><a href="../../../starstream-to-wasm/src/lib.rs#L376">Native metadata encoding</a><a href="../../../starstream-to-wasm/src/lib.rs#L1588">Test export annotations</a><a href="../emit-wasm/build.ts">Scalar packaging</a><a href="../emit-wasm/kink/upstream/FLOW.toml">Native artifact snapshots</a></p>
+      </article>
+    </div>
+    <article class="panel configuration-note">
+      <h3>Composed fixture and pinned native observations</h3>
+      <p>Use one workspace with a root contract, a source helper, and a separately compiled callee contract. The root receives a scalar and two ledger UTXOs. It calls the same imported scalar coordinator twice, uses the returned values, and invokes the resource methods itself. One UTXO continues and the other retires. The guest reports both invocations and the ordered resource events. The client turns the surviving state into one output. Exercise the same handoffs again with a callee trap.</p>
+      <pre tabindex="0" aria-label="Transaction fixture handoffs"><code>Source workspace       root.star → helper.star
+                                 ↘ callee.star (separate contract)
+Checked workspace      module/declaration IDs + resolved imports
+                             ↓ select root entry and export
+Client invocation      root.run(seed, input A, input B)
+                       A → handle a, B → handle b
+Guest execution          ├─ callee.work(next(seed))       instance 1, returns
+                         ├─ update a
+                         ├─ callee.work(next(seed) + 1)   instance 2, returns
+                         └─ retire b
+Client outputs         inputs [A, B], output [continues input 0], ordered events
+Trace projection       root + both callee instances + UTXO lifecycle events</code></pre>
+      <p>The committed cases cover A surviving, B surviving, the second call trapping after a tentative update of A, and a rejected input export. The native compiler supplies source graphs, typed expressions and component interface evidence. Each backend runs the setup script to produce its own resource snapshots. KINK compares logical storage, capabilities and lineage, guest outcomes, and the order and values of imported calls.</p>
+      <p>The ledger observer supplies pinned transaction and trace snapshots for the selected cases. Native replay uses the captured commitments, including a negative check with one finalization step removed. Ledger submission and proof verification have their own boundaries.</p>
+      <p class="refs"><a href="../integration/kink/handoffs/FLOW.toml">Handoff cases and projections</a><a href="../integration/kink/handoffs/fixtures/root.star">Root contract</a><a href="../integration/kink/handoffs/native-ledger-oracle/src/transaction_handoff.rs">Pinned ledger observer</a></p>
+    </article>
+  </section>
+
+  <section class="lower" id="test-flows" aria-labelledby="test-flows-heading">
+    <h2 id="test-flows-heading">Test flows and comparison boundaries</h2>
+    <p class="proposal-intro">A flow fixes the source, inputs, or replay checkpoint and names the evidence it compares. KINK projections select observations such as a checked call target, a returned value, or a replay cursor. A snapshot checks a saved result. A peer check compares observations produced by two implementations.</p>
+    <div class="flow-gallery">
+      <nav class="flow-controls" aria-label="Comparison graphs">
+        <a data-flow-select href="#flow-interpreter-emitter">Typed Wasm</a>
+        <a data-flow-select href="#flow-source-checking">Source and checking</a>
+        <a data-flow-select href="#flow-guest-execution">Guest execution</a>
+        <a data-flow-select href="#flow-wasm-engines">Wasm engines</a>
+        <a data-flow-select href="#flow-ledger-comparison">Ledger</a>
+        <a data-flow-select href="#flow-quint">Trace replay</a>
+        <a data-flow-select href="#flow-replay-checkpoint">Replay rules</a>
+        <a data-flow-select href="#flow-native-snapshots">Snapshots and proofs</a>
+        <a data-flow-select href="#flow-rule-checks">Rule coverage</a>
+      </nav>
+      <article class="flow-view" id="flow-interpreter-emitter" data-flow-view aria-labelledby="flow-interpreter-emitter-title">
+        <h3 id="flow-interpreter-emitter-title">Interpreter, typed emitter, and native Wasmtime</h3>
+        <div class="flow-scroll" role="region" aria-label="Interpreter, typed emitter, and native Wasmtime diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:5; --flow-rows:4">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:2 / 1 / span 2"><strong>Same .star and call</strong><small>Entry, arguments, overflow mode</small></div>
+            <div class="flow-step" data-flow-step="checked" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2 / span 3"><strong>Checked module graph</strong><small>Parse and resolve the Starstream source</small></div>
+            <div class="flow-step" data-flow-step="lower" data-flow-kind="krs" data-flow-from="checked" style="grid-area:2 / 3 / span 2"><strong>emit-wasm:core</strong><small>Produces a typed Core Wasm module</small></div>
+            <div class="flow-step" data-flow-step="interpret" data-flow-kind="krs" data-flow-from="checked" style="grid-area:1 / 4"><strong>KRS interpreter</strong><small>Executes the checked graph</small></div>
+            <div class="flow-step" data-flow-step="wasm" data-flow-kind="krs" data-flow-from="lower" style="grid-area:2 / 4"><strong>wasm-krs:main</strong><small>Executes the typed terms directly</small></div>
+            <div class="flow-step" data-flow-step="bun" data-flow-kind="native" data-flow-from="lower" style="grid-area:3 / 4"><strong>Bun WebAssembly</strong><small>Serialize to bytes, then invoke</small></div>
+            <div class="flow-step" data-flow-step="compile" data-flow-kind="native" data-flow-from="input" style="grid-area:4 / 3"><strong>Native compiler</strong><small>Compiles the same .star</small></div>
+            <div class="flow-step" data-flow-step="wasmtime" data-flow-kind="native" data-flow-from="compile" style="grid-area:4 / 4"><strong>Wasmtime</strong><small>Invokes the native output</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="interpret wasm bun wasmtime" style="grid-area:1 / 5 / span 4"><strong>KINK pair checks</strong><small>Each emitted path vs both references</small></div>
+          </div>
+        </div>
+        <p>The required pairs compare each emitted path with the KRS interpreter and with native Wasmtime. Seven calls cover signed addition and overflow, value and Unit conditionals, radix literals with scalar locals, and a local following a parameter.</p>
+        <p class="flow-links"><a href="../emit-wasm/kink/typed-core/FLOW.toml">Addition</a><a href="../emit-wasm/kink/typed-conditionals/FLOW.toml">Conditionals</a><a href="../emit-wasm/kink/typed-locals/FLOW.toml">Locals</a><a href="../emit-wasm/kink/scalar-control/FLOW.toml">Earlier three-way component flow</a></p>
+      </article>
+      <article class="flow-view" id="flow-source-checking" data-flow-view aria-labelledby="flow-source-checking-title">
+        <h3 id="flow-source-checking-title">The same source through two frontends</h3>
+        <div class="flow-scroll" role="region" aria-label="The same source through two frontends diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:4; --flow-rows:3">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:2 / 1"><strong>Same source or workspace</strong><small>Exact files, entry, and imports</small></div>
+            <div class="flow-step" data-flow-step="grammar" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2"><strong>KRS parser and loader</strong><small>Source AST and module graph</small></div>
+            <div class="flow-step" data-flow-step="check" data-flow-kind="krs" data-flow-from="grammar" style="grid-area:1 / 3"><strong>KRS checker</strong><small>Checked terms or diagnostics</small></div>
+            <div class="flow-step" data-flow-step="parser" data-flow-kind="native" data-flow-from="input" style="grid-area:3 / 2"><strong>Native parser and loader</strong><small>Normalized AST and graph</small></div>
+            <div class="flow-step" data-flow-step="native" data-flow-kind="native" data-flow-from="parser" style="grid-area:3 / 3"><strong>Native checker</strong><small>Types or diagnostic observations</small></div>
+            <div class="flow-step" data-flow-step="source" data-flow-kind="check" data-flow-from="grammar parser" style="grid-area:2 / 3"><strong>KINK source views</strong><small>Acceptance, AST, module edges</small></div>
+            <div class="flow-step" data-flow-step="types" data-flow-kind="check" data-flow-from="check native" style="grid-area:2 / 4"><strong>KINK checked views</strong><small>Types, bindings, diagnostic codes</small></div>
+          </div>
+        </div>
+        <p>Source and checked comparisons have separate projections. For the original multifile errors, the ASTs and diagnostic families agree and exact label ranges remain open.</p>
+        <p class="flow-links"><a href="../syntax/kink/wasm-upstream/normalized/FLOW.toml">Source ASTs</a><a href="../typecheck/kink/upstream/checked-facts/FLOW.toml">Checked bodies</a><a href="../typecheck/diagnostics-kink/parity/FLOW.toml">Diagnostics</a></p>
+      </article>
+      <article class="flow-view" id="flow-guest-execution" data-flow-view aria-labelledby="flow-guest-execution-title">
+        <h3 id="flow-guest-execution-title">Guest behavior against the applicable native engine</h3>
+        <div class="flow-scroll" role="region" aria-label="Guest behavior against the applicable native engine diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:4; --flow-rows:3">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:2 / 1"><strong>Matched invocation</strong><small>Source or typed inputs, actions, host replies</small></div>
+            <div class="flow-step" data-flow-step="guest" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2"><strong>KRS guest</strong><small>Invokes the checked artifact</small></div>
+            <div class="flow-step" data-flow-step="walker" data-flow-kind="native" data-flow-from="input" style="grid-area:2 / 2"><strong>Native tree walker</strong><small>Selected interpreter unit cases</small></div>
+            <div class="flow-step" data-flow-step="compiler" data-flow-kind="native" data-flow-from="input" style="grid-area:3 / 2"><strong>Native compiler</strong><small>Original source to component</small></div>
+            <div class="flow-step" data-flow-step="wasmtime" data-flow-kind="native" data-flow-from="compiler" style="grid-area:3 / 3"><strong>Wasmtime and test host</strong><small>Invokes with matching actions</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="guest walker wasmtime" style="grid-area:1 / 4 / span 3"><strong>KINK guest views</strong><small>Return or trap, host calls, events, resources</small></div>
+          </div>
+        </div>
+        <p>The corpus selects the native engine appropriate to each assertion. Host cases fix the corresponding replies or failures on both sides.</p>
+        <p class="flow-links"><a href="../interpret/kink/native-interpreter/FLOW.toml">Tree-walker cases</a><a href="../interpret/kink/source-execution/FLOW.toml">Checked guest vs Wasmtime</a><a href="../../cardano-ledger-krs/kink/interpreter/FLOW.toml">Cardano host calls</a></p>
+      </article>
+      <article class="flow-view" id="flow-wasm-engines" data-flow-view aria-labelledby="flow-wasm-engines-title">
+        <h3 id="flow-wasm-engines-title">Standalone Wasm semantics and engines</h3>
+        <div class="flow-scroll" role="region" aria-label="Standalone Wasm semantics and engines diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:3; --flow-rows:3">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:2 / 1"><strong>Same WAST test</strong><small>Wasm module, actions and assertions</small></div>
+            <div class="flow-step" data-flow-step="model" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2"><strong>wasm-krs</strong><small>Parses and executes the Wasm script</small></div>
+            <div class="flow-step" data-flow-step="wasmtime" data-flow-kind="native" data-flow-from="input" style="grid-area:2 / 2"><strong>Wasmtime</strong><small>Runs the external comparator</small></div>
+            <div class="flow-step" data-flow-step="wabt" data-flow-kind="native" data-flow-from="input" style="grid-area:3 / 2"><strong>WABT</strong><small>Runs the external comparator</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="model wasmtime wabt" style="grid-area:1 / 3 / span 3"><strong>KINK triage views</strong><small>Wasm admission and invocation results</small></div>
+          </div>
+        </div>
+        <p>The three-peer WAST checks are currently configured for triage. The corpus also has standalone WAT parse and execution cases.</p>
+        <p class="flow-links"><a href="../../../wasm-krs/kink/FLOW.toml">Wasm comparator manifest</a></p>
+      </article>
+      <article class="flow-view" id="flow-ledger-comparison" data-flow-view aria-labelledby="flow-ledger-comparison-title">
+        <h3 id="flow-ledger-comparison-title">One fixture through the KRS and native transaction paths</h3>
+        <div class="flow-scroll" role="region" aria-label="One fixture through the KRS and native transaction paths diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:5; --flow-rows:2">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:1 / 1 / span 2"><strong>Same transaction fixture</strong><small>Selected source, inputs, and invocation</small></div>
+            <div class="flow-step" data-flow-step="krs-prep" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2"><strong>Ledger KRS client</strong><small>Prepare ordered inputs</small></div>
+            <div class="flow-step" data-flow-step="krs-guest" data-flow-kind="krs" data-flow-from="krs-prep" style="grid-area:1 / 3"><strong>KRS guest</strong><small>Run with hydrated handles</small></div>
+            <div class="flow-step" data-flow-step="krs-assemble" data-flow-kind="krs" data-flow-from="krs-guest" style="grid-area:1 / 4"><strong>KRS assembly or submit</strong><small>Outputs, lineage, events, or refusal</small></div>
+            <div class="flow-step" data-flow-step="native-prep" data-flow-kind="native" data-flow-from="input" style="grid-area:2 / 2"><strong>Native ledger client</strong><small>Resolve the same references</small></div>
+            <div class="flow-step" data-flow-step="native-guest" data-flow-kind="native" data-flow-from="native-prep" style="grid-area:2 / 3"><strong>Native guest in Wasmtime</strong><small>Invoke with the corresponding handles</small></div>
+            <div class="flow-step" data-flow-step="native-assemble" data-flow-kind="native" data-flow-from="native-guest" style="grid-area:2 / 4"><strong>Native ledger result</strong><small>Outputs, events, or refusal</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="krs-assemble native-assemble" style="grid-area:1 / 5 / span 2"><strong>KINK transaction views</strong><small>Selected outputs and state changes</small></div>
+          </div>
+        </div>
+        <p>Composed cases compare the guest and ledger joins. Ledger-only flows can begin at decoded wire input, publication, funding, or submission.</p>
+        <p class="flow-links"><a href="../integration/kink/handoffs/FLOW.toml">Composed handoffs</a><a href="../integration/kink/score-runtime/http-live/FLOW.toml">Score HTTP replay</a><a href="../../starstream-ledger-krs/kink/submit/FLOW.toml">Ledger-only submission</a></p>
+      </article>
+      <article class="flow-view" id="flow-quint" data-flow-view aria-labelledby="flow-quint-title">
+        <h3 id="flow-quint-title">From execution histories to Quint and a replay comparison</h3>
+        <div class="flow-scroll" role="region" aria-label="From execution histories to Quint and a replay comparison diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:6; --flow-rows:3">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:2 / 1"><strong>Matched invocation</strong><small>Source, arguments, loaded inputs</small></div>
+            <div class="flow-step" data-flow-step="native" data-flow-kind="native" data-flow-from="input" style="grid-area:1 / 2"><strong>Wasmtime capture</strong><small>Physical execution trace</small></div>
+            <div class="flow-step" data-flow-step="decode" data-flow-kind="native" data-flow-from="native" style="grid-area:1 / 3"><strong>Decode histories</strong><small>Ordered events per instance</small></div>
+            <div class="flow-step" data-flow-step="interleave" data-flow-kind="native" data-flow-from="decode" style="grid-area:1 / 4"><strong>Rust interleaver</strong><small>Reconstructs logical actions</small></div>
+            <div class="flow-step" data-flow-step="statement" data-flow-kind="input" style="grid-area:2 / 4"><strong>Transaction statement</strong><small>Declared inputs and outputs</small></div>
+            <div class="flow-step" data-flow-step="quint" data-flow-kind="model" data-flow-from="interleave statement" style="grid-area:1 / 5"><strong>Quint replay</strong><small>Yields ITF states or a refusal</small></div>
+            <div class="flow-step" data-flow-step="guest" data-flow-kind="krs" data-flow-from="input" style="grid-area:3 / 2"><strong>KRS guest</strong><small>Records logical per-instance events</small></div>
+            <div class="flow-step" data-flow-step="projection" data-flow-kind="krs" data-flow-from="guest" style="grid-area:3 / 4"><strong>Guest projection</strong><small>Owners, scope and event order</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="quint projection" style="grid-area:2 / 6"><strong>Replay observation check</strong><small>Compare selected ITF and guest observations</small></div>
+          </div>
+        </div>
+        <p>KINK can invoke Quint as a peer. Standalone Bun scripts also compare selected ITF states with guest observations and check where altered traces are rejected.</p>
+        <p class="flow-links"><a href="../integration/kink/handoffs/README.md#per-instance-observations-and-replay">Composed replay</a><a href="../integration/kink/effect-scope-walk/quint/README.md">Exact effect-scope replay</a><a href="../integration/kink/loaded-token-transfer/traced/README.md">Loaded-token trace refusals</a></p>
+      </article>
+      <article class="flow-view" id="flow-replay-checkpoint" data-flow-view aria-labelledby="flow-replay-checkpoint-title">
+        <h3 id="flow-replay-checkpoint-title">One replay action in KRS and Quint</h3>
+        <div class="flow-scroll" role="region" aria-label="One replay action in KRS and Quint diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:3; --flow-rows:2">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:1 / 1 / span 2"><strong>Same logical checkpoint</strong><small>State, statement and chosen action</small></div>
+            <div class="flow-step" data-flow-step="model" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2"><strong>KRS interleaving facet</strong><small>Apply the scoped action</small></div>
+            <div class="flow-step" data-flow-step="quint" data-flow-kind="model" data-flow-from="input" style="grid-area:2 / 2"><strong>Pinned Quint</strong><small>Apply the same action</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="model quint" style="grid-area:1 / 3 / span 2"><strong>KINK checkpoint view</strong><small>Successor state or first refusal</small></div>
+          </div>
+        </div>
+        <p>This covers selected UTXO and token actions. Attached-token detachment still lacks a complete replay comparison.</p>
+        <p class="flow-links"><a href="../../starstream-interleaving-krs/README.md">Replay facets</a><a href="../../starstream-interleaving-krs/kink/token-attachment/FLOW.toml">Token attachment</a><a href="../../starstream-interleaving-krs/kink/token-finalization/FLOW.toml">Token getter</a></p>
+      </article>
+      <article class="flow-view" id="flow-native-snapshots" data-flow-view aria-labelledby="flow-native-snapshots-title">
+        <h3 id="flow-native-snapshots-title">Saved native artifacts and native proof assertions</h3>
+        <div class="flow-scroll" role="region" aria-label="Saved native artifacts and native proof assertions diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:4; --flow-rows:4">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:1 / 1 / span 2"><strong>Original fixture</strong><small>Source, arguments or native selector</small></div>
+            <div class="flow-step" data-flow-step="compiler" data-flow-kind="native" data-flow-from="input" style="grid-area:1 / 2"><strong>Pinned native observer</strong><small>Rendered diagnostic, Wasm, or WIT</small></div>
+            <div class="flow-step" data-flow-step="saved" data-flow-kind="saved" style="grid-area:2 / 2"><strong>Saved native snapshot</strong><small>Versioned expected artifact</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="compiler saved" style="grid-area:1 / 3 / span 2"><strong>KINK snapshot view</strong><small>Compare the selected saved observation</small></div>
+            <div class="flow-step" data-flow-step="trace" data-flow-kind="input" style="grid-area:3 / 1 / span 2"><strong>Proof inputs</strong><small>Captured Wasm, statement, commitments</small></div>
+            <div class="flow-step" data-flow-step="circuit" data-flow-kind="native" data-flow-from="trace" style="grid-area:3 / 2"><strong>Native circuit harness</strong><small>Execution and transaction constraints</small></div>
+            <div class="flow-step" data-flow-step="model" data-flow-kind="model" data-flow-from="trace" style="grid-area:4 / 2"><strong>Quint actions</strong><small>Logical conformance on selected cases</small></div>
+            <div class="flow-step" data-flow-step="proof" data-flow-kind="check" data-flow-from="circuit" style="grid-area:3 / 3"><strong>Release proof receipt</strong><small>Two exact selectors pending</small></div>
+            <div class="flow-step" data-flow-step="conform" data-flow-kind="check" data-flow-from="circuit model" style="grid-area:4 / 4"><strong>Conformance tests</strong><small>Circuit and Quint on matching histories</small></div>
+          </div>
+        </div>
+        <p>The upper path compares a pinned observation to a saved artifact. The lower paths distinguish proof execution from circuit-to-Quint agreement on selected action sequences.</p>
+        <p class="flow-links"><a href="../emit-wasm/kink/upstream/FLOW.toml">Native Wasm and WIT snapshots</a><a href="proof-assertion-audit.md">Proof assertion audit</a><a href="../../../starstream-interleaving-spec/package.json">Native conformance selectors</a></p>
+      </article>
+      <article class="flow-view" id="flow-rule-checks" data-flow-view aria-labelledby="flow-rule-checks-title">
+        <h3 id="flow-rule-checks-title">Patterns, negative inputs, and mutations on one configuration</h3>
+        <div class="flow-scroll" role="region" aria-label="Patterns, negative inputs, and mutations on one configuration diagram" tabindex="0">
+          <div class="flow-board" style="--flow-columns:4; --flow-rows:3">
+            <canvas aria-hidden="true"></canvas>
+            <div class="flow-step" data-flow-step="input" data-flow-kind="input" style="grid-area:2 / 1"><strong>Same source-backed corpus</strong><small>Positive cases and an unsupported neighbor</small></div>
+            <div class="flow-step" data-flow-step="base" data-flow-kind="krs" data-flow-from="input" style="grid-area:1 / 2"><strong>Actual KRS configuration</strong><small>Run with the original rules</small></div>
+            <div class="flow-step" data-flow-step="mutant" data-flow-kind="model" data-flow-from="input" style="grid-area:3 / 2"><strong>Mutated KRS configuration</strong><small>Change one named semantic rule</small></div>
+            <div class="flow-step" data-flow-step="observation" data-flow-kind="krs" data-flow-from="base" style="grid-area:1 / 3"><strong>Baseline observations</strong><small>Emitted artifact, outcome, rules reached</small></div>
+            <div class="flow-step" data-flow-step="changed" data-flow-kind="model" data-flow-from="mutant" style="grid-area:3 / 3"><strong>Mutant observations</strong><small>Same projection on the same input</small></div>
+            <div class="flow-step" data-flow-step="query" data-flow-kind="check" data-flow-from="observation" style="grid-area:1 / 4"><strong>Patterns and coverage</strong><small>Expected terms, refusal, rules exercised</small></div>
+            <div class="flow-step" data-flow-step="kill" data-flow-kind="check" data-flow-from="observation changed" style="grid-area:3 / 4"><strong>Mutation witness</strong><small>Compare baseline and changed outputs</small></div>
+          </div>
+        </div>
+        <p>The direct emitter corpus checks the actual lowering rules. Its two mutants bypass the checked-add helper or omit the discard instruction.</p>
+        <p class="flow-links"><a href="../emit-wasm/kink/core-hill-climb/FLOW.toml">Emitter hill-climb</a><a href="../typecheck/kink/name-resolution/qualified-events-effects/hill-climb/FLOW.toml">Qualified-name hill-climb</a></p>
+      </article>
+    </div>
+    <details class="panel flow-details">
+      <summary>Comparison paths in the repository</summary>
+      <div class="table-wrap">
+      <table class="package-joins">
+        <caption>Fixtures, assertions, and evidence</caption>
+        <thead><tr><th scope="col">Flow</th><th scope="col">Common input and paths</th><th scope="col">What the check establishes</th><th scope="col">State and examples</th></tr></thead>
+        <tbody>
+          <tr class="flow-group"><th colspan="4" scope="rowgroup">Source and checking</th></tr>
+          <tr><th scope="row">Parser and editor fixtures</th><td>Source bytes go to the KRS grammar and native parser. Tree-sitter fixtures supply additional source inputs.</td><td>Acceptance, rejection, and normalized source AST shape. The editor CST has its own fixture snapshots.</td><td>Running · <a href="../syntax/kink/wasm-upstream/normalized/FLOW.toml">Wasm source ASTs</a> · <a href="../syntax/kink/tree-sitter-upstream/FLOW.toml">Editor corpus</a></td></tr>
+          <tr><th scope="row">Module graphs</th><td>A source workspace goes to the Bun loader and the native graph loader.</td><td>Paths, dependency edges, order, entries, reachability, and selected resolution failures.</td><td>Running · <a href="../syntax/kink/wasm-workspace-upstream/direct/FLOW.toml">Workspace graph peers</a></td></tr>
+          <tr><th scope="row">Static admission and diagnostics</th><td>The same source or workspace goes through KRS checking and the pinned compiler. Some cells receive the parsed graph directly.</td><td>Checker acceptance, rejection phase, diagnostic families and order, and selected warning owners. Exact labels depend on source locations.</td><td>Running · <a href="../typecheck/kink/upstream/FLOW.toml">Original acceptance cases</a> · <a href="../typecheck/diagnostics-kink/parity/FLOW.toml">Diagnostic comparison</a></td></tr>
+          <tr><th scope="row">Native diagnostic and inference snapshots</th><td>The native parser or checker runs the original source, and KINK compares the displayed output to the saved native fixture.</td><td>Rendered diagnostics, labels, inference logs, and representation-specific typed trees.</td><td>Reference · <a href="../typecheck/kink/upstream/native-snapshots/FLOW.toml">Native checker snapshots</a> · <a href="../typecheck/diagnostics-kink/wasm-upstream/FLOW.toml">Wasm wrapper checker snapshots</a></td></tr>
+          <tr><th scope="row">Checked terms and signatures</th><td>Native and KRS check the same file or module graph. A component observer also reads compiled signatures where required.</td><td>Resolved targets, types, checked bodies, public ABI identities, callable names, and component signature layouts. Eleven locked signature comparisons include the observed distinction between builtin sums and user variants.</td><td>Running · <a href="../typecheck/kink/upstream/checked-facts/FLOW.toml">Checked body facts</a> · <a href="../typecheck/kink/upstream/checked-events/wasm-inputs/FLOW.toml">Checked event facts</a> · <a href="../typed-ast/kink/coordination-signatures/FLOW.toml">Runtime signature classification</a></td></tr>
+        </tbody>
+        <tbody>
+          <tr class="flow-group"><th colspan="4" scope="rowgroup">Execution and compilation</th></tr>
+          <tr><th scope="row">Interpreter against native tree walker</th><td>Corresponding typed inputs go to the KRS interpreter and native Starstream interpreter.</td><td>Result, refusal, and selected local or arithmetic behavior.</td><td>Running · <a href="../interpret/kink/native-interpreter/FLOW.toml">Native interpreter unit cases</a></td></tr>
+          <tr><th scope="row">Checked guest against compiler and Wasmtime</th><td>The canonical checked graph runs in the KRS guest. The same source compiles in native Starstream and runs in Wasmtime with the same actions.</td><td>Returns, traps, local and resource changes, exports, and selected execution observations. Embedded tests use their original test selectors.</td><td>Running · <a href="../interpret/kink/source-execution/FLOW.toml">Source execution</a> · <a href="../interpret/kink/graph/FLOW.toml">Module graph execution</a> · <a href="../interpret/kink/upstream/FLOW.toml">Embedded tests</a></td></tr>
+          <tr><th scope="row">Historical source and image cases</th><td>The integration compatibility definition elaborates original source or reads prepared execution terms. The native observer receives the corresponding source.</td><td>Historical interpreter outcomes, fixture actions, and resource cases during migration to the canonical graph.</td><td>Retained · <a href="../integration/kink/FLOW.toml">Compatibility corpus</a></td></tr>
+          <tr><th scope="row">Host calls and rejection</th><td>KRS and native receive the same fixture replies or host failures, with the matching component or source. Cardano cases import the host interface catalog.</td><td>Ordered WIT calls and values, callback outcomes, failure and cleanup, and selected imported Wasm behavior.</td><td>Running · <a href="../../cardano-ledger-krs/kink/interpreter/FLOW.toml">Cardano</a> · <a href="../interpret/kink/host/hash-preimage/FLOW.toml">Binary import</a> · <a href="../integration/kink/host-failure/FLOW.toml">Failed call and fresh invocation</a></td></tr>
+          <tr><th scope="row">Earlier scalar emitter and linkage</th><td>The old emitter packages its checked output. Wasmtime runs both emitted and native components. Scalar control also runs the interpreter. The separate scalar comparison script reuses fixtures and compares the two component runs.</td><td>Returns and traps, selected exports, cross-component imports and digests, and refusal of a missing linked component.</td><td>Earlier evidence · <a href="../emit-wasm/kink/scalar-control/FLOW.toml">Three-way scalar</a> · <a href="../emit-wasm/kink/compare-execution.ts">Scalar comparison script</a> · <a href="../emit-wasm/kink/linking/FLOW.toml">Linkage</a></td></tr>
+          <tr><th scope="row">Native emitted artifacts</th><td>Original source reaches the native backend. KINK compares its core Wasm, component type expansion, WIT, or codegen diagnostic to the saved reference.</td><td>Native artifacts and failure observations used in the original snapshot wrappers.</td><td>Reference · <a href="../emit-wasm/kink/upstream/FLOW.toml">Wasm and WIT snapshots</a> · <a href="wasm-snapshot-assertion-audit.md">Wrapper assertions</a></td></tr>
+          <tr><th scope="row">Standalone Wasm semantics</th><td>The same WAT or WAST goes to <code>wasm-krs</code> and its external Wasmtime and WABT comparators, within each applicable scope.</td><td>Wasm admission and execution results. This corpus establishes evidence for the target language independently of Starstream lowering.</td><td>Available on the branch · <a href="../../../wasm-krs/kink/FLOW.toml">Wasm comparators</a></td></tr>
+          <tr><th scope="row">Typed emitter rewrite</th><td>The selected checked contract becomes typed Core Wasm. One peer runs the terms directly in <code>wasm-krs</code>. Another serializes at the edge and executes the bytes in Bun. KINK compares each with native Wasmtime and the KRS interpreter.</td><td>Scalar returns, signed overflow traps, and Unit completion agree on six calls across four original fixtures. A separate control checks the local index after a parameter. Component and WIT comparisons remain open.</td><td><a href="../emit-wasm/kink/typed-core/FLOW.toml">Addition</a> · <a href="../emit-wasm/kink/typed-conditionals/FLOW.toml">Conditionals</a> · <a href="../emit-wasm/kink/typed-locals/FLOW.toml">Locals</a> · <a href="progress.html#emit-wasm">Emitter progress</a></td></tr>
+          <tr><th scope="row">Direct emitter rules</th><td>Checked graphs from four original sources enter <code>emit-wasm:core</code>. KINK matches emitted instructions and refusals in its artifact cell.</td><td>Checked and wrapping addition, conditional result types, Unit-arm discards, and explicit refusal of a loop body. Two mutations test the overflow helper and discard instruction.</td><td>Running · <a href="../emit-wasm/kink/core-hill-climb/FLOW.toml">Lowering patterns and mutations</a></td></tr>
+        </tbody>
+        <tbody>
+          <tr class="flow-group"><th colspan="4" scope="rowgroup">Ledger, traces, and proof</th></tr>
+          <tr><th scope="row">Ledger facets</th><td>Decoded requests, wire values, published outputs, or signed fixtures go to scoped KRS rules and the native ledger observer.</td><td>Wire encoding, reference identity, client assembly and statements, RPC reads, funding, publication, and submission admission or rejection.</td><td>Running · <a href="../../starstream-ledger-krs/README.md">Ledger workspace</a> · <a href="../../starstream-ledger-krs/kink/submit/FLOW.toml">Submission cases</a></td></tr>
+          <tr><th scope="row">Guest and ledger composition</th><td>A selected source, prepared ledger inputs, and the same invocation drive KRS guest and client stages and native runtime and ledger stages.</td><td>Hydration, logical state, output lineage, application events, admission, and state preservation on rejection.</td><td>Running · <a href="../integration/kink/handoffs/FLOW.toml">Composed handoffs</a> · <a href="../integration/kink/score-runtime/http-live/FLOW.toml">Score HTTP replay</a></td></tr>
+          <tr><th scope="row">Per-instance execution traces</th><td>Native capture is decoded to operation histories. The KRS guest reports its own call, resource, and effect events.</td><td>Ordered calls and returns, attribution by instance, effects and arguments, resource ownership, and registrations for the selected scope.</td><td>Running · <a href="../interpret/kink/coordinator-calls/FLOW.toml">Coordinator cases</a> · <a href="../integration/kink/effect-scope-walk/FLOW.toml">Effect scope and ownership</a></td></tr>
+          <tr><th scope="row">Loaded token transfer boundary</th><td>The same attached token and two holders enter native tracing and the KRS guest.</td><td>A peer checks the callback order, owner change, and storage. Separate native snapshots retain the decoder refusal and interleaver refusal for two instance placements. Full replay remains open.</td><td>Running · <a href="../integration/kink/loaded-token-transfer/traced/FLOW.toml">Traced transfer</a></td></tr>
+          <tr><th scope="row">Native interleaving and Quint</th><td>Captured histories and prepared input methods enter the Rust interleaver. Quint replays the resulting actions with the declared statement.</td><td>Logical acceptance, successor states, and process attribution. Scoped comparisons can feed both native and KRS histories through the same replay backend.</td><td>Running · <a href="../integration/kink/handoffs/README.md">Replay view</a> · <a href="../integration/kink/token-replay/README.md">Token replay</a> · <a href="../integration/kink/signer-binding/README.md">Signer binding</a></td></tr>
+          <tr><th scope="row">Standalone pinned Quint replay</th><td>Bun stages the original Quint model, replays saved actions, and can collect independent KRS observations. Negative runs change a selected action or statement field.</td><td>Agreement on selected owners and finalization order. A negative asserts the first disabled action and can check the preceding states.</td><td>Running · <a href="../interpret/kink/coordinator-calls/finalization/README.md">Coordinator finalization</a> · <a href="../interpret/kink/effect-values/quint/README.md">Effect-root negatives</a> · <a href="../integration/kink/effect-scope-walk/quint/README.md">Scope walk</a></td></tr>
+          <tr><th scope="row">Scoped KRS replay against Quint</th><td>The KRS replay facet and pinned Quint use the same logical checkpoint, statement, and operation.</td><td>UTXO storage and ABI scan, token attachment, and token getter advancement or refusal. Full transaction replay remains open.</td><td>Running · <a href="../../starstream-interleaving-krs/README.md">Three replay facets</a></td></tr>
+          <tr><th scope="row">Quint model tests and simulation</th><td>Quint runs authored action sequences and explores generated executions within the simulation domain.</td><td>Model assertions and invariants over the explored executions. The simulation domain has explicit bounds on inputs and resources.</td><td>Standalone model checks · <a href="../../../starstream-interleaving-spec/README.md#running">Commands and bounds</a> · <a href="../../../.github/workflows/quint_simulation.yml">Manual simulation workflow</a></td></tr>
+          <tr><th scope="row">Quint and interleaving circuit conformance</th><td>Native conformance tests compare the Rust circuit and Quint on matching action sequences and statements.</td><td>Agreement about allowed actions and constraints on the selected sequences, including covered malformed cases.</td><td>Native conformance suite · <a href="../../../starstream-interleaving-spec/package.json">Selectors</a> · <a href="proof-assertion-audit.md">Saved and pending receipts</a></td></tr>
+          <tr><th scope="row">Native circuits and proof verification</th><td>Physical Wasm traces, commitments, and transaction statements enter the native execution and proof harness.</td><td>Native constraint satisfaction, proof generation and verification, and circuit rejection of tampered evidence.</td><td>Two release receipts pending · <a href="proof-assertion-audit.md">Proof assertion audit</a> · <a href="../integration/kink/proof-inputs/README.md">Registered proof inputs</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </details>
+    <article class="panel configuration-note">
+      <h3>KINK checks that cut across flows</h3>
+      <p><code>compare</code> checks the exposed projection against a peer or snapshot. <code>query</code> checks an expected pattern or claim over the execution. A negative case supplies an input expected to refuse or trap. <code>coverage</code> reports which rules, constructors, and conditions the inputs exercise. Mutation runs change rules and look for a case that detects the change. Quint replay negatives change an action or statement while keeping the model fixed.</p>
+      <p class="refs"><a href="../typecheck/kink/name-resolution/qualified-events-effects/hill-climb/README.md">One flow with comparison, patterns, and mutations</a><a href="progress.html#verification-heading">Verification gates</a></p>
+    </article>
+    <details class="panel flow-index" id="test-flow-index">
+      <summary>Complete KINK manifest index</summary>
+      <!-- kink-corpus-index:start -->
+<p><strong>267 KINK manifests</strong> across 10 packages. Open a package to find its flows. <a href="progress.html">Saved comparison and coverage reports</a></p>
+<details><summary><code>syntax</code> · 33 manifests</summary><ul><li><a href="../syntax/kink/FLOW.toml">kink</a></li><li><a href="../syntax/kink/abis-effects/FLOW.toml">kink/abis-effects</a></li><li><a href="../syntax/kink/annotated-tuple-bindings/FLOW.toml">kink/annotated-tuple-bindings</a></li><li><a href="../syntax/kink/empty-while/FLOW.toml">kink/empty-while</a></li><li><a href="../syntax/kink/formal-lists/FLOW.toml">kink/formal-lists</a></li><li><a href="../syntax/kink/formal-lists/comment-placement/FLOW.toml">kink/formal-lists/comment-placement</a></li><li><a href="../syntax/kink/handoffs/ast/FLOW.toml">kink/handoffs/ast</a></li><li><a href="../syntax/kink/handoffs/graph/FLOW.toml">kink/handoffs/graph</a></li><li><a href="../syntax/kink/identifiers/FLOW.toml">kink/identifiers</a></li><li><a href="../syntax/kink/imports/FLOW.toml">kink/imports</a></li><li><a href="../syntax/kink/language/FLOW.toml">kink/language</a></li><li><a href="../syntax/kink/lexing/FLOW.toml">kink/lexing</a></li><li><a href="../syntax/kink/module-graph-upstream/FLOW.toml">kink/module-graph-upstream</a></li><li><a href="../syntax/kink/module-graph-upstream/direct/FLOW.toml">kink/module-graph-upstream/direct</a></li><li><a href="../syntax/kink/module-graph-upstream/wasm/FLOW.toml">kink/module-graph-upstream/wasm</a></li><li><a href="../syntax/kink/nested-expressions/FLOW.toml">kink/nested-expressions</a></li><li><a href="../syntax/kink/nested-expressions/native/FLOW.toml">kink/nested-expressions/native</a></li><li><a href="../syntax/kink/public-locals/FLOW.toml">kink/public-locals</a></li><li><a href="../syntax/kink/public-tuple-bindings/FLOW.toml">kink/public-tuple-bindings</a></li><li><a href="../syntax/kink/resource-declarations/FLOW.toml">kink/resource-declarations</a></li><li><a href="../syntax/kink/resource-declarations/native/FLOW.toml">kink/resource-declarations/native</a></li><li><a href="../syntax/kink/resource-declarations/public-methods/FLOW.toml">kink/resource-declarations/public-methods</a></li><li><a href="../syntax/kink/source-files/FLOW.toml">kink/source-files</a></li><li><a href="../syntax/kink/trailing-commas/FLOW.toml">kink/trailing-commas</a></li><li><a href="../syntax/kink/tree-sitter-upstream/FLOW.toml">kink/tree-sitter-upstream</a></li><li><a href="../syntax/kink/upstream/FLOW.toml">kink/upstream</a></li><li><a href="../syntax/kink/variant-binding/FLOW.toml">kink/variant-binding</a></li><li><a href="../syntax/kink/wasm-upstream/FLOW.toml">kink/wasm-upstream</a></li><li><a href="../syntax/kink/wasm-upstream/acceptance/FLOW.toml">kink/wasm-upstream/acceptance</a></li><li><a href="../syntax/kink/wasm-upstream/normalized/FLOW.toml">kink/wasm-upstream/normalized</a></li><li><a href="../syntax/kink/wasm-workspace-upstream/FLOW.toml">kink/wasm-workspace-upstream</a></li><li><a href="../syntax/kink/wasm-workspace-upstream/ast/FLOW.toml">kink/wasm-workspace-upstream/ast</a></li><li><a href="../syntax/kink/wasm-workspace-upstream/direct/FLOW.toml">kink/wasm-workspace-upstream/direct</a></li></ul></details>
+<details><summary><code>typed-ast</code> · 3 manifests</summary><ul><li><a href="../typed-ast/kink/component-exports/FLOW.toml">kink/component-exports</a></li><li><a href="../typed-ast/kink/component-exports/interface-plan/FLOW.toml">kink/component-exports/interface-plan</a></li><li><a href="../typed-ast/kink/coordination-signatures/FLOW.toml">kink/coordination-signatures</a></li></ul></details>
+<details><summary><code>typecheck</code> · 109 manifests</summary><ul><li><a href="../typecheck/acceptance-kink/FLOW.toml">acceptance-kink</a></li><li><a href="../typecheck/diagnostics-kink/FLOW.toml">diagnostics-kink</a></li><li><a href="../typecheck/diagnostics-kink/integer-inference/FLOW.toml">diagnostics-kink/integer-inference</a></li><li><a href="../typecheck/diagnostics-kink/ledger-runtime/FLOW.toml">diagnostics-kink/ledger-runtime</a></li><li><a href="../typecheck/diagnostics-kink/named-variants/FLOW.toml">diagnostics-kink/named-variants</a></li><li><a href="../typecheck/diagnostics-kink/parity/FLOW.toml">diagnostics-kink/parity</a></li><li><a href="../typecheck/diagnostics-kink/token-runtime/FLOW.toml">diagnostics-kink/token-runtime</a></li><li><a href="../typecheck/diagnostics-kink/upstream/FLOW.toml">diagnostics-kink/upstream</a></li><li><a href="../typecheck/diagnostics-kink/wasm-upstream/FLOW.toml">diagnostics-kink/wasm-upstream</a></li><li><a href="../typecheck/diagnostics-kink/wasm-upstream/checked-signatures/FLOW.toml">diagnostics-kink/wasm-upstream/checked-signatures</a></li><li><a href="../typecheck/diagnostics-kink/wasm-upstream/checked-signatures/workspaces/FLOW.toml">diagnostics-kink/wasm-upstream/checked-signatures/workspaces</a></li><li><a href="../typecheck/kink/FLOW.toml">kink</a></li><li><a href="../typecheck/kink/algorithm-upstream/FLOW.toml">kink/algorithm-upstream</a></li><li><a href="../typecheck/kink/by-value-entries/FLOW.toml">kink/by-value-entries</a></li><li><a href="../typecheck/kink/control-join-mutations/FLOW.toml">kink/control-join-mutations</a></li><li><a href="../typecheck/kink/effect-signatures/FLOW.toml">kink/effect-signatures</a></li><li><a href="../typecheck/kink/empty-match/FLOW.toml">kink/empty-match</a></li><li><a href="../typecheck/kink/finite-product-patterns/FLOW.toml">kink/finite-product-patterns</a></li><li><a href="../typecheck/kink/handoffs/FLOW.toml">kink/handoffs</a></li><li><a href="../typecheck/kink/integer-inference/FLOW.toml">kink/integer-inference</a></li><li><a href="../typecheck/kink/ledger-public-methods/FLOW.toml">kink/ledger-public-methods</a></li><li><a href="../typecheck/kink/literal-let-else/FLOW.toml">kink/literal-let-else</a></li><li><a href="../typecheck/kink/match-values/FLOW.toml">kink/match-values</a></li><li><a href="../typecheck/kink/name-resolution/FLOW.toml">kink/name-resolution</a></li><li><a href="../typecheck/kink/name-resolution/cross-contract-upcast/FLOW.toml">kink/name-resolution/cross-contract-upcast</a></li><li><a href="../typecheck/kink/name-resolution/handoff/FLOW.toml">kink/name-resolution/handoff</a></li><li><a href="../typecheck/kink/name-resolution/module-diagnostics/FLOW.toml">kink/name-resolution/module-diagnostics</a></li><li><a href="../typecheck/kink/name-resolution/module-recovery/FLOW.toml">kink/name-resolution/module-recovery</a></li><li><a href="../typecheck/kink/name-resolution/module-signatures/FLOW.toml">kink/name-resolution/module-signatures</a></li><li><a href="../typecheck/kink/name-resolution/module-signatures/panic/FLOW.toml">kink/name-resolution/module-signatures/panic</a></li><li><a href="../typecheck/kink/name-resolution/named-utxo/FLOW.toml">kink/name-resolution/named-utxo</a></li><li><a href="../typecheck/kink/name-resolution/ordered-import-recovery/FLOW.toml">kink/name-resolution/ordered-import-recovery</a></li><li><a href="../typecheck/kink/name-resolution/path-namespace/FLOW.toml">kink/name-resolution/path-namespace</a></li><li><a href="../typecheck/kink/name-resolution/path-namespace/runtime/FLOW.toml">kink/name-resolution/path-namespace/runtime</a></li><li><a href="../typecheck/kink/name-resolution/private-utxo-methods/FLOW.toml">kink/name-resolution/private-utxo-methods</a></li><li><a href="../typecheck/kink/name-resolution/qualified-annotations/FLOW.toml">kink/name-resolution/qualified-annotations</a></li><li><a href="../typecheck/kink/name-resolution/qualified-annotations/runtime/FLOW.toml">kink/name-resolution/qualified-annotations/runtime</a></li><li><a href="../typecheck/kink/name-resolution/qualified-events-effects/FLOW.toml">kink/name-resolution/qualified-events-effects</a></li><li><a href="../typecheck/kink/name-resolution/qualified-events-effects/hill-climb/FLOW.toml">kink/name-resolution/qualified-events-effects/hill-climb</a></li><li><a href="../typecheck/kink/name-resolution/qualified-receiver-diagnostics/FLOW.toml">kink/name-resolution/qualified-receiver-diagnostics</a></li><li><a href="../typecheck/kink/name-resolution/qualified-records/FLOW.toml">kink/name-resolution/qualified-records</a></li><li><a href="../typecheck/kink/name-resolution/qualified-records/runtime/FLOW.toml">kink/name-resolution/qualified-records/runtime</a></li><li><a href="../typecheck/kink/name-resolution/record-returns/FLOW.toml">kink/name-resolution/record-returns</a></li><li><a href="../typecheck/kink/name-resolution/runtime/FLOW.toml">kink/name-resolution/runtime</a></li><li><a href="../typecheck/kink/name-resolution/transitive-nominal-members/FLOW.toml">kink/name-resolution/transitive-nominal-members</a></li><li><a href="../typecheck/kink/name-resolution/transitive-nominal-members/runtime/FLOW.toml">kink/name-resolution/transitive-nominal-members/runtime</a></li><li><a href="../typecheck/kink/name-resolution/utxo-erasure/FLOW.toml">kink/name-resolution/utxo-erasure</a></li><li><a href="../typecheck/kink/name-resolution/wit-packages/FLOW.toml">kink/name-resolution/wit-packages</a></li><li><a href="../typecheck/kink/name-resolution/wit-packages/upstream/FLOW.toml">kink/name-resolution/wit-packages/upstream</a></li><li><a href="../typecheck/kink/named-variant-let-else/FLOW.toml">kink/named-variant-let-else</a></li><li><a href="../typecheck/kink/named-variants/FLOW.toml">kink/named-variants</a></li><li><a href="../typecheck/kink/nested-sum-representations/FLOW.toml">kink/nested-sum-representations</a></li><li><a href="../typecheck/kink/nested-variant-patterns/FLOW.toml">kink/nested-variant-patterns</a></li><li><a href="../typecheck/kink/option-search/FLOW.toml">kink/option-search</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/FLOW.toml">kink/ordered-abi-declarations</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/implementation-members/FLOW.toml">kink/ordered-abi-declarations/implementation-members</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/FLOW.toml">kink/ordered-abi-declarations/implementation-members/empty-bodies</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/hill-climb/FLOW.toml">kink/ordered-abi-declarations/implementation-members/empty-bodies/hill-climb</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/implementation-members/exposure/FLOW.toml">kink/ordered-abi-declarations/implementation-members/exposure</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/implementation-members/exposure/hill-climb/FLOW.toml">kink/ordered-abi-declarations/implementation-members/exposure/hill-climb</a></li><li><a href="../typecheck/kink/ordered-abi-declarations/implementation-members/imports/FLOW.toml">kink/ordered-abi-declarations/implementation-members/imports</a></li><li><a href="../typecheck/kink/ordered-utxo/FLOW.toml">kink/ordered-utxo</a></li><li><a href="../typecheck/kink/record-variant-patterns/FLOW.toml">kink/record-variant-patterns</a></li><li><a href="../typecheck/kink/result-annotations/FLOW.toml">kink/result-annotations</a></li><li><a href="../typecheck/kink/resume-scope/FLOW.toml">kink/resume-scope</a></li><li><a href="../typecheck/kink/trailing-yield/FLOW.toml">kink/trailing-yield</a></li><li><a href="../typecheck/kink/upstream/FLOW.toml">kink/upstream</a></li><li><a href="../typecheck/kink/upstream/checked-events/FLOW.toml">kink/upstream/checked-events</a></li><li><a href="../typecheck/kink/upstream/checked-events/call-keywords/FLOW.toml">kink/upstream/checked-events/call-keywords</a></li><li><a href="../typecheck/kink/upstream/checked-events/wasm-inputs/FLOW.toml">kink/upstream/checked-events/wasm-inputs</a></li><li><a href="../typecheck/kink/upstream/checked-facts/FLOW.toml">kink/upstream/checked-facts</a></li><li><a href="../typecheck/kink/upstream/checked-facts/effect-inputs/FLOW.toml">kink/upstream/checked-facts/effect-inputs</a></li><li><a href="../typecheck/kink/upstream/checked-facts/enum-inputs/FLOW.toml">kink/upstream/checked-facts/enum-inputs</a></li><li><a href="../typecheck/kink/upstream/checked-facts/prelude-sums/FLOW.toml">kink/upstream/checked-facts/prelude-sums</a></li><li><a href="../typecheck/kink/upstream/checked-facts/public-utxo/FLOW.toml">kink/upstream/checked-facts/public-utxo</a></li><li><a href="../typecheck/kink/upstream/checked-facts/record-matches/FLOW.toml">kink/upstream/checked-facts/record-matches</a></li><li><a href="../typecheck/kink/upstream/checked-facts/storage-disclosure/FLOW.toml">kink/upstream/checked-facts/storage-disclosure</a></li><li><a href="../typecheck/kink/upstream/checked-facts/wasm-inputs/FLOW.toml">kink/upstream/checked-facts/wasm-inputs</a></li><li><a href="../typecheck/kink/upstream/diagnostics/FLOW.toml">kink/upstream/diagnostics</a></li><li><a href="../typecheck/kink/upstream/diagnostics/abi-implementations/FLOW.toml">kink/upstream/diagnostics/abi-implementations</a></li><li><a href="../typecheck/kink/upstream/diagnostics/abi-narrowing/FLOW.toml">kink/upstream/diagnostics/abi-narrowing</a></li><li><a href="../typecheck/kink/upstream/diagnostics/abi-values/FLOW.toml">kink/upstream/diagnostics/abi-values</a></li><li><a href="../typecheck/kink/upstream/diagnostics/abi-values/imports/FLOW.toml">kink/upstream/diagnostics/abi-values/imports</a></li><li><a href="../typecheck/kink/upstream/diagnostics/abi-values/shadowing/FLOW.toml">kink/upstream/diagnostics/abi-values/shadowing</a></li><li><a href="../typecheck/kink/upstream/diagnostics/abi-values/usage-policy/FLOW.toml">kink/upstream/diagnostics/abi-values/usage-policy</a></li><li><a href="../typecheck/kink/upstream/diagnostics/annotated-tuple-bindings/FLOW.toml">kink/upstream/diagnostics/annotated-tuple-bindings</a></li><li><a href="../typecheck/kink/upstream/diagnostics/batched/FLOW.toml">kink/upstream/diagnostics/batched</a></li><li><a href="../typecheck/kink/upstream/diagnostics/control-joins/FLOW.toml">kink/upstream/diagnostics/control-joins</a></li><li><a href="../typecheck/kink/upstream/diagnostics/disclosure-warnings/FLOW.toml">kink/upstream/diagnostics/disclosure-warnings</a></li><li><a href="../typecheck/kink/upstream/diagnostics/enum-match-order/FLOW.toml">kink/upstream/diagnostics/enum-match-order</a></li><li><a href="../typecheck/kink/upstream/diagnostics/enum-variants/FLOW.toml">kink/upstream/diagnostics/enum-variants</a></li><li><a href="../typecheck/kink/upstream/diagnostics/handler-capture/FLOW.toml">kink/upstream/diagnostics/handler-capture</a></li><li><a href="../typecheck/kink/upstream/diagnostics/member-warnings/FLOW.toml">kink/upstream/diagnostics/member-warnings</a></li><li><a href="../typecheck/kink/upstream/diagnostics/open-prelude-values/FLOW.toml">kink/upstream/diagnostics/open-prelude-values</a></li><li><a href="../typecheck/kink/upstream/diagnostics/open-prelude-values/generalization/FLOW.toml">kink/upstream/diagnostics/open-prelude-values/generalization</a></li><li><a href="../typecheck/kink/upstream/diagnostics/prelude-constructors/FLOW.toml">kink/upstream/diagnostics/prelude-constructors</a></li><li><a href="../typecheck/kink/upstream/diagnostics/public-disclosure-order/FLOW.toml">kink/upstream/diagnostics/public-disclosure-order</a></li><li><a href="../typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/FLOW.toml">kink/upstream/diagnostics/public-disclosure-order/formal-parameters</a></li><li><a href="../typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/FLOW.toml">kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings</a></li><li><a href="../typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/hill-climb/FLOW.toml">kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/hill-climb</a></li><li><a href="../typecheck/kink/upstream/diagnostics/public-disclosure-order/warnings/FLOW.toml">kink/upstream/diagnostics/public-disclosure-order/warnings</a></li><li><a href="../typecheck/kink/upstream/diagnostics/qualified-values/FLOW.toml">kink/upstream/diagnostics/qualified-values</a></li><li><a href="../typecheck/kink/upstream/diagnostics/return-paths/FLOW.toml">kink/upstream/diagnostics/return-paths</a></li><li><a href="../typecheck/kink/upstream/diagnostics/token-declarations/FLOW.toml">kink/upstream/diagnostics/token-declarations</a></li><li><a href="../typecheck/kink/upstream/diagnostics/tuple-patterns/FLOW.toml">kink/upstream/diagnostics/tuple-patterns</a></li><li><a href="../typecheck/kink/upstream/diagnostics/utxo-abi-recovery/FLOW.toml">kink/upstream/diagnostics/utxo-abi-recovery</a></li><li><a href="../typecheck/kink/upstream/diagnostics/utxo-abi-recovery/scope-isolation/FLOW.toml">kink/upstream/diagnostics/utxo-abi-recovery/scope-isolation</a></li><li><a href="../typecheck/kink/upstream/native-snapshots/FLOW.toml">kink/upstream/native-snapshots</a></li><li><a href="../typecheck/kink/variant-binding/FLOW.toml">kink/variant-binding</a></li></ul></details>
+<details><summary><code>interpret</code> · 53 manifests</summary><ul><li><a href="../interpret/kink/FLOW.toml">kink</a></li><li><a href="../interpret/kink/abi-exposure/FLOW.toml">kink/abi-exposure</a></li><li><a href="../interpret/kink/borrowed-abi/FLOW.toml">kink/borrowed-abi</a></li><li><a href="../interpret/kink/compound-results/FLOW.toml">kink/compound-results</a></li><li><a href="../interpret/kink/coordinator-calls/FLOW.toml">kink/coordinator-calls</a></li><li><a href="../interpret/kink/coordinator-calls/handler-scope/FLOW.toml">kink/coordinator-calls/handler-scope</a></li><li><a href="../interpret/kink/effect-signatures/FLOW.toml">kink/effect-signatures</a></li><li><a href="../interpret/kink/effect-values/FLOW.toml">kink/effect-values</a></li><li><a href="../interpret/kink/effects/FLOW.toml">kink/effects</a></li><li><a href="../interpret/kink/graph/FLOW.toml">kink/graph</a></li><li><a href="../interpret/kink/graph/abi-values/FLOW.toml">kink/graph/abi-values</a></li><li><a href="../interpret/kink/graph/cross-contract/FLOW.toml">kink/graph/cross-contract</a></li><li><a href="../interpret/kink/graph/exports/FLOW.toml">kink/graph/exports</a></li><li><a href="../interpret/kink/graph/exports/ordinary-helper/FLOW.toml">kink/graph/exports/ordinary-helper</a></li><li><a href="../interpret/kink/graph/match-values/FLOW.toml">kink/graph/match-values</a></li><li><a href="../interpret/kink/graph/nested-variant-mutations/FLOW.toml">kink/graph/nested-variant-mutations</a></li><li><a href="../interpret/kink/graph/nested-variant-patterns/FLOW.toml">kink/graph/nested-variant-patterns</a></li><li><a href="../interpret/kink/graph/private-utxo-methods/FLOW.toml">kink/graph/private-utxo-methods</a></li><li><a href="../interpret/kink/graph/qualified-utxo/FLOW.toml">kink/graph/qualified-utxo</a></li><li><a href="../interpret/kink/graph/utxo-erasure/FLOW.toml">kink/graph/utxo-erasure</a></li><li><a href="../interpret/kink/handler-binders/FLOW.toml">kink/handler-binders</a></li><li><a href="../interpret/kink/handoffs/FLOW.toml">kink/handoffs</a></li><li><a href="../interpret/kink/host/FLOW.toml">kink/host</a></li><li><a href="../interpret/kink/host/compiled-wasm/FLOW.toml">kink/host/compiled-wasm</a></li><li><a href="../interpret/kink/host/hash-preimage/FLOW.toml">kink/host/hash-preimage</a></li><li><a href="../interpret/kink/let-patterns/FLOW.toml">kink/let-patterns</a></li><li><a href="../interpret/kink/multi-utxo-finalization/FLOW.toml">kink/multi-utxo-finalization</a></li><li><a href="../interpret/kink/mutable-enums/FLOW.toml">kink/mutable-enums</a></li><li><a href="../interpret/kink/native-interpreter/FLOW.toml">kink/native-interpreter</a></li><li><a href="../interpret/kink/native-upstream/FLOW.toml">kink/native-upstream</a></li><li><a href="../interpret/kink/option-let-else/FLOW.toml">kink/option-let-else</a></li><li><a href="../interpret/kink/option-result/FLOW.toml">kink/option-result</a></li><li><a href="../interpret/kink/overflow/checked-division/FLOW.toml">kink/overflow/checked-division</a></li><li><a href="../interpret/kink/overflow/checked-widths/FLOW.toml">kink/overflow/checked-widths</a></li><li><a href="../interpret/kink/overflow/hill-climb/FLOW.toml">kink/overflow/hill-climb</a></li><li><a href="../interpret/kink/overflow/original-checked-calls/FLOW.toml">kink/overflow/original-checked-calls</a></li><li><a href="../interpret/kink/overflow/u64-checked/FLOW.toml">kink/overflow/u64-checked</a></li><li><a href="../interpret/kink/overflow/wrapping-widths/FLOW.toml">kink/overflow/wrapping-widths</a></li><li><a href="../interpret/kink/prelude-constructors/FLOW.toml">kink/prelude-constructors</a></li><li><a href="../interpret/kink/public-utxo/FLOW.toml">kink/public-utxo</a></li><li><a href="../interpret/kink/records/FLOW.toml">kink/records</a></li><li><a href="../interpret/kink/resource-results/FLOW.toml">kink/resource-results</a></li><li><a href="../interpret/kink/resume-scope/FLOW.toml">kink/resume-scope</a></li><li><a href="../interpret/kink/return-paths/FLOW.toml">kink/return-paths</a></li><li><a href="../interpret/kink/runtime-arguments/FLOW.toml">kink/runtime-arguments</a></li><li><a href="../interpret/kink/source-execution/FLOW.toml">kink/source-execution</a></li><li><a href="../interpret/kink/source-handler-capture/FLOW.toml">kink/source-handler-capture</a></li><li><a href="../interpret/kink/source-handler-capture/nested-formal/FLOW.toml">kink/source-handler-capture/nested-formal</a></li><li><a href="../interpret/kink/token-host-mint/FLOW.toml">kink/token-host-mint</a></li><li><a href="../interpret/kink/token-load-burn/FLOW.toml">kink/token-load-burn</a></li><li><a href="../interpret/kink/tokens/FLOW.toml">kink/tokens</a></li><li><a href="../interpret/kink/tokens/generic-detach/FLOW.toml">kink/tokens/generic-detach</a></li><li><a href="../interpret/kink/upstream/FLOW.toml">kink/upstream</a></li></ul></details>
+<details><summary><code>integration</code> · 41 manifests</summary><ul><li><a href="../integration/kink/FLOW.toml">kink</a></li><li><a href="../integration/kink/constructor-identity/FLOW.toml">kink/constructor-identity</a></li><li><a href="../integration/kink/effect-scope-walk/FLOW.toml">kink/effect-scope-walk</a></li><li><a href="../integration/kink/handoffs/FLOW.toml">kink/handoffs</a></li><li><a href="../integration/kink/host-effect-reentry/FLOW.toml">kink/host-effect-reentry</a></li><li><a href="../integration/kink/host-effect-reentry/resource-write/FLOW.toml">kink/host-effect-reentry/resource-write</a></li><li><a href="../integration/kink/host-failure/FLOW.toml">kink/host-failure</a></li><li><a href="../integration/kink/input-setter-kinds/FLOW.toml">kink/input-setter-kinds</a></li><li><a href="../integration/kink/ledger-authorization/FLOW.toml">kink/ledger-authorization</a></li><li><a href="../integration/kink/ledger-external-score/FLOW.toml">kink/ledger-external-score</a></li><li><a href="../integration/kink/ledger-external-score/linked-dispatch/FLOW.toml">kink/ledger-external-score/linked-dispatch</a></li><li><a href="../integration/kink/ledger-rpc-trap/FLOW.toml">kink/ledger-rpc-trap</a></li><li><a href="../integration/kink/ledger-rpc-trap/live/FLOW.toml">kink/ledger-rpc-trap/live</a></li><li><a href="../integration/kink/ledger-score/FLOW.toml">kink/ledger-score</a></li><li><a href="../integration/kink/loaded-token-replay/FLOW.toml">kink/loaded-token-replay</a></li><li><a href="../integration/kink/loaded-token-replay/entry-storage/FLOW.toml">kink/loaded-token-replay/entry-storage</a></li><li><a href="../integration/kink/loaded-token-transfer/FLOW.toml">kink/loaded-token-transfer</a></li><li><a href="../integration/kink/loaded-token-transfer/traced/FLOW.toml">kink/loaded-token-transfer/traced</a></li><li><a href="../integration/kink/loaded-token-transfer/traced/finalization/FLOW.toml">kink/loaded-token-transfer/traced/finalization</a></li><li><a href="../integration/kink/mixed-token-replay/FLOW.toml">kink/mixed-token-replay</a></li><li><a href="../integration/kink/ordered-utxo/FLOW.toml">kink/ordered-utxo</a></li><li><a href="../integration/kink/proof-inputs/minted/FLOW.toml">kink/proof-inputs/minted</a></li><li><a href="../integration/kink/proof-inputs/signer/FLOW.toml">kink/proof-inputs/signer</a></li><li><a href="../integration/kink/score-runtime/FLOW.toml">kink/score-runtime</a></li><li><a href="../integration/kink/score-runtime/http-live/FLOW.toml">kink/score-runtime/http-live</a></li><li><a href="../integration/kink/score-runtime/load-active/FLOW.toml">kink/score-runtime/load-active</a></li><li><a href="../integration/kink/score-runtime/load-prefix/FLOW.toml">kink/score-runtime/load-prefix</a></li><li><a href="../integration/kink/score-runtime/load-terminal/FLOW.toml">kink/score-runtime/load-terminal</a></li><li><a href="../integration/kink/score-runtime/load-terminal/coverage/FLOW.toml">kink/score-runtime/load-terminal/coverage</a></li><li><a href="../integration/kink/signer-binding/FLOW.toml">kink/signer-binding</a></li><li><a href="../integration/kink/signer-token-statement/FLOW.toml">kink/signer-token-statement</a></li><li><a href="../integration/kink/token-bindings/FLOW.toml">kink/token-bindings</a></li><li><a href="../integration/kink/token-callbacks/FLOW.toml">kink/token-callbacks</a></li><li><a href="../integration/kink/token-callbacks/event-identity/FLOW.toml">kink/token-callbacks/event-identity</a></li><li><a href="../integration/kink/token-callbacks/outputs/FLOW.toml">kink/token-callbacks/outputs</a></li><li><a href="../integration/kink/token-finalization/FLOW.toml">kink/token-finalization</a></li><li><a href="../integration/kink/token-host-inputs/FLOW.toml">kink/token-host-inputs</a></li><li><a href="../integration/kink/token-host-inputs/direct/FLOW.toml">kink/token-host-inputs/direct</a></li><li><a href="../integration/kink/token-replay/FLOW.toml">kink/token-replay</a></li><li><a href="../integration/kink/tracing-invocations/FLOW.toml">kink/tracing-invocations</a></li><li><a href="../integration/kink/utxo-finalization/FLOW.toml">kink/utxo-finalization</a></li></ul></details>
+<details><summary><code>starstream-ledger-krs</code> · 10 manifests</summary><ul><li><a href="../../starstream-ledger-krs/kink/FLOW.toml">kink</a></li><li><a href="../../starstream-ledger-krs/kink/client/FLOW.toml">kink/client</a></li><li><a href="../../starstream-ledger-krs/kink/funding/FLOW.toml">kink/funding</a></li><li><a href="../../starstream-ledger-krs/kink/publication/FLOW.toml">kink/publication</a></li><li><a href="../../starstream-ledger-krs/kink/publication/score-http/FLOW.toml">kink/publication/score-http</a></li><li><a href="../../starstream-ledger-krs/kink/rpc-interface/FLOW.toml">kink/rpc-interface</a></li><li><a href="../../starstream-ledger-krs/kink/rpc-read/FLOW.toml">kink/rpc-read</a></li><li><a href="../../starstream-ledger-krs/kink/statement/FLOW.toml">kink/statement</a></li><li><a href="../../starstream-ledger-krs/kink/submit/FLOW.toml">kink/submit</a></li><li><a href="../../starstream-ledger-krs/kink/wire/FLOW.toml">kink/wire</a></li></ul></details>
+<details><summary><code>starstream-interleaving-krs</code> · 3 manifests</summary><ul><li><a href="../../starstream-interleaving-krs/kink/token-attachment/FLOW.toml">kink/token-attachment</a></li><li><a href="../../starstream-interleaving-krs/kink/token-finalization/FLOW.toml">kink/token-finalization</a></li><li><a href="../../starstream-interleaving-krs/kink/utxo-finalization/FLOW.toml">kink/utxo-finalization</a></li></ul></details>
+<details><summary><code>cardano-ledger-krs</code> · 4 manifests</summary><ul><li><a href="../../cardano-ledger-krs/kink/FLOW.toml">kink</a></li><li><a href="../../cardano-ledger-krs/kink/host-rejection/FLOW.toml">kink/host-rejection</a></li><li><a href="../../cardano-ledger-krs/kink/host-rejection/reentry/FLOW.toml">kink/host-rejection/reentry</a></li><li><a href="../../cardano-ledger-krs/kink/interpreter/FLOW.toml">kink/interpreter</a></li></ul></details>
+<details><summary><code>emit-wasm</code> · 10 manifests</summary><ul><li><a href="../emit-wasm/kink/core-hill-climb/FLOW.toml">kink/core-hill-climb</a></li><li><a href="../emit-wasm/kink/graph/FLOW.toml">kink/graph</a></li><li><a href="../emit-wasm/kink/linking/FLOW.toml">kink/linking</a></li><li><a href="../emit-wasm/kink/scalar-control/FLOW.toml">kink/scalar-control</a></li><li><a href="../emit-wasm/kink/script-abi/FLOW.toml">kink/script-abi</a></li><li><a href="../emit-wasm/kink/script-abi/budget/FLOW.toml">kink/script-abi/budget</a></li><li><a href="../emit-wasm/kink/typed-conditionals/FLOW.toml">kink/typed-conditionals</a></li><li><a href="../emit-wasm/kink/typed-core/FLOW.toml">kink/typed-core</a></li><li><a href="../emit-wasm/kink/typed-locals/FLOW.toml">kink/typed-locals</a></li><li><a href="../emit-wasm/kink/upstream/FLOW.toml">kink/upstream</a></li></ul></details>
+<details><summary><code>wasm-krs</code> · 1 manifest</summary><ul><li><a href="../../../wasm-krs/kink/FLOW.toml">kink</a></li></ul></details>
+<!-- kink-corpus-index:end -->
+    </details>
+  </section>
+
+  <section class="lower" id="traces" aria-labelledby="traces-heading">
+    <h2 id="traces-heading">Traces and refinement</h2>
+    <p class="proposal-intro">Choose the observations for the claim. Checking a script’s result, comparing two executions that call a host, replaying a transaction, and proving that Wasm executed correctly each require different evidence.</p>
+    <div class="scope">
+      <article>
+        <h3>Application events and host interactions</h3>
+        <p>Ordinary interpreter cases can compare the result or trap, final resource state, and application events from <code>emit</code>. The checked event and guest trace retain the declaring module, ABI, and source name. The component projection derives the ABI spelling from that identity. For host calls, the guest records the operation and its arguments, and the embedding supplies the reply. The ledger client collects application events for the transaction.</p>
+        <p class="refs"><a href="../interpret/src/host.rs">KRS host boundary</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L534">Native application events</a></p>
+      </article>
+      <article>
+        <h3>Starstream execution observations per instance</h3>
+        <p>Use these when comparing coordination, resources, or effects across backends. A projection can preserve calls and returns, UTXO construction and suspension, effect dispatch, and method registrations under the identity of the executing instance. Repeated calls to the same export still belong to separate instances. The native proving runtime decodes these events from its Wasm capture. The KRS guest can derive the corresponding observations directly from language rules. Full interleaving coverage remains open.</p>
+        <p class="refs"><a href="../../../starstream-proving-runtime/src/execution.rs#L28">Native event decoding</a><a href="../../../starstream-proving-runtime/tests/coordinator_calls.rs">Nested call fixtures</a></p>
+      </article>
+      <article>
+        <h3>Interleaved transaction trace and statement</h3>
+        <p>The interleaver takes per-instance traces and loaded input methods. It adds transaction lifecycle steps such as <code>BeginExecution</code>, output reads, and coordinator finalization. Its statement binds the entry call, inputs, and outputs. Separate KRS definitions compare the UTXO scan, token attachment, and token output getter at pinned replay checkpoints. Keep the final method registration sequence, including duplicates, available for replay. The ledger’s output method set has a different purpose.</p>
+        <p class="refs"><a href="../../../starstream-interleaving-spec/README.md#layout">Existing interleaving model</a><a href="../../../starstream-interleaving-spec/src/trace.rs#L241">Transaction statement</a><a href="../../starstream-interleaving-krs/README.md">KRS replay checkpoint</a></p>
+      </article>
+      <article>
+        <h3>Wasm machine trace for native proving</h3>
+        <p>Neo-Wasm captures each core Wasm instance through Wasmtime’s single-step debugger. The native prover uses this capture to prove the emitted artifact’s execution. Native transaction construction can succeed alongside a failed best-effort trace check. When a prover is supplied, trace and proof failures fail construction. KRS language execution can expose Starstream events without capturing Wasm instructions. Instruction-level reasoning belongs to claims about an emitted artifact under Wasm semantics.</p>
+        <p class="refs"><a href="../../../starstream-proving-runtime/src/runtime.rs#L22">Wasm capture</a><a href="../../../starstream-proving-runtime/src/prove.rs#L388">Native proof generation</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L365">Trace and proof outcomes</a></p>
+      </article>
+    </div>
+    <article class="panel configuration-note">
+      <h3>How the two backends meet</h3>
+      <pre tabindex="0" aria-label="Native and KRS execution observations"><code>Native Wasm execution → machine capture → decoded Starstream events per instance
+                              └─────────→ native Wasm execution proof
+
+KRS guest execution → logical events per instance → integration projection
+
+Projected events + prepared inputs ────→ existing interleaver → replay and statement
+Replay checkpoints ────────────────────→ scoped KRS interleaving rules and Quint comparisons
+Explicit emit events ───────────────────→ application events in the transaction</code></pre>
+      <p>Define each semantic observation at the rule that performs the operation or at a public execution boundary. A trace can then be a projection of a sequence of steps. Ordinary configurations need only the state that their rules and callers consume. KRS rewrite histories and Wasmtime debugger logs can also help diagnose failures.</p>
+      <p>For a behavioral comparison, relate backend-local handles and instance IDs. For replay tied to a published artifact, retain the concrete identities and commitments required by that artifact.</p>
+    </article>
+    <article class="panel configuration-note">
+      <h3>What a future refinement proof would say</h3>
+      <p>A native execution proof establishes facts about one run of a Wasm artifact. A compiler refinement theorem establishes that behavior of emitted artifacts is allowed by the checked Starstream program. These are independent claims with different inputs and evidence.</p>
+      <ol>
+        <li><strong>State the claim and its domain.</strong> For an emitter claim, fix the supported checked programs, linker and ABI assumptions, corresponding initial resources, and how host replies are matched. Require each observable target execution in that domain to be allowed by the Starstream semantics.</li>
+        <li><strong>Choose the observations.</strong> A scalar claim may only need a return value or trap. A host claim also needs ordered requests and replies. An interleaving claim needs instance attribution, ordered call and resource events, and their relationship to the transaction statement. Keep suspension and traps distinct. State a progress condition if the claim rules out a target running forever in silent steps.</li>
+        <li><strong>Relate states across the implementation gap.</strong> Express how checked declarations, frames, and resources correspond to the backend state. Allow internal steps such as placing an operand on the Wasm stack to have no visible counterpart. Preserve the order and identity of visible events. Give each observation a precise definition that can be used in a Lean statement. Treat any Bun or Rust projection as a test adapter until its correspondence to that definition is established.</li>
+        <li><strong>Grow the proof in small pieces.</strong> Start with typed scalar calls and returns, then add host suspension, resource state, and interleaving. The adjacent <code>k2lean</code> checkout has generated step relations and examples of stuttering refinement between small K definitions. Starstream-specific state relations, supported features at the pinned revision, and bridges to Wasm or the existing interleaving model need their own evidence. KINK fixtures provide concrete cases for those relations.</li>
+      </ol>
+      <p class="refs"><a href="../../../../k-rust/k2lean/README.md#demos">k2lean demos in the adjacent checkout</a><a href="kink-upstream-migration.toml">Current native evidence</a></p>
+    </article>
+    <article class="panel configuration-note">
+      <h3>Trace work by package</h3>
+      <p>The guest records operation order and attribution by instance. The client supplies loaded inputs and tracks output lineage. In the coordinator cases, Quint consumes native finalization and KRS supplies an independent allocation and return order. The effect-scope cases compare the owners visible in both histories. Wide effect cases separately check logical rejection after replacing an argument or result root with unit.</p>
+      <p class="refs"><a href="#composition">Two-UTXO fixture</a><a href="proof-assertion-audit.md">Replay, circuit assertions and CI receipts</a></p>
+    </article>
+  </section>
+
+  <section class="lower" id="fan-out" aria-labelledby="fan-out-heading">
+    <h2 id="fan-out-heading">Handoffs for parallel work</h2>
+    <p class="proposal-intro">Each folder owns its code, its inputs and outputs, and its KINK evidence. A change to a shared artifact goes through its owner so the producer and consumers can move together.</p>
+    <div class="scope">
+      <article><h3>Syntax → checker</h3><p><code>SourceProgram</code> is the AST of one file. <code>SourceModuleGraph</code> adds module identities, resolved path edges and contract entries. The checker resolves names, types and capabilities.</p></article>
+      <article><h3>Checker → interpreter</h3><p><code>TypedModuleGraph</code> has module-qualified declaration IDs, signatures and capabilities, and distinct targets for helpers, contract exports, Wasm libraries, and WIT calls. Checked calls remain typed expressions. The interpreter lowers temporary results and continuations into its own image. The full graph-to-Wasm path is a future backend boundary.</p></article>
+      <article><h3>Guest ↔ host</h3><p>The host supplies WIT signatures at check time and invokes the checked entry at runtime. The guest publishes typed requests, awaits matching replies, and reports results, traps and resource changes. The backend validates and hydrates its own snapshot format. The ledger client retains input references and maps them to the hydrated handles.</p></article>
+      <article><h3>Ledger client → ledger submission</h3><p>The ledger owns durable output references and coroutine tips. The client uses ledger reads to prepare guest inputs, then assembles a transaction from the execution result. Submission checks live outputs and updates ledger state. Cross-project KINK cases compare the client result and the submission outcome at their respective boundaries.</p></article>
+    </div>
+    <div class="panel configuration-note" id="facet-handoffs">
+      <h3>KRS entry points and artifacts</h3>
+      <dl>
+        <dt><code>starstream-syntax:parse</code> · parser</dt>
+        <dd>The KRS grammar parses a <code>.star</code> file into <code>SourceFile</code> and the facet normalizes it to <code>SourceProgram</code>. The Bun module loader invokes the facet for each file and builds <code>SourceModuleGraph</code>. Its workspace mode discovers every declared contract entry. Single-file entry mode treats the requested file as the entry. <a href="#source-to-ast">Walk through the mapping</a>.</dd>
+        <dt><code>starstream-typecheck:graph</code> · checker</dt>
+        <dd>Consumes the source graph and a WIT signature catalog supplied by the embedding host. Produces <code>TypedModuleGraph</code> or a diagnostic outcome. <code>starstream-typecheck:main</code> covers the single-file path.</dd>
+        <dt><code>starstream-typed-ast:terms</code> · shared artifact</dt>
+        <dd>Defines the typed AST vocabulary imported by the checker and both backends. It has no root configuration.</dd>
+        <dt><code>starstream-interpret:run</code> and <code>starstream-interpret:guest</code> · execution</dt>
+        <dd><code>run</code> executes a checked artifact with a selected entry and invocations. <code>guest</code> supplies those same guest rules and cells to composed configurations. A host request carries an ID, resolved function, arguments, and result type. A reply carries the same ID and either a value or a failure. The embedding can also call checked resource members directly. Retained terminal host checkpoints carry an instance's typed storage and declaration; active ledger hydration carries a suspended continuation and its capabilities.</dd>
+        <dt><code>starstream-emit-wasm:emit</code> · deferred backend</dt>
+        <dd>The scalar rewrite uses the shared checked terms and targets Wasm KRS terms. The wider boundary is a component and interface for the selected contract.</dd>
+        <dt><code>starstream-ledger-krs:read</code>, <code>client</code> and <code>submit</code> · separate workspace</dt>
+        <dd><code>read</code> resolves ledger references to snapshots and contract digests to components. <code>client</code> prepares ordered inputs for backend hydration and assembles the transaction from the result. <code>submit</code> applies a decoded transaction to live ledger state. The embedding adapter translates ledger-owned references and state into guest inputs.</dd>
+      </dl>
+      <h3>Integration during migration</h3>
+      <p><code>starstream-krs:typed-runtime</code> takes the checked artifact and wraps the reusable guest with test actions and native reference inputs. The integration crate’s <code>main</code> and <code>check</code> facets still contain the source-to-image compatibility path. They retire as their cases and assertions obtain equivalent evidence in the stage and integration flows.</p>
+    </div>
+    <div class="panel configuration-note">
+      <h3>Folder ownership and comparison fields</h3>
+      <p>The handoff contracts specify what each owner produces, the fields KINK compares, and examples of success and rejection. The handoff corpus records scoped native comparisons. Exact receipt status is tracked in the progress report. <a href="../integration/kink/handoffs/README.md#shared-contracts-for-the-first-pass">Read the shared contracts</a></p>
+      <dl>
+        <dt><code>typed-ast/</code> · checked linking</dt>
+        <dd>Specify declaration identity, import target kind, signature, and capabilities. Preserve the selected contract and its reachable helpers. A missing declaration or incompatible import signature is a checker rejection.</dd>
+        <dt><code>interpret/</code> and <code>starstream-ledger-krs/</code> · guest boundary</dt>
+        <dd>Invoke a selected export with typed values and hydrated guest handles. The client keeps the mapping from input index to handle. The guest reports a return or trap, resource changes by handle, ordered events, and any pending host request. The client uses its mapping to assign output lineage. Reject an incompatible resource snapshot before invoking the guest.</dd>
+        <dt><code>integration/</code> · trace adapter and composed cases</dt>
+        <dd>Project guest observations to the existing interleaver’s inputs and preserve the client’s transaction statement. The nested-call fixture distinguishes both callee instances and exposes a missing return. A replay rejection case can remove a finalization step after the interleaver synthesizes it. <a href="#traces">Trace requirements</a></dd>
+        <dt><code>emit-wasm/</code> · emitted contract interface</dt>
+        <dd>Specify per-contract exports, import linkage and component annotations alongside core Wasm and WIT. Check the packaged artifact with the native tools. A missing required annotation or incompatible import is an artifact or link failure.</dd>
+      </dl>
+      <p>Give <code>typed-ast/</code> one interface owner. <code>syntax/</code> and <code>typecheck/</code> can then work from shared source and graph fixtures, <code>interpret/</code> from checked graph fixtures, and each ledger from invocation and outcome fixtures. The Starstream ledger project owns ledger reads and transaction assembly. The integration harness owns cross-project glue and the end-to-end comparison. The trace adapter targets the existing interleaving package.</p>
+    </div>
+  </section>
+
+  <section class="lower" id="editor-tooling" aria-labelledby="editor-tooling-heading">
+    <h2 id="editor-tooling-heading">Editor syntax and compiler syntax</h2>
+    <div class="scope">
+      <article>
+        <h3>Keep the existing Tree-sitter grammar</h3>
+        <p><code>tree-sitter-starstream/</code> owns the editor grammar and its concrete syntax trees. Tree-sitter updates trees as users edit and can recover from incomplete input. Its current generator builds the parser used by VS Code. Zed references the Starstream grammar and ships editor-specific queries. The KRS language pipeline uses <code>syntax/</code> for its source AST. A Tree-sitter KRS project or grammar emitter would need a separate goal and a concrete consumer.</p>
+        <p class="refs"><a href="https://tree-sitter.github.io/tree-sitter/">Tree-sitter documentation</a><a href="../../../tree-sitter-starstream/grammar.js">Editor grammar</a><a href="../../../vscode-starstream/package.json">VS Code build</a><a href="../../../zed-starstream/extension.toml">Zed grammar</a></p>
+      </article>
+      <article>
+        <h3>Reuse source fixtures across the two parsers</h3>
+        <p>Use the same complete programs for compiler AST and Tree-sitter checks. If grammar drift becomes costly, add a small Bun comparison that projects declaration kinds, names, and source ranges from each parser. Keep incomplete-input recovery, highlights, and editor queries in the Tree-sitter corpus. The migrated KINK cases currently exercise compiler acceptance on Tree-sitter’s sources. The Tree-sitter concrete trees stay in their original corpus.</p>
+        <p class="refs"><a href="../syntax/kink/tree-sitter-upstream/FLOW.toml">KINK source cases</a><a href="../../../tree-sitter-starstream/test/corpus/">Concrete syntax tests</a></p>
+      </article>
+      <article>
+        <h3>Other tools already in the repo</h3>
+        <p>The native compiler uses Chumsky to parse the compiler AST and has a separate formatter that uses source comments. The language server provides compiler diagnostics, hover, definitions, and formatting. The browser editor uses Monaco and the language client. These tools have distinct consumers and can share language fixtures without sharing a concrete tree format.</p>
+        <p class="refs"><a href="../../../starstream-compiler/src/parser/mod.rs">Native parser</a><a href="../../../starstream-compiler/src/formatter.rs">Formatter</a><a href="../../../starstream-language-server/src/capabilities.rs">Language server</a><a href="../../../website/package.json">Browser editor</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="lower" id="configurations" aria-labelledby="configuration-heading">
+    <h2 id="configuration-heading">Configurations and runtime ownership</h2>
+    <p class="proposal-intro">The cell names below come from the implemented definitions. Related fields are grouped for readability. Each runnable facet owns its root configuration. A reusable facet can contribute terms, rules or a cell group to another configuration.</p>
+    <div class="configurations">
+      <article class="panel" id="static-mode">
+        <h3>Static checking · <code>starstream-typecheck:graph</code></h3>
+        <pre><code>Inputs: PGM = SourceModuleGraph
+        WIT_BINDINGS and WASM_EXPORTS from the embedding
+CheckGraph
+  k, pending, entries, seen, moduleId
+  imports, resolvedImports, moduleDeclarations
+  abis, callableBindings, witBindings, wasmExports
+  definitions, modules, typedModuleGraph
+  outcome, reason, moduleDiagnostics, warnings</code></pre>
+        <p>The graph walks dependency-ordered modules and publishes checked declarations and bodies. Diagnostic state and the typed output are separate. The single-file <code>main</code> facet publishes a <code>TypedProgram</code>.</p>
+        <p class="refs"><a href="../typecheck/src/module_graph.rs">Graph configuration</a><a href="../typecheck/src/configuration.rs">Single-file configuration</a></p>
+      </article>
+      <article class="panel" id="dynamic-mode">
+        <h3>Dynamic interpretation · <code>starstream-interpret:run</code></h3>
+        <pre><code>Inputs: PGM, ENTRY, ACTIONS
+        HYDRATED, TOKEN_INPUTS, HOST_REPLIES
+Interpret
+  guest
+    k, image, checked, effectScopes
+    resources: instances and tokens
+    host: status and next request ID
+    trace: instance events and application events
+  hydratedInputs, invocations, hostReplies
+  guestOutcome, resourceCallResults, hostTerminalReadings</code></pre>
+        <p>The checked graph is lowered to the interpreter’s private image. The guest owns active frames and saved continuations. The runner selects a contract entry and invokes a coordination export, embedded test, or resource operation. <code>interpret:guest</code> lets the typed integration driver reuse this state and its rules.</p>
+        <p class="refs"><a href="../interpret/src/configuration.rs">Runner configuration</a><a href="../interpret/src/guest.rs">Reusable guest cells</a></p>
+      </article>
+      <article class="panel" id="wasm-mode">
+        <h3>Wasm output · <code>emit-wasm</code> <span class="tag source">Rewrite in progress</span></h3>
+        <p>The first milestone turns the selected checked contract into a typed core Wasm module, starting with the original <code>add.star</code>. Wasm KRS supplies the output terms and executes them directly in a KINK peer. A separate peer serializes and runs them as bytes. Both compare with native Wasmtime and the KRS interpreter on the same source and calls. A later milestone produces the packaged component and WIT. <a href="#flow-interpreter-emitter">Execution comparisons</a></p>
+        <p>Upstream <code>991b8b71</code> adds <code>starstream-wasm-extensions-krs:main</code> over <code>wasm-krs:main</code> for Starstream component features such as qualified extern names. The isolated Core execution preview preserved the five existing addition and conditional results. The branch still uses <code>9a13dc8</code> for Wasm. <a href="native-baseline.toml">Revision audit</a></p>
+        <p>The <code>emit-wasm:script-abi</code> facet checks the component wrapper’s flat parameter budget on the selected checked graph. The original wide helper agrees with the pinned compiler on the refusal and owning declaration. Its exact KRS source range remains open. <a href="../emit-wasm/kink/script-abi/README.md">Script ABI comparison</a></p>
+        <p>At <code>9a13dc8</code>, the runtime classifies builtin <code>Option</code> and <code>Result</code> differently from user variants with the same layout. The checked graph now retains that distinction alongside the layout. The checker still compares layouts where the language permits structural compatibility. The component emitter will use the retained representation when constructing its interface.</p>
+        <p class="refs"><a href="../emit-wasm/">Emitter package</a><a href="../../../wasm-krs/README.md">Wasm terms and execution</a><a href="wasm-snapshot-assertion-audit.md">Native artifact and source-fixture evidence</a></p>
+      </article>
+      <article class="panel" id="transaction-mode">
+        <h3>Coordination-script host · ledger client and embedding</h3>
+        <pre><code>read / client.Prepare → ordered snapshots
+embedding → selected export, typed values, hydrated guest handles
+guest → request, return with resource changes, or trap
+client.Assemble → transaction and lineage, or refusal</code></pre>
+        <p>The coordination script is guest code selected by the host. The host resolves references and supplies typed replies. The fixture driver selects inputs and observations for tests. It can call guest entry points directly to isolate a transition, while the client owns transaction assembly.</p>
+        <p class="refs"><a href="../../starstream-ledger-krs/src/client.rs">Client rules</a><a href="../integration/kink/handoffs/observe-krs-transaction.ts">Composed fixture</a><a href="../integration/src/testing/driver.rs">Test fixture driver</a></p>
+      </article>
+    </div>
+    <article class="panel configuration-note" id="ledger-mode">
+      <h3>Ledger and replay · separate projects</h3>
+      <p>The ledger facets specify lookup, assembly, decoded admission, publication, funding, and related reads and statements. Submission consumes live inputs and updates canonical tips. Replay consumes a statement and observations, using the existing Quint/native interleaver or the scoped KRS checkpoint rules. The planned proof boundary depends on native circuit evidence.</p>
+      <p class="refs"><a href="../../starstream-ledger-krs/Cargo.toml">Ledger definitions</a><a href="../../starstream-interleaving-krs/Cargo.toml">Replay definitions</a><a href="proof-assertion-audit.md">Proof assertion audit</a></p>
+    </article>
+    <article class="panel configuration-note" id="krs-facets">
+      <h3>How KRS selects a configuration</h3>
+      <pre><code>[package.metadata.krs.definitions.graph]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["typecheck_mode=graph"]
+
+[package.metadata.krs.definitions.typed-runtime]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms", "starstream-interpret:guest"]
+cfg = ["starstream_mode=typed_runtime"]</code></pre>
+      <p>Cargo declares the available facets. KRS selects one root definition per run. An integration case can run several definitions and pass their typed artifacts between them.</p>
+      <p class="refs"><a href="../typecheck/Cargo.toml">Checker facets</a><a href="../integration/Cargo.toml">Integration facets</a></p>
+    </article>
+  </section>
+
+  <section class="lower" id="walkthrough" aria-labelledby="walkthrough-heading">
+    <h2 id="walkthrough-heading">Worked example · spend a hash-locked UTXO</h2>
+    <p class="proposal-intro">The repository’s <code>require_hash_preimage.star</code> exports <code>create_hash</code> and <code>consume_hash</code>. The latter takes a typed UTXO handle and calls its <code>consume</code> method.</p>
+    <div class="panel walkthrough">
+      <pre><code>script fn consume_hash(utxo: RequireHashPreimage, input: u64) {
+    utxo.consume(input)
+}</code></pre>
+      <ol>
+        <li><strong>Check.</strong> The checked graph resolves the resource call and the SHA export from the original prebuilt library.</li>
+        <li><strong>Interpret.</strong> The KRS guest issues the typed SHA request. Bun executes the original core Wasm library to supply its reply. The pinned native peer runs the same source and library through Wasmtime.</li>
+        <li><strong>Compare.</strong> The matching fixture consumes the UTXO. The nonmatching fixture traps. The alive fixture retains the output and its <code>consume</code> method.</li>
+      </ol>
+      <p>Wasm emission, submission and full replay are separate boundaries from this guest comparison.</p>
+      <p class="refs"><a href="../../../starstream-to-wasm/tests/inputs/require_hash_preimage.star">Original source and tests</a><a href="../interpret/kink/host/hash-preimage/README.md">Comparison and fixtures</a></p>
+    </div>
+  </section>
+
+  <section class="lower" id="comparison" aria-labelledby="comparison-heading">
+    <div class="section-head">
+      <div>
+        <h2 id="comparison-heading">Starstream concepts and current evidence</h2>
+        <p>Use the concept links to find the rule owner and the main remaining boundary.</p>
+      </div>
+      <label class="filter" id="filter-control" hidden>Evidence <select id="evidence-filter">
+        <option value="all">All concepts</option><option value="source">Source to execution</option>
+        <option value="image">Scoped or composed rules</option>
+      </select></label>
+    </div>
+    <div class="matrix">
+      <article class="row" id="coordination" data-evidence="source">
+        <div><h3>Coordination scripts</h3><span class="tag source">Source to execution</span></div>
+        <p>The guest runs a host-selected export. Ordinary helpers share the interpreter, while linked coordination calls can open distinct callee instances.</p>
+        <div><p>Source-backed cases exercise repeated and nested calls, resource updates, and a trap before assembly. The tested cross-contract calls use a scoped calling convention.</p><p class="refs"><a href="#composition">Two-UTXO composition</a><a href="../interpret/kink/coordinator-calls/">Coordinator cases</a></p></div>
+      </article>
+      <article class="row" id="utxos" data-evidence="source">
+        <div><h3>UTXOs</h3><span class="tag source">Source to execution</span></div>
+        <p>The checker publishes storage, constructors and method declarations. The guest owns the instance’s storage, activation, point and advertised methods.</p>
+        <div><p>Guest code and fixture calls exercise construction, method dispatch, suspension, resume and retirement. Ledger-backed cases hydrate and commit continuing outputs. Additional capability cases remain open.</p><p class="refs"><a href="../interpret/src/runtime/utxo.rs">UTXO rules</a><a href="../interpret/kink/public-utxo/README.md">Public methods</a><a href="../interpret/kink/abi-exposure/README.md">Imported ABI registration order</a><a href="../integration/kink/score-runtime/http-live/README.md">Score and ledger</a></p></div>
+      </article>
+      <article class="row" id="tokens" data-evidence="source">
+        <div><h3>Tokens</h3><span class="tag source">Source to execution</span></div>
+        <p>Token declarations define storage and callbacks. A guest handle identifies a token and the guest records its ownership.</p>
+        <div><p>Cases exercise mint, burn, hydration and attachment, including the original detached-token payment. A concrete attached transfer executes in both runtimes. Its full replay requires a detach transition, and the pinned ledger proof bridge has no persisted token inputs or outputs.</p><p class="refs"><a href="../interpret/kink/tokens/README.md">Token rules and cases</a><a href="../integration/kink/loaded-token-replay/entry-storage/README.md">Original entry and storage comparison</a><a href="../integration/kink/loaded-token-transfer/README.md">Attached transfer</a></p></div>
+      </article>
+      <article class="row" id="effects" data-evidence="source">
+        <div><h3>Effects and handlers</h3><span class="tag source">Source to execution</span></div>
+        <p>Language effects use scoped guest handlers and resume the raiser. Calls through WIT use the embedding’s request and reply boundary.</p>
+        <div><p>Checked-source cases compare nested handler search, arguments, results and instance ownership. Rejection cases track staged writes and scope unwind. Mutable capture visibility remains open after pinned native lowering refuses the relevant programs.</p><p class="refs"><a href="../interpret/src/runtime/effect.rs">Effect rules</a><a href="../integration/kink/effect-scope-walk/README.md">Scope history comparison</a><a href="../integration/kink/host-effect-reentry/resource-write/README.md">Callback failure</a></p></div>
+      </article>
+      <article class="row" id="runtime" data-evidence="source">
+        <div><h3>Runtime and WIT</h3><span class="tag source">Source to execution</span></div>
+        <p>The checker resolves supplied signatures. The guest issues an identified typed request, and the embedding supplies a value or failure.</p>
+        <div><p>Cardano tests compare ordered host calls and rejection. The binary-import comparison uses the original Wasm library. External Score has a separate exact source-companion link and comparison. General executable binary linking and arbitrary WIT callbacks remain open.</p><p class="refs"><a href="../../cardano-ledger-krs/README.md">Cardano host</a><a href="../interpret/kink/host/hash-preimage/README.md">Wasm library import</a><a href="../integration/kink/ledger-external-score/linked-dispatch/README.md">External Score boundary</a></p></div>
+      </article>
+      <article class="row" id="ledger" data-evidence="image">
+        <div><h3>Ledger</h3><span class="tag image">Composed and standalone</span></div>
+        <p>The client prepares and assembles. The server decides admission and owns durable output references, tips, the component registry, accounts and blocks.</p>
+        <div><p>KRS models decoded read, assembly, submission, publication, and funding. Original Score and Spinner cases compose the relevant boundaries. Native transport and instrumented component execution supply comparison evidence.</p><p class="refs"><a href="../../starstream-ledger-krs/README.md">Sibling ledger workspace</a><a href="../integration/kink/ledger-rpc-trap/README.md">Spinner case</a></p></div>
+      </article>
+      <article class="row" id="interleaving" data-evidence="image">
+        <div><h3>Interleaving and proving</h3><span class="tag image">Scoped replay</span></div>
+        <p>Replay consumes the statement and per-instance information. The native proving runtime also supplies physical Wasm execution evidence to its circuits.</p>
+        <div><p>The KRS sibling checks selected UTXO and token replay actions. Separate Quint runs exercise coordinator and effect histories and logical rejection. Full KRS replay and target proof verification remain open.</p><p class="refs"><a href="../../starstream-interleaving-krs/README.md">KRS replay checkpoints</a><a href="proof-assertion-audit.md">Proof and replay evidence</a></p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="lower" id="focus" aria-labelledby="focus-heading">
+    <h2 id="focus-heading">How to track the remaining work</h2>
+    <p>The folder split above is the current architecture. The progress report tracks case-level evidence, package assignments and the three completion gates. A passing stage comparison establishes the named observation for that fixture. The wrapper audit records what still needs evidence even when every fixture has a stage comparison.</p>
+    <p class="refs"><a href="progress.html">Progress and remaining selectors</a><a href="wasm-snapshot-assertion-audit.md">Wasm wrapper assertions</a><a href="proof-assertion-audit.md">Proof assertions and CI receipts</a></p>
+  </section>
+
+  <footer aria-label="Source and evidence">
+    <a href="../../../docs/design.md">Starstream design</a>
+    <a href="../README.md">KRS semantics</a>
+    <a href="parity-inventory.toml">Evidence by obligation</a>
+    <a href="semantics-review.md">Known differences</a>
+    <a href="#top">Back to top</a>
+  </footer>
+</main>
+<script>
+  const filter = document.querySelector('#evidence-filter');
+  const rows = [...document.querySelectorAll('.row[data-evidence]')];
+  function applyFilter() {
+    for (const row of rows) row.hidden = filter.value !== 'all' && row.dataset.evidence !== filter.value;
+  }
+  document.querySelector('#filter-control').hidden = false;
+  filter.addEventListener('change', applyFilter);
+  const graph = document.querySelector('#concept-graph');
+  const canvas = graph.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const nodes = new Map([...graph.querySelectorAll('[data-concept]')].map(button => [button.dataset.concept, button]));
+  const detailTitle = document.querySelector('#map-detail-title');
+  const detail = document.querySelector('#map-detail');
+  const detailRefs = document.querySelector('#map-detail-refs');
+  const connectionList = document.querySelector('#map-connection-list');
+  const connections = document.querySelector('#map-connections');
+  const layerButtons = [...document.querySelectorAll('[data-layer]')];
+  const reset = document.querySelector('#map-reset');
+  const overview = { title: detailTitle.textContent, text: detail.textContent, links: [...detailRefs.querySelectorAll('a')]
+    .map(link => [link.textContent, link.getAttribute('href')]) };
+  const concepts = {
+    syntax: ['The KRS grammar parses one source file. The Bun loader gathers imported source modules and records their identities and path edges before checking.',
+      [['Parser corpus', '../syntax/kink/FLOW.toml'], ['Module loader', '../syntax/module-graph.ts']]],
+    checker: ['The checker resolves source modules, callable targets and scoped resource and effect declarations. It writes a typed module graph or diagnostic state. Byte-range propagation and additional visibility and capability rules remain open.',
+      [['Checker configuration', '../typecheck/src/configuration.rs'], ['Module graph checker', '../typecheck/src/module_graph.rs']]],
+    typed: ['TypedModuleGraph carries checked bodies, declared entries, and resolved import and declaration identities. The interpreter selects an entry and lowers the checked graph into its own executable image.',
+      [['Typed module graph', '../typed-ast/src/module_graph.rs'], ['Typed definitions', '../typed-ast/src/lib.rs']]],
+    wasm: ['The rewrite takes a selected checked contract and produces shared Wasm terms. The first scalar milestone compares invocation with native compilation. Component and WIT production follow.',
+      [['Emitter package', '../emit-wasm/'], ['Wasm assertion audit', 'wasm-snapshot-assertion-audit.md']]],
+    ledger: ['The ledger owns published outputs, live outputs, coroutine tips, components, accounts and block history. Its sibling KRS workspace models decoded lookups and transitions. Selected composed cases connect these facets to the checked guest.',
+      [['Ledger model', '../../starstream-ledger-krs/README.md'], ['Coverage', '#ledger']]],
+    client: ['The native client resolves references, loads UTXO snapshots and components, and invokes a coordination export. The KRS fixture uses the ledger client to prepare ordered snapshots and to assemble outputs and events after the export runs.',
+      [['Native client', '../../../starstream-ledger/src/client/runtime/mod.rs#L177'], ['KRS fixture adapter', '../integration/kink/handoffs/observe-krs-transaction.ts']]],
+    script: ['A coordination export decides which calls run and in what order. The KRS transaction fixture runs a checked root that calls an imported coordination script twice and works with two hydrated UTXOs.',
+      [['Interpreter configuration', '../interpret/src/configuration.rs'], ['Coverage', '#coordination']]],
+    runtime: ['The native runtime dispatches resource calls and links WIT imports. KRS can suspend a guest on a typed host request and resume on a matching reply. The Cardano test supplies scripted context values. Borrowed-resource linking and callbacks remain open.',
+      [['Guest host rules', '../interpret/src/host.rs'], ['Cardano bindings', '../../cardano-ledger-krs/README.md'], ['Coverage', '#runtime']]],
+    submit: ['The KRS submit facet checks decoded transactions, authenticated signer keys, nonces and live references. Accepted submissions update state and append an ordered block action. External signature verification and native proof claims have separate evidence.',
+      [['Submission rules', '../../starstream-ledger-krs/src/submit.rs'], ['Native submission', '../../../starstream-ledger/src/server/http/mod.rs#L327']]],
+    effects: ['Guest rules implement handler search, handler entry, return and resumption. Checked-source and replay cases compare ordered values and owners. Mutable capture visibility remains open. Host-bound calls use the separate WIT request and reply boundary.',
+      [['Effect scope comparison', '../integration/kink/effect-scope-walk/README.md'], ['Effect coverage', '#effects']]],
+    utxos: ['The guest owns each instance’s storage and saved continuation. Source-backed and direct fixture cases exercise calls, yields and lifecycle. Selected ledger cases hydrate and commit continuing or fresh outputs.',
+      [['UTXO rules', '../interpret/src/runtime/utxo.rs'], ['Coverage', '#utxos']]],
+    tokens: ['The guest records token storage, identity, ownership and callbacks. Original tests cover mint, burn and attachment. Replay independently checks selected token steps; the pinned model lacks full attached-token detachment replay.',
+      [['Loaded token corpus', '../interpret/kink/tokens/README.md'], ['Native attachment tests', '../../../starstream-runtime/tests/token_attach.rs'], ['Coverage', '#tokens']]],
+    fixtures: ['Integration wraps the same guest with commands such as construct, call, inspect, save and reload, plus scripted host replies. These cases exercise resource behavior independently of whole coordination scripts and ledger submission.',
+      [['Fixture driver', '../integration/src/testing/driver.rs'], ['Integration KINK flow', '../integration/kink/FLOW.toml']]],
+    interleave: ['The native proving runtime captures events for replay and circuits. The sibling KRS package independently models the UTXO output scan, token attachment and token getter. Integration also projects selected guest histories through pinned native replay and Quint, which is distinct from a circuit proof.',
+      [['KRS checkpoints', '../../starstream-interleaving-krs/README.md'], ['Projection adapter', '../integration/kink/handoffs/interleave.ts'], ['Trace requirements', '#traces'], ['Proof assertions', 'proof-assertion-audit.md']]],
+  };
+
+  // Each connection carries a human-readable relationship alongside its visual route.
+  const edges = [
+    { from: 'syntax', to: 'checker', kind: 'krs', label: 'source graph', description: 'Passes the parsed module graph.' },
+    { from: 'checker', to: 'typed', kind: 'krs', label: 'checked AST', description: 'Publishes checked modules and resolved declarations.' },
+    { from: 'typed', to: 'wasm', kind: 'fixture', label: 'selected checked contract', description: 'The rewrite uses the checked graph to lower the selected contract to typed Wasm.' },
+    { from: 'typed', to: 'script', kind: 'krs', ports: ['bottom', 'top'], label: 'load checked entry',
+      description: 'The interpreter loads the checked graph and resolves the selected contract entry. A separate host invocation chooses which coordination export to run and supplies its arguments.' },
+    { from: 'wasm', to: 'runtime', kind: 'fixture', ports: ['bottom', 'top'], label: 'component / WIT', description: 'Native observers execute compiler output. The typed rewrite starts at the core module boundary, with component packaging to follow.' },
+    { from: 'ledger', to: 'client', kind: 'native', offsets: [.34, .34], label: 'inputs', description: 'Returns input snapshots and the requested contract component.' },
+    { from: 'client', to: 'script', kind: 'native', offsets: [.34, .34], label: 'invoke', description: 'Invokes the selected coordination export with values and loaded handles.' },
+    { from: 'script', to: 'runtime', kind: 'native', offsets: [.34, .34], label: 'guest calls', description: 'Uses runtime and component interfaces for resource and host operations.' },
+    { from: 'script', to: 'runtime', kind: 'krs', offsets: [.71, .71], description: 'Runs inside the interpreter guest and suspends for typed host replies when needed.' },
+    { from: 'ledger', to: 'client', kind: 'fixture', offsets: [.71, .71], label: 'read / Prepare', description: 'The adapter connects the KRS published-state view to ledger client preparation in scoped transaction cases.' },
+    { from: 'client', to: 'script', kind: 'fixture', offsets: [.71, .71], label: 'hydrated handles', description: 'The KRS transaction fixture turns prepared snapshots into hydrated handles and invokes the selected export.' },
+    { from: 'runtime', to: 'client', kind: 'native', ports: ['top', 'top'], offsets: [.33, .30], route: 'returnToClient', label: 'outputs and events',
+      description: 'Returns script results, resource outputs and events to the client.' },
+    { from: 'client', to: 'submit', kind: 'native', ports: ['bottom', 'right'], offsets: [.22, .55], route: 'submit', label: 'submit',
+      description: 'Assembles outputs and events and submits the resulting transaction.' },
+    { from: 'client', to: 'submit', kind: 'fixture', ports: ['bottom', 'right'], offsets: [.44, .74], route: 'submit',
+      description: 'The composed Score fixture gives the assembled transaction to the decoded KRS admission facet.' },
+    { from: 'submit', to: 'ledger', kind: 'native', ports: ['top', 'bottom'], offsets: [.34, .34], label: 'commit', description: 'Consumes live inputs and records outputs and coroutine tips.' },
+    { from: 'submit', to: 'ledger', kind: 'krs', ports: ['top', 'bottom'], offsets: [.72, .72], description: 'Applies the standalone decoded submission rules to ledger state.' },
+    { from: 'runtime', to: 'utxos', kind: 'native', ports: ['bottom', 'top'], offsets: [.18, .79], route: 'betweenRows', label: 'call / resume',
+      description: 'Constructs and invokes UTXOs, suspending or resuming their activations.' },
+    { from: 'runtime', to: 'tokens', kind: 'native', ports: ['bottom', 'top'], offsets: [.63, .63], label: 'mint / burn',
+      description: 'Dispatches token lifecycle operations.' },
+    { from: 'tokens', to: 'utxos', kind: 'native', ports: ['left', 'right'], label: 'attach', description: 'Moves tokens through UTXO attachment and release.' },
+    { from: 'script', to: 'effects', kind: 'native', ports: ['bottom', 'top'], offsets: [.21, .86], route: 'betweenRows',
+      description: 'Raises language effects and dispatches to a handler in scope.' },
+    { from: 'script', to: 'effects', kind: 'krs', ports: ['bottom', 'top'], offsets: [.38, .69], route: 'betweenRows', label: 'raise / resume',
+      description: 'The reusable guest searches the scoped handlers, calls the selected clause and returns to the raiser.' },
+    { from: 'runtime', to: 'interleave', kind: 'native', ports: ['right', 'right'], offsets: [.78, .45], route: 'outsideRight', label: 'host event trace',
+      description: 'Records host events for transaction replay and proving.' },
+    { from: 'fixtures', to: 'utxos', kind: 'fixture', ports: ['top', 'left'], offsets: [.70, .68], route: 'fixtureUtxo',
+      description: 'Drives construction, method calls, continuation replay and retirement.' },
+    { from: 'fixtures', to: 'interleave', kind: 'fixture', label: 'projected replay',
+      description: 'The two-UTXO fixture projects per-instance observations into the existing interleaver for the survivor cases.' },
+  ];
+  const colors = { native: '#3e626f', krs: '#2c7453', fixture: '#956329', open: '#866a91' };
+  let layer = 'all';
+  let selected = null;
+
+  function visible(edge) {
+    return layer === 'all' || (layer === 'native' ? edge.kind === 'native' : edge.kind !== 'native');
+  }
+
+  function port(node, side, offset, graphRect) {
+    const box = nodes.get(node).getBoundingClientRect();
+    const x = box.left - graphRect.left;
+    const y = box.top - graphRect.top;
+    if (side === 'left') return [x, y + box.height * offset];
+    if (side === 'right') return [x + box.width, y + box.height * offset];
+    if (side === 'top') return [x + box.width * offset, y];
+    return [x + box.width * offset, y + box.height];
+  }
+
+  function route(edge, rect) {
+    const [fromSide, toSide] = edge.ports ?? ['right', 'left'];
+    const [fromOffset, toOffset] = edge.offsets ?? [.5, .5];
+    const start = port(edge.from, fromSide, fromOffset, rect);
+    const end = port(edge.to, toSide, toOffset, rect);
+    const [sx, sy] = start;
+    const [ex, ey] = end;
+    switch (edge.route) {
+      case 'betweenRows': return [start, [sx, sy + 23], [ex, sy + 23], end];
+      case 'returnToClient': return [start, [sx, sy - 13], [ex, sy - 13], end];
+      case 'submit': return [start, [sx, sy + 17], [ex + 15, sy + 17], [ex + 15, ey], end];
+      case 'fixtureUtxo': return [start, [sx, sy - 19], [ex - 18, sy - 19], [ex - 18, ey], end];
+      case 'outsideRight': return [start, [sx + 21, sy], [ex + 21, ey], end];
+      default: return [start, end];
+    }
+  }
+
+  function draw() {
+    if (!context) return;
+    const rect = graph.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * scale);
+    canvas.height = Math.round(rect.height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+
+    for (const edge of edges.filter(visible)) {
+      if (!nodes.has(edge.from) || !nodes.has(edge.to)) continue;
+      const points = route(edge, rect);
+      const active = selected === edge.from || selected === edge.to;
+      context.globalAlpha = selected && !active ? .24 : 1;
+      context.strokeStyle = context.fillStyle = colors[edge.kind];
+      context.lineWidth = active ? 2.4 : 1.5;
+      context.lineJoin = 'round';
+      context.setLineDash(edge.kind === 'open' ? [3, 4] : edge.kind === 'fixture' ? [7, 4] : []);
+      context.beginPath();
+      context.moveTo(...points[0]);
+      for (const point of points.slice(1)) context.lineTo(...point);
+      context.stroke();
+
+      const [x, y] = points.at(-1);
+      const [previousX, previousY] = points.at(-2);
+      const angle = Math.atan2(y - previousY, x - previousX);
+      context.beginPath();
+      context.moveTo(x, y);
+      for (const offset of [-.48, .48]) {
+        context.lineTo(x - 8 * Math.cos(angle + offset), y - 8 * Math.sin(angle + offset));
+      }
+      context.closePath();
+      context.fill();
+
+      if (edge.label && (!selected || active)) {
+        const segments = points.slice(1).map((point, index) => [points[index], point]);
+        const length = ([[ax, ay], [bx, by]]) => Math.hypot(bx - ax, by - ay);
+        const [[ax, ay], [bx, by]] = segments.reduce((longest, segment) =>
+          length(longest) >= length(segment) ? longest : segment);
+        const vertical = ax === bx;
+        const alongVertical = edge.route === 'outsideRight';
+        context.save();
+        context.translate((ax + bx) / 2 + (vertical ? 9 : 0), (ay + by) / 2 - (vertical ? 0 : 11));
+        if (alongVertical) context.rotate(-Math.PI / 2);
+        context.font = '10px system-ui, sans-serif';
+        context.textAlign = vertical && !alongVertical ? 'left' : 'center';
+        context.textBaseline = 'middle';
+        const width = context.measureText(edge.label).width;
+        context.fillStyle = '#f0f3ec';
+        context.fillRect((context.textAlign === 'left' ? 0 : -width / 2) - 3, -6, width + 6, 12);
+        context.fillStyle = colors[edge.kind];
+        context.fillText(edge.label, 0, 0);
+        context.restore();
+      }
+    }
+  }
+
+  function updateGraph() {
+    const shown = edges.filter(visible);
+    const related = selected ? shown.filter(edge => edge.from === selected || edge.to === selected) : shown;
+    const activeNodes = new Set(related.flatMap(edge => [edge.from, edge.to]));
+    for (const [id, node] of nodes) {
+      node.setAttribute('aria-pressed', String(id === selected));
+      node.classList.toggle('is-muted', id !== selected && !activeNodes.has(id));
+    }
+    const info = concepts[selected];
+    detailTitle.textContent = info ? nodes.get(selected).querySelector('strong').textContent : overview.title;
+    detail.textContent = info ? info[0] : overview.text;
+    detailRefs.replaceChildren(...(info ? info[1] : overview.links).map(([label, href]) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      if (href.startsWith('#')) {
+        link.addEventListener('click', () => {
+          const target = document.getElementById(href.slice(1));
+          if (target?.hidden) {
+            filter.value = 'all';
+            applyFilter();
+          }
+        });
+      }
+      return link;
+    }));
+    connectionList.replaceChildren(...(selected ? related : []).map(edge => {
+      const item = document.createElement('li');
+      const other = nodes.get(edge.from === selected ? edge.to : edge.from)?.querySelector('strong')?.textContent;
+      const direction = edge.from === selected ? 'To' : 'From';
+      const label = document.createElement('strong');
+      label.textContent = direction + ' ' + other + '. ';
+      item.append(label, edge.description);
+      return item;
+    }));
+    connections.hidden = !selected || !related.length;
+    reset.hidden = selected === null;
+    draw();
+  }
+
+  for (const [id, node] of nodes) {
+    node.addEventListener('click', () => {
+      selected = selected === id ? null : id;
+      updateGraph();
+    });
+  }
+  for (const button of layerButtons) {
+    button.addEventListener('click', () => {
+      layer = button.dataset.layer;
+      for (const control of layerButtons) control.setAttribute('aria-pressed', String(control === button));
+      updateGraph();
+    });
+  }
+  reset.addEventListener('click', () => {
+    const node = nodes.get(selected);
+    selected = null;
+    updateGraph();
+    node?.focus();
+  });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(draw).observe(graph);
+  window.addEventListener('resize', draw);
+  updateGraph();
+</script>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('[data-flow-select]')];
+  const views = new Map([...document.querySelectorAll('[data-flow-view]')].map(view => [view.id, readGraph(view)]));
+  const colors = { input: '#8c692d', krs: '#2c7453', native: '#3e626f', model: '#75528b', saved: '#53655c' };
+  let selected;
+
+  function readGraph(view) {
+    const board = view.querySelector('.flow-board');
+    const canvas = board.querySelector('canvas');
+    const nodes = [...board.querySelectorAll('[data-flow-step]')];
+    const byId = new Map(nodes.map(node => [node.dataset.flowStep, node]));
+    const routes = nodes.flatMap(to => (to.dataset.flowFrom ?? '').split(/\s+/).filter(Boolean).map(id => ({ from: byId.get(id), to })));
+    const outgoing = new Map(nodes.map(node => [node, routes.filter(route => route.from === node)]));
+    const incoming = new Map(nodes.map(node => [node, routes.filter(route => route.to === node)]));
+    const descriptions = document.createElement('ul');
+    descriptions.className = 'flow-sr';
+    descriptions.setAttribute('aria-label', 'Directed connections');
+    for (const { from, to } of routes) {
+      const item = document.createElement('li');
+      item.textContent = `${from.querySelector('strong').textContent} → ${to.querySelector('strong').textContent}`;
+      descriptions.append(item);
+    }
+    board.after(descriptions);
+    return { view, board, canvas, routes, outgoing, incoming };
+  }
+
+  function portOffset(route, routes) {
+    return routes.length === 1 ? .5 : .30 + .40 * routes.indexOf(route) / (routes.length - 1);
+  }
+
+  function draw({ board, canvas, routes, outgoing, incoming }) {
+    const bounds = board.getBoundingClientRect();
+    const ctx = canvas.getContext('2d');
+    if (!ctx || !bounds.width || !bounds.height) return;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(bounds.width * scale);
+    canvas.height = Math.round(bounds.height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    for (const route of routes) {
+      const { from, to } = route;
+      const first = from.getBoundingClientRect();
+      const last = to.getBoundingClientRect();
+      const x = first.right - bounds.left;
+      const y = first.top - bounds.top + first.height * portOffset(route, outgoing.get(from));
+      const endX = last.left - bounds.left;
+      const endY = last.top - bounds.top + last.height * portOffset(route, incoming.get(to));
+      const bend = Math.min(24, (endX - x) * .64);
+      const kind = from.dataset.flowKind;
+      ctx.strokeStyle = ctx.fillStyle = colors[kind] ?? colors.saved;
+      ctx.lineWidth = 1.55;
+      ctx.setLineDash(kind === 'saved' ? [4, 3] : []);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x + bend, y, x + bend * .35, endY, x + bend, endY);
+      ctx.lineTo(endX - 1, endY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(endX, endY);
+      ctx.lineTo(endX - 7, endY - 3.3);
+      ctx.lineTo(endX - 7, endY + 3.3);
+      ctx.fill();
+    }
+  }
+
+  function select(id) {
+    selected = views.get(id);
+    for (const graph of views.values()) graph.view.hidden = graph !== selected;
+    for (const link of links) {
+      if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    draw(selected);
+  }
+
+  for (const link of links) link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    select(link.hash.slice(1));
+    history.replaceState(null, '', link.hash);
+  });
+  function fromHash() {
+    const id = location.hash.slice(1);
+    if (!views.has(id)) return;
+    select(id);
+    requestAnimationFrame(() => views.get(id).view.scrollIntoView({ block: 'start' }));
+  }
+  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('resize', () => draw(selected));
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(() => draw(selected));
+    for (const graph of views.values()) observer.observe(graph.board);
+  }
+  select(views.has(location.hash.slice(1)) ? location.hash.slice(1) : 'flow-interpreter-emitter');
+})();
+</script>
+</body>
+</html>

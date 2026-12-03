@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "ast": "Program {\n    shebang: None,\n    definitions: [\n        Spanned {\n            node: Utxo(\n                UtxoDef {\n                    name: Identifier {\n                        name: \"MyUtxo\",\n                        span: 5..11,\n                    },\n                    parts: [],\n                },\n            ),\n            span: 0..16,\n        },\n    ],\n}"
+  },
+  "end": "final"
+}

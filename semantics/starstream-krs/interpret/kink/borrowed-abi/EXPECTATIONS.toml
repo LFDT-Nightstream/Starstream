@@ -1,0 +1,19 @@
+[[pattern]]
+id = "advertised-abi-dispatches-and-leaves-the-borrowed-provider-live"
+programs = ["generated/present.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i32, 42,
+  (0 |-> # liveResource(# declared("abi-argument-present.star", # declUtxo, "Provider"),
+    1, .Map, method("hello", noMethods), .List, .Map))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "absent-abi-selects-the-fallback-and-leaves-the-borrowed-provider-live"
+programs = ["generated/absent.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i32, 0,
+  (0 |-> # liveResource(# declared("abi-argument-absent.star", # declUtxo, "Provider"),
+    1, .Map, noMethods, .List, .Map))) </guestOutcome>
+'''

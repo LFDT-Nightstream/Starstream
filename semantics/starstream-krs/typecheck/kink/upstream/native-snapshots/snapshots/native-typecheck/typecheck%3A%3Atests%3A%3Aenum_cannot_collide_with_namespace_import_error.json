@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0063 (https://starstream.nightstream.dev/errors/E0063)\n\n  x namespace `E` is already defined in this module\n   ,-[test.star:3:6]\n 1 | import E from starstream:std/cardano;\n   :        |\n   :        `-- previously defined here\n 2 | \n 3 | enum E {\n   :      ^\n 4 |     A,\n   `----"
+  },
+  "end": "final"
+}

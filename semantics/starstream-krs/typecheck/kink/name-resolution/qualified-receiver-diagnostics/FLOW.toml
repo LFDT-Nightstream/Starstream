@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "module-recovery" }
+
+[corpus]
+root = "../../../../../../"
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "unqualified-resource-hidden"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/fixtures/hidden.star" }, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/fixtures/counter.star" }] }
+
+[[program]]
+id = "group-preserves-unknown-namespace"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-receiver-diagnostics/fixtures/grouped.star" }, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/fixtures/counter.star" }] }
+
+[[program]]
+id = "receiver-error-precedes-method-arguments"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-receiver-diagnostics/fixtures/with-arguments.star" }, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/fixtures/counter.star" }] }
+
+[[program]]
+id = "qualified-resource-visible"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/fixtures/namespace.star" }, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/interpret/kink/graph/qualified-utxo/fixtures/counter.star" }] }
+
+[[projection]]
+name = "receiver-namespace-diagnostics"
+kind = "end"
+compare = ["diagnostics"]
+
+[[implementation]]
+name = "krs-receiver-namespace"
+command = ["bun", "../module-recovery/observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "receiver-namespace-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-receiver-namespace"
+command = ["bun", "../module-recovery/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "receiver-namespace-diagnostics", required = false }]
+
+[[check]]
+name = "qualified-receiver-diagnostics"
+projection = "receiver-namespace-diagnostics"
+subjects = ["krs-receiver-namespace", "native-receiver-namespace"]

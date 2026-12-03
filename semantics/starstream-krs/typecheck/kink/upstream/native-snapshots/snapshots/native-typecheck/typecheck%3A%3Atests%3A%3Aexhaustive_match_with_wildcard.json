@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => i64\n  T-ReturnTail: match c {\n    Color::Red => {\n        0\n    },\n    _ => {\n        1\n    },\n} => i64\n    T-Match: {c: Color, test: fn(c: Color) -> i64} ⊢ match c {\n    Color::Red => {\n        0\n    },\n    _ => {\n        1\n    },\n} ⇒ i64\n      T-Var: {c: Color, test: fn(c: Color) -> i64} ⊢ c ⇒ Color\n      Unify-Const: Color ~ Color => {}\n      T-Tail: 0 => i64\n        T-Int: {c: Color, test: fn(c: Color) -> i64} ⊢ 0 ⇒ i64\n      T-Tail: 1 => i64\n        T-Int: {c: Color, test: fn(c: Color) -> i64} ⊢ 1 ⇒ i64\n      Unify-Var: i64 ~ i64 => i64\n    Unify-Var: i64 ~ i64 => {i64/t3}"
+  },
+  "end": "final"
+}

@@ -1,0 +1,31 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-spelling-tracker"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/same-spelling-alias.toml", "generated/different-abi-shadow-debits-outer.toml"]
+
+[[projection]]
+name = "remaining-narrowing-controls"
+kind = "accepts"
+domain = { exclude = ["generated/same-spelling-alias.toml", "generated/different-abi-shadow-debits-outer.toml"] }
+
+[[implementation]]
+name = "pinned-native-abi-shadowing"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "native-spelling-tracker", required = true },
+  { projection = "remaining-narrowing-controls", required = true },
+]

@@ -1,0 +1,11 @@
+[[pattern]]
+id = "qualified-emit-in-typed-script-tail"
+programs = ["qualified-emit-tail-fz-3bf85b43"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( ) -> _:TypeAnnotation {
+  emit EVENT:QualifiedName (
+    PAYLOAD:Int , FLAG:Bool , ( TUPLE_VALUE:Int , TUPLE_FLAG:Bool ) ,
+    HELPER:SourceIdentifier ( HELPER_VALUE:Int ) ,
+  )
+} </ast>
+'''

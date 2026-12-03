@@ -1,0 +1,1 @@
+utxo Foo { main fn new() { yield(); } fn hidden() {} pub fn get() { Foo::new().hidden(); } }

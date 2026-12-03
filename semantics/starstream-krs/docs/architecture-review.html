@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent review · Starstream KRS architecture</title>
+<style>
+  body { color: #1e2927; background: #f6f5ef; font: 16px/1.6 system-ui, sans-serif; margin: 0; }
+  main { max-width: 78ch; margin: auto; padding: 2rem min(5vw, 2rem) 4rem; }
+  h1, h2, h3 { color: #18342c; line-height: 1.18; }
+  h1 { font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: -.045em; }
+  h2 { margin-top: 2rem; }
+  h3 { margin-bottom: .25rem; }
+  a { color: #226847; text-underline-offset: .18em; }
+  code { overflow-wrap: anywhere; }
+  .references { font-size: .85rem; color: #52625d; }
+  .references a { display: inline-block; margin-right: .65em; }
+  .verdict { border-left: 3px solid #226847; padding: .3em 0 .3em 1em; }
+  li + li { margin-top: .6em; }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Related document"><a href="architecture.html#review">Architecture proposal</a></nav>
+  <h1>Independent Astra review</h1>
+  <p class="verdict"><strong>Approve the package split for review. Agree on the shared examples before assigning packages.</strong> Checked linking, guest invocation and hydration, and transaction trace projection each affect what multiple owners must produce or consume. The broader Wasm emitter and token persistence can follow once the immediate interfaces are settled.</p>
+  <p>This review examines the repository source and recorded native evidence. The proposed shared fixture is unrun.</p>
+  <p>The current handoff contracts record the interface decisions and fixture cases that followed this review. <a href="../integration/kink/handoffs/README.md#shared-contracts-for-the-first-pass">Handoff contracts</a></p>
+
+  <h2>Decisions before fan-out</h2>
+
+  <h3>Make workspace entry selection explicit</h3>
+  <p>The Bun loader currently starts from one requested file and records it as the sole entry. Native workspace discovery recognizes both <code>contract;</code> declarations. The proposed fixture needs two declared entries so its imported callee retains the separate component boundary. Give the checked graph a dependency order and give each import its occurrence, origin, alias, target declaration, and signature. Select an execution entry by contract and export. The same source helper can contribute to more than one compiled contract.</p>
+  <p class="references"><a href="../syntax/module-graph.ts#L31">Bun loader</a><a href="../../../starstream-compiler/src/module_graph.rs#L385">Native entry selection</a><a href="../typed-ast/src/module_graph.rs#L20">Checked graph</a><a href="../typed-ast/src/call.rs#L8">Call targets</a></p>
+
+  <h3>Specify what each backend needs to link</h3>
+  <p>The four import kinds are sound. A local helper contributes definitions. A distinct contract provides an export. A Wasm library needs executable bytes or an artifact reference and its core-module or component linkage kind. A host WIT call needs a signature and a runtime provider. Keep the logical targets in the checked graph and bind them in a backend link environment. For the hash-preimage example, label whether interpretation uses a fixture implementation of the imported Wasm function or delegates it to a Wasm executor.</p>
+  <p class="references"><a href="../../../starstream-compiler/src/import_wasm.rs#L40">Native Wasm imports</a><a href="../../../starstream-to-wasm/src/linker.rs#L34">Library linking</a><a href="../../../examples/require_hash_preimage.star#L3">Hash-preimage import</a></p>
+
+  <h3>Give snapshot hydration to the selected backend</h3>
+  <p>Native ledger outputs include the published contract identity, UTXO export, methods, encoded storage, and Wasm module state. The current KRS fixtures save interpreter storage and a continuation. Define a ledger client that resolves ordered inputs and assembles output lineage, and a backend that validates, restores, and captures its snapshots. Seed each backend from the same setup program or from paired snapshots with equivalent storage, capabilities, and suspended operation. Include an artifact or export mismatch rejected before root invocation.</p>
+  <p class="references"><a href="../../../starstream-ledger/src/lib.rs#L100">Ledger output</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L218">Native hydration</a><a href="../integration/src/testing/driver.rs#L68">KRS fixture snapshot</a></p>
+
+  <h3>Give replay the information it needs</h3>
+  <p>Ledger application events come from explicit ABI <code>emit</code> operations. Calls and returns belong to per-instance observations. The interleaver combines instance traces with input methods and synthesizes transaction lifecycle steps. The ledger stores a method set, while proving observes the final registration sequence, including duplicates. Preserve these distinctions at the guest and integration boundary. Compare the resulting statement to independently expected storage, registrations, and lineage. Exercise a missing-finalization negative by removing the step after replay synthesis.</p>
+  <p class="references"><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L534">Application events</a><a href="../../../starstream-proving-runtime/src/execution.rs#L9">Trace capture</a><a href="../../../starstream-interleaving-spec/src/interleaver.rs#L92">Interleaver</a><a href="../../../starstream-ledger/src/client/runtime/transaction_proof.rs#L164">Ledger-to-proof comparison</a></p>
+
+  <h3>State which identities can be compared</h3>
+  <p>Give source declarations, packaged contracts, script exports, call instances, holder-local handles, transaction-local UTXOs, output references, and durable coroutines their own identity rules. Native proving binds a script identity to the actual component digest and function signature. Relate the identities by declared export for cross-backend comparisons. Retain the concrete identity and argument roots when replay verifies a published artifact. Effect dispatch has its own ABI identity. The native caller and callee can declare <code>Effects.Ping</code> independently and still share a handler search.</p>
+  <p class="references"><a href="../../../starstream-proving-runtime/src/coordinator_abi.rs#L280">Script commitment</a><a href="../../../starstream-interleaving-spec/src/interleaver.rs#L306">Holder-scoped handles</a><a href="../../../starstream-proving-runtime/tests/fixtures/coordinator_calls/effect_main.star#L6">Caller effect</a><a href="../../../starstream-proving-runtime/tests/fixtures/coordinator_calls/effect_leaf.star#L3">Callee effect</a><a href="../../../starstream-runtime/src/lib.rs#L505">Effect dispatch</a></p>
+
+  <h2>Refine the shared fixture</h2>
+  <ol>
+    <li>Use two declared contracts and a local helper whose result affects execution. The imported coordinator takes and returns <code>i64</code>. The unit-returning root starts with a scalar followed by two direct UTXO parameters.</li>
+    <li>Seed two distinct live instances of the same storage-backed UTXO export. Make their storage distinguishable and give the survivor a nonempty callable ABI. The interleaver treats the empty final registration sequence as consumed.</li>
+    <li>Pin both call arguments and results, fresh callee instances, the updated storage, the retired handle, coordinator finalization, and both tip lookups. Run an A-survives variant and a B-survives variant to distinguish output lineage <code>Some(0)</code> from <code>Some(1)</code>. Use an explicit <code>emit</code> in any case that expects a ledger event.</li>
+    <li>Trap in the second call after the first update. Start with a fresh execution context. Assert that transaction construction fails and ledger state remains unchanged. A check of tentative execution state requires a failure observer.</li>
+  </ol>
+  <p>Keep guest completion, trace validation or proving, and ledger submission as distinct outcomes. Native execution can return a transaction alongside a failed best-effort trace check. When a prover is supplied, the client propagates tracing and proving errors.</p>
+  <p class="references"><a href="../../../starstream-proving-runtime/src/coordinator_abi.rs#L426">Scalar import constraints</a><a href="../../../starstream-ledger/tests/ledger.rs#L145">Two seeded outputs</a><a href="../../../starstream-ledger/tests/proving.rs#L112">Continued and retired inputs</a><a href="../../../starstream-interleaving-spec/src/interleaver.rs#L119">Finalization</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L371">Transaction and trace outcomes</a></p>
+
+  <h2>Keep the split, tighten the public contracts</h2>
+  <ul>
+    <li><strong>One checked artifact.</strong> Settle how a typed call inside a larger expression crosses the boundary. The current KRS body exposes a destination slot and a following body. Decide whether those are part of the shared typed AST or introduced independently by each backend. Keep the native CFG available for backend debugging.</li>
+    <li><strong>Feature rules in their phases.</strong> Preserve handler ownership, reentry, forwarding, and return to the raiser. For tokens, distinguish borrowed attachment operations, owned burn, and host rejection. Leave token persistence and proof coverage for a later decision.</li>
+    <li><strong>Deferred emitter with an agreed interface.</strong> Specify the core module, embedded <code>component-type</code> metadata, packaged component, decoded WIT, and linkage annotations. Assert that a coordination import’s <code>external-id</code> matches the actual packaged callee digest. Keep test export annotations distinct.</li>
+    <li><strong>Stage-owned KINK evidence.</strong> Keep Bun orchestration and the separate ledger and editor projects. Label each case as a native snapshot, native harness assertion, or direct KRS comparison. Keep single-file convenience entry points on the same graph rules. Retire compatibility paths once their individual observations have replacements.</li>
+  </ul>
+  <p class="references"><a href="../../../starstream-types/src/typed_ast.rs#L303">Native typed expression</a><a href="../typed-ast/src/lib.rs#L66">KRS checked terms</a><a href="../../../starstream-runtime/src/lib.rs#L261">Token host interface</a><a href="../emit-wasm/kink/upstream/snapshots/component-wit/multifile/cross_contract.json#L4">Cross-contract annotation</a><a href="kink-upstream-migration.toml">Evidence inventory</a></p>
+  <p>Document cleanup can follow the decisions. Correct the UTXO path references in the walkthrough, distinguish the workspace manifest from the integration package manifest, and keep checked rejection and unsupported coverage visible as separate outcomes.</p>
+</main>
+</body>
+</html>

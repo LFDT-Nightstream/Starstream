@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Utxo: Foo => \n  T-Fn: new => ()\n    T-Expr: {new: fn() -> ()} ⊢ yield(); ⇒ ()\n  T-Fn: value => i64\n    T-ReturnTail: x => i64\n      T-Var: {new: fn() -> (), value: fn(x: i64) -> i64, x: i64} ⊢ x ⇒ i64\n      Unify-Const: i64 ~ i64 => {}\n\nT-Fn: example => i64\n  T-ReturnTail: Foo::new().value(42) => i64\n    T-Call: {example: fn() -> i64} ⊢ Foo::new().value(42) ⇒ i64\n      T-FieldAccess: {example: fn() -> i64} ⊢ Foo::new().value ⇒ fn(x: i64) -> i64\n        T-Call: {example: fn() -> i64} ⊢ Foo::new() ⇒ Foo\n          T-Var: {example: fn() -> i64} ⊢ Foo::new ⇒ fn() -> Foo\n      T-Int: {example: fn() -> i64} ⊢ 42 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t3}\n    Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

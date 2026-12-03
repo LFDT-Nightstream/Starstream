@@ -1,0 +1,19 @@
+[[mutation]]
+id = "qualified-lookup-skips-event-fallback"
+misunderstanding = "A qualified name uses only the ordinary value entries of the imported namespace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--qualified--resolve_final_name"
+find = "findCallName ( Name:SourceIdentifier , Scope:Map )"
+replace = "findBinding ( Scope:Map , identifierText ( Name:SourceIdentifier ) )"
+
+[[mutation]]
+id = "qualified-effects-reject-namespace"
+misunderstanding = "Effect operations may only use unqualified names."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--effects--qualified_effect_name"
+find = "qualifiedKeywordBinding ( resolveQualifiedNamespace ( identifierText ( Prefix:SourceIdentifier ) , Rest:ScopedName , Scope:Map ) )"
+replace = "# missingNamespaceBinding"

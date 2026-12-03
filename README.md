@@ -78,6 +78,7 @@ Compiler:
   - `formatter.rs` - Opinionated auto-formatter.
   - TODO: type checker.
 - `starstream-interpreter/` - AST-walking reference interpreter.
+- [semantics/starstream-krs/](semantics/starstream-krs/) - Executable KRS semantics and KINK corpus for Boolean scripts and UTXO suspension and resumption.
   - Implements the [language spec] in an easy-to-audit way.
   - Not optimized, but used as a comparison point for other targets.
 - `starstream-to-wasm/` - Compiler from Starstream source to WebAssembly modules.

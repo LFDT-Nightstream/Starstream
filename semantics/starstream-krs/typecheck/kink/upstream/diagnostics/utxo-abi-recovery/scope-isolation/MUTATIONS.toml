@@ -1,0 +1,19 @@
+[[mutation]]
+id = "missing-method-stops-declaration-checking"
+misunderstanding = "A missing method prevents checking later top-level declarations."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--utxo--missing_method"
+find = "# rejectedUtxoPartBody"
+replace = "# rejectedUtxoParts"
+
+[[mutation]]
+id = "empty-implementation-skips-conformance"
+misunderstanding = "An empty implementation needs no check against its ABI's required methods."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--utxo--empty_abi_implementation"
+find = "checkAbiImplementation ( identifierText ( Abi:SourceIdentifier ) , findBinding ( Storage:Map , # abiName ( identifierText ( Abi:SourceIdentifier ) ) ) , Member:UtxoMember , Storage:Map )"
+replace = "# checkedUtxoParts ( .List )"

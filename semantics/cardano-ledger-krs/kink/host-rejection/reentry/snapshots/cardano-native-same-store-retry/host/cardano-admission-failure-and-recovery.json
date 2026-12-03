@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"afterAdmission\":{\"observations\":{\"effect_frames\":0,\"instance_frames\":0,\"queued_replies\":0,\"requests\":[\"block-height\"]},\"retry\":{\"outcome\":\"returned\",\"value\":17}},\"afterTrap\":{\"observations\":{\"effect_frames\":0,\"instance_frames\":0,\"queued_replies\":1,\"requests\":[\"block-height\",\"current-slot\"]},\"retry\":{\"error\":\"wasm trap: cannot enter component instance\",\"outcome\":\"rejected\"}}}"
+  },
+  "end": "final"
+}

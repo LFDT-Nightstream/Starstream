@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0035 (https://starstream.nightstream.dev/errors/E0035)\n\n  x unknown package `foo:bar`\n   ,-[test.star:1:27]\n 1 | import { something } from foo:bar/baz;\n   :                           ^^^\n 2 | \n   `----"
+  },
+  "end": "final"
+}

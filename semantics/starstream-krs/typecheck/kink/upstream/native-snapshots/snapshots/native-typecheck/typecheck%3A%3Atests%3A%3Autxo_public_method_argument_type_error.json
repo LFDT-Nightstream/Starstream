@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0031 (https://starstream.nightstream.dev/errors/E0031)\n\n  x argument 1 has type `bool` but `i64` was expected\n   ,-[test.star:6:22]\n 2 |     main fn new() { yield(); }\n 3 |     pub fn value(x: i64) {}\n   :                     ^|^\n   :                      `-- parameter expects `i64`\n 4 | }\n 5 | script fn example() {\n 6 |     Foo::new().value(true);\n   :                      ^^^^\n 7 | }\n   `----"
+  },
+  "end": "final"
+}

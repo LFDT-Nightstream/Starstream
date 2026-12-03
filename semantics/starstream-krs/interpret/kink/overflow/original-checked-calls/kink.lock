@@ -1,0 +1,914 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-add-ordinary.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "54086f5bde883c5d03b858d3021d979d774d81086784ae52cb38d164b1a97dc5"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-add-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "16021490dc6dbf181e35967dac398274dcd1a79793a2339c19a0a9bbeba0be55"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-compare-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47d3660b4112e029235e700ddd6949039514e6712f392765c433c4b10fc475bf"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-div-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b7b41763ffe982e9780b5783b083a96bef29e59f8372793c048e39765c3dfe59"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-mul-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97c0e6c9532035a624e9bd532ca80807756004fe45013c070ff2f5b6d88d768f"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-neg-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bc7d16ee6d3ea41051275e83f31db5dc4ef68ba37b4cc49028f2c085af70580f"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-rem-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bb7d4ed8031c529106863c7ab67c39149146c9ea0de3c1be61d0dfc114300319"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-discarded/discarded-sub-trap.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfa29107b82473684c915d743a4567ef2efd3d20ad09b0341863b5e704fa9ce6"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-min-i16/literal-min-minimum.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4e5e62fb5a5d226d6fc14b16205ae72e75c555e9747e876d853fb74964c8004b"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-min-i32/literal-min-minimum.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aad67fa27a0589de9146688aa9296f1c41d1d71fd603e2a9ffbba5df5ca53ab8"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-min-i64/literal-min-minimum.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47524ef7d00d40b8178bdfbf685a24d1fd20791f885bf37679c2fa1c8faf402e"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/integer-min-i8/literal-min-minimum.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "09eeb8f9711d9ce2c1dc8355aa288a6f4f8e420a0476b9d8630ca989ff374d2f"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-boundary-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1dbdbc9c981733113e6c5823488d0d866531c0000c71b709f5579ab2aaecdc8c"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-boundary-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3826d1b45bd3d008cb80386fbf1f758f7e976657756bdfb7991d7fa35f79a5d5"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-max-minus-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5ad55cdaac1aa2ea31fe6991d71bef628379dfe1b9d4f1fb0e8f96026f81b53"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-max-plus-min/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "256e1d52c756d3bd0e01a1f1958e5ecd841eac0acc800e43511b51c478fe081f"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-max-plus-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c7cd234f9accd1d78dd85fe3ea15f7b9a95557d2d485486eecbb4e8511e4f68"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-min-plus-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6455a40f506c91111059e0ba4186d81130b7f06bdf5bff267e9ead2a2f6a2dc3"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-min-plus-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "097a5f6441b4f798e760673756cac544b96f1d98d0f069dd7810428b0af1babd"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mixed-signs/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a054540ac687899ae8d149a8a0a1d26913f259092b6820715067279c03cb55cc"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-boundary-sqrt-max/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7125954b5defc77805dc2e105b7e8773778218322cc556c860ca353b8daf3eba"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-max-times-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "442d22846c5f8ad062416a1c454f0c42341b8d2562868839ad2bea9a79529c7e"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-max-times-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f430cf4b986e5f2cc91299add1735583428ed49b0a5ffb96be5f8443134d9d26"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-min-times-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc9d086276cdc5e267ce3be86ba24093c533dcd8fdf88727849eabcfed6ca7b7"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-min-times-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e685e295985606e9236f73303ebc34d68a690aef8efd3931801561e428fd5211"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-negative-one-times-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "126df057b03cfe96603cc6a39bea8ba92137175b3498ab6269c421edbf528448"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-negative-times-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9e468a10aebc301674800796dae1d70cdfda8a089682cc459db0db243dbb7d06"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-one-times-max/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fba7468831bf7c786193acf3e9cd164a988a06fe3a49981fe9622e00a1361d42"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-small-values/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a15c40352e1c05e185547a74010975bbae1e800412156ab5511b66b30755d5d2"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-with-parameters/-9223372036854775808,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfa34e4ab84f6d696a5bc105cacbae2c0498acd662001148eb9f673c8a653a37"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-with-parameters/10,20.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c6b5b045ea50a15c824f9f4b7ca220e4c9b7eeedb4f3d7d998b856aa8ec48b1e"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-with-parameters/9223372036854775807,0.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eba6f8f969a0d66172cbc7c81c6493c9ed63a77c1e40b51eafa1285a068007ee"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-with-parameters/9223372036854775807,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c9601e4c3e58b82bc0c936104999d9fef29d6f9dafa1bf4fb73a8f09ff587db"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-mul-zero-times-max/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "57335a0e5e2b2e92e14789920d0864886166cb04cd13d5afcb5493f453b4eba7"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-small-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "88e608934067d1987b69af57027f1497f6006cea6f285c4c58d25079cbff5185"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-small-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "646eb96b98d1a47e4982158ca157b8d69fa30858bf1a8eb8ec5aff8b7f0cbb66"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-max-minus-max/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fcabeb86c8c2b7badba80e966b198cd9c6c0a7b3a36577e311c0efb635490138"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-max-minus-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "84ad4b011a0bc092791c14f4a48aedd1a42f9895353cbf2813ca904f4d6fb954"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-max-minus-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bff354b652cd5a78079571332beaa2426dc73265fab675e9f412216e4ea101a2"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-min-minus-min/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dad62684bded839cc8806be2284e11fdfdd871995e271a42fd5e5b0e61727af1"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-min-minus-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fce0a543a42da2aa4be1b2f8d19c6b9f4c11b0b75940f47d82c3268469d4ba9f"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-min-minus-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "60fa38dc41abbda97ea38bf293eb04d7db6764ed4fe87d098bdf2a221f593887"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-negative-minus-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "70ad0528b026e708e28c65ad67172fc5eab913796a538dc842d1213da5bfd191"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-positive-minus-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53ae51a538451cbd19e56c0792d145efc4c29cf04bf6b0d1d52724448c3c1afd"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-with-parameters/0,100.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eac9cfcb7bc2edd05d83b7a35393f70d3763c2362ac7d864519067d45cc1c691"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-with-parameters/300,100.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b52b89a8b8d76e858ddb51435bf60a059bc7c86e9a8f791fa3d9ef77f434ebf5"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-with-parameters/9223372036854775807,0.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "640ea868d71f3717596b1429b98214f352925fb389a9294de62b54e78dff6e07"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-with-parameters/9223372036854775807,9223372036854775807.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "39ab8915867962d72df7f343697b0503d4b3a62e6c1a0a196eb508eba8fefd83"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-sub-zero-minus-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "82c360399b167592cd31732fb2d1447a8525672ca06011119be9c3e4b0caf231"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-with-parameters/100,200.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "207dc720ec5e8031e0b0b071d8040eba5d7d952cd5626ca28ef66b06af827533"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-with-parameters/9223372036854775807,-9223372036854775808.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b34f6c7b19044f3dcaded2b91fa3e08a3eb056658b9e44b1e37df8448e0bfad8"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-with-parameters/9223372036854775807,0.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf3c3e027023c0b28f5c28307ff9b912cac7e031b4cf1cc4388c8e80bdeb5858"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/no-overflow-zero-plus-zero/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cac62c78be0e03748015852da7ff23d32301c9499122ce0aaaf4eeff090e7ea2"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-formula-positive-overflow/-9223372036854775808,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0c6fa9581f5910aead813e3bdc055235be107262e0b82a93d4ed7ffddb4bdabe"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-formula-positive-overflow/-9223372036854775808,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2cb22c208fa02ea818cd6721f28b32953795640ad5b90bd0dd66aa4d72b4133e"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-formula-positive-overflow/9223372036854775807,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5745963bd24038214206dd7dcd33feecd397ab8966a7096f02a90c9aab818d53"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-formula-positive-overflow/9223372036854775807,-9223372036854775808.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9190763248ed85cca7ffdcd68a0313fb9652b8d374cf997891bcc44ec1061a1c"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-formula-positive-overflow/9223372036854775807,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "64b57a01a3ead0bec0bb6db9b24545c31d1f6ab9709d7968f47f31d0457f5ea1"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-i64-max-plus-max/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a1e077d047f7c1c0b42bc6e31c5bbb53ea2fcc552f1323af5cd124ab7e87ef31"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-i64-max-plus-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0054870a8762cf96b00ce2d6de5b7b565c1e6a03b869704b1d7df0f5c0db4e9"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-i64-min-minus-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f5c1dbe52227aa4c7a042e621a8afd5f6ebe0355b43b92ee907dd7a2108c7965"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-i64-min-plus-min/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "348803a6c3d0d6cefac0d147b3364071dd664b30c1c4050d6f92d4d1850b8a9c"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-large-negatives/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "db7dfa2396bb13ffa4de877988576e4627eba134698666aa2b6a1133e89d7226"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-large-positives/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86d1c86341ac638a9821a915aa63dd31fea76dd4a14b9f3fbd200e0406a47b74"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/-1,-9223372036854775808.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2dcea1e0f9753349bf8cb558e6b99a447a9aae11ef15873b9a8a986482e3e2a7"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/-9223372036854775808,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c49e585171867fc158c08025edf06d488f13df6c4f6e4b09ae42ba499570d2de"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/-9223372036854775808,0.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "592e4c061c93be7be10e5db4bb640c91a3a6aa78e8a58f299c111102ec014b3a"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/0,9223372036854775807.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90660be68980e9229b2e1c99a16ab5201ade2c7c8e112a8312aa8322a0eb8585"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/4611686018427387904,3.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cddb90409dbd7be891d7d5102146ff0044ef2d13b5fe4b06e551c2073f7d21a6"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/9223372036854775807,0.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "951b773c951eb3a93aad915be36e1f597222e6960c56abd14a7c3ffb1530878c"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-formula-product-division-check/9223372036854775807,2.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9f783385422a8cf4074a6fdef2c205c1c7dd0dd002f0f5337ab0a911f308ffb7"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-i64-max-times-two/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd1adb56cbd54da4fd5f00f0696003405aafca7dd8e79d408fa7307a83371d76"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-i64-min-times-neg-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5c4b880ef3ad409424f778aebc956f5616c775679dabace46dab5cd984c53a9"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-large-negative-values/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "978e09a6998a535ece85162a1ff4e7985af9eafd7819efcd8012b4a2c06d6f2e"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-large-positive-values/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "24850e75444af67fc8e3c810c76666be0803e257a80ea71d6746aa6e4d982fcb"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-max-times-max/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "95130dfe8993a9d3b5bdb0cbd24e161cdc341224759903b70606e5eff45e996c"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-min-times-two/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fbc8c33ef7a9c4802c23fa2a8509c8fc8b9e16757be1eb016604f099ac0baaeb"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-neg-one-times-i64-min/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f99a905fb515d8920ff0bd61adcda1fe716331ecdb42cf9cbe754316723d4911"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-positive-negative-large/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "da9c8714306a141b9abc3c4366adb6a03989d7be0aa6ec8846d1fd12a8c4f9b4"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-with-parameters/-9223372036854775808,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a4e87dbd634b3cd4fb7435f07afe1743b2b409e404fbc313486af6cffd0f6c0c"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-with-parameters/-9223372036854775808,2.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1902cc15c7693db73e090695d5655fe94c55e91ff21cb93d6ee09671fd7e5dfa"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-mul-with-parameters/9223372036854775807,2.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7b4d7690b1379bb6bb1aaf4276c5ad0094787f8cd94fe639c9a03f3ed0f71e1a"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-formula-positive-minus-negative/-9223372036854775808,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eefe8a3dd379c7adcd91d4a3f85b276baf7fb2492f663d3131f809cc81abdd73"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-formula-positive-minus-negative/-9223372036854775808,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3ac74c25c3f275b612946cb639043bc3f31c8850cda734fbe08ec52ddbba1b2"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-formula-positive-minus-negative/9223372036854775807,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfc71aed41c69b4f5c68da4986b043c06a77efcc13df3f5f92f55624f5fb54f0"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-formula-positive-minus-negative/9223372036854775807,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53c65b115557eadaf51148f8bcf67b9741d9df0af34c8c1d6103614fdbdfac40"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-formula-positive-minus-negative/9223372036854775807,9223372036854775807.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc2a26e800863b4015b9c232e32080e45e5c44d8e3945b7f84806479bcf452a6"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-i64-max-minus-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "49080d335e673588643b773a2e27aa8de9a26392e4bad360ee092c00a72d5ffc"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-i64-min-minus-one/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "79fc27837e02136e4599de4be423572d9d0bc525e404d691bc4b365c7c051291"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-i64-min-minus-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b35c82802c8360e6dd499c30512ce00d0090c76b4e4980e1efc099c84e93f9dc"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-negative-minus-positive/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "565be394e526af435624d90d6028055a894fb2c5d4ccb12a83f8252346cda82e"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-positive-minus-large-negative/call.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bb8b1165837af6d817088b833f0a3ef4b0cfe99b4a8a6b6a7d6821d7abe13d0b"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-with-parameters/-9223372036854775808,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e38364e0958e19c2a76e3e1aee9d3fed376b65f461456690b17b6e040586bb55"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-with-parameters/0,-9223372036854775808.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0c571a0381400c8b33a4e4cb585c9f057dddb40532840465a5c0989e3de7d71"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-sub-with-parameters/9223372036854775807,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f5d23b19faf4d95c19140b8896418d1f395738829f3238005eaf401e1112abe4"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-with-parameters/-9223372036854775808,-1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fce35cbb560d729de39b523ffb05e1b99adf00388c67daa270d1ae86597ba2c3"
+
+[[compare.verdict]]
+implementation = "native-original-checked-integer-core"
+program = "generated/cases/overflow-with-parameters/9223372036854775807,1.toml"
+view = "original-checked-integer-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f6a072425b27d90656635f4d3556ad6621db1e48e68985b2d162b1795db4ded0"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-original-checked-integer-core"
+view = "original-checked-integer-outcome"
+required = true
+compared = 97
+agreeing = 97

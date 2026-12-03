@@ -1,0 +1,241 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-ledger-krs:submit"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# A killed row's `killed_by`, where it has one, is every program whose comparison
+# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
+# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
+# it did not compare every program (a first-kill run), so it says nothing of the others.
+[[run.mutation]]
+id = "allow-reused-signer-nonce"
+status = "killed"
+killer = "cases/http-reused-signer-nonce.toml"
+killed_by = [
+  "cases/http-reused-signer-nonce.toml",
+  "cases/rejected-application-events.toml",
+]
+
+[[run.mutation]]
+id = "allow-duplicate-output-continuation"
+status = "killed"
+killer = "cases/duplicate-output-continuation.toml"
+killed_by = [
+  "cases/duplicate-output-continuation.toml",
+]
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/authorized-amount-spend.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/bad-continuation.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/continue.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/duplicate-output-continuation.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-continued-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-different-continuation-instance.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-duplicate-input.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-empty-inputs.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-missing-continuation-input.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-missing-signer-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-new-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-reused-signer-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-spent-input.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/max-signer-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/nonce-for-unsigned-key.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/ordered-input-continuations.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/publish-ordered-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/rejected-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/required-signers-unavailable.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/signer-nonce-overflow.toml"
+expectation = "holds"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "admission-publishes-ordered-application-events-with-the-transaction"
+status = "hit"
+witness = "cases/publish-ordered-application-events.toml"
+
+[[query.pattern]]
+id = "rejected-application-events-preserve-the-existing-transaction"
+status = "hit"
+witness = "cases/rejected-application-events.toml"
+
+[[query.pattern]]
+id = "continued-output-keeps-its-coroutine-identity"
+status = "hit"
+witness = "cases/continue.toml"
+
+[[query.pattern]]
+id = "continued-outputs-resolve-the-reversed-input-positions"
+status = "hit"
+witness = "cases/ordered-input-continuations.toml"
+
+[[query.pattern]]
+id = "duplicate-continuation-preserves-both-inputs-and-the-signer-nonce"
+status = "hit"
+witness = "cases/duplicate-output-continuation.toml"
+
+[[query.pattern]]
+id = "invalid-continuation-leaves-published-and-live-state-intact"
+status = "hit"
+witness = "cases/bad-continuation.toml"
+
+[[query.pattern]]
+id = "http-new-output-establishes-its-own-coroutine"
+status = "hit"
+witness = "cases/http-new-output.toml"
+
+[[query.pattern]]
+id = "http-continued-output-updates-the-existing-genesis-tip"
+status = "hit"
+witness = "cases/http-continued-output.toml"
+
+[[query.pattern]]
+id = "http-rejected-initial-submission-preserves-both-genesis-outputs"
+status = "hit"
+witness = "cases/http-duplicate-input.toml"
+
+[[query.pattern]]
+id = "http-rejected-submission-preserves-the-preceding-transaction"
+status = "hit"
+witness = "cases/http-different-continuation-instance.toml"
+
+[[query.pattern]]
+id = "accepted-submission-commits-the-fresh-nonce"
+status = "hit"
+witness = "cases/continue.toml"
+
+[[query.pattern]]
+id = "creation-without-inputs-preserves-existing-outputs"
+status = "hit"
+witness = "cases/http-empty-inputs.toml"
+
+[[query.pattern]]
+id = "unsigned-nonce-records-no-account-update"
+status = "hit"
+witness = "cases/nonce-for-unsigned-key.toml"
+
+[[query.pattern]]
+id = "missing-nonce-rejected-without-account-update"
+status = "hit"
+witness = "cases/http-missing-signer-nonce.toml"
+
+[[query.pattern]]
+id = "reused-nonce-rejected-before-spending"
+status = "hit"
+witness = "cases/http-reused-signer-nonce.toml"
+
+[[query.pattern]]
+id = "spent-input-rejects-without-consuming-the-fresh-nonce"
+status = "hit"
+witness = "cases/http-spent-input.toml"
+
+[[query.pattern]]
+id = "valid-nonce-committed-at-full-width"
+status = "hit"
+witness = "cases/max-signer-nonce.toml"
+
+[[query.pattern]]
+id = "nonce-overflow-refused-without-account-update"
+status = "hit"
+witness = "cases/signer-nonce-overflow.toml"
+
+[[query.pattern]]
+id = "proof-signer-disclosure-rejected-at-admission"
+status = "hit"
+witness = "cases/required-signers-unavailable.toml"
+
+[[query.pattern]]
+id = "authorized-amount-spend-consumes-the-only-output-without-continuing-it"
+status = "hit"
+witness = "cases/authorized-amount-spend.toml"

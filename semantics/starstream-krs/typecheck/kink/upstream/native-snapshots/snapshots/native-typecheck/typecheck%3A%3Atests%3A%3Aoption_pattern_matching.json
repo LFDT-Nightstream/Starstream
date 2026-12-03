@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let x = Option::Some(42); ⇒ Option\n    T-Call: {test: fn() -> ()} ⊢ Option::Some(42) ⇒ Option\n      T-Var: {test: fn() -> ()} ⊢ Option::Some ⇒ fn(p0: t3) -> Option\n      T-Int: {test: fn() -> ()} ⊢ 42 ⇒ i64\n      Unify-Var: i64 ~ t3 => {i64/t4}\n  T-Let: {test: fn() -> (), x: Option} ⊢ let y = match x {\n    Option::Some(v) => {\n        v\n    },\n    Option::None => {\n        0\n    },\n}; ⇒ i64\n    T-Match: {test: fn() -> (), x: Option} ⊢ match x {\n    Option::Some(v) => {\n        v\n    },\n    Option::None => {\n        0\n    },\n} ⇒ i64\n      T-Var: {test: fn() -> (), x: Option} ⊢ x ⇒ Option\n      Unify-Enum: Option ~ Option => {i64/t3}\n        Unify-Var: i64 ~ t0 => {i64/t3}\n      T-Tail: v => i64\n        T-Var: {test: fn() -> (), v: i64, x: Option} ⊢ v ⇒ i64\n      Unify-Enum: Option ~ Option => {}\n        Unify-Var: i64 ~ i64 => {}\n      T-Tail: 0 => i64\n        T-Int: {test: fn() -> (), x: Option} ⊢ 0 ⇒ i64\n      Unify-Var: i64 ~ i64 => i64"
+  },
+  "end": "final"
+}

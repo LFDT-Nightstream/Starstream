@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "generated/source-graph.json" }
+
+[provenance]
+found_by = "Native code generation diagnostic codegen/cross-contract-upcast and ordinary checked graph"
+reason = "Check the exact two-contract workspace and retain the imported resource identity on its explicit cast to Utxo."

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found 's' expected ';'\n         ,-[/fixture/main.star:3:1]\n       2 |\n       3 | script fn main() {}\n         : |\n         : `-- found 's'\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

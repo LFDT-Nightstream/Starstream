@@ -1,0 +1,17 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/cases/*/*.toml"
+
+[[projection]]
+name = "checked-division-outcome"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[[implementation]]
+name = "native-checked-division-core"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations"]
+views = [{ projection = "checked-division-outcome", required = true }]

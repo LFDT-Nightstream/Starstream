@@ -1,0 +1,2 @@
+[inputs]
+PGM = { "$data-file" = "loop-two-sites.json" }

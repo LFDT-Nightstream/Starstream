@@ -7,6 +7,7 @@ use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, OnceLock};
 
+use serde::{Deserialize, de::DeserializeOwned};
 use tempfile::TempDir;
 
 use crate::FIELD_MODULUS;
@@ -78,6 +79,27 @@ pub enum QuintError {
 
     #[error("Quint did not run `{RUN_NAME}`\n{0}")]
     NotRun(Box<VerificationFailure>),
+
+    #[error("failed to read Quint's ITF trace at {path}: {source}")]
+    ReadItf {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+
+    #[error("failed to decode Quint's ITF trace at {path}: {source}")]
+    DecodeItf {
+        path: PathBuf,
+        #[source]
+        source: serde_json::Error,
+    },
+
+    #[error("Quint's ITF trace at {path} contains {actual} states, expected {expected}")]
+    ItfStepCount {
+        path: PathBuf,
+        expected: usize,
+        actual: usize,
+    },
 
     #[error(
         "`{command}` is Quint {found}, but package.json pins {pinned}; run `npm ci` in this crate"
@@ -165,7 +187,7 @@ impl QuintVerifier {
     /// coordinator state.
     pub fn verify(&self, trace: &Trace) -> Result<(), QuintError> {
         let module = render(trace);
-        self.verify_module(trace, module)
+        self.verify_module(trace, module).map(|_| ())
     }
 
     /// Replay explicit transaction boundaries against caller-supplied IO.
@@ -175,9 +197,35 @@ impl QuintVerifier {
         statement: &crate::TransactionStatement,
     ) -> Result<(), QuintError> {
         self.verify_module(trace, render_with_statement(trace, Some(statement)))
+            .map(|_| ())
     }
 
-    fn verify_module(&self, trace: &Trace, module: RenderedModule) -> Result<(), QuintError> {
+    /// Verify an execution trace and deserialize Quint's ITF `state` after each concrete step.
+    ///
+    /// The state at index `i` is the state immediately after `trace.0[i]`.
+    /// The initialization and completion checks are excluded.
+    pub fn execution_step_states<T: DeserializeOwned>(
+        &self,
+        trace: &Trace,
+    ) -> Result<Vec<T>, QuintError> {
+        let path = self.verify_module(trace, render(trace))?;
+        read_step_states(path, trace.0.len())
+    }
+
+    /// Verify a transaction and deserialize Quint's ITF `state` after each concrete step.
+    ///
+    /// The state at index `i` is the state immediately after `trace.0[i]`.
+    /// The initialization and completion checks are excluded.
+    pub fn transaction_step_states<T: DeserializeOwned>(
+        &self,
+        trace: &Trace,
+        statement: &crate::TransactionStatement,
+    ) -> Result<Vec<T>, QuintError> {
+        let path = self.verify_module(trace, render_with_statement(trace, Some(statement)))?;
+        read_step_states(path, trace.0.len())
+    }
+
+    fn verify_module(&self, trace: &Trace, module: RenderedModule) -> Result<PathBuf, QuintError> {
         let id = self.next_module.fetch_add(1, Ordering::Relaxed);
 
         let module_path = self.staged_spec.path().join(format!("replay_{id}.qnt"));
@@ -223,21 +271,21 @@ impl QuintVerifier {
             });
         }
 
-        if !self.ran_any_test(&itf_prefix) {
-            return Err(QuintError::NotRun(module.failure(&test)));
-        }
-
-        Ok(())
+        self.test_trace(&itf_prefix)
+            .ok_or_else(|| QuintError::NotRun(module.failure(&test)))
     }
 
-    fn ran_any_test(&self, itf_prefix: &str) -> bool {
-        let Ok(entries) = fs::read_dir(self.staged_spec.path()) else {
-            return false;
-        };
-
-        entries
+    fn test_trace(&self, itf_prefix: &str) -> Option<PathBuf> {
+        fs::read_dir(self.staged_spec.path())
+            .ok()?
             .flatten()
-            .any(|entry| entry.file_name().to_string_lossy().starts_with(itf_prefix))
+            .find_map(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(itf_prefix)
+                    .then(|| entry.path())
+            })
     }
 
     fn run_quint(&self, args: &[&str]) -> Result<Output, QuintError> {
@@ -251,6 +299,47 @@ impl QuintVerifier {
             .output()
             .map_err(|source| QuintError::Invoke { program, source })
     }
+}
+
+fn read_step_states<T: DeserializeOwned>(
+    path: PathBuf,
+    steps: usize,
+) -> Result<Vec<T>, QuintError> {
+    #[derive(Deserialize)]
+    struct ItfTrace<T> {
+        states: Vec<ItfState<T>>,
+    }
+
+    #[derive(Deserialize)]
+    struct ItfState<T> {
+        state: T,
+    }
+
+    let contents = fs::read(&path).map_err(|source| QuintError::ReadItf {
+        path: path.clone(),
+        source,
+    })?;
+    let trace: ItfTrace<T> =
+        serde_json::from_slice(&contents).map_err(|source| QuintError::DecodeItf {
+            path: path.clone(),
+            source,
+        })?;
+    let expected = steps + 2;
+    let actual = trace.states.len();
+    if actual != expected {
+        return Err(QuintError::ItfStepCount {
+            path,
+            expected,
+            actual,
+        });
+    }
+    Ok(trace
+        .states
+        .into_iter()
+        .skip(1)
+        .take(steps)
+        .map(|row| row.state)
+        .collect())
 }
 
 fn pinned_version() -> &'static str {

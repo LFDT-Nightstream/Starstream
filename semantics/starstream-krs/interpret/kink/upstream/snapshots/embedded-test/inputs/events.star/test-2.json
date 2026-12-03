@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "outcome": "returned",
+    "events": "[\n    Event {\n        abi_name: \"foo\",\n        name: \"hello\",\n        params: [\n            S32(\n                1,\n            ),\n            S32(\n                2,\n            ),\n        ],\n    },\n]",
+    "outputs": "[]"
+  },
+  "end": "final"
+}

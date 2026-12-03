@@ -1,0 +1,450 @@
+# KINK coverage baseline from the completed 128-case Wasm fixture goal.
+# Open target IDs remain stable here when the canonical lock changes.
+schema = 1
+baseline_comparisons = 128
+
+[rules]
+open = [
+  "rule:crate::Expression::RaiseWithInput:heat:value",
+  "rule:crate::Expression::Subtract:heat:rhs",
+  "rule:crate::bind_annotated_boolean",
+  "rule:crate::effects::call_private_unit_main",
+  "rule:crate::construct_none",
+  "rule:crate::constructor_branch_false",
+  "rule:crate::effects::evaluate_empty_handler",
+  "rule:crate::find_parameterized_prefix",
+  "rule:crate::find_private_prefix",
+  "rule:crate::finish_abi_constructor_without_suspension",
+  "rule:crate::effects::finish_abi_script_without_utxo",
+  "rule:crate::effects::first_unsigned32_effect_handler",
+  "rule:crate::inspect_local_function_without_parameters",
+  "rule:crate::inspect_local_functions_with_parameters",
+  "rule:crate::inspect_stored_utxo",
+  "rule:crate::effects::inspect_unit_function",
+  "rule:crate::link_private_function",
+  "rule:crate::effects::no_matching_effect_clause",
+  "rule:crate::effects::overflowing_effect_result",
+  "rule:crate::reject_annotated_script_literal",
+  "rule:crate::reject_unsigned_negation_in_entry",
+  "rule:crate::reject_unsigned_overflow_in_entry",
+  "rule:crate::reject_unsigned_overflow_in_helper",
+  "rule:crate::unsigned_utxo::resume_unsigned_handle",
+  "rule:crate::return_consumed_handle",
+  "rule:crate::effects::return_from_handler",
+  "rule:crate::effects::return_from_routine",
+  "rule:crate::search_after_parameterized_prefix",
+  "rule:crate::unsigned_utxo::search_unsigned_method",
+  "rule:crate::effects::select_effect_unit_script",
+  "rule:crate::structured::select_last_arm",
+  "rule:crate::boolean_annotation_has_no_integer_range",
+  "rule:crate::check_last_field",
+  "rule:crate::count_after_effect_abi",
+  "rule:crate::count_branch_yields",
+  "rule:crate::count_empty_abi_implementation",
+  "rule:crate::count_last_field",
+  "rule:crate::count_return",
+  "rule:crate::count_single_script",
+  "rule:crate::count_trailing_abi_yield",
+  "rule:crate::count_unit_script_prefix",
+  "rule:crate::dependency_private_no_parameters",
+  "rule:crate::dependency_script",
+  "rule:crate::dependency_script_with_parameters",
+  "rule:crate::first_diagnostic_2",
+  "rule:crate::join_diagnostics_1",
+  "rule:crate::join_diagnostics_2",
+  "rule:crate::leading_digit",
+  "rule:crate::main_script_wit_name",
+  "rule:crate::private_function",
+  "rule:crate::private_function_prefix",
+  "rule:crate::private_parameterized_function_prefix",
+  "rule:crate::private_unit_function",
+  "rule:crate::private_unit_function_prefix",
+  "rule:crate::public_module",
+  "rule:crate::radix_digit_3",
+  "rule:crate::record_field_fits_2",
+  "rule:crate::record_unsupported_member",
+  "rule:crate::resources::is_other_argument",
+  "rule:crate::resources::no_input_method",
+  "rule:crate::schema_last_field",
+  "rule:crate::signed32_annotation_range",
+  "rule:crate::skip_character",
+  "rule:crate::structured::invalid_shape",
+  "rule:crate::structured::match_final_field",
+  "rule:crate::structured::match_integer_literal",
+  "rule:crate::structured::match_more_fields",
+  "rule:crate::structured::match_record_field_1",
+  "rule:crate::structured::match_record_field_2",
+  "rule:crate::structured::match_record_variant",
+  "rule:crate::structured::match_unit_variant",
+  "rule:crate::structured::match_wildcard",
+  "rule:crate::structured::nominal_record_shape_fits",
+  "rule:crate::structured::nominal_variant_shape_fits",
+  "rule:crate::structured::result_shape",
+  "rule:crate::structured::tuple_shape",
+  "rule:crate::token::add_holder_summary_3",
+  "rule:crate::token::count_token_exports_only",
+  "rule:crate::token::token_custom_mint_name",
+  "rule:crate::token::token_method_empty",
+  "rule:crate::token::token_storage_word_1",
+  "rule:crate::trailing_record_tuple_type",
+  "rule:crate::unsigned8_annotation_name",
+  "rule:crate::unsigned16_annotation_name",
+  "rule:crate::unsigned64_annotation",
+  "rule:crate::unsigned64_annotation_name",
+  "rule:crate::unsigned_utxo::add_unsigned_2",
+  "rule:crate::unsigned_utxo::divide_unsigned_1",
+  "rule:crate::unsigned_utxo::divide_unsigned_2",
+  "rule:crate::unsigned_utxo::evaluate_unsigned_literal",
+  "rule:crate::unsigned_utxo::multiply_unsigned_2",
+  "rule:crate::unsigned_utxo::read_unsigned_storage_1",
+  "rule:crate::unsigned_utxo::u64_divide",
+  "rule:crate::unsigned_utxo::unsigned_literal_1",
+  "rule:crate::unsigned_utxo::unsigned_literal_2",
+  "rule:crate::unsigned_utxo::write_unsigned_storage_1",
+  "rule:crate::variant_last_fits",
+  "rule:crate::variant_named_fields_member_fits",
+  "rule:crate::variant_schema_last",
+  "rule:crate::token::start_standalone_token_prefix",
+  "rule:crate::token::trap_token_addition",
+  "rule:crate::token::trap_token_subtraction",
+  "rule:crate::unsigned_utxo::trap_unsigned_constructor",
+  "rule:crate::unsigned_utxo::trap_unsigned_storage",
+  "rule:crate::effects::unsigned32_argument",
+]
+
+[requirements]
+open = [
+  "requirement:crate::token::add_token_integers:FitsTokenWidth(width, lhs + rhs):false",
+  "requirement:crate::annotated_arithmetic_overflow:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::annotated_assignment_overflow:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::wasm_imports::apply_sha256_import:refuted",
+  "requirement:crate::wasm_imports::bind_u64_argument:refuted",
+  "requirement:crate::resources::check_borrowed_abi_capability:refuted",
+  "requirement:crate::unsigned_utxo::complete_unsigned_constructor:refuted",
+  "requirement:crate::composed_argument:refuted",
+  "requirement:crate::wasm_imports::construct_hash_utxo:refuted",
+  "requirement:crate::construct_none:held",
+  "requirement:crate::construct_none:refuted",
+  "requirement:crate::construct_result:refuted",
+  "requirement:crate::construct_result:string::eq(IdentifierText(case), \"Ok\"):false",
+  "requirement:crate::construct_result:string::eq(IdentifierText(case), \"Err\"):true",
+  "requirement:crate::construct_some:refuted",
+  "requirement:crate::token::construct_token_holder:refuted",
+  "requirement:crate::construct_unit_variant:refuted",
+  "requirement:crate::construct_variant:refuted",
+  "requirement:crate::wasm_imports::declare_imported_public_key:refuted",
+  "requirement:crate::wasm_imports::enter_hash_method:refuted",
+  "requirement:crate::field_access:refuted",
+  "requirement:crate::token::finish_token_body:refuted",
+  "requirement:crate::effects::finish_unsigned32_effect_handler:refuted",
+  "requirement:crate::wasm_imports::hash_constructor_yield:refuted",
+  "requirement:crate::inspect_private_functions:refuted",
+  "requirement:crate::resources::invoke_script_with_borrowed_utxo:refuted",
+  "requirement:crate::wasm_imports::load_sha256_import:refuted",
+  "requirement:crate::match_let_variant:refuted",
+  "requirement:crate::mismatch_let_variant:refuted",
+  "requirement:crate::effects::overflowing_effect_result:held",
+  "requirement:crate::effects::raise_unsigned32_effect:refuted",
+  "requirement:crate::read_block_height:refuted",
+  "requirement:crate::wasm_imports::read_hash_storage:refuted",
+  "requirement:crate::record_argument:refuted",
+  "requirement:crate::record_argument:RecordFieldCount(definition) == map::size(fields):false",
+  "requirement:crate::record_argument:RecordFieldsFit(definition, fields):false",
+  "requirement:crate::reject_annotated_script_literal:held",
+  "requirement:crate::reject_unsigned_negation_in_entry:held",
+  "requirement:crate::reject_unsigned_overflow_in_entry:held",
+  "requirement:crate::reject_unsigned_overflow_in_helper:held",
+  "requirement:crate::unsigned_utxo::resume_unsigned_direct:refuted",
+  "requirement:crate::unsigned_utxo::resume_unsigned_handle:held",
+  "requirement:crate::unsigned_utxo::resume_unsigned_handle:refuted",
+  "requirement:crate::wasm_imports::run_ledger_record_script:refuted",
+  "requirement:crate::wasm_imports::run_ledger_record_script:map::size(fields) == 1:false",
+  "requirement:crate::wasm_imports::run_ledger_record_script:map::in_keys(\"dummy\", fields):false",
+  "requirement:crate::wasm_imports::run_ledger_record_script:RecordMemberFits(LocalType::U64(), map::get(fields, \"dummy\")):false",
+  "requirement:crate::effects::select_effect_unit_script:held",
+  "requirement:crate::effects::select_effect_unit_script:refuted",
+  "requirement:crate::select_last_named_test:refuted",
+  "requirement:crate::select_last_unit_script:refuted",
+  "requirement:crate::signed32_argument:refuted",
+  "requirement:crate::signed32_argument:value >= -2147483648:false",
+  "requirement:crate::signed32_argument:value <= 2147483647:false",
+  "requirement:crate::signed64_argument:refuted",
+  "requirement:crate::accumulate_radix_digit:position >= 0:false",
+  "requirement:crate::digit:code >= 48:false",
+  "requirement:crate::digit:string::ne(DropTrailingDash(result), \"\"):false",
+  "requirement:crate::effects::unsigned32_event_argument:refuted",
+  "requirement:crate::first_diagnostic_1:refuted",
+  "requirement:crate::first_diagnostic_2:held",
+  "requirement:crate::join_diagnostics_1:held",
+  "requirement:crate::join_diagnostics_2:held",
+  "requirement:crate::join_diagnostics_2:string::eq(first, \"\"):true",
+  "requirement:crate::join_diagnostics_3:refuted",
+  "requirement:crate::join_diagnostics_3:string::eq(first, \"\"):true",
+  "requirement:crate::join_diagnostics_3:string::eq(rest, \"\"):true",
+  "requirement:crate::leading_digit:held",
+  "requirement:crate::leading_digit:code >= 48:false",
+  "requirement:crate::literal_range_diagnostic_2:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::literal_range_diagnostic_3:IsIntegerAnnotation(annotation):false",
+  "requirement:crate::lowercase:code <= 122:false",
+  "requirement:crate::radix_digit_2:code <= 70:false",
+  "requirement:crate::radix_digit_3:held",
+  "requirement:crate::read_name_character:position >= 0:false",
+  "requirement:crate::record_field_fits_1:refuted",
+  "requirement:crate::record_field_fits_2:held",
+  "requirement:crate::separator:string::ne(result, \"\"):false",
+  "requirement:crate::signed32_event_argument:refuted",
+  "requirement:crate::signed32_event_argument:value >= -2147483648:false",
+  "requirement:crate::signed32_event_argument:value <= 2147483647:false",
+  "requirement:crate::signed64_event_argument:refuted",
+  "requirement:crate::structured::match_payload_variant:refuted",
+  "requirement:crate::structured::match_record_field_1:held",
+  "requirement:crate::structured::match_record_field_1:refuted",
+  "requirement:crate::structured::match_record_field_2:held",
+  "requirement:crate::structured::match_record_field_2:refuted",
+  "requirement:crate::structured::match_record_variant:held",
+  "requirement:crate::structured::match_record_variant:refuted",
+  "requirement:crate::structured::match_unit_variant:held",
+  "requirement:crate::structured::match_unit_variant:refuted",
+  "requirement:crate::token::add_holder_summary_2:id == 1:false",
+  "requirement:crate::token::add_holder_summary_3:held",
+  "requirement:crate::token::token_storage_word_1:held",
+  "requirement:crate::token::token_storage_word_1:width == 32:false",
+  "requirement:crate::token::token_storage_word_2:refuted",
+  "requirement:crate::token::token_storage_word_2:width == 32:false",
+  "requirement:crate::trim:string::length(name) > 0:false",
+  "requirement:crate::unsigned8_event_argument:refuted",
+  "requirement:crate::unsigned8_event_argument:value >= 0:false",
+  "requirement:crate::unsigned8_event_argument:value <= 255:false",
+  "requirement:crate::unsigned64_event_argument:refuted",
+  "requirement:crate::unsigned_utxo::add_unsigned_1:refuted",
+  "requirement:crate::unsigned_utxo::add_unsigned_1:lhs >= 0:false",
+  "requirement:crate::unsigned_utxo::add_unsigned_1:rhs >= 0:false",
+  "requirement:crate::unsigned_utxo::add_unsigned_1:FitsUnsigned64(lhs + rhs):false",
+  "requirement:crate::unsigned_utxo::add_unsigned_2:held",
+  "requirement:crate::unsigned_utxo::add_unsigned_2:lhs >= 0:false",
+  "requirement:crate::unsigned_utxo::add_unsigned_2:rhs >= 0:false",
+  "requirement:crate::unsigned_utxo::add_unsigned_2:FitsUnsigned64(lhs + rhs):false",
+  "requirement:crate::unsigned_utxo::divide_unsigned_1:held",
+  "requirement:crate::unsigned_utxo::divide_unsigned_1:refuted",
+  "requirement:crate::unsigned_utxo::divide_unsigned_1:lhs >= 0:true",
+  "requirement:crate::unsigned_utxo::divide_unsigned_1:lhs >= 0:false",
+  "requirement:crate::unsigned_utxo::divide_unsigned_1:rhs > 0:false",
+  "requirement:crate::unsigned_utxo::divide_unsigned_2:held",
+  "requirement:crate::unsigned_utxo::divide_unsigned_2:refuted",
+  "requirement:crate::unsigned_utxo::divide_unsigned_2:lhs >= 0:true",
+  "requirement:crate::unsigned_utxo::divide_unsigned_2:lhs >= 0:false",
+  "requirement:crate::unsigned_utxo::divide_unsigned_2:rhs > 0:false",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_1:refuted",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_1:lhs >= 0:false",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_1:rhs >= 0:false",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_1:FitsUnsigned64(lhs * rhs):false",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_2:held",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_2:lhs >= 0:false",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_2:rhs >= 0:false",
+  "requirement:crate::unsigned_utxo::multiply_unsigned_2:FitsUnsigned64(lhs * rhs):false",
+  "requirement:crate::unsigned_utxo::read_unsigned_storage_1:held",
+  "requirement:crate::unsigned_utxo::read_unsigned_storage_2:refuted",
+  "requirement:crate::unsigned_utxo::unsigned_literal_1:held",
+  "requirement:crate::unsigned_utxo::unsigned_literal_1:refuted",
+  "requirement:crate::unsigned_utxo::unsigned_literal_2:held",
+  "requirement:crate::unsigned_utxo::unsigned_literal_2:refuted",
+  "requirement:crate::unsigned_utxo::write_unsigned_storage_1:held",
+  "requirement:crate::unsigned_utxo::write_unsigned_storage_2:refuted",
+  "requirement:crate::uppercase_after_lowercase:code >= 65:false",
+  "requirement:crate::token::subtract_token_integers:refuted",
+  "requirement:crate::token::subtract_token_integers:width > 0:false",
+  "requirement:crate::token::subtract_token_integers:FitsTokenWidth(width, lhs - rhs):false",
+  "requirement:crate::token::trap_token_addition:held",
+  "requirement:crate::token::trap_token_subtraction:held",
+  "requirement:crate::token::trap_token_subtraction:width > 0:false",
+  "requirement:crate::unsigned_utxo::trap_unsigned_constructor:held",
+  "requirement:crate::unsigned_utxo::trap_unsigned_storage:held",
+  "requirement:crate::unsigned8_argument:refuted",
+  "requirement:crate::unsigned8_argument:value >= 0:false",
+  "requirement:crate::unsigned8_argument:value <= 255:false",
+  "requirement:crate::effects::unsigned32_argument:held",
+  "requirement:crate::effects::unsigned32_argument:refuted",
+  "requirement:crate::variant_argument:refuted",
+  "requirement:crate::unsigned_utxo::write_unsigned_storage:refuted",
+]
+
+[syntax]
+open = [
+  "syntax:crate::structured::Arms::Last",
+  "syntax:crate::Declaration::UnitFunctionWithoutParameters",
+  "syntax:crate::effects::EffectDeclaration::UnitEffect",
+  "syntax:crate::effects::EffectDeclaration::Unsigned32Effect",
+  "syntax:crate::Expression::Divide",
+  "syntax:crate::structured::FieldPatterns::FinalField",
+  "syntax:crate::structured::FieldPatterns::MoreFields",
+  "syntax:crate::effects::HandlerBody::EmptyHandler",
+  "syntax:crate::structured::StructuredExpression::NamedFieldPattern",
+  "syntax:crate::token::TokenMethodBody::Empty",
+  "syntax:crate::VariantCaseList::Last",
+  "syntax:crate::ImportedScript::Unlinked",
+  "syntax:crate::resources::MissingBorrowedUtxo::NoBorrowedUtxo",
+]
+
+[[flip]]
+id = "flip--signed32_event_argument--IntGreaterEqual"
+status = "unknown"
+negates = "value >= -2147483648"
+rules = ["rule:crate::signed32_event_argument"]
+
+[[flip]]
+id = "flip--signed32_event_argument--IntLessEqual"
+status = "unknown"
+negates = "value <= 2147483647"
+rules = ["rule:crate::signed32_event_argument"]
+
+[[flip]]
+id = "flip--signed64_event_argument--FitsSigned64"
+status = "unknown"
+negates = "FitsSigned64(value)"
+rules = ["rule:crate::signed64_event_argument"]
+
+[[flip]]
+id = "flip--unsigned64_event_argument--FitsTokenWidth"
+status = "unknown"
+negates = "token::FitsTokenWidth(64, value)"
+rules = ["rule:crate::unsigned64_event_argument"]
+
+[[flip]]
+id = "flip--unsigned8_event_argument--IntGreaterEqual"
+status = "unknown"
+negates = "value >= 0"
+rules = ["rule:crate::unsigned8_event_argument"]
+
+[[flip]]
+id = "flip--unsigned8_event_argument--IntLessEqual"
+status = "unknown"
+negates = "value <= 255"
+rules = ["rule:crate::unsigned8_event_argument"]
+
+[[flip]]
+id = "flip--unsigned32_event_argument--FitsUnsigned32"
+status = "unknown"
+negates = "FitsUnsigned32(value)"
+rules = ["rule:crate::effects::unsigned32_event_argument"]
+
+[[flip]]
+id = "flip--construct_none--IdentifierText"
+status = "unreached"
+negates = "string::eq(IdentifierText(case), \"None\")"
+rules = ["rule:crate::construct_none"]
+
+[[flip]]
+id = "flip--construct_result--IdentifierText-2"
+status = "unreached"
+negates = "string::eq(IdentifierText(case), \"Err\")"
+rules = ["rule:crate::construct_result"]
+
+[[flip]]
+id = "flip--first_diagnostic_1+first_diagnostic_2--StringEqual"
+status = "undistinguished"
+negates = "string::eq(first, \"\")"
+rules = ["rule:crate::first_diagnostic_1", "rule:crate::first_diagnostic_2"]
+
+[[flip]]
+id = "flip--radix_prefix_base_2+radix_prefix_base_3--StringEqual"
+status = "undistinguished"
+negates = "string::eq(prefix, \"0o\")"
+rules = ["rule:crate::radix_prefix_base_2", "rule:crate::radix_prefix_base_3"]
+
+[[flip]]
+id = "flip--reject_annotated_script_literal--BindingDiagnostic"
+status = "unknown"
+negates = "string::ne(BindingDiagnostic(body), \"\")"
+rules = ["rule:crate::reject_annotated_script_literal"]
+
+[[flip]]
+id = "flip--trim--IntGreater"
+status = "refused"
+negates = "string::length(name) > 0"
+rules = ["rule:crate::trim"]
+report = "kink-condition-flips-definedness.md"
+
+[[flip]]
+id = "flip--select_effect_unit_script--ScriptEntryName"
+status = "unreached"
+negates = "string::eq(ScriptEntryName(name), IdentifierText(entry))"
+rules = ["rule:crate::effects::select_effect_unit_script"]
+
+[[flip]]
+id = "flip--unsigned32_argument--FitsUnsigned32"
+status = "unreached"
+negates = "FitsUnsigned32(value)"
+rules = ["rule:crate::effects::unsigned32_argument"]
+
+[[flip]]
+id = "flip--match_record_variant--VariantPatternMatches"
+status = "unreached"
+negates = "VariantPatternMatches(ty, tag)"
+rules = ["rule:crate::structured::match_record_variant"]
+
+[[flip]]
+id = "flip--match_unit_variant--VariantPatternMatches"
+status = "unreached"
+negates = "VariantPatternMatches(ty, tag)"
+rules = ["rule:crate::structured::match_unit_variant"]
+
+[[flip]]
+id = "flip--match_record_field_1+match_record_field_2--atom"
+status = "unreached"
+negates = "map::in_keys(field, values)"
+rules = ["rule:crate::structured::match_record_field_1", "rule:crate::structured::match_record_field_2"]
+
+[[flip]]
+id = "flip--add_token_integers--IntGreater"
+status = "undistinguished"
+negates = "width > 0"
+rules = ["rule:crate::token::add_token_integers"]
+
+[[flip]]
+id = "flip--trap_token_subtraction--IntGreater"
+status = "undistinguished"
+negates = "width > 0"
+rules = ["rule:crate::token::trap_token_subtraction"]
+
+[[flip]]
+id = "flip--token_storage_word_1+token_storage_word_2--IntEqual"
+status = "undistinguished"
+negates = "width == 32"
+rules = ["rule:crate::token::token_storage_word_1", "rule:crate::token::token_storage_word_2"]
+
+[[flip]]
+id = "flip--divide_unsigned_1+divide_unsigned_2--IntGreaterEqual"
+status = "unreached"
+negates = "lhs >= 0"
+rules = ["rule:crate::unsigned_utxo::divide_unsigned_1", "rule:crate::unsigned_utxo::divide_unsigned_2"]
+
+[[flip]]
+id = "flip--divide_unsigned_1+divide_unsigned_2--IntGreater"
+status = "unreached"
+negates = "rhs > 0"
+rules = ["rule:crate::unsigned_utxo::divide_unsigned_1", "rule:crate::unsigned_utxo::divide_unsigned_2"]
+
+[[flip]]
+id = "flip--resume_unsigned_handle--IsUnsignedResumeMethod"
+status = "unreached"
+negates = "IsUnsignedResumeMethod(methods, method)"
+rules = ["rule:crate::unsigned_utxo::resume_unsigned_handle"]
+
+[[flip]]
+id = "flip--unsigned_literal_1+unsigned_literal_2--FitsUnsigned64"
+status = "unreached"
+negates = "FitsUnsigned64(value)"
+rules = ["rule:crate::unsigned_utxo::unsigned_literal_1", "rule:crate::unsigned_utxo::unsigned_literal_2"]
+
+[[flip]]
+id = "flip--read_hash_storage--atom"
+status = "undistinguished"
+negates = "map::in_keys(name, locals)"
+rules = ["rule:crate::wasm_imports::read_hash_storage"]
+
+[[flip]]
+id = "flip--run_ledger_record_script--atom"
+status = "refused"
+negates = "map::in_keys(\"dummy\", fields)"
+rules = ["rule:crate::wasm_imports::run_ledger_record_script"]
+report = "kink-condition-flips-definedness.md"

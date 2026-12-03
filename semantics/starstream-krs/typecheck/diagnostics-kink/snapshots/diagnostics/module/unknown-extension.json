@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x path import `/fixture/helper.txt` has unknown extension, expecting one of\n  | `.star`, `.wasm`",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "module:unknown-extension"
+  }
+}

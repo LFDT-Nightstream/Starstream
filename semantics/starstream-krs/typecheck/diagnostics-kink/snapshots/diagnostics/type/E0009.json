@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0009 (https://starstream.nightstream.dev/errors/E0009)\n\n  x return type `bool` does not match function signature `i64`\n   ,-[/fixture/main.star:2:12]\n 1 | fn compute() -> i64 {\n   :                 ^|^\n   :                  `-- has type `i64`\n 2 |     return true;\n   :            ^^|^\n   :              `-- has type `bool`\n 3 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0009"
+  }
+}

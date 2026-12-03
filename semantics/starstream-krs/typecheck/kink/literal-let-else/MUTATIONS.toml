@@ -1,0 +1,29 @@
+[[mutation]]
+id = "swap-literal-let-else-branches"
+misunderstanding = "The fallback runs when the literal matches."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--literal_let_else"
+find = "typedBlockOf ( Next:Plan , Types:Substitution , Locals:Map ) , typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:Map )"
+replace = "typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:Map ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:Map )"
+
+[[mutation]]
+id = "allow-let-else-fallthrough"
+misunderstanding = "A fallback may complete normally."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_fallback"
+find = "requireExit ( diverges ( Fallback:Plan ) , collect"
+replace = "requireExit ( true , collect"
+
+[[mutation]]
+id = "skip-let-else-literal-range"
+misunderstanding = "A pattern literal needs no range check after type inference."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--literal_let_else"
+find = "follow ( validate ( Pattern:Plan , Types:Substitution ) , follow ( validate ( Fallback:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) ) )"
+replace = "follow ( validate ( Fallback:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) )"

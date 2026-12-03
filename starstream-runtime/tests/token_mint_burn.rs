@@ -151,6 +151,7 @@ async fn my_mint() -> wasmtime::Result<()> {
         starstream,
         events,
         outputs,
+        ..
     } = store.into_data();
     assert!(table.is_empty());
     assert_eq!(events, [test_event(1)]);
@@ -195,6 +196,7 @@ async fn load() -> wasmtime::Result<()> {
         starstream,
         events,
         outputs,
+        ..
     } = store.into_data();
     assert!(table.is_empty());
     assert_eq!(events, [test_event(42)]);
@@ -223,6 +225,7 @@ async fn call_token_mint() -> wasmtime::Result<()> {
         starstream,
         events,
         outputs,
+        ..
     } = store.into_data();
     assert!(table.is_empty());
     assert_eq!(

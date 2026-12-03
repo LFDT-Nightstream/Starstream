@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/fresh-terminal.toml"
+
+[[program]]
+cases = "generated/malformed-terminal-storage.toml"
+
+[[program]]
+cases = "generated/*.toml"
+exclude = ["generated/fresh-terminal.toml", "generated/malformed-terminal-storage.toml"]
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "terminal-resource"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome", "host_terminal_readings"]

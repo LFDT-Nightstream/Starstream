@@ -1,0 +1,82 @@
+# Generated from parser-admitted source witnesses and empty-match checker controls.
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "empty-match-grouped"
+text = "fn test(value: i64) { match (value) {} }"
+
+[[program]]
+id = "empty-match-field-scrutinee"
+text = "fn test(value: i64) { match value.field {} }"
+
+[[program]]
+id = "empty-match-binary-with-grouped-operand"
+text = "fn test(value: i64) { match 1 + (value) {} }"
+
+[[program]]
+id = "empty-match-literal"
+text = "fn test() { match 1 {} }"
+
+[[program]]
+id = "empty-match-arm"
+text = "fn test(value: i64) { match value { _ => {} } }"
+
+[[program]]
+id = "bare-record-scrutinee-with-second-brace"
+text = "fn test(value: i64) { match value {} {} }"
+
+[[program]]
+id = "grouped-unary"
+text = "fn test(value: i64) { match (-value) {} }"
+
+[[program]]
+id = "empty-record-exhaustiveness"
+text = "struct Record {} fn test() { match Record {} {} }"
+
+[[program]]
+id = "empty-enum-exhaustiveness"
+text = "enum Empty {} fn test(value: Empty) { match (value) {} }"
+
+[[program]]
+id = "nonunit-result"
+text = "fn test(value: i64) -> i64 { match (value) {} }"
+
+[[program]]
+id = "unannotated-initializer"
+text = "fn test(value: i64) { let local = match (value) {}; }"
+
+[[program]]
+id = "sequenced-before-later-error"
+text = "fn test(value: i64) { match (value) {} let local = missing; }"
+
+[[program]]
+id = "integer-range-precedence"
+text = "fn test() { match (18446744073709551616) {} }"
+
+[[program]]
+id = "unsupported-qualified-value"
+text = "fn test() { match (scope::value) {} }"
+
+[[program]]
+id = "unsupported-scoped-block"
+text = "fn test() { match ({ let local = missing; local }) {} }"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+domain = { exclude = ["unsupported-*"] }
+
+[[projection]]
+name = "unmodeled-scrutinee-diagnostics"
+kind = "accepts"
+domain = ["unsupported-*"]
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "diagnostic-family", required = true },
+  { projection = "unmodeled-scrutinee-diagnostics", required = false },
+]

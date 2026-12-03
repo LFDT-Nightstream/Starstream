@@ -1,0 +1,53 @@
+[spec]
+krs = { package = "starstream-typed-ast", definition = "component-interface" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "component/duplicate-export-name"
+text = "plan-exports"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/component/duplicate-export-name.star" }, module_id = "duplicate-export-name.star", checked = { "$data-file" = "semantics/starstream-krs/typed-ast/kink/component-exports/generated/checked-program.json" } }
+
+[[program]]
+id = "component/unique-coordinator-exports"
+text = "plan-exports"
+inputs = { source = { "$file" = "semantics/starstream-krs/typed-ast/kink/component-exports/interface-plan/fixtures/unique-coordinator-exports.star" }, module_id = "unique-coordinator-exports.star", checked = { "$data-file" = "semantics/starstream-krs/typed-ast/kink/component-exports/interface-plan/generated/unique-coordinator-exports.json" } }
+
+[[program]]
+id = "component/export-collision-groups"
+text = "plan-exports"
+inputs = { source = { "$file" = "semantics/starstream-krs/typed-ast/kink/component-exports/interface-plan/fixtures/collision-groups.star" }, module_id = "collision-groups.star", checked = { "$data-file" = "semantics/starstream-krs/typed-ast/kink/component-exports/interface-plan/generated/collision-groups.json" } }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "component-export-rejection"
+kind = "end"
+compare = ["outcome", "collision_spellings"]
+domain = ["component/duplicate-export-name"]
+
+[[projection]]
+name = "checked-export-plan-identities"
+kind = "end"
+compare = ["plan"]
+
+[[implementation]]
+name = "pinned-native-component-rejection"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["k", "source", "module_id", "checked", "plan"]
+views = [{ projection = "component-export-rejection", required = true }]
+
+[[projection]]
+name = "native-component-export-diagnostic"
+kind = "accepts"
+relation = "snapshot"
+domain = ["component/duplicate-export-name"]
+
+[[implementation]]
+name = "pinned-native-component-diagnostic"
+command = ["bun", "native.ts", "--snapshot"]
+given = "inputs"
+views = [{ projection = "native-component-export-diagnostic", required = true }]

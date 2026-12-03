@@ -1,0 +1,79 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-ledger-krs:client"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "assembly-retains-application-event-order-and-duplicates"
+status = "hit"
+witness = "cases/ordered-application-events.toml"
+
+[[query.pattern]]
+id = "prepared-outputs-follow-reference-order"
+status = "hit"
+witness = "cases/prepare.toml"
+
+[[query.pattern]]
+id = "wrong-export-rejected-before-guest-invocation"
+status = "hit"
+witness = "cases/prepare-mismatch.toml"
+
+[[query.pattern]]
+id = "invalid-contract-width-refused-before-guest-hydration"
+status = "hit"
+witness = "cases/prepare-malformed-contract.toml"
+
+[[query.pattern]]
+id = "invalid-published-contract-width-refused-before-guest-hydration"
+status = "hit"
+witness = "cases/prepare-malformed-snapshot.toml"
+
+[[query.pattern]]
+id = "first-survivor-retains-input-zero-and-emits-captured-update"
+status = "hit"
+witness = "cases/continue-a.toml"
+
+[[query.pattern]]
+id = "second-survivor-retains-input-one-and-emits-captured-update"
+status = "hit"
+witness = "cases/continue-b.toml"
+
+[[query.pattern]]
+id = "survivors-keep-input-order-and-precede-new-outputs"
+status = "hit"
+witness = "cases/mixed-output-lineage.toml"
+
+[[query.pattern]]
+id = "assembly-preserves-the-required-signer-for-the-consumed-input"
+status = "hit"
+witness = "cases/required-signer.toml"
+
+[[query.pattern]]
+id = "signer-assembly-preserves-distinct-u64-ids"
+status = "hit"
+witness = "cases/required-signer-width.toml"
+
+[[query.pattern]]
+id = "invalid-signer-disclosure-prevents-assembly"
+status = "hit"
+witness = "cases/required-signer-out-of-range.toml"
+
+[[query.pattern]]
+id = "guest-trap-produces-no-transaction"
+status = "hit"
+witness = "cases/trap.toml"

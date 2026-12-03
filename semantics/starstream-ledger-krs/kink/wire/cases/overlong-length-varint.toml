@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Decode = { transaction = { Multihash = { payload = { "$hex" = "12a000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" } } }, index = 7 } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Refused = { reason = "invalid-transaction-multihash" } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "A nonminimal varint for the 32-byte digest length is rejected."

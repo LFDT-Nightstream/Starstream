@@ -1,0 +1,84 @@
+# Generated from the pinned native checker inputs.
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::duplicate_namespace_import_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/duplicate_namespace_import_error.star" }, entry_path = "duplicate_namespace_import_error.star" }
+
+[[program]]
+id = "typecheck::tests::enum_cannot_collide_with_namespace_import_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/enum_cannot_collide_with_namespace_import_error.star" }, entry_path = "enum_cannot_collide_with_namespace_import_error.star" }
+
+[[program]]
+id = "typecheck::tests::namespace_import_cannot_shadow_prelude_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/namespace_import_cannot_shadow_prelude_error.star" }, entry_path = "namespace_import_cannot_shadow_prelude_error.star" }
+
+[[program]]
+id = "typecheck::tests::namespace_import_runtime_call"
+text = "compile"
+inputs = { source = { "$file" = "cases/namespace_import_runtime_call.star" }, entry_path = "namespace_import_runtime_call.star" }
+
+[[program]]
+id = "typecheck::tests::namespace_import_without_runtime_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/namespace_import_without_runtime_error.star" }, entry_path = "namespace_import_without_runtime_error.star" }
+
+[[program]]
+id = "typecheck::tests::namespace_unknown_function_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/namespace_unknown_function_error.star" }, entry_path = "namespace_unknown_function_error.star" }
+
+[[program]]
+id = "typecheck::tests::runtime_without_keyword_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/runtime_without_keyword_error.star" }, entry_path = "runtime_without_keyword_error.star" }
+
+[[program]]
+id = "typecheck::tests::unknown_import_function_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/unknown_import_function_error.star" }, entry_path = "unknown_import_function_error.star" }
+
+[[program]]
+id = "typecheck::tests::unknown_import_interface_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/unknown_import_interface_error.star" }, entry_path = "unknown_import_interface_error.star" }
+
+[[program]]
+id = "typecheck::tests::unknown_import_package_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/unknown_import_package_error.star" }, entry_path = "unknown_import_package_error.star" }
+
+[[program]]
+id = "typecheck::tests::user_type_cannot_shadow_prelude"
+text = "compile"
+inputs = { source = { "$file" = "cases/user_type_cannot_shadow_prelude.star" }, entry_path = "user_type_cannot_shadow_prelude.star" }
+
+[[projection]]
+name = "wit-namespace-check"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-upstream-wit-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "wit-namespace-check", required = false }]
+
+[[implementation]]
+name = "krs-upstream-wit-checker"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "wit-namespace-check", required = false }]
+
+[[check]]
+name = "upstream-wit-namespace"
+projection = "wit-namespace-check"
+subjects = ["native-upstream-wit-checker", "krs-upstream-wit-checker"]

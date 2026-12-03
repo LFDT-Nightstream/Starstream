@@ -1,0 +1,16 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/return_paths.rs::tail_returns_on_every_path"
+
+[inputs]
+PGM = { "$data-file" = "../checked.json" }
+ENTRY = "tail-returns-on-every-path.star"
+ACTIONS = [{ CallExport = { name = "chain", arguments = [2] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+guest_outcome = { Returned = { ty = "I64", value = 30, resources = {} } }

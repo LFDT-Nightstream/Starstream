@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "wit": {
+      "utxo_nothing.star": "package root:component;\n\nworld root {\n  import starstream:std/builtin;\n  import starstream:std/utxo-context;\n  import starstream:self/my-utxo;\n  use starstream:std/builtin.{utxo as s-utxo, token as s-token};\n  use starstream:std/utxo-context.{utxo-context as s-utxo-context};\n  use starstream:self/my-utxo.{utxo as u-my-utxo};\n\n  export my-utxo: interface {\n    use starstream:std/utxo-context.{utxo-context as s-utxo-context};\n\n    resource utxo;\n\n    record storage {\n      yield: s32,\n    }\n\n    get-storage: func(self: borrow<utxo>) -> storage;\n\n    set-storage: func(ctx: s-utxo-context, storage: storage) -> utxo;\n  }\n}\npackage starstream:std {\n  interface builtin {\n    resource utxo {\n      has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;\n    }\n\n    resource token;\n\n    attach: func(t: borrow<token>, u: borrow<utxo>);\n\n    push-effect-handler-frame: func(frame-id: u32);\n\n    add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);\n\n    pop-effect-handler-frame: func();\n  }\n  interface utxo-context {\n    resource utxo-context {\n      resume: func();\n      implements-method: func(hash: tuple<u64, u64, u64, u64>);\n    }\n  }\n}\n\n\npackage starstream:self {\n  interface my-utxo {\n    use starstream:std/builtin.{utxo as s-utxo};\n\n    resource utxo;\n\n    upcast: func(self: borrow<utxo>) -> s-utxo;\n  }\n}"
+    }
+  },
+  "end": "final"
+}

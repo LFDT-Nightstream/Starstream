@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0056 (https://starstream.nightstream.dev/errors/E0056)\n\n  x pattern expects a tuple with 2 elements but scrutinee has type `(i64, i64,\n  | i64)`\n   ,-[/fixture/main.star:2:25]\n 1 | script fn check() -> i64 {\n 2 |     let (left, right) = (1, 2, 3);\n   :         ^^^^^^^|^^^^^^  ^^^^^^^^^\n   :                `-- type mismatch\n 3 |     left + right\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0056"
+  }
+}

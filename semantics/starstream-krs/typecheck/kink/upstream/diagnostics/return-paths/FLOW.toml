@@ -1,0 +1,41 @@
+# Generated from the pinned native checker inputs and one control.
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::missing_return_after_conditional_return"
+text = "fn compute(flag: bool) -> i64 {\n    if (flag) {\n        return 1;\n    }\n    let value = 2;\n}\n"
+
+[[program]]
+id = "typecheck::tests::missing_return_after_loop_return"
+text = "fn compute(flag: bool) -> i64 {\n    while (flag) {\n        return 1;\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::tail_if_without_else_missing_return_error"
+text = "fn compute(flag: bool) -> i64 {\n    if (flag) {\n        return 1;\n    }\n}\n\nfn chain(x: i64) -> i64 {\n    if (x == 0) {\n        return 1;\n    } else if (x == 1) {\n        return 2;\n    }\n}\n\nfn unit(flag: bool) {\n    if (flag) {\n        return;\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::if_without_else_value_error"
+text = "fn tail(flag: bool) -> i64 {\n    if (flag) {\n        42\n    }\n}\n\nfn in_let(flag: bool) -> i64 {\n    let x: i64 = if (flag) {\n        42\n    };\n    x\n}\n\nfn statement(flag: bool) -> i64 {\n    if (flag) {\n        42\n    }\n    0\n}\n"
+
+[[program]]
+id = "typecheck::tests::return_on_every_path_in_tail"
+text = "fn branches(flag: bool) -> i64 {\n    if (flag) {\n        return 1;\n    } else {\n        return 2;\n    }\n}\n\nfn chain(x: i64) -> i64 {\n    if (x == 0) {\n        return 1;\n    } else if (x == 1) {\n        return 2;\n    } else {\n        return 3;\n    }\n}\n\nfn arms(x: i64) -> i64 {\n    match x {\n        0 => {\n            return 1;\n        },\n        _ => {\n            return 2;\n        },\n    }\n}\n\nfn block() -> i64 {\n    {\n        return 1;\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::return_on_every_path"
+text = "abi Foo {\n    effect Hello();\n}\n\nfn branches(flag: bool) -> i64 {\n    if (flag) {\n        return 1;\n    } else {\n        return 2;\n    };\n}\n\nfn handled() -> i64 {\n    try {\n        return 1;\n    } with Hello() { }\n}\n"
+
+[[program]]
+id = "control/explicit-unit-tail"
+text = "fn compute() -> i64 { () }\n"
+
+[[projection]]
+name = "return-path-diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-return-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "return-path-diagnostic-family", required = true }]

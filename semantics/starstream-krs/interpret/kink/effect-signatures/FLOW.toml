@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-effect-signature-failure"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/imported-effect-handler.toml", "generated/option-effect-return.toml"]
+
+[[implementation]]
+name = "pinned-starstream-effect-signature"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "native-effect-signature-failure", required = true }]

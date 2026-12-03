@@ -1,0 +1,9 @@
+[inputs]
+PGM = { GetInput = { reference = { Transaction = { digest = { "$hex" = "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75" }, index = 0 } } } }
+TRANSACTIONS = { "$data-file" = "../cases/spent-output.json" }
+LIVE = { "$data-file" = "../cases/spent-output.live.json" }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"

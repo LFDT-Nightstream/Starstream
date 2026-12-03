@@ -1,0 +1,395 @@
+//! Host state and observations for the native component oracle.
+//!
+//! This fixture started from the runtime test harness at Starstream 87d5d7ad.
+//! The oracle owns its scripted Cardano replies and resource observations here.
+
+use std::collections::BTreeMap;
+use std::pin::Pin;
+use std::sync::{Arc, LazyLock, Mutex, Weak};
+
+use sha2::{Digest as _, Sha256};
+use starstream_compiler::typecheck::TypecheckSuccess;
+use starstream_compiler::{TypecheckFailure, TypecheckOptions, parse_program, typecheck_program};
+use starstream_runtime::{
+    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings,
+};
+use tracing::instrument;
+use wasmtime::component::{Resource, ResourceAny, ResourceTable, Val, types};
+use wasmtime::error::Context as _;
+use wasmtime::{StoreContextMut, bail, ensure, format_err};
+
+pub static ENGINE: LazyLock<wasmtime::Engine> = LazyLock::new(|| {
+    let mut engine_config = wasmtime::Config::default();
+    starstream_runtime::configure_wasmtime(&mut engine_config);
+    wasmtime::Engine::new(&engine_config).expect("failed to construct engine")
+});
+
+pub fn compile_contract(source: &str) -> wasmtime::Result<Vec<u8>> {
+    let (program, errs) = parse_program(source).into_output_errors();
+    ensure!(errs.is_empty(), "failed to parse program: {errs:?}");
+    let program = program.context("parser did not produce a program")?;
+
+    let TypecheckSuccess { program, .. } = typecheck_program(&program, TypecheckOptions::default())
+        .map_err(|TypecheckFailure { errors, .. }| {
+            format_err!("failed to typecheck program: {:?}", errors)
+        })?;
+
+    let compile_result = starstream_to_wasm::compile(&program);
+    ensure!(
+        compile_result.errors.is_empty(),
+        "failed to compile program: {:#?}",
+        compile_result.errors
+    );
+
+    Ok(compile_result.to_component().unwrap().to_vec())
+}
+
+pub fn method_hash(name: &str) -> (u64, u64, u64, u64) {
+    let digest = Sha256::digest(name.as_bytes());
+    let mut chunks = digest
+        .chunks_exact(8)
+        .map(|chunk| u64::from_le_bytes(chunk.try_into().unwrap()));
+    let hash = (
+        chunks.next().unwrap(),
+        chunks.next().unwrap(),
+        chunks.next().unwrap(),
+        chunks.next().unwrap(),
+    );
+    assert_eq!(chunks.next(), None);
+    hash
+}
+
+pub struct NoopContractLookup;
+
+impl<T> ContractLookup<T> for NoopContractLookup {
+    fn get_contract(&self, external_id: &str) -> wasmtime::Result<Contract<T>> {
+        bail!("contract with external_id `{external_id}` unknown")
+    }
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct Event {
+    pub abi_name: Arc<str>,
+    pub name: Arc<str>,
+    pub params: Box<[Val]>,
+}
+
+#[derive(Debug, Default)]
+pub struct Ctx {
+    pub table: ResourceTable,
+    pub starstream: StarstreamCtx,
+    pub events: Vec<Event>,
+    pub outputs: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
+    pub block_height_calls: usize,
+    pub cardano_fixture: Option<CardanoFixture>,
+    pub output_exports: Vec<UtxoExport>,
+    pub resources: ResourceObservations,
+}
+
+/// Ordered context reads used by the component execution oracle.
+#[derive(Debug, Default)]
+pub struct CardanoFixture {
+    pub replies: std::collections::VecDeque<i64>,
+    pub calls: Vec<&'static str>,
+}
+
+impl CardanoFixture {
+    fn read(&mut self, function: &'static str) -> wasmtime::Result<i64> {
+        self.calls.push(function);
+        self.replies
+            .pop_front()
+            .ok_or_else(|| wasmtime::format_err!("no fixture response for {function}"))
+    }
+}
+
+/// Run-local identities for independently observable resource transitions.
+#[derive(Debug, Default)]
+pub struct ResourceObservations {
+    utxos: Vec<Weak<Mutex<UtxoCtx>>>,
+    tokens: Vec<ResourceAny>,
+    pub token_operations: Vec<String>,
+    pub token_holders: BTreeMap<usize, usize>,
+}
+
+impl ResourceObservations {
+    pub fn utxo_id(&mut self, context: &Arc<Mutex<UtxoCtx>>) -> usize {
+        let identity = Arc::downgrade(context);
+        if let Some(index) = self.utxos.iter().position(|utxo| utxo.ptr_eq(&identity)) {
+            return index;
+        }
+        let index = self.utxos.len();
+        self.utxos.push(identity);
+        index
+    }
+
+    fn token_id(&mut self, token: ResourceAny) -> usize {
+        if let Some(index) = self.tokens.iter().position(|existing| *existing == token) {
+            return index;
+        }
+        let index = self.tokens.len();
+        self.tokens.push(token);
+        index
+    }
+
+    pub fn record_mint(&mut self, token: &Token) {
+        let index = self.token_id(token.resource());
+        self.token_operations
+            .push(format!("mint:{index}:{}", token.instance_name()));
+    }
+
+    pub fn record_load(&mut self, token: &Token) {
+        let index = self.token_id(token.resource());
+        self.token_operations
+            .push(format!("load:{index}:{}", token.instance_name()));
+    }
+
+    pub fn record_burn(&mut self, token: ResourceAny) {
+        let index = self.token_id(token);
+        self.token_operations.push(format!("burn:{index}"));
+        self.token_holders.remove(&index);
+    }
+
+    fn record_attachment(
+        &mut self,
+        attach: bool,
+        token: ResourceAny,
+        context: &Arc<Mutex<UtxoCtx>>,
+    ) {
+        let index = self.token_id(token);
+        let holder = self.utxo_id(context);
+        if attach {
+            self.token_operations
+                .push(format!("attach:{index}:{holder}"));
+            self.token_holders.insert(index, holder);
+        } else {
+            self.token_operations
+                .push(format!("detach:{index}:{holder}"));
+            self.token_holders.remove(&index);
+        }
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct UtxoCtx {
+    pub methods: Vec<(u64, u64, u64, u64)>,
+    pub dropped: bool,
+}
+
+impl bindings::starstream::std::cardano::Host for Ctx {
+    fn block_height(&mut self) -> wasmtime::Result<i64> {
+        self.block_height_calls += 1;
+        match &mut self.cardano_fixture {
+            Some(fixture) => fixture.read("block-height"),
+            None => Ok(0),
+        }
+    }
+
+    fn current_slot(&mut self) -> wasmtime::Result<i64> {
+        match &mut self.cardano_fixture {
+            Some(fixture) => fixture.read("current-slot"),
+            None => Ok(0),
+        }
+    }
+}
+
+impl bindings::starstream::std::ledger::Host for Ctx {
+    fn assert_transaction_signed_by(
+        &mut self,
+        _key: bindings::starstream::std::ledger::PublicKey,
+    ) -> wasmtime::Result<()> {
+        // TODO: real implementation.
+        Ok(())
+    }
+}
+
+impl Host for Ctx {
+    type UtxoContext = Arc<Mutex<UtxoCtx>>;
+
+    fn table(&mut self) -> &mut ResourceTable {
+        &mut self.table
+    }
+
+    fn starstream(&mut self) -> &mut StarstreamCtx {
+        &mut self.starstream
+    }
+
+    async fn call_utxo_main<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        _instance_name: &Arc<str>,
+        _external_id: Option<&Arc<str>>,
+        export: UtxoExport,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Self::UtxoContext,
+        ) -> Pin<
+            Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
+        > + Send,
+    ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
+        let cx = Self::UtxoContext::default();
+        store.data_mut().resources.utxo_id(&cx);
+        let utxo = f(&mut store, Arc::clone(&cx)).await?;
+        store.data_mut().outputs.push(utxo.clone());
+        store.data_mut().output_exports.push(export);
+        Ok(utxo)
+    }
+
+    #[instrument(skip(store, utxo), ret)]
+    fn has_method(
+        mut store: StoreContextMut<Self>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+        hash: (u64, u64, u64, u64),
+    ) -> wasmtime::Result<bool> {
+        let utxo = store.data_mut().table.get(&utxo)?;
+        Ok(utxo.context().lock().unwrap().methods.contains(&hash))
+    }
+
+    #[instrument(skip(store, utxo), ret)]
+    fn drop_utxo(
+        mut store: StoreContextMut<Self>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+    ) -> wasmtime::Result<()> {
+        store.data_mut().table.delete(utxo)?;
+        Ok(())
+    }
+
+    #[instrument(skip(store, cx), ret)]
+    fn implements_method(
+        mut store: StoreContextMut<Self>,
+        cx: Resource<Self::UtxoContext>,
+        hash: (u64, u64, u64, u64),
+    ) -> wasmtime::Result<()> {
+        let cx = store.data_mut().table.get_mut(&cx)?;
+        cx.lock().unwrap().methods.push(hash);
+        Ok(())
+    }
+
+    #[instrument(skip(store, cx), ret)]
+    fn resume(
+        mut store: StoreContextMut<Self>,
+        cx: Resource<Self::UtxoContext>,
+    ) -> wasmtime::Result<()> {
+        let cx = store.data_mut().table.get_mut(&cx)?;
+        cx.lock().unwrap().methods.clear();
+        Ok(())
+    }
+
+    #[instrument(skip(store, cx), ret)]
+    fn drop_utxo_context(
+        mut store: StoreContextMut<Self>,
+        cx: Resource<Self::UtxoContext>,
+    ) -> wasmtime::Result<()> {
+        let cx = store.data_mut().table.delete(cx)?;
+        cx.lock().unwrap().dropped = true;
+        Ok(())
+    }
+
+    #[instrument(skip(store, token), ret)]
+    fn drop_token(
+        mut store: StoreContextMut<Self>,
+        token: Resource<Token>,
+    ) -> wasmtime::Result<()> {
+        store.data_mut().table.delete(token)?;
+        Ok(())
+    }
+
+    async fn mint_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        _instance_name: &Arc<str>,
+        _external_id: Option<&Arc<str>>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<Token>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<Token> {
+        let token = f(&mut store).await?;
+        store.data_mut().resources.record_mint(&token);
+        Ok(token)
+    }
+
+    async fn burn_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        let identity = store.data_mut().table.get(&token)?.resource();
+        f(&mut store, token).await?;
+        store.data_mut().resources.record_burn(identity);
+        Ok(())
+    }
+
+    async fn attach_token<'a>(
+        store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+            Resource<Utxo<Self::UtxoContext>>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        observe_attachment(store, token, utxo, true, f).await
+    }
+
+    async fn detach_token<'a>(
+        store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+            Resource<Utxo<Self::UtxoContext>>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        observe_attachment(store, token, utxo, false, f).await
+    }
+
+    #[instrument(skip(store, _ty), ret)]
+    fn emit_event(
+        mut store: StoreContextMut<Self>,
+        abi_name: &Arc<str>,
+        name: &Arc<str>,
+        _ty: types::ComponentFunc,
+        params: &[Val],
+    ) -> wasmtime::Result<()> {
+        let Ctx { events, .. } = store.data_mut();
+        events.push(Event {
+            abi_name: Arc::clone(abi_name),
+            name: Arc::clone(name),
+            params: params.into(),
+        });
+        Ok(())
+    }
+}
+
+async fn observe_attachment<'a>(
+    mut store: StoreContextMut<'a, Ctx>,
+    token: Resource<Token>,
+    utxo: Resource<Utxo<Arc<Mutex<UtxoCtx>>>>,
+    attach: bool,
+    f: impl for<'b> FnOnce(
+        &'b mut StoreContextMut<'a, Ctx>,
+        Resource<Token>,
+        Resource<Utxo<Arc<Mutex<UtxoCtx>>>>,
+    ) -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+    + Send,
+) -> wasmtime::Result<()> {
+    let table = &store.data_mut().table;
+    let token_identity = table.get(&token)?.resource();
+    let context = Arc::clone(table.get(&utxo)?.context());
+    f(&mut store, token, utxo).await?;
+    store
+        .data_mut()
+        .resources
+        .record_attachment(attach, token_identity, &context);
+    Ok(())
+}

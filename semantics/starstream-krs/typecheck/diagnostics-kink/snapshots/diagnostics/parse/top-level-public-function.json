@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found 'p' expected '#', '/', contract, import, script, fn, struct,\n        | enum, utxo, token, abi, test, or end of input\n         ,-[/fixture/main.star:1:1]\n       1 | pub fn value() -> i64 { 7 }\n         : |\n         : `-- found 'p'\n       2 |\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

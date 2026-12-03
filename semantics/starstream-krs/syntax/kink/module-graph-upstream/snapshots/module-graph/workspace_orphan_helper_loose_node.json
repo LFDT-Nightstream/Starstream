@@ -1,0 +1,22 @@
+{
+  "cells": {
+    "outcome": "resolved",
+    "modules": {
+      "main.star": {
+        "declares_contract": true,
+        "imports": []
+      },
+      "orphan.star": {
+        "declares_contract": false,
+        "imports": []
+      }
+    },
+    "entries": [
+      "main.star"
+    ],
+    "reachable_from_entry": [
+      "main.star"
+    ]
+  },
+  "end": "final"
+}

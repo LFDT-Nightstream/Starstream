@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "stale-owner.json" }
+
+[provenance]
+found_by = "A single-field output statement mutation of the captured token finalization checkpoint"
+reason = "The declared output owner is the original holder 0. The live owner remains the observed new holder 1."

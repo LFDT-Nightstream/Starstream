@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found end of input expected '/', identifier, '-', '!', '(', '0',\n        | digit, '{', or '}'\n         ,-[/fixture/main.star:2:1]\n       1 | script fn main() { let x = 1;\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-eof"
+  }
+}

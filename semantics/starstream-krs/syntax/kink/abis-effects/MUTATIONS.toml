@@ -1,0 +1,49 @@
+[[mutation]]
+id = "effect-result-arrow-becomes-colon"
+misunderstanding = "A parameterized effect's return type uses the same colon as a parameter annotation."
+expect = "kill"
+
+[[mutation.edit]]
+production = "signatureValueEffectWithParameters"
+find = '"->" TypeAnnotation'
+replace = '":" TypeAnnotation'
+
+[[mutation]]
+id = "unit-effect-terminator-becomes-comma"
+misunderstanding = "A parameterized unit effect signature ends in a comma."
+expect = "kill"
+
+[[mutation.edit]]
+production = "signatureUnitEffectWithParameters"
+find = '")" ";"'
+replace = '")" ","'
+
+[[mutation]]
+id = "qualified-emit-uses-bracketed-arguments"
+misunderstanding = "Arguments of a qualified emit use brackets."
+expect = "kill"
+
+[[mutation.edit]]
+production = "exprQualifiedEmit"
+find = '"(" Arguments ")"'
+replace = '"[" Arguments "]"'
+
+[[mutation]]
+id = "parameterized-handler-keyword-changes"
+misunderstanding = "A handler with both parameters and a body starts with the catch keyword."
+expect = "kill"
+
+[[mutation.edit]]
+production = "handlerWith"
+find = '"with" ScopedName'
+replace = '"catch" ScopedName'
+
+[[mutation]]
+id = "trailing-handler-pattern-separator-becomes-semicolon"
+misunderstanding = "A nonempty handler pattern list uses a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "patternArgumentListTrailingPatternArgument"
+find = 'BindingPattern ","'
+replace = 'BindingPattern ";"'

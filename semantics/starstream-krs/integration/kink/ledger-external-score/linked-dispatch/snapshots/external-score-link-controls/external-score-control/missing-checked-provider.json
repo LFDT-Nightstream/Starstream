@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"reason\":\"missing-checked-provider\",\"stage\":\"checked-resource-link\"}"
+  },
+  "end": "final"
+}

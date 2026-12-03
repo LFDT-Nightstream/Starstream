@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "W0001 (https://starstream.nightstream.dev/warnings/W0001)\n\n  ! `disclose(...)` is unnecessary because the wrapped value is already public\n   ,-[test.star:7:20]\n 6 |     main fn update(nextCounter: i64) {\n 7 |         let _tmp = disclose(counter);\n   :                    ^^^^^^^^^^^^^^^^^\n 8 |         counter = nextCounter;\n   `----\n  help: `disclose(...)` is redundant because the wrapped value is already public.\nE0045 (https://starstream.nightstream.dev/errors/E0045)\n\n  x public binding `counter` requires a public RHS; wrap private values with `disclose(...)`\n   ,-[test.star:8:19]\n 7 |         let _tmp = disclose(counter);\n 8 |         counter = nextCounter;\n   :                   ^^^^^^^^^^^\n 9 |     }\n   `----\n  help: `nextCounter` is a private parameter; declare it as `pub nextCounter: ...` in the function signature if callers should provide a public value here."
+  },
+  "end": "final"
+}

@@ -1,0 +1,17 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "selected-export"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[[implementation]]
+name = "native-starstream-export"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations"]
+views = [{ projection = "selected-export", required = true }]

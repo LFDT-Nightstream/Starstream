@@ -1,0 +1,1150 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/condition-without-parentheses"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a800d933aca0c0a4af85a41440fdb8ba6d25e90f4fc49229d9d087df37e42cf8"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0044/unsigned-return"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0218b59f4479b2bac25ca6afafd5d8f9b1edd36f13ddca264c3df0f8f76a11ff"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0001"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "07cda7013bb20edcc758f4ca21e57fc059a75a9b8c213819f173c2ebd2a15c0d"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0002"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "29b6f2d28eeb4d8b1efdb12c36f55eed00e3eedba736793186480881cea6596f"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0003"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bdc9138031e916b26bdb96ba9077485f29ad9b7a12c6cf2be1fc5ea22d8176f8"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0004"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "450b3d50252cf2d4d1627f309cf264047c6a700d86562e30c15311b75e8f5f62"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0005"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "fd6dbd56d16e282c2012cab64824995c773e6bd81d644427a369767aab323e7c"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0006"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "abd09df1c31804becb8e995c090795a8016e578f5382e9eb1b07b26a269a2797"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0007"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d2405ebe7cf0c579413eaadabdf23d7c15a3bb0bf3ac4bf6b55238ebac15de1a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0008"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3c640dfabcd88257425df8ee54f44260521b03d667c0e51d5bc911a2a7d745e8"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0009"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "34534506e6ef2ca811d1977e92648acff4e192416c600a6f5a6a44bbd34abd31"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0010"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6c8f67659f6e2c2c685ae7eb388bf20e1d8799d2b2341696f76255dd871b6a19"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0011"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dae4f626c15fc1f0320c89e703928b1e88f05a2ed823097afc4e0ad411a76f7a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0012"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "246869131592ad68bcd049f2c8b65543ce38ae24c38d6d64d0443c009e969a0a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0013"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b2fbef858c7d01d740820b58fcefb2e2120fe04c7f0c288f517b90ea41ef17c5"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0014"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8bcfb8a2513e2dfdeeed0f52d5a203dcaa182429808fca0f152c6630d66d7c28"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0015"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "585f5f95feb9466b43ca73d47b60e1ff7ee050b8d6fec9358ca4faf1e109d74a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0016"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ee613cfb31c0c646dae5c8842c8359bb9307301a943a5f89755903936b870203"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0017"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "de47c6ab87434830efb17c71f8c63248362e561bcb5827897ce7701790ee730a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0018"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8a51846d18d8bd377e3e0b9bf420a8b1447bbd7641ef54c2e43c5b350aba544e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0019"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6b2e7d0cec23e38ace1c3f60480f676394efdf9e8dcb0811eeea658737e48389"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0020"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ac1f940ea90db45dc823385b7e5ceeafa15e215710280a0a090b4d28932bbbb8"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0021"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5422d67540986e3de225786e7b033bdf50a38bee066b1eda3096fb276a2642ce"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0022"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e1b2c2d245bef44ede3141da93b24284185a4a409e9634eb08d586b616fed282"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0025"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b90cbcfa61e76a874cdbd06d1a14f00cdd5926a271780e10947fa033f3f9b4fa"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0027"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e244a4bde483b327ea94f49bb15442e98173b44b207450bd7e5f284480bb1ff9"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0028"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ae575a2d64aa6e025d5cb795ecf8d834bdf8b6b55baeabddc5ec02c90b09645e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0029"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b92679ccca0500f70d300a45e914ce578ab3a667ef3d5e91c5af9f754387db5d"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0030"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a686ce70e770e0d369c78fc5430871dac9085aaf6283dc81257a101ab427b3ec"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0031"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2a33a0a090b12a6a1f29f560f3632820e868ca99575fae1c741f158fd40db199"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0035"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2b77abdab92afbbbf9babd3020755bce3d6236fc757737c1de821038a07585ae"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0036"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c3a4e0dd536b858cab64c5aca8244fd470139d227345336c63fe45b5e23513ae"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0037"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2ebbd4f3612afa24081a297e6962cf39f31eac1771cbb80709a26101199a6ec7"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0038"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "df690ef6ce8c67a0e4c20c12ac25b6323e04779d458473c38ee58dced52190d3"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0039"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2095ad18d9176e2904bcd6e35b8e30e291b1a6695ffa1d4ff8c1a9d57b5af6c1"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0042"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9310828ea981e69fb4db22ad37b523165680c08f6b55a6d6755210b9686fa57a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0043"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0bfef851a108c684ad83b8b589a6487b1147e640c11f53ec0bcee2831882c357"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0045"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7cf0b0517ea3c219c4fb90db8e0847874110771b09f2e56b8507b500e3854ca5"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0046"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9d19107ddb7bc97de3f5dbb1e405bf32f59e732d83d22c26686b2068605d8505"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0047"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5a357082ce3b09505f19f59830135ee46e7e7f24d0fc61250cb4d89ca052646b"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0048"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3472dbcbbf5b3551aa0929acb98aac70039f27e7545dbc26e27a779804fdcc3d"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0049"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "59e29677063f3688397ab8fc910bcdf96cbdce03904bff41110a1e0f516d729c"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0051"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5138cb9e1bc1189c9546a1c83abd6935c48a8b7bda4bb2ad96fe381a2a57e722"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0052"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "74da0877d520627fa64eddca6b0429acf66b378892062f30aba8ec552cbb2fdd"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0053"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "397fb94c812a46870bf2e7b7d156a4e2dafc7035e1721bf5148e4f8ab4f1d6a6"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0054"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7cccbadbbcec6f9d2327e36c2f77507c81822113601210d66033ad7d35781a67"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0055"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e5a07e654a160a3e0c22bd02c24d4ba4f8d275c7a95e4ac93a459450fc2b15a9"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0056"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bc12e2082b314cf9c8d94093e97f3e95f6fc3dc843486880153f0a6504b4f2ea"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0057"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "aac7bffb55e0f0706015670eabfd4f106b1a0e8130f4df0d1f5d2b40aad3be32"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0058"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1a4cbe0bfe484076c64f00552a277910a545b268842a527270e5c6c30142d6b7"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0061"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "04f5f072549343a0f9196925cd8749813dca6c4ad3fe8ba236cb4fb6d04605e8"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0063"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2e9bf283b0aaec6b31b8106c41ac44ddb25c44f2bf8534cfd078ca8c54221d04"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0023"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c2672e8cd06d9745e33b8b5d0086ea6c519b3718bcff08bac3ba5c4955d75905"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0024"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c02e1aa639729c75a4c7622697daa831438894f9bcccb380be9a07e659c896e2"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0040"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0a353675961c696f23df80a16ace181538d17168110deca8e117a4a2a5617666"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0041"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f87adb435c65c63d9e9c74805adc46738505a3faa07c3567d627d08b8127b140"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0062"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "eb3ce7cc3f58a7251afbdd8a65322fd3aa1840f22bca193327e5ae4a6a762f39"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0060"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d783c50e9f7e4dd789e7b1df55cba945a47b725c9ba876dbbeb05bdb6af0b887"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "module/missing-dependency"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7477c1186d5ef2ee744c03d37bdce4e3a04e57d0ed7a900d4fe5aa650006026a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "module/non-relative-path"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e009c824320df99b06e435f424fb69264064c2171999b8d035792df62272ae84"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "module/unknown-extension"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e517b87b0a9df46952765914d310878f3353aa9dd2fffe415908e3d6fa35edc5"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "module/cyclic-imports"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "19b3f9254f69c5d6f456fd7c4cd1bd1a9d69c1688f43a728c30dad06e1179411"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/dependency-syntax"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "878acef2032de5232e54264635ee8a848db0fe8605ce91b1b1494a37a03ba2d5"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/top-level-public-function"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c04bcc460119576c7c8ec037dc4a472c291219df9034d66ffc0f5b74ad63e05f"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/abi-public-method"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d0870baae9e3d4c742a47d015cd161601507f7b3fd992ed67b4ee2eecf563631"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/token-public-function"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c1d653cb947070ffa7ee849eb8f3ea807a8add321abb5ed480a678250963071b"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/utxo-abi-public-method"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "661823beefa6093ac207ade256f1df88b580feae088f8f6d8b274f09a242d27a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/utxo-public-constructor"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7fa335a87e211ec29baeb2b3483e9fa32c24aa41cd5297a71bba80b5040a24d3"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/contract-missing-semicolon"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "293e4de10fd1ce76ae27951dabddf1f00e51cf6645ac85c4404115d1a210fcba"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/reserved-identifier"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4fdc6e9c08d961b7baa49b6ded4ecc9395f6ef709a0ccc3a19a88910bab0de8e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/statement-missing-semicolon"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6d8f76f64799c97c1854beb2ca33feb7f1f42d86378f8908a0a098e5d556afa6"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/unterminated-block"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "86b7d361e8e9ea9d02416996f53dbcf0934e0bda690a74d0c1b399756a65ca35"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/invalid-radix-digit"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d7ae79ff3cc6aa0317e00bb5262144758d76e973edced111eceef4a4d6f3493e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/unterminated-import-string"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5651434bc0d45080e97a16fa036ff0e73de22fd695ce65c32c06ff7076d38c6f"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/dependency-abi-parameter-limit"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6a54f4297abace37e48d1cdeef40fd6183ec0d210128fc809b5f3ccd8a2a5bac"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0060/decode-core"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "eddcba60dab2e2448d7f4c006688be0ba63bb1a601059208733a80dfa4bef6e2"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0060/decode-component"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e1530bb43aa0bf2a918d68207c1142441fa9259f5197c39235d4d66b48a6e10d"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/cross-file-argument-label"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "67812e773720a6116ea9bc576e09b59404b2b4676e1a910c8f36a8a2dd68c9ac"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0060/types-only"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0eaad7585ded4efbd2e289aa9b77f69ffb1fa4a85d74919904385a700fad66bc"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "wasm-import/importize"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "95cf844977fff981708503262a76212a84a6d8a9e144e7ae77008f150fbff45b"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/unknown-core-lowering"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7276e6147a82f639c120ec5449ee06c18f62a7895677ce013a2af6855dee02bc"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/expression-unknown-name"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "160686fd35a3f56c3ed710b934b149f97c7ae42a53ddb41f35e252550936970c"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/unsupported-function-pointer"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "007cd4049e466af3dbfcb5fe9fbb589c30daa152bea1565b449364765b81480f"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/entry-abi-parameter-limit"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8641e997ef38538f75e26beeaf416f365329b8346ef1f881243e25badac58eb4"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/duplicate-export-name"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2c407412e962e56def7561856e0cdbd749d72bb9423422b6068cfa6ec275bfa0"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/empty-variant"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4cdb26df6924dd9c3bfb64a61b25d3ed59589b7d12291db25e5c105856a48f9d"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/missing-library-export"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "407c8249715ff5de0c28aa1ec146d8f990ee95c3426e8a550597059713b0af25"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/incompatible-core-library-worlds"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2f75c8c33099f9a000db71d3d411c395ef4888272f5d5601e3a8615da7acc2a7"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/incompatible-component-imports"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2470459f8a969cfbcddbb4ae15578095de0efd1186c0ffc3ae1523da583ec5c7"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/invalid-field-target"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8dd0db3d78496c8cab2b03409c36afd4bd25065c81409e4d7e8db14c9d5f7517"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/resume-in-constructor"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0107d21ad08c172096d7b34cb702f059c56e42c0692932b7885f3cdb36670675"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/assignment-unknown-name"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9ce83b23b3833cfcb2327f3acc4461f1e2f4655ea84ca58467f165744204cc4f"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/forward-function-call"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c7751af916ed69a0d3eafd141e184038f75b6fd2b839dfeb03bc1a00eb05dd20"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/option-effect-return"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c96c058cb353340856e3be8f2f6043f6eda9e184e210b2864f35732fefdaef24"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/unsigned-negation"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3f697ffa06cd04d223b8b16e8a29648ba3f5c56abfa027e203cdf68a27f8c5cd"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/ordered-abi-errors"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "31d40b4c388f2a15096b505228272bb4d9e9f41ac743472b3ff7ebfb46dd414e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/dependency-unsigned-negation"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4c9d8d332c676342bee5313a4100bb5d8b7783819c9087b6912efd1815a456b8"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/imported-effect-handler"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4069fa422df299a710ca9d425cc7bbb9ea11041f4ba8ac280ba8534ca0ed9134"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/generic-token-detach"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "712a1912a34f5fc32194c85775104ae650a139bfef05b80fe2c786e38d03f994"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "codegen/cross-contract-upcast"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0b69b3d4d24339572379ba32e6939a2e6d6ac83c5b9e565151a0563e7a52cf52"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "component/dependency-duplicate-export"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5f2cffa657235d46cca3698e2dbe252c1545549a3a81541c12aea7d582eccd6e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/contract-missing-semicolon-before-script"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "55627441dc9bbf46236e7e09e9fd77880862d2f113de9cb3283742dbef3c9765"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/token-public-mint"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f3c9ac309cd32b810c6940ce6a76e46c6b86477c05e7156e15c8bef94f67a5b3"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/utxo-public-main-with-yield"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bf1057d732d6120883ba75e1c654b6b544a5f45de80cf74a01110559639e69d5"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "module/invalid-utf8"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "372662b4723bb5b4c111eced51b189b3b0ebe3edb75feeaf6ecf70e495f65a34"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/parenthesized-negation"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "95474237988b7bc6f1f517d33691551d6d330ef50e18625edbe9c78f96e61157"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/local-sibling-scope"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ab597536681346ba154931b778c644734adabf618a4382ccc19318dda7d8ab55"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/local-type-conflict"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f0ef4f76731ec2b2552bf47a202d788d221f23156271398966346be4ece53b69"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/immutable-assignment"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5c95028908ef6fb723fa2d1a7c38d38fdb986f23552b6aa45ea3b3eb2bf04394"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/duplicate-local"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bb66b1ba613029c3b115eafecafe3b16d7465f284f9832edf8f01d4d5d78af1e"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/local-literal-out-of-range"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f8ffc54942ff84052093864a732c8b8f6d97eb93aa398d831fe9279e664276e4"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/unsigned-negative-zero"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "802264ed6ca020f9204a74f22db5ebc4319497c77130f754b9bd944331e23441"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/match-missing-pattern"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1f655b8078f61061bb24249e781b5e7bf33e6b56574838d6bfae9e6161bc6242"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/match-duplicate-pattern"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3a56a0d6531403b832cd502147e6a73c018f93c558e945436d59068ec86d0167"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/match-pattern-out-of-range"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0704a254153bd98ecc73d45b82061fb654cabbfbc9d5d9ccd0697ba82f95b49a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/let-else-fallthrough"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d2893ab576ef7b48c0e0d1dcaf386852d86193671b564e16868f8ea1e987e2b2"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/conditional-return-with-value-tail"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f8c2a7a8bb245d1c480b97ae088ee6f1559dd08261906616900bb29a776e6daf"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/tuple-pattern-arity"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d05888d48a0a09832e331644a4dfe50eda849a2bab20aafdcb3645ea2f5bfc75"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/tuple-equality"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "312ba406004719ec98800f128330d5bb68ed30dbbe49e16b783aa1efdc6d435a"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "parse/internal-tuple-type"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7d8b260b9be4384c1d5b56287c7b1cce4839abef413c08302167ae7785e6cc18"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/utxo-storage-type-mismatch"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ad3a0334f3cb96fa1b4456d4b45772b91ae6b886b1889586d11f555178f8acf9"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/utxo-private-storage"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "50844118e2331a46d187fe1ee450c1a6d6089b95926d0ef3af2abc50f9404771"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "starstream-compiler"
+view = "diagnostics"
+required = true
+compared = 122
+agreeing = 122
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "diagnostics"
+implementation = "starstream-compiler"
+equal = 122
+different = 0
+pending = 0

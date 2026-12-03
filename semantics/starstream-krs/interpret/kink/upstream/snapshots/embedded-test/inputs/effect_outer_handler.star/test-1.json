@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "outcome": "returned",
+    "events": "[\n    Event {\n        abi_name: \"effects\",\n        name: \"log\",\n        params: [\n            U32(\n                1,\n            ),\n        ],\n    },\n]",
+    "outputs": "[\n    Ok(\n        UtxoCtx {\n            methods: [\n                (\n                    12924978726027473512,\n                    3280860043420341656,\n                    8199434769496639849,\n                    3465127222637580594,\n                ),\n            ],\n            dropped: false,\n        },\n    ),\n]"
+  },
+  "end": "final"
+}

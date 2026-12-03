@@ -1,0 +1,16 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/let_patterns.rs::integer_literal_patterns_match_narrow_integers"
+
+[inputs]
+PGM = { "$data-file" = "../integer_literal_patterns_match_narrow_integers.checked.json" }
+ENTRY = "integer-literal-patterns-match-narrow-integers.star"
+ACTIONS = [{ CallExport = { name = "u8_hit", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+guest_outcome = { Returned = { ty = "I64", value = 1, resources = {} } }

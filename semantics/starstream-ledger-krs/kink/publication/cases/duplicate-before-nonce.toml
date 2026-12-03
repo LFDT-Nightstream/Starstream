@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "duplicate-before-nonce.json" }
+CONTRACTS = { "$data-file" = "duplicate-before-nonce.contracts.json" }
+PUBLISHER = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+ACCOUNTS = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { Balance = { nonce = 2, balance = 1048300 } }]] }
+BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, "nonce" = 1, "amount" = 1048576 } }, { "Published" = { "digest" = { "$hex" = "3711bb699146006e613635cac6439c64f1bddb563c77cabbc5a1c196882cedd9" } } }]
+
+[provenance]
+found_by = "starstream-ledger/tests/ledger.rs::publish_package_cycle"
+reason = "Authored signed-envelope and account control using the exact pinned component for publish_package_cycle"

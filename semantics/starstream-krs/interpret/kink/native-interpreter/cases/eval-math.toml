@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "program.json" }
+ACTIONS = [
+  { CallScript = { name = "eval_math", arguments = [] } },
+]

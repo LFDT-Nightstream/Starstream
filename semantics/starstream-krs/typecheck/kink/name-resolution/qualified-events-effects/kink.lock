@@ -1,0 +1,662 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:module-recovery"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "named-control"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4697a2a89f20f6fa6a59f27ef3fee6e6eceb8114b5b059ac1965fa8a3c119831"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "hidden-effect"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "f25c9c54501f88e249ea0c32cf9de7bf4c34f3d29759057757b78717856b8074"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-emit"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0b8903d8b66c6f6547d84d5216a949414e03394b2f25527bf4d30e162f7fa6e8"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-raise"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "70b7d43c7d40c529cfd03f93016ded95527fbb58e209d4d2a63ad20a3d462306"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-handler"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ada3112a31159c2c982a2c5ac0db3c89da855ac1df4dd2dfa5c130f1b4803e30"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "ordinary-qualified-call"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "112d55d8024b323c2939340cdce6aefc01ed0bae9fe3a4ddf9d3d351d0a7f5f2"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "known-non-effect"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0038"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "0a10a7cf39df15a9902e2456cbdc9c9dfb4b907802323e4b96ff414888cf3128"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "unknown-effect-member"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "21de8b36ccba091c9dfc149ecb4a98420eae7f3affa20305b26bf2498ad7d9ad"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "raise-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0029"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "63dbbb12e5ea3e05f538beedd167a77435441e59b342a6e465320daf42bacf6f"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "emit-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0029"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "b09d2d12b16d35f68457d8e79c54ae39bf650f8670ffcb54896238cdaa910ac8"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "with-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0029"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "e7986f5bb66d9e39973560d12b43ae1581c50a318c479575d200f6c3a0b22cc3"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "raise-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0038"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "b35377539f4f78b6875480a6f09a592920b20d0aacbdf1c6f52838748ffd81c7"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "emit-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0038"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "be46a73127bd97c7ae1f6cab1809f32bd1e2ff9a2403b1b9db7b58b050fa2133"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "with-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0041"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "ed8751ba15e24584880c44400baa185ca5675a42756bfb4b513e2cdc8667f61b"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "raise-missing"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "3a187fbe86308fce17aaf29723c139bd5ddea940d2f60f4a9a58a194d7be9a2b"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "emit-missing"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "825ec1e1deb42991b5310015fda435b38ee956fcb0061e7c591afe032c9d7d92"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "with-missing"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "6049696571ed4b7e228fc2c0edd7e76589f3b4894baeb9c954a9df516854671e"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "ordinary-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ccb9b90d2fab22974a088a2d9b03bd7db6afd569a87f11f0e548e2ae698cd90"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "ordinary-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "efa94232252ee555a62180e3581b488daa6116c0e48b23a3fd8c31036031905a"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-unit-value"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6f52aaead738764a2b6d696daf1f7a90c223f3af841764d546dc3f620a639a72"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-missing-value"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "cc1fdedf521867499f67990293335750aa0cacdc2ddd13956ba6f13499f0a535"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-bare-tuple-typed"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0003"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "c58899e90e7973cc94ebf6dbe0ba867efb69106473a491dc27d450c9f1b65d41"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "qualified-missing-owner-value"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0017"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "8f9e3751ad4a68fe8f47541571e945ed1459f8a71edcb246ca24d552ca10a9aa"
+
+[[compare.verdict]]
+implementation = "krs-qualified-checker"
+program = "bare-unit-absent-namespace"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0017"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "c1acc45371ef345a3af9c8e1420e56a61acc698aaefb6057d2d95cce814a1225"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "named-control"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4697a2a89f20f6fa6a59f27ef3fee6e6eceb8114b5b059ac1965fa8a3c119831"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "hidden-effect"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "f25c9c54501f88e249ea0c32cf9de7bf4c34f3d29759057757b78717856b8074"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-emit"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0b8903d8b66c6f6547d84d5216a949414e03394b2f25527bf4d30e162f7fa6e8"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-raise"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "70b7d43c7d40c529cfd03f93016ded95527fbb58e209d4d2a63ad20a3d462306"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-handler"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ada3112a31159c2c982a2c5ac0db3c89da855ac1df4dd2dfa5c130f1b4803e30"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "ordinary-qualified-call"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "112d55d8024b323c2939340cdce6aefc01ed0bae9fe3a4ddf9d3d351d0a7f5f2"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "known-non-effect"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0038"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "0a10a7cf39df15a9902e2456cbdc9c9dfb4b907802323e4b96ff414888cf3128"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "unknown-effect-member"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "21de8b36ccba091c9dfc149ecb4a98420eae7f3affa20305b26bf2498ad7d9ad"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "raise-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0029"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "63dbbb12e5ea3e05f538beedd167a77435441e59b342a6e465320daf42bacf6f"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "emit-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0029"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "b09d2d12b16d35f68457d8e79c54ae39bf650f8670ffcb54896238cdaa910ac8"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "with-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0029"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "e7986f5bb66d9e39973560d12b43ae1581c50a318c479575d200f6c3a0b22cc3"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "raise-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0038"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "b35377539f4f78b6875480a6f09a592920b20d0aacbdf1c6f52838748ffd81c7"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "emit-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0038"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "be46a73127bd97c7ae1f6cab1809f32bd1e2ff9a2403b1b9db7b58b050fa2133"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "with-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0041"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "ed8751ba15e24584880c44400baa185ca5675a42756bfb4b513e2cdc8667f61b"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "raise-missing"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "3a187fbe86308fce17aaf29723c139bd5ddea940d2f60f4a9a58a194d7be9a2b"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "emit-missing"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "825ec1e1deb42991b5310015fda435b38ee956fcb0061e7c591afe032c9d7d92"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "with-missing"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "6049696571ed4b7e228fc2c0edd7e76589f3b4894baeb9c954a9df516854671e"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "ordinary-unit"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ccb9b90d2fab22974a088a2d9b03bd7db6afd569a87f11f0e548e2ae698cd90"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "ordinary-tuple"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "efa94232252ee555a62180e3581b488daa6116c0e48b23a3fd8c31036031905a"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-unit-value"
+view = "entry-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6f52aaead738764a2b6d696daf1f7a90c223f3af841764d546dc3f620a639a72"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-missing-value"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0001"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "cc1fdedf521867499f67990293335750aa0cacdc2ddd13956ba6f13499f0a535"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-bare-tuple-typed"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0003"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "c58899e90e7973cc94ebf6dbe0ba867efb69106473a491dc27d450c9f1b65d41"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "qualified-missing-owner-value"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0017"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "8f9e3751ad4a68fe8f47541571e945ed1459f8a71edcb246ca24d552ca10a9aa"
+
+[[compare.verdict]]
+implementation = "native-qualified-checker"
+program = "bare-unit-absent-namespace"
+view = "entry-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"main.star","reason":"type:entry:E0017"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "c1acc45371ef345a3af9c8e1420e56a61acc698aaefb6057d2d95cce814a1225"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "named-control"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "hidden-effect"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-emit"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-raise"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-handler"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "ordinary-qualified-call"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "known-non-effect"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "unknown-effect-member"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "raise-unit"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "emit-unit"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "with-unit"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "raise-tuple"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "emit-tuple"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "with-tuple"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "raise-missing"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "emit-missing"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "with-missing"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "ordinary-unit"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "ordinary-tuple"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-unit-value"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-missing-value"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-bare-tuple-typed"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "qualified-missing-owner-value"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+[[compare.check]]
+check = "qualified-event-effect-admission"
+program = "bare-unit-absent-namespace"
+verdict = "holds"
+classes = [["krs-qualified-checker", "native-qualified-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-qualified-checker"
+view = "entry-diagnostic"
+required = false
+compared = 24
+agreeing = 8
+
+[[compare.view]]
+implementation = "native-qualified-checker"
+view = "entry-diagnostic"
+required = false
+compared = 24
+agreeing = 8

@@ -1,0 +1,28 @@
+[[pattern]]
+id = "empty-body-requires-nominal-return"
+programs = ["generated/empty-nominal-return.toml", "generated/parameterized-empty-nominal-return.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "missing-return" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic(_:String, "missing-return")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+'''
+
+[[pattern]]
+id = "explicit-unit-tail-has-a-type-mismatch"
+programs = ["generated/explicit-unit-tail.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("explicit-unit-tail.star", "return-mismatch")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+'''
+
+[[pattern]]
+id = "unit-resource-body-can-be-empty"
+programs = ["generated/empty-unit-method.toml", "generated/erased-unit-parameter.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<reason> "" </reason>
+<moduleDiagnostics> .List </moduleDiagnostics>
+'''

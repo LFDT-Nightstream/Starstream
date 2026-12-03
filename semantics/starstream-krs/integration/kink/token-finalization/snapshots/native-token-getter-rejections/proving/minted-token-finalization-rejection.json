@@ -1,0 +1,12 @@
+{
+  "cells": {
+    "getter_index": 20,
+    "loaded": false,
+    "missing_owner": "RejectedAtGetter",
+    "token": 0,
+    "wrong_interface": true,
+    "wrong_owner": true,
+    "wrong_storage": true
+  },
+  "end": "final"
+}

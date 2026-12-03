@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0062 (https://starstream.nightstream.dev/errors/E0062)\n\n  x `if` without `else` cannot produce a value\n   ,-[/fixture/main.star:1:42]\n 1 | fn tail(flag: bool) -> i64 { if (flag) { 42 } }\n   :                                          ^|\n   :                                           `-- this branch produces a value, but the `if` has no `else`\n   `----\n  help: an `if` without `else` evaluates to `()`; add an `else` that produces\n        a value too, or `return` this value",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0062"
+  }
+}

@@ -1,0 +1,85 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "token/erased-utxo-targets"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/move.star" } }
+
+[[program]]
+id = "token/standard-effect-alias"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/release.star" } }
+
+[[program]]
+id = "token/unknown-method"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/unknown-method.star" } }
+
+[[program]]
+id = "token/missing-attach-target"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/missing-target.star" } }
+
+[[program]]
+id = "token/boolean-attach-target"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/boolean-target.star" } }
+
+[[program]]
+id = "token/standard-effect-requires-raise"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/missing-raise.star" } }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" } }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/token_mint_burn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" } }
+
+[[program]]
+id = "token/bad-callback-argument"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/bad-callback-argument.star" } }
+
+[[program]]
+id = "token/missing-callback"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/missing-callback.star" } }
+
+[[program]]
+id = "token/resume-in-mint"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/token-runtime/resume-in-mint.star" } }
+
+[[projection]]
+name = "diagnostic-family"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-typechecker"
+command = ["bun", "../parity/observe.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[implementation]]
+name = "native-typechecker"
+command = ["bun", "../parity/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[check]]
+name = "token-diagnostic-family"
+projection = "diagnostic-family"
+subjects = ["krs-typechecker", "native-typechecker"]

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0038 (https://starstream.nightstream.dev/errors/E0038)\n\n  x `runtime` keyword not required to call normal function `pure_fn`\n   ,-[/fixture/main.star:6:21]\n 5 | fn main() {\n 6 |     let x = runtime pure_fn();\n   :                     ^^^^^^^\n 7 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0038"
+  }
+}

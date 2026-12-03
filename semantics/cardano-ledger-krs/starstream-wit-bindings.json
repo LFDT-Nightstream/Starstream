@@ -1,0 +1,38 @@
+{
+  "$map": [
+    [
+      "starstream:std/cardano#blockHeight",
+      {
+        "Runtime": {
+          "function": {
+            "Wit": {
+              "namespace": "starstream",
+              "package": "std",
+              "interface": "cardano",
+              "name": "block-height"
+            }
+          },
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ],
+    [
+      "starstream:std/cardano#currentSlot",
+      {
+        "Runtime": {
+          "function": {
+            "Wit": {
+              "namespace": "starstream",
+              "package": "std",
+              "interface": "cardano",
+              "name": "current-slot"
+            }
+          },
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ]
+  ]
+}

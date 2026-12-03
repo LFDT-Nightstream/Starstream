@@ -1,0 +1,74 @@
+schema = 1
+definition = "starstream-syntax:parse"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+emitted_k_sha256 = "a79b742581f31b9cad61e9808528c0223cfcdea17bd3d5c75edc7bf6a31c2508"
+
+[observed]
+programs = 45
+native_acceptance_equal = 41
+native_acceptance_differences = 4
+native_ast_equal = 30
+parse_rejections_equal = 11
+native_ast_snapshots_equal = 5
+tier1_covered = 13
+tier1_open = 292
+guard_flips_unreached = 2
+pattern_claims_held = 4
+mutations_killed = 8
+mutations_survived = 0
+mutations_unknown = 0
+lock_sha256 = "2e891f264944107f0ebca8b9e26b7bf28317a6f062f3c00fb2496dfd834e21ef"
+native_lock_sha256 = "8181cc9a94bb2d19d555cf89d5c951574adfea3d5b0c91b7c303304c5f53dad7"
+
+[locked_runs]
+compare = "0038ee42-6597-474e-b953-18d8b36f0e18"
+native_snapshots = "9b159675-714f-43d0-9795-d3c13647abd6"
+coverage = "7ea67983-c9dd-4f7f-843d-231cafd2de81"
+mutation = "01dd5cec-b3a9-4985-8f39-838d3fdeb711"
+patterns = "2ef7665d-63fe-44b5-81d9-2eb9c97a7f95"
+upstream = "935c65b5-3c9c-4c3e-b15b-2c7349c4f78b"
+language = "acecae06-bdaf-43d2-a7fc-423bfb8a74a6"
+
+[focused]
+structural = "9a8f7a8b-4e0a-40ea-962a-8c1afee1711f"
+structural_mutations_killed = 7
+baseline_live = 5
+baseline_reused = 39
+ranking = "5b01d528-54f5-4823-a006-e9ae455219bd"
+ranking_removal_mutant_rejects = ["block-followed-by-subtraction", "conditional-followed-by-subtraction"]
+negative_reparse = "3705087e-1527-4c24-97c9-9a6e24772ea0"
+negative_reparse_program = "invalid-match-missing-arm-separator"
+negative_reparse_mutant = "match-arms-use-whitespace-separation"
+negative_reparse_result = "different initial term, no mutant end in the negative-only full selection"
+
+[focused.direct_ranking]
+parser = "k_rust::inner::ProgramParser"
+syntax_module = "STARSTREAM-SYNTAX-TERMS-SYNTAX"
+sort = "SourceFile"
+baseline_k_sha256 = "a79b742581f31b9cad61e9808528c0223cfcdea17bd3d5c75edc7bf6a31c2508"
+mutant_k_sha256 = "892c5b7f0071869720ef0c787742e06395fda9ab8fb398e49ea178bf5406f446"
+baseline_accepts = ["block-followed-by-subtraction", "conditional-followed-by-subtraction"]
+mutant_accepts = ["block-followed-by-subtraction", "conditional-followed-by-subtraction"]
+baseline_body = ["exprSubtract(bracedBlockSyntaxBlock(1), 2)", "exprSubtract(conditionalSyntaxConditional(...), 3)"]
+mutant_body = ["blockBlockExpressionThen(bracedBlockSyntaxBlock(1), exprNegate(2))", "blockBlockExpressionThen(conditionalSyntaxConditional(...), exprNegate(3))"]
+kink_request = "KINK-GRAMMAR-RANKING.md"
+
+[open]
+ranking_mutant = "sequencing-ranks-before-binary-expression"
+ranking_mutation_list = "GRAMMAR-RANKING.toml"
+ranking_reason = "grammar-run-not-supported: both witnesses parse to a different term, but KINK skips the run because the executable definitions coincide"
+scrutinee_greediness = [
+  "different-native-bare-empty-match",
+  "different-native-qualified-empty-match",
+  "different-native-binary-empty-match",
+  "different-native-unary-empty-match",
+]
+execution_coverage_nested_productions = [
+  "syntax:crate::ArmSyntax::Arm",
+  "syntax:crate::Block::BlockExpressionThen",
+  "syntax:crate::BracedBlockSyntax::Block",
+  "syntax:crate::BracedBlockSyntax::EmptyBlock",
+  "syntax:crate::MatchSyntax::Match",
+  "syntax:crate::MatchSyntax::EmptyMatch",
+]

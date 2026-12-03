@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Encode = { reference = { Genesis = { index = 0 } } } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+result = { Encoded = { transaction = "Null", index = 0 } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "A genesis reference emits a CBOR null digest field."

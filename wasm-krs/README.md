@@ -2,7 +2,9 @@
 
 A modular [KRS](https://github.com/midnightntwrk/k-rust) (`k`) syntax and **operational execution semantics** definition for **full concrete WebAssembly Text Format (WAT)**, **WAST test scripts**, and the **WebAssembly Component Model + Canonical ABI**. Starstream-specific WebAssembly extensions (such as Component Model extern-name qualifiers `(implements ...)`, `(version-suffix ...)`, and `(external-id ...)`) live separately in [`starstream-wasm-extensions-krs`](../starstream-wasm-extensions-krs/).
 
-All syntax and semantics modules are compiled together unconditionally rather than behind feature flags, emitting `WASM-SYNTAX` and `WASM` via `[package.metadata.krs]` with a full `WasmMachine` execution configuration (`#[k::end(finished)]` and `#[k::end(refused)]`).
+The `main` facet defines WAT, WAST, Component Model, and execution with the `WasmMachine` configuration.
+The `core-syntax` facet exposes the same Core Wasm and lexical terms for composition with another package, using the `wasm_mode=core_syntax` cfg.
+KRS applies cfg values to a whole composition, so consumers select `wasm-krs:core-syntax` and declare that cfg alongside their own.
 
 ## Reference Sources
 

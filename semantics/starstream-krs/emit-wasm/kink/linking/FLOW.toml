@@ -1,0 +1,60 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[budget]
+time_ms = 120000
+
+# Component observations include packaging and linking events from the harness.
+# The peer checks compare the engines even where the interpreter does not expose those events.
+[[projection]]
+name = "linked-artifact"
+kind = "end"
+compare = ["outcome", "observations"]
+domain = { include = ["generated/attested-callee.toml"] }
+
+[[projection]]
+name = "missing-artifact"
+kind = "end"
+compare = ["outcome", "observations"]
+domain = { include = ["generated/missing-callee.toml"] }
+
+[[implementation]]
+name = "native-linked-wasmtime"
+command = ["bun", "./observe.ts", "native", "complete"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "reason", "guest_outcome"]
+views = [{ projection = "linked-artifact", required = false }]
+
+[[implementation]]
+name = "emitted-linked-wasmtime"
+command = ["bun", "./observe.ts", "krs", "complete"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "reason", "guest_outcome"]
+views = [{ projection = "linked-artifact", required = false }]
+
+[[implementation]]
+name = "native-missing-callee"
+command = ["bun", "./observe.ts", "native", "empty"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "reason", "guest_outcome"]
+views = [{ projection = "missing-artifact", required = false }]
+
+[[implementation]]
+name = "emitted-missing-callee"
+command = ["bun", "./observe.ts", "krs", "empty"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "reason", "guest_outcome"]
+views = [{ projection = "missing-artifact", required = false }]
+
+[[check]]
+name = "native-and-emitted-linkage"
+projection = "linked-artifact"
+subjects = ["native-linked-wasmtime", "emitted-linked-wasmtime"]
+
+[[check]]
+name = "native-and-emitted-link-refusal"
+projection = "missing-artifact"
+subjects = ["native-missing-callee", "emitted-missing-callee"]

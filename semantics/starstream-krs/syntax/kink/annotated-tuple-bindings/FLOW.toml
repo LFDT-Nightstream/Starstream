@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "private-continuing"
+file = "cases/private-continuing.star"
+
+[[program]]
+id = "private-terminal"
+file = "cases/private-terminal.star"
+
+[[program]]
+id = "mutable-continuing"
+file = "cases/mutable-continuing.star"
+
+[[program]]
+id = "mutable-terminal"
+file = "cases/mutable-terminal.star"
+
+[[program]]
+id = "public-continuing"
+file = "cases/public-continuing.star"
+
+[[program]]
+id = "public-terminal"
+file = "cases/public-terminal.star"
+
+[[program]]
+id = "public-mutable-continuing"
+file = "cases/public-mutable-continuing.star"
+
+[[program]]
+id = "public-mutable-terminal"
+file = "cases/public-mutable-terminal.star"
+
+[[program]]
+id = "nested-annotation"
+file = "cases/nested-annotation.star"
+
+[[program]]
+id = "wrong-element-type"
+file = "cases/wrong-element-type.star"
+
+[[program]]
+id = "wrong-pattern-arity"
+file = "cases/wrong-pattern-arity.star"
+
+[[program]]
+id = "scalar-annotation"
+file = "cases/scalar-annotation.star"
+
+[[program]]
+id = "nonpublic-product-initializer"
+file = "cases/nonpublic-product-initializer.star"
+
+[[program]]
+id = "empty-annotation"
+file = "cases/empty-annotation.star"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "missing-initializer"
+file = "cases/missing-initializer.star"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "annotated-tuple-admission"
+kind = "accepts"
+
+[[projection]]
+name = "annotated-tuple-ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["empty-annotation", "missing-initializer"] }
+
+[[implementation]]
+name = "pinned-native-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "annotated-tuple-admission", required = true }]
+
+[[implementation]]
+name = "pinned-native-ast"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "annotated-tuple-ast", required = true }]

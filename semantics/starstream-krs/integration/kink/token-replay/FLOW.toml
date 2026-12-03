@@ -1,0 +1,97 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "token-replay" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 240000
+
+[[program]]
+id = "proving/mint-and-attach"
+text = "observe-token-replay"
+inputs = { source = { "$file" = "examples/pay_to_public_key.star" }, extension = { "$file" = "semantics/starstream-krs/integration/kink/token-replay/mint-payment.star" }, script = "mint-payment" }
+
+[[projection]]
+name = "token-statement"
+kind = "end"
+compare = ["input_tokens", "output_tokens", "token_processes"]
+
+[[projection]]
+name = "token-replay"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "minted-payment-recipient"
+kind = "end"
+compare = ["replay"]
+
+[[projection]]
+name = "minted-payment-satisfiability"
+kind = "end"
+compare = ["replay"]
+
+[[implementation]]
+name = "native-token-capture"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "extension", "script"]
+views = [
+  { projection = "token-statement", required = false },
+  { projection = "minted-payment-satisfiability", required = false },
+]
+
+[[implementation]]
+name = "replayed-token-capture"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "extension", "script"]
+views = [
+  { projection = "token-statement", required = false },
+  { projection = "token-replay", required = true },
+]
+
+[[implementation]]
+name = "krs-mint-and-attach-replay"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "extension", "script"]
+views = [
+  { projection = "token-statement", required = false },
+  { projection = "minted-payment-satisfiability", required = false },
+]
+
+[[implementation]]
+name = "native-minted-payment-recipient"
+command = ["bun", "observe.ts", "--native-recipient"]
+given = "inputs"
+omits = ["k", "operation", "source", "extension", "script", "input_tokens", "output_tokens", "token_processes"]
+views = [{ projection = "minted-payment-recipient", required = false }]
+
+[[implementation]]
+name = "krs-minted-payment-recipient"
+command = ["bun", "observe.ts", "--krs-recipient"]
+given = "inputs"
+omits = ["k", "operation", "source", "extension", "script", "input_tokens", "output_tokens", "token_processes"]
+views = [{ projection = "minted-payment-recipient", required = false }]
+
+[[check]]
+name = "replay-preserves-token-capture"
+projection = "token-statement"
+subjects = ["native-token-capture", "replayed-token-capture"]
+
+[[check]]
+name = "krs-mint-and-attach-token-statement"
+projection = "token-statement"
+subjects = ["native-token-capture", "krs-mint-and-attach-replay"]
+
+[[check]]
+name = "minted-payment-recipient-matches-guest-storage"
+projection = "minted-payment-recipient"
+subjects = ["native-minted-payment-recipient", "krs-minted-payment-recipient"]
+
+[[check]]
+name = "minted-payment-rejects-altered-inputs"
+projection = "minted-payment-satisfiability"
+subjects = ["native-token-capture", "krs-mint-and-attach-replay"]

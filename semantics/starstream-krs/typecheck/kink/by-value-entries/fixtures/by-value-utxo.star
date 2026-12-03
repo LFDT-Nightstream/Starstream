@@ -1,0 +1,1 @@
+script fn helper(value: Utxo) {}

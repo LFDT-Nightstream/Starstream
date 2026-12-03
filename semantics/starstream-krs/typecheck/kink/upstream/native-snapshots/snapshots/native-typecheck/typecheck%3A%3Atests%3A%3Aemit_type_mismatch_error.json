@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0031 (https://starstream.nightstream.dev/errors/E0031)\n\n  x argument 2 has type `bool` but `i64` was expected\n   ,-[test.star:2:37]\n 1 | abi Events {\n 2 |     event Transfer(sender: i64, to: i64);\n   :                                     ^|^\n   :                                      `-- parameter expects `i64`\n 3 | }\n   `----\n   ,-[test.star:6:22]\n 5 | fn main() {\n 6 |     emit Transfer(1, true);\n   :                      ^^^^\n 7 | }\n   `----"
+  },
+  "end": "final"
+}

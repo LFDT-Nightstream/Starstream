@@ -1,0 +1,42 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "snapshot-input" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "nested-match-values"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/nested-match-values.star" } }
+
+[[program]]
+id = "nested-block-values"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/nested-block-values.star" } }
+
+[[program]]
+id = "block-and-match-statements"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/block-and-match-statements.star" } }
+
+[[program]]
+id = "empty-values"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/empty-values.star" } }
+
+[[program]]
+id = "empty-branches"
+text = "read-source"
+inputs = { source = { "$file" = "fixtures/empty-branches.star" } }
+
+[[projection]]
+name = "native-nested-expression-ast"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "native-starstream-parser"
+command = ["../../../../target/debug/starstream-native-oracle", "--parse-program-snapshot"]
+given = "inputs"
+omits = ["k", "request", "source"]
+views = [{ projection = "native-nested-expression-ast", required = true }]

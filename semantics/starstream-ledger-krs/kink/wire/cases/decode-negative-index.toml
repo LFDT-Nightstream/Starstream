@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Decode = { transaction = { Multihash = { payload = { "$hex" = "1220000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" } } }, index = -1 } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Refused = { reason = "invalid-output-index" } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "A negative encoded index is rejected even when the transaction digest is valid."

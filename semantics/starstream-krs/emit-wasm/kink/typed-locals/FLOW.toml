@@ -1,0 +1,72 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/integer_radix.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/integer_radix.star" }, entry_path = "integer_radix.star", test_name = "main", fixture_arguments = [] }
+
+[[program]]
+id = "parameter-offset"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/emit-wasm/kink/typed-locals/parameter_offset.star" }, entry_path = "parameter_offset.star", test_name = "shifted", fixture_arguments = [39] }
+
+[[projection]]
+name = "typed-core-local-export"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "typed-core-guest"
+command = ["bun", "../typed-core/observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-local-export", required = false }]
+
+[[implementation]]
+name = "pinned-native-local-guest"
+command = ["bun", "../typed-core/observe.ts", "--native-component"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-local-export", required = false }]
+
+[[implementation]]
+name = "wasm-krs-core-guest"
+command = ["bun", "../typed-core/observe.ts", "--wasm-krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-local-export", required = false }]
+
+[[implementation]]
+name = "starstream-interpreter-guest"
+command = ["bun", "../typed-core/observe.ts", "--interpret"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "typed-core-local-export", required = false }]
+
+[[check]]
+name = "native-and-typed-core-execution"
+projection = "typed-core-local-export"
+subjects = ["typed-core-guest", "pinned-native-local-guest"]
+
+[[check]]
+name = "native-and-wasm-krs-core-execution"
+projection = "typed-core-local-export"
+subjects = ["wasm-krs-core-guest", "pinned-native-local-guest"]
+
+[[check]]
+name = "interpreter-and-typed-core-execution"
+projection = "typed-core-local-export"
+subjects = ["starstream-interpreter-guest", "typed-core-guest"]
+
+[[check]]
+name = "interpreter-and-wasm-krs-core-execution"
+projection = "typed-core-local-export"
+subjects = ["starstream-interpreter-guest", "wasm-krs-core-guest"]

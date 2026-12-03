@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0057 (https://starstream.nightstream.dev/errors/E0057)\n\n  x refutable pattern in `let` binding\n   ,-[test.star:2:29]\n 1 | fn unwrap(result: Result<i64, i64>) -> i64 {\n 2 |     let Result::Ok(value) = result;\n   :                             ^^^|^^\n   :                                `-- this value may not match the pattern\n 3 |     value\n   `----\n  help: add an `else` block to handle unmatched values such as `Err(_)`"
+  },
+  "end": "final"
+}

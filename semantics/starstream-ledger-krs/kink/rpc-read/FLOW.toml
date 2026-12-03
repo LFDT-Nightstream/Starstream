@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-ledger-krs", definition = "read" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[projection]]
+name = "output-rpc-interface"
+kind = "end"
+compare = ["result", "k"]
+
+[[implementation]]
+name = "pinned-ledger-output-rpc"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["genesis", "transactions", "live", "contracts"]
+views = [{ projection = "output-rpc-interface", required = true }]
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

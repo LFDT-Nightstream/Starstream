@@ -1,0 +1,158 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-checked-events"
+program = "typecheck::tests::abi_emit_traces"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"emissions\":[{\"arguments\":[{\"slot\":0,\"type\":\"i64\"},{\"slot\":1,\"type\":\"i64\"},{\"slot\":2,\"type\":\"i64\"}],\"event\":\"Transfer\",\"helper\":\"transfer\"},{\"arguments\":[{\"slot\":2,\"type\":\"i64\"}],\"event\":\"Log\",\"helper\":\"transfer\"}],\"events\":[{\"name\":\"Transfer\",\"parameters\":[{\"name\":\"sender\",\"type\":\"i64\"},{\"name\":\"to\",\"type\":\"i64\"},{\"name\":\"amount\",\"type\":\"i64\"}]},{\"name\":\"Log\",\"parameters\":[{\"name\":\"message\",\"type\":\"i64\"}]}],\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "560cfcf89d0685583c83748fa39d776b808b8b9a8c68179c4b4671cbb6e799b8"
+
+[[compare.verdict]]
+implementation = "krs-checked-events"
+program = "typecheck::tests::emit_unknown_event_error"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0001\"],\"phase\":\"type-rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "beba051bf4660b9cd82faee7b00df3240eb281ff8da60612b5fd74bbaea222aa"
+
+[[compare.verdict]]
+implementation = "krs-checked-events"
+program = "typecheck::tests::emit_arity_mismatch_error"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0030\"],\"phase\":\"type-rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0818e9b7aea55d842fd06d832b07d11a00eb84f7fe55f31bc0c8169b58192d0c"
+
+[[compare.verdict]]
+implementation = "krs-checked-events"
+program = "typecheck::tests::emit_type_mismatch_error"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"phase\":\"type-rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4ede4c954f639c678bd96b604fee509a3cd86e9211873defe36dfe1e59b5c31c"
+
+[[compare.verdict]]
+implementation = "native-checked-events"
+program = "typecheck::tests::abi_emit_traces"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"emissions\":[{\"arguments\":[{\"slot\":0,\"type\":\"i64\"},{\"slot\":1,\"type\":\"i64\"},{\"slot\":2,\"type\":\"i64\"}],\"event\":\"Transfer\",\"helper\":\"transfer\"},{\"arguments\":[{\"slot\":2,\"type\":\"i64\"}],\"event\":\"Log\",\"helper\":\"transfer\"}],\"events\":[{\"name\":\"Transfer\",\"parameters\":[{\"name\":\"sender\",\"type\":\"i64\"},{\"name\":\"to\",\"type\":\"i64\"},{\"name\":\"amount\",\"type\":\"i64\"}]},{\"name\":\"Log\",\"parameters\":[{\"name\":\"message\",\"type\":\"i64\"}]}],\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "560cfcf89d0685583c83748fa39d776b808b8b9a8c68179c4b4671cbb6e799b8"
+
+[[compare.verdict]]
+implementation = "native-checked-events"
+program = "typecheck::tests::emit_unknown_event_error"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0001\"],\"phase\":\"type-rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "beba051bf4660b9cd82faee7b00df3240eb281ff8da60612b5fd74bbaea222aa"
+
+[[compare.verdict]]
+implementation = "native-checked-events"
+program = "typecheck::tests::emit_arity_mismatch_error"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0030\"],\"phase\":\"type-rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0818e9b7aea55d842fd06d832b07d11a00eb84f7fe55f31bc0c8169b58192d0c"
+
+[[compare.verdict]]
+implementation = "native-checked-events"
+program = "typecheck::tests::emit_type_mismatch_error"
+view = "checked-event-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"codes\":[\"E0031\"],\"phase\":\"type-rejected\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4ede4c954f639c678bd96b604fee509a3cd86e9211873defe36dfe1e59b5c31c"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "upstream-checked-events"
+program = "typecheck::tests::abi_emit_traces"
+verdict = "holds"
+classes = [["krs-checked-events", "native-checked-events"]]
+
+[[compare.check]]
+check = "upstream-checked-events"
+program = "typecheck::tests::emit_unknown_event_error"
+verdict = "holds"
+classes = [["krs-checked-events", "native-checked-events"]]
+
+[[compare.check]]
+check = "upstream-checked-events"
+program = "typecheck::tests::emit_arity_mismatch_error"
+verdict = "holds"
+classes = [["krs-checked-events", "native-checked-events"]]
+
+[[compare.check]]
+check = "upstream-checked-events"
+program = "typecheck::tests::emit_type_mismatch_error"
+verdict = "holds"
+classes = [["krs-checked-events", "native-checked-events"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-checked-events"
+view = "checked-event-outcome"
+required = false
+compared = 4
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-checked-events"
+view = "checked-event-outcome"
+required = false
+compared = 4
+agreeing = 0

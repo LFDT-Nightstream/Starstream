@@ -1,0 +1,21 @@
+{
+  "$map": [
+    [
+      { "$string": "starstream:std/cardano#blockHeight" },
+      {
+        "Runtime": {
+          "function": {
+            "Wit": {
+              "namespace": "starstream",
+              "package": "std",
+              "interface": "cardano",
+              "name": "block-height"
+            }
+          },
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ]
+  ]
+}

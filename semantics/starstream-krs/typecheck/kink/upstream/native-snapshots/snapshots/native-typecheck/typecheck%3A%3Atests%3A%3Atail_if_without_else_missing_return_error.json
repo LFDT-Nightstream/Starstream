@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0010 (https://starstream.nightstream.dev/errors/E0010)\n\n  x missing return of type `i64`\n   ,-[test.star:2:5]\n 1 |     fn compute(flag: bool) -> i64 {\n   :                               ^|^\n   :                                `-- returns `i64`\n 2 | ,->     if (flag) {\n 3 | |           return 1;\n 4 | |->     }\n   : `---- this `if` has no `else`, so nothing is returned when no branch runs\n 5 |     }\n 6 |     \n   `----\n  help: add an `else` that returns or evaluates to `i64`\nE0010 (https://starstream.nightstream.dev/errors/E0010)\n\n  x missing return of type `i64`\n    ,-[test.star:8:5]\n  6 |     \n  7 |     fn chain(x: i64) -> i64 {\n    :                         ^|^\n    :                          `-- returns `i64`\n  8 | ,->     if (x == 0) {\n  9 | |           return 1;\n 10 | |       } else if (x == 1) {\n 11 | |           return 2;\n 12 | |->     }\n    : `---- this `if` has no `else`, so nothing is returned when no branch runs\n 13 |     }\n 14 |     \n    `----\n  help: add an `else` that returns or evaluates to `i64`"
+  },
+  "end": "final"
+}

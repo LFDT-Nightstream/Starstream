@@ -1,0 +1,177 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:token-attach"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# A killed row's `killed_by`, where it has one, is every program whose comparison
+# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
+# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
+# it did not compare every program (a first-kill run), so it says nothing of the others.
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "attach-overwrites-live-owner"
+status = "killed"
+killer = "cases/owned-input-to-other-holder.toml"
+killed_by = [
+  "cases/owned-input-to-other-holder.toml",
+  "cases/owned-ledger-input.toml",
+  "cases/repeated-attach-refused.toml",
+]
+projections = [
+  { name = "attachment-transition", status = "killed", killer = "cases/owned-input-to-other-holder.toml" },
+]
+
+[[run.mutation]]
+id = "callback-ignores-token-interface"
+status = "killed"
+killer = "cases/wrong-callback-interface.toml"
+killed_by = [
+  "cases/wrong-callback-interface.toml",
+]
+projections = [
+  { name = "attachment-transition", status = "killed", killer = "cases/wrong-callback-interface.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "attachment-transition"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-quint-attachment"
+program = "cases/callback-enters-with-owner.toml"
+view = "attachment-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0446f1c213197412d55f150b8fb3f0a1d4fc99aa1de94913560c6684efd50d4e"
+
+[[compare.verdict]]
+implementation = "native-quint-attachment"
+program = "cases/detached-payment-attach.toml"
+view = "attachment-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "54e3845841e8649ae2829cda3fefed3f1bfc8e27000eade4dae77af777d368fa"
+
+[[compare.verdict]]
+implementation = "native-quint-attachment"
+program = "cases/owned-input-to-other-holder.toml"
+view = "attachment-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dbe769ec8371083a31f8d7e121c2067811e075b569ed0941613375e5a8106eee"
+
+[[compare.verdict]]
+implementation = "native-quint-attachment"
+program = "cases/owned-ledger-input.toml"
+view = "attachment-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a2c911f5f61d8d151e97f590d32a0a2da5dc05c16e210b6e3b8f6910394eb87"
+
+[[compare.verdict]]
+implementation = "native-quint-attachment"
+program = "cases/repeated-attach-refused.toml"
+view = "attachment-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0b68949665bf282994f385b2480598f046746d0fbb8a59e57ec64242a4b77344"
+
+[[compare.verdict]]
+implementation = "native-quint-attachment"
+program = "cases/wrong-callback-interface.toml"
+view = "attachment-transition"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "30bc55b1236d55d609929c58b8e8e1f5b682104c89b5e1568d2a61525f7a802b"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-quint-attachment"
+view = "attachment-transition"
+required = true
+compared = 6
+agreeing = 6
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "attachment-schedules-the-token"
+status = "hit"
+witness = "cases/detached-payment-attach.toml"
+
+[[query.pattern]]
+id = "callback-executes-with-bound-owner"
+status = "hit"
+witness = "cases/callback-enters-with-owner.toml"
+
+[[query.pattern]]
+id = "invalid-attachment-steps-have-no-successor"
+status = "hit"
+witness = "cases/owned-input-to-other-holder.toml"

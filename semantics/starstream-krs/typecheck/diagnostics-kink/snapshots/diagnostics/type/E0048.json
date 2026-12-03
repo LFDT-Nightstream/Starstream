@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0048 (https://starstream.nightstream.dev/errors/E0048)\n\n  x ABI `Foo` has no method named `hidden`\n   ,-[/fixture/main.star:6:16]\n 5 | script fn example() {\n 6 |     Foo::new().hidden();\n   :                ^^^^^^\n 7 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0048"
+  }
+}

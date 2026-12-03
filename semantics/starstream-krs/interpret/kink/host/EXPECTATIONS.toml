@@ -1,0 +1,61 @@
+[[pattern]]
+id = "host-request-preserves-resolved-function-and-expected-value"
+programs = ["cases/wait.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)) </hostStatus>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "host-result-resumes-the-script"
+programs = ["cases/resume.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:height:i64:8192") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostResult(0, 8192)))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "invalid-host-result-traps"
+programs = ["cases/invalid-value.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<observations> .List </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostResult(0, true)))
+  ListItem(# guestTrap(# script("height"), "invalid-host-result"))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "automatic-reply-preserves-process-and-evaluated-u64-argument"
+programs = ["cases/coordinator-reply.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("", # declCoordinator, "inspect")), # declared("", # declCoordinator, "inspect"), ListItem(9007199254740992)))
+  ListItem(# guestHostRequested(# coordinator(0, # declared("", # declCoordinator, "inspect")), # hostRequest(0, witFunction("test", "host", "callbacks", "inspect"), ListItem(9007199254740993), bool)))
+  ListItem(# guestHostReplied(# coordinator(0, # declared("", # declCoordinator, "inspect")), hostResult(0, true)))
+  ListItem(# guestReturn(# coordinator(0, # declared("", # declCoordinator, "inspect")), bool, true))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "host-failure-reply-is-attributed-before-the-trap"
+programs = ["cases/coordinator-host-failure.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("", # declCoordinator, "inspect")), # declared("", # declCoordinator, "inspect"), ListItem(5)))
+  ListItem(# guestHostRequested(# coordinator(0, # declared("", # declCoordinator, "inspect")), # hostRequest(0, witFunction("test", "host", "callbacks", "inspect"), ListItem(6), bool)))
+  ListItem(# guestHostReplied(# coordinator(0, # declared("", # declCoordinator, "inspect")), hostFailure(0, "unavailable")))
+  ListItem(# guestTrap(# coordinator(0, # declared("", # declCoordinator, "inspect")), "host-failure"))
+</instanceEvents>
+'''

@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Utxo: Counter => \n  T-Fn: new => ()\n    T-Expr: {new: fn() -> ()} ⊢ yield(Step); ⇒ ()\n  T-Fn: step => ()\n    T-Resume: {new: fn() -> (), step: fn() -> ()} ⊢ resume; ⇒ ()\n      Unify-Const: () ~ () => {}\n  T-Fn: advance => ()\n    T-Resume: {advance: fn() -> (), new: fn() -> (), step: fn() -> ()} ⊢ resume; ⇒ ()\n      Unify-Const: () ~ () => {}\n  T-Fn: helper => ()\n    T-Resume: {advance: fn() -> (), helper: fn() -> (), new: fn() -> (), step: fn() -> ()} ⊢ resume; ⇒ ()\n      Unify-Const: () ~ () => {}"
+  },
+  "end": "final"
+}

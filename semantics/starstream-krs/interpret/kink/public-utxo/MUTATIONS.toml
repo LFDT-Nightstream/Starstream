@@ -1,0 +1,39 @@
+[[mutation]]
+id = "constructor-branches-reversed"
+misunderstanding = "A conditional reaches its alternate body when its condition holds."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--conditional"
+find = "lowerConditional ( Condition:TypedExpression , Yes:TypedBody , No:TypedBody , Result:ValueType"
+replace = "lowerConditional ( Condition:TypedExpression , No:TypedBody , Yes:TypedBody , Result:ValueType"
+
+[[mutation]]
+id = "yield-ignores-explicit-abi"
+misunderstanding = "A yield always exposes only the public methods of its resource."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--yield_point"
+find = 'yieldMethods ( Parts:List , #token("0","Int")::Int , Abis:List )'
+replace = 'yieldMethods ( Parts:List , #token("0","Int")::Int , .List )'
+
+[[mutation]]
+id = "resume-reuses-suspension-point"
+misunderstanding = "All yields within one constructor share the same checkpoint number."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--yield_point"
+find = 'Point:Int +Int #token("1","Int")::Int'
+replace = "Point:Int"
+
+[[mutation]]
+id = "yield-omits-public-methods"
+misunderstanding = "Only methods from an explicit ABI are visible at yield."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "register_public_method"
+find = "method ( methodName ( Method:TypedResourceMethod ) , Next:Capabilities )"
+replace = "Next:Capabilities"

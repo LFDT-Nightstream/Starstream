@@ -1,0 +1,10 @@
+[[pattern]]
+id = "utxo-public-method-and-public-parameter"
+programs = ["parser::definition::utxo::tests::utxo_with_public_methods"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier {
+    MAIN:MainKeyword fn CONSTRUCTOR:SourceIdentifier ( ) { _:Body }
+    pub fn METHOD:SourceIdentifier ( pub ARG:SourceIdentifier : _:TypeAnnotation ) -> _:TypeAnnotation { ARG:SourceIdentifier }
+    pub fn ADVANCE:SourceIdentifier ( ) { resume ; }
+} </ast>
+'''

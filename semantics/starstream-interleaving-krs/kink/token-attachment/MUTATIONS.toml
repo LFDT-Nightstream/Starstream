@@ -1,0 +1,19 @@
+[[mutation]]
+id = "attach-overwrites-live-owner"
+misunderstanding = "Attaching to a destination can replace an existing owner without a detach callback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_attach--bind_detached_token"
+find = "notBool TokenId:Int in_keys(Owners:Map)"
+replace = "true"
+
+[[mutation]]
+id = "callback-ignores-token-interface"
+misunderstanding = "The callback can enter the token's instance with a different interface if the token already has an owner."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_attach--bind_callback_destination"
+find = "{Interfaces:Map [ TokenId:Int ]}:>Int ==Int Interface:Int"
+replace = "true"

@@ -1,0 +1,16 @@
+{
+  "cells": {
+    "outcome": "rejected",
+    "diagnostics": [
+      {
+        "kind": "cycle",
+        "chain": [
+          "a.star",
+          "b.star",
+          "a.star"
+        ]
+      }
+    ]
+  },
+  "end": "final"
+}

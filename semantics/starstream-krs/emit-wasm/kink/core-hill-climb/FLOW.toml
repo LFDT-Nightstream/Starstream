@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-emit-wasm", definition = "core" }
+
+[[program]]
+cases = "generated/add-checked.toml"
+
+[[program]]
+cases = "generated/conditional-unit.toml"
+
+[[program]]
+cases = "generated/add-wrapping.toml"
+
+[[program]]
+cases = "generated/conditional-value.toml"
+
+[[program]]
+cases = "generated/unsupported-loop-body.toml"
+
+[[program]]
+cases = "generated/integer-radix.toml"
+
+[[program]]
+cases = "generated/parameter-offset.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["typed-core-emission"]
+
+[[projection]]
+name = "typed-core-emission"
+kind = "end"
+compare = ["artifact", "k"]

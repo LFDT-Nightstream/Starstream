@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "starstream-runtime/score/load#first-getter-replay"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star" }
+
+[[projection]]
+name = "score-load-prefix"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-score-load-prefix"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-load-prefix", required = false }]
+
+[[implementation]]
+name = "krs-score-load-prefix"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-load-prefix", required = false }]
+
+[[check]]
+name = "first-direct-score-getter"
+projection = "score-load-prefix"
+subjects = ["native-score-load-prefix", "krs-score-load-prefix"]

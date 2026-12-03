@@ -1,0 +1,490 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "contextual-test"
+text = """
+script fn test(test: i64) -> i64 {
+    test
+}
+
+test "contextual name" {
+    test(3);
+}
+
+test {}
+"""
+
+[[program]]
+id = "comparison-and-boolean-precedence"
+text = """
+script fn compare(a: i64, b: i64) -> bool {
+    !(a <= b) || a >= b && a > b == a != b
+}
+"""
+
+[[program]]
+id = "short-circuit"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/short-circuit.star"
+
+[[program]]
+id = "short-circuit-else-if"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/short-circuit-else-if.star"
+
+[[program]]
+id = "while-scope"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/while-scope.star"
+
+[[program]]
+id = "effect-early-return"
+file = "starstream-to-wasm/tests/inputs/effect_early_return.star"
+
+[[program]]
+id = "effect-outer-handler"
+file = "starstream-to-wasm/tests/inputs/effect_outer_handler.star"
+
+[[program]]
+id = "effect-raises"
+file = "starstream-to-wasm/tests/inputs/effect_raise.star"
+
+[[program]]
+id = "effect-parameters"
+file = "starstream-to-wasm/tests/inputs/effect_raise_params.star"
+
+[[program]]
+id = "effect-nested-handler"
+file = "starstream-to-wasm/tests/inputs/effect_recursion.star"
+
+[[program]]
+id = "shebang-and-empty-script"
+file = "starstream-to-wasm/tests/inputs/empty.star"
+
+[[program]]
+id = "contextual-utxo"
+file = "starstream-to-wasm/tests/inputs/utxo_types.star"
+
+[[program]]
+id = "empty-typed-function"
+text = "fn empty() -> i64 {}"
+
+[[program]]
+id = "empty-typed-script"
+text = "script fn empty() -> bool {}"
+
+[[program]]
+id = "empty-typed-function-with-parameters"
+text = "fn empty(left: i64, pub right: bool) -> u64 { }"
+
+[[program]]
+id = "empty-typed-script-with-parameters"
+text = "script fn empty(pub left: bool, right: i64) -> (bool, i64) { }"
+
+[[program]]
+id = "trailing-private-function-parameter"
+text = "fn identity(value: i64,) -> i64 { value }"
+
+[[program]]
+id = "trailing-private-script-parameters"
+text = "script fn inspect(left: i64, right: bool,) { let observed = right; }"
+
+[[program]]
+id = "trailing-public-empty-script-parameter"
+text = "script fn empty(pub value: i64,) -> i64 {}"
+
+[[program]]
+id = "trailing-public-empty-function-parameters"
+text = "fn empty(left: i64, pub right: bool,) -> i64 {}"
+
+[[program]]
+id = "trailing-private-after-public-script-parameter"
+text = "script fn identity(pub left: bool, right: i64,) -> i64 { right }"
+
+[[program]]
+id = "trailing-public-function-parameters"
+text = "fn inspect(left: i64, pub right: bool,) { let observed = right; }"
+
+[[program]]
+id = "trailing-tuple-formal-parameter"
+text = "fn empty(input: (i64, bool),) -> (bool, i64) {}"
+
+[[program]]
+id = "annotation-nested-qualified-generics"
+text = "fn inspect(value: pkg::contract::Outer<Optional<pkg::Inner<i64>>, (u64, bool)>) -> pkg::contract::Result<pkg::Ok<bool>, pkg::Err> {}"
+
+[[program]]
+id = "annotation-qualified-contextual-type-names"
+text = "fn inspect(left: i64 :: bool :: Item) -> pkg::contract::Output {}"
+
+[[program]]
+id = "annotation-nested-trailing-separators"
+text = "fn inspect(value: Pair<Box<i64,>, (bool, pkg::Item,),>) -> pkg::Result<i64, bool,> {}"
+
+[[program]]
+id = "annotation-explicit-unit-and-generic-unit"
+text = "fn inspect(value: Outer<()>, unit: ()) -> () { () }"
+
+[[program]]
+id = "annotation-empty-generic-arguments"
+text = "fn inspect(value: Outer<pkg::Empty<>, i64<>>) -> Empty<> {}"
+
+[[program]]
+id = "annotation-spaced-empty-generics"
+text = "fn inspect(value: pkg::Empty< >) -> Outer<Empty< >> {}"
+
+[[program]]
+id = "annotation-spaced-generics-before-assignment"
+text = "fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<pkg::B<i64>> = x; value < y || y >= x }"
+
+[[program]]
+id = "annotation-nested-tuple-precedence"
+text = "fn inspect(value: ((pkg::A<i64>, bool), pkg::B<(u64, bool)>)) -> (pkg::C<i64>, (bool, u64)) {}"
+
+[[program]]
+id = "invalid-annotation-singleton-tuple"
+text = "fn inspect(value: (i64)) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-singleton-trailing-tuple"
+text = "fn inspect(value: (i64,)) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-incomplete-qualified-name"
+text = "fn inspect(value: pkg::) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-split-qualifier"
+text = "fn inspect(value: pkg : : T) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-reserved-qualifier"
+text = "fn inspect(value: pkg::else) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-missing-generic-close"
+text = "fn inspect(value: Outer<Inner<i64>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-extra-generic-close"
+text = "fn inspect(value: Outer<Inner<i64>>>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-double-separator"
+text = "fn inspect(value: Outer<i64,,bool>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-missing-separator"
+text = "fn inspect(value: Outer<i64 bool>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-annotation-empty-with-separator"
+text = "fn inspect(value: Item<,>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "different-annotation-compact-generics-before-assignment"
+text = "fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<pkg::B<i64>>=x; value < y || y >= x }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "different-annotation-unit-with-generics"
+text = "fn inspect(value: ()<i64>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "different-annotation-spaced-unit"
+text = "fn inspect(value: ( )) {}"
+
+[[program]]
+id = "aggregate-empty-declarations"
+text = "struct Empty {} enum Never {}"
+
+[[program]]
+id = "aggregate-empty-enum-payloads"
+text = "enum Shape { Unit, EmptyTuple(), EmptyRecord {}, }"
+
+[[program]]
+id = "aggregate-single-trailing-tuple-payload"
+text = "enum Result { Value(i64,), Error }"
+
+[[program]]
+id = "aggregate-nested-trailing-tuple-payload"
+text = "enum Choice { Node(pkg::Tree<(i64, bool)>, (bool, i64,),), }"
+
+[[program]]
+id = "aggregate-trailing-struct-fields"
+text = "struct Settings { first: i64, second: pkg::Option<(bool, i64)>, }"
+
+[[program]]
+id = "aggregate-trailing-record-variant-fields"
+text = "enum Packet { Data { first: i64, second: pkg::Data, }, Quit }"
+
+[[program]]
+id = "aggregate-empty-record-initializer"
+text = "fn empty() -> pkg::data::Item { pkg::data::Item {} }"
+
+[[program]]
+id = "aggregate-qualified-record-variant-initializer"
+text = "fn packet(value: i64) -> pkg::wire::Packet { pkg::wire::Packet::Data { payload: value, } }"
+
+[[program]]
+id = "aggregate-nested-record-initializers"
+text = "fn node(value: i64) -> Tree { Tree { children: (Node { n: value, }, Node { n: value + 1 }), shown: true, } }"
+
+[[program]]
+id = "aggregate-duplicate-field-names-at-parse"
+text = "struct Values { value: i64, value: bool } fn record() { Values { value: 1, value: true } }"
+
+[[program]]
+id = "aggregate-comments-around-struct-fields"
+text = """
+struct Settings {
+    // first field
+    first: i64, // after comma
+    second: bool // last field
+}
+"""
+
+[[program]]
+id = "aggregate-comments-around-enum-variants"
+text = """
+enum Choice {
+    // before first case
+    First, // after comma
+    Last(i64) // last case
+}
+"""
+
+[[program]]
+id = "different-aggregate-struct-comment-only"
+text = "struct Settings { /* no fields */ }"
+
+[[program]]
+id = "different-aggregate-enum-comment-only"
+text = "enum Choice { /* no variants */ }"
+
+[[program]]
+id = "different-aggregate-comment-before-field-comma"
+text = "struct Settings { first: i64 /* before comma */, second: bool }"
+
+[[program]]
+id = "different-aggregate-comment-before-initializer"
+text = "fn record() { Point { /* leading field comment */ x: 1 } }"
+
+[[program]]
+id = "invalid-aggregate-struct-field-without-type"
+text = "struct Settings { value: }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-struct-field-without-colon"
+text = "struct Settings { value i64 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-struct-field-without-separator"
+text = "struct Settings { first: i64 second: bool }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-struct-double-comma"
+text = "struct Settings { value: i64,, }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-struct-only-comma"
+text = "struct Settings { , }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-enum-variant-without-name"
+text = "enum Choice { (i64) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-enum-variants-without-separator"
+text = "enum Choice { First Last }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-enum-tuple-missing-separator"
+text = "enum Choice { Pair(i64 bool) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-enum-tuple-only-comma"
+text = "enum Choice { Empty(,) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-enum-record-missing-type"
+text = "enum Choice { Record { value: } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-record-shorthand"
+text = "fn record() { Point { x } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-record-missing-value"
+text = "fn record() { Point { x: } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-record-missing-separator"
+text = "fn record() { Point { x: 1 y: 2 } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-record-double-comma"
+text = "fn record() { Point { x: 1,, } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-aggregate-record-trailing-qualifier"
+text = "fn record() { pkg:: {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "call-unqualified"
+text = "fn use_call() { helper() }"
+
+[[program]]
+id = "call-two-segment-constructor"
+text = "fn use_call() { Counter::new() }"
+
+[[program]]
+id = "call-two-segment-constructor-with-arguments"
+text = "fn use_call(value: i64) { Counter::new(value) }"
+
+[[program]]
+id = "call-two-segment-enum-trailing-argument"
+text = "fn use_call() { Choice::Value(7,) }"
+
+[[program]]
+id = "call-three-segment-empty-arguments"
+text = "fn use_call() { pkg::Choice::None() }"
+
+[[program]]
+id = "call-three-segment-mixed-arguments"
+text = "fn use_call() { pkg :: Choice :: Value(7, true) }"
+
+[[program]]
+id = "call-four-segment-mixed-arguments-and-precedence"
+text = "fn use_call(value: i64) -> i64 { 2 + pkg::nested::group::invoke(helper(), value,) * 3 }"
+
+[[program]]
+id = "call-five-segment-postfix-field-chain"
+text = "fn use_call() { pkg::a::b::c::get().left.value(3) }"
+
+[[program]]
+id = "call-three-segment-contextual-names"
+text = "fn use_call() { script::utxo::main(1) }"
+
+[[program]]
+id = "invalid-call-leading-separator"
+text = "fn use_call() { ::Choice::Value() }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-trailing-separator"
+text = "fn use_call() { pkg::Choice::() }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-repeated-scope-separator"
+text = "fn use_call() { pkg::::Choice::Value() }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-split-scope-separator"
+text = "fn use_call() { pkg : : Choice::Value() }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-single-colon"
+text = "fn use_call() { pkg::Choice:Value() }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-reserved-scope-segment"
+text = "fn use_call() { pkg::if::Value() }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-double-argument-separator"
+text = "fn use_call() { pkg::Choice::Value(3,,4) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-missing-argument-separator"
+text = "fn use_call() { pkg::Choice::Value(3 4) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-call-only-argument-separator"
+text = "fn use_call() { pkg::Choice::Value(,) }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "call-acceptance"
+kind = "accepts"
+domain = ["call-*", "invalid-call-*"]
+
+[[projection]]
+name = "aggregate-acceptance"
+kind = "accepts"
+domain = ["aggregate-*", "invalid-aggregate-*"]
+
+[[projection]]
+name = "aggregate-comment-differences"
+kind = "accepts"
+domain = ["different-aggregate-*"]
+
+[[projection]]
+name = "annotation-acceptance"
+kind = "accepts"
+domain = ["annotation-*", "invalid-annotation-*"]
+
+[[projection]]
+name = "annotation-acceptance-differences"
+kind = "accepts"
+domain = ["different-annotation-*"]
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-annotation-*", "different-annotation-*", "invalid-aggregate-*", "different-aggregate-*", "invalid-call-*"] }
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [
+  { projection = "annotation-acceptance", required = true },
+  { projection = "annotation-acceptance-differences", required = false },
+  { projection = "aggregate-acceptance", required = true },
+  { projection = "aggregate-comment-differences", required = false },
+  { projection = "call-acceptance", required = true },
+]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

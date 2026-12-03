@@ -1,0 +1,49 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star" }
+
+[[projection]]
+name = "native-external-utxo-fixture"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "pinned-native-external-score"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "native-external-utxo-fixture", required = true }]
+
+[[projection]]
+name = "external-provider-lookup"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-external-provider-lookup"
+command = ["bun", "observe.ts", "--native-lookup"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "external-provider-lookup", required = false }]
+
+[[implementation]]
+name = "krs-external-provider-lookup"
+command = ["bun", "observe.ts", "--krs-lookup"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "external-provider-lookup", required = false }]
+
+[[check]]
+name = "external-provider-lookup-matches-native"
+projection = "external-provider-lookup"
+subjects = ["pinned-native-external-provider-lookup", "krs-external-provider-lookup"]

@@ -1,0 +1,26 @@
+{
+  "Assemble": {
+    "inputs": [
+      { "Hydrated": { "reference": { "Genesis": { "index": 1 } }, "handle": 12, "snapshot": { "$data-file": "input-b.json" } } },
+      { "Hydrated": { "reference": { "Genesis": { "index": 0 } }, "handle": 5, "snapshot": { "$data-file": "input-a.json" } } }
+    ],
+    "outcome": {
+      "Returned": {
+        "outputs": [
+          { "Observed": { "handle": 5, "snapshot": { "$data-file": "input-a.json" } } },
+          { "Observed": { "handle": 17, "snapshot": {
+            "Snapshot": {
+              "contract": { "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" },
+              "instance": "counter",
+              "methods": [],
+              "storage": { "$hex": "63" },
+              "modules": [],
+              "input": "New"
+            }
+          } } }
+        ],
+        "events": []
+      }
+    }
+  }
+}

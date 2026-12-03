@@ -1,0 +1,21 @@
+[[pattern]]
+id = "constructor-has-no-saved-continuation"
+programs = ["resume-in-constructor"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "resume-outside-method" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "unit-method-may-resume"
+programs = ["resume-in-suspended-method"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedUtxo("Counter", _:List,
+      _:List ListItem(# typedPublicMethod(# typedResourceMethod("advance", .List, # checkedUnitType, # typedResume)))))
+    _:List)
+</typedProgram>
+'''

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-proving-runtime/tests/runtime_e2e.rs::multiple_utxos_finalize_in_allocation_order_with_consumed_gap"
+reason = "Observes allocation order, out-of-order calls, one consumed slot, and the surviving storage checkpoints from the exact upstream MULTI_UTXO source."
+
+[inputs]
+PGM = { "$data-file" = "../generated/checked.json" }
+ENTRY = "multi-utxo.star"
+ACTIONS = [{ CallExport = { name = "example", arguments = [] } }]

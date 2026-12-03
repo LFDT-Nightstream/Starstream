@@ -1,0 +1,30 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "resource-result-lifecycle"
+kind = "end"
+compare = ["outcome", "reason", "observations"]
+
+[[implementation]]
+name = "native-resource-result"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "resource-result-lifecycle", required = false }]
+
+[[implementation]]
+name = "krs-resource-result"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 300000
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "resource-result-lifecycle", required = false }]
+
+[[check]]
+name = "returned-utxo-lifecycle-matches"
+projection = "resource-result-lifecycle"
+subjects = ["native-resource-result", "krs-resource-result"]

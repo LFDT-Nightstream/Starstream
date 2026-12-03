@@ -1,0 +1,71 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "aliased-implementation-owner"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/aliased-implementation-owner/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["bridge.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/aliased-implementation-owner/bridge.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/aliased-implementation-owner/provider.star" }] }
+
+[[program]]
+id = "private-alias"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/private-alias/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["bridge.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/private-alias/bridge.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/private-alias/provider.star" }] }
+
+[[program]]
+id = "transitive-signature"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/transitive-signature/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["bridge.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/transitive-signature/bridge.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/transitive-signature/provider.star" }] }
+
+[[program]]
+id = "transitive-wit-and-path"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/transitive-wit-and-path/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["bridge.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/transitive-wit-and-path/bridge.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/transitive-wit-and-path/provider.star" }] }
+
+[[program]]
+id = "two-aliases-same-declaration"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/two-aliases-same-declaration.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["bridge.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/aliased-implementation-owner/bridge.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/imports/pending/aliased-implementation-owner/provider.star" }] }
+
+[[program]]
+id = "ordered-same-spelling"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/ordered-same-spelling.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["left.star","right.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/left.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/right.star" }] }
+
+[[program]]
+id = "imported-empty-marker"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/imported-empty-marker.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["marker.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/marker.star" }] }
+
+[[program]]
+id = "unknown-last-imported-yield"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/unknown-last-imported-yield.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["left.star","right.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/left.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/exposure/fixtures/right.star" }] }
+
+[[projection]]
+name = "checked-abi-exposure"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-abi-exposure-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-abi-exposure", required = false }]
+
+[[implementation]]
+name = "native-abi-exposure-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-abi-exposure", required = false }]
+
+[[check]]
+name = "nominal-abi-exposure-order"
+projection = "checked-abi-exposure"
+subjects = ["krs-abi-exposure-checker", "native-abi-exposure-checker"]

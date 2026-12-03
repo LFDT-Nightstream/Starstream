@@ -1,0 +1,25 @@
+[[pattern]]
+id = "all-outer-tags-still-require-inner-coverage"
+programs = ["missing", "cartesian_missing"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "narrow-row-after-broad-row-is-unreachable"
+programs = ["broad_narrow", "duplicate"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "correlated-payload-rows-cover-a-cartesian-domain"
+programs = ["cartesian_complete"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

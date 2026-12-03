@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0036 (https://starstream.nightstream.dev/errors/E0036)\n\n  x unknown interface `starstream:std/nonexistent`\n   ,-[test.star:1:42]\n 1 | import { something } from starstream:std/nonexistent;\n   :                                          ^^^^^^^^^^^\n 2 | \n   `----"
+  },
+  "end": "final"
+}

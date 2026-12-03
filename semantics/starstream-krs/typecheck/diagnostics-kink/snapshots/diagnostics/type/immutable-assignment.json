@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0004 (https://starstream.nightstream.dev/errors/E0004)\n\n  x cannot assign to immutable variable `value`\n   ,-[/fixture/main.star:3:5]\n 1 | script fn immutable() -> i8 {\n 2 |     let value = 1;\n   :         ^^|^^\n   :           `-- declared without `mut` here\n 3 |     value = 2;\n   :     ^^|^^\n   :       `-- assigned here\n 4 |     value\n   `----\n  help: consider changing `let` to `let mut`",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0004"
+  }
+}

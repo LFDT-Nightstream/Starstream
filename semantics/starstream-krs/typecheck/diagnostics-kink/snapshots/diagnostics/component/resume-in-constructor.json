@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x ComponentEncoder::encode failed: failed to validate component output\n  | \n  | Caused by:\n  |     type mismatch: current function requires result type [i32] but callee\n  | returns [] (at offset 0x621)",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "component:entry:component-encoder"
+  }
+}

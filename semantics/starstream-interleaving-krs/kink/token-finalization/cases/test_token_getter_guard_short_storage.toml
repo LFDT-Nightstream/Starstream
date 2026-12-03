@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "test_token_getter_guard_short_storage.json" }
+
+[provenance]
+found_by = "guard-controls.qnt/test_token_getter_guard_short_storage"
+reason = "Check the disabled getter against the corresponding scoped Quint control."

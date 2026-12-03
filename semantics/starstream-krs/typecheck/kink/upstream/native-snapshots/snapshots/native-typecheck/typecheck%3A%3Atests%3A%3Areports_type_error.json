@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0006 (https://starstream.nightstream.dev/errors/E0006)\n\n  x binary `+` operands must match; found `bool` and `i64`\n   ,-[test.star:3:13]\n 2 |     let flag = true;\n 3 |     let x = flag + 1;\n   :             ^^|^   |\n   :               |    `-- has type `i64`\n   :               `-- has type `bool`\n 4 | }\n   `----"
+  },
+  "end": "final"
+}

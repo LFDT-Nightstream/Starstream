@@ -1,0 +1,15 @@
+[inputs]
+PGM = { GetTransaction = { digest = { "$hex" = "c5bc98f6582c69a2561e545c07820230fe28746d11aff20686c35630219b3950" } } }
+TRANSACTIONS = { "$data-file" = "../submit/cases/application-events-published.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "transaction-not-found" } }
+
+[provenance]
+found_by = "kink/submit/native-admission.rs::ordered_application_events_are_published_atomically"
+reason = "The native record store has no entry for the rejected transaction digest after admission."

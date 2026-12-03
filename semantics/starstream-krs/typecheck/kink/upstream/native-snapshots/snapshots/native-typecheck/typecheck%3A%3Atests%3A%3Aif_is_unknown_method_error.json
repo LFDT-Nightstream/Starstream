@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0048 (https://starstream.nightstream.dev/errors/E0048)\n\n  x ABI `MyAbi` has no method named `nonexistent`\n   ,-[test.star:7:11]\n 6 |     if x is MyAbi {\n 7 |         x.nonexistent();\n   :           ^^^^^^^^^^^\n 8 |     }\n   `----"
+  },
+  "end": "final"
+}

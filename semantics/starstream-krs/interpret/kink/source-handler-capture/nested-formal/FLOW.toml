@@ -1,0 +1,51 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "nested-local-argument-execution"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+domain = ["generated/nested-formal-control.toml"]
+
+[[implementation]]
+name = "pinned-nested-local-argument"
+command = ["bun", "native.ts", "runtime"]
+given = "inputs"
+omits = [
+    "guest.k",
+    "guest.image",
+    "guest.checked",
+    "guest.effect_scopes",
+    "guest.host",
+    "guest.resources",
+    "guest.trace.next_call_instance",
+    "guest.trace.instance_events",
+    "guest_outcome",
+    "hydrated_inputs",
+    "invocations",
+    "host_replies",
+    "resource_call_results",
+    "host_modules",
+    "retained_host_handles",
+    "host_terminal_readings",
+    "observations",
+]
+views = [{ projection = "nested-local-argument-execution", required = true }]
+
+[[projection]]
+name = "nested-enclosing-formal-lowering"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/nested-formal.toml"]
+
+[[implementation]]
+name = "pinned-nested-enclosing-formal-codegen"
+command = ["bun", "native.ts", "codegen"]
+given = "inputs"
+views = [{ projection = "nested-enclosing-formal-lowering", required = true }]

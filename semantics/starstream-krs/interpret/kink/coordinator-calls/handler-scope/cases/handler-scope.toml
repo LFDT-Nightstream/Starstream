@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-proving-runtime/tests/coordinator_calls.rs::caller_effect_handler_can_invoke_another_script"
+reason = "The exact original workspace exposes the handler scope before, during and after a cross-coordinator invocation."
+
+[inputs]
+PGM = { "$data-file" = "../generated/checked.json" }
+ENTRY = "effect_main.star"
+ACTIONS = [{ CallExport = { name = "effect_main", arguments = [] } }]

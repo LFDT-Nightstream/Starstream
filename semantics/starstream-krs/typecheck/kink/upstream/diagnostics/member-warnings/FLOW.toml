@@ -1,0 +1,67 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "utxo-members"
+text = "compile"
+inputs = { entry_path = "utxo-members.star", source = { "$file" = "fixtures/utxo-members.star" } }
+
+[[program]]
+id = "utxo-method-refusal"
+text = "compile"
+inputs = { entry_path = "utxo-method-refusal.star", source = { "$file" = "fixtures/utxo-method-refusal.star" } }
+
+[[program]]
+id = "token-members"
+text = "compile"
+inputs = { entry_path = "token-members.star", source = { "$file" = "fixtures/token-members.star" } }
+
+[[program]]
+id = "token-callback-refusal"
+text = "compile"
+inputs = { entry_path = "token-callback-refusal.star", source = { "$file" = "fixtures/token-callback-refusal.star" } }
+
+[[program]]
+id = "test-ownership"
+text = "compile"
+inputs = { entry_path = "test-ownership.star", source = { "$file" = "fixtures/test-ownership.star" } }
+
+[[program]]
+id = "test-refusal-and-recovery"
+text = "compile"
+inputs = { entry_path = "test-refusal-and-recovery.star", source = { "$file" = "fixtures/test-refusal-and-recovery.star" } }
+
+[[program]]
+id = "test-owners-across-modules"
+text = "compile"
+inputs = { entry_path = "test-modules.star", source = { "$file" = "fixtures/entry.star" }, fixture_paths = ["dep.star"], fixture_sources = [{ "$file" = "fixtures/dep.star" }] }
+
+[[projection]]
+name = "warning-codes-and-order"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checker-warnings"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "warning-codes-and-order", required = false }]
+
+[[implementation]]
+name = "pinned-native-checker-warnings"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "warning-codes-and-order", required = false }]
+
+[[check]]
+name = "ordered-member-warning-diagnostics"
+projection = "warning-codes-and-order"
+subjects = ["krs-checker-warnings", "pinned-native-checker-warnings"]

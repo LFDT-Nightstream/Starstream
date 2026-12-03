@@ -1,0 +1,16 @@
+[inputs]
+PGM = { Submit = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, inputs = [], outputs = [], events = [], nonces = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { "$int" = "18446744073709551616" }]] }, required_signers = [] } }
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "invalid-nonce"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction"
+reason = "A nonce outside the WIT u64 domain is refused before admission."

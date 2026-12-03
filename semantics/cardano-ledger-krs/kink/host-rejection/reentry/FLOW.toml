@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "host/cardano-admission-failure-and-recovery"
+text = "run-test"
+inputs = { source = { "$file" = "context.star" }, entry_path = "context.star" }
+
+[[projection]]
+name = "cardano-guest-admission-and-recovery"
+kind = "end"
+compare = ["diagnostic"]
+
+[[projection]]
+name = "cardano-native-same-store-retry"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "native-cardano-guest-stages"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "cardano-guest-admission-and-recovery", required = false }]
+
+[[implementation]]
+name = "checked-cardano-guest-stages"
+command = ["bun", "observe.ts", "checked"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "cardano-guest-admission-and-recovery", required = false }]
+
+[[implementation]]
+name = "native-cardano-store-reuse"
+command = ["bun", "observe.ts", "store-reuse"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "cardano-native-same-store-retry", required = true }]
+
+[[check]]
+name = "cardano-admission-failure-and-fresh-guest"
+projection = "cardano-guest-admission-and-recovery"
+subjects = ["native-cardano-guest-stages", "checked-cardano-guest-stages"]
+required = true

@@ -1,0 +1,250 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "checked-overflow-wraps"
+status = "killed"
+killer = "checked-widths/generated/cases/i8/checked-add-maximum-overflow.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "checked-widths/generated/cases/i8/checked-add-maximum-overflow.toml" },
+]
+
+[[run.mutation]]
+id = "unchecked-skips-narrowing"
+status = "killed"
+killer = "wrapping-widths/generated/cases/u8/wrapping-add-maximum.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "wrapping-widths/generated/cases/u8/wrapping-add-maximum.toml" },
+]
+
+[[run.mutation]]
+id = "negative-divisor-uses-euclidean-quotient"
+status = "killed"
+killer = "checked-division/generated/cases/i64/floor-div-positive-negative.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "checked-division/generated/cases/i64/floor-div-positive-negative.toml" },
+]
+
+[[run.mutation]]
+id = "negative-divisor-uses-euclidean-remainder"
+status = "killed"
+killer = "checked-division/generated/cases/i64/floor-rem-positive-negative.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "checked-division/generated/cases/i64/floor-rem-positive-negative.toml" },
+]
+
+[[run.mutation]]
+id = "native-minimum-quotient-wraps"
+status = "killed"
+killer = "checked-widths/generated/cases/i64/checked-div-minimum-overflow.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "checked-widths/generated/cases/i64/checked-div-minimum-overflow.toml" },
+]
+
+[[run.mutation]]
+id = "multiplication-adds-operands"
+status = "killed"
+killer = "u64-checked/generated/cases/checked-mul-maximum.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "u64-checked/generated/cases/checked-mul-maximum.toml" },
+]
+
+[[run.mutation]]
+id = "discard-skips-operand"
+status = "killed"
+killer = "original-checked-calls/generated/cases/integer-discarded/discarded-add-trap.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "original-checked-calls/generated/cases/integer-discarded/discarded-add-trap.toml" },
+]
+
+[[run.mutation]]
+id = "zero-divisor-returns-zero"
+status = "killed"
+killer = "original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml"
+projections = [
+  { name = "integer-outcome", status = "killed", killer = "original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "integer-outcome"
+killed = 8
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "checked-division/generated/cases/i64/floor-div-positive-negative.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-division/generated/cases/i64/floor-rem-minimum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-division/generated/cases/i64/floor-rem-positive-negative.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-division/generated/cases/u64/truncating-div-maximum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i16/checked-add-maximum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i32/checked-div-minimum-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i64/checked-div-minimum-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i8/checked-add-maximum-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i8/checked-add-minimum-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i8/checked-add-minimum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/i8/checked-div-minimum-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/u16/checked-add-maximum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "checked-widths/generated/cases/u32/checked-add-maximum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-add-ordinary.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-add-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-compare-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-mul-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-neg-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-rem-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-discarded/discarded-sub-trap.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "original-checked-calls/generated/cases/integer-min-i64/literal-min-minimum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "wrapping-widths/generated/cases/i8/wrapping-div-minimum.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "wrapping-widths/generated/cases/u8/wrapping-add-maximum.toml"
+expectation = "holds"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "checked-upper-overflow-traps"
+status = "hit"
+witness = "checked-widths/generated/cases/i8/checked-add-maximum-overflow.toml"
+
+[[query.pattern]]
+id = "unsigned-unchecked-upper-overflow-wraps"
+status = "hit"
+witness = "wrapping-widths/generated/cases/u8/wrapping-add-maximum.toml"
+
+[[query.pattern]]
+id = "negative-divisor-quotient-rounds-down"
+status = "hit"
+witness = "checked-division/generated/cases/i64/floor-div-positive-negative.toml"
+
+[[query.pattern]]
+id = "negative-divisor-remainder-has-divisor-sign"
+status = "hit"
+witness = "checked-division/generated/cases/i64/floor-rem-positive-negative.toml"
+
+[[query.pattern]]
+id = "native-minimum-quotient-traps"
+status = "hit"
+witness = "checked-widths/generated/cases/i64/checked-div-minimum-overflow.toml"
+
+[[query.pattern]]
+id = "unsigned-multiplication-keeps-exact-maximum"
+status = "hit"
+witness = "u64-checked/generated/cases/checked-mul-maximum.toml"
+
+[[query.pattern]]
+id = "discarded-division-still-traps"
+status = "hit"
+witness = "original-checked-calls/generated/cases/integer-discarded/discarded-div-trap.toml"
+
+[[query.pattern]]
+id = "successful-discard-finishes"
+status = "hit"
+witness = "original-checked-calls/generated/cases/integer-discarded/discarded-add-ordinary.toml"

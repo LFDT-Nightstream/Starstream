@@ -1,0 +1,1178 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-declaration-words"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d7fe325e4d7a93525a06d84fd7aa617e7e6338b99566873b2187c09385c9479"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-declaration-words"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8d7fe325e4d7a93525a06d84fd7aa617e7e6338b99566873b2187c09385c9479"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-primitive-words"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3d4d16ff5e130b7c0c310674cc09dfd360d237a528dcfe98b75738b32f195643"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-primitive-words"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3d4d16ff5e130b7c0c310674cc09dfd360d237a528dcfe98b75738b32f195643"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-keyword-roles"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a88998e6da7ffe3b80de3581400e9491a2d83fd51277437e392f27fb3b69b288"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-keyword-roles"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a88998e6da7ffe3b80de3581400e9491a2d83fd51277437e392f27fb3b69b288"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-token-words"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8d97dc21904bfd44243da3676cdacd7d8be64de3e24c5438e6777c4fb2c3fc5"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "contextual-token-words"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c8d97dc21904bfd44243da3676cdacd7d8be64de3e24c5438e6777c4fb2c3fc5"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "primitive-words-in-scoped-types"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2cce0cf5d7318a29d25275a07be2b5606696dde34bf59311b1d5a23c84a452f1"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "primitive-words-in-scoped-types"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2cce0cf5d7318a29d25275a07be2b5606696dde34bf59311b1d5a23c84a452f1"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "keyword-prefixes-and-underscore"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87f5f3b16e96f80bc2624f1a446b5747bd44e16e7556284bd4e8ef0d4cfb2d55"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "keyword-prefixes-and-underscore"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "87f5f3b16e96f80bc2624f1a446b5747bd44e16e7556284bd4e8ef0d4cfb2d55"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-let"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "70ca3845354068391c7046f95f32579806865b76a3be10b38fd0bca701291495"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-let"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "70ca3845354068391c7046f95f32579806865b76a3be10b38fd0bca701291495"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-pub"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "df95af86ac2e9630a270f7834d439b3dac4d01b8edd9a9341bf75299b173e99c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-pub"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "df95af86ac2e9630a270f7834d439b3dac4d01b8edd9a9341bf75299b173e99c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-mut"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7130054385bebbb7a44db8c0d1308efaf9ba0fa73c63c34587787629fd09246b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-mut"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7130054385bebbb7a44db8c0d1308efaf9ba0fa73c63c34587787629fd09246b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-if"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c907481dfabe4d6d504c6f1097a3426eb9590e43963adb59360c4172e90d5d22"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-if"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c907481dfabe4d6d504c6f1097a3426eb9590e43963adb59360c4172e90d5d22"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-else"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "37da234273a33574c4cd7a6a305949af8dfb0a7df3160e737a5051b50188a3d8"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-else"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "37da234273a33574c4cd7a6a305949af8dfb0a7df3160e737a5051b50188a3d8"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-while"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "854b04a677cb978faaafb2db6e2add9ae451900e063a317e246a007ae7ebafc3"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-while"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "854b04a677cb978faaafb2db6e2add9ae451900e063a317e246a007ae7ebafc3"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-true"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bdeb3274a7e4e699734056dcf053f532ca106910184f1940e0db3bba4a5f5a06"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-true"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "bdeb3274a7e4e699734056dcf053f532ca106910184f1940e0db3bba4a5f5a06"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-false"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9396609f60245c028ea06bb6113e39f7d4288a5a06a9349b20cd039abf697955"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-false"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9396609f60245c028ea06bb6113e39f7d4288a5a06a9349b20cd039abf697955"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-fn"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0567fa16ab41c9de9cff3a9b5b9cb920307c51fd9621b65918824352dc941d8b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-fn"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0567fa16ab41c9de9cff3a9b5b9cb920307c51fd9621b65918824352dc941d8b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f1034993e7456b8ea170633850bb7a026070d156a3a4ee2b6ebb5e55af584259"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-return"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f1034993e7456b8ea170633850bb7a026070d156a3a4ee2b6ebb5e55af584259"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-struct"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3c553b858f5525ee77f0b5e50bc9815033a059550f2ec2e7c4fc9fab7fb3fba3"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-struct"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3c553b858f5525ee77f0b5e50bc9815033a059550f2ec2e7c4fc9fab7fb3fba3"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-enum"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3167b3c6e597d5bbdf2f60f380a76500ddde9cac2ee4d66cea4802f3c69a598b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-enum"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3167b3c6e597d5bbdf2f60f380a76500ddde9cac2ee4d66cea4802f3c69a598b"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-match"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "704752c16dc30707e204fded25ca24c5483b3d08b0884eafec9bad159f2a0f10"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-match"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "704752c16dc30707e204fded25ca24c5483b3d08b0884eafec9bad159f2a0f10"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-abi"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3d150f7ef7f3e84b67a2a9fd1bf873cc37937e9adf3f6286b5a323e53c613700"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-abi"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3d150f7ef7f3e84b67a2a9fd1bf873cc37937e9adf3f6286b5a323e53c613700"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-emit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4386c25f0b9193bb25419beb39a579d97b9c5d39424267e9592cd008fd787a2d"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-emit"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4386c25f0b9193bb25419beb39a579d97b9c5d39424267e9592cd008fd787a2d"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-import"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4d764f6290045ef0f6498d1b03459d28b269fa9e02ebd66e783d4fd70f9f6555"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-import"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4d764f6290045ef0f6498d1b03459d28b269fa9e02ebd66e783d4fd70f9f6555"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-from"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "922755ae26ef81afed99fe338f363faed03847f9002e16740ecc6cf826914d1e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-from"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "922755ae26ef81afed99fe338f363faed03847f9002e16740ecc6cf826914d1e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-as"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ead3cf27375447cf23d1389115f4fe26917c3126bdf73f3e534bf3cf652d4c09"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-as"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ead3cf27375447cf23d1389115f4fe26917c3126bdf73f3e534bf3cf652d4c09"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-raise"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0be6b138350fd9a4483bc637b46201da9a6b0fea921e6703f2d31e32667832b2"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-raise"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0be6b138350fd9a4483bc637b46201da9a6b0fea921e6703f2d31e32667832b2"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-runtime"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4a5b55ce4947495bc7b82e35d8fabbe98f70c64862bd076b8abeea4516258c18"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-runtime"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4a5b55ce4947495bc7b82e35d8fabbe98f70c64862bd076b8abeea4516258c18"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-disclose"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ad00f1bdbbc22d2f6392989bb5e18b8cd35b29fbc714a2cc0ed5e192a74744e6"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-disclose"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ad00f1bdbbc22d2f6392989bb5e18b8cd35b29fbc714a2cc0ed5e192a74744e6"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-is"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "de94bcaf7acdccf1f5d3a30151f23b9e0814880a2af53c0230384ee1b4766151"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-is"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "de94bcaf7acdccf1f5d3a30151f23b9e0814880a2af53c0230384ee1b4766151"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-yield"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b8ec047065bd4357045160cd9074446ba28e98bc8b54f1404808214b4efbdd05"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-yield"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b8ec047065bd4357045160cd9074446ba28e98bc8b54f1404808214b4efbdd05"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-resume"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d17e6795f632daac130be9fa8b32d1c4752d82d80660632db162b4507050a210"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-resume"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d17e6795f632daac130be9fa8b32d1c4752d82d80660632db162b4507050a210"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-try"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d8ae2f87f91cb2853c966b36b1e8624b53436dcb0481611da997566c9138c746"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-try"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d8ae2f87f91cb2853c966b36b1e8624b53436dcb0481611da997566c9138c746"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-with"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9f2303035a2dbfe78b87554861cfb92e598a756ca44381f35b0a7988d4e6b634"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-with"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9f2303035a2dbfe78b87554861cfb92e598a756ca44381f35b0a7988d4e6b634"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "89d8293db02089597adb2ff6c4912de7da71539c1b9523058a257ca48edb4c29"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "reserved-error"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "89d8293db02089597adb2ff6c4912de7da71539c1b9523058a257ca48edb4c29"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "digit-start"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9f1681a4118dc0129679f2cc1dab12aabac47b0b6213866f63f73fa871144a0c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "digit-start"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9f1681a4118dc0129679f2cc1dab12aabac47b0b6213866f63f73fa871144a0c"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "combining-mark-start"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f65d860f8455bd70a7c53c573f80f0658eef4dfa7382f7ec255e6c915315a07e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "combining-mark-start"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f65d860f8455bd70a7c53c573f80f0658eef4dfa7382f7ec255e6c915315a07e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "emoji-start"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "332f92b274d21dce6964330c59f82ece9f651a72f5bf1f6e4eb3965674259bde"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "emoji-start"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "332f92b274d21dce6964330c59f82ece9f651a72f5bf1f6e4eb3965674259bde"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "dollar-in-name"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a5b5edba65dfe75edc9dad8a565e05f390a6da72d69bd536e6b244597254948e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "dollar-in-name"
+view = "unicode-acceptance"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a5b5edba65dfe75edc9dad8a565e05f390a6da72d69bd536e6b244597254948e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unicode-start"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7969b883f2194c321151fbe1252c1156ca248d8d6d1c3dd926830be737de745e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unicode-start"
+view = "unicode-acceptance"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "7969b883f2194c321151fbe1252c1156ca248d8d6d1c3dd926830be737de745e"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unicode-continuation"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c920fccfbde32c283fc565c5abb78402343afb79f2d4d6dc5dcff9bbc1c8cede"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unicode-continuation"
+view = "unicode-acceptance"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "c920fccfbde32c283fc565c5abb78402343afb79f2d4d6dc5dcff9bbc1c8cede"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unicode-after-keyword-prefix"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "119ed1a770393b60a7059de21dd4a558e68e08aa80a321bcbe3608e240184a5f"
+
+[[compare.verdict]]
+implementation = "native-acceptance"
+program = "unicode-after-keyword-prefix"
+view = "unicode-acceptance"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "119ed1a770393b60a7059de21dd4a558e68e08aa80a321bcbe3608e240184a5f"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "contextual-declaration-words"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d7fe325e4d7a93525a06d84fd7aa617e7e6338b99566873b2187c09385c9479"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "contextual-primitive-words"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3d4d16ff5e130b7c0c310674cc09dfd360d237a528dcfe98b75738b32f195643"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "contextual-keyword-roles"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a88998e6da7ffe3b80de3581400e9491a2d83fd51277437e392f27fb3b69b288"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "contextual-token-words"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8d97dc21904bfd44243da3676cdacd7d8be64de3e24c5438e6777c4fb2c3fc5"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "primitive-words-in-scoped-types"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2cce0cf5d7318a29d25275a07be2b5606696dde34bf59311b1d5a23c84a452f1"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "keyword-prefixes-and-underscore"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87f5f3b16e96f80bc2624f1a446b5747bd44e16e7556284bd4e8ef0d4cfb2d55"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-let"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-pub"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-mut"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-if"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-else"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-while"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-true"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-false"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-fn"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-return"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-struct"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-enum"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-match"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-abi"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-emit"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-import"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-from"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-as"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-raise"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-runtime"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-disclose"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-is"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-yield"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-resume"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-try"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-with"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "reserved-error"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "digit-start"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "combining-mark-start"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "emoji-start"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "dollar-in-name"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "unicode-start"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "unicode-continuation"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-ast"
+program = "unicode-after-keyword-prefix"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-acceptance"
+view = "acceptance"
+required = true
+compared = 37
+agreeing = 37
+
+[[compare.view]]
+implementation = "native-acceptance"
+view = "unicode-acceptance"
+required = false
+compared = 3
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-ast"
+view = "ast"
+required = true
+compared = 6
+agreeing = 6

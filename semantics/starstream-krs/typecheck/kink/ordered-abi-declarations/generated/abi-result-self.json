@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"abi-result-self.star"}],"modules":[{"Module":{"id":"abi-result-self.star","source":{"Declare":{"name":{"$token":{"sort":"Id","text":"A"}},"signatures":{"Value":{"name":{"$token":{"sort":"Id","text":"next"}},"result":{"Named":{"name":{"$token":{"sort":"Id","text":"A"}}}}}}}},"imports":{"$map":[]}}}]}}

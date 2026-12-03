@@ -1,0 +1,49 @@
+[[mutation]]
+id = "explicit-alias-uses-equals"
+misunderstanding = "An import alias is introduced by an equals sign."
+expect = "kill"
+
+[[mutation.edit]]
+production = "importItemAliased"
+find = '"as" SourceIdentifier'
+replace = '"=" SourceIdentifier'
+
+[[mutation]]
+id = "trailing-import-separator-becomes-semicolon"
+misunderstanding = "An import selection closes with a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "importItemsWithTrailingComma"
+find = 'PathImportItem ","'
+replace = 'PathImportItem ";"'
+
+[[mutation]]
+id = "empty-path-selection-uses-parentheses"
+misunderstanding = "An import that only declares a path dependency uses empty parentheses."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationImportDependency"
+find = '"{" "}"'
+replace = '"(" ")"'
+
+[[mutation]]
+id = "interface-namespace-uses-scope-separator"
+misunderstanding = "A WIT interface namespace import uses a scoped name after its package."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationImportWitInterfaceNamespace"
+find = '"/" SourceIdentifier'
+replace = '"::" SourceIdentifier'
+
+[[mutation]]
+id = "package-namespace-uses-interface-separator"
+misunderstanding = "A WIT package namespace import uses the interface separator between its namespace and package."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationImportWitPackageNamespace"
+find = '":" SourceIdentifier'
+replace = '"/" SourceIdentifier'

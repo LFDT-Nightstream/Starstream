@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::abi_impl_fewer_params_error"
+text = "abi MyAbi {\n    fn transfer(amount: i64);\n}\n\nutxo Foo {\n    main fn new() {\n        yield(MyAbi);\n    }\n\n    impl MyAbi {\n        fn transfer() {}\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::abi_impl_extra_params_error"
+text = "abi MyAbi {\n    fn transfer(amount: i64);\n}\n\nutxo Foo {\n    main fn new() {\n        yield(MyAbi);\n    }\n\n    impl MyAbi {\n        fn transfer(amount: i64, extra: i64) {}\n    }\n}\n"
+
+[[program]]
+id = "control/compatible-parameter-types"
+text = "abi MyAbi {\n    fn move_funds(amount: i64, flag: bool);\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn move_funds(n: i64, enabled: bool) {}\n    }\n}\n"
+
+[[program]]
+id = "control/different-parameter-type"
+text = "abi MyAbi {\n    fn move_funds(amount: i64, flag: bool);\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn move_funds(n: bool, enabled: bool) {}\n    }\n}\n"
+
+[[program]]
+id = "control/different-result"
+text = "abi MyAbi {\n    fn balance() -> i64;\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn balance() -> bool { true }\n    }\n}\n"
+
+[[program]]
+id = "control/missing-method"
+text = "abi MyAbi {\n    fn balance();\n    fn total();\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn balance() {}\n    }\n}\n"
+
+[[program]]
+id = "control/extra-method"
+text = "abi MyAbi {\n    fn balance();\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn balance() {}\n        fn total() {}\n    }\n}\n"
+
+[[program]]
+id = "control/body-before-signature"
+text = "abi MyAbi {\n    fn move_funds(amount: i64);\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn move_funds() { undefined; }\n    }\n}\n"
+
+[[program]]
+id = "control/method-order"
+text = "abi MyAbi {\n    fn balance(amount: i64);\n    fn second(flag: bool);\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn second(flag: i64) {}\n        fn balance() {}\n    }\n}\n"
+
+[[program]]
+id = "control/event-isnt-method"
+text = "abi MyAbi {\n    fn balance();\n    event Ping(amount: i64);\n}\n\nutxo Foo {\n    main fn new() { yield(MyAbi); }\n\n    impl MyAbi {\n        fn balance() {}\n    }\n}\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

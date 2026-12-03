@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"accepted\":false,\"error\":\"live process ProcessIndex(3) must end with exactly its storage read, found 3 remaining step(s)\",\"kind\":\"MissingStorageRead { process: ProcessIndex(3), remaining: 3 }\",\"stage\":\"interleave\",\"entry\":[1,2,3,0],\"process_events\":[[\"enter_call\",\"upcast\",\"attach\",\"receive_call_result\",\"return\"],[\"set_storage\",\"get_storage\"],[\"set_storage\",\"get_storage\"],[\"set_storage\",\"enter_call\",\"return\",\"enter_attach\",\"return\",\"get_token_storage\"]]}"
+  },
+  "end": "final"
+}

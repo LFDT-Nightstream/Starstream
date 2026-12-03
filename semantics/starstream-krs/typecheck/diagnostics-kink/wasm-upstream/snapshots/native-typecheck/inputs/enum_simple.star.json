@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "inference": "",
+    "typed_ast": "TypedProgram {\n    definitions: [\n        Enum(\n            TypedEnumDef {\n                ty: EnumType {\n                    name: Identifier {\n                        name: \"Message\",\n                        span: 5..12,\n                    },\n                    variants: [\n                        EnumVariantType {\n                            name: Identifier {\n                                name: \"Ping\",\n                                span: 19..23,\n                            },\n                            kind: Unit,\n                        },\n                        EnumVariantType {\n                            name: Identifier {\n                                name: \"Pong\",\n                                span: 29..33,\n                            },\n                            kind: Tuple(\n                                [\n                                    Int(\n                                        I64,\n                                    ),\n                                ],\n                            ),\n                        },\n                    ],\n                    type_args: [],\n                },\n            },\n        ),\n    ],\n}"
+  },
+  "end": "final"
+}

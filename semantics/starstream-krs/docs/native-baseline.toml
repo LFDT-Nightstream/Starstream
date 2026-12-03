@@ -1,0 +1,222 @@
+schema = 1
+starstream = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+rustc = "1.99.1 (58cf8f9c3 2026-10-13)"
+host = "aarch64-apple-darwin"
+targets = ["aarch64-apple-darwin", "wasm32-unknown-unknown"]
+result_census = "native-test-census.toml"
+
+[core_workspace]
+preparation = [
+  "Extract the pinned Starstream revision with git archive into a temporary directory.",
+  "Set only the temporary Cargo.toml workspace member list to the packages below. Keep their manifests, feature defaults, test sources, and fixtures from the archive.",
+  "Seed the temporary workspace with Cargo.lock from the pinned archive and let Cargo prune its unused packages. Check that each retained package name, version, source and checksum occurs in the pinned root lock.",
+  "When using an external CARGO_TARGET_DIR, point the temporary workspace target directory at it. The upstream hash fixture resolves its Wasm input under the workspace target path.",
+]
+members = [
+  "starstream-compiler",
+  "starstream-interpreter",
+  "starstream-to-wasm",
+  "starstream-runtime",
+  "starstream-types",
+  "starstream-wasm-opt",
+  "examples/sha256lib",
+]
+retained_locked_packages = 280
+new_or_changed_locked_packages = 0
+rationale = "Root Cargo resolution also resolves unrelated workspace members and the proof dependency graph. The selected native commands use the original source, harnesses and locked dependency identities."
+
+[[run]]
+id = "compiler-and-interpreter"
+profile = "test"
+command = ["cargo", "test", "--offline", "--locked", "--color", "never", "-p", "starstream-compiler", "-p", "starstream-interpreter", "--lib"]
+passed = 346
+failed = 0
+ignored = 0
+
+[[run]]
+id = "wasm-and-runtime"
+profile = "test"
+command = ["cargo", "test", "--offline", "--locked", "--color", "never", "--no-fail-fast", "-p", "starstream-to-wasm", "-p", "starstream-runtime", "--tests"]
+environment = { INSTA_UPDATE = "no" }
+passed = 89
+failed = 0
+ignored = 0
+wasm_snapshot_programs = 48
+wasm_embedded_entries = 20
+wasm_embedded_returned = 18
+wasm_embedded_expected_failures = { unhandled_effect = 1, trap = 1 }
+historical_direct_assertion_map = "upstream-assertions.toml"
+matched_historical_test_selectors = 87
+note = "The snapshot harnesses passed without accepting changes. Their execution checks include intentional compiler rejections and recorded runtime panics. The assertion census must identify the intended outcomes and relevant projections for each fixture."
+
+[boundary]
+status = "partially-measured"
+sources = ["starstream-ledger/tests", "starstream-proving-runtime/tests", "starstream-interleaving-spec/tests", "starstream-interleaving-prover/tests"]
+build_command = ["cargo", "test", "--offline", "--locked", "--color", "never", "--release", "--no-run", "-p", "starstream-ledger", "--test", "ledger", "--test", "proving", "-p", "starstream-proving-runtime", "--test", "coordinator_calls", "--test", "effect_stack_walk", "--test", "effect_values", "--test", "runtime_e2e"]
+workspace_members = [
+  "starstream-compiler", "starstream-interpreter", "starstream-to-wasm", "starstream-runtime",
+  "starstream-types", "starstream-wasm-opt", "starstream-ledger", "starstream-proving-runtime",
+  "starstream-interleaving-spec", "starstream-interleaving-prover",
+]
+retained_locked_packages = 444
+new_or_changed_locked_packages = 0
+dependency = "Nightstream ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+dependency_setup = "The pinned dependencies were fetched into an isolated Cargo cache. Nightstream resolved from the exact Git commit in the local checkout."
+unmeasured = "The remaining runtime_e2e targets below, additional proving targets, and other interleaving suites need their own disposition."
+proof_evidence = "Use the project CI release evidence for proof execution. Keep its configuration and result separate from local harness observations."
+
+[boundary.runtime_e2e]
+source = "starstream-proving-runtime/tests/runtime_e2e.rs"
+profile = "release"
+command = "From the proving-runtime package directory, run the executable produced for runtime_e2e with --color never --exact and the selected test name."
+passed = [
+  "constructor_identity_distinguishes_signatures_with_equal_inline_roots",
+  "effect_raised_after_its_scope_is_popped_is_unhandled",
+]
+intended_rejection = ["effect_raised_after_its_scope_is_popped_is_unhandled"]
+failed = []
+not_run = [
+  "distinct_utxo_types_route_shared_methods_and_reject_foreign_methods",
+  "effect_handler_reentry_satisfies_the_circuit",
+  "minimal_method_call_runs_through_nebula",
+  "minimal_method_call_transaction_satisfies_the_circuit",
+  "multiple_utxos_finalize_in_allocation_order_with_consumed_gap",
+  "score_transaction_satisfies_the_circuit",
+  "storage_counter_transaction_satisfies_the_circuit",
+]
+ignored = [{ name = "traced_transactions_satisfy_the_quint_specification", reason = "requires Quint; run with --include-ignored" }]
+
+[[run]]
+id = "ledger-host-and-trace-boundary"
+profile = "release"
+command = "Run the named executables produced by boundary.build_command with --color never from their package directories."
+targets = [
+  "starstream-ledger/ledger",
+  "starstream-ledger/proving",
+  "starstream-proving-runtime/coordinator_calls",
+  "starstream-proving-runtime/effect_stack_walk",
+  "starstream-proving-runtime/effect_values",
+]
+passed = 18
+failed = 0
+ignored = 4
+note = "The ledger integration binary needs local TCP listener permissions. Its first sandboxed attempt failed to bind. All six cases passed with loopback permissions. The ignored cases include two proof generators and two Quint replay checks."
+
+[branch_update]
+starstream = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+previous = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+state = "working"
+focus = "The shared branch includes Wasm execution semantics. At the new revision, KINK agrees on failed-call effect cleanup, all five native token runtime tests pass, and eleven coordination signature fixtures agree with KRS. Affected token artifact and proof comparisons still need review before advancing the aggregate pin."
+changed_native_paths = [
+  "starstream-runtime/src/lib.rs",
+  "starstream-runtime/tests/common/mod.rs",
+  "starstream-to-wasm/tests/snapshots.rs",
+  "starstream-ledger/src/client/runtime/proving.rs",
+]
+unchanged_reference_packages = ["starstream-compiler", "starstream-types", "starstream-interpreter", "starstream-interleaving-spec", "starstream-interleaving-prover", "starstream-proving-runtime"]
+note = "The root lock adds the Wasm comparison crate. Existing source and checked-stage evidence can be assessed independently of the changed runtime. The latest ledger proof receipts still require separate verification."
+
+[branch_update.failed_call_effects]
+corpus = "integration/kink/host-failure"
+check = "separate-fresh-invocations"
+observations = ["The same trapped fixture left one native effect frame at the previous pin and zero at this revision.", "The fresh-cache locked KINK peers observe zero remaining scopes for the trap and both fresh controls.", "The failed Wasmtime Store still refuses re-entry. That observation stays native-only."]
+
+[branch_update.native_oracle]
+profile = "check"
+command = ["cargo", "check", "--offline", "--locked", "--jobs", "2", "-p", "starstream-krs", "--features", "native-oracle", "--bin", "starstream-native-oracle"]
+result = "Passed in an archive of the merged branch with the current semantics sources, using the portable Git dependency pin. The relocated runtime fixture retains the module name imported by the native observers."
+
+[branch_update.token_runtime]
+profile = "test"
+retained_locked_packages = 267
+new_or_changed_locked_packages = 0
+command = ["cargo", "test", "--offline", "--jobs", "2", "-p", "starstream-runtime", "--test", "token_attach", "--test", "token_mint_burn", "--no-fail-fast"]
+workspace_members = ["starstream-runtime", "starstream-compiler", "starstream-types", "starstream-to-wasm", "starstream-wasm-opt"]
+passed = ["token_attach::attach_minted_token", "token_attach::move_token", "token_mint_burn::call_token_mint", "token_mint_burn::load", "token_mint_burn::my_mint"]
+failed = []
+ignored = []
+note = "Run inside the pinned archive with only the listed workspace members and verify each retained lock identity against the original pinned archive lock. This is a native run. KRS parity for the affected token calls remains scoped to its recorded comparisons."
+
+[branch_update.coordination_signatures]
+corpus = "typed-ast/kink/coordination-signatures"
+check = "checked-guest-boundary-agrees-with-runtime"
+passed = 11
+observations = ["The checked artifact retains Option, Result and Variant separately, including payload and handle classification.", "The native compiler panics when lowering the four tested compound returns after accepting their types. The two same-type returns fail in the same way as the corresponding cross-type returns."]
+
+[wasm_upstream_preview]
+starstream = "991b8b7199a6e83c7b183671032b0e50dcda2a02"
+previous = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+state = "working"
+focus = "Upstream main separates generic Wasm execution from Starstream component extensions. In an isolated preview, five saved Core cases reproduced their results and the new component implements fixture returned 15 and 42. This revision has yet to be incorporated into the branch."
+core_results = ["add ordinary returns i64 42", "add positive overflow traps", "add negative overflow traps", "if_expression returns i64 2", "if_elseif_else completes with Unit"]
+reference_definition = "wasm-krs:main"
+extension_definition = "starstream-wasm-extensions-krs:main"
+extension_case = "starstream-wasm-extensions-krs/kink/exec/01_component_implements.wast"
+extension_results = [15, 42]
+notes = [
+  "The generic Core syntax sources and the compiler, runtime, ledger and proving sources used by the current native references are unchanged between these revisions.",
+  "The preview reused typed module and invoke terms from the pinned emitter comparisons. It compared the final class, Wasm status, and result terms. It also ran the new component fixture in the composed KRS definition. The local Core syntax facet and the independent extension-to-Wasmtime comparison still need integration checks.",
+  "The reduced offline preview workspace retained the k-rust pin and refreshed the cached toml_edit, toml_parser, and toml_datetime dependency versions locally.",
+]
+
+[target_core]
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+profile = "test"
+environment = { INSTA_UPDATE = "no" }
+retained_locked_packages = 280
+new_or_changed_locked_packages = 0
+suites = 12
+suite_ids = [
+  "starstream-compiler/lib",
+  "starstream-interpreter/lib",
+  "starstream-runtime/lib",
+  "starstream-runtime/score",
+  "starstream-runtime/token_attach",
+  "starstream-runtime/token_mint_burn",
+  "starstream-to-wasm/let_patterns",
+  "starstream-to-wasm/lib",
+  "starstream-to-wasm/multifile",
+  "starstream-to-wasm/overflow",
+  "starstream-to-wasm/return_paths",
+  "starstream-to-wasm/snapshots",
+]
+passed = 435
+failed = 0
+ignored = 0
+results_match_baseline_selectors = true
+normalized_selector_sha256 = "04da1b3143c36132db3e9dfbd5b651fe6ccbad37e83566d12b22b73e71a02e72"
+normalization = "SHA-256 of compact JSON with suites sorted by id and keys id, passed, failed and ignored, with each selector list sorted."
+reproduction = "Apply core_workspace.preparation to this target archive and run exactly these commands. This receipt covers the compiler, interpreter, Wasm snapshot and runtime suites."
+commands = [
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-compiler", "-p", "starstream-interpreter", "--lib"],
+  ["cargo", "build", "--offline", "--locked", "--jobs", "2", "--color", "never", "--release", "--target", "wasm32-unknown-unknown", "-p", "sha256lib"],
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "--no-fail-fast", "-p", "starstream-to-wasm", "-p", "starstream-runtime", "--tests"],
+]
+
+[target_core.checker_snapshots]
+corpus = "typecheck/kink/upstream/native-snapshots"
+source = "starstream-compiler/src/typecheck/tests.rs"
+historical_snapshot_revision = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+snapshot_source_unchanged_at_target = true
+oracle_sha256 = "8db10944685556241eba9922f3d421c9f56af3c02493a8a2eb3521ee16760be1"
+verified_compiler_types_and_diagnostic_files = 444
+retained_locked_packages = 111
+new_or_changed_locked_packages = 0
+matched_native_snapshots = 169
+accepted = 59
+type_rejected = 110
+note = "Run the single-file snapshot observer with the pinned compiler archive and original locked dependency identities. This receipt verifies the historical native renderings. The parent acceptance view and catalog-backed checker peers record KRS agreement separately."
+
+[target_boundary_reconciliation]
+prior = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+sources = ["starstream-ledger/tests", "starstream-proving-runtime/tests", "starstream-interleaving-spec/tests", "starstream-interleaving-prover/tests"]
+method = "Read test markers and changed assertions from the Git objects. This is a source census."
+prior_rust_selectors = 51
+target_rust_selectors = 58
+added_rust_selectors = 7
+removed_rust_selectors = 0
+added_quint_token_selectors = 10
+assertion_evidence = "kink-upstream-migration.toml"
+proof_disposition = "The existing release plan contains eight exact selectors and remains inactive. Other changed release assertions remain pending separately."

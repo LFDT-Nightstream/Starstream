@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0039 (https://starstream.nightstream.dev/errors/E0039)\n\n  x `runtime` keyword required to call `runtime fn blockHeight`\n   ,-[/fixture/main.star:4:13]\n 3 | fn main() {\n 4 |     let x = blockHeight();\n   :             ^^^^^^^^^^^\n 5 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0039"
+  }
+}

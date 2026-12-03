@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Encode = { reference = { Transaction = { digest = { "$hex" = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" }, index = 7 } } } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+result = { Encoded = { transaction = { Multihash = { payload = { "$hex" = "1220000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" } } }, index = 7 } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "Encoding prepends exactly the canonical multihash tag and length to the raw digest."

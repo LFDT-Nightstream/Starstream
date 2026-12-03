@@ -1,0 +1,20 @@
+[[pattern]]
+id = "consumed-gap-advances-to-token-region"
+programs = ["cases/consumed-gap.toml"]
+pattern = '''
+<result>
+  # utxoScanAdvanced(3,
+    ListItem(# finalizedUtxoStorage(0, ("count" |-> 11)))
+    ListItem(# finalizedUtxoAbi(0, "increment"))
+    ListItem(# finalizedUtxoAbi(0, "finish"))
+    ListItem(# skippedConsumedUtxo(1))
+    ListItem(# finalizedUtxoStorage(2, ("count" |-> 31)))
+    ListItem(# finalizedUtxoAbi(2, "increment"))
+    ListItem(# finalizedUtxoAbi(2, "finish")))
+</result>
+'''
+
+[[pattern]]
+id = "invalid-utxo-getter-disables-scan"
+programs = ["cases/missing-survivor-getter.toml", "cases/extra-consumed-getter.toml"]
+pattern = '<result> # utxoScanDisabled </result>'

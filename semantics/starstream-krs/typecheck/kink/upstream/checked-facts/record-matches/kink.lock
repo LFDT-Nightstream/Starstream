@@ -1,0 +1,236 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::if_else_structural_records_unify"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"A\"},{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"B\"},{\"body\":{\"result\":{\"condition\":{\"kind\":\"parameter\",\"name\":\"c\",\"type\":\"bool\"},\"kind\":\"if\",\"no\":{\"result\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]},\"yes\":{\"result\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]}},\"statements\":[]},\"name\":\"pick\",\"parameters\":[{\"name\":\"c\",\"type\":\"bool\"},{\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},{\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}],\"result\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7cc9d40941f4e825eb448ab67c234fcc9af1b7da9816f176b0502f2cdec8990"
+
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::match_arms_structural_records_unify"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"A\"},{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"B\"},{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"pattern\":{\"kind\":\"boolean\",\"type\":\"bool\",\"value\":true}}],\"fallback\":{\"result\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"c\",\"type\":\"bool\"},\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"name\":\"pick\",\"parameters\":[{\"name\":\"c\",\"type\":\"bool\"},{\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},{\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}],\"result\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a1fb6d3e9086febc3db866b1c6713a5767405fefd310f80c5b5b6b08d0ae6df"
+
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::struct_field_order_preserved"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"name\",\"type\":\"i64\"},{\"name\":\"age\",\"type\":\"i64\"},{\"name\":\"email\",\"type\":\"i64\"}],\"kind\":\"record\",\"name\":\"User\"},{\"fields\":[{\"name\":\"z\",\"type\":\"i64\"},{\"name\":\"a\",\"type\":\"i64\"}],\"kind\":\"record\",\"name\":\"ZOrder\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"bind\",\"mutable\":false,\"name\":\"u\",\"type\":{\"record\":[{\"name\":\"name\",\"type\":\"i64\"},{\"name\":\"age\",\"type\":\"i64\"},{\"name\":\"email\",\"type\":\"i64\"}]},\"value\":{\"fields\":[{\"name\":\"name\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"}},{\"name\":\"age\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"}},{\"name\":\"email\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"3\"}}],\"kind\":\"record\",\"type\":{\"record\":[{\"name\":\"name\",\"type\":\"i64\"},{\"name\":\"age\",\"type\":\"i64\"},{\"name\":\"email\",\"type\":\"i64\"}]}}},{\"kind\":\"bind\",\"mutable\":false,\"name\":\"z\",\"type\":{\"record\":[{\"name\":\"z\",\"type\":\"i64\"},{\"name\":\"a\",\"type\":\"i64\"}]},\"value\":{\"fields\":[{\"name\":\"z\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"}},{\"name\":\"a\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"}}],\"kind\":\"record\",\"type\":{\"record\":[{\"name\":\"z\",\"type\":\"i64\"},{\"name\":\"a\",\"type\":\"i64\"}]}}}]},\"name\":\"test\",\"parameters\":[],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a5d778641837fa34f0debd2d66243a4b680b266426eca76ae558c54e821180c1"
+
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::struct_literals_and_field_access"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}],\"kind\":\"record\",\"name\":\"Point\"},{\"body\":{\"result\":{\"kind\":\"binary\",\"left\":{\"index\":0,\"kind\":\"field\",\"name\":\"x\",\"receiver\":{\"kind\":\"local\",\"name\":\"translated\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"index\":1,\"kind\":\"field\",\"name\":\"y\",\"receiver\":{\"kind\":\"local\",\"name\":\"translated\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[{\"kind\":\"bind\",\"mutable\":false,\"name\":\"translated\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]},\"value\":{\"fields\":[{\"name\":\"x\",\"value\":{\"kind\":\"binary\",\"left\":{\"index\":0,\"kind\":\"field\",\"name\":\"x\",\"receiver\":{\"kind\":\"parameter\",\"name\":\"point\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"integer\",\"type\":\"i64\"},\"type\":\"i64\"}},{\"name\":\"y\",\"value\":{\"kind\":\"binary\",\"left\":{\"index\":1,\"kind\":\"field\",\"name\":\"y\",\"receiver\":{\"kind\":\"parameter\",\"name\":\"point\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"integer\",\"type\":\"i64\"},\"type\":\"i64\"}}],\"kind\":\"record\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}}}]},\"name\":\"total\",\"parameters\":[{\"name\":\"point\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}}],\"result\":\"i64\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b952cec461c23ee86535655b09b8827ff9d80fbea45374870484d52362dad189"
+
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::match_bool_literal_exhaustive"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"pattern\":{\"kind\":\"boolean\",\"type\":\"bool\",\"value\":true}}],\"fallback\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":\"bool\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"test\",\"parameters\":[{\"name\":\"b\",\"type\":\"bool\"}],\"result\":\"i64\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2973aab97eced16a6869edbf6b7f2e0a3837c1cb14a74c4a78c1d4620de7fe4d"
+
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::match_int_literal_takes_scrutinee_type"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"u8\"},\"statements\":[]},\"pattern\":{\"kind\":\"integer\",\"type\":\"u8\",\"value\":\"1\"}}],\"fallback\":{\"result\":{\"kind\":\"integer\",\"type\":\"u8\"},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"n\",\"type\":\"u8\"},\"type\":\"u8\"},\"statements\":[]},\"name\":\"test\",\"parameters\":[{\"name\":\"n\",\"type\":\"u8\"}],\"result\":\"u8\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6d13b9fcaa221430f09db8f252c765e7ac56937c62b20ff694ec6b3e4e2aec20"
+
+[[compare.verdict]]
+implementation = "krs-checked-source-facts"
+program = "typecheck::tests::match_int_literal_with_wildcard"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"pattern\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"0\"}},{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"pattern\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"}}],\"fallback\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"n\",\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"test\",\"parameters\":[{\"name\":\"n\",\"type\":\"i64\"}],\"result\":\"i64\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b407f4e2342576af8c969b991eb9dd8659bd71674b1b858fe805f9f245aa37e5"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::if_else_structural_records_unify"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"A\"},{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"B\"},{\"body\":{\"result\":{\"condition\":{\"kind\":\"parameter\",\"name\":\"c\",\"type\":\"bool\"},\"kind\":\"if\",\"no\":{\"result\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]},\"yes\":{\"result\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]}},\"statements\":[]},\"name\":\"pick\",\"parameters\":[{\"name\":\"c\",\"type\":\"bool\"},{\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},{\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}],\"result\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7cc9d40941f4e825eb448ab67c234fcc9af1b7da9816f176b0502f2cdec8990"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::match_arms_structural_records_unify"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"A\"},{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}],\"kind\":\"record\",\"name\":\"B\"},{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"pattern\":{\"kind\":\"boolean\",\"type\":\"bool\",\"value\":true}}],\"fallback\":{\"result\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"c\",\"type\":\"bool\"},\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},\"statements\":[]},\"name\":\"pick\",\"parameters\":[{\"name\":\"c\",\"type\":\"bool\"},{\"name\":\"a\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}},{\"name\":\"b\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}],\"result\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"bool\"}]}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a1fb6d3e9086febc3db866b1c6713a5767405fefd310f80c5b5b6b08d0ae6df"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::struct_field_order_preserved"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"name\",\"type\":\"i64\"},{\"name\":\"age\",\"type\":\"i64\"},{\"name\":\"email\",\"type\":\"i64\"}],\"kind\":\"record\",\"name\":\"User\"},{\"fields\":[{\"name\":\"z\",\"type\":\"i64\"},{\"name\":\"a\",\"type\":\"i64\"}],\"kind\":\"record\",\"name\":\"ZOrder\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"bind\",\"mutable\":false,\"name\":\"u\",\"type\":{\"record\":[{\"name\":\"name\",\"type\":\"i64\"},{\"name\":\"age\",\"type\":\"i64\"},{\"name\":\"email\",\"type\":\"i64\"}]},\"value\":{\"fields\":[{\"name\":\"name\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"}},{\"name\":\"age\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"}},{\"name\":\"email\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"3\"}}],\"kind\":\"record\",\"type\":{\"record\":[{\"name\":\"name\",\"type\":\"i64\"},{\"name\":\"age\",\"type\":\"i64\"},{\"name\":\"email\",\"type\":\"i64\"}]}}},{\"kind\":\"bind\",\"mutable\":false,\"name\":\"z\",\"type\":{\"record\":[{\"name\":\"z\",\"type\":\"i64\"},{\"name\":\"a\",\"type\":\"i64\"}]},\"value\":{\"fields\":[{\"name\":\"z\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"}},{\"name\":\"a\",\"value\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"}}],\"kind\":\"record\",\"type\":{\"record\":[{\"name\":\"z\",\"type\":\"i64\"},{\"name\":\"a\",\"type\":\"i64\"}]}}}]},\"name\":\"test\",\"parameters\":[],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a5d778641837fa34f0debd2d66243a4b680b266426eca76ae558c54e821180c1"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::struct_literals_and_field_access"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}],\"kind\":\"record\",\"name\":\"Point\"},{\"body\":{\"result\":{\"kind\":\"binary\",\"left\":{\"index\":0,\"kind\":\"field\",\"name\":\"x\",\"receiver\":{\"kind\":\"local\",\"name\":\"translated\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"index\":1,\"kind\":\"field\",\"name\":\"y\",\"receiver\":{\"kind\":\"local\",\"name\":\"translated\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[{\"kind\":\"bind\",\"mutable\":false,\"name\":\"translated\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]},\"value\":{\"fields\":[{\"name\":\"x\",\"value\":{\"kind\":\"binary\",\"left\":{\"index\":0,\"kind\":\"field\",\"name\":\"x\",\"receiver\":{\"kind\":\"parameter\",\"name\":\"point\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"integer\",\"type\":\"i64\"},\"type\":\"i64\"}},{\"name\":\"y\",\"value\":{\"kind\":\"binary\",\"left\":{\"index\":1,\"kind\":\"field\",\"name\":\"y\",\"receiver\":{\"kind\":\"parameter\",\"name\":\"point\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}},\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"integer\",\"type\":\"i64\"},\"type\":\"i64\"}}],\"kind\":\"record\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}}}]},\"name\":\"total\",\"parameters\":[{\"name\":\"point\",\"type\":{\"record\":[{\"name\":\"x\",\"type\":\"i64\"},{\"name\":\"y\",\"type\":\"i64\"}]}}],\"result\":\"i64\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b952cec461c23ee86535655b09b8827ff9d80fbea45374870484d52362dad189"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::match_bool_literal_exhaustive"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"pattern\":{\"kind\":\"boolean\",\"type\":\"bool\",\"value\":true}}],\"fallback\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":\"bool\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"test\",\"parameters\":[{\"name\":\"b\",\"type\":\"bool\"}],\"result\":\"i64\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2973aab97eced16a6869edbf6b7f2e0a3837c1cb14a74c4a78c1d4620de7fe4d"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::match_int_literal_takes_scrutinee_type"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"u8\"},\"statements\":[]},\"pattern\":{\"kind\":\"integer\",\"type\":\"u8\",\"value\":\"1\"}}],\"fallback\":{\"result\":{\"kind\":\"integer\",\"type\":\"u8\"},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"n\",\"type\":\"u8\"},\"type\":\"u8\"},\"statements\":[]},\"name\":\"test\",\"parameters\":[{\"name\":\"n\",\"type\":\"u8\"}],\"result\":\"u8\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6d13b9fcaa221430f09db8f252c765e7ac56937c62b20ff694ec6b3e4e2aec20"
+
+[[compare.verdict]]
+implementation = "native-checked-source-facts"
+program = "typecheck::tests::match_int_literal_with_wildcard"
+view = "checked-source-facts"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"body\":{\"result\":{\"arms\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"pattern\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"0\"}},{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"pattern\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"}}],\"fallback\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"match\",\"subject\":{\"kind\":\"parameter\",\"name\":\"n\",\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"test\",\"parameters\":[{\"name\":\"n\",\"type\":\"i64\"}],\"result\":\"i64\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b407f4e2342576af8c969b991eb9dd8659bd71674b1b858fe805f9f245aa37e5"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::if_else_structural_records_unify"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::match_arms_structural_records_unify"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::struct_field_order_preserved"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::struct_literals_and_field_access"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::match_bool_literal_exhaustive"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::match_int_literal_takes_scrutinee_type"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+[[compare.check]]
+check = "upstream-checked-source-facts"
+program = "typecheck::tests::match_int_literal_with_wildcard"
+verdict = "holds"
+classes = [["krs-checked-source-facts", "native-checked-source-facts"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-checked-source-facts"
+view = "checked-source-facts"
+required = false
+compared = 7
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-checked-source-facts"
+view = "checked-source-facts"
+required = false
+compared = 7
+agreeing = 0

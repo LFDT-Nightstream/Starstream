@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "test_token_getter_finalizes_attached_token.json" }
+
+[provenance]
+found_by = "Pinned Quint output-state trace for test_token_getter_finalizes_attached_token"
+reason = "The output cursor advances when the declared output agrees with the live owner."

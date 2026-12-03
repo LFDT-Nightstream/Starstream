@@ -1,0 +1,43 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "name": "inspect",
+          "parameters": [{"Parameter": {"name": "input", "slot": 0, "ty": "U64"}}],
+          "result": "Bool",
+          "body": {
+            "Tail": {
+              "value": {
+                "Call": {
+                  "callee": {
+                    "Host": {
+                      "function": {
+                        "Wit": {
+                          "namespace": "test",
+                          "package": "host",
+                          "interface": "callbacks",
+                          "name": "inspect"
+                        }
+                      }
+                    }
+                  },
+                  "arguments": [{
+                    "Binary": {
+                      "op": "Add",
+                      "ty": "U64",
+                      "left": {"Argument": {"slot": 0, "ty": "U64"}},
+                      "right": {"Integer": {"value": 1, "ty": "U64"}}
+                    }
+                  }],
+                  "result": "Bool",
+                  "origin": "Unlocated"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

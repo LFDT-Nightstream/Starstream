@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found '2' expected digit\n         ,-[/fixture/main.star:1:29]\n       1 | script fn main() -> i64 { 0b2 }\n         :                             |\n         :                             `-- found '2'\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

@@ -1,0 +1,34 @@
+[[pattern]]
+id = "same-instance-handler-returns-before-raiser-resumes"
+programs = ["cases/same-instance-effect-reentry.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  ListItem(# guestEnter(Owner:Receiver, # declared("same-instance-effect.star", # declCoordinator, "main"), .List))
+  ListItem(# guestOpenEffectScope(Owner:Receiver, ListItem(# effectOfAbi("foo", "hello"))))
+  ListItem(# guestRaiseEffect(Owner:Receiver, # effectOfAbi("foo", "hello"), .List))
+  ListItem(# guestEnterEffect(Owner:Receiver, # effectOfAbi("foo", "hello"), .List))
+  ListItem(# guestReturnEffect(Owner:Receiver, # effectOfAbi("foo", "hello"), unitType, unitValue))
+  ListItem(# guestResumeEffect(Owner:Receiver, # effectOfAbi("foo", "hello"), unitType, unitValue))
+  ListItem(# guestCloseEffectScope(Owner:Receiver))
+  ListItem(# guestReturn(Owner:Receiver, unitType, unitValue))
+</instanceEvents>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "popped-scope-cannot-handle-a-later-raise"
+programs = ["cases/popped-effect-rejects.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  ListItem(# guestEnter(Owner:Receiver, # declared("popped-effect.star", # declCoordinator, "main"), .List))
+  ListItem(# guestOpenEffectScope(Owner:Receiver, ListItem(# effectOfAbi("foo", "hello"))))
+  ListItem(# guestCloseEffectScope(Owner:Receiver))
+  ListItem(# guestRaiseEffect(Owner:Receiver, # effectOfAbi("foo", "hello"), .List))
+  ListItem(# guestTrap(Owner:Receiver, "unhandled-effect"))
+</instanceEvents>
+<guestOutcome> # guestTrapped("unhandled-effect") </guestOutcome>
+'''

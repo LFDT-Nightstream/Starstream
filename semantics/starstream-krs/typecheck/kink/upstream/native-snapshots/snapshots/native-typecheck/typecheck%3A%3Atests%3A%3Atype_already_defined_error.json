@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0012 (https://starstream.nightstream.dev/errors/E0012)\n\n  x type `Point` is already defined in this module\n   ,-[test.star:1:8]\n 1 | struct Point {\n   :        ^^|^^\n   :          `-- previously defined here\n 2 |     x: i64,\n   `----\n   ,-[test.star:5:8]\n 4 | \n 5 | struct Point {\n   :        ^^^^^\n 6 |     x: i64,\n   `----"
+  },
+  "end": "final"
+}

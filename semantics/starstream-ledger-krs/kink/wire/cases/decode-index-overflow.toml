@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Decode = { transaction = "Null", index = 4294967296 } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Refused = { reason = "invalid-output-index" } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "An encoded index larger than u32::MAX cannot address a decoded output."

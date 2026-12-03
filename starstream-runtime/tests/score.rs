@@ -272,6 +272,7 @@ async fn assert_call_method(
         starstream,
         events,
         outputs,
+        ..
     } = store.into_data();
     assert!(outputs.is_empty());
     assert_eq!(events, expected_events);
@@ -630,6 +631,7 @@ async fn load() -> wasmtime::Result<()> {
         starstream,
         events,
         outputs,
+        ..
     } = store.into_data();
     assert!(outputs.is_empty());
     assert!(table.is_empty());

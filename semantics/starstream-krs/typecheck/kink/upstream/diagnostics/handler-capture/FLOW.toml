@@ -1,0 +1,148 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "capture-write-wrong-type"
+text = "compile"
+inputs = { entry_path = "capture-write-wrong-type.star", source = { "$file" = "fixtures/capture-write-wrong-type.star" } }
+
+[[program]]
+id = "capture-write-unbound-rhs"
+text = "compile"
+inputs = { entry_path = "capture-write-unbound-rhs.star", source = { "$file" = "fixtures/capture-write-unbound-rhs.star" } }
+
+[[program]]
+id = "capture-write-later-error"
+text = "compile"
+inputs = { entry_path = "capture-write-later-error.star", source = { "$file" = "fixtures/capture-write-later-error.star" } }
+
+[[program]]
+id = "capture-public-with-private-rhs"
+text = "compile"
+inputs = { entry_path = "capture-public-with-private-rhs.star", source = { "$file" = "fixtures/capture-public-with-private-rhs.star" } }
+
+[[program]]
+id = "immutable-outer-write"
+text = "compile"
+inputs = { entry_path = "immutable-outer-write.star", source = { "$file" = "fixtures/immutable-outer-write.star" } }
+
+[[program]]
+id = "handler-name-after"
+text = "compile"
+inputs = { entry_path = "handler-name-after.star", source = { "$file" = "fixtures/handler-name-after.star" } }
+
+[[program]]
+id = "subject-name-in-handler"
+text = "compile"
+inputs = { entry_path = "subject-name-in-handler.star", source = { "$file" = "fixtures/subject-name-in-handler.star" } }
+
+[[program]]
+id = "local-shadow"
+text = "compile"
+inputs = { entry_path = "local-shadow.star", source = { "$file" = "fixtures/local-shadow.star" } }
+
+[[program]]
+id = "parameter-shadow"
+text = "compile"
+inputs = { entry_path = "parameter-shadow.star", source = { "$file" = "fixtures/parameter-shadow.star" } }
+
+[[program]]
+id = "assignment-unknown-name"
+text = "compile"
+inputs = { entry_path = "assignment-unknown-name.star", source = { "$file" = "fixtures/assignment-unknown-name.star" } }
+
+[[program]]
+id = "handler-outer-read"
+text = "compile"
+inputs = { entry_path = "handler-outer-read.star", source = { "$file" = "fixtures/handler-outer-read.star" } }
+
+[[program]]
+id = "read-after-subject-mutation"
+text = "compile"
+inputs = { entry_path = "read-after-subject-mutation.star", source = { "$file" = "fixtures/read-after-subject-mutation.star" } }
+
+[[program]]
+id = "capture-public-read-warning"
+text = "compile"
+inputs = { entry_path = "capture-public-read-warning.star", source = { "$file" = "fixtures/capture-public-read-warning.star" } }
+
+[[program]]
+id = "nested-captures"
+text = "compile"
+inputs = { entry_path = "nested-captures.star", source = { "$file" = "fixtures/nested-captures.star" } }
+
+[[program]]
+id = "tuple-pattern-capture"
+text = "compile"
+inputs = { entry_path = "tuple-pattern-capture.star", source = { "$file" = "fixtures/tuple-pattern-capture.star" } }
+
+[[program]]
+id = "narrowed-receiver-capture"
+text = "compile"
+inputs = { entry_path = "narrowed-receiver-capture.star", source = { "$file" = "fixtures/narrowed-receiver-capture.star" } }
+
+[[projection]]
+name = "capture-static-diagnostic"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["capture-write-wrong-type","capture-write-unbound-rhs","capture-write-later-error","capture-public-with-private-rhs","immutable-outer-write","handler-name-after","subject-name-in-handler"]
+
+[[projection]]
+name = "capture-shadowing-control"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["local-shadow","parameter-shadow"]
+
+[[projection]]
+name = "capture-publication-boundary"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["assignment-unknown-name","read-after-subject-mutation","capture-public-read-warning","nested-captures","narrowed-receiver-capture"]
+
+[[projection]]
+name = "capture-immutable-publication"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["handler-outer-read","tuple-pattern-capture"]
+
+[[implementation]]
+name = "krs-handler-checker"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "capture-static-diagnostic", required = false }, { projection = "capture-shadowing-control", required = false }, { projection = "capture-publication-boundary", required = false }, { projection = "capture-immutable-publication", required = false }]
+
+[[implementation]]
+name = "pinned-native-handler-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "capture-static-diagnostic", required = false }, { projection = "capture-shadowing-control", required = false }, { projection = "capture-publication-boundary", required = false }, { projection = "capture-immutable-publication", required = false }]
+
+[[check]]
+name = "capture-static-diagnostic"
+projection = "capture-static-diagnostic"
+subjects = ["krs-handler-checker", "pinned-native-handler-checker"]
+
+[[check]]
+name = "capture-shadowing-control"
+projection = "capture-shadowing-control"
+subjects = ["krs-handler-checker", "pinned-native-handler-checker"]
+
+[[check]]
+name = "capture-publication-boundary"
+projection = "capture-publication-boundary"
+subjects = ["krs-handler-checker", "pinned-native-handler-checker"]
+required = false
+reason = "The native source checker accepts these capture forms. KRS explicitly defers mutable and unsupported captures."
+
+[[check]]
+name = "capture-immutable-publication"
+projection = "capture-immutable-publication"
+subjects = ["krs-handler-checker", "pinned-native-handler-checker"]

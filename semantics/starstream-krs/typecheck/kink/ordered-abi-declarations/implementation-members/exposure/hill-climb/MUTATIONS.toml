@@ -1,0 +1,39 @@
+[[mutation]]
+id = "yield-accepts-unimplemented-declaration"
+misunderstanding = "Resolving a visible ABI is sufficient to yield it regardless of the implemented declaration identities."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--utxo--implemented_yield_operand"
+find = "requires Abi:DeclarationId in Implemented:Set"
+replace = "requires true"
+
+[[mutation]]
+id = "yield-reverses-source-order"
+misunderstanding = "Yield only needs the set of resolved ABIs, so the operand order can be reversed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--utxo--implemented_yield_operand"
+find = "ListItem(Abi:DeclarationId) Rest:List"
+replace = "Rest:List ListItem(Abi:DeclarationId)"
+
+[[mutation]]
+id = "implementation-drops-declaration-method-order"
+misunderstanding = "Once the implementation conforms, the declared order can be discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--utxo--all_methods"
+find = "Methods:List , MethodOrder:List ))"
+replace = "Methods:List , .List ))"
+
+[[mutation]]
+id = "empty-abi-has-no-declaration"
+misunderstanding = "An empty ABI contributes no declaration to the checked scope."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--register_empty_abi"
+find = "registerAbiResult ( identifierText ( Name:SourceIdentifier ) , Module:String , # checkedAbiSignatures ( .List ) , Types:Map , Scope:Map , Names:List , Issues:List )"
+replace = "# registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List )"

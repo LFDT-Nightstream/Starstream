@@ -1,0 +1,84 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "closed-result-argument"
+text = "fn probe(x: Result<i64, bool>) { x; }"
+
+[[program]]
+id = "closed-result-binding"
+text = "fn probe(x: Result<i64, bool>) { let y: Result<i64, bool> = x; y; }"
+
+[[program]]
+id = "nested-result-option-argument"
+text = "fn probe(x: Result<Option<i64>, Result<bool, i64>>) { x; }"
+
+[[program]]
+id = "trailing-result-argument"
+text = "fn probe(x: Result<i64, bool,>) { x; }"
+
+[[program]]
+id = "bare-result"
+text = "fn probe(x: Result) {}"
+
+[[program]]
+id = "empty-result"
+text = "fn probe(x: Result<>) {}"
+
+[[program]]
+id = "short-result"
+text = "fn probe(x: Result<i64>) {}"
+
+[[program]]
+id = "long-result"
+text = "fn probe(x: Result<i64, bool, i64>) {}"
+
+[[program]]
+id = "argument-before-arity"
+text = "fn probe(x: Result<Missing>) {}"
+
+[[program]]
+id = "closed-option-argument"
+text = "fn probe(x: Option<i64>) { x; }"
+
+[[program]]
+id = "short-option"
+text = "fn probe(x: Option<>) {}"
+
+[[program]]
+id = "long-option"
+text = "fn probe(x: Option<i64, bool>) {}"
+
+[[program]]
+id = "option-argument-before-arity"
+text = "fn probe(x: Option<Missing, i64>) {}"
+
+[[program]]
+id = "closed-option-pattern"
+text = "fn read(x: Option<i64>) -> i64 { match x { Option::Some(value) => { value }, Option::None => { 0 }, } }"
+
+[[program]]
+id = "bare-option-is-not-a-value"
+text = "fn probe() { let x = Option; }"
+
+[[program]]
+id = "bare-result-is-not-a-value"
+text = "fn probe() { let x = Result; }"
+
+[[program]]
+id = "typecheck::tests::option_missing_generic_args_error"
+text = "fn test() {\n    let x: Option = Option::Some(42);\n}\n"
+
+[[program]]
+id = "typecheck::tests::option_wrong_arity"
+text = "fn test() {\n    let x: Option<i64, bool> = Option::Some(42);\n}\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

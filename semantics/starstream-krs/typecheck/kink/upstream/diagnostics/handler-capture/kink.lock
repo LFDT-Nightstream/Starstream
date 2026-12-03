@@ -1,0 +1,1472 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-write-wrong-type.star\",\"code\":\"E0003\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-write-unbound-rhs.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-later-error"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-write-later-error.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-later-error"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-later-error"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-later-error"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-public-with-private-rhs.star\",\"code\":\"E0045\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "immutable-outer-write"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"immutable-outer-write.star\",\"code\":\"E0004\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "immutable-outer-write"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "immutable-outer-write"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "immutable-outer-write"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-name-after"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"handler-name-after.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-name-after"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-name-after"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-name-after"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"subject-name-in-handler.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "local-shadow"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "local-shadow"
+view = "capture-shadowing-control"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "local-shadow"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "local-shadow"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "parameter-shadow"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "parameter-shadow"
+view = "capture-shadowing-control"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "parameter-shadow"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "parameter-shadow"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-outer-read"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-outer-read"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-outer-read"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-outer-read"
+view = "capture-immutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[{\"kind\":\"warning\",\"module\":\"capture-public-read-warning.star\",\"code\":\"W0001\"}],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "nested-captures"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "nested-captures"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "nested-captures"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "nested-captures"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-immutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-write-wrong-type.star\",\"code\":\"E0003\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-write-unbound-rhs.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-later-error"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-write-later-error.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-later-error"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-later-error"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-later-error"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"capture-public-with-private-rhs.star\",\"code\":\"E0045\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "immutable-outer-write"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"immutable-outer-write.star\",\"code\":\"E0004\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "immutable-outer-write"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "immutable-outer-write"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "immutable-outer-write"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-name-after"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"handler-name-after.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-name-after"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-name-after"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-name-after"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-static-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"diagnostics\":[{\"kind\":\"error\",\"module\":\"subject-name-in-handler.star\",\"code\":\"E0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "local-shadow"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "local-shadow"
+view = "capture-shadowing-control"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "local-shadow"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "local-shadow"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "parameter-shadow"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "parameter-shadow"
+view = "capture-shadowing-control"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "parameter-shadow"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "parameter-shadow"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-outer-read"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-outer-read"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-outer-read"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-outer-read"
+view = "capture-immutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[{\"kind\":\"warning\",\"module\":\"capture-public-read-warning.star\",\"code\":\"W0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "nested-captures"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "nested-captures"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "nested-captures"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "nested-captures"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-immutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-static-diagnostic"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-shadowing-control"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-publication-boundary"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "capture-write-wrong-type"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "capture-write-unbound-rhs"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "capture-write-later-error"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "capture-public-with-private-rhs"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "immutable-outer-write"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "handler-name-after"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-static-diagnostic"
+program = "subject-name-in-handler"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-shadowing-control"
+program = "local-shadow"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-shadowing-control"
+program = "parameter-shadow"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-publication-boundary"
+program = "assignment-unknown-name"
+verdict = "does-not-hold"
+classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-immutable-publication"
+program = "handler-outer-read"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-publication-boundary"
+program = "read-after-subject-mutation"
+verdict = "does-not-hold"
+classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-publication-boundary"
+program = "capture-public-read-warning"
+verdict = "does-not-hold"
+classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-publication-boundary"
+program = "nested-captures"
+verdict = "does-not-hold"
+classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-immutable-publication"
+program = "tuple-pattern-capture"
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
+
+[[compare.check]]
+check = "capture-publication-boundary"
+program = "narrowed-receiver-capture"
+verdict = "does-not-hold"
+classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-handler-checker"
+view = "capture-static-diagnostic"
+required = false
+compared = 7
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-handler-checker"
+view = "capture-shadowing-control"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-handler-checker"
+view = "capture-publication-boundary"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-handler-checker"
+view = "capture-immutable-publication"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-handler-checker"
+view = "capture-static-diagnostic"
+required = false
+compared = 7
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-handler-checker"
+view = "capture-shadowing-control"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-handler-checker"
+view = "capture-publication-boundary"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-handler-checker"
+view = "capture-immutable-publication"
+required = false
+compared = 2
+agreeing = 0

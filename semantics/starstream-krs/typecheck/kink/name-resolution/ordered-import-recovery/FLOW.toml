@@ -1,0 +1,74 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "wit-missing-first"
+text = "compile"
+inputs = { workspace = true, entry_path = "wit-missing-first.star", source = { "$file" = "fixtures/mixed/wit-missing-first.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/mixed/provider.star" }] }
+
+[[program]]
+id = "path-missing-first"
+text = "compile"
+inputs = { workspace = true, entry_path = "path-missing-first.star", source = { "$file" = "fixtures/mixed/path-missing-first.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/mixed/provider.star" }] }
+
+[[program]]
+id = "wit-type-first"
+text = "compile"
+inputs = { workspace = true, entry_path = "wit-type-first.star", source = { "$file" = "fixtures/mixed/wit-type-first.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/mixed/provider.star" }] }
+
+[[program]]
+id = "path-type-first"
+text = "compile"
+inputs = { workspace = true, entry_path = "path-type-first.star", source = { "$file" = "fixtures/mixed/path-type-first.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/mixed/provider.star" }] }
+
+[[program]]
+id = "mixed-valid"
+text = "compile"
+inputs = { workspace = true, entry_path = "mixed-valid.star", source = { "$file" = "fixtures/mixed/mixed-valid.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/mixed/provider.star" }] }
+
+[[program]]
+id = "declaration-sibling"
+text = "compile"
+inputs = { workspace = true, entry_path = "declaration-sibling.star", source = { "$file" = "fixtures/declarations/sibling/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "fixtures/declarations/sibling/helper.star" }] }
+
+[[program]]
+id = "declaration-ordered"
+text = "compile"
+inputs = { workspace = true, entry_path = "declaration-ordered.star", source = { "$file" = "fixtures/declarations/ordered/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "fixtures/declarations/ordered/helper.star" }] }
+
+[[program]]
+id = "declaration-no-reexport"
+text = "compile"
+inputs = { workspace = true, entry_path = "declaration-no-reexport.star", source = { "$file" = "fixtures/declarations/no-reexport/main.star" }, fixture_paths = ["helper.star","provider.star"], fixture_sources = [{ "$file" = "fixtures/declarations/no-reexport/helper.star" }, { "$file" = "fixtures/declarations/no-reexport/provider.star" }] }
+
+[[program]]
+id = "declaration-cross-kind"
+text = "compile"
+inputs = { workspace = true, entry_path = "declaration-cross-kind.star", source = { "$file" = "fixtures/declarations/callable-before-abi-error.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "ordered-import-and-declaration-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-ordered-registration"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-import-and-declaration-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-ordered-registration"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-import-and-declaration-diagnostics", required = false }]
+
+[[check]]
+name = "ordered-registration-diagnostics"
+projection = "ordered-import-and-declaration-diagnostics"
+subjects = ["krs-ordered-registration", "pinned-native-ordered-registration"]

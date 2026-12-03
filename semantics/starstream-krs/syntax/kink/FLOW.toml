@@ -1,0 +1,188 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../.."
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/if_expression.star"
+file = "starstream-to-wasm/tests/inputs/if_expression.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+file = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/add.star"
+file = "starstream-to-wasm/tests/inputs/add.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/cases/unsigned-return.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/unsigned-return.star"
+
+# Integer annotations and operator syntax
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i8.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i8.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i16.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i16.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i32.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i32.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i64.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/cases/add-overflow.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/add-overflow.star"
+
+# Radix tokens, assignment, binding patterns, and control flow
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/lowercase-radix.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/lowercase-radix.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/radix-signed-binding.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/radix-signed-binding.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/destructures-irrefutable-tuple.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/destructures-irrefutable-tuple.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/let-else-runs-only-when-pattern-does-not-match.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/unit-pattern-matches.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/unit-pattern-matches.star"
+
+# These programs parse before the checker rejects their literals.
+[[program]]
+id = "semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/annotated-script-binding-overflow.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/diagnostics/radix-signed-return-overflow.star"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/radix-signed-return-overflow.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/diagnostics/unsigned-negation.star"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-negation.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/diagnostics/unsigned-literal-out-of-range.star"
+file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-literal-out-of-range.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/invalid/missing-condition-parens.star"
+file = "semantics/starstream-krs/syntax/kink/fixtures/invalid/missing-condition-parens.star"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+file = "starstream-to-wasm/tests/inputs/utxo_storage.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/two-yielding-constructors.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/programs/source-utxo-continuation.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/yield.star"
+file = "starstream-to-wasm/tests/inputs/yield.star"
+
+[[program]]
+id = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+file = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
+
+[[program]]
+id = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
+file = "semantics/starstream-krs/interpret/kink/fixtures/resources/abi-then-plain-yield.star"
+
+[[program]]
+id = "module-contract-and-relative-import"
+file = "semantics/starstream-krs/syntax/kink/fixtures/modules/entry.star"
+
+[[program]]
+id = "runtime-cardano-context"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/runtime-cardano-context.star"
+
+[[program]]
+id = "upstream-blockheight"
+file = "starstream-to-wasm/tests/inputs/blockheight.star"
+
+[[program]]
+id = "sdk/compile-failure"
+text = "script fn"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["semantics/starstream-krs/kink/invalid/missing-condition-parens.star", "sdk/compile-failure"] }
+
+[[projection]]
+name = "parse-rejection"
+kind = "accepts"
+domain = { include = ["semantics/starstream-krs/kink/invalid/missing-condition-parens.star", "sdk/compile-failure"] }
+
+[[implementation]]
+name = "native-starstream-parser"
+command = ["../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }, { projection = "parse-rejection", required = true }]

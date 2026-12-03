@@ -1,0 +1,158 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "formal-duplicate-names"
+text = "fn repeated(x: i64, x: bool) {}"
+
+[[program]]
+id = "formal-reused-private-trailing-comma"
+text = "fn identity(value: i64,) -> i64 { value }"
+
+[[program]]
+id = "mixed-formals-with-trailing-public-fz-a575bed8"
+text = "script fn layout(first: i64, pub middle: bool, last: i64, pub priority: i64,) -> i64 { 3--1 }"
+
+[[program]]
+id = "invalid-formal-comma-only"
+text = "fn malformed(,) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-leading-comma"
+text = "fn malformed(,x: i64) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-repeated-comma"
+text = "fn malformed(x: i64,,) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-missing-comma"
+text = "fn malformed(x: i64 y: bool) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-missing-colon"
+text = "fn malformed(x i64) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-missing-type"
+text = "fn malformed(x:) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-bare-public"
+text = "script fn malformed(x: i64, pub) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-repeated-public"
+text = "script fn malformed(pub pub x: i64) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-formal-public-repeated-comma"
+text = "script fn malformed(x: i64, pub y: bool,,) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "comment-boundary-doc-block"
+text = "/// First line\n/// Second line\nfn documented(x: i64) {}\n"
+
+[[program]]
+id = "comment-boundary-block-and-line"
+text = "/* declaration */\nfn documented(x: i64) {} // trailing comment"
+
+[[program]]
+id = "comment-boundary-first-block-close"
+text = "fn before() {} /* outer /* inner */ fn after() {}"
+
+[[program]]
+id = "comment-boundary-markers-in-string"
+text = 'test "// line /* block */ /// doc" {}'
+
+[[program]]
+id = "invalid-comment-unclosed-block"
+text = "fn unfinished() {} /* unclosed"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-comment-nested-block"
+text = "fn nested() {} /* outer /* inner */ trailing */"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "different-formal-comment-only-block"
+text = "fn documented(/* no arguments */) {}"
+
+[[program]]
+id = "different-formal-comment-only-line"
+text = "fn documented(// no arguments\n) {}"
+
+[[program]]
+id = "different-formal-comment-before-name"
+text = "fn documented(/* name */ x: i64) {}"
+
+[[program]]
+id = "different-formal-comment-before-colon"
+text = "fn documented(x/* colon */: i64) {}"
+
+[[program]]
+id = "different-formal-comment-before-type"
+text = "fn documented(x:/* type */ i64) {}"
+
+[[program]]
+id = "different-formal-comment-before-comma"
+text = "fn documented(x: i64/* comma */, y: bool) {}"
+
+[[program]]
+id = "different-formal-comment-after-comma"
+text = "fn documented(x: i64,/* next */ y: bool) {}"
+
+[[program]]
+id = "different-formal-comment-before-close"
+text = "fn documented(x: i64/* close */) {}"
+
+[[program]]
+id = "different-formal-comment-after-trailing-comma"
+text = "fn documented(x: i64,/* trailing */) {}"
+
+[[program]]
+id = "different-formal-comment-after-public"
+text = "script fn documented(pub/* name */ x: i64) {}"
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+domain = { exclude = ["different-formal-comment-*"] }
+
+[[projection]]
+name = "formal-comment-placement"
+kind = "accepts"
+domain = ["different-formal-comment-*"]
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = ["formal-*", "comment-boundary-*", "mixed-formals-with-trailing-public-fz-a575bed8"]
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [
+  { projection = "acceptance", required = true },
+  { projection = "formal-comment-placement", required = false },
+]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

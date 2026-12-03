@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0048 (https://starstream.nightstream.dev/errors/E0048)\n\n  x ABI `Required` has no method named `expected`\n    ,-[/fixture/storage-scope-after-failed-conformance.star:10:10]\n  9 | \n 10 |     impl Required { }\n    :          ^^^^^^^^\n 11 | }\n    `----",
+  "refused": {
+    "end": "crate::module_graph::reject",
+    "reason": "abi-method-not-found"
+  }
+}

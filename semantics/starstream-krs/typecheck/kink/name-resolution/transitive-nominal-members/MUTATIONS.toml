@@ -1,0 +1,19 @@
+[[mutation]]
+id = "publication-drops-dependency-members"
+misunderstanding = "A module only needs member metadata for declarations it owns."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--module_exports"
+find = "extendNominalMembers ( Scope:Map , resourceCallables"
+replace = "extendNominalMembers ( .Map , resourceCallables"
+
+[[mutation]]
+id = "named-import-drops-dependency-members"
+misunderstanding = "A named import only needs the selected lexical bindings."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--link--named_exports"
+find = "extendNominalMembers ( Bindings:Map , Scope:Map )"
+replace = "Scope:Map"

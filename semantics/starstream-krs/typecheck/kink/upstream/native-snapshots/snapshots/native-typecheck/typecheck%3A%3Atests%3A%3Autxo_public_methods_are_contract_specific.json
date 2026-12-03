@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Utxo: Foo => \n  T-Fn: new => ()\n    T-Expr: {new: fn() -> ()} ⊢ yield(); ⇒ ()\n  T-Fn: value => i64\n    T-ReturnTail: 1 => i64\n      T-Int: {new: fn() -> (), value: fn() -> i64} ⊢ 1 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t3}\n\nT-Utxo: Bar => \n  T-Fn: new => ()\n    T-Expr: {new: fn() -> ()} ⊢ yield(); ⇒ ()\n  T-Fn: value => bool\n    T-ReturnTail: true => bool\n      T-Bool: {new: fn() -> (), value: fn() -> bool} ⊢ true ⇒ bool\n      Unify-Const: bool ~ bool => {}\n\nT-Fn: number => i64\n  T-ReturnTail: Foo::new().value() => i64\n    T-Call: {number: fn() -> i64} ⊢ Foo::new().value() ⇒ i64\n      T-FieldAccess: {number: fn() -> i64} ⊢ Foo::new().value ⇒ fn() -> i64\n        T-Call: {number: fn() -> i64} ⊢ Foo::new() ⇒ Foo\n          T-Var: {number: fn() -> i64} ⊢ Foo::new ⇒ fn() -> Foo\n    Unify-Const: i64 ~ i64 => {}\n\nT-Fn: boolean => bool\n  T-ReturnTail: Bar::new().value() => bool\n    T-Call: {boolean: fn() -> bool, number: fn() -> i64} ⊢ Bar::new().value() ⇒ bool\n      T-FieldAccess: {boolean: fn() -> bool, number: fn() -> i64} ⊢ Bar::new().value ⇒ fn() -> bool\n        T-Call: {boolean: fn() -> bool, number: fn() -> i64} ⊢ Bar::new() ⇒ Bar\n          T-Var: {boolean: fn() -> bool, number: fn() -> i64} ⊢ Bar::new ⇒ fn() -> Bar\n    Unify-Const: bool ~ bool => {}"
+  },
+  "end": "final"
+}

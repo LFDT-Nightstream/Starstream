@@ -1,0 +1,37 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/consumed-gap.toml"
+
+[[projection]]
+name = "utxo-allocation-finalization-suffix"
+kind = "end"
+compare = ["observations"]
+
+[[implementation]]
+name = "krs-guest-to-transaction-interleaver"
+command = ["bun", "observe.ts", "guest"]
+given = "inputs"
+time_ms = 120000
+omits = [
+  "guest", "outcome", "reason", "guest_outcome", "hydrated_inputs", "invocations", "host_replies",
+  "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "utxo-allocation-finalization-suffix", required = false }]
+
+[[implementation]]
+name = "pinned-native-utxo-finalization-suffix"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = [
+  "guest", "outcome", "reason", "guest_outcome", "hydrated_inputs", "invocations", "host_replies",
+  "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "utxo-allocation-finalization-suffix", required = false }]
+
+[[check]]
+name = "transaction-interleaver-finalizes-allocation-slots"
+projection = "utxo-allocation-finalization-suffix"
+subjects = ["krs-guest-to-transaction-interleaver", "pinned-native-utxo-finalization-suffix"]
+required = true

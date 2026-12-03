@@ -1,0 +1,55 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "variant/accepts-named-and-unit"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/match-named-variant.star" } }
+
+[[program]]
+id = "variant/missing-unit-arm"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/missing-unit-arm.star" } }
+
+[[program]]
+id = "variant/missing-named-field"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/missing-named-field.star" } }
+
+[[program]]
+id = "variant/unknown-named-field"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/unknown-named-field.star" } }
+
+[[program]]
+id = "variant/arm-binding-does-not-leak"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/named-variants/sibling-arm-binding.star" } }
+
+[[projection]]
+name = "diagnostic-family"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-typechecker"
+command = ["bun", "../parity/observe.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[implementation]]
+name = "native-typechecker"
+command = ["bun", "../parity/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[check]]
+name = "named-variant-diagnostic-family"
+projection = "diagnostic-family"
+subjects = ["krs-typechecker", "native-typechecker"]

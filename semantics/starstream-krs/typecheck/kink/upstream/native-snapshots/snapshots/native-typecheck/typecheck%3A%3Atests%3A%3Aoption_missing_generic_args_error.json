@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0042 (https://starstream.nightstream.dev/errors/E0042)\n\n  x type `Option` expects 1 generic argument but 0 were provided\n   ,-[test.star:2:12]\n 1 | fn test() {\n 2 |     let x: Option = Option::Some(42);\n   :            ^^^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

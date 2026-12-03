@@ -1,0 +1,37 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "starstream-ledger/http#score-live-getter-and-lineage"
+text = "run-test"
+# fixture_arguments commits the exact native snapshot and submission input bytes.
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [252,181,73,194,198,0,152,233,173,16,89,226,192,125,0,228,179,162,123,225,29,201,174,137,157,201,241,95,79,206,65,19] }
+
+[[projection]]
+name = "score-http-live-getter-and-lineage"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-score-http"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-http-live-getter-and-lineage", required = false }]
+
+[[implementation]]
+name = "krs-score-http"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-http-live-getter-and-lineage", required = false }]
+
+[[check]]
+name = "score-http-exact-submission-and-live-getter"
+projection = "score-http-live-getter-and-lineage"
+subjects = ["native-score-http", "krs-score-http"]

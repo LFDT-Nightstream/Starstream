@@ -1,0 +1,23 @@
+[[pattern]]
+id = "structural-return-preserves-builtin-and-user-representations"
+programs = ["generated/nested-cross-representation.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("nested-cross-representation.star", # typedProgram(
+      _:List
+      ListItem(# typedScript("convert",
+        ListItem(# typedValueParameter("input", 0, # recordShape(
+          ListItem(# recordField("contents", tupleType(
+            memberType(# enumShape(# optionRepresentation, OptionCases:List),
+            memberType(# enumShape(# resultRepresentation, ResultCases:List), noMemberTypes)))))))),
+        # checkedRecordResult(ListItem(# recordField("contents", tupleType(
+          memberType(# enumShape(# variantRepresentation, OptionCases:List),
+          memberType(# enumShape(# variantRepresentation, ResultCases:List), noMemberTypes)))))),
+        _:TypedBody))
+    ), _:Map)),
+    ListItem("nested-cross-representation.star")
+  )
+</typedModuleGraph>
+'''

@@ -1,0 +1,15 @@
+[[pattern]]
+id = "later-storage-is-unbound"
+programs = ["storage-reference-before-declaration"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+'''
+
+[[pattern]]
+id = "checked-storage-identity-gap"
+programs = ["repeated-field-spelling"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "duplicate-storage-field" </reason>
+'''

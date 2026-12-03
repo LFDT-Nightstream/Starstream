@@ -1,0 +1,28 @@
+[package]
+name = "starstream-typecheck"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+starstream-syntax = { path = "../syntax" }
+starstream-typed-ast = { path = "../typed-ast" }
+
+[package.metadata.krs]
+k-namespace = "STARSTREAM-TYPECHECK"
+allow-raw-k = true
+
+[package.metadata.krs.definitions.analysis]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+
+[package.metadata.krs.definitions.main]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["typecheck_mode=run"]
+
+[package.metadata.krs.definitions.graph]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["typecheck_mode=graph"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(typecheck_mode, values("run", "graph"))'] }

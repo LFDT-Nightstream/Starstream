@@ -1,0 +1,32 @@
+{
+  "Prepare": {
+    "inputs": [
+      {
+        "Input": {
+          "reference": {
+            "Genesis": {
+              "index": 1
+            }
+          },
+          "contract": {
+            "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+          },
+          "instance": "counter"
+        }
+      },
+      {
+        "Input": {
+          "reference": {
+            "Genesis": {
+              "index": 0
+            }
+          },
+          "contract": {
+            "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+          },
+          "instance": "counter"
+        }
+      }
+    ]
+  }
+}

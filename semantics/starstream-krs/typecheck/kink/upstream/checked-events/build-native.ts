@@ -1,0 +1,73 @@
+import { chmod, copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { stringify } from "smol-toml";
+import { readToml } from "../../../../kink-evidence.ts";
+
+type Package = { name: string; version: string; source?: string; checksum?: string };
+type Lock = { package: Package[] };
+type Manifest = { workspace: { members: string[]; "default-members"?: string[] } };
+
+const directory = import.meta.dir;
+const repository = resolve(directory, "../../../../../..");
+const executable = "starstream-checked-events-oracle";
+
+async function run(command: string[], cwd: string, env?: Record<string, string | undefined>) {
+  const result = await Bun.spawn(command, { cwd, env, stdout: "inherit", stderr: "inherit" }).exited;
+  if (result !== 0) throw new Error(`${command.join(" ")} exited with ${result}`);
+}
+
+function packageIdentity({ name, version, source, checksum }: Package): string {
+  return JSON.stringify([name, version, source, checksum]);
+}
+
+const { target } = await readToml<{ target: string }>(join(directory, "../../../../docs/kink-upstream-migration.toml"));
+const scratch = await mkdtemp(join(tmpdir(), "starstream-checked-events-oracle-"));
+try {
+  const archive = join(scratch, "source.tar");
+  await run(["git", "archive", "--output", archive, target,
+    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "starstream-compiler", "starstream-types", "docs/errors", "docs/warnings",
+  ], repository);
+  await run(["tar", "-xf", archive], scratch);
+
+  const manifestPath = join(scratch, "Cargo.toml");
+  const lockPath = join(scratch, "Cargo.lock");
+  const [manifest, original] = await Promise.all([readToml<Manifest>(manifestPath), readToml<Lock>(lockPath)]);
+  manifest.workspace.members = ["starstream-compiler", "starstream-types", executable];
+  delete manifest.workspace["default-members"];
+  const tool = join(scratch, executable);
+  await mkdir(join(tool, "src"), { recursive: true });
+  await Promise.all([
+    Bun.write(manifestPath, stringify(manifest)),
+    copyFile(join(directory, "native.rs"), join(tool, "src/main.rs")),
+    Bun.write(join(tool, "Cargo.toml"), `[package]
+name = "${executable}"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+starstream-compiler.workspace = true
+starstream-types.workspace = true
+`),
+  ]);
+  const targetDirectory = Bun.env.CARGO_TARGET_DIR ? resolve(Bun.env.CARGO_TARGET_DIR) : join(scratch, "target");
+  await run(["cargo", "build", "--offline", "--release", "-p", executable], scratch, {
+    ...Bun.env,
+    CARGO_TARGET_DIR: targetDirectory,
+  });
+  const pinned = new Set(original.package.map(packageIdentity));
+  const retained = await readToml<Lock>(lockPath);
+  for (const dependency of retained.package) {
+    if (dependency.name !== executable && !pinned.has(packageIdentity(dependency))) {
+      throw new Error(`Compiler dependency differs from the pinned lock: ${dependency.name} ${dependency.version}`);
+    }
+  }
+  const binary = join(directory, ".native-oracle");
+  await copyFile(join(targetDirectory, "release", executable), binary);
+  await chmod(binary, 0o755);
+  console.log(`Built the checked-events oracle from Starstream ${target}`);
+} finally {
+  await rm(scratch, { recursive: true, force: true });
+}

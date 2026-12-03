@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0020 (https://starstream.nightstream.dev/errors/E0020)\n\n  x struct `Point` literal is missing field `y`\n   ,-[/fixture/main.star:7:17]\n 6 | fn bad() {\n 7 |     let value = Point { x: 1 };\n   :                 ^^^^^\n 8 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0020"
+  }
+}

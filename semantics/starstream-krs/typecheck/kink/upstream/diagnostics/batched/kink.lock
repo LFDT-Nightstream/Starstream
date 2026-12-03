@@ -1,0 +1,529 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::assignment_to_public_local_from_private_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "d67aa9b0eb267674925802551b40681179408e8a560ff1d37b256d816c4c3976"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::condition_not_bool_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"condition-not-bool"}'
+outcome = "rejected"
+request_sha256 = "898fa84d843baad347206f4b527fde338b805fa39c36188ea99371e4cdfce35a"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::duplicate_enum_variant_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-enum-variant"}'
+outcome = "rejected"
+request_sha256 = "1266d8fa1f8e734bdca0be4d84fcf315bed4168d2d6bcebeff8226ed8d895454"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::duplicate_function_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"function-already-defined"}'
+outcome = "rejected"
+request_sha256 = "fbf447b7a7f37855c18c5386d07386292b9df0132450905343c34a32efd6ce21"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::duplicate_struct_field_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-struct-field"}'
+outcome = "rejected"
+request_sha256 = "b12621d2092a8becf173582cd60a3e5c486ade91ab198fa1ee4384d5fe2d648e"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::duplicate_struct_literal_field_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-record-initializer"}'
+outcome = "rejected"
+request_sha256 = "63a547817b6f8bd7b812520e9bad84d4afe66444b8f20079362c8dd99798998e"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::field_access_not_struct_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"field-access-requires-record"}'
+outcome = "rejected"
+request_sha256 = "660ed8c072ebb7b00cdf8f14d6b567a86b0b3bb3994da800f608c3b7110d706a"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::field_access_unknown_field_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"field-access-unknown-field"}'
+outcome = "rejected"
+request_sha256 = "1ec2f27736959058df2ee4cd7ff3abb3bcd2b25075752f573e59120616a5ab3b"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::integer_literal_overflowing_i128_pattern_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "296aa4a2a085c17a2eeffef23bac5e2b5167e02d9624d79252c322e88f5d69b9"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::match_bool_literal_non_exhaustive"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "756de2a0669df7619883b62b02e7a57e52a67e5d5f6cc9862dc97050bc04414e"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::match_int_literal_needs_wildcard"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "a2d99a0d0bde1ed3334108db2f45beba65c2997f0d1ab45fce94e932476baa1a"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::match_int_literal_out_of_range_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "697d73bc48855412866cdad3b3e280f08f26f25e5f45ec585fc909893560fada"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::match_unit_then_wildcard_unreachable_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unreachable-pattern"}'
+outcome = "rejected"
+request_sha256 = "8f96aad057654732ee7d5019d68389e1b138386e1b143d53ff7bc08058340c6b"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::missing_return_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"missing-return"}'
+outcome = "rejected"
+request_sha256 = "f644e658c273f08303358af6f27338b366af9eef68c70137c4e779ea1a30785a"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::negate_literal_inferred_unsigned_from_annotation_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unsigned-negation"}'
+outcome = "rejected"
+request_sha256 = "bf65b6011c7455e7be0464f0953bdf8d29ffd76066527b94f8bb02bb260a65e5"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::negate_literal_inferred_unsigned_from_return_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unsigned-negation"}'
+outcome = "rejected"
+request_sha256 = "b847531a4f0df261bec3b6216384da419049afe1c6df180051384f177bf7fe53"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::negate_unsigned_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unsigned-negation"}'
+outcome = "rejected"
+request_sha256 = "2cc86726187a09a6953902d2ce7f6f46988b2f13785c9ed62b346b504a0ea971"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::public_local_requires_public_initializer_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "e839620266aed9997c3a733743e9d17a27ba0636eef0fb0b928fa6127ff9c0ae"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::redeclaration_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-local"}'
+outcome = "rejected"
+request_sha256 = "8f4209692600176cdd131cfc371d6619b19f9c9fb6515091796f172faf77ae77"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::reports_immutable_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"immutable-assignment"}'
+outcome = "rejected"
+request_sha256 = "3356b28afe4e81d4ef6cca9544425e991531b1a738169ee1590dfc1b91cf6cbd"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::reports_let_annotation_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "63cbce77582ff79cabc31991febadea2c1cc37090e582d2507bdb51397bcefbc"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::reports_let_annotation_error_through_variable"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "03ca9c0f96ed8439dc0e7254aa6c410ef71aea74a1b2341ac0a6046b0961fa60"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::reports_type_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"binary-operand-mismatch"}'
+outcome = "rejected"
+request_sha256 = "302d9134a648996c4f09f2ce765142bcd46b5432d25fe52d375b566eb82ceeae"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::resume_in_test_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"resume-outside-method"}'
+outcome = "rejected"
+request_sha256 = "314d5da94e7bd0ab2f3d254c43430038bee67d9dea21f98fb01cb3879d3db8b7"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::resume_in_token_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"resume-outside-method"}'
+outcome = "rejected"
+request_sha256 = "a8d1e918ab575a7ba7d949f5151a2601a87533312070e7bef9621e9ba6d12b0f"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::resume_outside_utxo_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"resume-outside-method"}'
+outcome = "rejected"
+request_sha256 = "529241f0fc6b24abd6d2234a21a891e25b8ef8d827a741bfc4217a75fc09ed6a"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::runtime_requires_runtime_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"runtime-not-required"}'
+outcome = "rejected"
+request_sha256 = "aca550286b9da0265abfa095f7201bd6e16607abf46c68918b45cd3b9953515b"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::storage_assignment_without_disclose_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"explicit-disclosure-required"}'
+outcome = "rejected"
+request_sha256 = "c12673cab235aee5a5713d4a7ecfda916ab1ef6328e754501cc23e7da42bebbf"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::struct_literal_field_type_mismatch_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"record-field-type"}'
+outcome = "rejected"
+request_sha256 = "164f05e0e08e0b09b3779e23b7b3a052b2e881f848e6a82c5ce8a486987fc5aa"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::struct_literal_missing_field_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"missing-record-field"}'
+outcome = "rejected"
+request_sha256 = "27e246e64b8a52dbca0a983661d4e73d127b4f996fb177547fc9706e5488c79f"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::token_duplicate_impl_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"token-duplicate-impl"}'
+outcome = "rejected"
+request_sha256 = "7f219512de25ff76bcb2c9001cf714a3ad20fc3c699e0fd6e803eb2e4edd6d4c"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::token_mint_return_type_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"mint-explicit-result"}'
+outcome = "rejected"
+request_sha256 = "5e9dd6bf0139f4bb3f112b4e5da92176bc461d8c9b0a0b153b936d2b1eee8a97"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::token_missing_impl_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"token-missing-impl"}'
+outcome = "rejected"
+request_sha256 = "bcb05d98818e5563f6a16f62917bc7cfab7d816f97c6fd77d8d80c30f701ef1f"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::token_missing_mint_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"token-missing-mint"}'
+outcome = "rejected"
+request_sha256 = "856a3bbd96cdd81ec0677b1451111102be2cc5cffb628f80389f6944705a6563"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::type_already_defined_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"type-already-defined"}'
+outcome = "rejected"
+request_sha256 = "5a7334c0d93d595fab23bae7ce044a76cff9ecc546b8e9ef3a650e1e5b56c44d"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::unknown_struct_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-record-constructor"}'
+outcome = "rejected"
+request_sha256 = "3225252fadd98958928ce5c3eb0fa17f28c88acbf4c4e28f64a69dd8014c497d"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::unknown_struct_field_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-record-field"}'
+outcome = "rejected"
+request_sha256 = "689d172b0f1555984e682a000c5603e902441909d5fcb8d0c09729a6c9a5f514"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::unknown_type_annotation_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "9f2ddcf535c66eab3a9e6eab474247858d0891f9575cf696840598cf09b7daab"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::unknown_variable_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "aa7f7639843d35959766a69b6a4f5d43704fe6e058cc356367ac41ceb579d6c9"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_argument_type_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-type"}'
+outcome = "rejected"
+request_sha256 = "6d4cf5b1bc40525c8f9233cc37259e2e3b0463801b265fbc8ba2a5029dcb4ac7"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_abi_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"utxo-public-method-name-conflict"}'
+outcome = "rejected"
+request_sha256 = "c4978a05cab26de3bce687ff2c11b9e8f86d38bd6c81d9a5a67d585bfd2a42b9"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_main_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"utxo-public-method-name-conflict"}'
+outcome = "rejected"
+request_sha256 = "8fe2f71f5c77818d7cc3808a1d1704b6abf443dc9979fd8356aa825203783a31"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_private_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"utxo-public-method-name-conflict"}'
+outcome = "rejected"
+request_sha256 = "869b2ceac280499c5924b8999ea7d0aa56ebe5fcd15c8512caa4da32c2ad27dc"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_public_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"utxo-public-method-name-conflict"}'
+outcome = "rejected"
+request_sha256 = "7ab89779474bf6b4e2dd2cb22dd6f7e0eeec29eda53b8df567a5f4affce3e2d1"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_resume_return_type_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"return-mismatch"}'
+outcome = "rejected"
+request_sha256 = "ba8a288f272458b44f34d631b8fcdd597c4c296009a11a0f3fbbaf4cefe4acaa"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_return_type_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"return-mismatch"}'
+outcome = "rejected"
+request_sha256 = "a70b18e3d4cb201ab8db146ff39fecb11391e305e2e39b024d89e0017c106d49"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_method_yield_error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"yield-outside-constructor"}'
+outcome = "rejected"
+request_sha256 = "692980663db72a2c02020357f7662732efa0f589fc2d55549301debe522e81db"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "typecheck::tests::utxo_public_methods_are_contract_specific"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb65cb8e7ccbfa565a1565520f7b1a2038b7166126655c992941cb9f7dac3a70"
+
+[[compare.verdict]]
+implementation = "native-upstream-checker"
+program = "control/distinct-abi-method-scopes"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5205420fdc8cbb8b28f07e3e37325877b52d1bb58354c776a35d3065cc34e98f"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-upstream-checker"
+view = "diagnostic-family"
+required = true
+compared = 49
+agreeing = 49

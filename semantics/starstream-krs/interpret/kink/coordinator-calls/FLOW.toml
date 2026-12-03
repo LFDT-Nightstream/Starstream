@@ -1,0 +1,77 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "coordinator-calls" }
+
+[[program]]
+id = "proving/coordinator-calls/repeated-nested-calls"
+text = "run-test"
+[program.inputs]
+entry_path = "main.star"
+workspace = true
+source = { "$file" = "fixtures/main.star" }
+fixture_paths = ["effect_leaf.star","effect_main.star","leaf.star","middle.star","poke.star","poke_main.star"]
+fixture_sources = [
+    { "$file" = "fixtures/effect_leaf.star" },
+    { "$file" = "fixtures/effect_main.star" },
+    { "$file" = "fixtures/leaf.star" },
+    { "$file" = "fixtures/middle.star" },
+    { "$file" = "fixtures/poke.star" },
+    { "$file" = "fixtures/poke_main.star" },
+]
+
+[[program]]
+id = "proving/coordinator-calls/same-script-identity"
+text = "run-test"
+[program.inputs]
+entry_path = "poke.star"
+workspace = true
+source = { "$file" = "fixtures/poke.star" }
+fixture_paths = ["effect_leaf.star","effect_main.star","leaf.star","main.star","middle.star","poke_main.star"]
+fixture_sources = [
+    { "$file" = "fixtures/effect_leaf.star" },
+    { "$file" = "fixtures/effect_main.star" },
+    { "$file" = "fixtures/leaf.star" },
+    { "$file" = "fixtures/main.star" },
+    { "$file" = "fixtures/middle.star" },
+    { "$file" = "fixtures/poke_main.star" },
+]
+
+[[program]]
+id = "proving/coordinator-calls/handler-calls-script"
+text = "run-test"
+[program.inputs]
+entry_path = "effect_main.star"
+workspace = true
+source = { "$file" = "fixtures/effect_main.star" }
+fixture_paths = ["effect_leaf.star","leaf.star","main.star","middle.star","poke.star","poke_main.star"]
+fixture_sources = [
+    { "$file" = "fixtures/effect_leaf.star" },
+    { "$file" = "fixtures/leaf.star" },
+    { "$file" = "fixtures/main.star" },
+    { "$file" = "fixtures/middle.star" },
+    { "$file" = "fixtures/poke.star" },
+    { "$file" = "fixtures/poke_main.star" },
+]
+
+[[projection]]
+name = "ordered-coordinator-boundaries"
+kind = "end"
+compare = ["runs"]
+
+[[implementation]]
+name = "native-coordinator-traces"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "ordered-coordinator-boundaries", required = false }]
+
+[[implementation]]
+name = "krs-coordinator-traces"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "ordered-coordinator-boundaries", required = false }]
+
+[[check]]
+name = "coordinator-boundary-parity"
+projection = "ordered-coordinator-boundaries"
+subjects = ["native-coordinator-traces", "krs-coordinator-traces"]

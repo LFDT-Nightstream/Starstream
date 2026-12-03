@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "authorized-amount-spend.json" }
+LIVE = { "$data-file" = "authorized-amount-live.json" }
+TIPS = { "$data-file" = "authorized-amount-tips.json" }
+PUBLISHED = { "$data-file" = "authorized-amount-published.json" }
+
+[expect]
+compare = ["outcome"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"

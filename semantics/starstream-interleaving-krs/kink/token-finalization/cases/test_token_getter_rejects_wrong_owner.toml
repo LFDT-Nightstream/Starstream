@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "test_token_getter_rejects_wrong_owner.json" }
+
+[provenance]
+found_by = "Pinned Quint output-state trace for test_token_getter_rejects_wrong_owner"
+reason = "The declared output owner differs from the live owner."

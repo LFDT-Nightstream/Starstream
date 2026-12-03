@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0056 (https://starstream.nightstream.dev/errors/E0056)\n\n  x pattern expects a tuple with 2 elements but scrutinee has type `i64`\n   ,-[test.star:2:11]\n 1 | fn test(value: i64) -> i64 {\n 2 |     match value {\n   :           ^^^|^^\n   :              `-- has type `i64`\n 3 |         (a, b) => {\n   :         ^^^|^^^\n   :            `-- has type `(t3, t4)`\n 4 |             a\n   `----"
+  },
+  "end": "final"
+}

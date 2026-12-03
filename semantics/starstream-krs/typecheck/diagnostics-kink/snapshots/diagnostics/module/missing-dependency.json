@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x failed to read `/fixture/./missing.star`: no such file or directory: /\n  | fixture/missing.star",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "module:read"
+  }
+}

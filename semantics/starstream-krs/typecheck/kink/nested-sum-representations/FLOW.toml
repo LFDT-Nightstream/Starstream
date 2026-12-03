@@ -1,0 +1,29 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["checked-sum-types"]
+
+[[projection]]
+name = "checked-sum-types"
+kind = "end"
+compare = ["outcome", "reason", "typed_module_graph"]
+
+[[projection]]
+name = "native-admission"
+kind = "accepts"
+
+[[implementation]]
+name = "pinned-native-nested-sum-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "native-admission", required = true }]

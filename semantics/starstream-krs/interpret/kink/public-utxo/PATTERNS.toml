@@ -1,0 +1,26 @@
+[[pattern]]
+id = "public-resume-keeps-the-next-abi-methods"
+programs = ["generated/explicit-abi.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    2, ("count" |-> 117), method("advance", method("add", method("extra", noMethods))), .List, .Map))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "third-suspension-clears-the-explicit-abi"
+programs = ["generated/three-yields.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    3, ("count" |-> 1130), method("advance", method("add", noMethods)), .List, .Map))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "nested-branch-yield-keeps-its-constructor-site"
+programs = ["generated/nested-yield.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    4, ("count" |-> 42), method("advance", method("add", noMethods)), .List, .Map))) </guestOutcome>
+'''

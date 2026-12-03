@@ -1,0 +1,48 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::option_pattern_matching"
+text = "fn test() {\n    let x = Option::Some(42);\n    let y = match x {\n        Option::Some(v) => {\n            v\n        },\n        Option::None => {\n            0\n        },\n    };\n}\n"
+
+[[program]]
+id = "typecheck::tests::result_pattern_matching"
+text = "fn test() {\n    let x: Result<i64, bool> = Result::Ok(42);\n    let y = match x {\n        Result::Ok(v) => {\n            v\n        },\n        Result::Err(e) => {\n            0\n        },\n    };\n}\n"
+
+[[program]]
+id = "control/arm-local-shadow"
+text = "fn read(value: Option<i64>) -> i64 { let result = match value { Option::Some(n) => { let n = 7; n }, Option::None => { 0 }, }; result + 1 }\n"
+
+[[program]]
+id = "control/no-tail-is-unit"
+text = "fn read(flag: bool) -> i64 { let result = match flag { true => { return 7; }, false => { 42 }, }; result + 1 }\n"
+
+[[program]]
+id = "control/abrupt-vs-normal-unit"
+text = "fn read(flag: bool) -> i64 { let result: () = match flag { true => { return 7; }, false => { () }, }; 42 }\n"
+
+[[program]]
+id = "control/return-uses-callable-type"
+text = "fn read(flag: bool) -> i64 { let result: () = match flag { true => { return true; }, false => { () }, }; 42 }\n"
+
+[[program]]
+id = "control/nested-argument"
+text = "fn sum(a: i64, b: i64, c: i64) -> i64 { a + b + c }\n\nfn test(flag: bool, source: Option<i64>) -> i64 {\n    sum(1, match source {\n        Option::Some(n) => { if (flag) { n } else { n + 1 } },\n        Option::None => { 0 },\n    }, 3)\n}\n"
+
+[[program]]
+id = "control/nested-operand"
+text = "fn test(source: Option<i64>) -> i64 {\n    1 + (match source {\n        Option::Some(n) => { let n = n + 1; n },\n        Option::None => { 0 },\n    })\n}\n"
+
+[[program]]
+id = "control/suspend-before-result"
+text = "abi Trace { event Mark(value: i64); }\nabi Continue { fn finish(); }\nutxo Holder {\n    main fn new() {\n        let value: i64 = match true {\n            true => { emit Mark(1); yield(Continue); emit Mark(2); 7 },\n            false => { 8 },\n        };\n        emit Mark(value);\n    }\n    impl Continue {\n        fn finish() { resume; }\n    }\n}\ntest \"complete value after resume\" {\n    let holder = Holder::new();\n    holder.finish();\n}\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

@@ -1,0 +1,108 @@
+# Provisional native references for review. Baselines are accepted after inspecting the captures.
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "transaction" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 60000
+
+[[program]]
+id = "checked/workspace"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }] }
+
+[[program]]
+id = "transaction/continue-a"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [7, 20, 40] }
+
+[[program]]
+id = "transaction/continue-b"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [8, 20, 40] }
+
+[[program]]
+id = "transaction/trap-after-update"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [10, 20, 40] }
+
+[[program]]
+id = "transaction/bad-export"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star" }, entry_path = "root.star", workspace = true, fixture_paths = ["callee.star", "helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star" }, { "$file" = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star" }], fixture_arguments = [7, 20, 40], fixture_bad_export = true }
+[[projection]]
+name = "component-interface"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["checked/workspace"] }
+
+[[implementation]]
+name = "native-component-interface"
+command = ["../../../target/debug/starstream-native-oracle", "--component-wit"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "loaded_inputs", "guest", "trace", "replay"]
+views = [{ projection = "component-interface", required = true }]
+
+[[projection]]
+name = "transaction-handoff"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["transaction/*"] }
+
+[[implementation]]
+name = "native-transaction-handoff"
+command = ["bun", "./observe-native-transaction.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "wit", "replay"]
+views = [
+  { projection = "transaction-handoff", required = true },
+  { projection = "transaction-effects", required = false },
+  { projection = "transaction-instance-trace", required = false },
+]
+
+[[projection]]
+name = "transaction-effects"
+kind = "end"
+compare = ["loaded_inputs", "guest"]
+domain = { include = ["transaction/*"] }
+
+[[projection]]
+name = "transaction-instance-trace"
+kind = "end"
+compare = ["trace"]
+domain = { include = ["transaction/continue-a", "transaction/continue-b"] }
+
+[[implementation]]
+name = "krs-composed-transaction"
+command = ["bun", "./observe-krs-transaction.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "wit", "replay"]
+views = [
+  { projection = "transaction-effects", required = false },
+  { projection = "transaction-instance-trace", required = false },
+]
+
+[[check]]
+name = "composed-transaction-effects"
+projection = "transaction-effects"
+subjects = ["krs-composed-transaction", "native-transaction-handoff"]
+
+[[check]]
+name = "composed-transaction-trace"
+projection = "transaction-instance-trace"
+subjects = ["krs-composed-transaction", "native-transaction-handoff"]
+
+[[projection]]
+name = "native-replay"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["transaction/continue-a", "transaction/continue-b"] }
+
+[[implementation]]
+name = "verify-native-replay"
+command = ["bun", "./verify-native-trace.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "wit", "loaded_inputs", "guest", "trace"]
+views = [{ projection = "native-replay", required = true }]

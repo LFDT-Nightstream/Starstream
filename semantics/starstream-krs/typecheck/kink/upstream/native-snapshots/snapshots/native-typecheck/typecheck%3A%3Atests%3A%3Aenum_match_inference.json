@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: respond => i64\n  T-ReturnTail: match msg {\n    Message::Ping => {\n        0\n    },\n    Message::Pong(value) => {\n        value\n    },\n} => i64\n    T-Match: {msg: Message, respond: fn(msg: Message) -> i64} ⊢ match msg {\n    Message::Ping => {\n        0\n    },\n    Message::Pong(value) => {\n        value\n    },\n} ⇒ i64\n      T-Var: {msg: Message, respond: fn(msg: Message) -> i64} ⊢ msg ⇒ Message\n      Unify-Const: Message ~ Message => {}\n      T-Tail: 0 => i64\n        T-Int: {msg: Message, respond: fn(msg: Message) -> i64} ⊢ 0 ⇒ i64\n      Unify-Const: Message ~ Message => {}\n      T-Tail: value => i64\n        T-Var: {msg: Message, respond: fn(msg: Message) -> i64, value: i64} ⊢ value ⇒ i64\n      Unify-Var: i64 ~ i64 => i64\n    Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

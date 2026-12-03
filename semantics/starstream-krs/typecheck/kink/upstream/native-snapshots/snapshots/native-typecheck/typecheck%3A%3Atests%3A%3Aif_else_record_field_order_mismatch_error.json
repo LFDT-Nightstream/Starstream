@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0008 (https://starstream.nightstream.dev/errors/E0008)\n\n  x expected type `A`, found `B`\n    ,-[test.star:12:14]\n 11 | fn pick(c: bool, a: A, b: B) -> A {\n 12 |     if (c) { a } else { b }\n    :              ^^         ^|\n    :               |          `-- struct field mismatch\n 13 | }\n    `----"
+  },
+  "end": "final"
+}

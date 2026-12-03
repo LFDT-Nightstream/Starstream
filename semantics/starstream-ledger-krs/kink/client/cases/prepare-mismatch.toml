@@ -1,0 +1,12 @@
+[inputs]
+PGM = { "$data-file" = "prepare-mismatch.json" }
+GENESIS = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }]
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = []
+
+[provenance]
+found_by = "mutation of the native ledger handoff inputs"
+reason = "Replace the first input's expected export identity and require rejection before guest invocation."

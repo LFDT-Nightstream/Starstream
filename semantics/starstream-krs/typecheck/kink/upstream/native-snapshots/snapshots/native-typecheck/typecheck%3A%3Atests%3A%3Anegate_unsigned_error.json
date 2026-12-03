@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0005 (https://starstream.nightstream.dev/errors/E0005)\n\n  x unary `-` expects a signed integer type but found `u8`\n   ,-[test.star:2:6]\n 1 | fn test(x: u8) -> u8 {\n 2 |     -x\n   :      ^|\n   :       `-- cannot negate unsigned type `u8`\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

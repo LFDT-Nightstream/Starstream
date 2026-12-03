@@ -1,0 +1,137 @@
+{
+  "Submit": {
+    "digest": {
+      "$hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "inputs": [
+      {
+        "Genesis": {
+          "index": 0
+        }
+      },
+      {
+        "Genesis": {
+          "index": 0
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "Snapshot": {
+          "contract": {
+            "$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "instance": "score-progress",
+          "methods": {
+            "$set": [
+              {
+                "Hash": {
+                  "first": {
+                    "$int": "4110078769732266487"
+                  },
+                  "second": {
+                    "$int": "6698142461800038720"
+                  },
+                  "third": {
+                    "$int": "17554275163633677824"
+                  },
+                  "fourth": {
+                    "$int": "3284757895268584774"
+                  }
+                }
+              },
+              {
+                "Hash": {
+                  "first": {
+                    "$int": "7567570005329837588"
+                  },
+                  "second": {
+                    "$int": "14097141044762540858"
+                  },
+                  "third": {
+                    "$int": "1970511372356247120"
+                  },
+                  "fourth": {
+                    "$int": "7093251120109288676"
+                  }
+                }
+              },
+              {
+                "Hash": {
+                  "first": {
+                    "$int": "9984741223472054651"
+                  },
+                  "second": {
+                    "$int": "3777191895585416912"
+                  },
+                  "third": {
+                    "$int": "11414430493733454782"
+                  },
+                  "fourth": {
+                    "$int": "17853027721887758589"
+                  }
+                }
+              },
+              {
+                "Hash": {
+                  "first": {
+                    "$int": "10031671596645923877"
+                  },
+                  "second": {
+                    "$int": "5859691412821126436"
+                  },
+                  "third": {
+                    "$int": "14636224297006305312"
+                  },
+                  "fourth": {
+                    "$int": "18400238348769808647"
+                  }
+                }
+              },
+              {
+                "Hash": {
+                  "first": {
+                    "$int": "10486967187806387020"
+                  },
+                  "second": {
+                    "$int": "13073113330981563051"
+                  },
+                  "third": {
+                    "$int": "14419176846782403470"
+                  },
+                  "fourth": {
+                    "$int": "15804774841702521566"
+                  }
+                }
+              },
+              {
+                "Hash": {
+                  "first": {
+                    "$int": "5384737671178596162"
+                  },
+                  "second": {
+                    "$int": "7822374597054249491"
+                  },
+                  "third": {
+                    "$int": "11449494298339117153"
+                  },
+                  "fourth": {
+                    "$int": "15762863519083182186"
+                  }
+                }
+              }
+            ]
+          },
+          "storage": {
+            "$hex": "2a04"
+          },
+          "modules": [],
+          "input": "New"
+        }
+      }
+    ],
+    "events": [],
+    "nonces": {"$map":[[{"$hex":"2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12"},3]]},
+    "required_signers": []
+  }
+}

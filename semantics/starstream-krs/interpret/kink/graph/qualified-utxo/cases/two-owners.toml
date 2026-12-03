@@ -1,0 +1,8 @@
+[provenance]
+found_by = "multifile/public_utxo/test-1"
+reason = "Two namespace paths distinguish UTXOs with the same declaration name."
+
+[inputs]
+PGM = { "$data-file" = "../generated/two-owners.json" }
+ENTRY = "main.star"
+ACTIONS = [{ RunTest = { module = "main.star", index = 0 } }]

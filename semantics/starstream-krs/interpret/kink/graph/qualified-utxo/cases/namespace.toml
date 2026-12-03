@@ -1,0 +1,8 @@
+[provenance]
+found_by = "multifile/public_utxo/test-1"
+reason = "Qualify the original imported UTXO through a path namespace."
+
+[inputs]
+PGM = { "$data-file" = "../generated/namespace.json" }
+ENTRY = "main.star"
+ACTIONS = [{ RunTest = { module = "main.star", index = 0 } }]

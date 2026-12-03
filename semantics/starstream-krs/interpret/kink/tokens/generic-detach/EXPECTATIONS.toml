@@ -1,0 +1,23 @@
+[[pattern]]
+id = "original-generic-detach-commits-after-linked-callback"
+programs = ["attached-owner.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 1 </nextTokenIndex>
+<tokens>
+  12 |-> # declaredTokenState(0, # declared("token_attach.star", # declToken, "MyToken"), ("attached" |-> 0), detachedToken)
+</tokens>
+<instanceEvents>
+  ListItem(# guestLoad(7, # declared("token_attach.star", # declUtxo, "Holder"), .Map, noMethods))
+  ListItem(# guestDeclaredTokenLoaded(12, 0, # declared("token_attach.star", # declToken, "MyToken"), ("attached" |-> 1), attachedTo(7)))
+  ListItem(# guestEnter(P:Receiver, # declared("generic-token-detach.star", # declCoordinator, "run"), _:List))
+  ListItem(# guestTokenCallbackEntered(P:Receiver, 12, 0, # tokenDetach, 7))
+  ListItem(# guestTokenWrite(12, "attached", 0))
+  ListItem(# guestReturn(# token(12), unitType, unitValue))
+  ListItem(# guestTokenDetached(P:Receiver, 12, 0, 7))
+  ListItem(# guestReturn(P:Receiver, unitType, unitValue))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(12), # declaredAbiEvent ("token_attach.star", "MyTokenEvents", "Detached"), ListItem(0)))
+</applicationEvents>
+'''

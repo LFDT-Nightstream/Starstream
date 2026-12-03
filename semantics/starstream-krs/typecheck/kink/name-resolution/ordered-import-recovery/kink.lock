@@ -1,0 +1,288 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "wit-missing-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"UnknownImportName\":{\"name\":\"missingWit\"}},\"module\":\"wit-missing-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "887232e0ea1bb42ec425eaa9bc2214a9aef7daf4532ecb79998117c676ac17aa"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "path-missing-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"UnknownImportName\":{\"name\":\"missingPath\"}},\"module\":\"path-missing-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "145bd19a3c1a041c4bcaa5a0dd5629094ff02b5bb314c45dcfdba2db379ab21e"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "wit-type-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"TypeAlreadyDefined\":{\"name\":\"Shared\"}},\"module\":\"wit-type-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee2a599e9793a9172401b7b5406b723267b777192e8467dd6aa49f7e7af05a12"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "path-type-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"TypeAlreadyDefined\":{\"name\":\"Shared\"}},\"module\":\"path-type-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9647ac7b439124dd22876833ab37602d1b8b0389bc6650d1b57b6420127c280a"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "mixed-valid"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "119ad699a88bfd7ff409a0f9fcd76b6e02241ccc1bbdc720f03d206df8a76750"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "declaration-sibling"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"helper.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c97aaa939783ab9cb005ebfd696d5cfc225079f272c453bdbb6507f08525585a"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "declaration-ordered"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0037\",\"kind\":\"error\",\"module\":\"declaration-ordered.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c73dbfdb3b6178d2bb07339f0c148a3fccc871f9d5856c6e909df7af6e1e6df3"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "declaration-no-reexport"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0012\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0037\",\"kind\":\"error\",\"module\":\"declaration-no-reexport.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e5d196fa5d4a66426e8bf9a5d4eb247966ff132108b2b77b90c81ec0a2a994f0"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "declaration-cross-kind"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"declaration-cross-kind.star\"},{\"code\":\"E0055\",\"kind\":\"error\",\"module\":\"declaration-cross-kind.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f584e79fc18059d515c073bcf2b680c2fd974ca518df0a18750b37fcf321e06c"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "wit-missing-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"UnknownImportName\":{\"name\":\"missingWit\"}},\"module\":\"wit-missing-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "887232e0ea1bb42ec425eaa9bc2214a9aef7daf4532ecb79998117c676ac17aa"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "path-missing-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"UnknownImportName\":{\"name\":\"missingPath\"}},\"module\":\"path-missing-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "145bd19a3c1a041c4bcaa5a0dd5629094ff02b5bb314c45dcfdba2db379ab21e"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "wit-type-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"TypeAlreadyDefined\":{\"name\":\"Shared\"}},\"module\":\"wit-type-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee2a599e9793a9172401b7b5406b723267b777192e8467dd6aa49f7e7af05a12"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "path-type-first"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"Import\":{\"issue\":{\"TypeAlreadyDefined\":{\"name\":\"Shared\"}},\"module\":\"path-type-first.star\"}}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9647ac7b439124dd22876833ab37602d1b8b0389bc6650d1b57b6420127c280a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "mixed-valid"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "119ad699a88bfd7ff409a0f9fcd76b6e02241ccc1bbdc720f03d206df8a76750"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "declaration-sibling"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"helper.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c97aaa939783ab9cb005ebfd696d5cfc225079f272c453bdbb6507f08525585a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "declaration-ordered"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0037\",\"kind\":\"error\",\"module\":\"declaration-ordered.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c73dbfdb3b6178d2bb07339f0c148a3fccc871f9d5856c6e909df7af6e1e6df3"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "declaration-no-reexport"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0012\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0037\",\"kind\":\"error\",\"module\":\"declaration-no-reexport.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e5d196fa5d4a66426e8bf9a5d4eb247966ff132108b2b77b90c81ec0a2a994f0"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "declaration-cross-kind"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"declaration-cross-kind.star\"},{\"code\":\"E0055\",\"kind\":\"error\",\"module\":\"declaration-cross-kind.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f584e79fc18059d515c073bcf2b680c2fd974ca518df0a18750b37fcf321e06c"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "wit-missing-first"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "path-missing-first"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "wit-type-first"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "path-type-first"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "mixed-valid"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "declaration-sibling"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "declaration-ordered"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "declaration-no-reexport"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "declaration-cross-kind"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-ordered-registration"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+compared = 9
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-ordered-registration"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+compared = 9
+agreeing = 0

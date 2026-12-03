@@ -1,0 +1,54 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-ledger-krs:wire"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "decode-genesis-null-digest"
+status = "hit"
+witness = "cases/decode-genesis.toml"
+
+[[query.pattern]]
+id = "encode-genesis-null-digest"
+status = "hit"
+witness = "cases/encode-genesis.toml"
+
+[[query.pattern]]
+id = "decode-sha256-transaction-reference"
+status = "hit"
+witness = "cases/decode-transaction.toml"
+
+[[query.pattern]]
+id = "encode-sha256-transaction-reference"
+status = "hit"
+witness = "cases/encode-transaction.toml"
+
+[[query.pattern]]
+id = "reject-noncanonical-transaction-multihash"
+status = "hit"
+witness = "cases/invalid-digest-and-index.toml"
+
+[[query.pattern]]
+id = "reject-reference-index-outside-u32"
+status = "hit"
+witness = "cases/decode-index-overflow.toml"
+
+[[query.pattern]]
+id = "reject-short-decoded-digest"
+status = "hit"
+witness = "cases/encode-short-digest.toml"

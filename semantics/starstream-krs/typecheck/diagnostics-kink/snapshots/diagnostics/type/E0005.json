@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0005 (https://starstream.nightstream.dev/errors/E0005)\n\n  x unary `-` expects a signed integer type but found `u8`\n   ,-[/fixture/main.star:2:6]\n 1 | fn test() -> u8 {\n 2 |     -1\n   :      |\n   :      `-- cannot negate unsigned type `u8`\n 3 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0005"
+  }
+}

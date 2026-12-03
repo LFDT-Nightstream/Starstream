@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0021 (https://starstream.nightstream.dev/errors/E0021)\n\n  x cannot access fields on value of type `i64`\n   ,-[/fixture/main.star:3:5]\n 2 |     let value = 5;\n 3 |     value.field;\n   :     ^^^^^\n 4 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0021"
+  }
+}

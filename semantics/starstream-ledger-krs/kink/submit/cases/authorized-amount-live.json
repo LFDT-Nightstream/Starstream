@@ -1,0 +1,42 @@
+{
+  "$map": [
+    [
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "index": 0
+        }
+      },
+      {
+        "Unspent": {
+          "coroutine": {
+            "Transaction": {
+              "digest": {
+                "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              "index": 0
+            }
+          },
+          "output": {
+            "Snapshot": {
+              "contract": {
+                "$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              "instance": "stored-amount",
+              "methods": {
+                "$set": []
+              },
+              "storage": {
+                "$hex": "642a"
+              },
+              "modules": [],
+              "input": "New"
+            }
+          }
+        }
+      }
+    ]
+  ]
+}

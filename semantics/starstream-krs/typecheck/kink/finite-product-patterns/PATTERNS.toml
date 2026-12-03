@@ -1,0 +1,19 @@
+[[pattern]]
+id = "residual-product-non-exhaustiveness"
+programs = ["typecheck::tests::match_tuple_of_bools_non_exhaustive", "control/known-prefix-leaves-suffix"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "ordered-product-arm-redundancy"
+programs = ["typecheck::tests::match_unit_then_wildcard_unreachable_error", "control/unreachable-product-arm", "control/unreachable-after-union", "control/wildcard-after-full-coverage"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "product-literal-constrains-member-type"
+programs = ["control/type-before-coverage"]
+pattern = '<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>'
+
+[[pattern]]
+id = "product-pattern-must-have-subject-arity"
+programs = ["control/arity-before-coverage"]
+pattern = '<outcome> "rejected" </outcome> <reason> "tuple-pattern-shape" </reason>'

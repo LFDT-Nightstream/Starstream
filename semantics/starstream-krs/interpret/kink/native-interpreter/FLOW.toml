@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "native-interpreter-results"
+kind = "end"
+compare = ["outcome", "reason", "observations"]
+
+[[implementation]]
+name = "starstream-tree-walker"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "native-interpreter-results", required = true }]

@@ -1,0 +1,130 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "import-empty-path-selection"
+text = 'import {} from "./helper.star";'
+
+[[program]]
+id = "import-empty-wit-package-selection"
+text = "import {} from starstream:std;"
+
+[[program]]
+id = "import-empty-wit-interface-selection"
+text = "import {} from starstream:std/cardano;"
+
+[[program]]
+id = "import-wit-package-names"
+text = "import { Ledger, Time as Clock, } from starstream:std;"
+
+[[program]]
+id = "import-wit-interface-namespace"
+text = "import cardano from starstream:std/cardano;"
+
+[[program]]
+id = "package-namespace-import-fz-4652400e"
+text = "import context from starstream:std;"
+
+[[program]]
+id = "import-path-identical-alias-and-bare-name"
+text = 'import { same as same, same } from "./helper.star";'
+
+[[program]]
+id = "import-interface-identical-alias-trailing"
+text = "import { same as same, } from starstream:std/cardano;"
+
+[[program]]
+id = "import-path-escaped-backslash"
+text = 'import { value } from "./nested\\helper.star";'
+
+[[program]]
+id = "import-path-escaped-quote"
+text = 'import named from "./helper\"quoted.star";'
+
+[[program]]
+id = "import-path-escaped-control-characters"
+text = 'import {} from "./indent\tline\nreturn\r.star";'
+
+[[program]]
+id = "import-path-comment-markers"
+text = 'import {} from "./dir/* literal */x//part.star";'
+
+[[program]]
+id = "import-empty-quoted-path"
+text = 'import {} from "";'
+
+[[program]]
+id = "invalid-import-path-unknown-escape"
+text = 'import {} from "./unknown\q.star";'
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-import-path-unclosed-quote"
+text = 'import { value } from "./missing.star;'
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-import-missing-selection-comma"
+text = 'import { one two } from "./helper.star";'
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-import-selection-comma-only"
+text = "import {,} from starstream:std;"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-import-reserved-alias"
+text = "import { alias as if } from starstream:std;"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-import-missing-interface"
+text = "import dependency from starstream:std/;"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "different-import-path-form-feed-escape"
+text = 'import {} from "./form\f.star";'
+
+[[program]]
+id = "different-import-path-unicode-escape"
+text = 'import {} from "./unicode\u0041.star";'
+
+[[program]]
+id = "different-import-path-literal-newline"
+text = "import {} from \"./first\nsecond.star\";"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+domain = { exclude = ["different-import-*"] }
+
+[[projection]]
+name = "path-string-lexical-differences"
+kind = "accepts"
+domain = ["different-import-*"]
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = ["import-*", "package-namespace-import-fz-4652400e"]
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [
+  { projection = "acceptance", required = true },
+  { projection = "path-string-lexical-differences", required = false },
+]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

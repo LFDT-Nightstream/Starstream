@@ -1,0 +1,2 @@
+inputs = { "PGM" = { "$text-file" = "../../../../starstream-krs/interpret/kink/fixtures/execution/unsigned-return.star" } }
+expect = { "halt" = "stuck", "class" = "finished", "cells" = { "k" = { "$seq" = [] }, "ast" = { "ScriptWithoutParameters" = { "name" = { "$token" = { "sort" = "Id", "text" = "example" } }, "ty" = "U8", "body" = 255 } } } }

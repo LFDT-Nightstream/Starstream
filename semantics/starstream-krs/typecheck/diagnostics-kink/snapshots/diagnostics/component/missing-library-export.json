@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x ComponentEncoder::encode failed: failed to decode world from module\n  | \n  | Caused by:\n  |     0: failed to validate the imports of the minimized adapter module\n  | `library`\n  |     1: adapter module did not export `ping`",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "component:entry:component-encoder"
+  }
+}

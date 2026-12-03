@@ -1,0 +1,26 @@
+[[mutation]]
+id = "hex-allows-lower-g"
+misunderstanding = "A lowercase letter immediately after f is accepted as a hexadecimal digit."
+expect = "kill"
+
+[[mutation.edit]]
+find = 'r"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+"'
+replace = 'r"0x[0-9A-Fa-g]+|0o[0-7]+|0b[01]+"'
+
+[[mutation]]
+id = "hex-omits-uppercase-b-through-e"
+misunderstanding = "Only A and F are accepted as uppercase hexadecimal letter digits."
+expect = "kill"
+
+[[mutation.edit]]
+find = 'r"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+"'
+replace = 'r"0x[0-9AFa-f]+|0o[0-7]+|0b[01]+"'
+
+[[mutation]]
+id = "octal-allows-uppercase-prefix"
+misunderstanding = "An octal prefix is case-insensitive."
+expect = "kill"
+
+[[mutation.edit]]
+find = 'r"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+"'
+replace = 'r"0x[0-9A-Fa-f]+|0[oO][0-7]+|0b[01]+"'

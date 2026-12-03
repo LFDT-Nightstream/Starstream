@@ -1,0 +1,132 @@
+{
+  "pinned_revision": "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a",
+  "workspace_source_sha256": "19def9a1dfc1127816372c4eeae1f273e9f7426a22be8704a30929c13408c540",
+  "raw_capture_sha256": "3d248d5a5436874617b1c12c0d3d417eda7419da3c49990d1e3284d0230b9db6",
+  "runs": [
+    {
+      "entry": "main.star",
+      "export": "main",
+      "arguments": [],
+      "statement": {"arguments":[0,0,0,0],"script":[809691460,3122351790,1150308239,3363795443,2695212932,3483591712,1983055138,2139603286]},
+      "steps": [
+        {"arguments":[0,0,0,0],"event":"begin_execution","script":[809691460,3122351790,1150308239,3363795443,2695212932,3483591712,1983055138,2139603286]},
+        {"arguments":[0,0,0,0],"event":"enter_call","method":[809691460,3122351790,1150308239,3363795443,2695212932,3483591712,1983055138,2139603286]},
+        {"arguments":[10,0,0,0],"event":"call_coordinator","script":[3129309270,2958858945,1677759653,336238591,47807529,1068815770,812188796,2312864926]},
+        {"arguments":[10,0,0,0],"event":"enter_call","method":[3129309270,2958858945,1677759653,336238591,47807529,1068815770,812188796,2312864926]},
+        {"arguments":[10,0,0,0],"event":"call_coordinator","script":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"arguments":[10,0,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"event":"return","result":[11,0,0,0]},
+        {"event":"receive_call_result","result":[11,0,0,0]},
+        {"arguments":[11,0,0,0],"event":"call_coordinator","script":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"arguments":[11,0,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"event":"return","result":[12,0,0,0]},
+        {"event":"receive_call_result","result":[12,0,0,0]},
+        {"event":"return","result":[23,0,0,0]},
+        {"event":"receive_call_result","result":[23,0,0,0]},
+        {"arguments":[0,1,0,0],"event":"call_coordinator","script":[3129309270,2958858945,1677759653,336238591,47807529,1068815770,812188796,2312864926]},
+        {"arguments":[0,1,0,0],"event":"enter_call","method":[3129309270,2958858945,1677759653,336238591,47807529,1068815770,812188796,2312864926]},
+        {"arguments":[0,1,0,0],"event":"call_coordinator","script":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"arguments":[0,1,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"event":"return","result":[1,1,0,0]},
+        {"event":"receive_call_result","result":[1,1,0,0]},
+        {"arguments":[1,1,0,0],"event":"call_coordinator","script":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"arguments":[1,1,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"event":"return","result":[2,1,0,0]},
+        {"event":"receive_call_result","result":[2,1,0,0]},
+        {"event":"return","result":[3,2,0,0]},
+        {"event":"receive_call_result","result":[3,2,0,0]},
+        {"event":"return","result":[0,0,0,0]},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finish_transaction"}
+      ],
+      "history": [
+        {"entry":{"arguments":[0,0,0,0],"event":"enter_call","method":[809691460,3122351790,1150308239,3363795443,2695212932,3483591712,1983055138,2139603286]},"end":{"event":"return","result":[0,0,0,0]},"target":{"export":"main","module":"main.star"}},
+        {"entry":{"arguments":[10,0,0,0],"event":"enter_call","method":[3129309270,2958858945,1677759653,336238591,47807529,1068815770,812188796,2312864926]},"end":{"event":"return","result":[23,0,0,0]},"target":{"export":"middle","module":"middle.star"}},
+        {"entry":{"arguments":[10,0,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},"end":{"event":"return","result":[11,0,0,0]},"target":{"export":"leaf","module":"leaf.star"}},
+        {"entry":{"arguments":[11,0,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},"end":{"event":"return","result":[12,0,0,0]},"target":{"export":"leaf","module":"leaf.star"}},
+        {"entry":{"arguments":[0,1,0,0],"event":"enter_call","method":[3129309270,2958858945,1677759653,336238591,47807529,1068815770,812188796,2312864926]},"end":{"event":"return","result":[3,2,0,0]},"target":{"export":"middle","module":"middle.star"}},
+        {"entry":{"arguments":[0,1,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},"end":{"event":"return","result":[1,1,0,0]},"target":{"export":"leaf","module":"leaf.star"}},
+        {"entry":{"arguments":[1,1,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},"end":{"event":"return","result":[2,1,0,0]},"target":{"export":"leaf","module":"leaf.star"}}
+      ]
+    },
+    {
+      "entry": "poke.star",
+      "export": "poke",
+      "arguments": [3],
+      "statement": {"arguments":[3,0,0,0],"script":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},
+      "steps": [
+        {"arguments":[3,0,0,0],"event":"begin_execution","script":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},
+        {"arguments":[3,0,0,0],"event":"enter_call","method":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},
+        {"event":"return","result":[0,0,0,0]},
+        {"event":"finalize_coordinator"},
+        {"event":"finish_transaction"}
+      ],
+      "history": [
+        {"entry":{"arguments":[3,0,0,0],"event":"enter_call","method":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},"end":{"event":"return","result":[0,0,0,0]},"target":{"export":"poke","module":"poke.star"}}
+      ]
+    },
+    {
+      "entry": "poke_main.star",
+      "export": "poke-main",
+      "arguments": [],
+      "statement": {"arguments":[0,0,0,0],"script":[2128059492,156009707,3347147121,3856215695,3782705303,3169508137,522780579,1587043050]},
+      "steps": [
+        {"arguments":[0,0,0,0],"event":"begin_execution","script":[2128059492,156009707,3347147121,3856215695,3782705303,3169508137,522780579,1587043050]},
+        {"arguments":[0,0,0,0],"event":"enter_call","method":[2128059492,156009707,3347147121,3856215695,3782705303,3169508137,522780579,1587043050]},
+        {"arguments":[3,0,0,0],"event":"call_coordinator","script":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},
+        {"arguments":[3,0,0,0],"event":"enter_call","method":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},
+        {"event":"return","result":[0,0,0,0]},
+        {"event":"receive_call_result","result":[0,0,0,0]},
+        {"event":"return","result":[0,0,0,0]},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finish_transaction"}
+      ],
+      "history": [
+        {"entry":{"arguments":[0,0,0,0],"event":"enter_call","method":[2128059492,156009707,3347147121,3856215695,3782705303,3169508137,522780579,1587043050]},"end":{"event":"return","result":[0,0,0,0]},"target":{"export":"poke-main","module":"poke_main.star"}},
+        {"entry":{"arguments":[3,0,0,0],"event":"enter_call","method":[3564948684,1251774741,1050563900,1743707946,2448509775,3014871108,2448960237,2919525194]},"end":{"event":"return","result":[0,0,0,0]},"target":{"export":"poke","module":"poke.star"}}
+      ]
+    },
+    {
+      "entry": "effect_main.star",
+      "export": "effect-main",
+      "arguments": [],
+      "statement": {"arguments":[0,0,0,0],"script":[1734900599,1671058511,2595242438,3976363694,31585802,1615524345,2612057972,1152889564]},
+      "steps": [
+        {"arguments":[0,0,0,0],"event":"begin_execution","script":[1734900599,1671058511,2595242438,3976363694,31585802,1615524345,2612057972,1152889564]},
+        {"arguments":[0,0,0,0],"event":"enter_call","method":[1734900599,1671058511,2595242438,3976363694,31585802,1615524345,2612057972,1152889564]},
+        {"event":"push_effect_handler_frame","frame_id":1},
+        {"effect":[897195633,1208849511,1513797520,732018363,1954017575,872407966,134692147,2199986041],"event":"add_effect_handler"},
+        {"arguments":[10,0,0,0],"event":"call_coordinator","script":[1502080345,768627745,999521748,3753918263,332282671,4236262211,4198549273,2263400612]},
+        {"arguments":[10,0,0,0],"event":"enter_call","method":[1502080345,768627745,999521748,3753918263,332282671,4236262211,4198549273,2263400612]},
+        {"arguments":[0,0,0,0],"effect":[897195633,1208849511,1513797520,732018363,1954017575,872407966,134692147,2199986041],"event":"raise_effect"},
+        {"arguments":[0,0,0,0],"effect":[897195633,1208849511,1513797520,732018363,1954017575,872407966,134692147,2199986041],"event":"enter_effect_handler","frame_id":1},
+        {"arguments":[20,0,0,0],"event":"call_coordinator","script":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"arguments":[20,0,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},
+        {"event":"return","result":[21,0,0,0]},
+        {"event":"receive_call_result","result":[21,0,0,0]},
+        {"event":"exit_effect_handler","handled":true,"result":[0,0,0,0]},
+        {"event":"resume_effect","result":[0,0,0,0]},
+        {"event":"return","result":[10,0,0,0]},
+        {"event":"receive_call_result","result":[10,0,0,0]},
+        {"event":"pop_effect_handler_frame"},
+        {"event":"return","result":[0,0,0,0]},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finalize_coordinator"},
+        {"event":"finish_transaction"}
+      ],
+      "history": [
+        {"entry":{"arguments":[0,0,0,0],"event":"enter_call","method":[1734900599,1671058511,2595242438,3976363694,31585802,1615524345,2612057972,1152889564]},"end":{"event":"return","result":[0,0,0,0]},"target":{"export":"effect-main","module":"effect_main.star"}},
+        {"entry":{"arguments":[10,0,0,0],"event":"enter_call","method":[1502080345,768627745,999521748,3753918263,332282671,4236262211,4198549273,2263400612]},"end":{"event":"return","result":[10,0,0,0]},"target":{"export":"effect-leaf","module":"effect_leaf.star"}},
+        {"entry":{"arguments":[20,0,0,0],"event":"enter_call","method":[3909334850,3327696278,2907693947,1672835342,2057686322,3994226780,140727317,4220476874]},"end":{"event":"return","result":[21,0,0,0]},"target":{"export":"leaf","module":"leaf.star"}}
+      ]
+    }
+  ]
+}

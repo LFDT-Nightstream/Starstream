@@ -1,0 +1,47 @@
+[[pattern]]
+id = "eval-math"
+programs = ["cases/eval-math.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:eval_math:i64:50") </observations>
+'''
+
+[[pattern]]
+id = "eval-locals"
+programs = ["cases/eval-locals.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:eval_locals_unit:unit") ListItem("script:eval_locals_value:i64:18") </observations>
+'''
+
+[[pattern]]
+id = "divmod-positive-positive"
+programs = ["cases/divmod-positive-positive.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:0") ListItem("script:remainder:i64:3") </observations>
+'''
+
+[[pattern]]
+id = "divmod-negative-positive"
+programs = ["cases/divmod-negative-positive.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:-1") ListItem("script:remainder:i64:13") </observations>
+'''
+
+[[pattern]]
+id = "divmod-positive-negative"
+programs = ["cases/divmod-positive-negative.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:-1") ListItem("script:remainder:i64:-13") </observations>
+'''
+
+[[pattern]]
+id = "divmod-negative-negative"
+programs = ["cases/divmod-negative-negative.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:0") ListItem("script:remainder:i64:-3") </observations>
+'''

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "abi-result-forward.json" }
+
+[provenance]
+found_by = "abi-result-forward.star"
+reason = "Check the ordered nominal declaration and the typed member lookup that depends on it."

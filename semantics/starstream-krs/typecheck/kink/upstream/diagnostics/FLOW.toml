@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::assignment_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/assignment_mismatch_error.star" }, entry_path = "assignment_mismatch_error.star" }
+
+[[program]]
+id = "typecheck::tests::return_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/return_mismatch_error.star" }, entry_path = "return_mismatch_error.star" }
+
+[[program]]
+id = "typecheck::tests::call_argument_type_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_argument_type_mismatch_error.star" }, entry_path = "call_argument_type_mismatch_error.star" }
+
+[[program]]
+id = "typecheck::tests::call_arity_mismatch_too_few_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_arity_mismatch_too_few_error.star" }, entry_path = "call_arity_mismatch_too_few_error.star" }
+
+[[program]]
+id = "typecheck::tests::call_arity_mismatch_too_many_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_arity_mismatch_too_many_error.star" }, entry_path = "call_arity_mismatch_too_many_error.star" }
+
+[[program]]
+id = "typecheck::tests::call_not_a_function_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/call_not_a_function_error.star" }, entry_path = "call_not_a_function_error.star" }
+
+[[program]]
+id = "typecheck::tests::integer_literal_hex_out_of_range_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/integer_literal_hex_out_of_range_error.star" }, entry_path = "integer_literal_hex_out_of_range_error.star" }
+
+[[program]]
+id = "typecheck::tests::negative_literal_below_minimum_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/negative_literal_below_minimum_error.star" }, entry_path = "negative_literal_below_minimum_error.star" }
+
+[[program]]
+id = "typecheck::tests::integer_literal_overflowing_i128_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/integer_literal_overflowing_i128_error.star" }, entry_path = "integer_literal_overflowing_i128_error.star" }
+
+[[program]]
+id = "typecheck::tests::unary_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/unary_mismatch_error.star" }, entry_path = "unary_mismatch_error.star" }
+
+[[program]]
+id = "typecheck::tests::unary_not_mismatch_error"
+text = "compile"
+inputs = { source = { "$file" = "cases/unary_not_mismatch_error.star" }, entry_path = "unary_not_mismatch_error.star" }
+
+[[projection]]
+name = "diagnostic-family"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-typechecker"
+command = ["bun","observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[implementation]]
+name = "native-typechecker"
+command = ["bun","observe.ts","--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[check]]
+name = "upstream-type-rejection-family"
+projection = "diagnostic-family"
+subjects = ["krs-typechecker", "native-typechecker"]

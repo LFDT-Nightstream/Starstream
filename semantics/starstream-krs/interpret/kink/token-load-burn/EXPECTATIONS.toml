@@ -1,0 +1,10 @@
+[[pattern]]
+id = "host-burn-consumes-the-hydrated-token"
+programs = ["generated/host-load-and-burn.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 42, .Map) </guestOutcome>
+<tokens>
+  12 |-> # burnedTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken"))
+</tokens>
+'''

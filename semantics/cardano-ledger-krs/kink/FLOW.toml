@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[budget]
+time_ms = 120000
+
+[[projection]]
+name = "cardano-execution"
+kind = "end"
+compare = ["outcome", "observations"]
+
+[[implementation]]
+name = "native-starstream-wasmtime"
+command = ["../../starstream-krs/target/debug/starstream-native-oracle"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "cardano-execution", required = true }]
+
+[[implementation]]
+name = "emitted-component-wasmtime"
+command = ["bun", "./observe.ts"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "cardano-execution", required = true }]
+
+[[check]]
+name = "emitted-and-native-cardano"
+projection = "cardano-execution"
+subjects = ["emitted-component-wasmtime", "native-starstream-wasmtime"]
+

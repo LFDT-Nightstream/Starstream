@@ -1,0 +1,27 @@
+[[pattern]]
+id = "same-name-handler-binder-shadows-outer"
+programs = ["generated/parameter-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(11)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(7)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "renamed-handler-binder-shadows-outer"
+programs = ["generated/renamed-parameter-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("renamed-parameter-shadow.star", 0)),
+    # declaredAbiEvent ("renamed-parameter-shadow.star", "Effects", "Log"), ListItem(11)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("renamed-parameter-shadow.star", 0)),
+    # declaredAbiEvent ("renamed-parameter-shadow.star", "Effects", "Log"), ListItem(7)))
+</applicationEvents>
+'''

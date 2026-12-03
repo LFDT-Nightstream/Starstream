@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0060 (https://starstream.nightstream.dev/errors/E0060)\n\n  x error importing \"/fixture/untyped.wasm\"\n  `->   x core module does not contain `component-type` section\n      \n   ,-[/fixture/untyped.wasm:1:1]\n   `----\n\nE0037 (https://starstream.nightstream.dev/errors/E0037)\n\n  x unknown function `add` in `\"./untyped.wasm\"`\n   ,-[/fixture/main.star:1:10]\n 1 | import { add } from \"./untyped.wasm\";\n   :          ^^^\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:dependency:E0060:untyped-core|type:entry:E0037"
+  }
+}

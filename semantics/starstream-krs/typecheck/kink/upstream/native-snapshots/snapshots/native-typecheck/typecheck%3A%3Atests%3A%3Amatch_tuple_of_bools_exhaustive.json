@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => i64\n  T-ReturnTail: match pair {\n    (true, _) => {\n        1\n    },\n    (false, _) => {\n        0\n    },\n} => i64\n    T-Match: {pair: (bool, bool), test: fn(pair: (bool, bool)) -> i64} ⊢ match pair {\n    (true, _) => {\n        1\n    },\n    (false, _) => {\n        0\n    },\n} ⇒ i64\n      T-Var: {pair: (bool, bool), test: fn(pair: (bool, bool)) -> i64} ⊢ pair ⇒ (bool, bool)\n      Unify-Tuple: (bool, bool) ~ (t3, t4) => {bool/t3, bool/t4}\n        Unify-Var: bool ~ t3 => {bool/t3}\n        Unify-Var: bool ~ t4 => {bool/t4}\n      Unify-Const: bool ~ bool => {}\n      T-Tail: 1 => i64\n        T-Int: {pair: (bool, bool), test: fn(pair: (bool, bool)) -> i64} ⊢ 1 ⇒ i64\n      Unify-Tuple: (bool, bool) ~ (t6, t7) => {bool/t6, bool/t7}\n        Unify-Var: bool ~ t6 => {bool/t6}\n        Unify-Var: bool ~ t7 => {bool/t7}\n      Unify-Const: bool ~ bool => {}\n      T-Tail: 0 => i64\n        T-Int: {pair: (bool, bool), test: fn(pair: (bool, bool)) -> i64} ⊢ 0 ⇒ i64\n      Unify-Var: i64 ~ i64 => i64\n    Unify-Var: i64 ~ i64 => {i64/t5}"
+  },
+  "end": "final"
+}

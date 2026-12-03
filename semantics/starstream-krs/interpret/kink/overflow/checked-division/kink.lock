@@ -1,0 +1,581 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-div-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c2aa2ee36fbc62af2c23dac6c6816a3c132f7616a8a23e6a30f513daf3e7305"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-div-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2ef98f830db872c49b69a06137be718214009a085fc9dcf31b3eacd917b90063"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-div-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "efd53ce40ffb1ba0dbf4cbd813072eec252e985ef9edddbd3332379888759c6a"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-div-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8793b801971f050b3e91383b1c88658330a9320cb70098c0fd2d58512faeed90"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-div-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "276dcf2b62afd411ad6102e9d4c84737c4abea96f3663a59cfc6a336533ee685"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-div-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a8d9e99830478188f26c7d97ca37eca51eef72a4b7d4e3d2484ad3ba39f85ed1"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2f316685e9b051ac09944f7a78fc8a47f53cbec1b980d1b61f0298c8bd294d00"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "03124057f70459eca8e6907d39d2fa87dd40459e46d43ae474f3d69a052bcf70"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e92028e84f1e94e2e49ec11747e60b679fa6bfc7a25134d178c3912dd6b301ae"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "81d1bde034f1d962a66635957f181f572820207506d9f14a52169b4dabc99da1"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3fbe1b4c8e412c14b127bd8af4d162dca9aa4728ec38dd29397bf9b75e0979f"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4cfd9fcdc57bd2eb7e2a7d02099348c8d7330a5b8c4d95c28ff03e7996f6b7ad"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i16/floor-rem-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c019d58c4b8aa1609be3f1a6dab9b25de4e0fa29567495ef7a1752995c7af434"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-div-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "914041d332df1263fc8b72722b623edf46faf3f8c5d68ec705cc34dbe04730f6"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-div-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c5be4403afa242ffc872d63e6c558a7f5aed7589edbfa942c266c7d697f641b"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-div-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "95f301be31881ea21a6ee58ec8dac9cd352119ffb7e32442aaca65b8c3722314"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-div-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4a7f6d8b2dab4268cfc482954540c78a18287484ec7a6ec103fffbd61859953a"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-div-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d50db05b9c803e7bffb57cddb0b213f59265e38b83fd1f353a553b1c15bd9317"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-div-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "41e73b423e4d70b8571a89a6be5dc061b7a89091f29ad4aae39b28d517af5b3b"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a07beb4de256ab85d9cd328f61cb2c6d6fcf4ebbe3f93ff288e81df6e7fb4205"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a53268c30e37c12a1cc1f0627a6f3ec09aa79fdca783e48cf57851d4aa09831a"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c94eb4efd247cca244a84e154a0f30f670593f232e4407932b27b784ad64aba3"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3304486c439ef960c975a6f13a3b6b3653f66edde0bfe21d087dd055bb77c155"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9988ad320f0590e102d8622cdc71d299067c1c3887370f909fc608e88cdb0fd1"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2f3a7dd9cd4e352d58c7fff32254b19649d0b30949e0873ca5ab1015c26f3104"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i32/floor-rem-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "336dd480de5b016a7c35d1ded58fee282ae142ab3b2a3cc71aa008ce57f20134"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-div-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3254a43531f017ed437274f452005b587bc765cf758b16af28a0a76a6fb0465a"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-div-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c2b10107fd14083681186a213ed6864898678ccc5d0528f03ac3b3bc348ca731"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-div-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a36a37ba08903acb36d1c5c3f2cad7d1256ac9e76febc2bf5b330af2b6f3a86"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-div-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "05cb88377ada345a86a9ba8a6c69c9d70123551d3796ac70dd97040a4135b5bf"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-div-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ea1b854039737396631d3882e4474fa54e266689f758aa8149148b6207f148cd"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-div-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "19a5c7868ec2367aafc3a3081ecc9d05c9b14678d90b0ad8b27815d69e31ce1d"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "81ff4596b76e3d1eebbf2776409824e11fbd13707a4f6c606ad569813d7d28cf"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "172f485079c45c79f698599c21a7659285d60808053464f30112c290a85c88c3"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "89766685127bc148c7f12644c3d8a642682e435d11568746d449700c5f88589e"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b4a662e657df745c07a8db03820cac38528f5ff6af6d70ffdd55a68117209215"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edfb0faf05e888dce516ad03f27ab4c184d97d3f33d56793d11c769dd8c83b00"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d6eb90046e7d3dd8791267966ea9074271506ed06f42d72920dd583fd03dfb4"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i64/floor-rem-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4a62aa5f6a3049bac5d2781d53827e4c1770fe096ff836edf649fd63830462d9"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-div-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "505ec4b5c29b3d4feaa76e0672c6652e35b27d2a6b9147d9b03032333e6db0d5"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-div-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4dc00b041a447d7d2318f143b622ae0e6c8c9bcda128dea8c0900d42548953b8"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-div-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "37e02bfd168b81ebf18aca346fe0f18102c79eb90e2ab504ed09b2a4a90ce06f"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-div-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e33ffa61587ae1ec7ca30a5bd9007237430cb5715e251e4ad5dc4a3b602e9fe"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-div-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "15c80c5baee80920d0a8bbc9b9620c2be03db9343848543eca3babdc229051dc"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-div-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f8553f0515d77748817d95591cab30208d1422e175f9b0df1b6865038783e0c7"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-exact.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "449f41a08d180a890afefe5b9773c09357dce827f2d16cd616209e5a7205ca72"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b30bf9dd0bad09056682c18040567cbeda43589ef13e873c1610b9eff5fa0fb5"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-near-minimum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7c17a5aab1b688e4e50c25aa554677e454465498bc5af047ec2bbc87d69503d7"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-negative-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9835f1f944972140e1eed875adcdf02b3c1ae7545be67c1840d0e2fbd7975258"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-negative-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "92422049a2d74bbe79998c3ad25988eec60d9bc8399c4993f655fbe59a5f4354"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-positive-negative.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8be56e2b696e9dd3ba06ff363d04d823870950a4a24b90ff8a4e4b613d8eb609"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/i8/floor-rem-positive-positive.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "756233ac8fa1cc0bcf79338285e0a6978495b809048052fc4223d45fab689b55"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u16/truncating-div-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7eb5ea9ee902e5291288d6d44a3470a0d5cc653d1ac4ede063af207c87762d24"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u16/truncating-rem-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6fca6ad9e011d20e680d2c47eca71833a3929f2ff8c59ebc42217d8d5afc64dd"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u32/truncating-div-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba038e7e27c86fd6dee29825f38d842c04077f5250608f37da69d73e2d17b6ca"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u32/truncating-rem-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f12fa04d77a222c693a579fd6c57e4bcb5cd5fed2bbb974e2374ce62384069f7"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u64/truncating-div-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ab41dfae39c3498c406fbf253e9caf5a71132c250ebc9a140647170a3fc9aad"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u64/truncating-rem-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f41c80fe4a1968144d0e857696803d0f8f4a318f4641dd1e760da9455f6de7ab"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u8/truncating-div-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f4f009d2d2e18549c9cf6b5ba10eed82e22cf53d5c82bf5babeabfd43b6051cd"
+
+[[compare.verdict]]
+implementation = "native-checked-division-core"
+program = "generated/cases/u8/truncating-rem-maximum.toml"
+view = "checked-division-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "29572e19e07bfa964bc9e191635da83da51e1ee7f996be450e28ec717fa2ca5b"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-checked-division-core"
+view = "checked-division-outcome"
+required = true
+compared = 60
+agreeing = 60

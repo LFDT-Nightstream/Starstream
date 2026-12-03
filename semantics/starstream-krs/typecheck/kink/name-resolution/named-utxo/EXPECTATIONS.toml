@@ -1,0 +1,22 @@
+[[pattern]]
+id = "imported-utxo-call-keeps-owner"
+programs = ["cases/public-utxo-embedded.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), .List))
+  Middle:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), .List))
+  After:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent ("main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map)))
+</guestOutcome>
+'''

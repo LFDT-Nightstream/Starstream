@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "utxo-scan" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "utxo-scan-result"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "pinned-native-utxo-scan"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "utxo-scan-result", required = true }]

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0001 (https://starstream.nightstream.dev/errors/E0001)\n\n  x unknown name `value`\n   ,-[/fixture/main.star:6:9]\n 5 |     } else {\n 6 |         value\n   :         ^^^^^\n 7 |     }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0001"
+  }
+}

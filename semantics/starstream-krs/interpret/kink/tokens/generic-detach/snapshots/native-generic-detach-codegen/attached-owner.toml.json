@@ -1,0 +1,4 @@
+{
+  "answer": "rejected",
+  "message": "codegen:entry:no callable found for method 4294967293 on type Token\n  x no callable found for method 4294967293 on type Token\n   ,-[/fixture/main.star:2:5]\n 1 | script fn run(token: Token, target: Utxo) {\n 2 |     token.detach(target);\n   :     ^^^^^^|^^^^^\n   :           `-- no callable found for method 4294967293 on type Token\n 3 | }\n   `----"
+}

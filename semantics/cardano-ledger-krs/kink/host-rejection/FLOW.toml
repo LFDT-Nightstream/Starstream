@@ -1,0 +1,27 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "cardano-host-rejection"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+domain = { exclude = ["generated/slot-reply-wrong-type.toml"] }
+
+[[implementation]]
+name = "native-cardano-host"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "observations", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings"]
+views = [{ projection = "cardano-host-rejection", required = true }]
+
+[[projection]]
+name = "typed-host-reply-trap"
+kind = "end"
+compare = ["outcome", "guest_outcome"]
+domain = { include = ["generated/slot-reply-wrong-type.toml"] }

@@ -1,0 +1,19 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[[program]]
+cases = "generated/retained-record-panic.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-declaration-recovery-panic"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "pinned-native-declaration-checker"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+views = [{ projection = "native-declaration-recovery-panic", required = true }]

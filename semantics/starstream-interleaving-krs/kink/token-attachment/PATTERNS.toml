@@ -1,0 +1,21 @@
+[[pattern]]
+id = "attachment-schedules-the-token"
+programs = ["cases/detached-payment-attach.toml"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachCallEnterPending,
+  # attachToken(0), 2, _:List, 0, _:Map, _:Map, (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "callback-executes-with-bound-owner"
+programs = ["cases/callback-enters-with-owner.toml"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachExecuting,
+  # attachToken(0), 2, _:List, 0, (# attachHandle(# attachToken(0), 42) |-> # attachUtxo(0)) _:Map,
+  _:Map, (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "invalid-attachment-steps-have-no-successor"
+programs = ["cases/owned-input-to-other-holder.toml", "cases/owned-ledger-input.toml", "cases/repeated-attach-refused.toml", "cases/wrong-callback-interface.toml"]
+pattern = '<result> # attachmentDisabled </result>'

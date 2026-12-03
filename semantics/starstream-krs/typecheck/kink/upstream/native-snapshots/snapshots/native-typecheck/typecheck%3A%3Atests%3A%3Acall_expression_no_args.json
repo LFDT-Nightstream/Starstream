@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: greet => i64\n  T-ReturnTail: 42 => i64\n    T-Int: {greet: fn() -> i64} ⊢ 42 ⇒ i64\n    Unify-Var: i64 ~ i64 => {i64/t3}\n\nT-Fn: test => ()\n  T-Let: {greet: fn() -> i64, test: fn() -> ()} ⊢ let value = greet(); ⇒ i64\n    T-Call: {greet: fn() -> i64, test: fn() -> ()} ⊢ greet() ⇒ i64\n      T-Var: {greet: fn() -> i64, test: fn() -> ()} ⊢ greet ⇒ fn() -> i64"
+  },
+  "end": "final"
+}

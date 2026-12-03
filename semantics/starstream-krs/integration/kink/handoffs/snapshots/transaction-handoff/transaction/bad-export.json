@@ -1,0 +1,29 @@
+{
+  "cells": {
+    "guest": {
+      "Rejected": {
+        "reason": "input-resource-export"
+      }
+    },
+    "loaded_inputs": [
+      {
+        "Loaded": {
+          "count": 20,
+          "index": 0
+        }
+      },
+      {
+        "Loaded": {
+          "count": 40,
+          "index": 1
+        }
+      }
+    ],
+    "trace": {
+      "Unavailable": {
+        "reason": "input was rejected before root invocation"
+      }
+    }
+  },
+  "end": "final"
+}

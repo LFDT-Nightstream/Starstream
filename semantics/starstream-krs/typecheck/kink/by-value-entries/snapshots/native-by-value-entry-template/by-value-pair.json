@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"canonical_signature\":{\"indirect_parameters\":false,\"parameters\":[\"I64\",\"I64\"],\"results\":[],\"return_pointer\":false},\"compiled_source_sha256\":\"e1ec6126e8ee39d26864be3fdd516e248548e1b5b03e7d28e672a3f2dec1d6cc\",\"native_template\":{\"export_fref\":8,\"prepared\":true},\"signature\":{\"export\":\"helper\",\"parameters\":[{\"name\":\"value\",\"type\":{\"Record\":{\"fields\":[{\"name\":\"a\",\"type\":\"I64\"},{\"name\":\"b\",\"type\":\"I64\"}]}}}],\"result\":\"Unit\"}}"
+  },
+  "end": "final"
+}

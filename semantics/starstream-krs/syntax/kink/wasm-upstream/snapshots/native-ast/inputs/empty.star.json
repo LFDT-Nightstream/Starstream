@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "ast": "Program {\n    shebang: Some(\n        Comment(\n            0..12,\n        ),\n    ),\n    definitions: [\n        Spanned {\n            node: Function(\n                FunctionDef {\n                    export: Some(\n                        Script,\n                    ),\n                    name: Identifier {\n                        name: \"main\",\n                        span: 22..26,\n                    },\n                    params: [],\n                    return_type: None,\n                    body: Block {\n                        statements: [],\n                        tail_expression: None,\n                        span: 29..33,\n                    },\n                },\n            ),\n            span: 12..33,\n        },\n    ],\n}"
+  },
+  "end": "final"
+}

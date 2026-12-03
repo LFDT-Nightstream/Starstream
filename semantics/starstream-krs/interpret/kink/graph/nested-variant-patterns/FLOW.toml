@@ -1,0 +1,31 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[observe.log]]
+name = "scalar-event-values"
+cell = "guest.trace.application_events"
+element = "ApplicationEventValues"
+at = []
+
+[[projection]]
+name = "nested-variant-events"
+kind = "trace"
+channels = ["scalar-event-values"]
+
+[[projection]]
+name = "nested-variant-completion"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[[implementation]]
+name = "native-starstream-nested-variant"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings", "observations"]
+views = [
+  { projection = "nested-variant-events", required = true },
+  { projection = "nested-variant-completion", required = true },
+]

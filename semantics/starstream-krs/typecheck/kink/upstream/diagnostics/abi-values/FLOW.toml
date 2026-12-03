@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "."
+
+[[program]]
+id = "alias-bypass"
+file = "cases/alias-bypass.star"
+
+[[program]]
+id = "alias-chain"
+file = "cases/alias-chain.star"
+
+[[program]]
+id = "explicit-abi-alias-type"
+file = "cases/explicit-abi-alias-type.star"
+
+[[program]]
+id = "copy-capability-to-local"
+file = "cases/copy-capability-to-local.star"
+
+[[program]]
+id = "abi-typed-parameter"
+file = "cases/abi-typed-parameter.star"
+
+[[program]]
+id = "abi-typed-return"
+file = "cases/abi-typed-return.star"
+
+[[program]]
+id = "if_is_linear_violation_error"
+file = "cases/if_is_linear_violation_error.star"
+
+[[program]]
+id = "grouped"
+file = "cases/grouped.star"
+
+[[program]]
+id = "missing_second_method"
+file = "cases/missing_second_method.star"
+
+[[program]]
+id = "returned-abi-method"
+file = "cases/returned-abi-method.star"
+
+[[program]]
+id = "abi-is-not-erased-utxo"
+file = "cases/abi-is-not-erased-utxo.star"
+
+[[program]]
+id = "nominal-mismatch"
+file = "cases/nominal-mismatch.star"
+
+[[program]]
+id = "abi-reprobe"
+file = "cases/abi-reprobe.star"
+
+[[program]]
+id = "same-spelling-alias"
+file = "cases/same-spelling-alias.star"
+
+[[program]]
+id = "different-abi-shadow-debits-outer"
+file = "cases/different-abi-shadow-debits-outer.star"
+
+[[program]]
+id = "joined-abi-inference"
+file = "cases/joined-abi-inference.star"
+
+[[projection]]
+name = "nominal-abi-admission"
+kind = "accepts"
+domain = { exclude = ["same-spelling-alias","different-abi-shadow-debits-outer"] }
+
+[[projection]]
+name = "nominal-abi-open-cases"
+kind = "accepts"
+domain = ["same-spelling-alias","different-abi-shadow-debits-outer"]
+
+[[implementation]]
+name = "native-starstream-abi-value-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "nominal-abi-admission", required = true },
+  { projection = "nominal-abi-open-cases", required = false },
+]

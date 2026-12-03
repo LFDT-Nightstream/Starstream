@@ -1,0 +1,208 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "compact-subtraction"
+file = "semantics/starstream-krs/syntax/kink/fixtures/compact-subtract.star"
+
+[[program]]
+id = "compact-arithmetic-and-radix"
+text = "script fn arithmetic() -> i64 { 7-0x2*3+-0o3+--0b10- -0 }"
+
+[[program]]
+id = "negate-unsigned-magnitudes"
+text = "script fn magnitudes() -> i64 { -1 + - 1 + -0 + -0xA + -0o7 + -0b1 }"
+
+[[program]]
+id = "unsigned-patterns"
+text = """
+script fn patterns(value: i64) {
+    match value {
+        0 => { return; },
+        0xA => { return; },
+        0o7 => { return; },
+        0b1 => { return; },
+    }
+}
+"""
+
+[[program]]
+id = "leading-plus"
+file = "semantics/starstream-krs/syntax/kink/fixtures/leading-plus-literal.star"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "plus-after-binary-operator"
+text = "script fn arithmetic() -> i64 { 7++2 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "negative-pattern"
+text = "script fn patterns(value: i64) { match value { -1 => {}, } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "negative-radix-pattern"
+text = "script fn patterns(value: i64) { match value { -0x2 => {}, } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "negative-zero-pattern"
+text = "script fn patterns(value: i64) { match value { -0 => {}, } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "leading-zero-magnitudes"
+text = "script fn padded() -> i64 { 00042 + 0x00Ab + 0o0007 + 0b0001 }"
+
+[[program]]
+id = "hex-empty"
+text = "script fn value() -> i64 { 0x }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "octal-empty"
+text = "script fn value() -> i64 { 0o }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "binary-empty"
+text = "script fn value() -> i64 { 0b }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "hex-uppercase-prefix"
+text = "script fn value() -> i64 { 0XFF }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "octal-uppercase-prefix"
+text = "script fn value() -> i64 { 0O7 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "binary-uppercase-prefix"
+text = "script fn value() -> i64 { 0B11 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "hex-invalid-first-digit"
+text = "script fn value() -> i64 { 0xG }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "octal-invalid-first-digit"
+text = "script fn value() -> i64 { 0o8 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "binary-invalid-first-digit"
+text = "script fn value() -> i64 { 0b2 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "hex-invalid-trailing-digit"
+text = "script fn value() -> i64 { 0x1G }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "octal-invalid-trailing-digit"
+text = "script fn value() -> i64 { 0o78 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "binary-invalid-trailing-digit"
+text = "script fn value() -> i64 { 0b102 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "decimal-digit-separator"
+text = "script fn value() -> i64 { 1_000 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "hex-digit-separator"
+text = "script fn value() -> i64 { 0xCA_FE }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "octal-digit-separator"
+text = "script fn value() -> i64 { 0o1_7 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "binary-digit-separator"
+text = "script fn value() -> i64 { 0b10_01 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "split-radix-literal"
+text = "script fn value() -> i64 { 0x 1 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "decimal-exponent"
+text = "script fn value() -> i64 { 1e3 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "non-ascii-decimal-digit"
+text = "script fn value() -> i64 { ٣ }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "non-ascii-radix-digit"
+text = "script fn value() -> i64 { 0x１ }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "compact-subtract-negated-magnitude-fz-de265ef4"
+text = "script fn hill() -> i64 { 3--1 }"
+
+[[program]]
+id = "numeric-declarations-after-shebang-fz-33da6208"
+text = """
+#!/usr/bin/env starstream
+script fn first() -> i64 { 0xB }
+script fn second() -> i64 { 0--0 }
+"""
+
+[[program]]
+id = "hex-invalid-lower-g"
+text = "script fn value() -> i64 { 0xg }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = [
+  "compact-subtraction",
+  "compact-arithmetic-and-radix",
+  "negate-unsigned-magnitudes",
+  "unsigned-patterns",
+  "leading-zero-magnitudes",
+  "compact-subtract-negated-magnitude-fz-de265ef4",
+  "numeric-declarations-after-shebang-fz-33da6208",
+]
+
+[[implementation]]
+name = "native-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "acceptance", required = true }]
+
+[[implementation]]
+name = "native-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

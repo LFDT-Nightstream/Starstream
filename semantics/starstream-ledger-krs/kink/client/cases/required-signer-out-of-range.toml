@@ -1,0 +1,13 @@
+[inputs]
+PGM = { Assemble = { inputs = [], outcome = { Returned = { outputs = [], events = [] } } } }
+REQUIRED_SIGNERS = [17, { "$int" = "18446744073709551616" }]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-required-signer"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction"
+reason = "The client refuses to produce a decoded transaction with a proof signer outside the WIT u64 domain."

@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "generated/checked.json" }
+ENTRY = "generic-token-detach.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [{ TokenHandle = { id = 12 } }, { Handle = { id = 7, resource = { Declared = { module = "token_attach.star", kind = "Utxo", name = "Holder" } } } }] } }]
+HYDRATED = [{ Snapshot = { id = 7, resource = { Declared = { module = "token_attach.star", kind = "Utxo", name = "Holder" } }, point = 1, storage = {}, arguments = [], locals = {} } }]
+TOKEN_INPUTS = [{ Declared = { id = 12, declaration = { Declared = { module = "token_attach.star", kind = "Token", name = "MyToken" } }, storage = { attached = 1 }, owner = { Attached = { utxo = 7 } } } }]
+
+[provenance]
+found_by = "Native code generation diagnostic codegen/generic-token-detach and the checked generic detach execution"
+reason = "Run the original script with an attached MyToken and its live Holder supplied at the invocation boundary."

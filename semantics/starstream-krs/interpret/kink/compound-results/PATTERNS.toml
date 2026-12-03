@@ -1,0 +1,63 @@
+[[pattern]]
+id = "export-returns-option-some-i64"
+programs = ["generated/option-some.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # optionRepresentation,
+      ListItem(# enumVariant("None", # unitVariantPayload))
+      ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+    ),
+    variantValue(1, ListItem(-17)), .Map)
+</guestOutcome>
+'''
+
+[[pattern]]
+id = "export-returns-option-none"
+programs = ["generated/option-none.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # optionRepresentation,
+      ListItem(# enumVariant("None", # unitVariantPayload))
+      ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+    ),
+    variantValue(0, .List), .Map)
+</guestOutcome>
+'''
+
+[[pattern]]
+id = "export-returns-result-ok-i64"
+programs = ["generated/result-ok.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # resultRepresentation,
+      ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+      ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))
+    ),
+    variantValue(0, ListItem(42)), .Map)
+</guestOutcome>
+'''
+
+[[pattern]]
+id = "export-returns-result-err-bool"
+programs = ["generated/result-err.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # resultRepresentation,
+      ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+      ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))
+    ),
+    variantValue(1, ListItem(false)), .Map)
+</guestOutcome>
+'''

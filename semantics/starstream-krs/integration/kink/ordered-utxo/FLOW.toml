@@ -1,0 +1,25 @@
+[spec]
+krs = { package = "starstream-krs", definition = "main" }
+
+[[program]]
+id = "interleaved-storage"
+file = "interleaved-storage.star"
+inputs = { actions = [
+  { Construct = { handle = "v", resource = "Probe", constructor = "new", arguments = [] } },
+  { Inspect = { handle = "v", field = "count" } },
+  { Inspect = { handle = "v", field = "limit" } },
+  { Call = { handle = "v", method = "read", arguments = [] } },
+  { Call = { handle = "v", method = "read_limit", arguments = [] } },
+] }
+
+[[projection]]
+name = "storage-and-method-results"
+kind = "end"
+compare = ["observations", "outcome"]
+
+[[implementation]]
+name = "starstream-wasm"
+command = ["../../../target/debug/starstream-native-oracle"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "storage-and-method-results", required = true }]

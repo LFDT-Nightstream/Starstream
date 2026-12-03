@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "public-type-with-tail"
+text = "fn value() -> i64 { let pub x: i64 = 7; x }"
+
+[[program]]
+id = "public-type-last"
+text = "fn value() { let pub x: i64 = 7; }"
+
+[[program]]
+id = "public-mutable-type-with-tail"
+text = "fn value() -> i64 { let pub mut x: i64 = 7; x = 8; x }"
+
+[[program]]
+id = "public-mutable-type-last"
+text = "fn value() { let pub mut x: i64 = 7; }"
+
+[[program]]
+id = "invalid-public-missing-type"
+text = "fn value() { let pub x: = 7; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-public-mutable-missing-value"
+text = "fn value() { let pub mut x: i64 = ; }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "public-local-admission"
+kind = "accepts"
+
+[[projection]]
+name = "public-local-ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "pinned-native-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "public-local-admission", required = true }]
+
+[[implementation]]
+name = "pinned-native-ast"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "public-local-ast", required = true }]

@@ -1,0 +1,11 @@
+[[pattern]]
+id = "overflow-on-resume-keeps-the-previous-write-in-diagnostic-state"
+programs = ["generated/resume-storage-trap.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<instances>
+  0 |-> # linkedInstance(# declared("resume-storage-trap.star", # declUtxo, "Counter"), "count" |-> 3, # running)
+</instances>
+<applicationEvents> .List </applicationEvents>
+<observations> .List </observations>
+'''

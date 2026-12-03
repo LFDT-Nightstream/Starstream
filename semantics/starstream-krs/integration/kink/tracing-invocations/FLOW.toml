@@ -1,0 +1,42 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "tracing-invocation" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/effect-after-handler-scope"
+text = "observe-invocation"
+inputs = { source = { "$file" = "effect-after-handler-scope.star" }, entry_path = "main.star", script = "main" }
+
+[[projection]]
+name = "failed-invocation"
+kind = "end"
+compare = ["failure", "trace_completed"]
+
+[[projection]]
+name = "native-failure-cause"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "native-tracing-invocation"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--tracing-invocation"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "script"]
+views = [
+  { projection = "failed-invocation", required = false },
+  { projection = "native-failure-cause", required = true },
+]
+
+[[implementation]]
+name = "krs-tracing-invocation"
+command = ["bun", "./observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "script", "native_cause"]
+views = [{ projection = "failed-invocation", required = false }]
+
+[[check]]
+name = "traced-invocation-failure"
+projection = "failed-invocation"
+subjects = ["krs-tracing-invocation", "native-tracing-invocation"]

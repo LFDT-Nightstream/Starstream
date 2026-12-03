@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "empty-nominal-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/fixtures/empty-nominal-return.star" }, entry_path = "empty-nominal-return.star" }
+
+[[program]]
+id = "parameterized-empty-nominal-return"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/fixtures/parameterized-empty-nominal-return.star" }, entry_path = "parameterized-empty-nominal-return.star" }
+
+[[program]]
+id = "explicit-unit-tail"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/fixtures/explicit-unit-tail.star" }, entry_path = "explicit-unit-tail.star" }
+
+[[program]]
+id = "empty-unit-method"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/implementation-members/empty-bodies/fixtures/empty-unit-method.star" }, entry_path = "empty-unit-method.star" }
+
+[[program]]
+id = "erased-unit-parameter"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/ordered-abi-declarations/fixtures/abi-erased-impl.star" }, entry_path = "abi-erased-impl.star" }
+
+[[projection]]
+name = "abi-implementation-body-facts"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-abi-implementation-checker"
+command = ["bun", "../observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "abi-implementation-body-facts", required = false }]
+
+[[implementation]]
+name = "native-abi-implementation-checker"
+command = ["bun", "../observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "abi-implementation-body-facts", required = false }]
+
+[[check]]
+name = "abi-implementation-body-return-boundary"
+projection = "abi-implementation-body-facts"
+subjects = ["krs-abi-implementation-checker", "native-abi-implementation-checker"]

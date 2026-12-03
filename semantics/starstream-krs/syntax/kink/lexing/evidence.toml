@@ -1,0 +1,65 @@
+schema = 1
+definition = "starstream-syntax:parse"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+
+[baseline]
+programs = 30
+accepted_programs = 5
+tier1_covered = 6
+tier1_open = 297
+mutations_killed = 1
+mutations_survived = 2
+omit_cases = [
+  "compact-subtract-negated-magnitude-fz-de265ef4",
+  "numeric-declarations-after-shebang-fz-33da6208",
+  "hex-invalid-lower-g",
+]
+
+[observed]
+programs = 33
+accepted_programs = 7
+native_acceptance_equal = 33
+native_ast_equal = 7
+tier1_covered = 10
+tier1_open = 293
+guard_flips_unreached = 2
+pattern_claims_held = 1
+mutations_killed = 3
+mutations_survived = 0
+mutations_unknown = 0
+lock_sha256 = "da9bf37e8bc9bda8aa60306f894872a1d9489bf2f7c8527ce0a900d835fcc50e"
+
+[[witness]]
+id = "compact-subtract-negated-magnitude-fz-de265ef4"
+template = "compact-subtract-negated-magnitude"
+pattern = "compact-subtract-negated-interior"
+seed = 0
+cases = 32
+confirmed = "hit"
+
+[[witness]]
+id = "numeric-declarations-after-shebang-fz-33da6208"
+template = "numeric-declarations-after-shebang"
+coverage = "syntax:crate::SourceDeclarations::More"
+seed = 0
+cases = 32
+confirmed = "covered"
+mutation = "hex-omits-uppercase-b-through-e"
+kill_direction = "mutant-rejects"
+new_coverage = [
+  "rule:crate::parse::more",
+  "rule:crate::parse::with_shebang",
+  "syntax:crate::parse::File::WithShebang",
+  "syntax:crate::SourceDeclarations::More",
+]
+
+[[witness]]
+id = "hex-invalid-lower-g"
+mutation = "hex-allows-lower-g"
+kill_direction = "mutant-accepts"
+native_acceptance = "rejected"
+
+[tooling]
+generated_grammar_mutation_refusal = "grammar-set-not-judged"
+grammar_fuzz_kill_refusal = "grammar-not-run"

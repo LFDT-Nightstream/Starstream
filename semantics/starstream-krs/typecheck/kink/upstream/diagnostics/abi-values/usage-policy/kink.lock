@@ -1,0 +1,228 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:graph"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/alias-after.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aa2ead51012064a832ce10293d0ea8d75d3a3ec64f8aee10729a9ff59c7ab359"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/alias-after.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "aa2ead51012064a832ce10293d0ea8d75d3a3ec64f8aee10729a9ff59c7ab359"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/alias-same-spelling.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d9a715302d0e8336b750296b048e83f6f69bf1b3c80e17f5ce562e45eb3708e2"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/alias-same-spelling.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d9a715302d0e8336b750296b048e83f6f69bf1b3c80e17f5ce562e45eb3708e2"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/exclusive-direct.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f11377565bba122a9f680a47013b9b13bb13b2eea74d6cb963feb00917fcc172"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/exclusive-direct.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "f11377565bba122a9f680a47013b9b13bb13b2eea74d6cb963feb00917fcc172"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-dead-two.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9397f8d306c5f98974f6ab0ddac4bca32976ea11a04ab09829bab6878fd6cb55"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-dead-two.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "9397f8d306c5f98974f6ab0ddac4bca32976ea11a04ab09829bab6878fd6cb55"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-one-site.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9b1d28a0a09b07ddb5302c1b3f44b7ec65b312a3c5c0f6c667d6e6dcab20e75b"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-one-site.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9b1d28a0a09b07ddb5302c1b3f44b7ec65b312a3c5c0f6c667d6e6dcab20e75b"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-rechecked.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "6cac37aa367a031414615f48901a1c08f6a763f0f636658b4a026b7d18310ab6"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-rechecked.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6cac37aa367a031414615f48901a1c08f6a763f0f636658b4a026b7d18310ab6"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-two-sites.toml"
+view = "native-same-handle-spellings"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e487ee27cd589454de488247a656d9759eebc09e7191f8e796f5845b922149ad"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-usage"
+program = "generated/loop-two-sites.toml"
+view = "lexical-call-site-controls"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "e487ee27cd589454de488247a656d9759eebc09e7191f8e796f5845b922149ad"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-abi-usage"
+view = "native-same-handle-spellings"
+required = true
+compared = 2
+agreeing = 2
+
+[[compare.view]]
+implementation = "pinned-native-abi-usage"
+view = "lexical-call-site-controls"
+required = true
+compared = 5
+agreeing = 5
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-same-handle-spellings"
+implementation = "pinned-native-abi-usage"
+equal = 2
+different = 0
+pending = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "alias-after-preserves-receiver"
+status = "hit"
+witness = "generated/alias-after.toml"
+
+[[query.pattern]]
+id = "alias-same-spelling-preserves-receiver"
+status = "hit"
+witness = "generated/alias-same-spelling.toml"
+
+[[query.pattern]]
+id = "one-probe-outside-loop"
+status = "hit"
+witness = "generated/loop-one-site.toml"
+
+[[query.pattern]]
+id = "fresh-probe-inside-loop"
+status = "hit"
+witness = "generated/loop-rechecked.toml"

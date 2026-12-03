@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0051 (https://starstream.nightstream.dev/errors/E0051)\n\n  x `yield` can only be used inside a `main fn`\n   ,-[test.star:3:22]\n 2 |     main fn new() { yield(); }\n 3 |     pub fn value() { yield(); }\n   :                      ^^^^^^^\n 4 | }\n   `----"
+  },
+  "end": "final"
+}

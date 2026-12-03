@@ -1,0 +1,177 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "utxo-leading-storage"
+text = "utxo Probe { storage { let mut count: i64; } main fn new() { count = 1; yield(); } pub fn read() -> i64 { count } }"
+
+[[program]]
+id = "utxo-storage-only"
+text = "utxo Probe { storage { let mut count: i64; let mut enabled: bool; } }"
+
+[[program]]
+id = "utxo-empty-storage-only"
+text = "utxo Probe { storage {} }"
+
+[[program]]
+id = "utxo-no-storage"
+text = "utxo Probe { main fn new() { yield(); } pub fn read() -> i64 { 42 } }"
+
+[[program]]
+id = "utxo-storage-between-members"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-between-members.star"
+
+[[program]]
+id = "utxo-storage-after-members"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-after-members.star"
+
+[[program]]
+id = "utxo-storage-after-abi"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-after-abi.star"
+
+[[program]]
+id = "utxo-empty-storage-before-member"
+text = "utxo Probe { storage {} main fn new() { yield(); } }"
+
+[[program]]
+id = "utxo-empty-storage-after-member"
+text = "utxo Probe { main fn new() { yield(); } storage {} }"
+
+[[program]]
+id = "utxo-repeated-storage-adjacent"
+text = "utxo Probe { storage { let mut a: i64; } storage { let mut b: bool; } main fn new() { a = 1; b = true; yield(); } }"
+
+[[program]]
+id = "utxo-repeated-storage-interleaved"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/repeated-storage-interleaved.star"
+
+[[program]]
+id = "utxo-repeated-empty-storage"
+text = "utxo Probe { storage {} storage {} main fn new() { yield(); } }"
+
+[[program]]
+id = "utxo-repeated-field-spelling"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/repeated-field-spelling.star"
+
+[[program]]
+id = "utxo-field-reference-before-storage"
+file = "semantics/starstream-krs/syntax/kink/resource-declarations/fixtures/storage-reference-before-declaration.star"
+
+[[program]]
+id = "token-upstream-mint"
+file = "starstream-to-wasm/tests/inputs/token_mint.star"
+
+[[program]]
+id = "token-upstream-mint-burn"
+file = "starstream-to-wasm/tests/inputs/token_mint_burn.star"
+
+[[program]]
+id = "token-upstream-attach"
+file = "starstream-to-wasm/tests/inputs/token_attach.star"
+
+[[program]]
+id = "token-storage-lifecycle-order-fz-0813280c"
+text = """
+token Marker {
+    fn ready() {}
+    storage {
+        indexed let mut supply: u32;
+    }
+    mint fn create() {
+        supply = 3;
+    }
+    storage {}
+    burn fn consume() -> u32 {
+        supply
+    }
+}
+"""
+
+[[program]]
+id = "invalid-utxo-storage-immutable"
+text = "utxo Probe { main fn new() { yield(); } storage { let count: i64; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-storage-indexed"
+text = "utxo Probe { storage { indexed let mut count: i64; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-storage-initializer"
+text = "utxo Probe { storage { let mut count: i64 = 1; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-storage-missing-type"
+text = "utxo Probe { storage { let mut count:; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-storage-missing-semicolon"
+text = "utxo Probe { storage { let mut count: i64 } } fn following() {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-storage-missing-brace"
+text = "utxo Probe { storage { let mut count: i64; main fn new() { yield(); } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-public-main"
+text = "utxo Probe { pub main fn new() { yield(); } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-main-public"
+text = "utxo Probe { main pub fn new() { yield(); } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-script-member"
+text = "utxo Probe { script fn outside() { yield(); } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-public-abi-member"
+text = "utxo Probe { impl Access { pub fn read() -> i64 { 1 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-qualified-abi-name"
+text = "utxo Probe { impl package::Access { fn read() -> i64 { 1 } } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-utxo-missing-abi-name"
+text = "utxo Probe { impl { fn read() -> i64 { 1 } } }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = ["utxo-*", "token-*"]
+
+[[implementation]]
+name = "native-starstream-parser-acceptance"
+command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [
+  { projection = "acceptance", required = true },
+]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

@@ -1,0 +1,152 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "module-recovery" }
+
+[corpus]
+root = "../../../../../../"
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "named-control"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/module-diagnostics/fixtures/named-event-effect.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "hidden-effect"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/hidden-effect.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-emit"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-emit.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-raise"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-raise.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-handler"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-handler.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "ordinary-qualified-call"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/ordinary-qualified-call.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "known-non-effect"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/known-non-effect.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "unknown-effect-member"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/unknown-effect-member.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "raise-unit"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/raise-unit.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "emit-unit"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/emit-unit.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "with-unit"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/with-unit.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "raise-tuple"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/raise-tuple.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "emit-tuple"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/emit-tuple.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "with-tuple"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/with-tuple.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "raise-missing"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/raise-missing.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "emit-missing"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/emit-missing.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "with-missing"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/with-missing.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "ordinary-unit"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/ordinary-unit.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "ordinary-tuple"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/ordinary-tuple.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-unit-value"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-unit-value.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-missing-value"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-missing-value.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-bare-tuple-typed"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-bare-tuple-typed.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "qualified-missing-owner-value"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/qualified-missing-owner-value.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "bare-unit-absent-namespace"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/qualified-events-effects/fixtures/bare-unit-absent-namespace.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[projection]]
+name = "entry-diagnostic"
+kind = "end"
+compare = ["diagnostics"]
+
+[[implementation]]
+name = "krs-qualified-checker"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "entry-diagnostic", required = false }]
+
+[[implementation]]
+name = "native-qualified-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "entry-diagnostic", required = false }]
+
+[[check]]
+name = "qualified-event-effect-admission"
+projection = "entry-diagnostic"
+subjects = ["krs-qualified-checker", "native-qualified-checker"]

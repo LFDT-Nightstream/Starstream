@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0003 (https://starstream.nightstream.dev/errors/E0003)\n\n  x cannot assign value of type `bool` to variable `count` of type `i64`\n   ,-[/fixture/main.star:7:17]\n 6 |     main fn new() {\n 7 |         count = true;\n   :         ^^|^^   ^^|^\n   :           |       `-- has type `bool`\n   :           `-- has type `i64`\n 8 |     }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0003"
+  }
+}

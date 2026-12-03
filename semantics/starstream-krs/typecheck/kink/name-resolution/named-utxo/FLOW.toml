@@ -1,0 +1,25 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "imported-utxo-events"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+
+[[implementation]]
+name = "native-public-utxo"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = [
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
+    "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
+    "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "imported-utxo-events", required = true }]

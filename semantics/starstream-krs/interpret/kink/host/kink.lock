@@ -1,0 +1,44 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "host-request-preserves-resolved-function-and-expected-value"
+status = "hit"
+witness = "cases/wait.toml"
+
+[[query.pattern]]
+id = "host-result-resumes-the-script"
+status = "hit"
+witness = "cases/resume.toml"
+
+[[query.pattern]]
+id = "invalid-host-result-traps"
+status = "hit"
+witness = "cases/invalid-value.toml"
+
+[[query.pattern]]
+id = "automatic-reply-preserves-process-and-evaluated-u64-argument"
+status = "hit"
+witness = "cases/coordinator-reply.toml"
+
+[[query.pattern]]
+id = "host-failure-reply-is-attributed-before-the-trap"
+status = "hit"
+witness = "cases/coordinator-host-failure.toml"

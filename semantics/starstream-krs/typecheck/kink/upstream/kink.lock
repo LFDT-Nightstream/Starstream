@@ -1,0 +1,1562 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::abi_emit_traces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5a9124b585d434e5d0aadac447f6c4d172c2d5ed3a099ac68246ef3dc61b6744"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::abi_impl_extra_params_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4d1ad5fa5e19a565c2c5c4a22d483cdfe29f2f6093508ff78e5d9e3c664fbf57"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::abi_impl_fewer_params_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3afe3e98cbbcd26bc9c4d27d9f8303769cb916b9e3cee52a6575996943b8b8d3"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::assignment_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0a4a04d2fca8c38e0c1c69fcd618ef7b42907d2686ed9e3a042c2a4a8db97cae"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::assignment_to_public_local_from_private_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d67aa9b0eb267674925802551b40681179408e8a560ff1d37b256d816c4c3976"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::binary_add_traces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b4bdf0aa2550220082ed8dee36bedb2a03fb0b3c90d3d5ba3a56c52266c08bc8"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_argument_type_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0ce698f52a4aba6ef759190ffd81a5faec94dce02951e0890fc4c19cd16a11db"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_arity_mismatch_too_few_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1b2fc4f8532c17c6bbb642db22b8682365e5213998cb2949ca6a02ac3593e374"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_arity_mismatch_too_many_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4faeccd21fa1e89fb5e9f9d369fadd5047f0e6d7a95f6eef2673c83107afc554"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_expression_chained"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8c2c3d192ec8e3cee929864934316817e70f2e60c1337c298b8a846c1dd614ad"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_expression_no_args"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2e4d516fb0af7ed37153d3116ff1de307658d55988288168d845cd15acf01212"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_expression_traces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dd9a43f2fdfc3e0de4de29b50122260140ea463db7bd8cdbb7edbc32fabcb3cd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::call_not_a_function_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ed8654ce9a02468d742f35bbf30a6e92d5f7d4f009c0ce135a1fe474928a5b9b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::condition_not_bool_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "898fa84d843baad347206f4b527fde338b805fa39c36188ea99371e4cdfce35a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::disclose_private_value_does_not_warn"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9b152650ab239a687c1804622923aef2c4b39c2bf6b91232af3c3a00d6a0276f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::disclose_public_value_warns"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d6060b8705e8ad414445778d42343ddf695c42a61442744ce89300660473e03c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::duplicate_enum_variant_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1266d8fa1f8e734bdca0be4d84fcf315bed4168d2d6bcebeff8226ed8d895454"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::duplicate_function_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "fbf447b7a7f37855c18c5386d07386292b9df0132450905343c34a32efd6ce21"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::duplicate_namespace_import_error"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::duplicate_struct_field_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b12621d2092a8becf173582cd60a3e5c486ade91ab198fa1ee4384d5fe2d648e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::duplicate_struct_literal_field_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "63a547817b6f8bd7b812520e9bad84d4afe66444b8f20079362c8dd99798998e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::emit_arity_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8e1ecaa8eac1bf2d3a42191be28e38877c4a673647f50df734d97255925dd05a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::emit_type_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b5a16909e2ff3ddbd0e99ef8878d4a940aef7f44920be35190bf65926a9bbfbd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::emit_unknown_event_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "402cae9216e8d43fa69f27b955773e5c080ea5f06490205b297a4a8cc9bd617d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::enum_cannot_collide_with_namespace_import_error"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::enum_match_inference"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba42dfa0651c502c82470928343f232a388319c04bdb325217e452ab3e0b5e3e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::enum_payload_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8cad04021e289569a272297dd09facb5437500a29f7979b6ecdd3272f502ea5c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::enum_struct_pattern_punning"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3264462d8df5b3a773c63fbd8f5925f8aad1583e95bade34745a1225837d9169"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::exhaustive_match_all_variants"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3dbd093e92d4001b71f4fea3b797fb75591db025d3a57a2015e3dc166f9f123"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::exhaustive_match_with_struct_payload"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ab8c37fcdf82abe66a26367fe923475040cc15f05e815b69907b0b206474650a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::exhaustive_match_with_wildcard"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "10a3d11a9a117c1adede2c852e6c034f6dc22150e973791f0fe3d98302d944aa"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::field_access_not_struct_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "660ed8c072ebb7b00cdf8f14d6b567a86b0b3bb3994da800f608c3b7110d706a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::field_access_unknown_field_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1ec2f27736959058df2ee4cd7ff3abb3bcd2b25075752f573e59120616a5ab3b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_branch_mismatch_with_integer_literal_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a037e44d9cb7a1169395a2d1c1834e0575e70cebbd45c1a78ac0629ba4364c64"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_branch_traces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7eca47f9a77541f043cc706cb49e330cecd0552e82d4ce0b58526ed2e0c7cdbd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_else_record_field_order_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8409954bb4ef94ba06e4e7bbed2c8d62397e97c2c79bebcd71ab6e945a6001d7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_else_structural_records_unify"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d03948d5b48390ffb10134a8d71a255a835162a40b1254bb3eea9c20b66ecd83"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_is_chain_different_abis"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "304e5aabe8104abb7abceec08d2f327c02b774a4d4702ac529d94e990b6dcf09"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_is_linear_violation_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a90146731dfc8f02ef801fd474883433a0b166966d7524bc5cccf560fe399276"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_is_narrowing_with_method_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c7055df980c0303a851d6e2a154e21550db6ea58967e8426a8730c1eb78a145"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_is_non_utxo_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ff8e3212ed627f33370e8082f9f6c7726cd79b3b869b341d15492660a6299823"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_is_unknown_abi_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7236c0ca6eaa5c6ff543e3d5f42f508b623c53547961078cc8df915b7114f1d9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_is_unknown_method_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ddd688ec77148b3f671af432eeb9edfbff9c8e141edf56acace7f24f6ef3e7eb"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::if_without_else_value_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f45ff79d2d0468784248d9c46a0e0eb7fff156ddc16e1a7a441a5293ac22b3e7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::integer_literal_hex_out_of_range_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1209ca868de97fd8f0f0e9bf01d28b83d5cdece183f51e6ebda60384a5797aee"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::integer_literal_overflowing_i128_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6b2ba5f143fe43683d2addf9d50efd1b7f9c97d7c9f40a72b5e0f7c24781659b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::integer_literal_overflowing_i128_pattern_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "296aa4a2a085c17a2eeffef23bac5e2b5167e02d9624d79252c322e88f5d69b9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::integer_literal_radixes_infer"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "32ffd6a34569e73986b1dfdae5ac3ed403ec6e9360043c4e597b48421a19bca0"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::irrefutable_let_pattern"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d73ef84e56736d8facaa37fd49858bf46b1d628a50345d11d985dd99a74da02"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::let_binding_traces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0b0967a5813b84827b6b9a07171a715ccc7a3b7fe80d1ab1e823426a193034b9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::let_else_must_diverge"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "44c630c61cc781c7175c7dcecba2c4619ee7ce43aba070a5b424ffb23df050b8"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::let_else_pattern"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a7f8cc7e8660a57dac0a70c4db6bb2a62e63c22565df7af4e72bacdd59d3c155"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::let_else_return_does_not_cover_success_path"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "43948479f63f1b3e94d4cea838966facf8a8b7ef63966748511f5126b69b4c42"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::local_assignment_without_disclose_ok"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e9bc29f2194de0b6c2de2b8ea9443d138b9aee3f7e677e77198e8732e5ad1b0f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_arms_enum_variant_order_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4397a02519c631b7a3fce388dd72ed62d47b422d621ece930ecd84fe42e0e44d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_arms_record_field_order_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4dd1d80a74314d85fc147d86090b5753f809e199af39581636250dbd08de6543"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_arms_record_shape_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a832df73b3a2a8505a1fc1fa07559c56dd10a082950a19dc91b2ac9c918e5893"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_arms_structural_enums_unify"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1f2204e450d93acfe274883a38300e839fdf6820598274d160fb1103e0c72b51"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_arms_structural_records_unify"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b62d7432467d48865c50fea293b9848705a0f4be5086de5fac398b32de6106a9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_bool_literal_exhaustive"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0eb3b4f60a3b5552c0bf95f16e7d6ab9e3cd2afdd2dfc08cbfcca38286e37256"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_bool_literal_non_exhaustive"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "756de2a0669df7619883b62b02e7a57e52a67e5d5f6cc9862dc97050bc04414e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_int_literal_needs_wildcard"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a2d99a0d0bde1ed3334108db2f45beba65c2997f0d1ab45fce94e932476baa1a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_int_literal_out_of_range_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "697d73bc48855412866cdad3b3e280f08f26f25e5f45ec585fc909893560fada"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_int_literal_takes_scrutinee_type"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "92b6781055e1e4078059ea1feeab4aa9a5a83e2cbb90b956b5917ff63c76604c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_int_literal_with_wildcard"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d705223bf8f60cf454a4075481d9fba2ce31759da16f0ca5d8850c5933def024"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_tuple_of_bools_exhaustive"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5cd30cfcc5a7bb778543cf965bfe046612492a6d48b61f955de8b8dd0324a2b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_tuple_of_bools_non_exhaustive"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8067ff5da9b6d42304baa794f7467ef08ef9f6422b2253bcaf9c531d819bdc0e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_unit_exhaustive"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1bc85e3bcfb3df1c1608aacbd48111698ae96bb10862330dcf99c5f8119d8d96"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::match_unit_then_wildcard_unreachable_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8f96aad057654732ee7d5019d68389e1b138386e1b143d53ff7bc08058340c6b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::missing_return_after_conditional_return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "61efa87f41ed701be5eb5cfa6a640fb062fb78eb3b58399deeba5a1f5248c968"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::missing_return_after_loop_return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e66b5cbdaad96ebc41e313025822390c08f8d2b1ce34214a8066293651551dbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::missing_return_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f644e658c273f08303358af6f27338b366af9eef68c70137c4e779ea1a30785a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::namespace_import_cannot_shadow_prelude_error"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::namespace_import_runtime_call"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::namespace_import_without_runtime_error"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::namespace_unknown_function_error"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::negate_literal_inferred_unsigned_from_annotation_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bf65b6011c7455e7be0464f0953bdf8d29ffd76066527b94f8bb02bb260a65e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::negate_literal_inferred_unsigned_from_return_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b847531a4f0df261bec3b6216384da419049afe1c6df180051384f177bf7fe53"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::negate_unsigned_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2cc86726187a09a6953902d2ce7f6f46988b2f13785c9ed62b346b504a0ea971"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::negative_literal_below_minimum_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "67dc4842d74d3333d2a0d99073729297738f9d567b1483264442a5b30418f27f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::negative_literal_minimums_fit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9318fe3833a0329c9b158cca198604d2b70aacb4bfe0d7d7363b00b6e84ae770"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::nested_storage_disclose_warns_once"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e19745cc63283002f236d2b9880f4c30557984021ad8347e050e21efea3f08a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::nested_tuple_pattern_binds_inner_types"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87d5fb97eb398c9aa1b398db4a57066aee790ab104327029fba4a4848f4e16ee"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::non_exhaustive_match_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "640560015a267f2ba539d01e0de0c0b06aa4843d0630d5614fe6f87d2b29a03e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_explicit_annotation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4be7673a95ebd6b16154bb0721d3af7e0667619deaa1562ee587cb69602dfcb6"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_missing_generic_args_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "77b8b68234ca067ea16e90c7c027fa2179bbe38b4dc1d8bda25be61be98f4017"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_none_constructor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96b97080838f3ab73d32c27a92099457c2e3a3e0a43cfe66d362d5d8af150ec8"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_pattern_matching"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e747ca12674c6644af30ac8be6b14703a10aa06364b1cf0c29d8a93cd480a888"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_some_constructor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1c1f144b4120406c3f57909a6898f065d7836730dd4dbc5a4dbc8fc28656b9c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::option_wrong_arity"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8adebb2685ae939e6d75d512322a19f49c9fcec5c9e28924cd340f3f5c03c2af"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::pattern_enum_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e87785e4e916e867e428e10a76d687c047062b571f563889dc96bccb122cdc37"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::public_local_requires_public_initializer_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e839620266aed9997c3a733743e9d17a27ba0636eef0fb0b928fa6127ff9c0ae"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::redeclaration_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8f4209692600176cdd131cfc371d6619b19f9c9fb6515091796f172faf77ae77"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::refutable_let_pattern_requires_else"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "478909965ee156debcc95c80a7a93762364338f749f90a0850d31eb567fbbd16"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::reports_immutable_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3356b28afe4e81d4ef6cca9544425e991531b1a738169ee1590dfc1b91cf6cbd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::reports_let_annotation_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "63cbce77582ff79cabc31991febadea2c1cc37090e582d2507bdb51397bcefbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::reports_let_annotation_error_through_variable"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "03ca9c0f96ed8439dc0e7254aa6c410ef71aea74a1b2341ac0a6046b0961fa60"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::reports_type_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "302d9134a648996c4f09f2ce765142bcd46b5432d25fe52d375b566eb82ceeae"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::required_storage_disclose_does_not_warn"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc87982ef383f3eb66acbc16503782749d327a4ec429e8aa9f05ef3df4a36aa2"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::result_err_constructor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "68f1bda0783de9f2b7a3db088db59d9b1475477ca5914b37931c8cf3e8162c31"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::result_explicit_annotation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b17ddf62d08babd9a2ff18f4064e1ed926d87d537bd541965e613ad90bf58ed1"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::result_ok_constructor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a65556adc70911abae98685cbab98df670e6473c01849a0dc9b6d1fc23d47c4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::result_pattern_matching"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ecdf7a587622b04e1cd69215f8751ec37c0cabda4577ad079882d1cf43ecb1cf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::resume_in_test_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "314d5da94e7bd0ab2f3d254c43430038bee67d9dea21f98fb01cb3879d3db8b7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::resume_in_token_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a8d1e918ab575a7ba7d949f5151a2601a87533312070e7bef9621e9ba6d12b0f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::resume_inside_utxo_methods"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c51cfd193ab1d708a166069bcfd59bcf62fdb9d088c616c35f1f23d194245190"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::resume_outside_utxo_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "529241f0fc6b24abd6d2234a21a891e25b8ef8d827a741bfc4217a75fc09ed6a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::return_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "66a9308583e4a5bc3fac333191428bea8f33584acedffe1a5b10058463312b86"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::return_on_every_path"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "395c5a2eda9b835b08c252d4983ec152f6a7c3acc68b5d2d8e96f2273e4a06a4"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::return_on_every_path_in_tail"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "71a7a03750c73d9eea7a7332a34ba82ca134239e260359cc9e3df1b826b26c3e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::runtime_requires_runtime_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "aca550286b9da0265abfa095f7201bd6e16607abf46c68918b45cd3b9953515b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::runtime_without_keyword_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "41b2b2047808a9f4a7a0c10b0ce848f1f401e665671b0bc21e4aa145ce8ecd13"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::storage_assignment_from_private_local_with_disclose_ok"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ff93d05eb08c55a6420d912207b716ffc57977b50ba073a29a38515cda20ad5"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::storage_assignment_from_public_local_without_disclose_ok"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "105ada58cddd2cd6c8b31f0b7f3ea3b9cd1e4f4d7b30058afab6bcb6eb384a84"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::storage_assignment_from_storage_expression_without_disclose_ok"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bc80a72e0fae2091a0e575a5d872ba0778934ed083dfb160904a47307efe641f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::storage_assignment_literal_without_disclose_ok"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3128a79356e2b234dd97f682a33efd7d8069ff1b8a27b92e4237d04301523dc"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::storage_assignment_with_disclose_ok"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3b76bda1892dfc0cf687248843724d0472b0a4d597bb7d093cf6852433947dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::storage_assignment_without_disclose_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c12673cab235aee5a5713d4a7ecfda916ab1ef6328e754501cc23e7da42bebbf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::struct_field_order_preserved"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0fc5fc76f747d00dcd68ff81a1c6d180c831ffd92e4c80b4f78299af04acaa9f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::struct_literal_field_type_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "164f05e0e08e0b09b3779e23b7b3a052b2e881f848e6a82c5ce8a486987fc5aa"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::struct_literal_missing_field_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "27e246e64b8a52dbca0a983661d4e73d127b4f996fb177547fc9706e5488c79f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::struct_literals_and_field_access"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "02ecb4b2aecefa8e0f316c64f2d183d2803f2df225ccb2c01b94c731d08fc7c7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::tail_if_without_else_missing_return_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7bd9d749f56778c0feecf71a36caff38a8468224f3bbe683db2014ee28d5c5de"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_attach_detach_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b4f45002746c51b3932e30c138c65751efd7306c0b37e039130068e82aeecb82"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_attach_wrong_signature_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "382e05b23aa7edaa622753617e2598d2a7e0984c687b20c91d96b67ce57c4aa3"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_duplicate_impl_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7f219512de25ff76bcb2c9001cf714a3ad20fc3c699e0fd6e803eb2e4edd6d4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_mint_return_type_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5e9dd6bf0139f4bb3f112b4e5da92176bc461d8c9b0a0b153b936d2b1eee8a97"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_missing_impl_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bcb05d98818e5563f6a16f62917bc7cfab7d816f97c6fd77d8d80c30f701ef1f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_missing_mint_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "856a3bbd96cdd81ec0677b1451111102be2cc5cffb628f80389f6944705a6563"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_reserved_abi_name_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e47f3f079e758c45bfaa78009d533c88f6d148dec22a56dffa68a4cd1949709d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_unknown_method_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "283ff0f20fa7464399eb014ebcde282cc2fdfb99bbead93ee841596637e2d583"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_valid"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eb53339e9cf98ea5acba8c1a28655d3abade833bea0f7f408899a54af3b08f08"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::trailing_commas_everywhere"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "37b91d9bbfb76f6d8c1d61f7bbf042fe7766dfb00cd4748a0d8073b86e3ea45f"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::tuple_expression_and_annotation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c9bbc5cab263764beef70accef20574cc687471bfe025ce7ac8dec82a9493a9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::tuple_pattern_arity_mismatch"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4b4693dc2241b0120689068950888be61bc76b5eafa8a08e933dd6b1c88be84e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::tuple_pattern_on_non_tuple"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1cdf444e2c9877418505f94832dd89e65dca3f991e6f9d5c764333168d0636e2"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::type_already_defined_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5a7334c0d93d595fab23bae7ce044a76cff9ecc546b8e9ef3a650e1e5b56c44d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unary_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4efd6499fbe098619901633f2756edc6cf9af6c6dd265e913f5dcefa713641d8"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unary_not_mismatch_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "627f51548bab06395f2cc12b6fd3e709d80bd9fd00e1837e2cd1d3f2f6bf9d1c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_enum_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "07583f0d14a40f377077a0ab3fcd2da70a51da4284a50acec530afeee68c64cf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_enum_variant_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "549a3db5b36b801dd81182ce2b247d95aea0e1e3afc0bedcea4f6fc7042361ff"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_import_function_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "10b4982f13315b837b1b91394dc2586c19f01d1d336c8f3626cd4a70d6d1feb7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_import_interface_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b358f5af94ed35a324a6d9da3b1dff4974418ffe81aa3f2340555e4baba57bc3"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_import_package_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d51d6a0a2c06e338c52dc63de8948fb1ff0d6d6521d16236cb18cb3c7ba85b6d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_namespace_lowercase_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ff7cac4aeafcf25422d6b58c42f23941a8093229f9aafd8f28d13f8aef06118e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_struct_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3225252fadd98958928ce5c3eb0fa17f28c88acbf4c4e28f64a69dd8014c497d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_struct_field_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "689d172b0f1555984e682a000c5603e902441909d5fcb8d0c09729a6c9a5f514"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_struct_pattern_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f657973a836b4e29fc6862d383ae05c62d1ecd473559d1ed2c5436e620ef54b2"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_type_annotation_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9f2ddcf535c66eab3a9e6eab474247858d0891f9575cf696840598cf09b7daab"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unknown_variable_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "aa7f7639843d35959766a69b6a4f5d43704fe6e058cc356367ac41ceb579d6c9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::unreachable_pattern_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b191ce6234a62a0611f287d92e310caf4d2735fe2a150b397c85c73478db29fd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::user_type_cannot_shadow_prelude"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5885950d1c4c147e163dc0911f46c399ef0ea52772f12282baef569a7e42f5f0"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_no_implicit_downcast_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3b2cb777f62cb47b330237aa8f5d29b4443317d0595571f9e95c7e9701cb238e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_private_method_access_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a2a93dd9d238b3d46a5c84cb82328d767306e73fbf9889c80d427c183fd2a9e7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_argument_type_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6d4cf5b1bc40525c8f9233cc37259e2e3b0463801b265fbc8ba2a5029dcb4ac7"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "95186047e483a280d7490955c4c8627956ffb5b366ba9ec9097094f8a9e47f66"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_abi_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c4978a05cab26de3bce687ff2c11b9e8f86d38bd6c81d9a5a67d585bfd2a42b9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_main_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8fe2f71f5c77818d7cc3808a1d1704b6abf443dc9979fd8356aa825203783a31"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_private_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "869b2ceac280499c5924b8999ea7d0aa56ebe5fcd15c8512caa4da32c2ad27dc"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_conflicts_with_public_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7ab89779474bf6b4e2dd2cb22dd6f7e0eeec29eda53b8df567a5f4affce3e2d1"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_on_erased_handle_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5720f65b0a7efa4d8d70c0b0cef2353ecd33479f7e205447f7a88866f51aa85a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_resume_return_type_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ba8a288f272458b44f34d631b8fcdd597c4c296009a11a0f3fbbaf4cefe4acaa"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_return_type_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a70b18e3d4cb201ab8db146ff39fecb11391e305e2e39b024d89e0017c106d49"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_method_yield_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "692980663db72a2c02020357f7662732efa0f589fc2d55549301debe522e81db"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_public_methods_are_contract_specific"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb65cb8e7ccbfa565a1565520f7b1a2038b7166126655c992941cb9f7dac3a70"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_upcast_between_concrete_utxos_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "724ffaad0cdc15048ec5eb34cb4cfd4df51cdfbb25ed7f5046b56bf87125c6d9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::utxo_upcast_to_root_utxo"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c49e30ec864254518b660d1fa51b6ea48da399ca745a640a7af9bb9c9e05bb91"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::warning_and_error_are_both_returned"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6978a5272499079649e053e4ebfc7abb662dd9c2c1dc75b0317478cd6364a7be"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::while_loop_traces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bfd6185fa5e3293da1eb4eb64e159d403ff2936c3b3fe702a8673b9acff8bd16"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "acceptance"
+required = true
+compared = 163
+agreeing = 163

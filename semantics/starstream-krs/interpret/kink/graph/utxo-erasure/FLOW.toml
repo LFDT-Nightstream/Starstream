@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "erased-utxo-output-lifecycle"
+kind = "end"
+compare = ["outcome", "reason", "observations"]
+domain = ["generated/wrapper-lifecycle.toml"]
+
+[[implementation]]
+name = "native-erased-utxo-lifecycle"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "erased-utxo-output-lifecycle", required = false }]
+
+[[implementation]]
+name = "krs-erased-utxo-lifecycle"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 300000
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome"]
+views = [{ projection = "erased-utxo-output-lifecycle", required = false }]
+
+[[check]]
+name = "erased-utxo-output-lifecycle-matches"
+projection = "erased-utxo-output-lifecycle"
+subjects = ["native-erased-utxo-lifecycle", "krs-erased-utxo-lifecycle"]

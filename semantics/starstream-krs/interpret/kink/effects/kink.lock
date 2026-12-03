@@ -1,0 +1,405 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "effect-search-stops-after-first-scope"
+status = "killed"
+killer = "generated/handler-search.toml"
+projections = [
+  { name = "effect-execution", status = "killed", killer = "generated/handler-search.toml" },
+  { name = "effect-trap-kind", status = "survived" },
+]
+
+[[run.mutation]]
+id = "effect-result-replaced-by-unit"
+status = "killed"
+killer = "generated/handler-search.toml"
+projections = [
+  { name = "effect-execution", status = "killed", killer = "generated/handler-search.toml" },
+  { name = "effect-trap-kind", status = "survived" },
+]
+
+[[run.mutation]]
+id = "effect-scope-remains-after-normal-exit"
+status = "killed"
+killer = "generated/effect-after-scope-pop.toml"
+projections = [
+  { name = "effect-execution", status = "killed", killer = "generated/effect-after-scope-pop.toml" },
+  { name = "effect-trap-kind", status = "killed", killer = "generated/effect-after-scope-pop.toml" },
+]
+
+[[run.mutation]]
+id = "unhandled-effect-uses-generic-trap"
+status = "killed"
+killer = "generated/effect-after-scope-pop.toml"
+projections = [
+  { name = "effect-execution", status = "survived" },
+  { name = "effect-trap-kind", status = "killed", killer = "generated/effect-after-scope-pop.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "effect-execution"
+killed = 3
+survivors = 1
+
+[[run.projection]]
+name = "effect-trap-kind"
+killed = 2
+survivors = 2
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/called-event-payload.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7da2728a92a7bf070f51dff8673c63349b83332846faeb89269983c2c1e4add0"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/direct-event-payload.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0ce782db34604ea5327fca55cd9b259e8d36670622c85cdfa4bf5f588c31cd91"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/early-return-cleanup.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2708ef82392b6520bf15f2db0ccb3c0873fea49367a6a96c81478747b87f15ce"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/effect-after-scope-pop.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eec0c946175729d354cb5b448528f11a2de6580fd96658a877eac76333e800ef"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/empty-handler.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ad6a675d83b2e6943952037533b0e37cfa417d2d54dff6d5d03794143329331"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/handler-overflow.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1672cc540c9c2b7c0f56ddec65ecff462547efab841a14d97d9b2703acfe3748"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/handler-return.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8ef2c88b8f1712597d4d9b7b2a49d1793b8ff9dd6ef276313835da9f9a8f7598"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/handler-search.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3eb7c685277852e6db83ae194a0ea1c09ba9c09555c356aa4ba078d1988a7a9"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/multiple-effect-abis.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97e790ec479b67f0520d7c8a726851989dc8cff0e11f1c15fa6a9301602e7665"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/nested-handler-scope.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "beed3f8250b865d3eb03f74a05a377f41705ed7d79266b902bcce1fa17e77ebb"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/outer-instance-handler.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d4d03add0bf765b7bde35f52fc315d23f5edd4de54b1ee7fd859d4d87ec50d8"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/raise-event-order.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1fe386548b1ce5eb871bb56e96150d8ecdca2ce8a8b806fb45bcd5317c672a42"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/raise-parameter-result.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e38b40d8391c5272dbf4d6cceabc8a465fd2fcb906aa72592982d0203f74adce"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/unhandled-effect.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d1508213df438fbd994b4d239173ca687c516d8918fa77513e6389b83edee431"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/called-event-payload.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/direct-event-payload.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/early-return-cleanup.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/effect-after-scope-pop.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eec0c946175729d354cb5b448528f11a2de6580fd96658a877eac76333e800ef"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/empty-handler.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/handler-overflow.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/handler-return.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/handler-search.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/multiple-effect-abis.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/nested-handler-scope.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/outer-instance-handler.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/raise-event-order.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/raise-parameter-result.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/unhandled-effect.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d1508213df438fbd994b4d239173ca687c516d8918fa77513e6389b83edee431"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-effect-execution"
+view = "effect-execution"
+required = true
+compared = 14
+agreeing = 14
+
+[[compare.view]]
+implementation = "native-effect-trap-kind"
+view = "effect-trap-kind"
+required = true
+compared = 2
+agreeing = 2
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "nested-effect-handler-returns-to-embedded-test"
+status = "hit"
+witness = "generated/handler-search.toml"
+
+[[query.pattern]]
+id = "embedded-test-handler-overflow-traps"
+status = "hit"
+witness = "generated/handler-overflow.toml"
+
+[[query.pattern]]
+id = "embedded-test-effect-after-scope-exit-is-unhandled"
+status = "hit"
+witness = "generated/effect-after-scope-pop.toml"
+
+[[query.pattern]]
+id = "embedded-test-without-handler-reports-unhandled-effect"
+status = "hit"
+witness = "generated/effect-after-scope-pop.toml"
+
+[[query.pattern]]
+id = "parameterized-handler-result-reaches-resumed-event"
+status = "hit"
+witness = "generated/raise-parameter-result.toml"

@@ -1,0 +1,17 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-getter" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[projection]]
+name = "captured-token-finalization"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "pinned-quint-token-getter"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "captured-token-finalization", required = true }]

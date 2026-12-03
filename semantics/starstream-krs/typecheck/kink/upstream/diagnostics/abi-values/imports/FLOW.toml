@@ -1,0 +1,24 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[projection]]
+name = "named-abi-import"
+kind = "accepts"
+domain = ["generated/named.toml"]
+
+[[projection]]
+name = "namespace-abi-method-lookup"
+kind = "accepts"
+domain = ["generated/namespace.toml", "generated/collision.toml", "generated/hidden.toml"]
+
+[[implementation]]
+name = "native-starstream-abi-import-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "named-abi-import", required = true },
+  { projection = "namespace-abi-method-lookup", required = true },
+]

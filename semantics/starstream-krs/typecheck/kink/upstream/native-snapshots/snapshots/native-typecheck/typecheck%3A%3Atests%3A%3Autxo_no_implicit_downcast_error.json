@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0003 (https://starstream.nightstream.dev/errors/E0003)\n\n  x cannot assign value of type `Utxo` to variable `h` of type `Holder`\n   ,-[test.star:8:9]\n 7 | script fn narrow(u: Utxo) {\n 8 |     let h: Holder = u;\n   :         |           |\n   :         |           `-- has type `Utxo`\n   :         `-- has type `Holder`\n 9 | }\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "record-bad-type.json" }
+
+[provenance]
+found_by = "record-bad-type.star"
+reason = "Check the ordered nominal declaration and the typed member lookup that depends on it."

@@ -1,0 +1,10 @@
+package fixture:library;
+
+interface common {
+    kind: func() -> bool;
+}
+
+world library {
+    import common;
+    export ping: func() -> s64;
+}

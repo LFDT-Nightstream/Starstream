@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x ComponentEncoder::module failed: decoding custom section component-type\n  | \n  | Caused by:\n  |     variant type must have at least one case (at offset 0x27)",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "component:entry:module"
+  }
+}

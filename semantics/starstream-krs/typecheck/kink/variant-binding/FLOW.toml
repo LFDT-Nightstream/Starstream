@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::refutable_let_pattern_requires_else"
+text = "fn unwrap(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result;\n    value\n}\n"
+
+[[program]]
+id = "typecheck::tests::irrefutable_let_pattern"
+text = "fn swap(pair: (i64, bool)) -> (bool, i64) {\n    let (number, flag) = pair;\n    (flag, number)\n}\n"
+
+[[program]]
+id = "typecheck::tests::let_else_pattern"
+text = "fn unwrap_or_return(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result else { return 0; };\n    value\n}\n"
+
+[[program]]
+id = "control/single-variant"
+text = "enum Only { Value(i64, bool) } fn pick(wrapped: Only) -> i64 { let Only::Value(value, _) = wrapped; value }\n"
+
+[[program]]
+id = "control/single-variant-final"
+text = "enum Only { Value(i64) } fn pick(wrapped: Only) { let Only::Value(value) = wrapped; }\n"
+
+[[program]]
+id = "control/tuple-final"
+text = "fn pick(pair: (i64, bool)) { let (value, flag) = pair; }\n"
+
+[[program]]
+id = "control/refutable-before-continuation"
+text = "fn unwrap(value: Result<i64, i64>) -> i64 { let Result::Ok(out) = value; missing }\n"
+
+[[program]]
+id = "control/unknown-before-exhaustiveness"
+text = "fn unwrap(value: Result<i64, i64>) -> i64 { let Result::Missing(out) = value; out }\n"
+
+[[program]]
+id = "control/wrong-scrutinee-before-exhaustiveness"
+text = "fn unwrap(value: i64) -> i64 { let Result::Ok(out) = value; out }\n"
+
+[[program]]
+id = "control/empty-payload-before-exhaustiveness"
+text = "fn unwrap(value: Result<i64, i64>) -> i64 { let Result::Ok() = value; 0 }\n"
+
+[[program]]
+id = "control/duplicate-payload-before-exhaustiveness"
+text = "enum Pair { Item(i64, bool), Empty } fn pick(wrapped: Pair) -> i64 { let Pair::Item(value, value) = wrapped; value }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

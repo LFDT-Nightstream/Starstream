@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0031 (https://starstream.nightstream.dev/errors/E0031)\n\n  x argument 1 has type `Other` but `Holder` was expected\n    ,-[test.star:16:11]\n 12 | \n 13 | script fn takes(h: Holder) {}\n    :                    ^^^|^^\n    :                       `-- parameter expects `Holder`\n 14 | \n 15 | script fn wrong() {\n 16 |     takes(Other::new());\n    :           ^^^^^^^^^^^^\n 17 | }\n    `----"
+  },
+  "end": "final"
+}

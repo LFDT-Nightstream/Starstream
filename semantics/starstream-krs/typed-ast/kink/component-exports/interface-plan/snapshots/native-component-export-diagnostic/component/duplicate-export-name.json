@@ -1,0 +1,4 @@
+{
+  "answer": "rejected",
+  "message": "  × ComponentEncoder::module failed: decoding custom section component-type\n  │ \n  │ Caused by:\n  │     export name `foo-bar` conflicts with previous name `foo-bar` (at\n  │ offset 0x27)\n (source labels: 0)"
+}

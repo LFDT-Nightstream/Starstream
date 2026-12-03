@@ -1,0 +1,51 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "same-name-handler-execution"
+kind = "end"
+compare = ["outcome", "reason", "guest.trace.application_events"]
+domain = ["generated/parameter-shadow.toml"]
+
+[[implementation]]
+name = "pinned-wasmtime-handler"
+command = ["bun", "native.ts", "runtime"]
+given = "inputs"
+omits = [
+    "guest.k",
+    "guest.image",
+    "guest.checked",
+    "guest.effect_scopes",
+    "guest.host",
+    "guest.resources",
+    "guest.trace.next_call_instance",
+    "guest.trace.instance_events",
+    "guest_outcome",
+    "hydrated_inputs",
+    "invocations",
+    "host_replies",
+    "resource_call_results",
+    "host_modules",
+    "retained_host_handles",
+    "host_terminal_readings",
+    "observations",
+]
+views = [{ projection = "same-name-handler-execution", required = true }]
+
+[[projection]]
+name = "renamed-handler-codegen"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/renamed-parameter-shadow.toml"]
+
+[[implementation]]
+name = "pinned-handler-codegen"
+command = ["bun", "native.ts", "codegen"]
+given = "inputs"
+views = [{ projection = "renamed-handler-codegen", required = true }]

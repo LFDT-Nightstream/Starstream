@@ -1,0 +1,256 @@
+{
+  "native_revision": "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f",
+  "identities": {
+    "option": {
+      "source_sha256": "6b307be3f13762e2955a0c59daac5e388a6c461f47dea863a8a4fe2d2796eaa8",
+      "checked_parameter_types": [
+        {
+          "Enum": {
+            "variants": [
+              {
+                "Case": {
+                  "name": "None",
+                  "payload": "Unit"
+                }
+              },
+              {
+                "Case": {
+                  "name": "Some",
+                  "payload": {
+                    "Tuple": {
+                      "members": {
+                        "More": {
+                          "head": "I64",
+                          "rest": "End"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Enum": {
+            "variants": [
+              {
+                "Case": {
+                  "name": "None",
+                  "payload": "Unit"
+                }
+              },
+              {
+                "Case": {
+                  "name": "Some",
+                  "payload": {
+                    "Tuple": {
+                      "members": {
+                        "More": {
+                          "head": "I64",
+                          "rest": "End"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "native_parameter_types": [
+        {
+          "option": "s64"
+        },
+        {
+          "variant": [
+            [
+              "none",
+              null
+            ],
+            [
+              "some",
+              {
+                "tuple": [
+                  "s64"
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "result": {
+      "source_sha256": "d8d0183bfb5eebe71127e302288f687700ae0d9d5ce66a33383686dfca1ab5c2",
+      "checked_parameter_types": [
+        {
+          "Enum": {
+            "variants": [
+              {
+                "Case": {
+                  "name": "Ok",
+                  "payload": {
+                    "Tuple": {
+                      "members": {
+                        "More": {
+                          "head": "I64",
+                          "rest": "End"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "Case": {
+                  "name": "Err",
+                  "payload": {
+                    "Tuple": {
+                      "members": {
+                        "More": {
+                          "head": "Bool",
+                          "rest": "End"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Enum": {
+            "variants": [
+              {
+                "Case": {
+                  "name": "Ok",
+                  "payload": {
+                    "Tuple": {
+                      "members": {
+                        "More": {
+                          "head": "I64",
+                          "rest": "End"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "Case": {
+                  "name": "Err",
+                  "payload": {
+                    "Tuple": {
+                      "members": {
+                        "More": {
+                          "head": "Bool",
+                          "rest": "End"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "native_parameter_types": [
+        {
+          "result": {
+            "err": "bool",
+            "ok": "s64"
+          }
+        },
+        {
+          "variant": [
+            [
+              "ok",
+              {
+                "tuple": [
+                  "s64"
+                ]
+              }
+            ],
+            [
+              "err",
+              {
+                "tuple": [
+                  "bool"
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "returns": [
+    {
+      "id": "builtin_option_to_variant",
+      "source_sha256": "31810288eb458b6cec5bb685db1c7f3869eb2513d9308af1db1c5e1c3bfc45bd",
+      "native_typecheck": {
+        "diagnostics": [],
+        "phase": "accepted",
+        "warnings": 0
+      },
+      "krs_typecheck": "finished",
+      "native_component": {
+        "outcome": "panic",
+        "cause": "not yet implemented",
+        "result_representation": "Variant",
+        "location": "starstream-to-wasm/src/component_abi.rs:300"
+      }
+    },
+    {
+      "id": "variant_to_builtin_option",
+      "source_sha256": "b69f067924075e26bead9d4ff2923d8e419acb97da3f59cae33a5b7b925cc54c",
+      "native_typecheck": {
+        "diagnostics": [],
+        "phase": "accepted",
+        "warnings": 0
+      },
+      "krs_typecheck": "finished",
+      "native_component": {
+        "outcome": "panic",
+        "cause": "not yet implemented",
+        "result_representation": "Option",
+        "location": "starstream-to-wasm/src/component_abi.rs:301"
+      }
+    },
+    {
+      "id": "builtin_option_to_builtin_option",
+      "source_sha256": "cd257e9af0cd08ba90188c545fd4fb316735c7c70b9fc6b0af82879f16b81ae3",
+      "native_typecheck": {
+        "diagnostics": [],
+        "phase": "accepted",
+        "warnings": 0
+      },
+      "krs_typecheck": "finished",
+      "native_component": {
+        "outcome": "panic",
+        "cause": "not yet implemented",
+        "result_representation": "Option",
+        "location": "starstream-to-wasm/src/component_abi.rs:301"
+      }
+    },
+    {
+      "id": "variant_to_variant",
+      "source_sha256": "8a95c96f67adee59a7a821af2e8a49fc9970c9d1a451b19bd55d3cc1a9ba3c51",
+      "native_typecheck": {
+        "diagnostics": [],
+        "phase": "accepted",
+        "warnings": 0
+      },
+      "krs_typecheck": "finished",
+      "native_component": {
+        "outcome": "panic",
+        "cause": "not yet implemented",
+        "result_representation": "Variant",
+        "location": "starstream-to-wasm/src/component_abi.rs:300"
+      }
+    }
+  ]
+}

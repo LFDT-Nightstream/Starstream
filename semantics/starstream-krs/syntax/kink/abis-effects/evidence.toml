@@ -1,0 +1,75 @@
+schema = 1
+definition = "starstream-syntax:parse"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+emitted_k_sha256 = "c144b3195899fd558c15506c6b7188c37e9e88f1e70aaefac61eddd490a61095"
+shared_definition_corpora = ["../lexing", "../formal-lists"]
+
+[baseline]
+programs = 36
+native_acceptance_equal = 36
+native_ast_equal = 16
+tier1_covered = 11
+tier1_open = 292
+omit_cases = ["qualified-emit-tail-fz-3bf85b43"]
+
+[selected_mutation_run]
+programs = [
+  "effect-signature-forms",
+  "emit-qualified-heterogeneous",
+  "handler-structural-patterns",
+  "handler-trailing-binding-separator",
+]
+mutations_killed = 5
+mutations_survived = 0
+mutations_unknown = 0
+baseline_live = 4
+baseline_reused = 10
+
+[observed]
+programs = 37
+native_acceptance_equal = 37
+native_ast_equal = 17
+parse_rejections_equal = 20
+tier1_covered = 12
+tier1_open = 291
+guard_flips_unreached = 2
+pattern_claims_held = 1
+mutations_killed = 5
+mutations_survived = 0
+mutations_unknown = 0
+lock_sha256 = "55120d024d5e6706a5e530ca898f2c9fc5910d8f7f6778265efdfec4f3352ef2"
+
+[[witness]]
+id = "effect-signature-forms"
+mutations = ["effect-result-arrow-becomes-colon", "unit-effect-terminator-becomes-comma"]
+kill_direction = "mutant-rejects"
+
+[[witness]]
+id = "emit-qualified-heterogeneous"
+mutations = ["qualified-emit-uses-bracketed-arguments"]
+kill_direction = "mutant-rejects"
+
+[[witness]]
+id = "handler-structural-patterns"
+mutations = ["parameterized-handler-keyword-changes"]
+kill_direction = "mutant-rejects"
+
+[[witness]]
+id = "handler-trailing-binding-separator"
+mutations = ["trailing-handler-pattern-separator-becomes-semicolon"]
+kill_direction = "mutant-rejects"
+
+[[witness]]
+id = "qualified-emit-tail-fz-3bf85b43"
+template = "qualified-emit-tail"
+coverage = "syntax:crate::Declaration::ScriptWithoutParameters"
+seed = 0
+cases = 32
+confirmed = "covered"
+pattern = "qualified-emit-in-typed-script-tail"
+
+[open]
+nested_production = "syntax:crate::Expr::QualifiedEmit"
+nested_production_search = { seed = 0, cases = 8, stopped = "budget", confirmed = false }
+radix_guard_flips = "The two radix-decoder guards are outside the tested source-to-AST execution paths."

@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../.."
+
+[[program]]
+id = "public-product"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/public-product.star"
+
+[[program]]
+id = "final-public-product"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/final-public-product.star"
+
+[[program]]
+id = "mutable-public-product"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/mutable-public-product.star"
+
+[[program]]
+id = "final-public-mutable-product"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/final-public-mutable-product.star"
+
+[[program]]
+id = "nested-public-product"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/nested-public-product.star"
+
+[[program]]
+id = "ordinary-tuple-binding"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/ordinary-tuple-binding.star"
+
+[[program]]
+id = "ordinary-mutable-tuple-binding"
+file = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/ordinary-mutable-tuple-binding.star"
+
+[[projection]]
+name = "tuple-binding-ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "pinned-native-ast"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "tuple-binding-ast", required = true }]

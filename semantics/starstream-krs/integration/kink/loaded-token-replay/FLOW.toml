@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "loaded-token-replay" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/send-single-token-from-storage"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, initial_count = 0, recipient = 17 }
+
+[[projection]]
+name = "native-loaded-token-callback"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "loaded-token-callback"
+kind = "end"
+compare = ["token_initial", "token_final", "output_recipient", "attachment", "execution_replayed"]
+
+[[implementation]]
+name = "native-loaded-token-capture"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--capture-loaded-token"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "initial_count", "recipient"]
+views = [
+  { projection = "native-loaded-token-callback", required = true },
+  { projection = "loaded-token-callback", required = false },
+]
+
+[[implementation]]
+name = "krs-loaded-token-replay"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "initial_count", "recipient"]
+views = [{ projection = "loaded-token-callback", required = false }]
+
+[[check]]
+name = "loaded-token-callback-replays"
+projection = "loaded-token-callback"
+subjects = ["native-loaded-token-capture", "krs-loaded-token-replay"]

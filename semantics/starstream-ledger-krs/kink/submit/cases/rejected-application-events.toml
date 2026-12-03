@@ -1,0 +1,31 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ADMIN = { "$data-file" = "admin-key.json" }
+ACCOUNT_NONCES = { "$map" = [ [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1] ] }
+PUBLISHED = { "$data-file" = "application-events-published.json" }
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "c5bc98f6582c69a2561e545c07820230fe28746d11aff20686c35630219b3950" }
+inputs = []
+outputs = []
+events = [
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "0c" } } },
+  { Event = { abi = "journal", name = "second", payload = { "$hex" = "04" } } },
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "0c" } } },
+]
+nonces = { "$map" = [ [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1] ] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason", "published"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "nonce-too-low"
+published = { "$data-file" = "application-events-published.json" }
+
+[provenance]
+found_by = "kink/submit/native-admission.rs::ordered_application_events_are_published_atomically"
+reason = "A differently valued event list with a reused nonce does not change the earlier published record or create a publication of its own."

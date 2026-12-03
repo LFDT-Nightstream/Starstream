@@ -1,0 +1,39 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::unknown_enum_error"
+text = "fn test() {\n    Missing::Value;\n}\n"
+
+[[program]]
+id = "typecheck::tests::unknown_enum_variant_error"
+text = "enum Message {\n    Ping,\n}\n\nfn test() {\n    Message::Pong;\n}\n"
+
+[[program]]
+id = "typecheck::tests::unknown_namespace_lowercase_error"
+text = "fn main() {\n    let x = cardano::blockHeight();\n}\n"
+
+[[program]]
+id = "typecheck::tests::unknown_struct_pattern_error"
+text = "fn test() {\n    match 0 {\n        Missing::Value => {\n            ()\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::utxo_public_method_call"
+text = "utxo Foo {\n    main fn new() {\n        yield();\n    }\n    pub fn value(x: i64) -> i64 {\n        x\n    }\n}\nscript fn example() -> i64 {\n    Foo::new().value(42)\n}\n"
+
+[[program]]
+id = "control/absent-namespace-before-argument"
+text = "fn test() { absent::run(missing); }"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

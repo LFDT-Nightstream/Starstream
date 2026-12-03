@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0010 (https://starstream.nightstream.dev/errors/E0010)\n\n  x missing return of type `i64`\n   ,-[test.star:1:4]\n 1 | fn compute(flag: bool) -> i64 {\n   :    ^^^^^^^\n 2 |     while (flag) {\n   `----\n  help: add a `return` or tail expression to satisfy the signature"
+  },
+  "end": "final"
+}

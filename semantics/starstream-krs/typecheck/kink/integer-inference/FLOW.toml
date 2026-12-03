@@ -1,0 +1,26 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "integer/operator-widths"
+file = "operator-widths.star"
+
+[[program]]
+id = "integer/call-widths"
+file = "call-widths.star"
+
+[[program]]
+id = "integer/representable-limits"
+file = "representable-limits.star"
+
+[[projection]]
+name = "resolved-integer-program"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[[implementation]]
+name = "native-starstream-typed-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--typed"]
+given = "inputs"
+omits = ["k", "abis", "callable_bindings", "wit_bindings"]
+views = [{ projection = "resolved-integer-program", required = true }]

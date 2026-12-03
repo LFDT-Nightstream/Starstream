@@ -1,0 +1,37 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 180000
+
+[[program]]
+id = "proving/send-single-token-from-storage-entry-storage"
+text = "run-test"
+inputs = { source = { "$file" = "examples/pay_to_public_key.star" }, entry_path = "pay_to_public_key.star", fixture_paths = ["token_attach.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }], fixture_arguments = [0, 17] }
+
+[[projection]]
+name = "loaded-token-entry-storage"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-loaded-token-entry-storage"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "loaded-token-entry-storage", required = false }]
+
+[[implementation]]
+name = "krs-loaded-token-entry-storage"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "loaded-token-entry-storage", required = false }]
+
+[[check]]
+name = "loaded-token-entry-binds-storage-process"
+projection = "loaded-token-entry-storage"
+subjects = ["native-loaded-token-entry-storage", "krs-loaded-token-entry-storage"]

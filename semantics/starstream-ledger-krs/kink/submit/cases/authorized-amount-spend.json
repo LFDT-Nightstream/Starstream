@@ -1,0 +1,21 @@
+{
+  "Submit": {
+    "digest": {
+      "$hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "inputs": [
+      {
+        "Transaction": {
+          "digest": {
+            "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "index": 0
+        }
+      }
+    ],
+    "outputs": [],
+    "events": [],
+    "nonces": {"$map":[]},
+    "required_signers": []
+  }
+}

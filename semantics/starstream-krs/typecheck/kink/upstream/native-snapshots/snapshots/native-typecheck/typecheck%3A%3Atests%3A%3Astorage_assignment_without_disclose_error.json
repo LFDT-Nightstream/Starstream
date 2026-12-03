@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0045 (https://starstream.nightstream.dev/errors/E0045)\n\n  x public binding `counter` requires a public RHS; wrap private values with `disclose(...)`\n   ,-[test.star:7:19]\n 6 |     main fn update(nextCounter: i64) {\n 7 |         counter = nextCounter;\n   :                   ^^^^^^^^^^^\n 8 |     }\n   `----\n  help: `nextCounter` is a private parameter; declare it as `pub nextCounter: ...` in the function signature if callers should provide a public value here."
+  },
+  "end": "final"
+}

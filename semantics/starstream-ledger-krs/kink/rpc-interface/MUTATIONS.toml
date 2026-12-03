@@ -1,0 +1,19 @@
+[[mutation]]
+id = "accept-explicit-resource-handle"
+misunderstanding = "The ledger can publish an explicit resource parameter because the component has already validated its handle type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--rpc_interface--resource"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "drop-explicit-method-parameters"
+misunderstanding = "The freestanding RPC signature can discard the explicit parameters when removing the implicit receiver."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "append-method"
+find = "# rpcFreestanding ( Method:String , Parameters:List , Result:OptionalType )"
+replace = "# rpcFreestanding ( Method:String , .List , Result:OptionalType )"

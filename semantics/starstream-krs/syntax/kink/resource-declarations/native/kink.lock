@@ -1,0 +1,97 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:snapshot-input"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "storage-between-members"
+view = "native-ordered-utxo-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ceb9f89f7d2451c49a4005df16b79a52cb65d9dada3ce1b9608492b3be226e93"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "storage-after-members"
+view = "native-ordered-utxo-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c83479136dab6f404ca4e1f4ad96dc385183bf60b27e6c88d70e7cfcbcb32a1d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "storage-after-abi"
+view = "native-ordered-utxo-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "238317280d7022bec5d751800b1b5d103e475df588ea979eff6558df74f2ab98"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "repeated-storage-interleaved"
+view = "native-ordered-utxo-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d4013b84f21b173560cbc9c30de89c650bba385b5fa2ab141ac0732d945eab32"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser"
+program = "repeated-field-spelling"
+view = "native-ordered-utxo-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96e0ba03b93f4424ff5b9fa905677acb01f3f919585af867a6a5d360396e0ce0"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-parser"
+view = "native-ordered-utxo-ast"
+required = true
+compared = 5
+agreeing = 5
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-ordered-utxo-ast"
+implementation = "native-starstream-parser"
+equal = 5
+different = 0
+pending = 0

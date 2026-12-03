@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "outcome": "returned",
+    "events": "[]",
+    "outputs": "[\n    Ok(\n        UtxoCtx {\n            methods: [],\n            dropped: true,\n        },\n    ),\n]"
+  },
+  "end": "final"
+}

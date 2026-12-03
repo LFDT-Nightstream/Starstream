@@ -1,0 +1,102 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "typecheck::tests::warning_and_error_are_both_returned"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/warning_and_error_are_both_returned.star" } }
+
+[[program]]
+id = "typecheck::tests::disclose_public_value_warns"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/disclose_public_value_warns.star" } }
+
+[[program]]
+id = "typecheck::tests::nested_storage_disclose_warns_once"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested_storage_disclose_warns_once.star" } }
+
+[[program]]
+id = "error-before-disclose"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/error-before-disclose.star" } }
+
+[[program]]
+id = "nested-disclose-then-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-disclose-then-error.star" } }
+
+[[program]]
+id = "warning-before-error-in-operand"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/warning-before-error-in-operand.star" } }
+
+[[program]]
+id = "private-tuple-operand"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/private-tuple-operand.star" } }
+
+[[program]]
+id = "public-tuple-operand"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/public-tuple-operand.star" } }
+
+[[program]]
+id = "private-if-operand"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/private-if-operand.star" } }
+
+[[program]]
+id = "public-and-operand"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/public-and-operand.star" } }
+
+[[program]]
+id = "warning-in-later-declaration"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/warning-in-later-declaration.star" } }
+
+[[program]]
+id = "private-rhs-mismatch"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/private-rhs-mismatch.star" } }
+
+[[program]]
+id = "module-warning-after-failed-dependency"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/module-entry.star" }, entry_path = "entry.star", fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/warning_and_error_are_both_returned.star" }] }
+
+[[program]]
+id = "warnings-across-successful-modules"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/module-entry.star" }, entry_path = "entry.star", fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/disclosed-storage-write.star" }] }
+
+[[projection]]
+name = "warning-codes-and-order"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checker-warnings"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "warning-codes-and-order", required = false }]
+
+[[implementation]]
+name = "pinned-native-checker-warnings"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "warning-codes-and-order", required = false }]
+
+[[check]]
+name = "ordered-disclosure-diagnostics"
+projection = "warning-codes-and-order"
+subjects = ["krs-checker-warnings", "pinned-native-checker-warnings"]

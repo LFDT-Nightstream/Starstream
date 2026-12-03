@@ -1,0 +1,35 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[observe.log]]
+name = "application-values"
+cell = "guest.trace.application_events"
+element = "ApplicationEventValues"
+at = []
+
+[[observe.log]]
+name = "resource-lifecycle"
+cell = "guest.trace.instance_events"
+at = []
+
+[[projection]]
+name = "nested-variant-application-values"
+kind = "trace"
+channels = ["application-values"]
+
+[[projection]]
+name = "nested-variant-resource-lifecycle"
+kind = "trace"
+channels = ["resource-lifecycle"]
+domain = ["generated/yield-sites.toml"]
+
+[[projection]]
+name = "nested-variant-completion"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[[patterns]]
+files = "PATTERNS.toml"

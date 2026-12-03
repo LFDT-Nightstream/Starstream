@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "signer-binding" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/required-signers-binding"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/signer-binding/pay-to-public-key-spend.star" }, create_export = "create", spend_export = "spend" }
+
+[[program]]
+id = "proving/signer-only-source"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/ledger-runtime/pay-to-public-key.star" }, create_export = "create", spend_export = "spend" }
+
+[[projection]]
+name = "native-signer-collection-and-replay"
+kind = "end"
+relation = "snapshot"
+domain = { include = ["proving/required-signers-binding"] }
+
+[[projection]]
+name = "signer-binding"
+kind = "end"
+compare = ["consumed_created_output", "output_count", "required_signers", "statement_signers", "asserted_signers", "removed_signer", "rejected_step"]
+domain = { include = ["proving/required-signers-binding", "proving/signer-only-source"] }
+
+[[implementation]]
+name = "native-signer-binding"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--capture-signer-binding"]
+given = "inputs"
+omits = ["k", "operation", "source", "create_export", "spend_export"]
+views = [
+  { projection = "native-signer-collection-and-replay", required = true },
+  { projection = "signer-binding", required = false },
+]
+
+[[implementation]]
+name = "krs-signer-binding"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "create_export", "spend_export"]
+views = [{ projection = "signer-binding", required = false }]
+
+[[check]]
+name = "signer-collection-and-statement"
+projection = "signer-binding"
+subjects = ["native-signer-binding", "krs-signer-binding"]

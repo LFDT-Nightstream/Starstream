@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[[program]]
+cases = "generated/cases/*.toml"
+
+[[projection]]
+name = "execution"
+kind = "end"
+compare = ["observations", "outcome"]
+
+[[implementation]]
+name = "native-starstream-module-graph"
+command = ["../../../target/debug/starstream-native-oracle", "--graph-run"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "execution", required = true }]
+
+[[patterns]]
+files = "generated/EXPECTATIONS.toml"

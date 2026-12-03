@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "mixed-token-replay" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/mint-after-input-token"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, mint_source = { "$file" = "semantics/starstream-krs/integration/kink/token-replay/mint-payment.star" }, extension = { "$file" = "semantics/starstream-krs/integration/kink/mixed-token-replay/mint-after-input.star" } }
+
+[[projection]]
+name = "native-mixed-token-statement"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "mixed-token-statement"
+kind = "end"
+compare = ["input_tokens", "output_tokens", "token_processes", "replayed"]
+
+[[implementation]]
+name = "native-mixed-token-capture"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--capture-mixed-token"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "mint_source", "extension"]
+views = [
+  { projection = "native-mixed-token-statement", required = true },
+  { projection = "mixed-token-statement", required = false },
+]
+
+[[implementation]]
+name = "krs-mixed-token-replay"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "mint_source", "extension"]
+views = [{ projection = "mixed-token-statement", required = false }]
+
+[[check]]
+name = "mixed-token-allocation"
+projection = "mixed-token-statement"
+subjects = ["native-mixed-token-capture", "krs-mixed-token-replay"]

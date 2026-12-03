@@ -1,0 +1,8 @@
+{
+  "$map": [
+    [
+      {"Genesis": {"index": 0}},
+      {"Genesis": {"index": 0}}
+    ]
+  ]
+}

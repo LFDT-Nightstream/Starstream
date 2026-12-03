@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0017 (https://starstream.nightstream.dev/errors/E0017)\n\n  x unknown namespace `cardano`\n   ,-[test.star:2:13]\n 1 | fn main() {\n 2 |     let x = cardano::blockHeight();\n   :             ^^^^^^^\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

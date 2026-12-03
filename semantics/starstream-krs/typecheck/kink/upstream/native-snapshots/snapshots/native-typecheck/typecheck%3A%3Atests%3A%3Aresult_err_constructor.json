@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => ()\n  T-Let: {test: fn() -> ()} ⊢ let x = Result::Err(false); ⇒ Result\n    T-Call: {test: fn() -> ()} ⊢ Result::Err(false) ⇒ Result\n      T-Var: {test: fn() -> ()} ⊢ Result::Err ⇒ fn(p0: t4) -> Result\n      T-Bool: {test: fn() -> ()} ⊢ false ⇒ bool\n      Unify-Var: bool ~ t4 => {bool/t4}"
+  },
+  "end": "final"
+}

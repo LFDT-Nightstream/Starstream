@@ -1,0 +1,95 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "integer/assignment-conflict"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/assignment-conflict.star" } }
+
+[[program]]
+id = "integer/assignment-literal-bound"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/assignment-literal-bound.star" } }
+
+[[program]]
+id = "integer/call-argument-conflict"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/call-argument-conflict.star" } }
+
+[[program]]
+id = "integer/call-argument-literal-bound"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/call-argument-literal-bound.star" } }
+
+[[program]]
+id = "integer/return-conflict"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/return-conflict.star" } }
+
+[[program]]
+id = "integer/incompatible-operands"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/incompatible-operands.star" } }
+
+[[program]]
+id = "integer/signed-literal-bound"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/signed-literal-bound.star" } }
+
+[[program]]
+id = "integer/unsigned-literal-bound"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/unsigned-literal-bound.star" } }
+
+[[program]]
+id = "integer/default-literal-bound"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/default-literal-bound.star" } }
+
+[[program]]
+id = "integer/unsigned-negation-precedence"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/unsigned-negation-precedence.star" } }
+
+[[program]]
+id = "integer/grouped-negation-literal-bound"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/grouped-negation-literal-bound.star" } }
+
+[[program]]
+id = "integer/negation-return-conflict"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/negation-return-conflict.star" } }
+
+[[program]]
+id = "integer/known-unsigned-negation"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/integer-inference/known-unsigned-negation.star" } }
+
+[[projection]]
+name = "diagnostic-family"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-typechecker"
+command = ["bun", "../parity/observe.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[implementation]]
+name = "native-typechecker"
+command = ["bun", "../parity/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "diagnostic-family", required = false }]
+
+[[check]]
+name = "integer-diagnostic-family"
+projection = "diagnostic-family"
+subjects = ["krs-typechecker", "native-typechecker"]

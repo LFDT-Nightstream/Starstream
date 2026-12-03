@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "starstream-ledger-handoff-oracle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1.0.102"
+bytes = "1"
+hex = "0.4.3"
+neo-ccs = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+neo-math = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+neo-wasm = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+nightstream = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10.9"
+starstream-compiler = { path = "../../../../../../starstream-compiler" }
+starstream-interleaving-prover = { path = "../../../../../../starstream-interleaving-prover" }
+starstream-interleaving-spec = { path = "../../../../../../starstream-interleaving-spec" }
+starstream-ledger = { path = "../../../../../../starstream-ledger", default-features = false, features = ["proving"] }
+starstream-proving-runtime = { path = "../../../../../../starstream-proving-runtime" }
+starstream-runtime = { path = "../../../../../../starstream-runtime" }
+starstream-to-wasm = { path = "../../../../../../starstream-to-wasm" }
+starstream-types = { path = "../../../../../../starstream-types" }
+tokio = { version = "1.47.1", features = ["macros", "rt"] }
+wasmparser = "0.263.0"
+wasmtime = { version = "51.0.0", default-features = false }
+wasmtime-wizer = { version = "51.0.0", default-features = false, features = ["component-model", "wasmtime"] }
+wit-component = "0.263.0"

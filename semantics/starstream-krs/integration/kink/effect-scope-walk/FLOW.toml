@@ -1,0 +1,44 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "effect-scope-walk" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/effect-scope/raise-from-handler"
+text = "run-test"
+inputs = { source = { "$file" = "cases/raise-from-handler.star" }, script = "main" }
+
+[[program]]
+id = "proving/effect-scope/raise-from-constructor"
+text = "run-test"
+inputs = { source = { "$file" = "cases/raise-from-constructor.star" }, script = "main" }
+
+[[program]]
+id = "proving/effect-scope/quint-constructor"
+text = "run-test"
+inputs = { source = { "$file" = "cases/quint-constructor.star" }, script = "main" }
+
+[[projection]]
+name = "effect-scope-search"
+kind = "end"
+compare = ["search_steps", "instances_traced", "instance_scope_skips"]
+
+[[implementation]]
+name = "native-effect-scope-trace"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "script"]
+views = [{ projection = "effect-scope-search", required = false }]
+
+[[implementation]]
+name = "krs-effect-scope-trace"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "script"]
+views = [{ projection = "effect-scope-search", required = false }]
+
+[[check]]
+name = "effect-handler-search-parity"
+projection = "effect-scope-search"
+subjects = ["native-effect-scope-trace", "krs-effect-scope-trace"]

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x unknown name \"count\"\n    ,-[/fixture/main.star:10:9]\n  9 |     } with A() {\n 10 |         count = 3;\n    :         ^^|^^\n    :           `-- unknown name \"count\"\n 11 |     }\n    `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:unknown name \"count\""
+  }
+}

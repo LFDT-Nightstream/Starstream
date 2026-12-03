@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "token-bindings" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/loaded-token-entry-bindings"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, extension = { "$file" = "semantics/starstream-krs/integration/kink/signer-token-statement/confirm-payment.star" } }
+
+[[program]]
+id = "proving/detached-token-attachment-bindings"
+text = "run-test"
+inputs = { payment_source = { "$file" = "examples/pay_to_public_key.star" }, token_source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, initial_count = 0, recipient = 17 }
+
+[[projection]]
+name = "native-token-bindings"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "token-bindings"
+kind = "end"
+compare = ["bindings"]
+
+[[implementation]]
+name = "native-token-bindings"
+command = ["../handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle", "--token-bindings-native"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "extension", "initial_count", "recipient"]
+views = [
+  { projection = "native-token-bindings", required = true },
+  { projection = "token-bindings", required = false },
+]
+
+[[implementation]]
+name = "krs-token-bindings"
+command = ["bun", "observe-krs.ts"]
+given = "inputs"
+omits = ["k", "operation", "payment_source", "token_source", "extension", "initial_count", "recipient"]
+views = [{ projection = "token-bindings", required = false }]
+
+[[check]]
+name = "token-resource-bindings"
+projection = "token-bindings"
+subjects = ["native-token-bindings", "krs-token-bindings"]

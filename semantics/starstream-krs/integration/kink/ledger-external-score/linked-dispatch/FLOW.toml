@@ -1,0 +1,79 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [0] }
+
+[[program]]
+id = "external-score-control/missing-provider"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [1] }
+
+[[program]]
+id = "external-score-control/wrong-provider-digest"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [2] }
+
+[[program]]
+id = "external-score-control/missing-checked-provider"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [3] }
+
+[[projection]]
+name = "external-score-logical-dispatch"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract"]
+
+[[projection]]
+name = "external-score-native-engine-trace"
+kind = "end"
+relation = "snapshot"
+domain = ["starstream-ledger/proving/coordination_script_calls_utxo_from_another_contract"]
+
+[[projection]]
+name = "external-score-link-controls"
+kind = "end"
+relation = "snapshot"
+domain = [
+  "external-score-control/missing-provider",
+  "external-score-control/wrong-provider-digest",
+  "external-score-control/missing-checked-provider",
+]
+
+[[implementation]]
+name = "pinned-native-linked-score"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "external-score-logical-dispatch", required = false }]
+
+[[implementation]]
+name = "pinned-native-score-engine-trace"
+command = ["bun", "observe.ts", "--native-trace"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "external-score-native-engine-trace", required = true }]
+
+[[implementation]]
+name = "krs-linked-score"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "external-score-logical-dispatch", required = false },
+  { projection = "external-score-link-controls", required = true },
+]
+
+[[check]]
+name = "external-score-logical-dispatch-matches-native"
+projection = "external-score-logical-dispatch"
+subjects = ["pinned-native-linked-score", "krs-linked-score"]

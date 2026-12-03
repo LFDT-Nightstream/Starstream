@@ -1,0 +1,332 @@
+[[selector]]
+selector = "test_overflow_i64_max_plus_one"
+check_overflows = true
+entries = { "overflow-i64-max-plus-one.star" = "generated/cases/overflow-i64-max-plus-one" }
+
+[[selector]]
+selector = "test_overflow_i64_max_plus_max"
+check_overflows = true
+entries = { "overflow-i64-max-plus-max.star" = "generated/cases/overflow-i64-max-plus-max" }
+
+[[selector]]
+selector = "test_overflow_i64_min_minus_one"
+check_overflows = true
+entries = { "overflow-i64-min-minus-one.star" = "generated/cases/overflow-i64-min-minus-one" }
+
+[[selector]]
+selector = "test_overflow_i64_min_plus_min"
+check_overflows = true
+entries = { "overflow-i64-min-plus-min.star" = "generated/cases/overflow-i64-min-plus-min" }
+
+[[selector]]
+selector = "test_overflow_large_positives"
+check_overflows = true
+entries = { "overflow-large-positives.star" = "generated/cases/overflow-large-positives" }
+
+[[selector]]
+selector = "test_overflow_large_negatives"
+check_overflows = true
+entries = { "overflow-large-negatives.star" = "generated/cases/overflow-large-negatives" }
+
+[[selector]]
+selector = "test_overflow_with_parameters"
+check_overflows = true
+entries = { "overflow-with-parameters.star" = "generated/cases/overflow-with-parameters" }
+
+[[selector]]
+selector = "test_no_overflow_max_plus_zero"
+check_overflows = true
+entries = { "no-overflow-max-plus-zero.star" = "generated/cases/no-overflow-max-plus-zero" }
+
+[[selector]]
+selector = "test_no_overflow_min_plus_zero"
+check_overflows = true
+entries = { "no-overflow-min-plus-zero.star" = "generated/cases/no-overflow-min-plus-zero" }
+
+[[selector]]
+selector = "test_no_overflow_max_plus_min"
+check_overflows = true
+entries = { "no-overflow-max-plus-min.star" = "generated/cases/no-overflow-max-plus-min" }
+
+[[selector]]
+selector = "test_no_overflow_max_minus_one"
+check_overflows = true
+entries = { "no-overflow-max-minus-one.star" = "generated/cases/no-overflow-max-minus-one" }
+
+[[selector]]
+selector = "test_no_overflow_min_plus_one"
+check_overflows = true
+entries = { "no-overflow-min-plus-one.star" = "generated/cases/no-overflow-min-plus-one" }
+
+[[selector]]
+selector = "test_no_overflow_boundary_positive"
+check_overflows = true
+entries = { "no-overflow-boundary-positive.star" = "generated/cases/no-overflow-boundary-positive" }
+
+[[selector]]
+selector = "test_no_overflow_boundary_negative"
+check_overflows = true
+entries = { "no-overflow-boundary-negative.star" = "generated/cases/no-overflow-boundary-negative" }
+
+[[selector]]
+selector = "test_no_overflow_mixed_signs"
+check_overflows = true
+entries = { "no-overflow-mixed-signs.star" = "generated/cases/no-overflow-mixed-signs" }
+
+[[selector]]
+selector = "test_no_overflow_zero_plus_zero"
+check_overflows = true
+entries = { "no-overflow-zero-plus-zero.star" = "generated/cases/no-overflow-zero-plus-zero" }
+
+[[selector]]
+selector = "test_no_overflow_small_positive"
+check_overflows = true
+entries = { "no-overflow-small-positive.star" = "generated/cases/no-overflow-small-positive" }
+
+[[selector]]
+selector = "test_no_overflow_small_negative"
+check_overflows = true
+entries = { "no-overflow-small-negative.star" = "generated/cases/no-overflow-small-negative" }
+
+[[selector]]
+selector = "test_no_overflow_with_parameters"
+check_overflows = true
+entries = { "no-overflow-with-parameters.star" = "generated/cases/no-overflow-with-parameters" }
+
+[[selector]]
+selector = "test_overflow_formula_positive_overflow"
+check_overflows = true
+entries = { "overflow-formula-positive-overflow.star" = "generated/cases/overflow-formula-positive-overflow" }
+exports = { "check_add" = "test" }
+
+[[selector]]
+selector = "test_overflow_formula_negative_overflow"
+check_overflows = true
+entries = { "overflow-formula-positive-overflow.star" = "generated/cases/overflow-formula-positive-overflow" }
+exports = { "check_add" = "test" }
+
+[[selector]]
+selector = "test_overflow_formula_different_signs_never_overflow"
+check_overflows = true
+entries = { "overflow-formula-positive-overflow.star" = "generated/cases/overflow-formula-positive-overflow" }
+exports = { "check_add" = "test" }
+
+[[selector]]
+selector = "test_overflow_sub_i64_min_minus_one"
+check_overflows = true
+entries = { "overflow-sub-i64-min-minus-one.star" = "generated/cases/overflow-sub-i64-min-minus-one" }
+
+[[selector]]
+selector = "test_overflow_sub_i64_min_minus_positive"
+check_overflows = true
+entries = { "overflow-sub-i64-min-minus-positive.star" = "generated/cases/overflow-sub-i64-min-minus-positive" }
+
+[[selector]]
+selector = "test_overflow_sub_i64_max_minus_negative"
+check_overflows = true
+entries = { "overflow-sub-i64-max-minus-negative.star" = "generated/cases/overflow-sub-i64-max-minus-negative" }
+
+[[selector]]
+selector = "test_overflow_sub_positive_minus_large_negative"
+check_overflows = true
+entries = { "overflow-sub-positive-minus-large-negative.star" = "generated/cases/overflow-sub-positive-minus-large-negative" }
+
+[[selector]]
+selector = "test_overflow_sub_negative_minus_positive"
+check_overflows = true
+entries = { "overflow-sub-negative-minus-positive.star" = "generated/cases/overflow-sub-negative-minus-positive" }
+
+[[selector]]
+selector = "test_overflow_sub_with_parameters"
+check_overflows = true
+entries = { "overflow-sub-with-parameters.star" = "generated/cases/overflow-sub-with-parameters" }
+
+[[selector]]
+selector = "test_no_overflow_sub_max_minus_zero"
+check_overflows = true
+entries = { "no-overflow-sub-max-minus-zero.star" = "generated/cases/no-overflow-sub-max-minus-zero" }
+
+[[selector]]
+selector = "test_no_overflow_sub_min_minus_zero"
+check_overflows = true
+entries = { "no-overflow-sub-min-minus-zero.star" = "generated/cases/no-overflow-sub-min-minus-zero" }
+
+[[selector]]
+selector = "test_no_overflow_sub_zero_minus_zero"
+check_overflows = true
+entries = { "no-overflow-sub-zero-minus-zero.star" = "generated/cases/no-overflow-sub-zero-minus-zero" }
+
+[[selector]]
+selector = "test_no_overflow_sub_positive_minus_positive"
+check_overflows = true
+entries = { "no-overflow-sub-positive-minus-positive.star" = "generated/cases/no-overflow-sub-positive-minus-positive" }
+
+[[selector]]
+selector = "test_no_overflow_sub_negative_minus_negative"
+check_overflows = true
+entries = { "no-overflow-sub-negative-minus-negative.star" = "generated/cases/no-overflow-sub-negative-minus-negative" }
+
+[[selector]]
+selector = "test_no_overflow_sub_max_minus_positive"
+check_overflows = true
+entries = { "no-overflow-sub-max-minus-positive.star" = "generated/cases/no-overflow-sub-max-minus-positive" }
+
+[[selector]]
+selector = "test_no_overflow_sub_min_minus_negative"
+check_overflows = true
+entries = { "no-overflow-sub-min-minus-negative.star" = "generated/cases/no-overflow-sub-min-minus-negative" }
+
+[[selector]]
+selector = "test_no_overflow_sub_max_minus_max"
+check_overflows = true
+entries = { "no-overflow-sub-max-minus-max.star" = "generated/cases/no-overflow-sub-max-minus-max" }
+
+[[selector]]
+selector = "test_no_overflow_sub_min_minus_min"
+check_overflows = true
+entries = { "no-overflow-sub-min-minus-min.star" = "generated/cases/no-overflow-sub-min-minus-min" }
+
+[[selector]]
+selector = "test_no_overflow_sub_with_parameters"
+check_overflows = true
+entries = { "no-overflow-sub-with-parameters.star" = "generated/cases/no-overflow-sub-with-parameters" }
+
+[[selector]]
+selector = "test_overflow_sub_formula_positive_minus_negative"
+check_overflows = true
+entries = { "overflow-sub-formula-positive-minus-negative.star" = "generated/cases/overflow-sub-formula-positive-minus-negative" }
+
+[[selector]]
+selector = "test_overflow_sub_formula_negative_minus_positive"
+check_overflows = true
+entries = { "overflow-sub-formula-positive-minus-negative.star" = "generated/cases/overflow-sub-formula-positive-minus-negative" }
+
+[[selector]]
+selector = "test_overflow_sub_formula_same_signs_never_overflow"
+check_overflows = true
+entries = { "overflow-sub-formula-positive-minus-negative.star" = "generated/cases/overflow-sub-formula-positive-minus-negative" }
+
+[[selector]]
+selector = "test_overflow_mul_i64_max_times_two"
+check_overflows = true
+entries = { "overflow-mul-i64-max-times-two.star" = "generated/cases/overflow-mul-i64-max-times-two" }
+
+[[selector]]
+selector = "test_overflow_mul_i64_min_times_neg_one"
+check_overflows = true
+entries = { "overflow-mul-i64-min-times-neg-one.star" = "generated/cases/overflow-mul-i64-min-times-neg-one" }
+
+[[selector]]
+selector = "test_overflow_mul_neg_one_times_i64_min"
+check_overflows = true
+entries = { "overflow-mul-neg-one-times-i64-min.star" = "generated/cases/overflow-mul-neg-one-times-i64-min" }
+
+[[selector]]
+selector = "test_overflow_mul_large_positive_values"
+check_overflows = true
+entries = { "overflow-mul-large-positive-values.star" = "generated/cases/overflow-mul-large-positive-values" }
+
+[[selector]]
+selector = "test_overflow_mul_large_negative_values"
+check_overflows = true
+entries = { "overflow-mul-large-negative-values.star" = "generated/cases/overflow-mul-large-negative-values" }
+
+[[selector]]
+selector = "test_overflow_mul_positive_negative_large"
+check_overflows = true
+entries = { "overflow-mul-positive-negative-large.star" = "generated/cases/overflow-mul-positive-negative-large" }
+
+[[selector]]
+selector = "test_overflow_mul_max_times_max"
+check_overflows = true
+entries = { "overflow-mul-max-times-max.star" = "generated/cases/overflow-mul-max-times-max" }
+
+[[selector]]
+selector = "test_overflow_mul_min_times_two"
+check_overflows = true
+entries = { "overflow-mul-min-times-two.star" = "generated/cases/overflow-mul-min-times-two" }
+
+[[selector]]
+selector = "test_overflow_mul_with_parameters"
+check_overflows = true
+entries = { "overflow-mul-with-parameters.star" = "generated/cases/overflow-mul-with-parameters" }
+
+[[selector]]
+selector = "test_no_overflow_mul_small_values"
+check_overflows = true
+entries = { "no-overflow-mul-small-values.star" = "generated/cases/no-overflow-mul-small-values" }
+
+[[selector]]
+selector = "test_no_overflow_mul_zero_times_max"
+check_overflows = true
+entries = { "no-overflow-mul-zero-times-max.star" = "generated/cases/no-overflow-mul-zero-times-max" }
+
+[[selector]]
+selector = "test_no_overflow_mul_max_times_zero"
+check_overflows = true
+entries = { "no-overflow-mul-max-times-zero.star" = "generated/cases/no-overflow-mul-max-times-zero" }
+
+[[selector]]
+selector = "test_no_overflow_mul_one_times_max"
+check_overflows = true
+entries = { "no-overflow-mul-one-times-max.star" = "generated/cases/no-overflow-mul-one-times-max" }
+
+[[selector]]
+selector = "test_no_overflow_mul_max_times_one"
+check_overflows = true
+entries = { "no-overflow-mul-max-times-one.star" = "generated/cases/no-overflow-mul-max-times-one" }
+
+[[selector]]
+selector = "test_no_overflow_mul_min_times_zero"
+check_overflows = true
+entries = { "no-overflow-mul-min-times-zero.star" = "generated/cases/no-overflow-mul-min-times-zero" }
+
+[[selector]]
+selector = "test_no_overflow_mul_min_times_one"
+check_overflows = true
+entries = { "no-overflow-mul-min-times-one.star" = "generated/cases/no-overflow-mul-min-times-one" }
+
+[[selector]]
+selector = "test_no_overflow_mul_negative_one_times_positive"
+check_overflows = true
+entries = { "no-overflow-mul-negative-one-times-positive.star" = "generated/cases/no-overflow-mul-negative-one-times-positive" }
+
+[[selector]]
+selector = "test_no_overflow_mul_boundary_sqrt_max"
+check_overflows = true
+entries = { "no-overflow-mul-boundary-sqrt-max.star" = "generated/cases/no-overflow-mul-boundary-sqrt-max" }
+
+[[selector]]
+selector = "test_no_overflow_mul_negative_times_negative"
+check_overflows = true
+entries = { "no-overflow-mul-negative-times-negative.star" = "generated/cases/no-overflow-mul-negative-times-negative" }
+
+[[selector]]
+selector = "test_no_overflow_mul_with_parameters"
+check_overflows = true
+entries = { "no-overflow-mul-with-parameters.star" = "generated/cases/no-overflow-mul-with-parameters" }
+
+[[selector]]
+selector = "test_overflow_mul_formula_product_division_check"
+check_overflows = true
+entries = { "overflow-mul-formula-product-division-check.star" = "generated/cases/overflow-mul-formula-product-division-check" }
+
+[[selector]]
+selector = "test_overflow_mul_special_case_min_times_neg_one"
+check_overflows = true
+entries = { "overflow-mul-formula-product-division-check.star" = "generated/cases/overflow-mul-formula-product-division-check" }
+
+[[selector]]
+selector = "test_no_overflow_mul_zero_multiplicand"
+check_overflows = true
+entries = { "overflow-mul-formula-product-division-check.star" = "generated/cases/overflow-mul-formula-product-division-check" }
+
+[[selector]]
+selector = "test_negative_literal_minimum_for_every_width"
+check_overflows = true
+entries = { "integer-min-i8.star" = "generated/cases/integer-min-i8", "integer-min-i16.star" = "generated/cases/integer-min-i16", "integer-min-i32.star" = "generated/cases/integer-min-i32", "integer-min-i64.star" = "generated/cases/integer-min-i64" }
+
+[[selector]]
+selector = "test_discarded_arithmetic_still_traps"
+check_overflows = true
+entries = { "integer-discarded.star" = "generated/cases/integer-discarded" }

@@ -1,0 +1,29 @@
+[[mutation]]
+id = "checked-add-uses-wrapping-instruction"
+misunderstanding = "A checked i64 addition can use the wrapping instruction without calling the overflow helper."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_emit_wasm--core--invoke_checked_add"
+find = 'call natToken ( #token("\"0\"","String")::String )'
+replace = "i64.add"
+
+[[mutation]]
+id = "discard-leaves-value-on-stack"
+misunderstanding = "A statement can evaluate a discarded scalar and leave it on the Wasm operand stack."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_emit_wasm--core--discard_scalar"
+find = "prepend ( drop , lowerBody ( Next:TypedBody , Result:CheckedResult , Count:Int , Checked:Bool , Locals:List ) )"
+replace = "lowerBody ( Next:TypedBody , Result:CheckedResult , Count:Int , Checked:Bool , Locals:List )"
+
+[[mutation]]
+id = "local-set-ignores-parameter-offset"
+misunderstanding = "The checked local slot is already a Wasm index even when a function has parameters."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_emit_wasm--core--binding"
+find = "Int2String(Count:Int +Int Slot:Int)"
+replace = "Int2String(Slot:Int)"

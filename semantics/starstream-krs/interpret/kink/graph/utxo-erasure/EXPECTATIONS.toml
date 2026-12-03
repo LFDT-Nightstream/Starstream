@@ -1,0 +1,17 @@
+[[pattern]]
+id = "early-and-tail-return-preserve-erased-handle"
+programs = ["generated/early-return.toml", "generated/tail-return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(# anyUtxoType,
+  resourceHandle(0, # declared("utxo_upcast_to_root_utxo.star", # declUtxo, "Holder")), _:Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "erased-local-returns-the-reassigned-handle"
+programs = ["generated/reassigned-return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(# anyUtxoType,
+  resourceHandle(3, # declared("utxo_upcast_to_root_utxo.star", # declUtxo, "Holder")), _:Map) </guestOutcome>
+'''

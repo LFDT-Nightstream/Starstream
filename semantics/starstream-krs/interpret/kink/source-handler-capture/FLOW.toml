@@ -1,0 +1,26 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "capture-mutation-readback"
+kind = "end"
+compare = ["outcome", "guest.trace.application_events"]
+domain = ["generated/cross.toml", "generated/nested.toml"]
+
+[[projection]]
+name = "native-outer-read-lowering"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/handler-outer-read.toml"]
+
+[[implementation]]
+name = "pinned-native-outer-read-codegen"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "native-outer-read-lowering", required = true }]

@@ -1,0 +1,347 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-grouped"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "a7c704cd6e3d491caf29d7256379c5d683fc7c51857c6efcb0971f17cb7a5dd3"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-grouped"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a7c704cd6e3d491caf29d7256379c5d683fc7c51857c6efcb0971f17cb7a5dd3"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-field-scrutinee"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"field-access-requires-record"}'
+outcome = "rejected"
+request_sha256 = "76b4d009175a7df9b9969850d124d17e9168b08f6de4014e7aa31595e1d2d328"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-field-scrutinee"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "76b4d009175a7df9b9969850d124d17e9168b08f6de4014e7aa31595e1d2d328"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-binary-with-grouped-operand"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "2ef523fb63f3ba59547df6ddd2811c45f2efeb4e2170d30c61c1a4dba0ae1072"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-binary-with-grouped-operand"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2ef523fb63f3ba59547df6ddd2811c45f2efeb4e2170d30c61c1a4dba0ae1072"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-literal"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "88a7967406ee52fb39b0a6906fd8450f20240c80b0d974c9e9000a5c3d6f6d70"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-literal"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "88a7967406ee52fb39b0a6906fd8450f20240c80b0d974c9e9000a5c3d6f6d70"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-arm"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d5a88e40e952adf67e469879ed6e45d4c94ea17edadb80d757a82cbb40cafa5"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-match-arm"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4d5a88e40e952adf67e469879ed6e45d4c94ea17edadb80d757a82cbb40cafa5"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "bare-record-scrutinee-with-second-brace"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-record-constructor"}'
+outcome = "rejected"
+request_sha256 = "0e6d6f2ea74fbf1f551fb3a2c36565191a1499c1fe819ee7739b1ab73523622e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "bare-record-scrutinee-with-second-brace"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0e6d6f2ea74fbf1f551fb3a2c36565191a1499c1fe819ee7739b1ab73523622e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "grouped-unary"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "17eebc1f87718e3507f07b9a87544df015b27160a438942c6b00b2733078b5ed"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "grouped-unary"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "17eebc1f87718e3507f07b9a87544df015b27160a438942c6b00b2733078b5ed"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-record-exhaustiveness"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "037238894992959e27af9c0e0d36ecea2dba3c49db8022c8db3aebfb6f3e234d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-record-exhaustiveness"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "037238894992959e27af9c0e0d36ecea2dba3c49db8022c8db3aebfb6f3e234d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-enum-exhaustiveness"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "b1fd9d2a0297b3e1d86c2ae9c0534d5bc7dbbf2310317063992147f22101b65c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "empty-enum-exhaustiveness"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b1fd9d2a0297b3e1d86c2ae9c0534d5bc7dbbf2310317063992147f22101b65c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "nonunit-result"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "9dbf7e40a8a3eb9eac494de119d6d784acee76005e1f93ca8d0b20a9da9e8290"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "nonunit-result"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9dbf7e40a8a3eb9eac494de119d6d784acee76005e1f93ca8d0b20a9da9e8290"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "unannotated-initializer"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "2345c80c7a375c538ddb18552f7d71e868932ee80e8a9280770883a7062f94fd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "unannotated-initializer"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2345c80c7a375c538ddb18552f7d71e868932ee80e8a9280770883a7062f94fd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "sequenced-before-later-error"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "aabf1bb1ed075d009a55b26b834b1601008b05743df0341c16a437971a9de19b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "sequenced-before-later-error"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "aabf1bb1ed075d009a55b26b834b1601008b05743df0341c16a437971a9de19b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "integer-range-precedence"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "f6cdd2a9270d29e4911ea32f00ea43da7b9dfc7c4e94ac2feb5bffc263e77f5c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "integer-range-precedence"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f6cdd2a9270d29e4911ea32f00ea43da7b9dfc7c4e94ac2feb5bffc263e77f5c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "unsupported-qualified-value"
+view = "diagnostic-family"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ad46835bb77d3da5ee618e6d32386c5fe8c7362c0b1a8a068cdb4ba60467a21e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "unsupported-qualified-value"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-namespace"}'
+outcome = "rejected"
+request_sha256 = "ad46835bb77d3da5ee618e6d32386c5fe8c7362c0b1a8a068cdb4ba60467a21e"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "unsupported-scoped-block"
+view = "diagnostic-family"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9e77f583de91bcb42b57864e9b0e19b04a45e46be9b291adf86318e94d7a5c52"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "unsupported-scoped-block"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"class","cell":null,"compared":[],"format":"krs-difference/3","left":{"class":{"class":"none","halt":"stuck"},"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","outcome","abis","callable_bindings","wit_bindings","reason","typed_program","warnings"],"outside":"implementation","path":null,"right":{"class":{"class":"refused","end":"crate::configuration::rejected","halt":"stuck","reason":"unbound-name","reason_text":"\"unbound-name\""},"complete":true,"ends":1,"name":"implementation","value":null},"segments":[],"views":{}}'
+outcome = "rejected"
+request_sha256 = "9e77f583de91bcb42b57864e9b0e19b04a45e46be9b291adf86318e94d7a5c52"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+required = true
+compared = 13
+agreeing = 13
+
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "unmodeled-scrutinee-diagnostics"
+required = false
+compared = 2
+agreeing = 1

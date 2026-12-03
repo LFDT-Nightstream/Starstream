@@ -1,0 +1,39 @@
+[[mutation]]
+id = "unit-public-method-marker"
+misunderstanding = "A unit UTXO method without parameters uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberUnitMethod"
+find = '"pub" "fn"'
+replace = '"public" "fn"'
+
+[[mutation]]
+id = "parameterized-unit-public-method-marker"
+misunderstanding = "A parameterized unit UTXO method uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberUnitMethodWithParameters"
+find = '"pub" "fn"'
+replace = '"public" "fn"'
+
+[[mutation]]
+id = "value-public-method-marker"
+misunderstanding = "A value-returning UTXO method without parameters uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberMethod"
+find = '"pub" "fn"'
+replace = '"public" "fn"'
+
+[[mutation]]
+id = "parameterized-value-public-method-marker"
+misunderstanding = "A parameterized value-returning UTXO method uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberMethodWithParameters"
+find = '"pub" "fn"'
+replace = '"public" "fn"'

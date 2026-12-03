@@ -1,0 +1,20 @@
+[[pattern]]
+id = "resume-restores-the-same-utxo-at-its-next-yield"
+programs = ["generated/resume-with-storage.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("resume-with-storage.star", # declUtxo, "Counter"),
+    2, (("backup" |-> 0) ("count" |-> 3)), method("advance", noMethods), .List, .Map))) </guestOutcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestWrite(0, "count", 1))
+  ListItem(# guestSuspend(0, 1, method("advance", noMethods)))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), _:ValueType, _:RuntimeValue))
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("resume-with-storage.star", # declMethod, "Counter::advance"), .List))
+  ListItem(# guestEnter(# utxo(0), # declared("resume-with-storage.star", # declMethod, "Counter::advance"), .List))
+  ListItem(# guestWrite(0, "count", 3))
+  ListItem(# guestSuspend(0, 2, method("advance", noMethods)))
+  After:List
+</instanceEvents>
+'''

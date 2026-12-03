@@ -4,10 +4,13 @@
 //! See the crate `README.md` for reference sources, extension coverage, and
 //! KRS grammar design details.
 
+#[cfg(not(wasm_mode = "core_syntax"))]
 pub mod component;
 pub mod core;
 pub mod lexical;
+#[cfg(not(wasm_mode = "core_syntax"))]
 pub mod script;
+#[cfg(not(wasm_mode = "core_syntax"))]
 pub mod semantics;
 
 k::sorts! {

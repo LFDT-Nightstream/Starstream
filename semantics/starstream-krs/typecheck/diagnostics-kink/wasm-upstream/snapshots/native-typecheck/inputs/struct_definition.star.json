@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "inference": "",
+    "typed_ast": "TypedProgram {\n    definitions: [\n        Struct(\n            TypedStructDef {\n                ty: RecordType {\n                    name: Identifier {\n                        name: \"Point\",\n                        span: 7..12,\n                    },\n                    fields: [\n                        RecordFieldType {\n                            name: Identifier {\n                                name: \"x\",\n                                span: 19..20,\n                            },\n                            ty: Int(\n                                I64,\n                            ),\n                        },\n                        RecordFieldType {\n                            name: Identifier {\n                                name: \"y\",\n                                span: 31..32,\n                            },\n                            ty: Int(\n                                I64,\n                            ),\n                        },\n                        RecordFieldType {\n                            name: Identifier {\n                                name: \"w_z\",\n                                span: 43..46,\n                            },\n                            ty: Int(\n                                I64,\n                            ),\n                        },\n                    ],\n                },\n            },\n        ),\n    ],\n}"
+  },
+  "end": "final"
+}

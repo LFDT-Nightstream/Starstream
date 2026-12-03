@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0024 (https://starstream.nightstream.dev/errors/E0024)\n\n  x variant `Item::Value` expects a tuple with 1 value but a tuple with 2\n  | values provided\n   ,-[/fixture/main.star:2:39]\n 1 | enum Item { Value(i64) }\n 2 | fn f(item: Item) { match item { Item::Value(_, _) => {}, _ => {} } }\n   :                                       ^^^^^\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0024"
+  }
+}

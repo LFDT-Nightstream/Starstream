@@ -1,0 +1,42 @@
+[workspace]
+
+[package]
+name = "starstream-ledger-krs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+
+[package.metadata.krs]
+k-namespace = "STARSTREAM-LEDGER"
+
+[package.metadata.krs.definitions.terms]
+
+[package.metadata.krs.definitions.read]
+cfg = ["ledger_mode=read"]
+
+[package.metadata.krs.definitions.client]
+cfg = ["ledger_mode=client"]
+
+[package.metadata.krs.definitions.submit]
+cfg = ["ledger_mode=submit"]
+
+[package.metadata.krs.definitions.wire]
+cfg = ["ledger_mode=wire"]
+
+[package.metadata.krs.definitions.statement]
+cfg = ["ledger_mode=statement"]
+
+[package.metadata.krs.definitions.rpc-interface]
+cfg = ["ledger_mode=rpc_interface"]
+
+[package.metadata.krs.definitions.publication]
+cfg = ["ledger_mode=publication"]
+
+[package.metadata.krs.definitions.funding]
+cfg = ["ledger_mode=funding"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_mode, values("client", "funding", "publication", "read", "rpc_interface", "statement", "submit", "wire"))'] }

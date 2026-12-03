@@ -1,0 +1,62 @@
+schema = 1
+definition = "starstream-syntax:parse"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+
+[baseline]
+programs = 26
+native_acceptance_equal = 16
+native_ast_equal = 5
+tier1_covered = 10
+tier1_open = 293
+mutations_killed = 3
+mutations_survived = 2
+omit_cases = [
+  "formal-reused-private-trailing-comma",
+  "mixed-formals-with-trailing-public-fz-a575bed8",
+]
+
+[observed]
+programs = 28
+native_acceptance_equal = 18
+native_ast_equal = 7
+parse_rejections_equal = 11
+comment_placement_differences = 10
+tier1_covered = 12
+tier1_open = 291
+guard_flips_unreached = 2
+pattern_claims_held = 1
+mutations_killed = 5
+mutations_survived = 0
+mutations_unknown = 0
+lock_sha256 = "7e3f8f8b44495df6162fec7cddcdf2f217745ef59d65b02dda513f6a0f4d6ff6"
+
+[[witness]]
+id = "formal-duplicate-names"
+mutations = ["private-formal-colon-becomes-equals", "private-list-separator-becomes-semicolon"]
+kill_direction = "mutant-rejects"
+
+[[witness]]
+id = "formal-reused-private-trailing-comma"
+source = "../language/FLOW.toml#trailing-private-function-parameter"
+new_coverage = ["syntax:crate::Declaration::Function"]
+mutations = ["private-trailing-separator-becomes-semicolon"]
+kill_direction = "mutant-rejects"
+recorded_killer = "different-formal-comment-after-trailing-comma"
+verification = "The targeted mutation run confirms this native-matched source independently of the recorded scanner-gap witness."
+
+[[witness]]
+id = "mixed-formals-with-trailing-public-fz-a575bed8"
+template = "mixed-formals-with-trailing-public"
+pattern = "private-public-private-public-trailing"
+seed = 0
+cases = 32
+confirmed = "hit"
+new_coverage = ["syntax:crate::Declaration::ScriptWithPublicParameters"]
+mutations = ["private-prefix-before-public-uses-semicolon", "public-trailing-separator-becomes-semicolon"]
+kill_direction = "mutant-rejects"
+
+[open]
+comment_placement = "The ten optional native comparisons retain the scanner disagreement."
+typed_source_observation = "../../../docs/krs-typed-source-origins.md"
+radix_guard_flips = "The two radix-decoder guards are outside the tested source-to-AST execution paths."

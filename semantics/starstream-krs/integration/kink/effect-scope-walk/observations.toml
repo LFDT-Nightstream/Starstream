@@ -1,0 +1,12 @@
+[[observe.point]]
+name = "search"
+before = ["crate::runtime::effect::keep_searching"]
+after = ["crate::runtime::effect::keep_searching", "crate::runtime::effect::call_effect_handler"]
+stutter = "count"
+cells = ["guest.trace.instance_events"]
+
+[[observe.point]]
+name = "completion"
+after = ["crate::configuration::finish_invocations"]
+stutter = "count"
+cells = ["guest.trace.instance_events", "guest.effect_scopes", "guest.k", "invocations"]

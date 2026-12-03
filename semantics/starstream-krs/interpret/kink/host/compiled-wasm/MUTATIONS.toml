@@ -1,0 +1,19 @@
+[[mutation]]
+id = "compiled-artifact-and-export-swapped"
+misunderstanding = "The artifact identity can be used as the exported function name."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resolve-component-request"
+find = "componentExport ( Artifact:String , Export:String )"
+replace = "componentExport ( Export:String , Artifact:String )"
+
+[[mutation]]
+id = "compiled-u64-reply-checked-as-i64"
+misunderstanding = "An imported Wasm i64 always returns a signed Starstream integer."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resolve-component-request"
+find = "Values:List , Result:ValueType , Destination:Destination"
+replace = "Values:List , i64 , Destination:Destination"

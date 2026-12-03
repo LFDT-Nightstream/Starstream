@@ -1,0 +1,1877 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "braced-block-requires-expression-only"
+status = "killed"
+killer = "block-tail-with-local"
+projections = [
+  { name = "acceptance", status = "killed", killer = "block-tail-with-local" },
+  { name = "native-empty-match-scrutinee", status = "error" },
+  { name = "ast", status = "killed", killer = "block-tail-with-local" },
+]
+
+[[run.mutation]]
+id = "empty-braced-body-requires-semicolon"
+status = "killed"
+killer = "empty-block-tail"
+projections = [
+  { name = "acceptance", status = "killed", killer = "empty-block-tail" },
+  { name = "native-empty-match-scrutinee", status = "error" },
+  { name = "ast", status = "killed", killer = "empty-block-tail" },
+]
+
+[[run.mutation]]
+id = "match-requires-grouped-scrutinee"
+status = "killed"
+killer = "original-match-expression"
+projections = [
+  { name = "acceptance", status = "killed", killer = "original-match-expression" },
+  { name = "native-empty-match-scrutinee", status = "error" },
+  { name = "ast", status = "killed", killer = "original-match-expression" },
+]
+
+[[run.mutation]]
+id = "empty-match-requires-semicolon"
+status = "killed"
+killer = "empty-match-and-arms"
+projections = [
+  { name = "acceptance", status = "killed", killer = "empty-match-and-arms" },
+  { name = "native-empty-match-scrutinee", status = "killed", killer = "different-native-bare-empty-match" },
+  { name = "ast", status = "killed", killer = "empty-match-and-arms" },
+]
+
+[[run.mutation]]
+id = "match-arm-uses-function-arrow"
+status = "killed"
+killer = "original-match-expression"
+projections = [
+  { name = "acceptance", status = "killed", killer = "original-match-expression" },
+  { name = "native-empty-match-scrutinee", status = "survived" },
+  { name = "ast", status = "killed", killer = "original-match-expression" },
+]
+
+[[run.mutation]]
+id = "sequenced-block-expression-requires-semicolon"
+status = "killed"
+killer = "match-and-block-statements"
+projections = [
+  { name = "acceptance", status = "killed", killer = "match-and-block-statements" },
+  { name = "native-empty-match-scrutinee", status = "error" },
+  { name = "ast", status = "killed", killer = "match-and-block-statements" },
+]
+
+[[run.mutation]]
+id = "match-arms-use-whitespace-separation"
+status = "killed"
+killer = "original-match-expression"
+projections = [
+  { name = "acceptance", status = "killed", killer = "original-match-expression" },
+  { name = "native-empty-match-scrutinee", status = "error" },
+  { name = "ast", status = "killed", killer = "original-match-expression" },
+]
+
+[[run.mutation]]
+id = "sequencing-has-no-rank"
+status = "killed"
+killer = "block-followed-by-subtraction"
+projections = [
+  { name = "acceptance", status = "killed", killer = "block-followed-by-subtraction" },
+  { name = "native-empty-match-scrutinee", status = "survived" },
+  { name = "ast", status = "killed", killer = "block-followed-by-subtraction" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "acceptance"
+killed = 8
+survivors = 0
+
+[[run.projection]]
+name = "native-empty-match-scrutinee"
+killed = 1
+survivors = 2
+
+[[run.projection]]
+name = "ast"
+killed = 8
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "invalid-block-extra-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-block-missing-binding-semicolon"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-block-missing-close"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-conditional-missing-test"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-conditional-unbraced-branch"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-match-arm-missing-braces"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-match-doubled-arm-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-match-incomplete-pattern"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-match-missing-arm-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-match-missing-arrow"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-match-missing-scrutinee"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "no-z3"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+  "rule:crate::accumulate_radix_digit",
+  "rule:crate::binary",
+  "rule:crate::digit_value_1",
+  "rule:crate::digit_value_2",
+  "rule:crate::digit_value_3",
+  "rule:crate::hexadecimal",
+  "rule:crate::octal",
+  "rule:crate::parse::empty",
+  "rule:crate::parse::with_shebang",
+  "rule:crate::radix_value",
+  "rule:crate::read_radix",
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+  "requirement:crate::accumulate_radix_digit:held",
+  "requirement:crate::accumulate_radix_digit:refuted",
+  "requirement:crate::digit_value_1:held",
+  "requirement:crate::digit_value_1:refuted",
+  "requirement:crate::digit_value_2:held",
+  "requirement:crate::digit_value_2:refuted",
+  "requirement:crate::digit_value_2:code >= 97:true",
+  "requirement:crate::digit_value_2:code >= 97:false",
+  "requirement:crate::digit_value_2:code >= 65:false",
+  "requirement:crate::digit_value_3:held",
+  "requirement:crate::digit_value_3:refuted",
+  "requirement:crate::digit_value_3:code >= 97:true",
+  "requirement:crate::digit_value_3:code >= 97:false",
+  "requirement:crate::digit_value_3:code >= 65:true",
+  "requirement:crate::radix_value:held",
+  "requirement:crate::radix_value:refuted",
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::abi::AbiDeclaration::Declare",
+  "syntax:crate::abi::AbiDeclaration::EmptyAbi",
+  "syntax:crate::ActualArguments::More",
+  "syntax:crate::ActualArguments::Trailing",
+  "syntax:crate::aggregate::Aggregate::EmptyEnum",
+  "syntax:crate::aggregate::Aggregate::EmptyStruct",
+  "syntax:crate::Annotation::EmptyGenericType",
+  "syntax:crate::Annotation::GenericType",
+  "syntax:crate::AnnotationItems::More",
+  "syntax:crate::AnnotationItems::Trailing",
+  "syntax:crate::Annotation::Named",
+  "syntax:crate::Annotation::QualifiedType",
+  "syntax:crate::Annotation::Tuple",
+  "syntax:crate::ArmSyntax::Arm",
+  "syntax:crate::ArmsSyntax::More",
+  "syntax:crate::ArmsSyntax::Trailing",
+  "syntax:crate::BindingItems::More",
+  "syntax:crate::BindingItems::Trailing",
+  "syntax:crate::Block::AbiYield",
+  "syntax:crate::Block::AbiYieldThen",
+  "syntax:crate::Block::AssignLast",
+  "syntax:crate::Block::Assignment",
+  "syntax:crate::Block::BareYield",
+  "syntax:crate::Block::BareYieldThen",
+  "syntax:crate::Block::BlockExpressionThen",
+  "syntax:crate::Block::Discard",
+  "syntax:crate::Block::DiscardLast",
+  "syntax:crate::Block::Let",
+  "syntax:crate::Block::LetElse",
+  "syntax:crate::Block::LetElseDestructure",
+  "syntax:crate::Block::LetElseDestructureLast",
+  "syntax:crate::Block::LetElseTyped",
+  "syntax:crate::Block::LetLast",
+  "syntax:crate::Block::LetMutable",
+  "syntax:crate::Block::LetMutableLast",
+  "syntax:crate::Block::LetMutableProduct",
+  "syntax:crate::Block::LetMutableTyped",
+  "syntax:crate::Block::LetMutableTypedLast",
+  "syntax:crate::Block::LetProduct",
+  "syntax:crate::Block::LetProductLast",
+  "syntax:crate::Block::LetPublic",
+  "syntax:crate::Block::LetPublicLast",
+  "syntax:crate::Block::LetPublicMutable",
+  "syntax:crate::Block::LetPublicMutableLast",
+  "syntax:crate::Block::LetTyped",
+  "syntax:crate::Block::LetTypedLast",
+  "syntax:crate::Block::Resume",
+  "syntax:crate::Block::Return",
+  "syntax:crate::Block::ReturnThen",
+  "syntax:crate::Block::ReturnUnit",
+  "syntax:crate::Block::ReturnUnitThen",
+  "syntax:crate::Block::TryThen",
+  "syntax:crate::Block::While",
+  "syntax:crate::Block::WhileThen",
+  "syntax:crate::BracedBlockSyntax::Block",
+  "syntax:crate::BracedBlockSyntax::EmptyBlock",
+  "syntax:crate::ConditionalSyntax::Conditional",
+  "syntax:crate::ConditionalSyntax::ConditionalIs",
+  "syntax:crate::ConditionalSyntax::ConditionalIsWithoutElse",
+  "syntax:crate::ConditionalSyntax::ConditionalWithoutElse",
+  "syntax:crate::ContextualIdentifier::BoolIdentifier",
+  "syntax:crate::ContextualIdentifier::ContractIdentifier",
+  "syntax:crate::ContextualIdentifier::EffectIdentifier",
+  "syntax:crate::ContextualIdentifier::EventIdentifier",
+  "syntax:crate::ContextualIdentifier::I16Identifier",
+  "syntax:crate::ContextualIdentifier::I32Identifier",
+  "syntax:crate::ContextualIdentifier::I64Identifier",
+  "syntax:crate::ContextualIdentifier::I8Identifier",
+  "syntax:crate::ContextualIdentifier::ImplIdentifier",
+  "syntax:crate::ContextualIdentifier::ScriptIdentifier",
+  "syntax:crate::ContextualIdentifier::StorageIdentifier",
+  "syntax:crate::ContextualIdentifier::U16Identifier",
+  "syntax:crate::ContextualIdentifier::U32Identifier",
+  "syntax:crate::ContextualIdentifier::U64Identifier",
+  "syntax:crate::ContextualIdentifier::U8Identifier",
+  "syntax:crate::ContextualIdentifier::UtxoIdentifier",
+  "syntax:crate::Declaration::EmptyFunction",
+  "syntax:crate::Declaration::EmptyFunctionWithParameters",
+  "syntax:crate::Declaration::EmptyFunctionWithParametersAndResult",
+  "syntax:crate::Declaration::EmptyFunctionWithResult",
+  "syntax:crate::Declaration::EmptyScript",
+  "syntax:crate::Declaration::EmptyScriptWithParameters",
+  "syntax:crate::Declaration::EmptyScriptWithParametersAndResult",
+  "syntax:crate::Declaration::EmptyScriptWithResult",
+  "syntax:crate::Declaration::FunctionWithPublicParameters",
+  "syntax:crate::Declaration::Script",
+  "syntax:crate::Declaration::ScriptWithPublicParameters",
+  "syntax:crate::Declaration::ScriptWithoutParameters",
+  "syntax:crate::Declaration::UnitFunctionWithPublicParameters",
+  "syntax:crate::Declaration::UnitScript",
+  "syntax:crate::Declaration::UnitScriptWithPublicParameters",
+  "syntax:crate::Expr::Add",
+  "syntax:crate::Expr::And",
+  "syntax:crate::Expr::Call",
+  "syntax:crate::Expr::CallNoArguments",
+  "syntax:crate::Expr::ConstructorCall",
+  "syntax:crate::Expr::ConstructorCallNoArguments",
+  "syntax:crate::Expr::Disclose",
+  "syntax:crate::Expr::Divide",
+  "syntax:crate::Expr::Emit",
+  "syntax:crate::Expr::EmitNoArguments",
+  "syntax:crate::Expr::Equal",
+  "syntax:crate::Expr::Error",
+  "syntax:crate::Expr::FieldAccess",
+  "syntax:crate::Expr::GreaterEqual",
+  "syntax:crate::Expr::GreaterThan",
+  "syntax:crate::Expr::LessEqual",
+  "syntax:crate::Expr::LessThan",
+  "syntax:crate::Expr::MethodCall",
+  "syntax:crate::Expr::MethodCallNoArguments",
+  "syntax:crate::Expr::Multiply",
+  "syntax:crate::Expr::Negate",
+  "syntax:crate::Expr::Not",
+  "syntax:crate::Expr::NotEqual",
+  "syntax:crate::Expr::Or",
+  "syntax:crate::Expr::QualifiedCall",
+  "syntax:crate::Expr::QualifiedCallNoArguments",
+  "syntax:crate::Expr::QualifiedEmit",
+  "syntax:crate::Expr::QualifiedEmitNoArguments",
+  "syntax:crate::Expr::QualifiedRuntimeCall",
+  "syntax:crate::Expr::Raise",
+  "syntax:crate::Expr::RaiseNoArguments",
+  "syntax:crate::Expr::Remainder",
+  "syntax:crate::Expr::RuntimeCall",
+  "syntax:crate::Expr::RuntimeCallWithArguments",
+  "syntax:crate::Expr::Subtract",
+  "syntax:crate::pattern::Field::FieldPattern",
+  "syntax:crate::pattern::Field::FieldShorthand",
+  "syntax:crate::token::Field::IndexedTokenField",
+  "syntax:crate::aggregate::FieldInitializer::Initializer",
+  "syntax:crate::aggregate::FieldList::FieldTrailing",
+  "syntax:crate::aggregate::FieldList::FieldsMore",
+  "syntax:crate::aggregate::FieldSyntax::Field",
+  "syntax:crate::token::Field::TokenField",
+  "syntax:crate::token::Fields::MoreFields",
+  "syntax:crate::parse::File::WithShebang",
+  "syntax:crate::FormalParameters::Last",
+  "syntax:crate::FormalParameters::More",
+  "syntax:crate::FormalParameters::TrailingParameter",
+  "syntax:crate::Grouping::Parentheses",
+  "syntax:crate::effects::HandlerList::More",
+  "syntax:crate::effects::HandlerScope::Try",
+  "syntax:crate::effects::HandlerScope::TryEmpty",
+  "syntax:crate::effects::HandlerScope::TryEmptyWithoutHandlers",
+  "syntax:crate::effects::HandlerScope::TryWithoutHandlers",
+  "syntax:crate::effects::Handler::With",
+  "syntax:crate::effects::Handler::WithEmpty",
+  "syntax:crate::effects::Handler::WithNoParameters",
+  "syntax:crate::effects::Handler::WithNoParametersEmpty",
+  "syntax:crate::abi::Implementation::EmptyBody",
+  "syntax:crate::abi::Implementation::EmptyBodyWithParameters",
+  "syntax:crate::abi::Implementation::EmptyValueBody",
+  "syntax:crate::abi::Implementation::EmptyValueBodyWithParameters",
+  "syntax:crate::abi::ImplementationList::More",
+  "syntax:crate::abi::Implementation::UnitBody",
+  "syntax:crate::abi::Implementation::UnitBodyWithParameters",
+  "syntax:crate::abi::Implementation::ValueBody",
+  "syntax:crate::abi::Implementation::ValueBodyWithParameters",
+  "syntax:crate::imports::ImportItem::Aliased",
+  "syntax:crate::imports::ImportItem::Named",
+  "syntax:crate::imports::ImportItems::More",
+  "syntax:crate::imports::ImportItems::WithTrailingComma",
+  "syntax:crate::aggregate::InitializerList::InitializerTrailing",
+  "syntax:crate::aggregate::InitializerList::InitializersMore",
+  "syntax:crate::Integer::I16",
+  "syntax:crate::Integer::I32",
+  "syntax:crate::Integer::I64",
+  "syntax:crate::Integer::I8",
+  "syntax:crate::Integer::U16",
+  "syntax:crate::Integer::U32",
+  "syntax:crate::Integer::U64",
+  "syntax:crate::Integer::U8",
+  "syntax:crate::MatchSyntax::EmptyMatch",
+  "syntax:crate::MatchSyntax::Match",
+  "syntax:crate::utxo::Member::AbiImpl",
+  "syntax:crate::utxo::Member::AbiImplEmpty",
+  "syntax:crate::utxo::Member::Constructor",
+  "syntax:crate::utxo::Member::ConstructorWithParameters",
+  "syntax:crate::utxo::Member::ConstructorWithPublicParameters",
+  "syntax:crate::utxo::Member::EmptyStorage",
+  "syntax:crate::utxo::Member::Method",
+  "syntax:crate::utxo::Member::MethodWithParameters",
+  "syntax:crate::utxo::Member::Storage",
+  "syntax:crate::utxo::Member::UnitMethod",
+  "syntax:crate::utxo::Member::UnitMethodWithParameters",
+  "syntax:crate::imports::ModuleDeclaration::Contract",
+  "syntax:crate::imports::ModuleDeclaration::ImportDependency",
+  "syntax:crate::imports::ModuleDeclaration::ImportNames",
+  "syntax:crate::imports::ModuleDeclaration::ImportNamespace",
+  "syntax:crate::imports::ModuleDeclaration::ImportWit",
+  "syntax:crate::imports::ModuleDeclaration::ImportWitInterfaceDependency",
+  "syntax:crate::imports::ModuleDeclaration::ImportWitInterfaceNamespace",
+  "syntax:crate::imports::ModuleDeclaration::ImportWitPackageDependency",
+  "syntax:crate::imports::ModuleDeclaration::ImportWitPackageNames",
+  "syntax:crate::imports::ModuleDeclaration::ImportWitPackageNamespace",
+  "syntax:crate::Otherwise::Else",
+  "syntax:crate::Otherwise::ElseIf",
+  "syntax:crate::Otherwise::ElseIfIs",
+  "syntax:crate::Otherwise::ElseIfIsWithoutElse",
+  "syntax:crate::Otherwise::ElseIfWithoutElse",
+  "syntax:crate::token::Part::Burn",
+  "syntax:crate::token::Part::EmptyTokenStorage",
+  "syntax:crate::token::Part::Mint",
+  "syntax:crate::token::Part::TokenAbiImpl",
+  "syntax:crate::token::Part::TokenAbiImplEmpty",
+  "syntax:crate::token::Part::TokenStorage",
+  "syntax:crate::token::Parts::MoreParts",
+  "syntax:crate::pattern::PatternArgumentList::MorePatternArguments",
+  "syntax:crate::pattern::PatternArgumentList::TrailingPatternArgument",
+  "syntax:crate::pattern::PatternFieldList::MorePatternFields",
+  "syntax:crate::pattern::PatternFieldList::TrailingPatternField",
+  "syntax:crate::Scope::Qualified",
+  "syntax:crate::abi::Signature::Event",
+  "syntax:crate::abi::Signature::EventWithPublicParameters",
+  "syntax:crate::abi::Signature::EventWithoutParameters",
+  "syntax:crate::abi::SignatureList::More",
+  "syntax:crate::abi::Signature::Unit",
+  "syntax:crate::abi::Signature::UnitEffect",
+  "syntax:crate::abi::Signature::UnitEffectWithParameters",
+  "syntax:crate::abi::Signature::UnitWithParameters",
+  "syntax:crate::abi::Signature::Value",
+  "syntax:crate::abi::Signature::ValueEffect",
+  "syntax:crate::abi::Signature::ValueEffectWithParameters",
+  "syntax:crate::abi::Signature::ValueWithParameters",
+  "syntax:crate::utxo::StorageFields::Another",
+  "syntax:crate::utxo::StorageFields::Last",
+  "syntax:crate::aggregate::StructConstruction::EmptyStructLiteral",
+  "syntax:crate::aggregate::StructConstruction::StructLiteral",
+  "syntax:crate::pattern::Structure::EmptyNamedTuplePattern",
+  "syntax:crate::pattern::Structure::EmptyRecordPattern",
+  "syntax:crate::pattern::Structure::NamedTuplePattern",
+  "syntax:crate::pattern::Structure::RecordPattern",
+  "syntax:crate::test::TestDeclaration::AnonymousTest",
+  "syntax:crate::test::TestDeclaration::EmptyAnonymousTest",
+  "syntax:crate::test::TestDeclaration::EmptyNamedTest",
+  "syntax:crate::test::TestDeclaration::NamedTest",
+  "syntax:crate::token::Token::EmptyToken",
+  "syntax:crate::token::Token::Token",
+  "syntax:crate::TupleItems::More",
+  "syntax:crate::TupleItems::Trailing",
+  "syntax:crate::TuplePatternSyntax::Tuple",
+  "syntax:crate::TupleSyntax::Tuple",
+  "syntax:crate::Type::Bool",
+  "syntax:crate::UnitSyntax::Unit",
+  "syntax:crate::utxo::Utxo::Declaration",
+  "syntax:crate::utxo::Utxo::EmptyUtxo",
+  "syntax:crate::utxo::UtxoFormalParameters::PrivateMore",
+  "syntax:crate::utxo::UtxoFormalParameters::PublicLast",
+  "syntax:crate::utxo::UtxoFormalParameters::PublicMore",
+  "syntax:crate::utxo::UtxoFormalParameters::PublicTrailingParameter",
+  "syntax:crate::utxo::UtxoMemberList::More",
+  "syntax:crate::aggregate::VariantList::VariantTrailing",
+  "syntax:crate::aggregate::VariantList::VariantsMore",
+  "syntax:crate::aggregate::VariantSyntax::EmptyStructVariant",
+  "syntax:crate::aggregate::VariantSyntax::EmptyTupleVariant",
+  "syntax:crate::aggregate::VariantSyntax::StructVariant",
+  "syntax:crate::aggregate::VariantSyntax::TupleVariant",
+  "syntax:crate::aggregate::VariantSyntax::UnitVariant",
+  "syntax:crate::abi::YieldAbiList::More",
+  "syntax:crate::abi::YieldAbiList::TrailingAbi",
+  "syntax:crate::abi::YieldExpression::YieldNoAbis",
+  "syntax:crate::abi::YieldExpression::YieldWithAbis",
+  "syntax:crate::module_graph::Graph::Modules",
+  "syntax:crate::module_graph::Module::Module",
+  "syntax:crate::SourceDeclarations::Empty",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--digit_value_1+digit_value_2+digit_value_3--IntGreaterEqual"
+negates = "code >= 97"
+rules = [
+  "rule:crate::digit_value_1",
+  "rule:crate::digit_value_2",
+  "rule:crate::digit_value_3",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--digit_value_2+digit_value_3--IntGreaterEqual"
+negates = "code >= 65"
+rules = [
+  "rule:crate::digit_value_2",
+  "rule:crate::digit_value_3",
+]
+status = "unreached"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "original-match-expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "db4b7484a00b5605282c92b48aa42ee162921c18fc79d8693e522bcda2a60635"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "original-match-expression"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "db4b7484a00b5605282c92b48aa42ee162921c18fc79d8693e522bcda2a60635"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-tail-and-nested-arm"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba828dd449445a1487d7872e190e9fc29b95834472327bdc3887674ba727328c"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-tail-and-nested-arm"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ba828dd449445a1487d7872e190e9fc29b95834472327bdc3887674ba727328c"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-tail-with-local"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dd1c9ee2021fe006da89f2817de9a27e5b7d4108179a5db45ed4bae31cf9f288"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-tail-with-local"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dd1c9ee2021fe006da89f2817de9a27e5b7d4108179a5db45ed4bae31cf9f288"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "conditional-expression-control"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ad92b11724b83421373f21f0c6f431f2a05ce46cbda1b8ce1763f6439820c0d9"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "conditional-expression-control"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ad92b11724b83421373f21f0c6f431f2a05ce46cbda1b8ce1763f6439820c0d9"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-local-and-return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5514ea3ace06206ad9b447a616e77033fe3e200a6eeea6bbe40cd2550e93ee80"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-local-and-return"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5514ea3ace06206ad9b447a616e77033fe3e200a6eeea6bbe40cd2550e93ee80"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-call-argument"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1fe86eb092b81eb6c7b0bf31ddd7f49ca5244c04ef5c0e331e1f9735e9b06c96"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-call-argument"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "1fe86eb092b81eb6c7b0bf31ddd7f49ca5244c04ef5c0e331e1f9735e9b06c96"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-tuple-element"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e5383e81cdeaa78024ef366dc996c4dd2c1d4f10d3a320ec8681f729a7b22528"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-tuple-element"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e5383e81cdeaa78024ef366dc996c4dd2c1d4f10d3a320ec8681f729a7b22528"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-binary-operand"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "010ad4fa87102c121a11473110f0f3a90aca44ed576cb7ed9f07d899f91d89e8"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-binary-operand"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "010ad4fa87102c121a11473110f0f3a90aca44ed576cb7ed9f07d899f91d89e8"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-grouped-scrutinee"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2f6212a0da9be9f012476bde966c1a076864cee60a4368c7f1c86ef80d1d299"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-grouped-scrutinee"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d2f6212a0da9be9f012476bde966c1a076864cee60a4368c7f1c86ef80d1d299"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-call-and-infix"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2400559d76710f7f2e6a069e8c2dd19b1b39f3972fec1500a294e031dc29177f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-call-and-infix"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2400559d76710f7f2e6a069e8c2dd19b1b39f3972fec1500a294e031dc29177f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a92b215d36b65cb68add8f5771444c91b5769687e5610c33e986c75cb4a28172"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-return"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a92b215d36b65cb68add8f5771444c91b5769687e5610c33e986c75cb4a28172"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-match-scrutinee"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1e57e547c85d3ac7c374520b9769ea3c7499fd837947369eb089206fad27f37b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-match-scrutinee"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "1e57e547c85d3ac7c374520b9769ea3c7499fd837947369eb089206fad27f37b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-grouped"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8140b472078fa66f8c26f38410e37d5c60852f7fa0df3911feb34871cf61123f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-grouped"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8140b472078fa66f8c26f38410e37d5c60852f7fa0df3911feb34871cf61123f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-and-block-statements"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "01b9d32adad0bc5f528d20268190cdf958c527a47196fa942057f681a9c3b6b7"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-and-block-statements"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "01b9d32adad0bc5f528d20268190cdf958c527a47196fa942057f681a9c3b6b7"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-explicit-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c6ac243cf0c39aec170eee683de364356f5e7ed127fa14decab6dc0325313208"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "match-explicit-semicolon"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c6ac243cf0c39aec170eee683de364356f5e7ed127fa14decab6dc0325313208"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-explicit-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "80b0166043d051c92b02515949d95b57dc10b3133d620d562426572c74f31e89"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-explicit-semicolon"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "80b0166043d051c92b02515949d95b57dc10b3133d620d562426572c74f31e89"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-block-tail"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfb3ce9605a6bf68381ac7a8c42b289d4d7e36225afaf75de17cc057ade5e40e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-block-tail"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cfb3ce9605a6bf68381ac7a8c42b289d4d7e36225afaf75de17cc057ade5e40e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-block-value"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96b6ce35ca0744a47c8203c932e692d448be50c36f3426136f6ae782c853d7b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-block-value"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "96b6ce35ca0744a47c8203c932e692d448be50c36f3426136f6ae782c853d7b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-and-arms"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "861e717f86a8170746d624ec746c17bab7565ab2297949e5103ad0bfc464cdff"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-and-arms"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "861e717f86a8170746d624ec746c17bab7565ab2297949e5103ad0bfc464cdff"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-grouped"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "de30dc686d9a0ab082e391e365f1efdb8a7ef97b79b7b76334cedc96f7497c98"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-grouped"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "de30dc686d9a0ab082e391e365f1efdb8a7ef97b79b7b76334cedc96f7497c98"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-bare-empty-match"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "16538bbb69bfe0f8430e2764471fe15308ed80a8aa8e2eed5bfa9f274734cee2"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-bare-empty-match"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "16538bbb69bfe0f8430e2764471fe15308ed80a8aa8e2eed5bfa9f274734cee2"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-qualified-empty-match"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "814ac612f89cf2e74c294c21ac2b10df069dbe3f522fbcb20dccc41887258744"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-qualified-empty-match"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "814ac612f89cf2e74c294c21ac2b10df069dbe3f522fbcb20dccc41887258744"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-binary-empty-match"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "eb301bbf8d62b94df56aaf8d2b93217dc9dcab90310a5a6e3f086f271cb16e4a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-binary-empty-match"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "eb301bbf8d62b94df56aaf8d2b93217dc9dcab90310a5a6e3f086f271cb16e4a"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-unary-empty-match"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "09d092ac07c1316d702e92cd600b6e0693bd0ae8b051f961b0c2beb7b72dc50e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-native-unary-empty-match"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "09d092ac07c1316d702e92cd600b6e0693bd0ae8b051f961b0c2beb7b72dc50e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-field-scrutinee"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "994cee120f1558023aac64780063f51c5bd300049d3f011403da048f26d114b5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-field-scrutinee"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "994cee120f1558023aac64780063f51c5bd300049d3f011403da048f26d114b5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-binary-with-grouped-operand"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a05b5b117225c655666a418f7371d00de0aaadba5b058cc0fd915fde31ef974d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-binary-with-grouped-operand"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a05b5b117225c655666a418f7371d00de0aaadba5b058cc0fd915fde31ef974d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-literal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ca95c3fec035123adf4e1fe4997f47b9a25a3128f574422a6b859cdc585b55b0"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-literal"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ca95c3fec035123adf4e1fe4997f47b9a25a3128f574422a6b859cdc585b55b0"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-arm"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "073fc037e5048e7434b38004478ffc873c0fa9817411e42dc7041302d54f1c15"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-match-arm"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "073fc037e5048e7434b38004478ffc873c0fa9817411e42dc7041302d54f1c15"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-conditional-branches"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "650d8bcc28b923602602d02e0328fba248bf4ffffdfd3761c99ee6c62be2f717"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-conditional-branches"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "650d8bcc28b923602602d02e0328fba248bf4ffffdfd3761c99ee6c62be2f717"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-conditional-without-else"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8c56c5defb144df29fb77c13bdf10a82fb2677f39b02f4e483f792936d0ad321"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-conditional-without-else"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8c56c5defb144df29fb77c13bdf10a82fb2677f39b02f4e483f792936d0ad321"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-abi-type-test-branches"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "266715a58372d0ecfbc6625b1019e1b790b6bc9d76aa83ced88db64c0e87a936"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "empty-abi-type-test-branches"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "266715a58372d0ecfbc6625b1019e1b790b6bc9d76aa83ced88db64c0e87a936"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-missing-scrutinee"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8951b641c1fab8794a41523c9a792b0fb04a420d830e29521cb782605f497c4e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-missing-scrutinee"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "8951b641c1fab8794a41523c9a792b0fb04a420d830e29521cb782605f497c4e"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-missing-arm-separator"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6d92f3045671a4a65ac44de8401e4dfdb6be6b894008aa2d7053be33669a8123"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-missing-arm-separator"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6d92f3045671a4a65ac44de8401e4dfdb6be6b894008aa2d7053be33669a8123"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-doubled-arm-separator"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5911fd3d278179c4abcfcb5dd686d1ee2a4673cc70496c4ecb4dbd45090356ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-doubled-arm-separator"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "5911fd3d278179c4abcfcb5dd686d1ee2a4673cc70496c4ecb4dbd45090356ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-missing-arrow"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "041b6fe84e7402e8b5d82292e361ec522e76657f233ab5d7a70fa99acb16be1b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-missing-arrow"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "041b6fe84e7402e8b5d82292e361ec522e76657f233ab5d7a70fa99acb16be1b"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-arm-missing-braces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ffacc08541b6f72070788d76f5fa605ab94419e478681cf0eef8612963970701"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-arm-missing-braces"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ffacc08541b6f72070788d76f5fa605ab94419e478681cf0eef8612963970701"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-incomplete-pattern"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9654f8174bed21f944a019c58d0c7f3788abcd3bd76d6853a105081c763b5e48"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-match-incomplete-pattern"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9654f8174bed21f944a019c58d0c7f3788abcd3bd76d6853a105081c763b5e48"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-block-missing-binding-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "40374d307f5d0ef318439bc41a7742782f6c4f85ac8fe6446adf186c2661988f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-block-missing-binding-semicolon"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "40374d307f5d0ef318439bc41a7742782f6c4f85ac8fe6446adf186c2661988f"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-block-extra-separator"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ef75c0d29dc42cd5f26170967d2d45f642018c746658630350890665b137cc45"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-block-extra-separator"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ef75c0d29dc42cd5f26170967d2d45f642018c746658630350890665b137cc45"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-block-missing-close"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1b7378e32e845de4bf21a807778da2162065188d220c1cecd4abfe25ab042b11"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-block-missing-close"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "1b7378e32e845de4bf21a807778da2162065188d220c1cecd4abfe25ab042b11"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-conditional-unbraced-branch"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a1d21539ed9325566d0021e6b8ede63e8de302ce4326ea177a91bcade007b9eb"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-conditional-unbraced-branch"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a1d21539ed9325566d0021e6b8ede63e8de302ce4326ea177a91bcade007b9eb"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-conditional-missing-test"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e2a616531933c3fc6c4b0e6b37ba38a2cba7f977c3cff71d6f303fc42b0755ae"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-conditional-missing-test"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e2a616531933c3fc6c4b0e6b37ba38a2cba7f977c3cff71d6f303fc42b0755ae"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-followed-by-subtraction"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa42cb8754f213495ea46a1f033086a2b7aef9fd868c1a37ca3fc2db8d41c4b5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "block-followed-by-subtraction"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fa42cb8754f213495ea46a1f033086a2b7aef9fd868c1a37ca3fc2db8d41c4b5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "conditional-followed-by-subtraction"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3913278db46ec7822f5dabb553a0f34a1d010b06f9b04ec2673e7d332461c469"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "conditional-followed-by-subtraction"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3913278db46ec7822f5dabb553a0f34a1d010b06f9b04ec2673e7d332461c469"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "bare-record-scrutinee-with-second-brace"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0662012123885102614711d38a8a23d83f0b031504ef97798f815c99e6316fc6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "bare-record-scrutinee-with-second-brace"
+view = "native-empty-match-scrutinee"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0662012123885102614711d38a8a23d83f0b031504ef97798f815c99e6316fc6"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "original-match-expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "db4b7484a00b5605282c92b48aa42ee162921c18fc79d8693e522bcda2a60635"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-tail-and-nested-arm"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba828dd449445a1487d7872e190e9fc29b95834472327bdc3887674ba727328c"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-tail-with-local"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dd1c9ee2021fe006da89f2817de9a27e5b7d4108179a5db45ed4bae31cf9f288"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "conditional-expression-control"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ad92b11724b83421373f21f0c6f431f2a05ce46cbda1b8ce1763f6439820c0d9"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-local-and-return"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5514ea3ace06206ad9b447a616e77033fe3e200a6eeea6bbe40cd2550e93ee80"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-call-argument"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1fe86eb092b81eb6c7b0bf31ddd7f49ca5244c04ef5c0e331e1f9735e9b06c96"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-tuple-element"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e5383e81cdeaa78024ef366dc996c4dd2c1d4f10d3a320ec8681f729a7b22528"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-binary-operand"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "010ad4fa87102c121a11473110f0f3a90aca44ed576cb7ed9f07d899f91d89e8"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-grouped-scrutinee"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2f6212a0da9be9f012476bde966c1a076864cee60a4368c7f1c86ef80d1d299"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-call-and-infix"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2400559d76710f7f2e6a069e8c2dd19b1b39f3972fec1500a294e031dc29177f"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-return"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a92b215d36b65cb68add8f5771444c91b5769687e5610c33e986c75cb4a28172"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-match-scrutinee"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1e57e547c85d3ac7c374520b9769ea3c7499fd837947369eb089206fad27f37b"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-grouped"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8140b472078fa66f8c26f38410e37d5c60852f7fa0df3911feb34871cf61123f"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-and-block-statements"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "01b9d32adad0bc5f528d20268190cdf958c527a47196fa942057f681a9c3b6b7"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "match-explicit-semicolon"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c6ac243cf0c39aec170eee683de364356f5e7ed127fa14decab6dc0325313208"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-explicit-semicolon"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "80b0166043d051c92b02515949d95b57dc10b3133d620d562426572c74f31e89"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-block-tail"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfb3ce9605a6bf68381ac7a8c42b289d4d7e36225afaf75de17cc057ade5e40e"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-block-value"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96b6ce35ca0744a47c8203c932e692d448be50c36f3426136f6ae782c853d7b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-match-and-arms"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "861e717f86a8170746d624ec746c17bab7565ab2297949e5103ad0bfc464cdff"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-match-grouped"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "de30dc686d9a0ab082e391e365f1efdb8a7ef97b79b7b76334cedc96f7497c98"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-native-bare-empty-match"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-native-qualified-empty-match"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-native-binary-empty-match"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "different-native-unary-empty-match"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-match-field-scrutinee"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "994cee120f1558023aac64780063f51c5bd300049d3f011403da048f26d114b5"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-match-binary-with-grouped-operand"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a05b5b117225c655666a418f7371d00de0aaadba5b058cc0fd915fde31ef974d"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-match-literal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ca95c3fec035123adf4e1fe4997f47b9a25a3128f574422a6b859cdc585b55b0"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-match-arm"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "073fc037e5048e7434b38004478ffc873c0fa9817411e42dc7041302d54f1c15"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-conditional-branches"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "650d8bcc28b923602602d02e0328fba248bf4ffffdfd3761c99ee6c62be2f717"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-conditional-without-else"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8c56c5defb144df29fb77c13bdf10a82fb2677f39b02f4e483f792936d0ad321"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "empty-abi-type-test-branches"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "266715a58372d0ecfbc6625b1019e1b790b6bc9d76aa83ced88db64c0e87a936"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-match-missing-scrutinee"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-match-missing-arm-separator"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-match-doubled-arm-separator"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-match-missing-arrow"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-match-arm-missing-braces"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-match-incomplete-pattern"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-block-missing-binding-semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-block-extra-separator"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-block-missing-close"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-conditional-unbraced-branch"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "invalid-conditional-missing-test"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "block-followed-by-subtraction"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa42cb8754f213495ea46a1f033086a2b7aef9fd868c1a37ca3fc2db8d41c4b5"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "conditional-followed-by-subtraction"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3913278db46ec7822f5dabb553a0f34a1d010b06f9b04ec2673e7d332461c469"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
+program = "bare-record-scrutinee-with-second-brace"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0662012123885102614711d38a8a23d83f0b031504ef97798f815c99e6316fc6"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-parser-acceptance"
+view = "acceptance"
+required = true
+compared = 41
+agreeing = 41
+
+[[compare.view]]
+implementation = "native-starstream-parser-acceptance"
+view = "native-empty-match-scrutinee"
+required = false
+compared = 4
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-starstream-ast"
+view = "ast"
+required = true
+compared = 30
+agreeing = 30
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "subtraction-uses-block-as-left-operand"
+status = "hit"
+witness = "block-followed-by-subtraction"
+
+[[query.pattern]]
+id = "subtraction-uses-conditional-as-left-operand"
+status = "hit"
+witness = "conditional-followed-by-subtraction"
+
+[[query.pattern]]
+id = "match-arms-and-following-statements"
+status = "hit"
+witness = "match-and-block-statements"
+
+[[query.pattern]]
+id = "empty-branch-bodies"
+status = "hit"
+witness = "empty-conditional-branches"

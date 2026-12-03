@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:graph"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/annotated-public-initializer.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ead71da99db2945626e81618bada2b631f71f293cee43e0179b45e7317533c4f"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/annotated-public-mutable-private-assignment.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "1de9df7771335a8029d061bde686b2b0f88165cbaa36d4583583b593260535dd"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/assignment-before-unbound.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "6fc263d96555e3b86e06f936ee2630d5290c2a7734777027f43deac33427f431"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/assignment-before-warning.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "abbfa453333ae8d518d9065a5bdb32d4453b4203cfcab6ee6726cd02dce1b17a"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/assignment-invalid-rhs.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"binary-operand-mismatch"}'
+outcome = "rejected"
+request_sha256 = "6e4398aec15d0e0424f818376f601d7896b6a0b021a6b1558e0d02aa156121dd"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/assignment-type-and-visibility.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "b6263e325d0458d17b958eabedf21a15b351b7b78fb80da9c1b87acd6f2eb57e"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/assignment-unbound-rhs.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "1d04f5f0c79cc162cd84c7f6bc2ab5908385b3a13fa4f5e3444a8df2482b0dcd"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/assignment_to_public_local_from_private_error.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "74efbb6a63b988352af243b76be9f45dd3588c921eded4a18ca3f33fab1f8f67"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/contextual-integer.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "94fbebdac90ef6dc5087814e0a169b37aa1ba9a9b9284c601833a6314945fbc4"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/contextual-option.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6bbbb5ecec184edf696a5089627c5b2191a4b33cf30100d4a9d46676543cb4df"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/contextual-product.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7760bb68eaecedcb146ab1589686dd1b8c54b1b0e307e95068ba8ef7d268eaf4"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/contextual-record.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "08ef61d8b512c098476ff7a74c25b4e27239217f89e4e5d9f7e0dca73c2d709c"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/contextual-result.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d1b6952a354d5b0f79c2bc416923517d23a09ec196e636513d2e980e78253b8"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/disclosed-assignment.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9787c7778e4f93614f1c29215da0b8a7bf9801fb2ee4139cdbde2466ebf3b8e1"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/initializer-before-unbound.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "2a6e204fe36038b2954b41c8e7ae3cf933afb03c9f43e2f760d6e2b86d0a8f60"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/initializer-before-warning.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "fe1fd8716dc55e835010b7eab8d80af945327f356cfe6fa72283feaee11a4c8f"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/initializer-unbound-rhs.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "90e2f1c072bbb5991000d2d3ff1f3797db5feb908f18f3180aa810e8e74bc9c2"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/public-parameters-private-caller.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "912f124750bdf6411591038a18089cae7f8a33c9fdeb66b33b06822f9f5d1418"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/public-upcast.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2a02d3ee5fee61e9f8d3ad62b5dc81f7fdd902bb28fdd5cea7aafad596bb9270"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/public-value-mismatch.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "c79c45988b6ec18bfed0ec0464463b48cdff9b75862ed393f379d5323871ab0a"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/public_local_requires_public_initializer_error.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "858b40799bd72130ba45495b7827949957f9dc5f8b253628772fabfd1f2404d7"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/typed-public-local.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "8aac15423e1a6e75b9f243ecbc10506c6690173f87fc42b2ec65aca890120e36"
+
+[[compare.verdict]]
+implementation = "native-starstream-public-local-checker"
+program = "generated/warning-before-initializer.toml"
+view = "public-local-disclosure-order"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "ef86312a1c1c2e38990dfe59378930633460dc83271c39c21127cb4ac455967a"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-public-local-checker"
+view = "public-local-disclosure-order"
+required = true
+compared = 23
+agreeing = 23

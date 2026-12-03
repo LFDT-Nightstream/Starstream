@@ -1,0 +1,14 @@
+[inputs]
+PGM = { Decode = { transaction = { Multihash = { payload = { "$hex" = "12" } } }, index = 7 } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Refused = { reason = "invalid-transaction-multihash" } }
+
+[provenance]
+found_by = "starstream-ledger/src/lib.rs::TransactionInput"
+reason = "A multihash tag with no encoded length is rejected."

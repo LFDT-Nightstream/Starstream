@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "outcome": "returned",
+    "events": "[\n    Event {\n        abi_name: \"my-token-events\",\n        name: \"attached\",\n        params: [\n            U64(\n                1,\n            ),\n        ],\n    },\n    Event {\n        abi_name: \"my-token-events\",\n        name: \"detached\",\n        params: [\n            U64(\n                0,\n            ),\n        ],\n    },\n    Event {\n        abi_name: \"my-token-events\",\n        name: \"attached\",\n        params: [\n            U64(\n                1,\n            ),\n        ],\n    },\n]",
+    "outputs": "[\n    Ok(\n        UtxoCtx {\n            methods: [],\n            dropped: false,\n        },\n    ),\n    Ok(\n        UtxoCtx {\n            methods: [],\n            dropped: false,\n        },\n    ),\n]"
+  },
+  "end": "final"
+}

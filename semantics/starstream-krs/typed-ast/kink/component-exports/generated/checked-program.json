@@ -1,0 +1,30 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "fooBar",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "foo_bar",
+          "parameters": [],
+          "result": "Unit"
+        }
+      }
+    ]
+  }
+}

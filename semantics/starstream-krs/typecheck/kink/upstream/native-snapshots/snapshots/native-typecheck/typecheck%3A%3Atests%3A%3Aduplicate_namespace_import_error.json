@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0063 (https://starstream.nightstream.dev/errors/E0063)\n\n  x namespace `ns` is already defined in this module\n   ,-[test.star:2:8]\n 1 | import ns from starstream:std/cardano;\n   :        ^|\n   :         `-- previously defined here\n 2 | import ns from starstream:std/ledger;\n   :        ^^\n 3 | \n   `----"
+  },
+  "end": "final"
+}

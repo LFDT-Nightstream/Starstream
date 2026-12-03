@@ -1,0 +1,36 @@
+schema = 1
+starstream_target = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+starstream_historical_census = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+source = "starstream-ledger/tests/ledger.rs"
+comparison = "checked-public-method-signatures-agree-with-native-component"
+target_compiler_artifacts = "Compiler and emitter libraries from the scope-preserving Cargo snapshot compile target"
+target_archive_validation = "514 compiler, emitter, types, and Wasm optimizer entries matched the target Git tree"
+wasm_tools = "1.244.0"
+
+[[case]]
+selector = "rpc_get_utxo_wit"
+program = "rpc_get_utxo_wit/checked-methods"
+target_source_lines = [1066, 1082]
+historical_source_lines = [1017, 1033]
+source_sha256 = "11cd1c25bff323ca31c0182d36015f4428e71e9d5d6981631f13da03ed71b73b"
+checked_native_peer_observation = "Public methods get() -> s64 and set(index: option<s64>, transaction: result<tuple<s64,bool>,u8>) -> unit match."
+ledger_assertion_lines = [1085, 1133]
+remaining_ledger_assertions = ["Publication and no-input transaction creating an output", "Resolve the published transaction output by digest and index", "Serve the exact assembled starstream:ledger WIT bytes"]
+
+[[case]]
+selector = "publish_unsupported_utxo_method"
+program = "publish_unsupported_utxo_method/checked-methods"
+target_source_lines = [1139, 1151]
+historical_source_lines = [1075, 1087]
+source_sha256 = "810ec19f25c68cd290cc2aeb4c91c4ae96330faf8ded37efd3d8f7af1d586a90"
+checked_native_peer_observation = "Public method link(other: any-utxo) -> unit matches. The native parameter is a borrow of the builtin UTXO resource."
+ledger_assertion_lines = [1154, 1166]
+remaining_ledger_assertions = ["Reject the component during publication-time derivation of its freestanding ledger RPC interface", "Render the exact failed to build contract WIT reason for the other parameter"]
+
+[kink]
+report = "kink.lock"
+lock_status = "unchanged"
+required_checks_held = 2
+exit_status = 0
+specification_digest = "5d6c85f45119b4cabde0a11824b82c14d75d10cebbdc8389a48293b6f0205f2c"
+k_rust_revision = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"

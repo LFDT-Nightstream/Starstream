@@ -1,0 +1,39 @@
+[[template]]
+id = "compact-subtract-negated-magnitude"
+text = "script fn hill() -> i64 { 7--2 }"
+
+[[template.hole]]
+name = "LEFT"
+sort = "Int"
+find = "{ 7--"
+literal = "7"
+range = { min = 0, max = 7 }
+
+[[template.hole]]
+name = "RIGHT"
+sort = "Int"
+find = "--2 }"
+literal = "2"
+range = { min = 0, max = 3 }
+
+[[template]]
+id = "numeric-declarations-after-shebang"
+text = """
+#!/usr/bin/env starstream
+script fn first() -> i64 { 0xB }
+script fn second() -> i64 { 7--2 }
+"""
+
+[[template.hole]]
+name = "LEFT"
+sort = "Int"
+find = "{ 7--"
+literal = "7"
+range = { min = 0, max = 7 }
+
+[[template.hole]]
+name = "RIGHT"
+sort = "Int"
+find = "--2 }"
+literal = "2"
+range = { min = 0, max = 3 }

@@ -1,0 +1,162 @@
+//! First-use capture requests and the resolved slots of a checked body.
+
+use crate::artifact::{AsScalar, NumberLocals};
+use crate::plan::{BindingPlace, Place, Plan};
+use crate::types::{Progress, Resolved, Solution, Solved, Substitution, TypeRef};
+use k::builtin::{Bool, Int, List, Map, kequal, list, map};
+use starstream_typed_ast::effect::{Capture, CaptureSource};
+
+k::sorts! { CaptureUse; BodySlots; }
+
+#[k::constructors(sort = CaptureUse, result = k::KResult, internal)]
+pub enum Use {
+    #[k::syntax("#captureUse({origin}, {ty})")]
+    Binding { origin: Place, ty: TypeRef },
+}
+
+#[k::constructors(sort = BodySlots, result = k::KResult, internal)]
+pub enum Slots {
+    #[k::syntax("#checkedBodySlots({locals}, {site}, {parameters}, {uses}, {layout})")]
+    Frame {
+        locals: Map<Int, Int>,
+        site: Int,
+        parameters: Int,
+        uses: List<CaptureUse>,
+        layout: Map<Int, List<CaptureUse>>,
+    },
+}
+
+#[k::function(partial, internal)]
+pub fn NoteCapture(place: k::Term<Place>, ty: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
+
+k::equations! {
+    for NoteCapture;
+    used_capture: (BindingPlace::CaptureAt(site, origin), ty, Solved::Yes(types, Progress::Body(used, warnings, layout))) =>
+        Solved::Yes(types, Progress::Body(used, warnings, RecordCapture(site, origin, ty, layout)));
+    #[k::equation(owise)]
+    no_capture_use: (_, _, solution) => solution;
+}
+
+#[k::function(partial)]
+fn RecordCapture(
+    site: k::Term<Int>, origin: k::Term<Place>, ty: k::Term<TypeRef>, layout: k::Term<Map<Int, List<CaptureUse>>>,
+) -> k::Term<Map<Int, List<CaptureUse>>> {
+    RecordHere(site, origin, ty, ForwardCapture(origin, ty, layout))
+}
+
+#[k::function(partial)]
+fn ForwardCapture(
+    origin: k::Term<Place>, ty: k::Term<TypeRef>, layout: k::Term<Map<Int, List<CaptureUse>>>,
+) -> k::Term<Map<Int, List<CaptureUse>>>;
+
+k::equations! {
+    for ForwardCapture;
+    forward_ancestor: (BindingPlace::CaptureAt(parent, origin), ty, layout) => RecordCapture(parent, origin, ty, layout);
+    #[k::equation(owise)]
+    origin_in_parent: (_, _, layout) => layout;
+}
+
+#[k::function(partial)]
+fn RecordHere(
+    site: k::Term<Int>, origin: k::Term<Place>, ty: k::Term<TypeRef>, layout: k::Term<Map<Int, List<CaptureUse>>>,
+) -> k::Term<Map<Int, List<CaptureUse>>> {
+    map::update(layout, site, AppendCapture(CaptureUses(layout, site), origin, ty))
+}
+
+#[k::function(partial)]
+fn CaptureUses(layout: k::Term<Map<Int, List<CaptureUse>>>, site: k::Term<Int>) -> k::Term<List<CaptureUse>> {
+    map::get_or_default(layout, site, [])
+}
+
+#[k::function(partial)]
+fn AppendCapture(uses: k::Term<List<CaptureUse>>, origin: k::Term<Place>, ty: k::Term<TypeRef>) -> k::Term<List<CaptureUse>> {
+    if UsesOrigin(uses, origin) { uses } else { list::concat(uses, list::item(Use::Binding(origin, ty))) }
+}
+
+#[k::function(partial)]
+fn UsesOrigin(uses: k::Term<List<CaptureUse>>, origin: k::Term<Place>) -> k::Term<Bool>;
+
+k::equations! {
+    for UsesOrigin;
+    #[k::requires(kequal::eq(origin, candidate))]
+    origin_present: ([Use::Binding(candidate, _), ..], origin) => true;
+    #[k::requires(!kequal::eq(origin, candidate))]
+    check_later_capture: ([Use::Binding(candidate, _), rest @ ..], origin) => UsesOrigin(rest, origin);
+    no_origin: ([], _) => false;
+}
+
+#[k::function(partial, internal)]
+pub fn LocalSlot(slots: k::Term<BodySlots>, site: k::Term<Int>) -> k::Term<Int>;
+
+k::equations! {
+    for LocalSlot;
+    numbered_local: (Slots::Frame(locals, _, _, _, _), site) => map::get(locals, site);
+}
+
+#[k::function(partial, internal)]
+pub fn HandlerSlots(
+    site: k::Term<Int>, parameters: k::Term<Int>, body: k::Term<Plan>, parent: k::Term<BodySlots>,
+) -> k::Term<BodySlots>;
+
+k::equations! {
+    for HandlerSlots;
+    handler_frame: (site, parameters, body, Slots::Frame(_, _, _, _, layout)) =>
+        Slots::Frame(NumberLocals(body, map::empty()), site, parameters, CaptureUses(layout, site), layout);
+}
+
+#[k::function(partial, internal)]
+pub fn CaptureSlot(slots: k::Term<BodySlots>, capture: k::Term<Place>) -> k::Term<Int>;
+
+k::equations! {
+    for CaptureSlot;
+    same_handler: (Slots::Frame(_, site, parameters, uses, _), BindingPlace::CaptureAt(site, origin)) =>
+        CaptureOrdinal(uses, origin, parameters);
+}
+
+#[k::function(partial)]
+fn CaptureOrdinal(uses: k::Term<List<CaptureUse>>, origin: k::Term<Place>, index: k::Term<Int>) -> k::Term<Int>;
+
+k::equations! {
+    for CaptureOrdinal;
+    #[k::requires(kequal::eq(origin, candidate))]
+    own_argument_ordinal: ([Use::Binding(candidate, _), ..], origin, index) => index;
+    #[k::requires(!kequal::eq(origin, candidate))]
+    next_argument_ordinal: ([Use::Binding(candidate, _), rest @ ..], origin, index) => CaptureOrdinal(rest, origin, index + 1);
+}
+
+#[k::function(partial, internal)]
+pub fn HandlerCaptures(
+    slots: k::Term<BodySlots>, types: k::Term<Substitution>, parent: k::Term<BodySlots>,
+) -> k::Term<List<CaptureSource>>;
+
+k::equations! {
+    for HandlerCaptures;
+    publish_handler_captures: (Slots::Frame(_, _, _, uses, _), types, parent) => CaptureSources(uses, types, parent);
+}
+
+#[k::function(partial)]
+fn CaptureSources(
+    uses: k::Term<List<CaptureUse>>, types: k::Term<Substitution>, parent: k::Term<BodySlots>,
+) -> k::Term<List<CaptureSource>>;
+
+k::equations! {
+    for CaptureSources;
+    publish_next_use: ([Use::Binding(origin, ty), rest @ ..], types, parent) =>
+        list::concat(list::item(CaptureFrom(origin, ty, types, parent)), CaptureSources(rest, types, parent));
+    all_uses_published: ([], _, _) => [];
+}
+
+#[k::function(partial)]
+fn CaptureFrom(
+    origin: k::Term<Place>, ty: k::Term<TypeRef>, types: k::Term<Substitution>, parent: k::Term<BodySlots>,
+) -> k::Term<CaptureSource>;
+
+k::equations! {
+    for CaptureFrom;
+    argument_source: (BindingPlace::Argument(slot), ty, types, _) => Capture::Argument(slot, AsScalar(Resolved(ty, types)));
+    public_argument_source: (BindingPlace::PublicArgument(slot), ty, types, _) => Capture::Argument(slot, AsScalar(Resolved(ty, types)));
+    local_source: (BindingPlace::Local(site), ty, types, parent) => Capture::Local(LocalSlot(parent, site), AsScalar(Resolved(ty, types)));
+    public_local_source: (BindingPlace::PublicLocal(site), ty, types, parent) => Capture::Local(LocalSlot(parent, site), AsScalar(Resolved(ty, types)));
+    inherited_source: (origin @ BindingPlace::CaptureAt(_, _), ty, types, parent) =>
+        Capture::Inherited(CaptureSlot(parent, origin), AsScalar(Resolved(ty, types)));
+}

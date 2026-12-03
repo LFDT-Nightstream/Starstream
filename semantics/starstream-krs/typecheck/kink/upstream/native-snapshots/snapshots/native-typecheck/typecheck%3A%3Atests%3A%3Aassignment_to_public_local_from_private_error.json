@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0045 (https://starstream.nightstream.dev/errors/E0045)\n\n  x public binding `w` requires a public RHS; wrap private values with `disclose(...)`\n   ,-[test.star:3:9]\n 2 |     let pub mut w = x;\n 3 |     w = y;\n   :         ^\n 4 | }\n   `----\n  help: `y` is a private parameter; declare it as `pub y: ...` in the function signature if callers should provide a public value here."
+  },
+  "end": "final"
+}

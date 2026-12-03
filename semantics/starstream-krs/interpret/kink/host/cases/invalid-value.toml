@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "height.json" }
+ACTIONS = [{ CallScript = { name = "height", arguments = [] } }]
+HOST_REPLIES = [{ Result = { id = 0, value = true } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+
+[expect.cells]
+outcome = "trap"
+observations = []

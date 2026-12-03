@@ -1,0 +1,8 @@
+{
+  "cells": {
+    "failure": "unhandled-effect",
+    "native_cause": "effect not handled: foo::hello[]",
+    "trace_completed": false
+  },
+  "end": "final"
+}

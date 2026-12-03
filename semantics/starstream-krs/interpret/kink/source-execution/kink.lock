@@ -1,0 +1,2569 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-krs:typed-runtime"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/aggregate-declarations.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "312cc639ef73b46501d7a40c97941d64827c4f28744cc58b453076fe8004b8dc"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/blockheight-direct.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba5d27be1f144a887d1a314b852eceb5f471a6bed8b98324acb5334d4501d9c1"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/blockheight-through-script.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "189eeca733bbeb8476fa736858fad610fcc636095633d2ef25908781bec61660"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/embedded-test-single-file.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f01ae24aa9dbe88303b779dd20065ad8528275f2e065c975a0bb060b3ea4574e"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/forward-function-call.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/match-named-variant-invoice.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c548dfb83bda352f5504c97385c894bce653803a51a0a35f5badf7d919fb1af"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/match-named-variant-waived.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9f8e8c1186c0806f323faaa4fff6f999c26da18bfb2a942361b42b567237fb4b"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordered-utxo-storage.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordering-greater-equal.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordering-greater.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordering-integer-comparisons.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordering-less-equal.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordering-less.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/ordering-operand-order.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/product-irrefutable-binding.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/product-nested-tuple.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/product-rotated-tuple.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/record-field-nontaxable.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/record-field-taxable.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/record-nested-field.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/record-struct-param.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/recursive-local-call.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/resume-storage-trap.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/return-unreachable-tail.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/scalar-match-bool-false.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/scalar-match-bool-true.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/scalar-match-unit.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/scalar-pattern-binding.toml"
+view = "execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/short-circuit-else-if.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ddc45e76a4b4bda482bfffda1c3ad858fa63de2a00fba37834cd0dcc45f92c51"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/short-circuit.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "98d972179e103a5db17395d283d54fa403d466b3ed8fc1990bca40a66e56efcc"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "generated/while-scope.toml"
+view = "execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af99f34e732fd783086b63ed92991c1d967fbe4e1fc6b66932a00124e9534479"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/aggregate-declarations.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/blockheight-direct.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/blockheight-through-script.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/embedded-test-single-file.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/forward-function-call.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/match-named-variant-invoice.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/match-named-variant-waived.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordered-utxo-storage.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordering-greater-equal.toml"
+view = "ordering-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "757db9565b957dcfbd25823e6137b609a4fcb436cd8d4ae1416ad754850aadb0"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordering-greater.toml"
+view = "ordering-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3e93e8fd32910c0a31b988b1068c3e799116f8fc94c244b70b233b30ad28f6c7"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordering-integer-comparisons.toml"
+view = "ordering-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2e4004e100f5fce5f6477b211a489972f9ebaa087735e40aacf8ff0c87de3f2"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordering-less-equal.toml"
+view = "ordering-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b59ef9c69380533661b65602ec0272eabdd2151ada7492822bcd1f7874dd7f47"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordering-less.toml"
+view = "ordering-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4498c8ab9687ba8c9470e4dba768c171b33fd1bcf616f1107340bdd5fd018884"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/ordering-operand-order.toml"
+view = "ordering-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dcf97020627de52178b3ee1921b6dc90f48369a7164cc5b8d4ac302adbb81c6b"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/product-irrefutable-binding.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/product-nested-tuple.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/product-rotated-tuple.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/record-field-nontaxable.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/record-field-taxable.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/record-nested-field.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/record-struct-param.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/recursive-local-call.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/resume-storage-trap.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/return-unreachable-tail.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/scalar-match-bool-false.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/scalar-match-bool-true.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/scalar-match-unit.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/scalar-pattern-binding.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/short-circuit-else-if.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/short-circuit.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-graph-ordering"
+program = "generated/while-scope.toml"
+view = "ordering-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/aggregate-declarations.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/aggregate-declarations.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/aggregate-declarations.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/aggregate-declarations.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/aggregate-declarations.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/aggregate-declarations.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-direct.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-direct.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-direct.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-direct.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-direct.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-direct.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-through-script.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-through-script.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-through-script.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-through-script.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-through-script.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/blockheight-through-script.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/embedded-test-single-file.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/embedded-test-single-file.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/embedded-test-single-file.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/embedded-test-single-file.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/embedded-test-single-file.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/embedded-test-single-file.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/forward-function-call.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a22a7cc53964f30a1e5707dff09ab37ed25ed865758c33643d54ad7093ff7a4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/forward-function-call.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a22a7cc53964f30a1e5707dff09ab37ed25ed865758c33643d54ad7093ff7a4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/forward-function-call.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a22a7cc53964f30a1e5707dff09ab37ed25ed865758c33643d54ad7093ff7a4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/forward-function-call.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a22a7cc53964f30a1e5707dff09ab37ed25ed865758c33643d54ad7093ff7a4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/forward-function-call.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a22a7cc53964f30a1e5707dff09ab37ed25ed865758c33643d54ad7093ff7a4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/forward-function-call.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a22a7cc53964f30a1e5707dff09ab37ed25ed865758c33643d54ad7093ff7a4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-invoice.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-invoice.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-invoice.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-invoice.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-invoice.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-invoice.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-waived.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-waived.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-waived.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-waived.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-waived.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/match-named-variant-waived.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "could-not-apply"
+request_sha256 = "49380f737926c3d3c3c2e05650cdbcffc250718764db6ce5424341ea721120ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "49380f737926c3d3c3c2e05650cdbcffc250718764db6ce5424341ea721120ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "could-not-apply"
+request_sha256 = "49380f737926c3d3c3c2e05650cdbcffc250718764db6ce5424341ea721120ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "could-not-apply"
+request_sha256 = "49380f737926c3d3c3c2e05650cdbcffc250718764db6ce5424341ea721120ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "could-not-apply"
+request_sha256 = "49380f737926c3d3c3c2e05650cdbcffc250718764db6ce5424341ea721120ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-script-cleanup.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "could-not-apply"
+request_sha256 = "49380f737926c3d3c3c2e05650cdbcffc250718764db6ce5424341ea721120ab"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-storage.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "19582ef7d2076b780762c9c91e070042a73b0758d6628cb959639365e08a30a0"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-storage.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "19582ef7d2076b780762c9c91e070042a73b0758d6628cb959639365e08a30a0"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-storage.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "19582ef7d2076b780762c9c91e070042a73b0758d6628cb959639365e08a30a0"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-storage.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "19582ef7d2076b780762c9c91e070042a73b0758d6628cb959639365e08a30a0"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-storage.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "19582ef7d2076b780762c9c91e070042a73b0758d6628cb959639365e08a30a0"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordered-utxo-storage.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "19582ef7d2076b780762c9c91e070042a73b0758d6628cb959639365e08a30a0"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater-equal.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater-equal.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater-equal.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater-equal.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater-equal.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater-equal.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-greater.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-integer-comparisons.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-integer-comparisons.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-integer-comparisons.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-integer-comparisons.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-integer-comparisons.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-integer-comparisons.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less-equal.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less-equal.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less-equal.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less-equal.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less-equal.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less-equal.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-less.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-operand-order.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-operand-order.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-operand-order.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-operand-order.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-operand-order.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/ordering-operand-order.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-irrefutable-binding.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ed2943501a76485a497e51e93f965e371b70bb923d08cd27400e5b547961f9a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-irrefutable-binding.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed2943501a76485a497e51e93f965e371b70bb923d08cd27400e5b547961f9a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-irrefutable-binding.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed2943501a76485a497e51e93f965e371b70bb923d08cd27400e5b547961f9a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-irrefutable-binding.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed2943501a76485a497e51e93f965e371b70bb923d08cd27400e5b547961f9a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-irrefutable-binding.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed2943501a76485a497e51e93f965e371b70bb923d08cd27400e5b547961f9a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-irrefutable-binding.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed2943501a76485a497e51e93f965e371b70bb923d08cd27400e5b547961f9a5"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-nested-tuple.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "50d06b4e1b3369e3a7290820860e5dd1136d3d776dcc563308f452a9c2b51743"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-nested-tuple.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "50d06b4e1b3369e3a7290820860e5dd1136d3d776dcc563308f452a9c2b51743"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-nested-tuple.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "50d06b4e1b3369e3a7290820860e5dd1136d3d776dcc563308f452a9c2b51743"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-nested-tuple.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "50d06b4e1b3369e3a7290820860e5dd1136d3d776dcc563308f452a9c2b51743"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-nested-tuple.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "50d06b4e1b3369e3a7290820860e5dd1136d3d776dcc563308f452a9c2b51743"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-nested-tuple.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "50d06b4e1b3369e3a7290820860e5dd1136d3d776dcc563308f452a9c2b51743"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-rotated-tuple.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e8ed86b6df02eefa3bbf87d50803a5d2277581e2fe46169ead6781d6266901b"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-rotated-tuple.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7e8ed86b6df02eefa3bbf87d50803a5d2277581e2fe46169ead6781d6266901b"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-rotated-tuple.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7e8ed86b6df02eefa3bbf87d50803a5d2277581e2fe46169ead6781d6266901b"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-rotated-tuple.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7e8ed86b6df02eefa3bbf87d50803a5d2277581e2fe46169ead6781d6266901b"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-rotated-tuple.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7e8ed86b6df02eefa3bbf87d50803a5d2277581e2fe46169ead6781d6266901b"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/product-rotated-tuple.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7e8ed86b6df02eefa3bbf87d50803a5d2277581e2fe46169ead6781d6266901b"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-nontaxable.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d72261023fa060be524dfdcdbb0bd16d221f5fd04d67ccaa7026a14c9fdb561a"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-nontaxable.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d72261023fa060be524dfdcdbb0bd16d221f5fd04d67ccaa7026a14c9fdb561a"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-nontaxable.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d72261023fa060be524dfdcdbb0bd16d221f5fd04d67ccaa7026a14c9fdb561a"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-nontaxable.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d72261023fa060be524dfdcdbb0bd16d221f5fd04d67ccaa7026a14c9fdb561a"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-nontaxable.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d72261023fa060be524dfdcdbb0bd16d221f5fd04d67ccaa7026a14c9fdb561a"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-nontaxable.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d72261023fa060be524dfdcdbb0bd16d221f5fd04d67ccaa7026a14c9fdb561a"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-taxable.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "09d7d763426cfb63e5c6615d94ce9563d6eee0eeb2966c23cb8a671d5db9f908"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-taxable.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "09d7d763426cfb63e5c6615d94ce9563d6eee0eeb2966c23cb8a671d5db9f908"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-taxable.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "09d7d763426cfb63e5c6615d94ce9563d6eee0eeb2966c23cb8a671d5db9f908"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-taxable.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "09d7d763426cfb63e5c6615d94ce9563d6eee0eeb2966c23cb8a671d5db9f908"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-taxable.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "09d7d763426cfb63e5c6615d94ce9563d6eee0eeb2966c23cb8a671d5db9f908"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-field-taxable.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "09d7d763426cfb63e5c6615d94ce9563d6eee0eeb2966c23cb8a671d5db9f908"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-nested-field.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3ce58814eda5672aaf963d5377da6b752b42a636d95038ec216dd2b33703c6e"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-nested-field.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a3ce58814eda5672aaf963d5377da6b752b42a636d95038ec216dd2b33703c6e"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-nested-field.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a3ce58814eda5672aaf963d5377da6b752b42a636d95038ec216dd2b33703c6e"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-nested-field.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a3ce58814eda5672aaf963d5377da6b752b42a636d95038ec216dd2b33703c6e"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-nested-field.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a3ce58814eda5672aaf963d5377da6b752b42a636d95038ec216dd2b33703c6e"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-nested-field.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a3ce58814eda5672aaf963d5377da6b752b42a636d95038ec216dd2b33703c6e"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-struct-param.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a59e2499ec86c3a697208e346a92e82d1905251ca85a85947c0b6c919745f040"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-struct-param.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a59e2499ec86c3a697208e346a92e82d1905251ca85a85947c0b6c919745f040"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-struct-param.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a59e2499ec86c3a697208e346a92e82d1905251ca85a85947c0b6c919745f040"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-struct-param.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a59e2499ec86c3a697208e346a92e82d1905251ca85a85947c0b6c919745f040"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-struct-param.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a59e2499ec86c3a697208e346a92e82d1905251ca85a85947c0b6c919745f040"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/record-struct-param.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a59e2499ec86c3a697208e346a92e82d1905251ca85a85947c0b6c919745f040"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/recursive-local-call.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "80cf8fd5da5dc28fa2c32e42e2f8ff069fc94e268d60321bc8f8dfd233f58dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/recursive-local-call.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "80cf8fd5da5dc28fa2c32e42e2f8ff069fc94e268d60321bc8f8dfd233f58dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/recursive-local-call.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "80cf8fd5da5dc28fa2c32e42e2f8ff069fc94e268d60321bc8f8dfd233f58dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/recursive-local-call.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "80cf8fd5da5dc28fa2c32e42e2f8ff069fc94e268d60321bc8f8dfd233f58dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/recursive-local-call.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "80cf8fd5da5dc28fa2c32e42e2f8ff069fc94e268d60321bc8f8dfd233f58dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/recursive-local-call.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "80cf8fd5da5dc28fa2c32e42e2f8ff069fc94e268d60321bc8f8dfd233f58dfe"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/resume-storage-trap.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ed31aa4b5bb3237d9ad08eb857f925628534c5bac822dda396b39c2ec13245f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/resume-storage-trap.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed31aa4b5bb3237d9ad08eb857f925628534c5bac822dda396b39c2ec13245f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/resume-storage-trap.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed31aa4b5bb3237d9ad08eb857f925628534c5bac822dda396b39c2ec13245f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/resume-storage-trap.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed31aa4b5bb3237d9ad08eb857f925628534c5bac822dda396b39c2ec13245f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/resume-storage-trap.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed31aa4b5bb3237d9ad08eb857f925628534c5bac822dda396b39c2ec13245f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/resume-storage-trap.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ed31aa4b5bb3237d9ad08eb857f925628534c5bac822dda396b39c2ec13245f3"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/return-unreachable-tail.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "55e32637d5ff678edf412cd8a76148269d494476641dee26557f05b28473ef8d"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/return-unreachable-tail.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "55e32637d5ff678edf412cd8a76148269d494476641dee26557f05b28473ef8d"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/return-unreachable-tail.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "55e32637d5ff678edf412cd8a76148269d494476641dee26557f05b28473ef8d"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/return-unreachable-tail.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "55e32637d5ff678edf412cd8a76148269d494476641dee26557f05b28473ef8d"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/return-unreachable-tail.toml"
+view = "native-return-codegen"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "55e32637d5ff678edf412cd8a76148269d494476641dee26557f05b28473ef8d"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/return-unreachable-tail.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "55e32637d5ff678edf412cd8a76148269d494476641dee26557f05b28473ef8d"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-false.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5f19ee9d829e338264c00d02b5d2be84321eded0c63b206dfb9bec237e4f1bbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-false.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5f19ee9d829e338264c00d02b5d2be84321eded0c63b206dfb9bec237e4f1bbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-false.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5f19ee9d829e338264c00d02b5d2be84321eded0c63b206dfb9bec237e4f1bbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-false.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5f19ee9d829e338264c00d02b5d2be84321eded0c63b206dfb9bec237e4f1bbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-false.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5f19ee9d829e338264c00d02b5d2be84321eded0c63b206dfb9bec237e4f1bbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-false.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5f19ee9d829e338264c00d02b5d2be84321eded0c63b206dfb9bec237e4f1bbc"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-true.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "368e1d9832fb5b0f41ff3ed8f9368ee540d4b8d6d91fa06af89d224b717c742f"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-true.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "368e1d9832fb5b0f41ff3ed8f9368ee540d4b8d6d91fa06af89d224b717c742f"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-true.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "368e1d9832fb5b0f41ff3ed8f9368ee540d4b8d6d91fa06af89d224b717c742f"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-true.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "368e1d9832fb5b0f41ff3ed8f9368ee540d4b8d6d91fa06af89d224b717c742f"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-true.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "368e1d9832fb5b0f41ff3ed8f9368ee540d4b8d6d91fa06af89d224b717c742f"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-bool-true.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "368e1d9832fb5b0f41ff3ed8f9368ee540d4b8d6d91fa06af89d224b717c742f"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-unit.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc28c15cb462b10008d31eb7c8f7ac9d3ba5475fa066bc6825ea592706d83768"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-unit.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dc28c15cb462b10008d31eb7c8f7ac9d3ba5475fa066bc6825ea592706d83768"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-unit.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dc28c15cb462b10008d31eb7c8f7ac9d3ba5475fa066bc6825ea592706d83768"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-unit.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dc28c15cb462b10008d31eb7c8f7ac9d3ba5475fa066bc6825ea592706d83768"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-unit.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dc28c15cb462b10008d31eb7c8f7ac9d3ba5475fa066bc6825ea592706d83768"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-match-unit.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dc28c15cb462b10008d31eb7c8f7ac9d3ba5475fa066bc6825ea592706d83768"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-pattern-binding.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ca53d59043c8609c90ca55a8a4f58b23a77878aaac3bce3a95eebdcb74819772"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-pattern-binding.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ca53d59043c8609c90ca55a8a4f58b23a77878aaac3bce3a95eebdcb74819772"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-pattern-binding.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ca53d59043c8609c90ca55a8a4f58b23a77878aaac3bce3a95eebdcb74819772"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-pattern-binding.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ca53d59043c8609c90ca55a8a4f58b23a77878aaac3bce3a95eebdcb74819772"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-pattern-binding.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ca53d59043c8609c90ca55a8a4f58b23a77878aaac3bce3a95eebdcb74819772"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/scalar-pattern-binding.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ca53d59043c8609c90ca55a8a4f58b23a77878aaac3bce3a95eebdcb74819772"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit-else-if.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit-else-if.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit-else-if.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit-else-if.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit-else-if.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit-else-if.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/short-circuit.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/while-scope.toml"
+view = "checked-graph-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/while-scope.toml"
+view = "ordered-utxo-script-cleanup"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/while-scope.toml"
+view = "native-recursive-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/while-scope.toml"
+view = "native-forward-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/while-scope.toml"
+view = "native-return-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-checked-graph"
+program = "generated/while-scope.toml"
+view = "native-scalar-pattern-codegen"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-wasmtime"
+view = "execution"
+required = true
+compared = 9
+agreeing = 9
+
+[[compare.view]]
+implementation = "native-starstream-graph-ordering"
+view = "ordering-execution"
+required = true
+compared = 6
+agreeing = 6
+
+[[compare.view]]
+implementation = "native-starstream-checked-graph"
+view = "checked-graph-execution"
+required = true
+compared = 12
+agreeing = 12
+
+[[compare.view]]
+implementation = "native-starstream-checked-graph"
+view = "ordered-utxo-script-cleanup"
+required = false
+compared = 1
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-starstream-checked-graph"
+view = "native-recursive-codegen"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "native-starstream-checked-graph"
+view = "native-forward-codegen"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "native-starstream-checked-graph"
+view = "native-return-codegen"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "native-starstream-checked-graph"
+view = "native-scalar-pattern-codegen"
+required = true
+compared = 1
+agreeing = 1
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-recursive-codegen"
+implementation = "native-starstream-checked-graph"
+equal = 1
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "native-forward-codegen"
+implementation = "native-starstream-checked-graph"
+equal = 1
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "native-return-codegen"
+implementation = "native-starstream-checked-graph"
+equal = 1
+different = 0
+pending = 0
+
+[[compare.snapshot]]
+projection = "native-scalar-pattern-codegen"
+implementation = "native-starstream-checked-graph"
+equal = 1
+different = 0
+pending = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "ordering-fixtures-return-true"
+status = "hit"
+witness = "generated/ordering-greater-equal.toml"
+
+[[query.pattern]]
+id = "ordering-observes-left-then-right-for-each-operator"
+status = "hit"
+witness = "generated/ordering-operand-order.toml"
+
+[[query.pattern]]
+id = "overflow-on-resume-keeps-the-previous-write-in-diagnostic-state"
+status = "hit"
+witness = "generated/resume-storage-trap.toml"
+
+[[query.pattern]]
+id = "recursive-function-keeps-each-frame-local"
+status = "hit"
+witness = "generated/recursive-local-call.toml"
+
+[[query.pattern]]
+id = "call-resolves-declaration-later-in-module"
+status = "hit"
+witness = "generated/forward-function-call.toml"
+
+[[query.pattern]]
+id = "return-skips-remainder"
+status = "hit"
+witness = "generated/return-unreachable-tail.toml"
+
+[[query.pattern]]
+id = "scalar-name-pattern-binds-scrutinee"
+status = "hit"
+witness = "generated/scalar-pattern-binding.toml"
+
+[[query.pattern]]
+id = "boolean-false-match-evaluates-scrutinee-once"
+status = "hit"
+witness = "generated/scalar-match-bool-false.toml"
+
+[[query.pattern]]
+id = "boolean-true-match-evaluates-scrutinee-once"
+status = "hit"
+witness = "generated/scalar-match-bool-true.toml"

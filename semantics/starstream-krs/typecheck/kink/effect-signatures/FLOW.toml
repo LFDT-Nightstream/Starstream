@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "codegen/imported-effect-handler"
+text = "import { TokenReleased } from starstream:effects/std;\n\nscript fn run() {\n    try {} with TokenReleased(token) {}\n}\n"
+
+[[program]]
+id = "component/option-effect-return"
+text = "abi Events {\n    effect Probe() -> Option<i64>;\n}\n\nscript fn run() {\n    raise Probe();\n}\n"
+
+[[program]]
+id = "control/closed-result-effect"
+text = "abi Effects { effect Probe() -> Result<i64, bool>; }\nscript fn run() { raise Probe(); }\n"
+
+[[program]]
+id = "control/closed-effect-parameter"
+text = "abi Effects { effect Probe(value: Option<i64>); }\nscript fn run() { raise Probe(Option::Some(1)); }\n"
+
+[[program]]
+id = "control/handled-option-result"
+text = "abi Effects { effect Probe() -> Option<i64>; event Read(value: i64); }\nscript fn run() { try { let value = raise Probe(); match value { Option::Some(number) => { emit Read(number); }, Option::None => { emit Read(0); }, }; } with Probe() { Option::Some(42) } }\n"
+
+[[program]]
+id = "control/parameterized-result-effect"
+text = "abi Effects { effect Probe(value: i64) -> Option<i64>; }\nscript fn run() { raise Probe(1); }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

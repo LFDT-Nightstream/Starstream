@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found end of input expected '\\', any, or '\"'\n         ,-[/fixture/main.star:2:1]\n       1 | import { f } from \"./helper.star\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-eof"
+  }
+}

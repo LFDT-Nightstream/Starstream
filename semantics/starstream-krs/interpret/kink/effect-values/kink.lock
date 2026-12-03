@@ -1,0 +1,210 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:effect-values"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-effect-values"
+program = "proving/effect-values/wide-u64"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps","final_storage"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"U64","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "60801785ce13254c850408081d04a0d3f74f335054573040a57c69b4e2768f64"
+
+[[compare.verdict]]
+implementation = "native-effect-values"
+program = "proving/effect-values/bool"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"Bool","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "b86cf364877095ab81c67f68f30f88331d59a88f1d561c42433b8e19501a83b7"
+
+[[compare.verdict]]
+implementation = "native-effect-values"
+program = "proving/effect-values/u8"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"U8","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "c92a03547be427a1492b39bfade2e1922a8db5518e51ca8953dd6f8fb7d43caa"
+
+[[compare.verdict]]
+implementation = "native-effect-values"
+program = "proving/effect-values/u16"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"U16","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "cde3c2786b76efc77ce43a897470faa2a3b5ed12e4e605fe2a882a7ffdd85c35"
+
+[[compare.verdict]]
+implementation = "native-effect-values"
+program = "proving/effect-values/i32"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"I32","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "f9d2d1f0946b310479d89b181df52cf4e49e8e7de464f7d3e02703872bb8603e"
+
+[[compare.verdict]]
+implementation = "native-effect-values"
+program = "proving/effect-values/i64"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"I64","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "08842206fd89317aa10d6b43c91483fd90a3a28894058c5ee12ba5946d019ed7"
+
+[[compare.verdict]]
+implementation = "krs-effect-values"
+program = "proving/effect-values/wide-u64"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps","final_storage"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"U64","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "60801785ce13254c850408081d04a0d3f74f335054573040a57c69b4e2768f64"
+
+[[compare.verdict]]
+implementation = "krs-effect-values"
+program = "proving/effect-values/bool"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"Bool","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "b86cf364877095ab81c67f68f30f88331d59a88f1d561c42433b8e19501a83b7"
+
+[[compare.verdict]]
+implementation = "krs-effect-values"
+program = "proving/effect-values/u8"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"U8","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "c92a03547be427a1492b39bfade2e1922a8db5518e51ca8953dd6f8fb7d43caa"
+
+[[compare.verdict]]
+implementation = "krs-effect-values"
+program = "proving/effect-values/u16"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"U16","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "cde3c2786b76efc77ce43a897470faa2a3b5ed12e4e605fe2a882a7ffdd85c35"
+
+[[compare.verdict]]
+implementation = "krs-effect-values"
+program = "proving/effect-values/i32"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"I32","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "f9d2d1f0946b310479d89b181df52cf4e49e8e7de464f7d3e02703872bb8603e"
+
+[[compare.verdict]]
+implementation = "krs-effect-values"
+program = "proving/effect-values/i64"
+view = "effect-values"
+required = false
+verdict = "different"
+difference = '{"also_differ":["effect_steps"],"at":"cell","cell":"signature","compared":["signature","effect_steps","final_storage"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","script"],"outside":"implementation","path":"signature.Signature.parameters[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"I64","offset":0,"rendering":"document","truncated":false}},"segments":[".Signature.parameters","[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "08842206fd89317aa10d6b43c91483fd90a3a28894058c5ee12ba5946d019ed7"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "effect-values-parity"
+program = "proving/effect-values/wide-u64"
+verdict = "holds"
+classes = [["native-effect-values", "krs-effect-values"]]
+
+[[compare.check]]
+check = "effect-values-parity"
+program = "proving/effect-values/bool"
+verdict = "holds"
+classes = [["native-effect-values", "krs-effect-values"]]
+
+[[compare.check]]
+check = "effect-values-parity"
+program = "proving/effect-values/u8"
+verdict = "holds"
+classes = [["native-effect-values", "krs-effect-values"]]
+
+[[compare.check]]
+check = "effect-values-parity"
+program = "proving/effect-values/u16"
+verdict = "holds"
+classes = [["native-effect-values", "krs-effect-values"]]
+
+[[compare.check]]
+check = "effect-values-parity"
+program = "proving/effect-values/i32"
+verdict = "holds"
+classes = [["native-effect-values", "krs-effect-values"]]
+
+[[compare.check]]
+check = "effect-values-parity"
+program = "proving/effect-values/i64"
+verdict = "holds"
+classes = [["native-effect-values", "krs-effect-values"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-effect-values"
+view = "effect-values"
+required = false
+compared = 6
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-effect-values"
+view = "effect-values"
+required = false
+compared = 6
+agreeing = 0

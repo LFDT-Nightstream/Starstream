@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "owned-input-to-other-holder.json" }
+
+[provenance]
+found_by = "Quint selector test_attach_to_other_holder_requires_detach"

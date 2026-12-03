@@ -1,0 +1,22 @@
+[[pattern]]
+id = "transitive-call-keeps-provider-owner"
+programs = ["generated/direct-runtime.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("direct-runtime/provider.star", # declConstructor, "Counter::new"), .List))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("direct-runtime/provider.star", # declMethod, "Counter::value"), .List))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("direct-runtime/main.star", 0)),
+    # declaredAbiEvent("direct-runtime/main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("direct-runtime/provider.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map)))
+</guestOutcome>
+'''

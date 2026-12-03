@@ -1,0 +1,10 @@
+[[pattern]]
+id = "colliding-coordinators-retain-distinct-source-identities"
+programs = ["component/duplicate-export-name"]
+pattern = '''
+<outcome> "completed" </outcome>
+<candidates>
+  ListItem(# coordinatorExportCandidate(# declared("duplicate-export-name.star", # declCoordinator, "fooBar"), "foo-bar"))
+  ListItem(# coordinatorExportCandidate(# declared("duplicate-export-name.star", # declCoordinator, "foo_bar"), "foo-bar"))
+</candidates>
+'''

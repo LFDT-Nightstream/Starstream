@@ -1,0 +1,26 @@
+[[pattern]]
+id = "imported-holder-keeps-identity-at-generic-upcast"
+programs = ["workspace.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", _:TypedProgram, .Map))
+    ListItem(# typedModule("main.star",
+      # typedProgram(
+        ListItem(# typedContract)
+        ListItem(# typedPathDependency("./provider.star", "provider.star"))
+        ListItem(# typedHelper("consume", ListItem(# typedValueParameter("target", 0, # anyUtxoType)), # checkedUnitType, _:TypedBody))
+        ListItem(# typedHelper("coerce_holder",
+          ListItem(# typedResourceParameter("holder", 0, # declared("provider.star", # declUtxo, "Holder"))),
+          # checkedUnitType,
+          # checkedDiscard(
+            # typedCallExpr(# callLocalTarget(# declared("main.star", # declHelper, "consume")),
+              ListItem(# typedResourceUpcast(
+                # typedResourceArgument(0, # declared("provider.star", # declUtxo, "Holder")), # anyUtxoType)),
+              unitType, _:SourceOrigin),
+            # typedTail(# checkedUnit))))),
+      ("./provider.star" |-> "provider.star"))),
+    ListItem("main.star") ListItem("provider.star"))
+</typedModuleGraph>
+'''

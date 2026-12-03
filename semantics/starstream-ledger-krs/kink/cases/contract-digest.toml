@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetContract = { digest = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } } }
+CONTRACTS = { "$map" = [[{ "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, { Contract = { component = { "$hex" = "0061736d0d000100" }, interfaces = [] } }]] }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::contract.get-wasm"
+reason = "The 32-byte contract digest selects its associated component bytes."

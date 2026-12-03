@@ -1,0 +1,123 @@
+{
+  "cells": {
+    "guest": {
+      "Returned": {
+        "events": [
+          {
+            "Application": {
+              "abi": "counter-api",
+              "amount": 11,
+              "name": "updated"
+            }
+          }
+        ],
+        "inputs": [
+          0,
+          1
+        ],
+        "outputs": [
+          {
+            "Continued": {
+              "count": 62,
+              "input": 1,
+              "methods": [
+                [
+                  6595171909506467989,
+                  10260866882792841094,
+                  14471280992724212094,
+                  1672720962324266900
+                ],
+                [
+                  18236801192180751998,
+                  3273890352309065231,
+                  3729828498835407705,
+                  7442122955733531148
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "loaded_inputs": [
+      {
+        "Loaded": {
+          "count": 20,
+          "index": 0
+        }
+      },
+      {
+        "Loaded": {
+          "count": 40,
+          "index": 1
+        }
+      }
+    ],
+    "trace": {
+      "Captured": {
+        "calls": [
+          {
+            "Call": {
+              "argument": 9,
+              "result": 10
+            }
+          },
+          {
+            "Call": {
+              "argument": 10,
+              "result": 11
+            }
+          }
+        ],
+        "coordinators": [
+          0,
+          3,
+          4
+        ],
+        "instances": [
+          [
+            "enter_call",
+            "call_coordinator",
+            "receive_call_result",
+            "call_method",
+            "receive_call_result",
+            "call_coordinator",
+            "receive_call_result",
+            "call_method",
+            "receive_call_result",
+            "call_method",
+            "receive_call_result",
+            "return"
+          ],
+          [
+            "set_storage",
+            "enter_call",
+            "yield_begin",
+            "return"
+          ],
+          [
+            "set_storage",
+            "enter_call",
+            "return",
+            "enter_call",
+            "return",
+            "get_storage"
+          ],
+          [
+            "enter_call",
+            "return"
+          ],
+          [
+            "enter_call",
+            "return"
+          ]
+        ],
+        "utxos": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "end": "final"
+}

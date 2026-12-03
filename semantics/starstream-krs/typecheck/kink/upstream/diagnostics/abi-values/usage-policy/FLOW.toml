@@ -1,0 +1,31 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-same-handle-spellings"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/alias-after.toml", "generated/alias-same-spelling.toml"]
+
+[[projection]]
+name = "lexical-call-site-controls"
+kind = "accepts"
+domain = { exclude = ["generated/alias-after.toml", "generated/alias-same-spelling.toml"] }
+
+[[implementation]]
+name = "pinned-native-abi-usage"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "native-same-handle-spellings", required = true },
+  { projection = "lexical-call-site-controls", required = true },
+]

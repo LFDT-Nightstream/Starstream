@@ -1,0 +1,265 @@
+# Source syntax obligations at the pinned native parser revision.
+# Each surface records its compared slice and the remaining checks.
+schema = 1
+starstream = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+grammar = "docs/language-spec.md#grammar"
+upstream_corpus = "kink/upstream/FLOW.toml"
+source_graph_corpus = "kink/handoffs/graph/FLOW.toml"
+
+[observed.upstream]
+acceptance_equal = 100
+acceptance_cases = 100
+ast_equal = 94
+ast_cases = 94
+ast_excluded_parse_rejections = 6
+description = "The AST view compares parsed declarations and expressions. It omits comment and source location metadata."
+
+[observed.wasm_sources]
+acceptance_equal = 40
+acceptance_cases = 40
+corpus = "kink/wasm-upstream/acceptance/FLOW.toml"
+description = "The direct parser comparison reuses the inputs in the native AST snapshot corpus."
+
+[observed.wasm_native_snapshots]
+snapshot_equal = 40
+snapshot_cases = 40
+corpus = "kink/wasm-upstream/FLOW.toml"
+
+[observed.language]
+reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+ast_equal = 52
+ast_cases = 52
+annotation_acceptance_equal = 18
+annotation_acceptance_cases = 18
+reported_annotation_differences = 3
+aggregate_acceptance_equal = 27
+aggregate_acceptance_cases = 27
+reported_aggregate_comment_differences = 4
+call_acceptance_equal = 18
+call_acceptance_cases = 18
+corpus = "kink/language/FLOW.toml"
+
+[observed.numeric_lexing]
+acceptance_equal = 33
+acceptance_cases = 33
+ast_equal = 7
+ast_cases = 7
+corpus = "kink/lexing/FLOW.toml"
+hill_climb_evidence = "kink/lexing/evidence.toml"
+
+[observed.identifiers]
+reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+acceptance_equal = 37
+acceptance_cases = 37
+ast_equal = 6
+ast_cases = 6
+reported_unicode_differences = 3
+corpus = "kink/identifiers/FLOW.toml"
+disagreement_evidence = "kink/identifiers/evidence.toml"
+
+[observed.source_files]
+acceptance_equal = 3
+acceptance_cases = 3
+ast_equal = 2
+ast_cases = 2
+reported_layout_differences = 5
+corpus = "kink/source-files/FLOW.toml"
+
+[observed.upstream_module_loader]
+checks_hold = 7
+checks = 7
+resolved = 5
+rejected = 2
+corpus = "kink/module-graph-upstream/direct/FLOW.toml"
+
+[observed.handoff_module_loader]
+checks_hold = 4
+checks = 4
+corpus = "kink/handoffs/graph/FLOW.toml"
+
+[observed.tree_sitter_sources]
+acceptance_equal = 5
+acceptance_cases = 6
+corpus = "kink/tree-sitter-upstream/FLOW.toml"
+disagreement = { case = "comments", krs = "accepts", native = "rejects: found '/' expected identifier, or ')'", source = "starstream-compiler/src/parser/definition/function.rs#parameter_list" }
+
+[observed.formal_lists]
+acceptance_equal = 18
+ast_equal = 7
+reported_comment_placement_differences = 10
+corpus = "kink/formal-lists/FLOW.toml"
+hill_climb_evidence = "kink/formal-lists/evidence.toml"
+
+[observed.abis_effects]
+reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+acceptance_equal = 37
+acceptance_cases = 37
+ast_equal = 17
+ast_cases = 17
+corpus = "kink/abis-effects/FLOW.toml"
+hill_climb_evidence = "kink/abis-effects/evidence.toml"
+
+[observed.imports]
+acceptance_equal = 19
+ast_equal = 13
+reported_path_string_differences = 3
+corpus = "kink/imports/FLOW.toml"
+hill_climb_evidence = "kink/imports/evidence.toml"
+
+[observed.resource_declarations]
+acceptance_equal = 30
+ast_equal = 18
+native_ast_snapshots = 5
+corpus = "kink/resource-declarations/FLOW.toml"
+native_corpus = "kink/resource-declarations/native/FLOW.toml"
+hill_climb_evidence = "kink/resource-declarations/evidence.toml"
+
+[observed.nested_expressions]
+reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+acceptance_equal = 41
+acceptance_cases = 45
+ast_equal = 30
+native_ast_snapshots = 5
+reported_acceptance_differences = 4
+corpus = "kink/nested-expressions/FLOW.toml"
+native_corpus = "kink/nested-expressions/native/FLOW.toml"
+hill_climb_evidence = "kink/nested-expressions/evidence.toml"
+
+[observed.wasm_module_loader]
+reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+native_graph_equal = 3
+binary_bytes = 29066
+binary_sha256 = "cd63cad4c4b9ac883656b7a6c24c152c82224c475cb7201ffcef696a71934889"
+corpus = "kink/module-graph-upstream/wasm/FLOW.toml"
+
+[[surface]]
+id = "source.program"
+native = ["starstream-compiler/src/parser/program.rs#parser", "starstream-compiler/src/parser/comment.rs"]
+status = "partial"
+compared = ["Contract marker and source whitespace", "Declaration-boundary line, block, and doc comments", "First-close and unterminated block comments and comment markers inside quoted text", "A leading shebang followed by a declaration", "Zero-byte and shebang-only files yield an empty AST", "An unterminated shebang is rejected"]
+evidence = ["kink/source-files/FLOW.toml", "kink/formal-lists/FLOW.toml", "kink/tree-sitter-upstream/FLOW.toml#comments", "kink/language/FLOW.toml#shebang-and-empty-script"]
+remaining = ["Reject layout-only files and trailing layout after a shebang-only file", "Reject a shebang after leading layout", "Resolve native formal-list comment rejections against the documented comment placement rule", "Preserve shebang content, comment spans, and doc-comment classification in a source metadata observation"]
+tooling = "The scanner consumes whitespace and comments before matching grammar productions. The file-layout and formal-comment-placement views record the remaining native disagreements. See kink/formal-lists/README.md and ../docs/krs-typed-source-origins.md."
+
+[[surface]]
+id = "source.identifiers"
+native = ["starstream-compiler/src/parser/primitives.rs#identifier", "starstream-compiler/src/parser/definition/test.rs#test"]
+status = "partial"
+compared = ["Contextual declaration and primitive type words in identifier positions", "Contextual token spellings as bindings and operands", "Primitive spellings in simple, scoped, and generic annotations", "All 27 native reserved words rejected as function names", "Keyword prefixes, case, underscores, and invalid identifier starts and symbols"]
+evidence = ["kink/identifiers/FLOW.toml", "kink/language/FLOW.toml#contextual-test"]
+remaining = ["Unicode XID_Start and XID_Continue, including after an ASCII keyword prefix"]
+tooling = "Native Chumsky uses Unicode XID character sets. The Starstream KRS grammar currently uses KRS's ASCII Id lexer. The pinned witnesses separate that grammar choice from KRS's lack of named Unicode properties. See ../docs/krs-unicode-lexical-properties.md."
+
+[[surface]]
+id = "source.numeric-tokens"
+native = ["starstream-compiler/src/parser/primitives.rs#integer_literal", "starstream-compiler/src/parser/expression/unary.rs", "starstream-compiler/src/parser/expression/additive.rs", "starstream-compiler/src/parser/pattern.rs#pattern"]
+status = "partial"
+compared = ["Compact addition and subtraction mixed with multiplication and negation", "Decimal and radix magnitudes, including leading zeros and unsigned match patterns", "Unary negation including zero, whitespace, and nested operators", "Rejection of unary plus and signed patterns", "Rejection of empty radix bodies, uppercase radix prefixes, malformed digits, digit separators, split radix tokens, decimal exponents, and non-ASCII digits", "Huge decimal parser data without host integer truncation"]
+evidence = ["kink/lexing/FLOW.toml", "kink/upstream/FLOW.toml#parser::expression::primary::literal::tests::integer_literal_huge_does_not_panic"]
+remaining = ["Original decimal spelling in the source metadata projection"]
+
+[[surface]]
+id = "source.imports"
+native = ["starstream-compiler/src/parser/definition/import.rs#parser"]
+status = "partial"
+compared = ["Relative and parent paths", "Selected names, explicit aliases with an identical spelling, and malformed selections", "Trailing commas", "Path and WIT package/interface namespace imports", "Empty path and WIT package/interface selections and selected WIT package names", "All five Starstream path escapes and comment markers inside quoted paths", "Rejection of an unknown escape and an unclosed path"]
+evidence = ["kink/imports/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::import::tests::import_namespace", "kink/upstream/FLOW.toml#parser::definition::import::tests::import_named_trailing_comma"]
+remaining = ["Apply Starstream's source string lexical policy to imports while preserving decoded String AST fields", "Retain the original path literal spelling and span in the source metadata observation"]
+tooling = "The built-in K String token accepts additional escapes and excludes literal newlines. KRS token aliases cannot replace its program recognizer. See kink/imports/README.md."
+disagreements = [
+  { case = "different-import-path-form-feed-escape", native = "rejected", krs = "accepted" },
+  { case = "different-import-path-unicode-escape", native = "rejected", krs = "accepted" },
+  { case = "different-import-path-literal-newline", native = "accepted", krs = "rejected" },
+]
+
+[[surface]]
+id = "source.functions"
+native = ["starstream-compiler/src/parser/definition/function.rs#function", "starstream-compiler/src/parser/type_annotation.rs#parser"]
+status = "partial"
+compared = ["Ordinary and script declarations", "Types and parameters including public parameters", "Empty unit and explicitly typed bodies with or without parameters", "Trailing separators after a single parameter or a parameter list, including public and private final parameters and a final tuple annotation", "Malformed formal separators, missing names and annotations, and repeated public markers", "Repeated formal identifiers preserved in parse order"]
+evidence = ["kink/language/FLOW.toml", "kink/formal-lists/FLOW.toml", "kink/formal-lists/comment-placement/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::function::tests::function_with_public_param", "kink/upstream/FLOW.toml#parser::definition::function::tests::function_with_tuple_types"]
+remaining = ["Preserve exact comment byte ranges independently of the AST"]
+tooling = "Formal productions see comment-erased terminals. All ten source-level differences have pinned native refusal snapshots and KRS AST claims. The language specification permits comments between terminal tokens."
+observation = "The native parser collects parameters into an ordered vector. The AST adapter reads the original source from the last native parameter's name span to recover the optional separator that the KRS source tree retains."
+
+[[surface]]
+id = "source.type-annotations"
+native = ["starstream-compiler/src/parser/type_annotation.rs#parser", "starstream-compiler/src/parser/primitives.rs#scoped_name"]
+status = "partial"
+compared = ["Multi-segment names and contextual words in qualified positions", "Adjacent closing brackets in nested generics", "Compact and spaced empty generic arguments", "Unit as an argument and tuple types nested in generics and in tuples", "Trailing separators in generic argument lists and tuples", "Annotations followed by assignments and comparisons", "Malformed scopes, generic lists, and singleton tuples"]
+evidence = ["kink/language/FLOW.toml"]
+observation = "The native AST stores qualified names and argument values. The adapter uses the source and native spans to observe empty brackets and trailing separators."
+remaining = ["Preserve lexical adjacency for the closing angle bracket before assignment and for the two characters of the unit annotation", "Resolve whether the native grammar should accept generic arguments following the unit type"]
+disagreements = [
+  { case = "different-annotation-compact-generics-before-assignment", native = "accepted", krs = "rejected", cause = "The KRS scanner treats the final bracket and assignment marker as the >= comparison token." },
+  { case = "different-annotation-unit-with-generics", native = "accepted", krs = "rejected", cause = "The native parser applies the optional generic suffix to the unit type. The documented generic production requires a scoped name." },
+  { case = "different-annotation-spaced-unit", native = "rejected", krs = "accepted", cause = "Native unit syntax matches the contiguous string (). The KRS production uses two terminals with layout allowed between them." },
+]
+
+[[surface]]
+id = "source.aggregates"
+native = ["starstream-compiler/src/parser/definition/struct_def.rs#parser", "starstream-compiler/src/parser/definition/enum_def.rs#parser", "starstream-compiler/src/parser/expression/primary/struct_constructor.rs"]
+status = "partial"
+compared = ["Empty struct and enum declarations", "Struct field order and types", "Unit variants and empty tuple and record payloads", "Nested tuple and record payloads with trailing separators", "Qualified unit and tuple constructor expressions", "Empty, nested, and multi-segment qualified record initializers", "Repeated field names preserved at the parser boundary", "Comments around struct fields and enum variants", "Malformed fields, enum variants, qualifiers, and initializers"]
+evidence = ["kink/language/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::enum_def::tests::enum_struct_variants", "kink/upstream/FLOW.toml#parser::expression::primary::struct_constructor::tests::struct_literal_expression"]
+observation = "The native enum AST stores its tuple payload as an ordered list of annotations. The native adapter uses the variant span to observe the optional comma before the closing parenthesis."
+remaining = ["Resolve the pinned parser's comment rejections against the language spec's rule allowing comments between terminal tokens"]
+disagreements = [
+  { case = "different-aggregate-struct-comment-only", native = "rejected", krs = "accepted", native_message = "found '}' expected '/', or identifier" },
+  { case = "different-aggregate-enum-comment-only", native = "rejected", krs = "accepted", native_message = "found '}' expected '/', or identifier" },
+  { case = "different-aggregate-comment-before-field-comma", native = "rejected", krs = "accepted", native_message = "found ',' expected '/', or '}'" },
+  { case = "different-aggregate-comment-before-initializer", native = "rejected", krs = "accepted", native_message = "found '/' expected identifier, or '}'" },
+]
+
+[[surface]]
+id = "source.abis"
+native = ["starstream-compiler/src/parser/definition/abi.rs#parser", "starstream-compiler/src/parser/expression/primary/emit_raise_runtime.rs", "starstream-compiler/src/parser/statement.rs#statement", "starstream-compiler/src/parser/pattern.rs#tuple_pattern"]
+status = "partial"
+compared = ["Empty ABIs and interleaved event, effect, and method declarations", "Effect signatures with and without parameters or a result, mixed public and private parameters, heterogeneous annotations, and trailing formal separators", "Qualified emit, raise, and runtime with empty or heterogeneous argument lists", "Handler scopes with absent, empty, nested, multiple, and parameterized handlers", "Scalar, qualified, and structural handler patterns with optional trailing separators", "Malformed signatures, qualified emit calls, and handler parameter lists"]
+evidence = ["kink/abis-effects/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::abi::tests::abi_mixed_events_and_methods", "kink/upstream/FLOW.toml#parser::expression::primary::emit_raise_runtime::tests::raise_namespaced_call"]
+remaining = ["Compare native comment placement at additional ABI signature and handler pattern positions", "Extend malformed coverage for nested handler pattern lists"]
+observation = "The native AST projection recovers optional pattern separators from native source spans. The existing KRS productions match all required ABI and effect comparisons in this corpus."
+
+[[surface]]
+id = "source.resource-declarations"
+native = ["starstream-compiler/src/parser/definition/token.rs#token", "starstream-compiler/src/parser/definition/utxo.rs#utxo"]
+status = "partial"
+compared = ["Empty token and UTXO declarations", "Token storage, indexed fields, lifecycle functions and ABI implementations", "UTXO storage before, between, and after callable members and ABI implementations", "Repeated and empty storage sections and repeated field spellings in the source AST", "Public UTXO method bodies and signatures with and without formal parameters and explicit results, including empty unit bodies", "Malformed UTXO storage fields and boundaries, declaration modifiers, and ABI implementation names and modifiers"]
+evidence = ["kink/resource-declarations/FLOW.toml", "kink/resource-declarations/native/FLOW.toml", "kink/resource-declarations/public-methods/FLOW.toml", "kink/upstream/FLOW.toml#parser::definition::token::tests::token_full", "kink/upstream/FLOW.toml#parser::definition::utxo::tests::utxo_with_public_methods", "kink/handoffs/ast/FLOW.toml#shared/root"]
+remaining = ["Complete constructor and public-method signature and body variants"]
+observation = "The ordered source AST retains repeated field declarations. Native source checking and component validation handle duplicate field names at different stages. See kink/resource-declarations/README.md for the checked storage identity gap."
+
+[[surface]]
+id = "source.expressions"
+native = ["starstream-compiler/src/parser/expression/mod.rs#expr", "starstream-compiler/src/parser/expression/postfix.rs#parser", "starstream-compiler/src/parser/expression/primary/mod.rs", "starstream-compiler/src/parser/expression/primary/match_expr.rs#parser", "starstream-compiler/src/parser/statement.rs#block"]
+status = "partial"
+compared = ["Boolean, comparison, equality, unary, and arithmetic precedence", "Field chains and mixed named call/field chains", "Named callees with one to five segments, empty and heterogeneous argument lists, contextual segments, optional argument commas, and malformed scope and argument separators", "Conditional and ABI type-test branches", "Tuple and yield expressions", "Nested and empty block, match, and conditional expressions in value positions and sequenced statements, including malformed neighbors"]
+evidence = ["kink/language/FLOW.toml#comparison-and-boolean-precedence", "kink/language/FLOW.toml#call-acceptance", "kink/upstream/FLOW.toml#parser::expression::tests::function_call_chained_with_field", "kink/upstream/FLOW.toml#parser::expression::primary::yield_::tests::yield_trailing_comma", "kink/nested-expressions/FLOW.toml", "kink/nested-expressions/native/FLOW.toml"]
+remaining = ["Reconcile native scrutinee parsing when empty match braces can become a struct initializer", "Native postfix chaining accepts arbitrary primary expressions as callees"]
+observation = "Native reads empty match braces as part of a struct initializer after simple and qualified names and after their uses as unary or rightmost binary operands. Both parsers agree when grouping or field access closes the scrutinee and when a second pair of match braces follows a struct initializer. See kink/nested-expressions/README.md for the source and checked artifact boundary."
+
+[[surface]]
+id = "source.statements-and-patterns"
+native = ["starstream-compiler/src/parser/statement.rs#statement", "starstream-compiler/src/parser/pattern.rs#pattern", "starstream-compiler/src/parser/expression/primary/match_expr.rs"]
+status = "partial"
+compared = ["Assignment and declared bindings", "Terminal and subsequent while statements", "Anonymous and named tuple patterns", "Structural let else and match arms", "Try/with scopes before following statements and at a block tail"]
+evidence = ["kink/language/FLOW.toml#while-scope", "kink/upstream/FLOW.toml#parser::statement::tests::let_else_pattern", "kink/upstream/FLOW.toml#parser::expression::primary::match_expr::tests::match_anonymous_tuple_pattern"]
+remaining = ["All public/mutable/typed/pattern combinations and trailing separators", "Malformed declaration and pattern neighbors"]
+
+[[surface]]
+id = "source.module-graph"
+native = ["starstream-compiler/src/module_graph.rs"]
+status = "partial"
+compared = ["Five upstream resolutions, including canonical shared dependencies, workspace discovery, a loose module, and entry reachability", "Cycle chains and multiple import errors attributed to their importing module", "Dependency ordering, forced entry selection, and a discovered empty module", "The original hash-preimage import in entry and workspace graphs, with exact core Wasm bytes and two source paths sharing one binary node"]
+evidence = ["kink/handoffs/graph/FLOW.toml", "kink/module-graph-upstream/direct/FLOW.toml", "kink/module-graph-upstream/wasm/FLOW.toml"]
+remaining = ["Failure from source parsing with typed error attribution", "Native discovery filtering and canonical path identity across additional package layouts", "Preserve import byte ranges"]
+observation = "Both loaders order the original prebuilt core Wasm before the source importer and retain the binary bytes under a canonical path. The checker reads the WIT exports later, as documented in kink/module-graph-upstream/wasm/README.md."
+
+[[surface]]
+id = "source.locations"
+native = ["starstream-compiler/src/parser/mod.rs#parse_module", "starstream-types/src/ast.rs#Spanned"]
+status = "tooling-limited"
+compared = ["Module identity is carried at the graph boundary"]
+remaining = ["Compare AST and import occurrence byte spans by module"]
+tooling = "An opt-in k-rust Wasm prototype returns byte ranges by KAST occurrence. Source graph normalization, diagnostic location propagation, and scanner layout ranges remain open. See ../docs/krs-typed-source-origins.md."

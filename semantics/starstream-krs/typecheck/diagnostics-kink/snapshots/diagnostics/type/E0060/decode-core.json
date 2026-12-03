@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0060 (https://starstream.nightstream.dev/errors/E0060)\n\n  x error importing \"/fixture/broken.wasm\"\n  |->   x error decoding core module: decoding item in module\n  |   \n  |-> decoding item in module\n  `-> magic header not detected: bad magic number - expected=[\n          0x0,\n          0x61,\n          0x73,\n          0x6d,\n      ] actual=[\n          0x6e,\n          0x6f,\n          0x74,\n          0x20,\n      ] (at offset 0x0)\n   ,-[/fixture/broken.wasm:1:1]\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:dependency:E0060:decode-core"
+  }
+}

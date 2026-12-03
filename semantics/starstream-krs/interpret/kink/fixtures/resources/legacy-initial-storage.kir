@@ -1,0 +1,7 @@
+resourceType("MyUtxo",
+    fieldI64("counter", fieldI64("multiplier", noFields)),
+    entry("increment", storeI64("counter", integerOp(plus, i64, loadI64("counter"), constant(1)), retire),
+        entry("increment_mult", storeI64("multiplier", integerOp(plus, i64, loadI64("multiplier"), constant(1)), retire),
+            endEntries)),
+    endEntries,
+    endImage)

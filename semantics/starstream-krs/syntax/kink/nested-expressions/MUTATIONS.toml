@@ -1,0 +1,89 @@
+[[mutation]]
+id = "braced-block-requires-expression-only"
+misunderstanding = "A braced expression contains a single value expression and cannot contain local statements."
+expect = "kill"
+
+[[mutation.edit]]
+production = "bracedBlockSyntaxBlock"
+find = '"{" Body "}"'
+replace = '"{" SourceExpr "}"'
+
+[[mutation]]
+id = "empty-braced-body-requires-semicolon"
+misunderstanding = "An empty branch or arm body still needs an empty statement."
+expect = "kill"
+
+[[mutation.edit]]
+production = "bracedBlockSyntaxEmptyBlock"
+find = '"{" "}" [symbol(bracedBlockSyntaxEmptyBlock), format(%1%2)]'
+replace = '"{" ";" "}" [symbol(bracedBlockSyntaxEmptyBlock), format(%1%2%3)]'
+
+[[mutation]]
+id = "match-requires-grouped-scrutinee"
+misunderstanding = "Every nonempty match needs parentheses around its scrutinee like a boolean condition."
+expect = "kill"
+
+[[mutation.edit]]
+production = "matchSyntaxMatch"
+find = '"match" SourceExpr "{" MatchArms "}" [symbol(matchSyntaxMatch), format(%1 %2 %3 %4 %5)]'
+replace = '"match" "(" SourceExpr ")" "{" MatchArms "}" [symbol(matchSyntaxMatch), format(%1 %2%3%4 %5 %6 %7)]'
+
+[[mutation]]
+id = "empty-match-requires-semicolon"
+misunderstanding = "An empty match arm list must contain a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "matchSyntaxEmptyMatch"
+find = '"match" SourceExpr "{" "}" [symbol(matchSyntaxEmptyMatch), format(%1 %2 %3%4)]'
+replace = '"match" SourceExpr "{" ";" "}" [symbol(matchSyntaxEmptyMatch), format(%1 %2 %3%4%5)]'
+
+[[mutation]]
+id = "match-arm-uses-function-arrow"
+misunderstanding = "A match arm uses the same arrow as a function result type."
+expect = "kill"
+
+[[mutation.edit]]
+production = "armSyntaxArm"
+find = 'ScalarPattern "=>" BracedBlock'
+replace = 'ScalarPattern "->" BracedBlock'
+
+[[mutation]]
+id = "sequenced-block-expression-requires-semicolon"
+misunderstanding = "A block-bodied expression followed by whitespace and another statement must end with a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = 'BlockBodiedExpr Body'
+replace = 'BlockBodiedExpr ";" Body'
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = 'avoid, format(%1 %2)'
+replace = 'avoid, format(%1%2 %3)'
+
+[[mutation]]
+id = "match-arms-use-whitespace-separation"
+misunderstanding = "Adjacent match arms are separated by whitespace alone."
+expect = "kill"
+
+[[mutation.edit]]
+production = "armsSyntaxMore"
+find = 'MatchArm "," MatchArms'
+replace = 'MatchArm MatchArms'
+
+[[mutation.edit]]
+production = "armsSyntaxMore"
+find = 'format(%1%2 %3)'
+replace = 'format(%1 %2)'
+
+[[mutation]]
+id = "sequencing-has-no-rank"
+misunderstanding = "Segmentation into statements needs no ranking against a complete binary expression."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = 'avoid, format(%1 %2)'
+replace = 'format(%1 %2)'

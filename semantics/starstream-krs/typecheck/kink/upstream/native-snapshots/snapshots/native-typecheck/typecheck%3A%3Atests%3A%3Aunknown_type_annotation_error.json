@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0011 (https://starstream.nightstream.dev/errors/E0011)\n\n  x unknown type annotation `Missing`\n   ,-[test.star:1:17]\n 1 | fn takes(value: Missing) {\n   :                 ^^^^^^^\n 2 |     value;\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,39 @@
+[[mutation]]
+id = "drop-opposite-boolean-region"
+misunderstanding = "After a match tests one Boolean position, no valid remaining value has the opposite Boolean."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product_coverage--keep_complement"
+find = "ListItem(Opposite:ProductRegion) Remaining:List"
+replace = "Remaining:List"
+
+[[mutation]]
+id = "accept-known-prefix-without-testing-suffix"
+misunderstanding = "If an existing Boolean assignment matches a field, the arm covers the remaining fields of the region too."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product_coverage--existing_matching_value"
+find = "subtractRegion ( # productRegion ( Values:Map ) , Tests:ProductTests )"
+replace = "# productCoverage ( true , .List )"
+
+[[mutation]]
+id = "count-incompatible-region-as-intersecting"
+misunderstanding = "An existing Boolean assignment opposite to the tested value still makes the arm reachable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product_coverage--existing_opposite_value"
+find = "# productCoverage ( false , ListItem(# productRegion ( Values:Map )) )"
+replace = "# productCoverage ( true , ListItem(# productRegion ( Values:Map )) )"
+
+[[mutation]]
+id = "alias-nested-boolean-positions"
+misunderstanding = "Only a field's immediate index identifies a Boolean position in a product."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product_coverage--element_path"
+find = "# productField ( pathOf ( Parent:Place ) , Index:Int )"
+replace = "# productField ( # productSubject , Index:Int )"

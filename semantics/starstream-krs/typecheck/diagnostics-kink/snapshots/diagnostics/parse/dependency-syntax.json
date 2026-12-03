@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found '{' expected identifier, or ')'\n         ,-[/fixture/helper.star:1:7]\n       1 | fn f( {\n         :       |\n         :       `-- found '{'\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:dependency:unexpected-token"
+  }
+}

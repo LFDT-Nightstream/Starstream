@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: add => i64\n  T-ReturnTail: a + b => i64\n    T-Bin-Add: {a: i64, add: fn(a: i64, b: i64) -> i64, b: i64} ⊢ a + b ⇒ i64\n      T-Var: {a: i64, add: fn(a: i64, b: i64) -> i64, b: i64} ⊢ a ⇒ i64\n      T-Var: {a: i64, add: fn(a: i64, b: i64) -> i64, b: i64} ⊢ b ⇒ i64\n      Unify-Const: i64 ~ i64 => {}\n    Unify-Const: i64 ~ i64 => {}\n\nT-Fn: test => ()\n  T-Let: {add: fn(a: i64, b: i64) -> i64, test: fn() -> ()} ⊢ let result = add(1, 2); ⇒ i64\n    T-Call: {add: fn(a: i64, b: i64) -> i64, test: fn() -> ()} ⊢ add(1, 2) ⇒ i64\n      T-Var: {add: fn(a: i64, b: i64) -> i64, test: fn() -> ()} ⊢ add ⇒ fn(a: i64, b: i64) -> i64\n      T-Int: {add: fn(a: i64, b: i64) -> i64, test: fn() -> ()} ⊢ 1 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t3}\n      T-Int: {add: fn(a: i64, b: i64) -> i64, test: fn() -> ()} ⊢ 2 ⇒ i64\n      Unify-Var: i64 ~ i64 => {i64/t4}"
+  },
+  "end": "final"
+}

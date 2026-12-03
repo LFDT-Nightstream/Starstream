@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0017 (https://starstream.nightstream.dev/errors/E0017)\n\n  x unknown namespace `Missing`\n   ,-[test.star:3:9]\n 2 |     match 0 {\n 3 |         Missing::Value => {\n   :         ^^^^^^^\n 4 |             ()\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found end of input expected ';'\n         ,-[/fixture/main.star:2:1]\n       1 | contract\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-eof"
+  }
+}

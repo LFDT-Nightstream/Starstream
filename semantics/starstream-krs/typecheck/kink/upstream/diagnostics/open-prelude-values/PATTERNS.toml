@@ -1,0 +1,35 @@
+[[pattern]]
+id = "none-keeps-inactive-payload-open"
+programs = ["typecheck::tests::option_none_constructor"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
+    # typedLetValue("x", 0, # enumShape(# optionRepresentation, ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
+      # typedVariant(0, .List, # enumShape(# optionRepresentation, ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "ok-keeps-err-payload-open"
+programs = ["typecheck::tests::result_ok_constructor"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
+    # typedLetValue("x", 0, # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
+      # typedVariant(0, ListItem(# typedInteger(42, i64)), # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "err-keeps-ok-payload-open"
+programs = ["typecheck::tests::result_err_constructor"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
+    # typedLetValue("x", 0, # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))), false,
+      # typedVariant(1, ListItem(# typedBoolean(false)), # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes)))))), _:TypedBody))))
+</typedProgram>
+'''

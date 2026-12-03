@@ -16,6 +16,11 @@
 
 **Before committing:** run `cargo fmt` and `cargo clippy` (CI enforces both `cargo fmt --check` and clippy), and commit with `-s` (DCO sign-off required).
 
+## Semantics tooling
+
+- Write scripts under `semantics/` in TypeScript and run them with Bun. Do not add Python scripts or invoke Python from those scripts.
+- Use typed Wasm bindings for KRS and KORE operations exposed by those bindings.
+
 ## Non-Obvious Gotchas
 
 - Wasm tests assert `source == formatted_source`, so test `.star` files must be pre-formatted.

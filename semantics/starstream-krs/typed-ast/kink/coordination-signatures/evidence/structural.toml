@@ -1,0 +1,15 @@
+schema = 1
+native_revision = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+native_change = "02d6d24debed05514e8ced5ee58a6008cecbafb8"
+native_observation = "Contract::get_coordination_script ScriptValueType, including has_handles"
+checked_observation = "Ordered logical script parameter and result shapes from the checked module graph"
+projection = "script-value-shapes-and-handles"
+independent_check = "checked-guest-boundary-agrees-with-runtime"
+lock = "../kink.lock"
+
+[locked_compare]
+k_rust_revision = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+required_pairs_held = 9
+native_and_checked_runs = 18
+failures = 0
+lock_status = "unchanged"

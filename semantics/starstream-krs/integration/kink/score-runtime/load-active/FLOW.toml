@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "starstream-runtime/score/load#active-method-replays"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star" }
+
+[[projection]]
+name = "score-load-active"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-score-load-active"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-load-active", required = false }]
+
+[[implementation]]
+name = "krs-score-load-active"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-load-active", required = false }]
+
+[[check]]
+name = "score-active-method-replay"
+projection = "score-load-active"
+subjects = ["native-score-load-active", "krs-score-load-active"]

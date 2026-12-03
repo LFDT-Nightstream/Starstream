@@ -1,0 +1,7 @@
+[[pattern]]
+id = "qualified-record-parameter-crosses-module"
+programs = ["cases/qualified-annotations.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 132907, .Map) </guestOutcome>
+'''

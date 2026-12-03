@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "../generated/helper_codegen_error.checked.json" }
+ENTRY = "main.star"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["diagnostics"]
+[expect.cells]
+diagnostics = [{ TooManyFlatParameters = { module = "helpers/wide.star", declaration = "wide", count = 17 } }]

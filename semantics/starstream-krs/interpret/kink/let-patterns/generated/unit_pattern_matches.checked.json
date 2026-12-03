@@ -1,0 +1,1 @@
+{"Modules":{"entries":["unit-pattern-matches.star"],"modules":[{"Module":{"id":"unit-pattern-matches.star","imports":{},"program":{"Definitions":{"definitions":[{"Script":{"body":{"Assign":{"next":{"Tail":{"value":{"Integer":{"ty":"I64","value":42}}}},"slot":0,"value":"Unit"}},"name":"unit_match","parameters":[],"result":"I64"}}]}}}}]}}

@@ -1,0 +1,67 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "module-recovery" }
+
+[corpus]
+root = "../../../../../../"
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_body_error_keeps_local_exports_without_leaking_prelude/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_body_error_keeps_local_exports_without_leaking_prelude/1/helper.star" }] }
+
+[[program]]
+id = "body-error-keeps-callable-signature"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/module-recovery/fixtures/call-broken.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_body_error_keeps_local_exports_without_leaking_prelude/1/helper.star" }] }
+
+[[program]]
+id = "body-errors-precede-import-error"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_body_error_keeps_local_exports_without_leaking_prelude/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/module-recovery/fixtures/two-body-errors.star" }] }
+
+[[program]]
+id = "healthy-helper-graph"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/module-recovery/fixtures/call-broken.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/module-recovery/fixtures/healthy-helper.star" }] }
+
+[[program]]
+id = "typecheck::tests::module_does_not_export_prelude_items/2"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_export_prelude_items/2/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_export_prelude_items/2/helper.star" }] }
+
+[[program]]
+id = "starstream-to-wasm/multifile/helper_type_error_names_helper"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/main.star" }, fixture_paths = ["helpers/negate.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/helpers/negate.star" }] }
+
+[[program]]
+id = "typecheck::tests::helper_import_error_does_not_panic_importers/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/helper_import_error_does_not_panic_importers/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/helper_import_error_does_not_panic_importers/1/helper.star" }] }
+
+[[projection]]
+name = "ordered-module-diagnostics"
+kind = "end"
+compare = ["diagnostics"]
+
+[[implementation]]
+name = "krs-module-recovery"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "ordered-module-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-module-recovery"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "ordered-module-diagnostics", required = false }]
+
+[[check]]
+name = "module-recovery-diagnostics"
+projection = "ordered-module-diagnostics"
+subjects = ["krs-module-recovery", "native-module-recovery"]

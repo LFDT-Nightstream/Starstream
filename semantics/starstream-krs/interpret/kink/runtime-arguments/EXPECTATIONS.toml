@@ -1,0 +1,28 @@
+[[pattern]]
+id = "runtime-call-preserves-evaluated-arguments-and-function"
+programs = ["generated/wait-for-arguments.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus>
+  # hostWaiting (# hostRequest (2, witFunction("example", "fixture", "host", "combine"),
+    ListItem(42) ListItem(true) ListItem(7) ListItem(9007199254740993), i64))
+</hostStatus>
+'''
+
+[[pattern]]
+id = "runtime-call-returns-host-result"
+programs = ["generated/resume-with-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("invoke.star", # declCoordinator, "run"), .List))
+  ListItem(# guestHostRequested(Process, # hostRequest(0, witFunction("example", "fixture", "host", "read-value"), .List, i64)))
+  ListItem(# guestHostReplied(Process, hostResult(0, 42)))
+  ListItem(# guestHostRequested(Process, # hostRequest(1, witFunction("example", "fixture", "host", "read-value"), .List, i64)))
+  ListItem(# guestHostReplied(Process, hostResult(1, 7)))
+  ListItem(# guestHostRequested(Process, # hostRequest(2, witFunction("example", "fixture", "host", "combine"),
+    ListItem(42) ListItem(true) ListItem(7) ListItem(9007199254740993), i64)))
+  ListItem(# guestHostReplied(Process, hostResult(2, 145)))
+  ListItem(# guestReturn(Process, i64, 145))
+</instanceEvents>
+'''

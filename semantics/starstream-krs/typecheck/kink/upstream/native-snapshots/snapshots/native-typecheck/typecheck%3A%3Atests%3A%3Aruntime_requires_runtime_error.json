@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0038 (https://starstream.nightstream.dev/errors/E0038)\n\n  x `runtime` keyword not required to call normal function `pure_fn`\n   ,-[test.star:6:21]\n 5 | fn main() {\n 6 |     let x = runtime pure_fn();\n   :                     ^^^^^^^\n 7 | }\n   `----"
+  },
+  "end": "final"
+}

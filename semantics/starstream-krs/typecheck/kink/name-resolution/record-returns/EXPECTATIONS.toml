@@ -1,0 +1,16 @@
+[[pattern]]
+id = "helper-returns-record-to-caller"
+programs = ["cases/qualified-record-return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 29, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "tuple-return-keeps-typed-member-order"
+programs = ["cases/tuple-return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(tupleType(memberType(bool, memberType(u8, noMemberTypes))),
+  tupleValue(ListItem(true) ListItem(200)), .Map) </guestOutcome>
+'''

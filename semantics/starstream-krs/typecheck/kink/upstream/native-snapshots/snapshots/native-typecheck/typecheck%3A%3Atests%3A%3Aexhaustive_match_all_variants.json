@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => i64\n  T-ReturnTail: match r {\n    Result::Ok(value) => {\n        value\n    },\n    Result::Err(code) => {\n        0 - code\n    },\n} => i64\n    T-Match: {r: Result<i64, i64>, test: fn(r: Result<i64, i64>) -> i64} ⊢ match r {\n    Result::Ok(value) => {\n        value\n    },\n    Result::Err(code) => {\n        0 - code\n    },\n} ⇒ i64\n      T-Var: {r: Result<i64, i64>, test: fn(r: Result<i64, i64>) -> i64} ⊢ r ⇒ Result<i64, i64>\n      Unify-Enum: Result<i64, i64> ~ Result => {i64/t1, i64/t2}\n        Unify-Var: i64 ~ t1 => {i64/t1}\n        Unify-Var: i64 ~ t2 => {i64/t2}\n      T-Tail: value => i64\n        T-Var: {r: Result<i64, i64>, test: fn(r: Result<i64, i64>) -> i64, value: i64} ⊢ value ⇒ i64\n      Unify-Enum: Result<i64, i64> ~ Result => {}\n        Unify-Const: i64 ~ i64 => {}\n        Unify-Const: i64 ~ i64 => {}\n      T-Tail: 0 - code => i64\n        T-Bin-Sub: {code: i64, r: Result<i64, i64>, test: fn(r: Result<i64, i64>) -> i64} ⊢ 0 - code ⇒ i64\n          T-Int: {code: i64, r: Result<i64, i64>, test: fn(r: Result<i64, i64>) -> i64} ⊢ 0 ⇒ i64\n          T-Var: {code: i64, r: Result<i64, i64>, test: fn(r: Result<i64, i64>) -> i64} ⊢ code ⇒ i64\n          Unify-Var: i64 ~ i64 => {i64/t3}\n      Unify-Const: i64 ~ i64 => i64\n    Unify-Const: i64 ~ i64 => {}"
+  },
+  "end": "final"
+}

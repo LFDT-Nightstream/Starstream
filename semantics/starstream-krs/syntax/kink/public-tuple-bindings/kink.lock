@@ -1,0 +1,104 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "public-product"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cebc471baa632f3b0de96ed8c5fe27946a4e374a431af19a138ca9d9a6c86d2e"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "final-public-product"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2def0f87061b1a599f068e215fed7becec2c00089799e98bd899c92407d4c188"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "mutable-public-product"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b7b0c3e17a89ec3eb7c0fafd6e5c223f73a38d99e1d4db7858cfa42d2cff58d0"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "final-public-mutable-product"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c5fe4e7e75f6ea4e699c6526decf0038c98ce9b94a9d92c942adecec8ea0c4f"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "nested-public-product"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fe337e0ace0bc23f007fe55b25cb744ace29497eb0d8ef5331a9b9c875fa2f52"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "ordinary-tuple-binding"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6d58f273ac035ceb7dfc902504154d8004434a10930a30ac3abeac6a36b8d994"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast"
+program = "ordinary-mutable-tuple-binding"
+view = "tuple-binding-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c0769ab280b95f4b7da72a5ab1653564290cf40fdccdc00084b7837e3b47da36"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-ast"
+view = "tuple-binding-ast"
+required = true
+compared = 7
+agreeing = 7

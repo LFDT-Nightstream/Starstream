@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x path import `helper.star` must start with `./` or `../`",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "module:non-relative-path"
+  }
+}

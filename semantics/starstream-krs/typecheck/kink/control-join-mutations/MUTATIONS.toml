@@ -1,0 +1,74 @@
+[[mutation]]
+id = "if-value-ignores-else-type"
+misunderstanding = "The first branch alone determines a conditional expression's type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--conditional_join_types"
+find = "joinControlTypes ( YesType:TypeRef , NoType:TypeRef , Problem:CheckProblem"
+replace = "joinControlTypes ( YesType:TypeRef , YesType:TypeRef , Problem:CheckProblem"
+
+[[mutation]]
+id = "if-tail-ignores-else-type"
+misunderstanding = "The first branch alone determines the type of a tail conditional."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--branch_types"
+find = "joinControlTypes ( blockResult ( Yes:Plan ) , blockResult ( No:Plan )"
+replace = "joinControlTypes ( blockResult ( Yes:Plan ) , blockResult ( Yes:Plan )"
+
+[[mutation]]
+id = "match-ignores-later-arm-type"
+misunderstanding = "The first arm determines the match type without a check against later arms."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--collect_arm_result"
+find = "joinControlTypes ( First:TypeRef , blockResult ( Body:Plan )"
+replace = "joinControlTypes ( First:TypeRef , First:TypeRef"
+
+[[mutation]]
+id = "control-result-treats-exit-as-fallthrough"
+misunderstanding = "A branch that exits its function still has a fallthrough result to unify with the caller's expected type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--constrain_control_result_1"
+find = "requires diverges ( Block:Plan )"
+replace = "requires notBool diverges ( Block:Plan )"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--constrain_control_result_2"
+find = "requires notBool diverges ( Block:Plan )"
+replace = "requires diverges ( Block:Plan )"
+
+[[mutation]]
+id = "decimal-planner-inverts-sign-test"
+misunderstanding = "An unsigned decimal magnitude can be checked through the signed negation path."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--nonnegative_decimal"
+find = "Value:Int >=Int"
+replace = "Value:Int <Int"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--signed_decimal"
+find = "Value:Int <Int"
+replace = "Value:Int >=Int"
+
+[[mutation]]
+id = "interchange-scalar-wildcard-and-binding"
+misunderstanding = "An identifier pattern discards its scrutinee, and the wildcard introduces a binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--bind_subject"
+find = "requires notBool ("
+replace = "requires ("
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--wildcard_pattern"
+find = '''requires identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String'''
+replace = '''requires notBool (identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String)'''

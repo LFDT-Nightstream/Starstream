@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0021 (https://starstream.nightstream.dev/errors/E0021)\n\n  x cannot access fields on value of type `Utxo`\n   ,-[test.star:6:5]\n 5 | script fn example(handle: Utxo) {\n 6 |     handle.value();\n   :     ^^^^^^\n 7 | }\n   `----"
+  },
+  "end": "final"
+}

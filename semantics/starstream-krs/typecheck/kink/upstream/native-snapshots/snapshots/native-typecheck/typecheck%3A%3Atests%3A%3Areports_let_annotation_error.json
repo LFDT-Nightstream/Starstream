@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0003 (https://starstream.nightstream.dev/errors/E0003)\n\n  x cannot assign value of type `i64` to variable `wrong` of type `bool`\n   ,-[test.star:2:23]\n 1 | fn test() {\n 2 |     let wrong: bool = 1;\n   :         ^^|^^         |\n   :           |           `-- has an integer type\n   :           `-- has type `bool`\n 3 | }\n   `----"
+  },
+  "end": "final"
+}

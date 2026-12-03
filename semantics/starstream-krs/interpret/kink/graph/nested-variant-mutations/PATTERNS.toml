@@ -1,0 +1,7 @@
+[[pattern]]
+id = "later-yield-has-second-source-point"
+programs = ["generated/yield-sites.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents> _:List ListItem(# guestSuspend ( 0 , 2 , _:Capabilities )) _:List </instanceEvents>
+'''

@@ -1,0 +1,39 @@
+[[pattern]]
+id = "subtraction-uses-block-as-left-operand"
+programs = ["block-followed-by-subtraction"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ) -> _:TypeAnnotation {
+    LEFT:BracedBlock - RIGHT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "subtraction-uses-conditional-as-left-operand"
+programs = ["conditional-followed-by-subtraction"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+    LEFT:ConditionalExpr - RIGHT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "match-arms-and-following-statements"
+programs = ["match-and-block-statements"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+    _:BracedBlock
+    match _:SourceExpr { 0 => { 2 }, _ => { 3 }, }
+    _:BracedBlock ;
+    _:MatchExpr ;
+    6
+} </ast>
+'''
+
+[[pattern]]
+id = "empty-branch-bodies"
+programs = ["empty-conditional-branches"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) {
+    if (_:SourceExpr) {} else if (_:SourceExpr) {} else {}
+} </ast>
+'''

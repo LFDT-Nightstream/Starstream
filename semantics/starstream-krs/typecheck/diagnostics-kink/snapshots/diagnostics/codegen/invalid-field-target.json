@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x field access is only valid on structs, not Utxo(UtxoType { name: \"Holder\",\n  | id: NameId(5), public_methods: [TypedAbiMethodDecl { name: Identifier\n  | { name: \"value\", span: 59..64 }, id: NameId(4), ty: FunctionType { kind:\n  | Normal, name_span: 59..64, params: [], result: Int(I64), callee:\n  | Some(Named(NameId(4))) } }], possible_abis: [], always_abis: [] })\n   ,-[/fixture/main.star:8:15]\n 7 |     let h = Holder::create();\n 8 |     let f = h.value;\n   :               ^^|^^\n   :                 `-- field access is only valid on structs, not Utxo(UtxoType { name: \"Holder\", id: NameId(5), public_methods: [TypedAbiMethodDecl { name: Identifier { name: \"value\", span: 59..64 }, id: NameId(4), ty: FunctionType { kind: Normal, name_span: 59..64, params: [], result: Int(I64), callee: Some(Named(NameId(4))) } }], possible_abis: [], always_abis: [] })\n 9 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "codegen:entry:field access is only valid on structs, not Utxo(UtxoType { name: \"Holder\", id: NameId(5), public_methods: [TypedAbiMethodDecl { name: Identifier { name: \"value\", span: 59..64 }, id: NameId(4), ty: FunctionType { kind: Normal, name_span: 59..64, params: [], result: Int(I64), callee: Some(Named(NameId(4))) } }], possible_abis: [], always_abis: [] })"
+  }
+}

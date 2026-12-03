@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "accepted",
+    "rendered": "T-Fn: test => i64\n  T-ReturnTail: match b {\n    true => {\n        1\n    },\n    false => {\n        0\n    },\n} => i64\n    T-Match: {b: bool, test: fn(b: bool) -> i64} ⊢ match b {\n    true => {\n        1\n    },\n    false => {\n        0\n    },\n} ⇒ i64\n      T-Var: {b: bool, test: fn(b: bool) -> i64} ⊢ b ⇒ bool\n      Unify-Const: bool ~ bool => {}\n      T-Tail: 1 => i64\n        T-Int: {b: bool, test: fn(b: bool) -> i64} ⊢ 1 ⇒ i64\n      Unify-Const: bool ~ bool => {}\n      T-Tail: 0 => i64\n        T-Int: {b: bool, test: fn(b: bool) -> i64} ⊢ 0 ⇒ i64\n      Unify-Var: i64 ~ i64 => i64\n    Unify-Var: i64 ~ i64 => {i64/t3}"
+  },
+  "end": "final"
+}

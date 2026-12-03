@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0056 (https://starstream.nightstream.dev/errors/E0056)\n\n  x pattern expects a tuple with 3 elements but scrutinee has type `(i64, bool)`\n   ,-[test.star:2:11]\n 1 | fn test(pair: (i64, bool)) -> i64 {\n 2 |     match pair {\n   :           ^^^^^\n 3 |         (a, b, c) => {\n   :         ^^^^^|^^^^\n   :              `-- type mismatch\n 4 |             a\n   `----"
+  },
+  "end": "final"
+}

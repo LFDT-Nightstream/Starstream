@@ -1,0 +1,7 @@
+[provenance]
+found_by = "Authored control for same-instance ABI callback after a resource write"
+
+[inputs]
+PGM = { "$data-file" = "../generated/callback-write-return.json" }
+ENTRY = "callback-write-return.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

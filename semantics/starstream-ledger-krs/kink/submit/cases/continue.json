@@ -1,0 +1,21 @@
+{
+  "Submit": {
+    "digest": {"$hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    "inputs": [{"Genesis": {"index": 0}}],
+    "outputs": [
+      {
+        "Snapshot": {
+          "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+          "instance": "meter",
+          "methods": {"$set": []},
+          "storage": {"$hex": "2b"},
+          "modules": [],
+          "input": {"Continued": {"index": 0}}
+        }
+      }
+    ],
+    "events": [],
+    "nonces": {"$map":[[{"$hex":"2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12"},3]]},
+    "required_signers": []
+  }
+}

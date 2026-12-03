@@ -1,0 +1,32 @@
+{
+  "cells": {
+    "outcome": "resolved",
+    "modules": {
+      "a.star": {
+        "declares_contract": true,
+        "imports": [
+          "helper.star"
+        ]
+      },
+      "b.star": {
+        "declares_contract": true,
+        "imports": [
+          "helper.star"
+        ]
+      },
+      "helper.star": {
+        "declares_contract": false,
+        "imports": []
+      }
+    },
+    "entries": [
+      "a.star",
+      "b.star"
+    ],
+    "reachable_from_entry": [
+      "a.star",
+      "helper.star"
+    ]
+  },
+  "end": "final"
+}

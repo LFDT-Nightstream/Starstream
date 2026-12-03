@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0040 (https://starstream.nightstream.dev/errors/E0040)\n\n  x `raise` keyword used instead of `emit` required to call `event Hello`\n   ,-[/fixture/main.star:2:23]\n 1 | abi Events { event Hello(); }\n 2 | script fn f() { raise Hello(); }\n   :                       ^^^^^\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0040"
+  }
+}

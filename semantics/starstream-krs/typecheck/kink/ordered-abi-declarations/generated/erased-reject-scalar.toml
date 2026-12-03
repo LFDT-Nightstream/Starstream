@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "erased-reject-scalar.json" }
+
+[provenance]
+found_by = "erased-reject-scalar.star"
+reason = "Check the ordered nominal declaration and the typed member lookup that depends on it."

@@ -1,0 +1,4 @@
+[[pattern]]
+id = "compact-subtract-negated-interior"
+programs = ["compact-subtract-negated-magnitude-fz-de265ef4"]
+pattern = "<ast> script fn NAME:SourceIdentifier ( ) -> _:TypeAnnotation { 3 - - 1 } </ast>"

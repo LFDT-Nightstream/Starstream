@@ -1,0 +1,116 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "typecheck::tests::disclose_private_value_does_not_warn"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/checked-facts/cases/disclose_private_value_does_not_warn.star" }, entry_path = "disclose_private_value_does_not_warn.star" }
+
+[[program]]
+id = "disclosed-product-source"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/disclosed-product-source.star" }, entry_path = "disclosed-product-source.star" }
+
+[[program]]
+id = "disclosed-scalar-operand"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/disclosed-scalar-operand.star" }, entry_path = "disclosed-scalar-operand.star" }
+
+[[program]]
+id = "final-public-mutable-product"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/final-public-mutable-product.star" }, entry_path = "final-public-mutable-product.star" }
+
+[[program]]
+id = "final-public-product"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/final-public-product.star" }, entry_path = "final-public-product.star" }
+
+[[program]]
+id = "mutable-private-write"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/mutable-private-write.star" }, entry_path = "mutable-private-write.star" }
+
+[[program]]
+id = "mutable-public-product"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/mutable-public-product.star" }, entry_path = "mutable-public-product.star" }
+
+[[program]]
+id = "nested-public-product"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/nested-public-product.star" }, entry_path = "nested-public-product.star" }
+
+[[program]]
+id = "ordinary-mutable-tuple-binding"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/ordinary-mutable-tuple-binding.star" }, entry_path = "ordinary-mutable-tuple-binding.star" }
+
+[[program]]
+id = "ordinary-tuple-binding"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/ordinary-tuple-binding.star" }, entry_path = "ordinary-tuple-binding.star" }
+
+[[program]]
+id = "private-product-source"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/private-product-source.star" }, entry_path = "private-product-source.star" }
+
+[[program]]
+id = "private-scalar-operand"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/private-scalar-operand.star" }, entry_path = "private-scalar-operand.star" }
+
+[[program]]
+id = "private-unused-product-element"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/private-unused-product-element.star" }, entry_path = "private-unused-product-element.star" }
+
+[[program]]
+id = "public-product"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/public-product.star" }, entry_path = "public-product.star" }
+
+[[program]]
+id = "public-scalar-operators"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/public-scalar-operators.star" }, entry_path = "public-scalar-operators.star" }
+
+[[program]]
+id = "public-shadow"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/diagnostics/public-disclosure-order/formal-parameters/tuple-bindings/fixtures/public-shadow.star" }, entry_path = "public-shadow.star" }
+
+[[program]]
+id = "typecheck::tests::required_storage_disclose_does_not_warn"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/checked-facts/cases/required_storage_disclose_does_not_warn.star" }, entry_path = "required_storage_disclose_does_not_warn.star" }
+
+[[projection]]
+name = "formal-tuple-disclosure"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-formal-tuple-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "formal-tuple-disclosure", required = false }]
+
+[[implementation]]
+name = "native-formal-tuple-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "formal-tuple-disclosure", required = false }]
+
+[[check]]
+name = "scalar-tuples-and-formal-disclosure"
+projection = "formal-tuple-disclosure"
+subjects = ["krs-formal-tuple-checker", "native-formal-tuple-checker"]

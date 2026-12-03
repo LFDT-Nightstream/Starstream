@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0025 (https://starstream.nightstream.dev/errors/E0025)\n\n  x pattern references enum `Second` but scrutinee has type `First`\n    ,-[/fixture/main.star:10:11]\n  9 | fn test(value: First) {\n 10 |     match value {\n    :           ^^^^^^\n 11 |         Second::Beta => {\n    :                 ^^|^\n    :                   `-- enum variant mismatch\n 12 |             ()\n    `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0025"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "name": "height",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Call": {
+              "arguments": [],
+              "result": "I64",
+              "slot": 0,
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Local": {
+                      "slot": 0,
+                      "ty": "I64"
+                    }
+                  }
+                }
+              },
+              "callee": {
+                "Host": {
+                  "function": {
+                    "Wit": {
+                      "namespace": "starstream",
+                      "package": "std",
+                      "interface": "cardano",
+                      "name": "block-height"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

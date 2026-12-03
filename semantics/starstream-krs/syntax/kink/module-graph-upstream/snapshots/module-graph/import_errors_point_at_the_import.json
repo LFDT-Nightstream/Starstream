@@ -1,0 +1,18 @@
+{
+  "cells": {
+    "outcome": "rejected",
+    "diagnostics": [
+      {
+        "kind": "read",
+        "path": "missing.star",
+        "importer": 0
+      },
+      {
+        "kind": "non-relative",
+        "path": "lib.star",
+        "importer": 0
+      }
+    ]
+  },
+  "end": "final"
+}

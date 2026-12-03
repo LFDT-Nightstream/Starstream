@@ -1,0 +1,115 @@
+[[pattern]]
+id = "addition-resolves-the-two-parameter-slots"
+programs = ["starstream-to-wasm/tests/inputs/add.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("add",
+    ListItem(# typedParameter("x", 0, i64)) ListItem(# typedParameter("y", 1, i64)),
+    i64, # typedTail(# typedBinary(# typedAdd, i64, # typedArgument(0, i64), # typedArgument(1, i64))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "conditional-keeps-both-branches-and-else-if"
+programs = ["starstream-to-wasm/tests/inputs/if_expression.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("main", .List, i64,
+    # typedIf(# typedBoolean(false), # typedTail(# typedInteger(1, i64)),
+      # typedIf(# typedBoolean(true), # typedTail(# typedInteger(2, i64)), # typedTail(# typedInteger(3, i64)))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "overflowing-addition-retains-the-operation-and-exact-literals"
+programs = ["semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("overflow_test", .List, i64,
+    # typedTail(# typedBinary(# typedAdd, i64, # typedInteger(9223372036854775807, i64), # typedInteger(1, i64))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "unsigned-addition-retains-its-64-bit-width"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("add",
+    ListItem(# typedParameter("x", 0, u64)) ListItem(# typedParameter("y", 1, u64)),
+    u64, # typedTail(# typedBinary(# typedAdd, u64, # typedArgument(0, u64), # typedArgument(1, u64)))))
+  _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "signed-negation-retains-its-operand-and-width"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(Other:List
+    ListItem(# typedScript("neg", ListItem(# typedParameter("x", 0, i64)),
+      i64, # typedTail(# typedNegate(i64, # typedArgument(0, i64))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "signed-literal-retains-the-exact-minimum"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-min-i64.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("min", .List, i64,
+    # typedTail(# typedInteger(-9223372036854775808, i64)))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "local-inference-and-assignment-resolve-to-the-same-slot"
+programs = ["semantics/starstream-krs/kink/programs/scalar-locals.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("narrow",
+    ListItem(# typedParameter("input", 0, u8)), u8,
+    # checkedLet("initial", 0, u8, false, # typedInteger(250, u8),
+      # checkedLet("value", 1, u8, true, # checkedLocal(0, u8),
+        # checkedAssign(1, # typedBinary(# typedAdd, u8, # checkedLocal(1, u8), # typedArgument(0, u8)),
+          # typedTail(# checkedLocal(1, u8)))))))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "discarded-arithmetic-is-preserved-in-the-checked-body"
+programs = ["semantics/starstream-krs/kink/parameterized/integer-discarded.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("add",
+    ListItem(# typedParameter("x", 0, i64)) ListItem(# typedParameter("y", 1, i64)), i64,
+    # checkedDiscard(# typedBinary(# typedAdd, i64, # typedArgument(0, i64), # typedArgument(1, i64)),
+      # typedTail(# typedInteger(0, i64)))))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "unit-branch-discards-the-expression-and-returns-unit"
+programs = ["starstream-to-wasm/tests/inputs/if_elseif_else.star"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("main", .List, # checkedUnitType,
+    # typedIf(# typedBoolean(false), # checkedDiscard(# typedInteger(1, i64), # typedTail(# checkedUnit)),
+      # typedIf(# typedBoolean(true), # checkedDiscard(# typedInteger(2, i64), # typedTail(# checkedUnit)),
+        # checkedDiscard(# typedInteger(3, i64), # typedTail(# checkedUnit)))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "return-ends-the-executable-body"
+programs = ["native-defect-return-unreachable-tail"]
+pattern = '''
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("skip_remainder",
+    ListItem(# typedParameter("x", 0, i64)), i64,
+    # typedReturn(# typedBinary(# typedAdd, i64, # typedArgument(0, i64), # typedInteger(1, i64))))))
+</typedProgram>
+'''

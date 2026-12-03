@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "rpc_get_utxo_wit/checked-methods"
+text = "compile"
+inputs = { source = { "$file" = "rpc_get_utxo_wit.star" }, entry_path = "rpc_get_utxo_wit.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "publish_unsupported_utxo_method/checked-methods"
+text = "compile"
+inputs = { source = { "$file" = "publish_unsupported_utxo_method.star" }, entry_path = "publish_unsupported_utxo_method.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[projection]]
+name = "checked-public-method-signatures"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "checked-utxo-signatures"
+command = ["bun", "observe.ts", "checked"]
+time_ms = 120000
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-public-method-signatures", required = false }]
+
+[[implementation]]
+name = "pinned-native-component-utxo-signatures"
+command = ["bun", "observe.ts", "pinned-component"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-public-method-signatures", required = false }]
+
+[[check]]
+name = "checked-public-method-signatures-agree-with-native-component"
+projection = "checked-public-method-signatures"
+subjects = ["checked-utxo-signatures", "pinned-native-component-utxo-signatures"]
+required = true

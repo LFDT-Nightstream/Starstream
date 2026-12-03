@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "shared/root"
+file = "semantics/starstream-krs/integration/kink/handoffs/fixtures/root.star"
+
+[[program]]
+id = "shared/callee"
+file = "semantics/starstream-krs/integration/kink/handoffs/fixtures/callee.star"
+
+[[program]]
+id = "shared/helper"
+file = "semantics/starstream-krs/integration/kink/handoffs/fixtures/helper.star"
+
+[[program]]
+id = "shared/incompatible-argument"
+file = "semantics/starstream-krs/integration/kink/handoffs/rejected/root.star"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "native-starstream-parser"
+command = ["../../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

@@ -1,0 +1,37 @@
+{
+  "Assemble": {
+    "inputs": [
+      {
+        "Hydrated": {
+          "reference": {
+            "Genesis": {
+              "index": 0
+            }
+          },
+          "handle": 12,
+          "snapshot": {
+            "$data-file": "input-a.json"
+          }
+        }
+      },
+      {
+        "Hydrated": {
+          "reference": {
+            "Genesis": {
+              "index": 1
+            }
+          },
+          "handle": 5,
+          "snapshot": {
+            "$data-file": "input-b.json"
+          }
+        }
+      }
+    ],
+    "outcome": {
+      "Trapped": {
+        "kind": "unreachable"
+      }
+    }
+  }
+}

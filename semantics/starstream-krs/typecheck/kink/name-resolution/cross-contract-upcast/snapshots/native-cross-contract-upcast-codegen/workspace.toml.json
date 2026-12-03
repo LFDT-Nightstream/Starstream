@@ -1,0 +1,4 @@
+{
+  "answer": "rejected",
+  "message": "codegen:entry:no upcast function found for type Holder\n  x no upcast function found for type Holder\n   ,-[/fixture/main.star:8:13]\n 7 | fn coerce_holder(holder: Provider::Holder) {\n 8 |     consume(holder);\n   :             ^^^|^^\n   :                `-- no upcast function found for type Holder\n 9 | }\n   `----"
+}

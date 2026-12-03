@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found 'p' expected '/', event, effect, fn, or '}'\n         ,-[/fixture/main.star:1:13]\n       1 | abi Extra { pub fn value(); }\n         :             |\n         :             `-- found 'p'\n       2 |\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

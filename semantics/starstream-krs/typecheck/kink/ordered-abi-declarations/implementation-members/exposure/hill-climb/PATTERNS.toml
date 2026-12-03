@@ -1,0 +1,18 @@
+[[pattern]]
+id = "imported-exposure-has-checked-artifact"
+programs = ["generated/imported-empty-marker.toml", "generated/ordered-same-spelling.toml", "generated/two-aliases-same-declaration.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<reason> "" </reason>
+<moduleDiagnostics> .List </moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "unimplemented-other-owner-has-no-artifact"
+programs = ["generated/known-unimplemented-other-owner.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unavailable-yield-abi" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("main.star", "unavailable-yield-abi")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+'''

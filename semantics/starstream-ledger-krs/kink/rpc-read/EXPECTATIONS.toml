@@ -1,0 +1,55 @@
+[[pattern]]
+id = "the-original-output-resolves-to-its-exact-public-interface"
+programs = ["cases/rpc_get_utxo_wit.toml"]
+pattern = '''
+<k> .K </k>
+<result>
+  # resolvedRpcInterface(# rpcUtxoInterface("counter",
+    ListItem(# rpcFreestanding("get", .List, rpcValue(componentSigned(64))))
+    ListItem(# rpcFreestanding("set",
+      ListItem(rpcArgument("index", componentOption(componentSigned(64))))
+      ListItem(rpcArgument("transaction", componentResult(
+        rpcValue(componentTuple(ListItem(componentSigned(64)) ListItem(componentBoolean))),
+        rpcValue(componentUnsigned(8))))),
+      noRpcValue))))
+</result>
+'''
+
+[[pattern]]
+id = "an-absent-output-stops-before-interface-lookup"
+programs = ["cases/missing-output.toml"]
+pattern = '''
+<k> .K </k>
+<result> # ledgerReadRejected("utxo-not-found") </result>
+'''
+
+[[pattern]]
+id = "the-snapshot-contract-must-be-published"
+programs = ["cases/missing-contract.toml"]
+pattern = '''
+<k> .K </k>
+<result> # ledgerReadRejected("contract-not-found") </result>
+'''
+
+[[pattern]]
+id = "the-published-contract-must-export-the-snapshot-instance"
+programs = ["cases/missing-instance.toml"]
+pattern = '''
+<k> .K </k>
+<result> # missingRpcInterface("absent") </result>
+'''
+
+[[pattern]]
+id = "spent-output-is-refused-even-with-its-published-transaction"
+programs = ["cases/spent-output.toml"]
+pattern = '''
+<k> .K </k>
+<live> .Map </live>
+<transactions>
+  Original:Bytes |-> transactionContents(.List,
+    ListItem(snapshot(_:Bytes, "counter", .Set, _:Bytes, .List, newCoroutine)), .List, _:Map, .Set)
+  Spend:Bytes |-> transactionContents(ListItem(transactionOutput(Original, 0)),
+    .List, .List, _:Map, .Set)
+</transactions>
+<result> # ledgerReadRejected("utxo-not-found") </result>
+'''

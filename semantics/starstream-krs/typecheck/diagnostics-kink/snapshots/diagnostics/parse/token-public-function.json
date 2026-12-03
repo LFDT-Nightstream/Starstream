@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found 'p' expected storage, mint, burn, fn, impl, or '}'\n         ,-[/fixture/main.star:1:13]\n       1 | token Foo { pub fn value() {} }\n         :             ^|^\n         :              `-- found 'p'\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-token"
+  }
+}

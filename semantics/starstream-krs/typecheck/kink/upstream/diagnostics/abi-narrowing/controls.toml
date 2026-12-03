@@ -1,0 +1,84 @@
+# Additional lexical binding and invocation controls.
+[[program]]
+id = "abi-narrowing/invalid-receiver-before-unknown-abi"
+text = "fn test(x: i64) { if x is Missing {} }\n"
+
+[[program]]
+id = "abi-narrowing/inferred-receiver-before-unknown-abi"
+text = "fn test() { let x = true; if x is Missing {} }\n"
+
+[[program]]
+id = "abi-narrowing/separate_arms"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); } if x is A { x.foo(); } }\n"
+
+[[program]]
+id = "abi-narrowing/distinct_bindings"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { if y is A { x.foo(); y.foo(); } } }\n"
+
+[[program]]
+id = "abi-narrowing/exclusive_branches"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { if (flag) { x.foo(); } else { x.foo(); } } }\n"
+
+[[program]]
+id = "abi-narrowing/shadowed"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); if (flag) { let x = y; if x is A { x.foo(); } } } }\n"
+
+[[program]]
+id = "abi-narrowing/nested_original"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); if (flag) { let z = y; if z is A { x.foo(); } } } }\n"
+
+[[program]]
+id = "abi-narrowing/missing_second_method"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.missing(); } }\n"
+
+[[program]]
+id = "abi-narrowing/nested_arguments"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.bar(x.foo()); } }\n"
+
+[[program]]
+id = "abi-narrowing/while_body"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { while (flag) { x.foo(); } } }\n"
+
+[[program]]
+id = "abi-narrowing/grouped"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); (x).foo(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-missing-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.bar(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-extra-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.foo(1); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-invalid-argument-type"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.bar(false); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-unbound-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); x.bar(missing); } }\n"
+
+[[program]]
+id = "abi-narrowing/first-missing-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.bar(); x.foo(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-grouped-missing-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); (x).bar(); } }\n"
+
+[[program]]
+id = "abi-narrowing/second-grouped-extra-argument"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.foo(); (x).foo(1); } }\n"
+
+[[program]]
+id = "abi-narrowing/nested-empty-argument-method-use"
+text = "abi A { fn foo() -> i64; fn bar(x: i64); }\nfn test(x: Utxo, y: Utxo, flag: bool) { if x is A { x.bar(x.bar()); } }\n"
+
+[[program]]
+id = "abi-narrowing/ordinary-nullary-wrong-arity"
+text = "fn f(value: i64) {} fn test() { f(); }\n"
+
+[[program]]
+id = "abi-narrowing/ordinary-nullary-accepts"
+text = "fn f() {} fn test() { f(); }\n"

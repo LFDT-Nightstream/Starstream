@@ -1,0 +1,276 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "name": "eval_math",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "Add",
+                  "ty": "I64",
+                  "left": {
+                    "Integer": {
+                      "value": 17,
+                      "ty": "I64"
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "value": 33,
+                      "ty": "I64"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "eval_locals_unit",
+          "parameters": [],
+          "result": "Unit",
+          "body": {
+            "Let": {
+              "name": "bar",
+              "slot": 0,
+              "ty": "I64",
+              "mutable": true,
+              "value": {
+                "Integer": {
+                  "value": 0,
+                  "ty": "I64"
+                }
+              },
+              "next": {
+                "Let": {
+                  "name": "foo",
+                  "slot": 1,
+                  "ty": "I64",
+                  "mutable": true,
+                  "value": {
+                    "Integer": {
+                      "value": 6,
+                      "ty": "I64"
+                    }
+                  },
+                  "next": {
+                    "Assign": {
+                      "slot": 1,
+                      "value": {
+                        "Binary": {
+                          "op": "Multiply",
+                          "ty": "I64",
+                          "left": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "I64"
+                            }
+                          },
+                          "right": {
+                            "Integer": {
+                              "value": 3,
+                              "ty": "I64"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "Assign": {
+                          "slot": 0,
+                          "value": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "I64"
+                            }
+                          },
+                          "next": {
+                            "Tail": {
+                              "value": "Unit"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "eval_locals_value",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Let": {
+              "name": "bar",
+              "slot": 0,
+              "ty": "I64",
+              "mutable": true,
+              "value": {
+                "Integer": {
+                  "value": 0,
+                  "ty": "I64"
+                }
+              },
+              "next": {
+                "Let": {
+                  "name": "foo",
+                  "slot": 1,
+                  "ty": "I64",
+                  "mutable": true,
+                  "value": {
+                    "Integer": {
+                      "value": 6,
+                      "ty": "I64"
+                    }
+                  },
+                  "next": {
+                    "Assign": {
+                      "slot": 1,
+                      "value": {
+                        "Binary": {
+                          "op": "Multiply",
+                          "ty": "I64",
+                          "left": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "I64"
+                            }
+                          },
+                          "right": {
+                            "Integer": {
+                              "value": 3,
+                              "ty": "I64"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "Assign": {
+                          "slot": 0,
+                          "value": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "I64"
+                            }
+                          },
+                          "next": {
+                            "Tail": {
+                              "value": {
+                                "Local": {
+                                  "slot": 0,
+                                  "ty": "I64"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "divide",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "lhs",
+                "slot": 0,
+                "ty": "I64"
+              }
+            },
+            {
+              "Parameter": {
+                "name": "rhs",
+                "slot": 1,
+                "ty": "I64"
+              }
+            }
+          ],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "Divide",
+                  "ty": "I64",
+                  "left": {
+                    "Argument": {
+                      "slot": 0,
+                      "ty": "I64"
+                    }
+                  },
+                  "right": {
+                    "Argument": {
+                      "slot": 1,
+                      "ty": "I64"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "remainder",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "lhs",
+                "slot": 0,
+                "ty": "I64"
+              }
+            },
+            {
+              "Parameter": {
+                "name": "rhs",
+                "slot": 1,
+                "ty": "I64"
+              }
+            }
+          ],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "Remainder",
+                  "ty": "I64",
+                  "left": {
+                    "Argument": {
+                      "slot": 0,
+                      "ty": "I64"
+                    }
+                  },
+                  "right": {
+                    "Argument": {
+                      "slot": 1,
+                      "ty": "I64"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

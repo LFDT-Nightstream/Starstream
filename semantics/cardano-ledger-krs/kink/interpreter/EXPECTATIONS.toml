@@ -1,0 +1,61 @@
+[[pattern]]
+id = "aliased-block-height-preserves-precision"
+programs = ["generated/read-height.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("script:height_value:i64:9007199254740993")
+</observations>
+'''
+
+[[pattern]]
+id = "block-height-preserves-i64-minimum"
+programs = ["generated/read-height-minimum.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("script:height_value:i64:-9223372036854775808")
+</observations>
+'''
+
+[[pattern]]
+id = "ordered-height-and-slot-preserve-i64-maximum"
+programs = ["generated/read-height-then-slot.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("host:starstream:std/cardano:current-slot")
+  ListItem("script:context:i64:9223372036854775807")
+</observations>
+'''
+
+[[pattern]]
+id = "ordered-height-and-slot-preserve-i64-minimum"
+programs = ["generated/read-height-then-slot-minimum.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("host:starstream:std/cardano:current-slot")
+  ListItem("script:context:i64:-9223372036854775808")
+</observations>
+'''
+
+[[pattern]]
+id = "cardano-replies-stay-ordered-across-invocations"
+programs = ["generated/read-across-invocations.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("script:height_value:i64:31")
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("host:starstream:std/cardano:current-slot")
+  ListItem("script:context:i64:47")
+  ListItem("host:starstream:std/cardano:block-height")
+  ListItem("script:height_value:i64:9007199254740995")
+</observations>
+'''

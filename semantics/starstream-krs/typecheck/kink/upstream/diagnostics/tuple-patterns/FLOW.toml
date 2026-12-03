@@ -1,0 +1,43 @@
+# Generated from the pinned native checker sources and one negative control.
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::irrefutable_let_pattern"
+text = "fn swap(pair: (i64, bool)) -> (bool, i64) {\n    let (number, flag) = pair;\n    (flag, number)\n}\n"
+
+[[program]]
+id = "typecheck::tests::tuple_expression_and_annotation"
+text = "fn swap(pair: (i64, bool)) -> (bool, i64) {\n    match pair {\n        (a, b) => {\n            (b, a)\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::nested_tuple_pattern_binds_inner_types"
+text = "fn test(value: ((i64, bool), i64) ) -> i64 {\n    match value {\n        ((n, flag), m) => {\n            if (flag) {\n                n\n            } else {\n                m\n            }\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::tuple_pattern_arity_mismatch"
+text = "fn test(pair: (i64, bool)) -> i64 {\n    match pair {\n        (a, b, c) => {\n            a\n        },\n    }\n}\n"
+
+[[program]]
+id = "typecheck::tests::tuple_pattern_on_non_tuple"
+text = "fn test(value: i64) -> i64 {\n    match value {\n        (a, b) => {\n            a\n        },\n    }\n}\n"
+
+[[program]]
+id = "control/unit-pattern-on-boolean-member"
+text = """
+fn test(pair: (i64, bool)) -> i64 {
+    match pair {
+        (_, ()) => { 1 },
+    }
+}
+"""
+
+[[projection]]
+name = "tuple-pattern-diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "native-tuple-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "tuple-pattern-diagnostic-family", required = true }]

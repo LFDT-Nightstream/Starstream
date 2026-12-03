@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "  x parse error\n  `->   x found end of input expected fn\n         ,-[/fixture/main.star:1:16]\n       1 | utxo Foo { pub main fn new() {} }\n         :                ^^|^\n         :                  `-- found end of input\n         `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "parse:entry:unexpected-eof"
+  }
+}

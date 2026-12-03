@@ -1,0 +1,17 @@
+{
+  "cells": {
+    "aliases": [
+      1,
+      2
+    ],
+    "bindings": {
+      "Input": {
+        "owned_attach_rejected": true,
+        "owner": 0,
+        "token": 0,
+        "utxo": 0
+      }
+    }
+  },
+  "end": "final"
+}

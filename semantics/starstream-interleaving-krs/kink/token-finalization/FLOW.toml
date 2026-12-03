@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-getter" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "getter-transition"
+kind = "end"
+domain = { exclude = ["cases/test_token_getter_guard_*.toml"] }
+compare = ["result"]
+
+[[projection]]
+name = "getter-guard-transition"
+kind = "end"
+domain = ["cases/test_token_getter_guard_*.toml"]
+compare = ["result"]
+
+[[implementation]]
+name = "native-quint-getter"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "getter-transition", required = true }]
+
+[[implementation]]
+name = "native-quint-getter-guards"
+command = ["bun", "observe-native.ts", "--guards"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "getter-guard-transition", required = true }]

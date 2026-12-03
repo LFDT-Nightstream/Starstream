@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0001 (https://starstream.nightstream.dev/errors/E0001)\n\n  x unknown name `missing`\n   ,-[/fixture/main.star:2:5]\n 1 | fn test() {\n 2 |     missing;\n   :     ^^^^^^^\n 3 | }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0001"
+  }
+}

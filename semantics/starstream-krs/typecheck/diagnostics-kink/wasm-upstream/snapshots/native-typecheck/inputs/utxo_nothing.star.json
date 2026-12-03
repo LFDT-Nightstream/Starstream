@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "inference": "T-Utxo: MyUtxo =>",
+    "typed_ast": "TypedProgram {\n    definitions: [\n        Utxo(\n            TypedUtxoDef {\n                name: Identifier {\n                    name: \"MyUtxo\",\n                    span: 5..11,\n                },\n                parts: [],\n                ty: UtxoType {\n                    name: \"MyUtxo\",\n                    id: NameId(4),\n                    public_methods: [],\n                    possible_abis: [],\n                    always_abis: [],\n                },\n            },\n        ),\n    ],\n}"
+  },
+  "end": "final"
+}

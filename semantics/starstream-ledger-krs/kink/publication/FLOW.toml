@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-ledger-krs", definition = "publication" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[projection]]
+name = "publish-validated-component"
+kind = "end"
+compare = ["result", "contracts", "accounts", "blocks"]
+
+[[implementation]]
+name = "pinned-ledger-publication"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k", "publisher"]
+views = [{ projection = "publish-validated-component", required = true }]
+
+[[patterns]]
+files = "EXPECTATIONS.toml"

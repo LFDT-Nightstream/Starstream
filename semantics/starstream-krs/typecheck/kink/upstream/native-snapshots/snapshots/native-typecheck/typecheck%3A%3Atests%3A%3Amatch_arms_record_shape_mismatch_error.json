@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0008 (https://starstream.nightstream.dev/errors/E0008)\n\n  x expected type `A`, found `B`\n    ,-[test.star:13:20]\n 11 |     match c {\n 12 |         true => { a },\n    :                   ^|\n    :                    `-- expected `A` due to this\n 13 |         false => { b },\n    :                    ^|\n    :                     `-- has type `B`\n 14 |     }\n    `----"
+  },
+  "end": "final"
+}

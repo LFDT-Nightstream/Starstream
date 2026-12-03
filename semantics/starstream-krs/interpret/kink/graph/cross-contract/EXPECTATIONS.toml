@@ -1,0 +1,40 @@
+[[pattern]]
+id = "export-crosses-to-the-imported-coordinator"
+programs = ["generated/run-export.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 9, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # declared("main.star", # declCoordinator, "run"), .List))
+  ListItem(# guestCall(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestEnter(# coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestReturn(# coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReceive(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReturn(# coordinator(0, # declared("main.star", # declCoordinator, "run")), i64, 9))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "anonymous-test-crosses-to-the-imported-coordinator-via-a-local-script"
+programs = ["generated/anonymous-test.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # embeddedTest("main.star", 0)), # embeddedTest("main.star", 0), .List))
+  ListItem(# guestCall(# coordinator(0, # embeddedTest("main.star", 0)),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestEnter(# coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestReturn(# coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReceive(# coordinator(0, # embeddedTest("main.star", 0)),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReturn(# coordinator(0, # embeddedTest("main.star", 0)), unitType, unitValue))
+</instanceEvents>
+'''

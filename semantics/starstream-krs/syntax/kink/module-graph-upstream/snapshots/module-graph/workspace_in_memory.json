@@ -1,0 +1,25 @@
+{
+  "cells": {
+    "outcome": "resolved",
+    "modules": {
+      "lib/math.star": {
+        "declares_contract": false,
+        "imports": []
+      },
+      "main.star": {
+        "declares_contract": true,
+        "imports": [
+          "lib/math.star"
+        ]
+      }
+    },
+    "entries": [
+      "main.star"
+    ],
+    "reachable_from_entry": [
+      "lib/math.star",
+      "main.star"
+    ]
+  },
+  "end": "final"
+}

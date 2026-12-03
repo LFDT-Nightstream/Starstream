@@ -1,0 +1,26 @@
+[[pattern]]
+id = "failed-implementation-keeps-storage-local"
+programs = ["generated/storage-scope-after-failed-conformance.toml"]
+pattern = '''
+<k> .K </k>
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("storage-scope-after-failed-conformance.star", "abi-method-not-found"))
+  ListItem(# moduleBodyDiagnostic("storage-scope-after-failed-conformance.star", "unbound-name"))
+</moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+'''
+
+[[pattern]]
+id = "valid-implementation-keeps-storage-local"
+programs = ["generated/storage-scope-after-valid-conformance.toml"]
+pattern = '''
+<k> .K </k>
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("storage-scope-after-valid-conformance.star", "unbound-name"))
+</moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+'''

@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "original/refutable-named-binding"
+text = "fn unwrap(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result;\n    value\n}\n"
+
+[[program]]
+id = "control/anonymous-tuple"
+text = "fn pick(pair: (i64, bool)) -> i64 { let (value, flag) = pair; value }"
+
+[[program]]
+id = "control/terminal-named-binding"
+text = "enum Only { Value(i64) } fn pick(wrapped: Only) { let Only::Value(value) = wrapped; }"
+
+[[program]]
+id = "control/record-binding"
+text = "struct Item { value: i64 } fn pick(wrapped: Item) -> i64 { let Item { value } = wrapped; value }"
+
+[[program]]
+id = "original/named-binding-with-else"
+text = "fn unwrap_or_return(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result else { return 0; };\n    value\n}\n"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "native-starstream-ast"
+command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

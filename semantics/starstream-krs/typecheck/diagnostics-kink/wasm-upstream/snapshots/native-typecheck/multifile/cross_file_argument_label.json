@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0031 (https://starstream.nightstream.dev/errors/E0031)\n\n  x argument 1 has type `i64` but `bool` was expected\n   ,-[/fixture/main.star:6:16]\n 5 | script fn run() -> i64 {\n 6 |     takes_bool(5)\n   :                ^\n 7 | }\n   `----\n\nAdvice: \n  > parameter expects `bool`\n    ,-[/fixture/helpers/flags.star:13:21]\n 12 | \n 13 | fn takes_bool(flag: bool) -> i64 {\n    :                     ^^^^\n 14 |     if (flag) {\n    `----"
+  },
+  "end": "final"
+}

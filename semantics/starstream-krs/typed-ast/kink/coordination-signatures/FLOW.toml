@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "add"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/add.star" }, entry_path = "add.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "let_else"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/let_else.star" }, entry_path = "let_else.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "option_result"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/option_result.star" }, entry_path = "option_result.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "struct_param"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/struct_param.star" }, entry_path = "struct_param.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "utxo_types"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_types.star" }, entry_path = "utxo_types.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "if_abi"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_abi.star" }, entry_path = "if_abi.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "token_attach"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "token_attach.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "nested_handles"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/fixtures/nested_handles.star" }, entry_path = "nested_handles.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "utxo_result"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/fixtures/utxo_result.star" }, entry_path = "utxo_result.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "option_identity"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/option_identity.star" }, entry_path = "option_identity.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[program]]
+id = "result_identity"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/result_identity.star" }, entry_path = "result_identity.star", fixture_paths = [], fixture_sources = [], workspace = false }
+
+[[projection]]
+name = "script-value-classification"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-script-values"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "script-value-classification", required = false }]
+
+[[implementation]]
+name = "checked-script-values"
+command = ["bun", "observe.ts", "checked"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "script-value-classification", required = false }]
+
+[[check]]
+name = "checked-guest-boundary-agrees-with-runtime"
+projection = "script-value-classification"
+subjects = ["checked-script-values", "pinned-native-script-values"]
+required = true

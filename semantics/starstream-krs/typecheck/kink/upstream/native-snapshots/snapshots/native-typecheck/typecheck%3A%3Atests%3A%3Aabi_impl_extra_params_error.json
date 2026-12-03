@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0030 (https://starstream.nightstream.dev/errors/E0030)\n\n  x function expects 1 argument but 2 were provided\n   ,-[test.star:2:8]\n 1 | abi MyAbi {\n 2 |     fn transfer(amount: i64);\n   :        ^^^^|^^^\n   :            `-- declared with 1 parameter here\n 3 | }\n   `----\n    ,-[test.star:11:12]\n 10 |     impl MyAbi {\n 11 |         fn transfer(amount: i64, extra: i64) {}\n    :            ^^^^|^^^\n    :                `-- implemented with 2 parameters here\n 12 |     }\n    `----"
+  },
+  "end": "final"
+}

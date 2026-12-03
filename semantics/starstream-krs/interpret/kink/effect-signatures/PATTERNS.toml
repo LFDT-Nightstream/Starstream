@@ -1,0 +1,48 @@
+[[pattern]]
+id = "imported-wit-handler-scope"
+programs = ["generated/imported-effect-handler.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestOpenEffectScope(P:Receiver, ListItem(# effectOfWit("starstream", "effects", "std", "token-released"))))
+  ListItem(# guestCloseEffectScope(P:Receiver))
+  _:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "unhandled-option-effect"
+programs = ["generated/option-effect-return.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestRaiseEffect(P:Receiver, # effectOfAbi("events", "probe"), .List))
+  ListItem(# guestTrap(P:Receiver, "unhandled-effect"))
+  _:List
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "handled-option-payload-resumes-guest"
+programs = ["generated/handled-option-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestReturnEffect(_:Receiver, # effectOfAbi("effects", "probe"),
+    (# enumShape(
+      # optionRepresentation,
+      ListItem(# enumVariant("None", # unitVariantPayload))
+      ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+    ) #as T:ValueType), variantValue(1, ListItem(42))))
+  ListItem(# guestResumeEffect(_:Receiver, # effectOfAbi("effects", "probe"), T:ValueType, variantValue(1, ListItem(42))))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("handled-option-result.star", "Effects", "Read"), ListItem(42)))
+</applicationEvents>
+'''

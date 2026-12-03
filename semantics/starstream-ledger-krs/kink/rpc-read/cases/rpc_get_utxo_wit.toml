@@ -1,0 +1,9 @@
+[inputs]
+PGM = { GetRpcInterface = { reference = { Transaction = { digest = { "$hex" = "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75" }, index = 0 } } } }
+TRANSACTIONS = { "$data-file" = "rpc_get_utxo_wit.json" }
+LIVE = { "$data-file" = "rpc_get_utxo_wit.live.json" }
+CONTRACTS = { "$data-file" = "published-component.json" }
+
+[provenance]
+found_by = "starstream-ledger/tests/ledger.rs::rpc_get_utxo_wit"
+reason = "The original native transaction and KRS submission live output"

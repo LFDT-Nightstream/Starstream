@@ -1,0 +1,124 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "option/all-variants"
+view = "acceptance"
+required = true
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "218d4a52d8fa2ef13c4bd6280d0bafe97822057866c32cc19ce524252a41287d"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "option/wildcard"
+view = "acceptance"
+required = true
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "2c4e54cf339afb9c6a11d2b74a1f68a7aa3c9671df17ba7ec38cabaaac148ff9"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "option/missing-some"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a0547d5dedd60e14e9aa973bd442215360e176854cc2a12fc1db7194023038db"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "option/redundant-none"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "762fc02af5bf0529c09fcd2323201160c438d61b5cb0c9a9a4e067672eb948bc"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "builtins/block-height"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c0666a0840551ab6aa467afbde938c7f111b04e95a0c7c042b922f5bdea2139"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "builtins/block-height-argument"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7d920f8a79f82f6818a051e19802c9e60c7164c58841322b8602bc63900b5c9b"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "builtins/block-height-without-runtime"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6039c6c5bd1b73f990f97ff2183797d23240882aad6ce8a2c4716ccb74e28c45"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "builtins/standard-package"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "definition"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "builtins/nonexistent-package"
+view = "acceptance"
+required = true
+verdict = "not-compared"
+reason = "definition"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-typechecker"
+view = "acceptance"
+required = true
+compared = 7
+agreeing = 5

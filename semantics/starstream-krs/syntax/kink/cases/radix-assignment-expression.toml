@@ -1,0 +1,23 @@
+[inputs.PGM]
+"$text-file" = "../../../kink/parameterized/radix-signed-binding.star"
+
+[expect]
+halt = "stuck"
+class = "finished"
+
+[expect.cells.k]
+"$seq" = []
+
+[expect.cells.ast.ScriptWithoutParameters]
+name = { "$token" = { "sort" = "MainKeyword", "text" = "main" } }
+ty = "I64"
+
+[expect.cells.ast.ScriptWithoutParameters.body.LetMutableTyped]
+name = { "$token" = { "sort" = "Id", "text" = "value" } }
+ty = "I64"
+value = { "$token" = { sort = "RadixInteger", text = "-0x88" } }
+
+[expect.cells.ast.ScriptWithoutParameters.body.LetMutableTyped.next.Assignment]
+name = { "$token" = { "sort" = "Id", "text" = "value" } }
+value.Add = { lhs = { "$token" = { sort = "Id", text = "value" } }, rhs = { "$token" = { sort = "RadixInteger", text = "0b10" } } }
+next.Add = { lhs = { "$token" = { sort = "Id", text = "value" } }, rhs = { "$token" = { sort = "RadixInteger", text = "0o17" } } }

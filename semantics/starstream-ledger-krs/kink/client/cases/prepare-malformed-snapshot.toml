@@ -1,0 +1,13 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Genesis = { index = 0 } }, contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "meter" } }] } }
+GENESIS = [{ Snapshot = { contract = { "$hex" = "0102" }, instance = "meter", methods = [], storage = { "$hex" = "00" }, modules = [], input = "New" } }]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-contract-digest"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction-output"
+reason = "A snapshot from the ledger must carry a fixed-width contract identity before guest hydration."

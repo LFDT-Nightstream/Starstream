@@ -1,0 +1,40 @@
+{
+  "$map": [
+    [
+      {"Genesis": {"index": 0}},
+      {
+        "Unspent": {
+          "coroutine": {"Genesis": {"index": 0}},
+          "output": {
+            "Snapshot": {
+              "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+              "instance": "first",
+              "methods": {"$set": []},
+              "storage": {"$hex": "10"},
+              "modules": [],
+              "input": "New"
+            }
+          }
+        }
+      }
+    ],
+    [
+      {"Genesis": {"index": 1}},
+      {
+        "Unspent": {
+          "coroutine": {"Genesis": {"index": 1}},
+          "output": {
+            "Snapshot": {
+              "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+              "instance": "second",
+              "methods": {"$set": []},
+              "storage": {"$hex": "20"},
+              "modules": [],
+              "input": "New"
+            }
+          }
+        }
+      }
+    ]
+  ]
+}

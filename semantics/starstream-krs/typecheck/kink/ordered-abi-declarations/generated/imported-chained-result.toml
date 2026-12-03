@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "imported-chained-result.json" }
+
+[provenance]
+found_by = "transitive/imported-chained-result.star"
+reason = "Check the ordered nominal declaration and the typed member lookup that depends on it."

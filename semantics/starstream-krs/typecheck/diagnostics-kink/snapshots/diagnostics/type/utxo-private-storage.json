@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0045 (https://starstream.nightstream.dev/errors/E0045)\n\n  x public binding `count` requires a public RHS; wrap private values with\n  | `disclose(...)`\n   ,-[/fixture/main.star:7:17]\n 6 |     main fn new(value: i64) {\n 7 |         count = value;\n   :                 ^^^^^\n 8 |     }\n   `----\n  help: `value` is a private parameter; declare it as `pub value: ...` in the\n        function signature if callers should provide a public value here.",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0045"
+  }
+}

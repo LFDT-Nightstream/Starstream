@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0008 (https://starstream.nightstream.dev/errors/E0008)\n\n  x expected type `()`, found `u8`\n   ,-[/fixture/main.star:2:20]\n 1 |     script fn run(value: u8, increment: bool) -> u8 {\n 2 | ,->     if (increment) {\n 3 | |           return value + 1;\n 4 | |->     } else {\n   : `---- has type `()`\n 5 | ,->         value\n 6 | |->     }\n   : `---- has type `u8`\n 7 |     }\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0008"
+  }
+}

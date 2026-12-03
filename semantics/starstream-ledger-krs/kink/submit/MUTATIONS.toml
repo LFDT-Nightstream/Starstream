@@ -1,0 +1,24 @@
+[[mutation]]
+id = "allow-reused-signer-nonce"
+misunderstanding = "A signer nonce equal to its last accepted nonce is fresh."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--nonce--check_fresh_nonce_1"
+find = " <=Int "
+replace = " <Int "
+
+[[mutation.edit]]
+rule = "starstream_ledger--nonce--check_fresh_nonce_2"
+find = " <=Int "
+replace = " <Int "
+
+[[mutation]]
+id = "allow-duplicate-output-continuation"
+misunderstanding = "More than one output may continue the same consumed input."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--duplicate_input"
+find = ", _:List , _:Int , Seen:Set ) => false"
+replace = ", Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set )"

@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0015 (https://starstream.nightstream.dev/errors/E0015)\n\n  x variant `Ping` appears multiple times in enum `Message`\n   ,-[test.star:3:5]\n 1 | enum Message {\n 2 |     Ping,\n   :     ^^|^\n   :       `-- first defined here\n 3 |     Ping,\n   :     ^^|^\n   :       `-- duplicate\n 4 | }\n   `----"
+  },
+  "end": "final"
+}

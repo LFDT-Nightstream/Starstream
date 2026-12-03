@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0012 (https://starstream.nightstream.dev/errors/E0012)\n\n  x type `Option` is already defined in this module\n   ,-[test.star:1:6]\n 1 | enum Option {\n   : ^    ^^^^^^\n   : `-- previously defined here\n 2 |     A,\n   `----"
+  },
+  "end": "final"
+}

@@ -1,0 +1,16 @@
+[inputs]
+PGM = { Submit = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, inputs = [], outputs = [], events = [], nonces = { "$map" = [[{ "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, 1]] }, required_signers = [] } }
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+
+[expect]
+compare = ["outcome","reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "nonce-unsigned"
+
+[provenance]
+found_by = "starstream-ledger/src/server/http/mod.rs::handle_transaction_post"
+reason = "A nonce entry cannot change the account state of a key outside the verified signer list."

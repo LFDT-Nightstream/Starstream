@@ -1,0 +1,49 @@
+[[mutation]]
+id = "utxo-nonempty-storage-keyword-changes"
+misunderstanding = "A nonempty UTXO storage section starts with state."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberStorage"
+find = '"storage" "{"'
+replace = '"state" "{"'
+
+[[mutation]]
+id = "utxo-empty-storage-uses-parentheses"
+misunderstanding = "An empty storage section uses parentheses."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberEmptyStorage"
+find = '"storage" "{" "}"'
+replace = '"storage" "(" ")"'
+
+[[mutation]]
+id = "utxo-abi-member-keyword-changes"
+misunderstanding = "An ABI implementation starts with implements."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberAbiImpl"
+find = '"impl" SourceIdentifier'
+replace = '"implements" SourceIdentifier'
+
+[[mutation]]
+id = "indexed-token-field-is-const"
+misunderstanding = "An indexed token storage field uses const as its storage qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "fieldIndexedTokenField"
+find = '"let" "mut" SourceIdentifier'
+replace = '"let" "const" SourceIdentifier'
+
+[[mutation]]
+id = "token-burn-marker-takes-colon"
+misunderstanding = "A token burn declaration separates its lifecycle marker and function with a colon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "partBurn"
+find = 'BurnKeyword AbiImplementation [symbol(partBurn), format(%1 %2)]'
+replace = 'BurnKeyword ":" AbiImplementation [symbol(partBurn), format(%1%2 %3)]'

@@ -1,0 +1,16 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/let_patterns.rs::let_else_runs_only_when_pattern_does_not_match"
+
+[inputs]
+PGM = { "$data-file" = "../let_else_runs_only_when_pattern_does_not_match.checked.json" }
+ENTRY = "let-else-runs-only-when-pattern-does-not-match.star"
+ACTIONS = [{ CallExport = { name = "matched", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+guest_outcome = { Returned = { ty = "I64", value = 42, resources = {} } }

@@ -1,0 +1,17 @@
+[[pattern]]
+id = "discarded-private-element-still-needs-disclosure"
+programs = ["private-unused-product-element"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "public-binding-requires-disclosure" </reason>
+<warnings> .List </warnings>
+'''
+
+[[pattern]]
+id = "both-public-slots-warn"
+programs = ["public-product"]
+pattern = '''
+<outcome> "completed" </outcome>
+<reason> "" </reason>
+<warnings> ListItem(# utxoWarnings("Counter", ListItem(# constructorWarnings("new", ListItem(# unnecessaryDisclosure(_:Int)) ListItem(# unnecessaryDisclosure(_:Int)))))) </warnings>
+'''

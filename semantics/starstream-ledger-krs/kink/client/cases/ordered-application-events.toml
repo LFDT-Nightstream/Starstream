@@ -1,0 +1,26 @@
+[inputs.PGM.Assemble]
+inputs = []
+outcome = { Returned = { outputs = [], events = [
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "09" } } },
+  { Event = { abi = "journal", name = "second", payload = { "$hex" = "04" } } },
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "09" } } },
+] } }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells.result.Assembled]
+inputs = []
+outputs = []
+events = [
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "09" } } },
+  { Event = { abi = "journal", name = "second", payload = { "$hex" = "04" } } },
+  { Event = { abi = "journal", name = "first", payload = { "$hex" = "09" } } },
+]
+required_signers = []
+
+[provenance]
+found_by = "kink/submit/native-admission.rs::ordered_application_events_are_published_atomically"
+reason = "The guest emits three events in execution order, including a repeated event with the same parameter bytes."

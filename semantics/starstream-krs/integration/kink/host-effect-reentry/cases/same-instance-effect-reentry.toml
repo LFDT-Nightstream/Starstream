@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-proving-runtime/tests/runtime_e2e.rs::effect_handler_reentry_satisfies_the_circuit"
+reason = "The exact original EFFECT_REENTRY script yields a one-instance semantic trace covering selection, handler reentry, return, and resumption."
+
+[inputs]
+PGM = { "$data-file" = "../generated/checked.json" }
+ENTRY = "same-instance-effect.star"
+ACTIONS = [{ CallExport = { name = "main", arguments = [] } }]

@@ -1,0 +1,39 @@
+[[mutation]]
+id = "effect-search-stops-after-first-scope"
+misunderstanding = "Only the innermost scope can provide an effect handler."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "keep-searching"
+find = "# searchEffect ( Call:EffectCall , Parents:List )"
+replace = "# searchEffect ( Call:EffectCall , .List )"
+
+[[mutation]]
+id = "effect-result-replaced-by-unit"
+misunderstanding = "A resuming handler always delivers unit to the raiser."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resume-effect-raiser"
+find = "# evaluate ( Raiser:Receiver , # value ( Value:RuntimeValue )"
+replace = "# evaluate ( Raiser:Receiver , # value ( unitValue )"
+
+[[mutation]]
+id = "effect-scope-remains-after-normal-exit"
+misunderstanding = "A completed try body keeps its handler scope visible to following code."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "finish-try-subject"
+find = "Parents:List => Parents:List </effectScopes>"
+replace = "Parents:List </effectScopes>"
+
+[[mutation]]
+id = "unhandled-effect-uses-generic-trap"
+misunderstanding = "The runtime reports a generic trap when no handler matches an effect."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "effect-is-unhandled"
+find = '#token("\"unhandled-effect\"","String")::String'
+replace = '#token("\"trap\"","String")::String'

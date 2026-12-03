@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0055 (https://starstream.nightstream.dev/errors/E0055)\n\n  x `Token` is a built-in ABI and cannot be redeclared\n   ,-[/fixture/main.star:1:5]\n 1 | abi Token {\n   :     ^^^^^\n 2 |     fn attach(to: Utxo);\n   `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0055"
+  }
+}

@@ -1,0 +1,69 @@
+[[pattern]]
+id = "cycle-installs-component-with-no-rpc-exports"
+programs = ["cases/publish_package_cycle.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes, .List) </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1048300) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "publishes-ordered-interface-with-its-component"
+programs = ["cases/rpc_get_utxo_wit.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes,
+  ListItem(# rpcUtxoInterface("counter",
+    ListItem(# rpcFreestanding("get", .List, Result:OptionalType))
+    ListItem(# rpcFreestanding("set", Parameters:List, noRpcValue)))))
+</contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1042584) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "unsupported-parameter-stops-before-account-and-block-writes"
+programs = ["cases/publish_unsupported_utxo_method.toml"]
+pattern = '''
+<result> # publicationRpcRejected(# rpcUnsupportedParameter("counter", "link", "other")) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "fee-refusal-keeps-the-already-advanced-nonce"
+programs = ["cases/fee-after-nonce.toml"]
+pattern = '''
+<result> # publicationInsufficientBalance(276, 1) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1)) </blocks>
+'''
+
+[[pattern]]
+id = "stale-nonce-precedes-insufficient-balance"
+programs = ["cases/nonce-before-fee.toml"]
+pattern = '''
+<result> # publicationNonceTooLow(0, 0) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1)) </blocks>
+'''
+
+[[pattern]]
+id = "stored-digest-precedes-stale-nonce"
+programs = ["cases/duplicate-before-nonce.toml"]
+pattern = '''
+<result> # publicationDuplicate(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes, .List) </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1048300) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
