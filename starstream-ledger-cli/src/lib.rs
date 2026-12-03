@@ -18,9 +18,12 @@ use starstream_ledger::client::http::{Client, Transport};
 use starstream_ledger::client::runtime::{
     self, Client as _, Ctx, call_coordination_script, compile_contract, resolve_utxo_results,
 };
+use starstream_ledger::client::{
+    build_fund_envelope, build_publish_envelope, build_transaction_envelope,
+};
 use starstream_ledger::{
-    APPLICATION_WASM, CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest,
-    parse_digest,
+    APPLICATION_WASM, CardanoCtx, Fund, Publish, Transaction, TransactionInput, TransactionOutput,
+    encode_digest, parse_digest,
 };
 use starstream_runtime::ScriptValueType;
 use tokio::try_join;
@@ -137,6 +140,11 @@ enum AccountCommand {
         #[arg(long)]
         nonce: Option<u64>,
 
+        /// Write the signed envelope to a file instead of submitting it. Requires `--network`
+        /// and `--nonce`.
+        #[arg(long, value_name = "PATH", requires_all = ["network", "nonce"])]
+        output: Option<PathBuf>,
+
         /// Hex-encoded Ed25519 public key of the account to fund.
         #[arg(value_parser = parse_verifying_key)]
         account: VerifyingKey,
@@ -186,6 +194,11 @@ enum ContractCommand {
         #[arg(long)]
         nonce: Option<u64>,
 
+        /// Write the signed envelope to a file instead of submitting it. Requires `--network`
+        /// and `--nonce`.
+        #[arg(long, value_name = "PATH", requires_all = ["network", "nonce"])]
+        output: Option<PathBuf>,
+
         /// Path to the contract.
         wasm: PathBuf,
     },
@@ -196,7 +209,8 @@ enum ContractCommand {
 
 #[derive(Debug, Subcommand)]
 enum ScriptCommand {
-    /// Call a coordination script exported by a published contract and submit the resulting transaction.
+    /// Call a coordination script exported by a published contract and submit the resulting
+    /// transaction, or write its signed envelope with `--output`.
     Call {
         /// Path to a file containing the hex-encoded Ed25519 signing key.
         #[arg(
@@ -218,6 +232,11 @@ enum ScriptCommand {
         /// Simulate the call instead of submitting the transaction.
         #[arg(long)]
         simulate: bool,
+
+        /// Write the signed envelope to a file instead of submitting it. Requires `--network`
+        /// and `--nonce`.
+        #[arg(long, value_name = "PATH", requires_all = ["network", "nonce"], conflicts_with = "simulate")]
+        output: Option<PathBuf>,
 
         /// Attach and verify an execution proof. Circuit setup takes about a minute.
         //
@@ -428,6 +447,7 @@ where
             key,
             network,
             nonce,
+            output,
             account,
             amount,
         }) => {
@@ -438,7 +458,18 @@ where
                     None => client.next_admin_nonce().await,
                 }
             })?;
-            client.fund(key, &network, nonce, &account, amount).await
+            if let Some(path) = output {
+                let fund = Fund {
+                    nonce,
+                    account: account.to_bytes(),
+                    amount,
+                };
+                let envelope = build_fund_envelope(key, network, fund)?;
+                fs::write(&path, envelope)
+                    .with_context(|| format!("failed to write `{}`", path.display()))
+            } else {
+                client.fund(key, &network, nonce, &account, amount).await
+            }
         }
         Command::Account(AccountCommand::Nonce { account }) => {
             let nonce = client.get_account_nonce(&account).await?;
@@ -476,6 +507,7 @@ where
             key,
             network,
             nonce,
+            output,
             wasm,
         }) => {
             let key = read_signing_key(&key)?;
@@ -487,7 +519,19 @@ where
                     None => client.next_account_nonce(&key.verifying_key()).await,
                 }
             })?;
-            let digest = client.publish_contract(key, &network, nonce, wasm).await?;
+            let digest = if let Some(path) = output {
+                let digest = Sha256::digest(&wasm).into();
+                let publish = Publish {
+                    nonce,
+                    wasm: wasm.into(),
+                };
+                let envelope = build_publish_envelope(key, network, publish)?;
+                fs::write(&path, envelope)
+                    .with_context(|| format!("failed to write `{}`", path.display()))?;
+                digest
+            } else {
+                client.publish_contract(key, &network, nonce, wasm).await?
+            };
             writeln!(std::io::stdout(), "{}", encode_digest(&digest))
                 .context("failed to write digest to stdout")
         }
@@ -496,6 +540,7 @@ where
             network,
             nonce,
             simulate,
+            output,
             #[cfg(feature = "proving")]
             prove,
             output_transaction,
@@ -509,7 +554,7 @@ where
             let key = if simulate {
                 None
             } else {
-                let key = key.context("`--key` is required to submit the transaction")?;
+                let key = key.context("`--key` is required to sign the transaction")?;
                 let key = read_signing_key(&key)?;
                 Some(key)
             };
@@ -644,8 +689,16 @@ where
                     .with_context(|| format!("failed to write `{}`", path.display()))?;
             }
             if let Some((key, network)) = submit {
-                let digest = client.transact(key, &network, tx).await?;
-                info!(digest = %encode_digest(&digest), "submitted transaction");
+                if let Some(path) = output {
+                    let digest = tx.digest().context("failed to encode transaction")?;
+                    let envelope = build_transaction_envelope(key, network, tx)?;
+                    fs::write(&path, envelope)
+                        .with_context(|| format!("failed to write `{}`", path.display()))?;
+                    info!(digest = %encode_digest(&digest), "wrote transaction envelope");
+                } else {
+                    let digest = client.transact(key, &network, tx).await?;
+                    info!(digest = %encode_digest(&digest), "submitted transaction");
+                }
             }
             writeln!(std::io::stdout(), "{results}")
                 .context("failed to write result tuple to stdout")
