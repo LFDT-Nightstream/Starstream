@@ -233,6 +233,11 @@ pub enum Step {
     Return {
         result: Out<StarstreamValue>,
     },
+    HasMethod {
+        resource: ResourceHandle,
+        method: MethodSelector,
+        present: Out<bool>,
+    },
     /// A typed handle is upcast to a fresh builtin handle for the same resource.
     Upcast {
         source: ResourceHandle,

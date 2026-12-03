@@ -614,6 +614,45 @@ async fn minimal_method_call_transaction_satisfies_the_circuit() -> wasmtime::Re
 }
 
 #[tokio::test]
+async fn abi_checks_bind_both_guest_branches() -> wasmtime::Result<()> {
+    let source = r#"
+        abi Available { fn accept(); }
+        abi Absent { fn missing(); }
+        utxo Coin {
+            main fn new() { yield(Available); }
+            impl Available { fn accept() {} }
+        }
+        script fn main() {
+            let coin: Utxo = Coin::new();
+            if coin is Absent { coin.missing(); }
+            if coin is Available { coin.accept(); }
+        }
+    "#;
+    let execution = trace_coordination_script(source, "main").await?;
+    let tx = &execution.transaction;
+    let queries: Vec<_> = tx
+        .trace
+        .0
+        .iter()
+        .filter_map(|step| match step {
+            Step::HasMethod {
+                method, present, ..
+            } => Some((*method, present.0)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        queries,
+        [
+            (method_hash_from_name("missing"), false),
+            (method_hash_from_name("accept"), true)
+        ]
+    );
+    verify_transaction_sat(&tx.trace, BATCH_SIZE, &tx.statement, &execution.commitments)?;
+    Ok(())
+}
+
+#[tokio::test]
 async fn score_transaction_satisfies_the_circuit() -> wasmtime::Result<()> {
     let execution = trace_coordination_script(SCORE, "example").await?;
     let storage = check_execution(&execution, expected_score_traces)?;
@@ -946,11 +985,11 @@ async fn distinct_utxo_types_route_shared_methods_and_reject_foreign_methods()
         &execution.commitments,
     )
     .map_err(|error| wasmtime::format_err!("circuit rejected transaction: {error}"))?;
-    let (invalid, _) = call_other_types_method(&transaction.execution);
-    // No stale statement/root check: this must fail the actual memory checks.
+    let (invalid, call) = call_other_types_method(&transaction.execution);
     assert!(matches!(
         verify_sat(&invalid, &Default::default()),
-        Err(Error::Unsatisfied(Unsatisfied::Memory { .. }))
+        Err(Error::Unsatisfied(Unsatisfied::Constraint { step, constraint, .. }))
+            if step == call && constraint == "current ABI membership"
     ));
     Ok(())
 }

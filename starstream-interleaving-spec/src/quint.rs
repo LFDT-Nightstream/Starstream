@@ -514,6 +514,12 @@ impl fmt::Display for Qnt<&StarstreamValue> {
     }
 }
 
+impl fmt::Display for Qnt<&bool> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 impl fmt::Display for Qnt<&ResourceHandle> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.0.0)
@@ -630,6 +636,17 @@ impl fmt::Display for Qnt<&Step> {
                 "enter_constructor({}, {})",
                 Qnt(constructor),
                 Qnt(arguments)
+            ),
+            Step::HasMethod {
+                resource,
+                method,
+                present,
+            } => write!(
+                f,
+                "has_method({}, {}, {})",
+                Qnt(resource),
+                Qnt(method),
+                Qnt(present)
             ),
             Step::Upcast { source, result } => {
                 write!(f, "upcast({}, {})", Qnt(source), Qnt(&result.0))

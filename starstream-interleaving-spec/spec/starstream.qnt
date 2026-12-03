@@ -156,7 +156,7 @@ module starstream {
     next_utxo_id: int,
     enabled_methods: CoroutineId -> Set[MethodSelector],
     // Current-generation registrations, including duplicates (maximum 255).
-    // The pre-increment count is the append-log ordinal in the circuit.
+    // The pre-increment count is the ordinal of the new registration in the circuit.
     abi_method_count: CoroutineId -> int,
     abi_registrations: CoroutineId -> List[MethodSelector],
     abi_read_remaining: int,
@@ -180,6 +180,7 @@ module starstream {
     | RaiseEffect
     | PushEffectHandlerFrame
     | AssertSignedBy
+    | HasMethod
     | Upcast
     | AddEffectHandler
     | PopEffectHandlerFrame
@@ -199,7 +200,7 @@ module starstream {
     state.call_stack.length() > 0,
     // Opcodes supported in the token handlers.
     match state.curr {
-      | Token(_) => Set(EnterConstructor, EnterCall, Upcast, AssertSignedBy, Return).contains(op)
+      | Token(_) => Set(EnterConstructor, EnterCall, HasMethod, Upcast, AssertSignedBy, Return).contains(op)
       | _ => true
     },
     match op {
@@ -226,6 +227,7 @@ module starstream {
           state.curr_cid_phase == ConstructorExecuting or
           state.curr_cid_phase == EffectHandlerExecuting
       | PushEffectHandlerFrame => guest_executing
+      | HasMethod => guest_executing
       | Upcast => guest_executing
       | AssertSignedBy => guest_executing
       | AddEffectHandler => guest_executing
@@ -801,6 +803,20 @@ module starstream {
     }
   }
 
+
+  action has_method(resource: ResourceHandle, method: MethodSelector, present: Output[bool]): bool = {
+    val key = {holder: state.curr, handle: resource}
+    all {
+      action_allowed(HasMethod),
+      state.resource_resolver.keys().contains(key),
+      val target = state.resource_resolver.get(key)
+      all {
+        target.is_utxo(),
+        state.enabled_methods.get(target).contains(method) == present.value,
+      },
+      state' = state,
+    }
+  }
 
   // The caller and callback see different handles for the same destination.
   action upcast(source: ResourceHandle, result: ResourceHandle): bool = {
