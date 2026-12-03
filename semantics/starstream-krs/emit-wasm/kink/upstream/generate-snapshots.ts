@@ -1,6 +1,7 @@
 // Import native Wasm workspaces and seed core Wasm, component WIT, and execution expectations.
 import { mkdir } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
+import { checkout, nativeFiles, nativeSource as readNative } from "../../../native-revision";
 
 type NativeSnapshot = {
   id: string;
@@ -14,7 +15,6 @@ const workspace = resolve(directory, "../../..");
 const repository = resolve(workspace, "../..");
 const inventoryPath = join(workspace, "docs/kink-upstream-migration.toml");
 const inventory = await Bun.file(inventoryPath).text();
-const { baseline } = Bun.TOML.parse(inventory) as { baseline: string };
 const { wasm_snapshot: fixtures } = Bun.TOML.parse(
   await Bun.file(join(workspace, "docs/native-test-census.toml")).text(),
 ) as { wasm_snapshot: NativeSnapshot[] };
@@ -24,12 +24,6 @@ const graphCorpus = join(workspace, "syntax/kink/wasm-workspace-upstream");
 const runtimeCorpus = join(workspace, "interpret/kink/upstream");
 const nativeSource = "starstream-to-wasm/tests/snapshots.rs";
 const fixtureFiles = "starstream-to-wasm/tests";
-
-function git(...args: string[]): string {
-  const result = Bun.spawnSync(["git", ...args], { cwd: repository, stderr: "pipe" });
-  if (result.exitCode !== 0) throw new Error(result.stderr.toString().trim());
-  return result.stdout.toString();
-}
 
 function fileInput(path: string): string {
   return `{ "$file" = ${JSON.stringify(path)} }`;
@@ -86,7 +80,7 @@ for (const fixture of fixtures) {
   const { id, snapshot, sections, embedded } = fixture;
   const caseId = id.slice(fixtureFiles.length + 1);
   const workspaceFixture = !id.endsWith(".star");
-  const text = git("show", `${baseline}:${snapshot}`);
+  const text = readNative(repository, checkout, snapshot).toString();
   const headings = [...text.matchAll(/^==== (.+) ====$/gm)];
   const blocks = new Map(headings.map((heading, index) => [
     heading[1], text.slice(heading.index + heading[0].length, headings[index + 1]?.index).trim(),
@@ -94,7 +88,7 @@ for (const fixture of fixtures) {
   const phase = sections.includes("Type error") ? "type-rejected"
     : caseId === "multifile/helper_codegen_error" ? "codegen-rejected" : "emitted";
   const sourceFiles = workspaceFixture
-    ? git("ls-tree", "-r", "--name-only", baseline, "--", id).trimEnd().split("\n").filter((path) => path.endsWith(".star"))
+    ? nativeFiles(repository, checkout, id).filter((path) => path.endsWith(".star"))
     : [id];
   const mainFile = workspaceFixture
     ? sourceFiles.find((path) => basename(path) === "main.star")
