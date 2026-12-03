@@ -14,14 +14,15 @@
 //!
 //! A constructor identity binds the contract digest, the UTXO export and the
 //! constructor name and its ordered user-parameter types.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use sha2::{Digest, Sha256};
 use starstream_types::parse_digest;
 use wasm_encoder::Encode;
 use wit_parser::abi::{AbiVariant, FlatTypes, WasmType};
-use wit_parser::{Function, Resolve, Type, TypeDefKind, WorldItem};
+use wit_parser::{Function, InterfaceId, Resolve, Type, TypeDefKind, WorldItem};
 
+use crate::templates::{EFFECT_HANDLER_INTERFACE_PREFIX, EFFECT_INTERFACE_PREFIX};
 use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError};
 
 // TODO: there probably should be a shared crate with all these constants, but
@@ -50,6 +51,9 @@ pub(crate) struct CoordinatorAbis {
     pub contract_digest: [u8; 32],
     /// Contract digests keyed by the full typed UTXO or token import name.
     pub resource_contracts: BTreeMap<String, [u8; 32]>,
+    /// Effect imports and handler exports whose result holds a handle or is
+    /// returned through memory.
+    pub unsupported_effect_results: HashSet<String>,
 }
 
 fn error(message: impl Into<String>) -> TemplateBuildError {
@@ -112,6 +116,18 @@ impl CoordinatorAbis {
                 abis.constructor_imports
                     .insert(name.clone(), types.signatures(*id, false)?);
             }
+            if name.starts_with(EFFECT_INTERFACE_PREFIX)
+                && let WorldItem::Interface { id, .. } = item
+            {
+                abis.unsupported_effect_results
+                    .extend(unsupported_effect_results(
+                        &resolve,
+                        &name,
+                        *id,
+                        AbiVariant::GuestImport,
+                    ));
+                continue;
+            }
             if name.starts_with(TYPED_UTXO_INTERFACE_PREFIX)
                 || name.starts_with("starstream:token/")
             {
@@ -159,6 +175,15 @@ impl CoordinatorAbis {
                 }
                 abis.constructor_exports
                     .insert(name.clone(), types.signatures(*id, true)?);
+                if name.starts_with(EFFECT_HANDLER_INTERFACE_PREFIX) {
+                    abis.unsupported_effect_results
+                        .extend(unsupported_effect_results(
+                            &resolve,
+                            &name,
+                            *id,
+                            AbiVariant::GuestExport,
+                        ));
+                }
             }
             if !exports.contains(&name.as_str()) {
                 continue;
@@ -184,6 +209,24 @@ impl CoordinatorAbis {
         }
         Ok(abis)
     }
+}
+
+fn unsupported_effect_results<'a>(
+    resolve: &'a Resolve,
+    name: &'a str,
+    interface: InterfaceId,
+    variant: AbiVariant,
+) -> impl Iterator<Item = String> + 'a {
+    resolve.interfaces[interface]
+        .functions
+        .iter()
+        .filter(move |(.., function)| {
+            resolve.wasm_signature(variant, function).retptr
+                || function
+                    .result
+                    .is_some_and(|ty| !by_value(resolve, ty, false))
+        })
+        .map(move |(function_name, ..)| format!("{name}#{function_name}"))
 }
 
 #[derive(Clone, Copy)]
