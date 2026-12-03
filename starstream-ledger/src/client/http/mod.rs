@@ -402,6 +402,8 @@ where
 
     /// Call the coordination script `export` exported by the contract `contract` with `args`,
     /// loading UTXO arguments from the ledger.
+    /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO parameter,
+    /// the same input cannot be passed twice, and token parameters cannot be filled.
     /// Contracts in `imports` are used to resolve imports instead of the ledger.
     /// `wasm` must be the original component bytes `contract` was compiled from.
     #[instrument(skip_all)]
