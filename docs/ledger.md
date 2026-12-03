@@ -18,7 +18,8 @@ outputs.
 
 This is a development ledger, not a secure one. Anyone can spend any
 unspent output, and proofs are not checked. State is held in memory and is
-lost when the node stops.
+lost when the node stops, unless exported with
+[`state export`](#restarting-a-node).
 
 :::
 
@@ -34,29 +35,33 @@ starstream wasm -c examples/require_hash_preimage.star --output-component hash.w
 DIGEST=$(starstream ledger digest hash.wasm)
 ```
 
-TODO: create `state.cbor`, the initial ledger state, for example a block
-funding the admin.
-
-Start a node from it:
-
-```sh
-starstream node --state state.cbor
-```
-
-In another terminal, with `DIGEST` set as above, write the default admin
-key and call `create-hash` with `42`, which creates an output storing
+Write the default admin key, whose public key is `ADMIN`, and sign the
+envelopes of the initial ledger state without a node, giving `--network`
+and `--nonce` explicitly: the admin funding its own account, and a call
+of `create-hash` with `42`, which creates an output storing
 `sha256_u64(42)` and prints its index. The contract is not published, so
 `--import` supplies it. Compute the digest of the transaction from its
 encoding:
 
 ```sh
 printf admin | sha256sum | cut -d' ' -f1 > admin.key
-starstream ledger contract script call --key admin.key --import hash.wasm --output-transaction create.cbor $DIGEST create-hash 42
+ADMIN=de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7
+starstream ledger account fund --key admin.key --network dev --nonce 1 --output fund.cose $ADMIN 1000000
+starstream ledger contract script call --key admin.key --network dev --nonce 1 --import hash.wasm --output create.cose --output-transaction create.cbor $DIGEST create-hash 42
 TX=$(starstream ledger digest create.cbor)
 ```
 
-Spend the output with `consume-hash`. A wrong preimage traps, and nothing
-is submitted:
+Pack the envelopes into `state.cbor`, an initial ledger state with them as
+its first block, and start a node from it:
+
+```sh
+starstream ledger state pack --output state.cbor fund.cose create.cose
+starstream node --state state.cbor
+```
+
+In another terminal, with `DIGEST` and `TX` set as above, spend the
+output with `consume-hash`. A wrong preimage traps, and nothing is
+submitted:
 
 ```sh
 starstream ledger contract script call --key admin.key --import hash.wasm $DIGEST consume-hash $TX:0 41
@@ -84,7 +89,8 @@ The WASI build of `starstream` has no `node` subcommand.
   blocks, each a non-empty array of signed [envelopes](#envelopes) as byte
   strings. The node admits the envelopes in order, as if they were posted,
   and fails to start if there are no blocks or an envelope is rejected.
-  The blocks are served unchanged by `get-block`.
+  The blocks are served unchanged by `get-block`. `starstream ledger state
+  pack` and `state export` write one.
 - **`--network`** (default `dev`): network identifier every envelope must
   be bound to.
 - **`--admin`**: hex-encoded Ed25519 public key of the admin, who funds
@@ -107,6 +113,18 @@ The WASI build of `starstream` has no `node` subcommand.
 
 `STARSTREAM_LOG` (`STARSTREAM_LEDGER_LOG` for the standalone binaries)
 sets the log filter, `info` by default.
+
+### Restarting a node
+
+To restart a node from where it stopped, export its blocks before
+stopping it, and start the new node from them with the same `--network`
+and `--admin`. It serves the same blocks:
+
+```sh
+starstream ledger state export --output state.cbor
+# stop the node, then:
+starstream node --state state.cbor
+```
 
 ## Client
 
@@ -162,6 +180,12 @@ fuel.
 - **`block get <height>`**: print the envelopes of a block, hex-encoded,
   one per line.
 - **`network name`**: print the network the ledger accepts envelopes for.
+- **`state pack --output PATH <envelope>...`**: write a ledger state for
+  `starstream node --state` holding a single block of the signed
+  envelopes written by `--output`, in order. The envelopes are only
+  parsed; the node admits them when it starts.
+- **`state export --output PATH`**: write a ledger state holding every
+  block of the ledger.
 - **`transaction get <digest>`**, **`transaction show <path>`**: print a
   transaction on the ledger, or one written by `--output-transaction`, as
   TOML.
