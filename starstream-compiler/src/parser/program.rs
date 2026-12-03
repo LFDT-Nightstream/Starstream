@@ -20,8 +20,9 @@ pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, Program, Extra<'a>> {
                 .repeated()
                 .collect::<Vec<_>>(),
         )
+        .then(comment::comments_and_whitespace())
         .then_ignore(end())
-        .map(|(shebang, definitions)| Program {
+        .map(|((shebang, definitions), _)| Program {
             shebang,
             definitions,
         })

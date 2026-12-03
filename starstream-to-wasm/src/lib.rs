@@ -279,6 +279,12 @@ struct Compiler {
     effect_handlers: BTreeMap<NameId, Effect>,
     /// Function bodies.
     code_bytes: Vec<Vec<u8>>,
+    /// Core signatures of top-level functions not yet compiled, enabling lazy
+    /// forward-declaration for forward calls and recursive functions without
+    /// perturbing function indices for non-forward-referenced code.
+    deferred_function_types: HashMap<NameId, FuncType>,
+    /// Indices reserved by [`Compiler::declare_function`] as `(func_index, code_idx)`.
+    forward_declared: HashMap<NameId, (u32, usize)>,
 
     // Cross-contract tracking.
     import_info: BTreeMap<ModuleId, TypedModuleExport>,
@@ -661,6 +667,37 @@ impl Compiler {
         self.functions.function(type_index);
         self.code_bytes.push(code);
         func_index
+    }
+
+    /// Reserve a function index for a known core signature whose body will be
+    /// filled in later via [`Compiler::define_function`].
+    fn declare_function(&mut self, ty: &FuncType) -> (u32, usize) {
+        let type_index = self.add_core_func_type(ty);
+        let code_idx = self.code_bytes.len();
+        let func_index = self.imported_functions + self.functions.len();
+        self.functions.function(type_index);
+        self.code_bytes.push(Vec::new());
+        (func_index, code_idx)
+    }
+
+    /// Populate the body of a function previously reserved with [`Compiler::declare_function`].
+    fn define_function(&mut self, code_idx: usize, code: Vec<u8>) {
+        self.code_bytes[code_idx] = code;
+    }
+
+    /// Look up an already-compiled callable, or lazily forward-declare a
+    /// top-level function when called before its body has been compiled.
+    fn resolve_callable(&mut self, name: NameId) -> Option<u32> {
+        if let Some(&idx) = self.callables.get(&name) {
+            return Some(idx);
+        }
+        if let Some(ty) = self.deferred_function_types.remove(&name) {
+            let (idx, code_idx) = self.declare_function(&ty);
+            self.callables.insert(name, idx);
+            self.forward_declared.insert(name, (idx, code_idx));
+            return Some(idx);
+        }
+        None
     }
 
     fn add_globals(&mut self, types: impl IntoIterator<Item = ValType>, name: &str) -> u32 {
@@ -1301,6 +1338,26 @@ impl Compiler {
             }
         }
 
+        // Record top-level function core signatures so forward calls and
+        // recursive functions can lazily reserve their Wasm function index.
+        for &(module, definition) in definitions {
+            self.module = module;
+            if let TypedDefinition::Function(func) = definition {
+                let mut params = Vec::with_capacity(16);
+                for p in &func.ty.params {
+                    _ = self.star_to_core_types(
+                        p.name.span_or(func.name.span()),
+                        &mut params,
+                        &p.ty,
+                    );
+                }
+                let mut results = Vec::with_capacity(1);
+                _ = self.star_to_core_types(func.name.span(), &mut results, &func.ty.result);
+                self.deferred_function_types
+                    .insert(func.id, FuncType::new(params, results));
+            }
+        }
+
         // Function body compilation.
         for &(module, definition) in definitions {
             self.module = module;
@@ -1560,8 +1617,16 @@ impl Compiler {
                 stackified.to_mermaid().to_string(),
             ));
         }
-        let idx: u32 = self.add_function(&stackified.ty, stackified.code);
-        self.callables.insert(function.id, idx);
+        self.deferred_function_types.remove(&function.id);
+        let idx: u32 =
+            if let Some((existing_idx, code_idx)) = self.forward_declared.remove(&function.id) {
+                self.define_function(code_idx, stackified.code);
+                existing_idx
+            } else {
+                let idx = self.add_function(&stackified.ty, stackified.code);
+                self.callables.insert(function.id, idx);
+                idx
+            };
 
         // Stackify from each resume point.
         for &resume in &func.cfg.resumes {
@@ -2603,6 +2668,7 @@ impl Compiler {
                         value.span,
                         &tree,
                         &[(scrut_base, value.node.ty.clone())],
+                        &HashMap::new(),
                         &[],
                         &BulkBlockOutput::empty(),
                         bb_end,
@@ -2744,6 +2810,9 @@ impl Compiler {
         block: &TypedBlock,
     ) -> Result<()> {
         let locals = self.visit_block_common(func, bb, parent, block)?;
+        if *bb == usize::MAX {
+            return Ok(());
+        }
         if let Some(expr) = &block.tail_expression {
             self.visit_expr_drop(func, bb, &(parent, &locals), expr.span, &expr.node)
         } else {
@@ -2760,6 +2829,9 @@ impl Compiler {
         block: &TypedBlock,
     ) -> Result<()> {
         let locals = self.visit_block_common(func, bb, parent, block)?;
+        if *bb == usize::MAX {
+            return Ok(());
+        }
         if let Some(expr) = &block.tail_expression {
             self.visit_expr_stack(func, bb, &(parent, &locals), expr.span, &expr.node)
         } else {
@@ -3901,7 +3973,7 @@ impl Compiler {
                                     ),
                                 ))
                             }
-                        } else if let Some(&core_fn_idx) = self.callables.get(name) {
+                        } else if let Some(core_fn_idx) = self.resolve_callable(*name) {
                             self.visit_call(func, bb, locals, span, core_fn_idx, args)
                         } else {
                             Err(self.push_error(
@@ -4150,6 +4222,7 @@ impl Compiler {
             span,
             &tree,
             &[(scrut_base, scrutinee.node.ty.clone())],
+            &HashMap::new(),
             arms,
             &bulk,
             bb_end,
@@ -4202,6 +4275,7 @@ impl Compiler {
             span,
             &tree,
             &[(scrut_base, scrutinee.node.ty.clone())],
+            &HashMap::new(),
             arms,
             &BulkBlockOutput::empty(),
             bb_end,
@@ -4410,6 +4484,7 @@ impl Compiler {
         span: Span,
         tree: &DecisionTree,
         col_locals: &[(u32, Type)],
+        inherited_bindings: &HashMap<(usize, String), (u32, Type)>,
         arms: &[TypedMatchArm],
         bulk: &BulkBlockOutput,
         bb_end: usize,
@@ -4419,6 +4494,20 @@ impl Compiler {
         match tree {
             DecisionTree::Leaf { action, bindings } => {
                 if let Some(binding_locals) = let_bindings {
+                    for ((b_action, name), (source, ty)) in inherited_bindings {
+                        if b_action != action {
+                            continue;
+                        }
+                        let Some(Var::Local(dest)) = binding_locals.get(name) else {
+                            continue;
+                        };
+                        let mut core_types = Vec::new();
+                        _ = self.star_to_core_types(span, &mut core_types, ty);
+                        for index in 0..core_types.len() as u32 {
+                            func.instructions(bb).local_get(source + index);
+                            func.instructions(bb).local_set(dest + index);
+                        }
+                    }
                     for binding in bindings {
                         let Some(Var::Local(dest)) = binding_locals.get(&binding.name) else {
                             continue;
@@ -4434,8 +4523,13 @@ impl Compiler {
                     func.cfg.fill(*bb, Out::Next(bb_end));
                     return;
                 }
-                // Resolve bindings: map variable names to wasm locals via col_locals.
+                // Resolve bindings: map variable names to wasm locals via inherited_bindings and col_locals.
                 let mut arm_locals = HashMap::new();
+                for ((b_action, name), (local, _ty)) in inherited_bindings {
+                    if b_action == action {
+                        arm_locals.insert(name.clone(), Var::Local(*local));
+                    }
+                }
                 for b in bindings {
                     if b.action == *action {
                         let (local, _ty) = &col_locals[b.column];
@@ -4457,9 +4551,13 @@ impl Compiler {
                         &(locals, &arm_locals),
                         &arms[*action].body,
                     );
-                    bulk.store(func, bb);
+                    if *bb != usize::MAX {
+                        bulk.store(func, bb);
+                    }
                 }
-                func.cfg.fill(*bb, Out::Next(bb_end));
+                if *bb != usize::MAX {
+                    func.cfg.fill(*bb, Out::Next(bb_end));
+                }
             }
             DecisionTree::Fail => {
                 if let_bindings.is_some() {
@@ -4475,11 +4573,23 @@ impl Compiler {
             }
             DecisionTree::Switch {
                 column,
+                bindings,
                 cases,
                 default,
             } => {
                 let (base_local, col_type) = &col_locals[*column];
                 let base_local = *base_local;
+                let extended_bindings;
+                let next_inherited = if bindings.is_empty() {
+                    inherited_bindings
+                } else {
+                    let mut map = inherited_bindings.clone();
+                    for (action, name) in bindings {
+                        map.insert((*action, name.clone()), (base_local, col_type.clone()));
+                    }
+                    extended_bindings = map;
+                    &extended_bindings
+                };
                 match col_type {
                     Type::Enum(enum_ty) => {
                         self.emit_enum_switch(
@@ -4494,6 +4604,7 @@ impl Compiler {
                             cases,
                             default,
                             col_locals,
+                            next_inherited,
                             arms,
                             bulk,
                             bb_end,
@@ -4512,6 +4623,7 @@ impl Compiler {
                             cases,
                             default,
                             col_locals,
+                            next_inherited,
                             arms,
                             bulk,
                             bb_end,
@@ -4541,6 +4653,7 @@ impl Compiler {
                             cases,
                             default,
                             col_locals,
+                            next_inherited,
                             arms,
                             bulk,
                             bb_end,
@@ -4576,6 +4689,7 @@ impl Compiler {
                                 span,
                                 subtree,
                                 &new_col_locals,
+                                next_inherited,
                                 arms,
                                 bulk,
                                 bb_end,
@@ -4594,6 +4708,7 @@ impl Compiler {
                                 span,
                                 subtree,
                                 &new_col_locals,
+                                next_inherited,
                                 arms,
                                 bulk,
                                 bb_end,
@@ -4625,6 +4740,7 @@ impl Compiler {
         cases: &[(Ctor, DecisionTree)],
         default: &Option<Box<DecisionTree>>,
         col_locals: &[(u32, Type)],
+        inherited_bindings: &HashMap<(usize, String), (u32, Type)>,
         arms: &[TypedMatchArm],
         bulk: &BulkBlockOutput,
         bb_end: usize,
@@ -4683,6 +4799,7 @@ impl Compiler {
                 span,
                 subtree,
                 &new_col_locals,
+                inherited_bindings,
                 arms,
                 bulk,
                 bb_end,
@@ -4701,6 +4818,7 @@ impl Compiler {
                 span,
                 def,
                 &new_col_locals,
+                inherited_bindings,
                 arms,
                 bulk,
                 bb_end,
@@ -4771,6 +4889,7 @@ impl Compiler {
         cases: &[(Ctor, DecisionTree)],
         default: &Option<Box<DecisionTree>>,
         col_locals: &[(u32, Type)],
+        inherited_bindings: &HashMap<(usize, String), (u32, Type)>,
         arms: &[TypedMatchArm],
         bulk: &BulkBlockOutput,
         bb_end: usize,
@@ -4805,6 +4924,7 @@ impl Compiler {
                 span,
                 subtree,
                 &new_col_locals,
+                inherited_bindings,
                 arms,
                 bulk,
                 bb_end,
@@ -4822,6 +4942,7 @@ impl Compiler {
                 span,
                 def,
                 &new_col_locals,
+                inherited_bindings,
                 arms,
                 bulk,
                 bb_end,

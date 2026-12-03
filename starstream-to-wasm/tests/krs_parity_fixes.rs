@@ -1,0 +1,163 @@
+//! End-to-end Wasm execution tests for codegen defects uncovered by the
+//! Starstream KRS differential parity suites.
+
+use starstream_compiler::{TypecheckOptions, parse_program, typecheck_program};
+use starstream_to_wasm::CompileOptions;
+use wasmtime::{Config, Engine, Linker, Module, Store, Val};
+
+fn compile_program(source: &str) -> Vec<u8> {
+    let parse_output = parse_program(source);
+    assert!(
+        parse_output.errors().is_empty(),
+        "Parse errors: {:?}",
+        parse_output.errors()
+    );
+    let program = parse_output.program().expect("Failed to parse program");
+
+    let typecheck_result = typecheck_program(
+        program,
+        TypecheckOptions {
+            capture_traces: false,
+        },
+    )
+    .expect("Typecheck failed");
+
+    let compile_result = CompileOptions::default().compile(&typecheck_result.program);
+    assert!(
+        compile_result.errors.is_empty(),
+        "Compile errors: {:?}",
+        compile_result.errors
+    );
+    compile_result.wasm.expect("No wasm output")
+}
+
+fn call(wasm: &[u8], name: &str, args: &[Val], results: &mut [Val]) -> Result<(), String> {
+    let mut config = Config::new();
+    config.wasm_component_model(false);
+    let engine = Engine::new(&config).unwrap();
+    let module = Module::from_binary(&engine, wasm).unwrap();
+    let mut linker = Linker::new(&engine);
+    linker.define_unknown_imports_as_traps(&module).unwrap();
+    let mut store = Store::new(&engine, ());
+    let instance = linker.instantiate(&mut store, &module).unwrap();
+    let func = instance
+        .get_func(&mut store, name)
+        .unwrap_or_else(|| panic!("function `{name}` not exported"));
+    func.call(&mut store, args, results)
+        .map_err(|err| err.to_string())
+}
+
+fn eval_i64(wasm: &[u8], name: &str, params: &[i64]) -> Result<i64, String> {
+    let mut results = [Val::I64(0)];
+    let args: Vec<Val> = params.iter().map(|&p| Val::I64(p)).collect();
+    call(wasm, name, &args, &mut results)?;
+    Ok(results[0].i64().unwrap())
+}
+
+fn eval_i32(wasm: &[u8], name: &str, params: &[i32]) -> Result<i32, String> {
+    let mut results = [Val::I32(0)];
+    let args: Vec<Val> = params.iter().map(|&p| Val::I32(p)).collect();
+    call(wasm, name, &args, &mut results)?;
+    Ok(results[0].i32().unwrap())
+}
+
+#[test]
+fn test_return_before_unreachable_tail_does_not_panic_or_trap() {
+    let source = r"
+script fn skip_remainder(x: i64) -> i64 {
+    return x + 1;
+    x / 0
+}
+
+script fn match_early_return(x: i64) -> i64 {
+    match x {
+        0 => {
+            return 99;
+            x / 0
+        },
+        other => { other + 1 },
+    }
+}
+";
+    let wasm = compile_program(source);
+    assert_eq!(eval_i64(&wasm, "skip-remainder", &[41]).unwrap(), 42);
+    assert_eq!(eval_i64(&wasm, "match-early-return", &[0]).unwrap(), 99);
+    assert_eq!(eval_i64(&wasm, "match-early-return", &[5]).unwrap(), 6);
+}
+
+#[test]
+fn test_scalar_and_nested_wildcard_pattern_bindings() {
+    let source = r"
+script fn match_integer(x: u8) -> u8 {
+    match x + 1 {
+        1 => { 10 },
+        0xFF => { 20 },
+        remaining => { remaining },
+    }
+}
+
+script fn match_tuple_wildcard(a: i64, b: i64) -> i64 {
+    match (a, b) {
+        (1, 2) => { 100 },
+        (whole, 3) => { whole * 10 },
+        (_, other) => { other },
+    }
+}
+";
+    let wasm = compile_program(source);
+    assert_eq!(eval_i32(&wasm, "match-integer", &[0]).unwrap(), 10);
+    assert_eq!(eval_i32(&wasm, "match-integer", &[254]).unwrap(), 20);
+    assert_eq!(eval_i32(&wasm, "match-integer", &[41]).unwrap(), 42);
+
+    assert_eq!(
+        eval_i64(&wasm, "match-tuple-wildcard", &[1, 2]).unwrap(),
+        100
+    );
+    assert_eq!(
+        eval_i64(&wasm, "match-tuple-wildcard", &[7, 3]).unwrap(),
+        70
+    );
+    assert_eq!(eval_i64(&wasm, "match-tuple-wildcard", &[7, 9]).unwrap(), 9);
+}
+
+#[test]
+fn test_forward_and_recursive_function_calls() {
+    let source = r"
+script fn forward_caller(x: i64) -> i64 {
+    declared_later(x) + 1
+}
+
+fn declared_later(x: i64) -> i64 {
+    x * 2
+}
+
+script fn fact(n: i64) -> i64 {
+    if (n <= 1) {
+        1
+    } else {
+        n * fact(n - 1)
+    }
+}
+
+script fn is_even(n: i64) -> i64 {
+    if (n == 0) {
+        1
+    } else {
+        is_odd(n - 1)
+    }
+}
+
+fn is_odd(n: i64) -> i64 {
+    if (n == 0) {
+        0
+    } else {
+        is_even(n - 1)
+    }
+}
+";
+    let wasm = compile_program(source);
+    assert_eq!(eval_i64(&wasm, "forward-caller", &[20]).unwrap(), 41);
+    assert_eq!(eval_i64(&wasm, "fact", &[5]).unwrap(), 120);
+    assert_eq!(eval_i64(&wasm, "is-even", &[6]).unwrap(), 1);
+    assert_eq!(eval_i64(&wasm, "is-even", &[7]).unwrap(), 0);
+}

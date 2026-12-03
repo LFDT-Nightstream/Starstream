@@ -5,18 +5,28 @@ use starstream_types::{
 };
 
 use crate::parser::{
+    comment,
     context::{Extra, ParserInput},
     primitives, type_annotation,
 };
 
 fn parameter<'a>() -> impl Parser<'a, ParserInput<'a>, FunctionParam, Extra<'a>> {
-    text::keyword("pub")
-        .padded()
-        .or_not()
+    let ws = comment::comments_and_whitespace();
+
+    ws.clone()
+        .then(
+            text::keyword("pub")
+                .then(ws.clone())
+                .map(|(kw, _)| kw)
+                .or_not(),
+        )
         .then(primitives::identifier())
-        .then_ignore(just(':').padded())
+        .then(ws.clone())
+        .then_ignore(just(':'))
+        .then(ws.clone())
         .then(type_annotation::parser().boxed())
-        .map(|((public, name), ty)| FunctionParam {
+        .then(ws)
+        .map(|((((((_, public), name), _), _), ty), _)| FunctionParam {
             public: public.is_some(),
             name,
             ty,
@@ -24,10 +34,19 @@ fn parameter<'a>() -> impl Parser<'a, ParserInput<'a>, FunctionParam, Extra<'a>>
 }
 
 fn parameter_list<'a>() -> impl Parser<'a, ParserInput<'a>, Vec<FunctionParam>, Extra<'a>> {
-    parameter()
-        .separated_by(just(',').padded())
-        .allow_trailing()
-        .collect::<Vec<_>>()
+    let ws = comment::comments_and_whitespace();
+
+    let sep = ws.clone().then(just(',')).then(ws.clone());
+
+    ws.clone()
+        .then(
+            parameter()
+                .separated_by(sep)
+                .allow_trailing()
+                .collect::<Vec<_>>(),
+        )
+        .then(ws)
+        .map(|((_, params), _)| params)
         .delimited_by(just('(').padded(), just(')').padded())
 }
 

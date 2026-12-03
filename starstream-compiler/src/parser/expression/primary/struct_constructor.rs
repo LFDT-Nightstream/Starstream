@@ -2,7 +2,7 @@ use chumsky::prelude::*;
 use starstream_types::ast::{Expr, Spanned, StructFieldInitializer};
 
 use crate::parser::{
-    ParserExt,
+    ParserExt, comment,
     context::{Extra, ParserInput},
     expression::primary::scoped_name,
     primitives,
@@ -11,12 +11,20 @@ use crate::parser::{
 pub fn struct_constructor<'a>(
     expression: impl Parser<'a, ParserInput<'a>, Spanned<Expr>, Extra<'a>> + Clone + 'a,
 ) -> impl Parser<'a, ParserInput<'a>, Spanned<Expr>, Extra<'a>> {
+    let ws = comment::comments_and_whitespace();
+    let sep = ws.clone().then(just(',')).then(ws.clone());
+
     scoped_name()
         .then(
-            field_initializer(expression)
-                .separated_by(just(',').padded())
-                .allow_trailing()
-                .collect::<Vec<_>>()
+            ws.clone()
+                .then(
+                    field_initializer(expression)
+                        .separated_by(sep)
+                        .allow_trailing()
+                        .collect::<Vec<_>>(),
+                )
+                .then(ws)
+                .map(|((_, fields), _)| fields)
                 .delimited_by(just('{').padded(), just('}').padded()),
         )
         .map(|(name, fields)| Expr::StructConstructor { name, fields })
@@ -26,10 +34,14 @@ pub fn struct_constructor<'a>(
 pub fn field_initializer<'a>(
     expression: impl Parser<'a, ParserInput<'a>, Spanned<Expr>, Extra<'a>> + Clone + 'a,
 ) -> impl Parser<'a, ParserInput<'a>, StructFieldInitializer, Extra<'a>> {
+    let ws = comment::comments_and_whitespace();
+
     primitives::identifier()
-        .then_ignore(just(':').padded())
+        .then(ws.clone())
+        .then_ignore(just(':'))
+        .then(ws)
         .then(expression)
-        .map(|(name, value)| StructFieldInitializer { name, value })
+        .map(|(((name, _), _), value)| StructFieldInitializer { name, value })
 }
 
 #[cfg(test)]

@@ -47,6 +47,19 @@ pub fn comment_collecting<'a>() -> impl Parser<'a, ParserInput<'a>, (), Extra<'a
     )
 }
 
+/// Consumes any sequence of whitespace and comments, collecting comments into `State`.
+///
+/// WARNING: Always combine with `.then(...)` (not `.ignore_then(...)` / `.then_ignore(...)`)
+/// so chumsky does not optimize away comment collection.
+pub fn comments_and_whitespace<'a>() -> impl Parser<'a, ParserInput<'a>, Vec<()>, Extra<'a>> + Clone
+{
+    comment_collecting()
+        .padded()
+        .repeated()
+        .collect::<Vec<_>>()
+        .padded()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

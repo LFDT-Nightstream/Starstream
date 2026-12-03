@@ -454,6 +454,7 @@ struct Inferencer {
 struct AbiCallTracker {
     var_name: String,
     abi_name: String,
+    decl_span: Span,
     first_call_span: Option<Span>,
 }
 
@@ -1372,54 +1373,59 @@ impl Inferencer {
     ) -> Result<(TypedUtxoDef, InferenceTree), TypeError> {
         env.push_scope();
 
-        let mut parts = Vec::with_capacity(def.parts.len());
-        let mut traces = Vec::with_capacity(def.parts.len());
+        let body_result = (|| -> Result<(Vec<TypedUtxoPart>, Vec<InferenceTree>), TypeError> {
+            let mut parts = Vec::with_capacity(def.parts.len());
+            let mut traces = Vec::with_capacity(def.parts.len());
 
-        for part in &def.parts {
-            parts.push(match part {
-                UtxoPart::Storage(vars) => TypedUtxoPart::Storage(
-                    vars.iter()
-                        .map(|var| self.infer_utxo_global(env, var))
-                        .collect::<Result<Vec<_>, _>>()?,
-                ),
-                UtxoPart::Function(function) => {
-                    if function.export == Some(starstream_types::FunctionExport::UtxoMain)
-                        && function.return_type.is_some()
-                    {
-                        return Err(TypeError::new(
-                            TypeErrorKind::ReturnTypeNotAllowed,
-                            function.name.span(),
-                        ));
+            for part in &def.parts {
+                parts.push(match part {
+                    UtxoPart::Storage(vars) => TypedUtxoPart::Storage(
+                        vars.iter()
+                            .map(|var| self.infer_utxo_global(env, var))
+                            .collect::<Result<Vec<_>, _>>()?,
+                    ),
+                    UtxoPart::Function(function) => {
+                        let is_main =
+                            function.export == Some(starstream_types::FunctionExport::UtxoMain);
+                        if is_main && function.return_type.is_some() {
+                            return Err(TypeError::new(
+                                TypeErrorKind::ReturnTypeNotAllowed,
+                                function.name.span(),
+                            ));
+                        }
+                        let (func, trace) = self.infer_function(env, function, !is_main)?;
+                        traces.push(trace);
+                        TypedUtxoPart::Function(func.into())
                     }
-                    let (func, trace) = self.infer_function(env, function, true)?;
-                    traces.push(trace);
-                    TypedUtxoPart::Function(func.into())
-                }
-                UtxoPart::AbiImpl { abi, parts } => {
-                    let span = abi.span();
+                    UtxoPart::AbiImpl { abi, parts } => {
+                        let span = abi.span();
 
-                    let parts = parts
-                        .iter()
-                        .map(|function| {
-                            let (func, trace) = self.infer_function(env, function, true)?;
-                            traces.push(trace);
-                            Ok(func)
-                        })
-                        .collect::<Result<Vec<_>, _>>()?;
+                        let parts = parts
+                            .iter()
+                            .map(|function| {
+                                let (func, trace) = self.infer_function(env, function, true)?;
+                                traces.push(trace);
+                                Ok(func)
+                            })
+                            .collect::<Result<Vec<_>, _>>()?;
 
-                    // Assert that the signature sets match
-                    let abi_info = env.root.get_abi(abi)?;
-                    self.check_abi_impl(abi, abi_info, &parts)?;
-                    TypedUtxoPart::AbiImpl {
-                        abi: abi_info.clone(),
-                        span,
-                        parts,
+                        // Assert that the signature sets match
+                        let abi_info = env.root.get_abi(abi)?;
+                        self.check_abi_impl(abi, abi_info, &parts)?;
+                        TypedUtxoPart::AbiImpl {
+                            abi: abi_info.clone(),
+                            span,
+                            parts,
+                        }
                     }
-                }
-            });
-        }
+                });
+            }
+
+            Ok((parts, traces))
+        })();
 
         env.pop_scope();
+        let (parts, traces) = body_result?;
 
         let Some(ty) = env.root.types.get(def.name.as_str()) else {
             unreachable!()
@@ -1495,59 +1501,64 @@ impl Inferencer {
 
         env.push_scope();
 
-        let mut parts = Vec::with_capacity(def.parts.len());
-        let mut traces = Vec::with_capacity(def.parts.len());
+        let body_result = (|| -> Result<(Vec<TypedTokenPart>, Vec<InferenceTree>), TypeError> {
+            let mut parts = Vec::with_capacity(def.parts.len());
+            let mut traces = Vec::with_capacity(def.parts.len());
 
-        for part in &def.parts {
-            parts.push(match part {
-                TokenPart::Storage(vars) => TypedTokenPart::Storage(
-                    vars.iter()
-                        .map(|var| self.infer_token_global(env, var))
-                        .collect::<Result<Vec<_>, _>>()?,
-                ),
-                TokenPart::Function(function) => {
-                    // `mint fn`s implicitly return unit — the caller-facing
-                    // result (a handle to the minted token) is supplied by the
-                    // runtime, so an explicit return type is rejected.
-                    if function.export == Some(starstream_types::FunctionExport::TokenMint)
-                        && function.return_type.is_some()
-                    {
-                        return Err(TypeError::new(
-                            TypeErrorKind::ReturnTypeNotAllowed,
-                            function.name.span(),
-                        ));
+            for part in &def.parts {
+                parts.push(match part {
+                    TokenPart::Storage(vars) => TypedTokenPart::Storage(
+                        vars.iter()
+                            .map(|var| self.infer_token_global(env, var))
+                            .collect::<Result<Vec<_>, _>>()?,
+                    ),
+                    TokenPart::Function(function) => {
+                        // `mint fn`s implicitly return unit — the caller-facing
+                        // result (a handle to the minted token) is supplied by the
+                        // runtime, so an explicit return type is rejected.
+                        if function.export == Some(starstream_types::FunctionExport::TokenMint)
+                            && function.return_type.is_some()
+                        {
+                            return Err(TypeError::new(
+                                TypeErrorKind::ReturnTypeNotAllowed,
+                                function.name.span(),
+                            ));
+                        }
+                        let (func, trace) = self.infer_function(env, function, false)?;
+                        traces.push(trace);
+                        TypedTokenPart::Function(func.into())
                     }
-                    let (func, trace) = self.infer_function(env, function, false)?;
-                    traces.push(trace);
-                    TypedTokenPart::Function(func.into())
-                }
-                TokenPart::AbiImpl { abi, parts } => {
-                    let span = abi.span();
+                    TokenPart::AbiImpl { abi, parts } => {
+                        let span = abi.span();
 
-                    let parts = parts
-                        .iter()
-                        .map(|function| {
-                            let (func, trace) = self.infer_function(env, function, false)?;
-                            traces.push(trace);
-                            Ok(func)
-                        })
-                        .collect::<Result<Vec<_>, _>>()?;
+                        let parts = parts
+                            .iter()
+                            .map(|function| {
+                                let (func, trace) = self.infer_function(env, function, false)?;
+                                traces.push(trace);
+                                Ok(func)
+                            })
+                            .collect::<Result<Vec<_>, _>>()?;
 
-                    // Assert that the signature sets match. `Token` resolves to
-                    // the built-in ABI; other names must be user-declared ABIs.
-                    let abi_info = env.root.get_abi(abi)?;
-                    self.check_abi_impl(abi, abi_info, &parts)?;
+                        // Assert that the signature sets match. `Token` resolves to
+                        // the built-in ABI; other names must be user-declared ABIs.
+                        let abi_info = env.root.get_abi(abi)?;
+                        self.check_abi_impl(abi, abi_info, &parts)?;
 
-                    TypedTokenPart::AbiImpl {
-                        abi: abi_info.clone(),
-                        span,
-                        parts,
+                        TypedTokenPart::AbiImpl {
+                            abi: abi_info.clone(),
+                            span,
+                            parts,
+                        }
                     }
-                }
-            });
-        }
+                });
+            }
+
+            Ok((parts, traces))
+        })();
 
         env.pop_scope();
+        let (parts, traces) = body_result?;
 
         let Some(ty) = env.root.types.get(def.name.as_str()) else {
             unreachable!()
@@ -3496,15 +3507,17 @@ impl Inferencer {
                             self.abi_call_trackers.push(AbiCallTracker {
                                 var_name: var_name_str,
                                 abi_name: abi_name_str,
+                                decl_span: name.span(),
                                 first_call_span: None,
                             });
 
-                            let (typed_then, then_traces) =
-                                self.infer_block(env, then_branch, ctx, false)?;
-                            children.extend(then_traces);
+                            let then_result = self.infer_block(env, then_branch, ctx, false);
 
                             self.abi_call_trackers.pop();
                             env.pop_scope();
+
+                            let (typed_then, then_traces) = then_result?;
+                            children.extend(then_traces);
 
                             result = Some(self.merge_if_branch(
                                 result,
@@ -3810,9 +3823,10 @@ impl Inferencer {
             && let Type::Abi(_) = &target.node.ty
             && let TypedExprKind::ScopedName { name, .. } = &target.node.kind
             && name.len() == 1
+            && let Some(binding) = env.get(name[0].as_str())
         {
             for tracker in self.abi_call_trackers.iter_mut().rev() {
-                if tracker.var_name == name[0].as_str() {
+                if tracker.var_name == name[0].as_str() && tracker.decl_span == binding.decl_span {
                     if let Some(first_span) = tracker.first_call_span {
                         return Err(TypeError::new(
                             TypeErrorKind::LinearMethodCallViolation {

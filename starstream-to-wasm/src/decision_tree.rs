@@ -118,6 +118,9 @@ pub enum DecisionTree {
     /// Test column `column` against constructors.
     Switch {
         column: usize,
+        /// Bindings from wildcard rows at `column` captured before the column
+        /// is expanded (in `specialize`) or removed (in `default_matrix`).
+        bindings: Vec<(usize, String)>,
         cases: Vec<(Ctor, DecisionTree)>,
         default: Option<Box<DecisionTree>>,
     },
@@ -161,6 +164,16 @@ pub fn compile(matrix: &Matrix, col_types: &[Type]) -> DecisionTree {
     }
     // 3. Select column i with heuristic q, decompose
     let i = select_column(matrix);
+    let bindings: Vec<(usize, String)> = matrix
+        .rows
+        .iter()
+        .filter_map(|row| match &row.pats[i] {
+            Pat::Wildcard {
+                binding: Some((action, name)),
+            } => Some((*action, name.clone())),
+            _ => None,
+        })
+        .collect();
     let sigma = head_constructors(matrix, i);
     let complete = is_complete_signature(&sigma, &col_types[i]);
 
@@ -184,6 +197,7 @@ pub fn compile(matrix: &Matrix, col_types: &[Type]) -> DecisionTree {
 
     DecisionTree::Switch {
         column: i,
+        bindings,
         cases,
         default,
     }

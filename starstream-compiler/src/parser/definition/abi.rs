@@ -39,14 +39,24 @@ pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, AbiDef, Extra<'a>> {
 
 fn event_definition<'a>() -> impl Parser<'a, ParserInput<'a>, EventDef, Extra<'a>> {
     let type_parser = type_annotation::parser().boxed();
+    let ws = comment::comments_and_whitespace();
+    let sep = ws.clone().then(just(',')).then(ws.clone());
 
-    let parameter = text::keyword("pub")
-        .padded()
-        .or_not()
+    let parameter = ws
+        .clone()
+        .then(
+            text::keyword("pub")
+                .then(ws.clone())
+                .map(|(kw, _)| kw)
+                .or_not(),
+        )
         .then(primitives::identifier())
-        .then_ignore(just(':').padded())
+        .then(ws.clone())
+        .then_ignore(just(':'))
+        .then(ws.clone())
         .then(type_parser)
-        .map(|((public, name), ty)| FunctionParam {
+        .then(ws.clone())
+        .map(|((((((_, public), name), _), _), ty), _)| FunctionParam {
             public: public.is_some(),
             name,
             ty,
@@ -56,10 +66,15 @@ fn event_definition<'a>() -> impl Parser<'a, ParserInput<'a>, EventDef, Extra<'a
         .padded()
         .ignore_then(primitives::identifier())
         .then(
-            parameter
-                .separated_by(just(',').padded())
-                .allow_trailing()
-                .collect::<Vec<_>>()
+            ws.clone()
+                .then(
+                    parameter
+                        .separated_by(sep)
+                        .allow_trailing()
+                        .collect::<Vec<_>>(),
+                )
+                .then(ws)
+                .map(|((_, params), _)| params)
                 .delimited_by(just('(').padded(), just(')').padded()),
         )
         .then_ignore(just(';').padded())
@@ -72,14 +87,24 @@ fn event_definition<'a>() -> impl Parser<'a, ParserInput<'a>, EventDef, Extra<'a
 
 fn effect_definition<'a>() -> impl Parser<'a, ParserInput<'a>, EffectDef, Extra<'a>> {
     let type_parser = type_annotation::parser().boxed();
+    let ws = comment::comments_and_whitespace();
+    let sep = ws.clone().then(just(',')).then(ws.clone());
 
-    let parameter = text::keyword("pub")
-        .padded()
-        .or_not()
+    let parameter = ws
+        .clone()
+        .then(
+            text::keyword("pub")
+                .then(ws.clone())
+                .map(|(kw, _)| kw)
+                .or_not(),
+        )
         .then(primitives::identifier())
-        .then_ignore(just(':').padded())
+        .then(ws.clone())
+        .then_ignore(just(':'))
+        .then(ws.clone())
         .then(type_parser.clone())
-        .map(|((public, name), ty)| FunctionParam {
+        .then(ws.clone())
+        .map(|((((((_, public), name), _), _), ty), _)| FunctionParam {
             public: public.is_some(),
             name,
             ty,
@@ -89,10 +114,15 @@ fn effect_definition<'a>() -> impl Parser<'a, ParserInput<'a>, EffectDef, Extra<
         .padded()
         .ignore_then(primitives::identifier())
         .then(
-            parameter
-                .separated_by(just(',').padded())
-                .allow_trailing()
-                .collect::<Vec<_>>()
+            ws.clone()
+                .then(
+                    parameter
+                        .separated_by(sep)
+                        .allow_trailing()
+                        .collect::<Vec<_>>(),
+                )
+                .then(ws)
+                .map(|((_, params), _)| params)
                 .delimited_by(just('(').padded(), just(')').padded()),
         )
         .then(just("->").padded().ignore_then(type_parser).or_not())
@@ -107,11 +137,18 @@ fn effect_definition<'a>() -> impl Parser<'a, ParserInput<'a>, EffectDef, Extra<
 
 fn fn_decl_definition<'a>() -> impl Parser<'a, ParserInput<'a>, AbiMethodDecl, Extra<'a>> {
     let type_parser = type_annotation::parser().boxed();
+    let ws = comment::comments_and_whitespace();
+    let sep = ws.clone().then(just(',')).then(ws.clone());
 
-    let parameter = primitives::identifier()
-        .then_ignore(just(':').padded())
+    let parameter = ws
+        .clone()
+        .then(primitives::identifier())
+        .then(ws.clone())
+        .then_ignore(just(':'))
+        .then(ws.clone())
         .then(type_parser.clone())
-        .map(|(name, ty)| FunctionParam {
+        .then(ws.clone())
+        .map(|(((((_, name), _), _), ty), _)| FunctionParam {
             public: false,
             name,
             ty,
@@ -121,10 +158,15 @@ fn fn_decl_definition<'a>() -> impl Parser<'a, ParserInput<'a>, AbiMethodDecl, E
         .padded()
         .ignore_then(primitives::identifier())
         .then(
-            parameter
-                .separated_by(just(',').padded())
-                .allow_trailing()
-                .collect::<Vec<_>>()
+            ws.clone()
+                .then(
+                    parameter
+                        .separated_by(sep)
+                        .allow_trailing()
+                        .collect::<Vec<_>>(),
+                )
+                .then(ws)
+                .map(|((_, params), _)| params)
                 .delimited_by(just('(').padded(), just(')').padded()),
         )
         .then(just("->").padded().ignore_then(type_parser).or_not())

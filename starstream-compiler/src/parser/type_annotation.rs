@@ -1,17 +1,17 @@
 use chumsky::{prelude::*, recursive::recursive};
-use starstream_types::{
-    ScopedName,
-    ast::{Identifier, TypeAnnotation},
-};
+use starstream_types::ast::{Identifier, TypeAnnotation};
 
 use super::{
+    comment,
     context::{Extra, ParserInput},
     primitives,
 };
 
 pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, TypeAnnotation, Extra<'a>> {
     recursive(|annotation| {
-        let named = type_name()
+        let ws = comment::comments_and_whitespace();
+
+        let named = primitives::scoped_name()
             .boxed()
             .then(
                 just('<')
@@ -31,8 +31,16 @@ pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, TypeAnnotation, Extra<'a
                 generics: generics.unwrap_or_default(),
             });
 
+        let unit = just('(')
+            .then(ws)
+            .then(just(')'))
+            .map_with(|_, extra| TypeAnnotation::Named {
+                name: vec![Identifier::new("()", extra.span())],
+                generics: Vec::new(),
+            });
+
         // Anonymous tuple type: `(A, B)`. At least two elements, so `()`
-        // stays the unit type below and `(A)` is not valid syntax.
+        // stays the unit type above and `(A)` is not valid syntax.
         let tuple = annotation
             .separated_by(just(',').padded())
             .at_least(2)
@@ -44,12 +52,6 @@ pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, TypeAnnotation, Extra<'a
                 span: extra.span(),
             });
 
-        choice((tuple, named)).padded()
+        choice((tuple, unit, named)).padded()
     })
-}
-
-fn type_name<'a>() -> impl Parser<'a, ParserInput<'a>, ScopedName, Extra<'a>> {
-    let unit = just("()").map_with(|_, extra| vec![Identifier::new("()", extra.span())]);
-
-    primitives::scoped_name().or(unit).padded()
 }
