@@ -83,11 +83,20 @@ async fn cli() {
         .trim_end();
 
     let tx_file = NamedTempFile::new().unwrap();
+    let envelope_file = NamedTempFile::new().unwrap();
     let stdout = run_cli([
         "contract",
         "script",
         "call",
-        "--simulate",
+        "--key",
+        &account_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "1",
+        "--output-envelope",
+        &envelope_file.path().to_string_lossy(),
+        "--sign-only",
         "--output-transaction",
         &tx_file.path().to_string_lossy(),
         "--import",
@@ -344,7 +353,15 @@ interface utxo {
         "contract",
         "script",
         "call",
-        "--simulate",
+        "--key",
+        &account_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "3",
+        "--output-envelope",
+        &envelope_file.path().to_string_lossy(),
+        "--sign-only",
         &encode_digest(&Sha256::digest(&*REQUIRE_HASH_PREIMAGE_WASM).into()),
         "--import",
         &require_hash_preimage_wasm.path().to_string_lossy(),

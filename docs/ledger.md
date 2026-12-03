@@ -118,8 +118,12 @@ sets the log filter, `info` by default.
 reuse, shorter than the node's `--io-timeout`) options. `--key PATH` is a
 file containing a hex-encoded Ed25519 private key. `--network` binds a
 signed envelope to a network and defaults to the one reported by the
-ledger. Digests are given as a base32-lower [multibase] sha2-256
-[multihash].
+ledger. `--output-envelope PATH` also writes the signed envelope to a
+file. `--sign-only` only writes it, without submitting it, for example to
+build an initial ledger state. It requires `--network`, `--nonce` and
+`--output-envelope`. `contract script call --sign-only` still reads UTXO
+inputs and contracts that are not `--import`ed from the ledger.
+Digests are given as a base32-lower [multibase] sha2-256 [multihash].
 `--pool-idle-timeout` and the `--prove` flag of `contract script call` need
 the `tcp` and `proving` features, which the WASI build of `starstream` leaves
 out.
@@ -128,26 +132,28 @@ fuel.
 
 - **`key generate`**: print a new private key; the public key is logged.
 - **`digest <path>`**: print the digest of a file.
-- **`account fund --key PATH [--network NETWORK] [--nonce N] <account>
-  <amount>`**: credit an account (a hex-encoded public key), signed by the
-  admin. `--nonce` defaults to the admin's last fund nonce plus one.
+- **`account fund --key PATH [--network NETWORK] [--nonce N]
+  [--output-envelope PATH [--sign-only]] <account> <amount>`**: credit an
+  account (a hex-encoded public key), signed by the admin. `--nonce`
+  defaults to the admin's last fund nonce plus one.
 - **`account balance <account>`**, **`account nonce <account>`**: print the
   balance or the last publish or transaction nonce of an account.
 - **`admin nonce`**: print the admin's last fund nonce.
-- **`contract publish --key PATH [--network NETWORK] [--nonce N] <wasm>`**:
-  publish a contract and print its digest. `--nonce` defaults to the
-  account's last nonce plus one.
-- **`contract script call [--key PATH [--network NETWORK] [--nonce N] |
-  --simulate] [--import PATH]... [--output-transaction PATH]
-  [--cardano-block-height N] [--cardano-current-slot N] <digest> <script>
-  [<arg>]...`**: run a coordination script locally and submit the
-  resulting transaction, logging its digest. UTXO arguments are
-  `TRANSACTION:INDEX` references; other arguments are WAVE. Prints the
-  results as a WAVE tuple, with returned UTXOs replaced by their output
-  index. `--import` resolves
-  contracts from local files instead of the ledger, `--simulate` skips
-  submission. `--nonce` defaults to the key's last nonce plus one and is
-  resolved before the script runs, since it determines the coroutine IDs.
+- **`contract publish --key PATH [--network NETWORK] [--nonce N]
+  [--output-envelope PATH [--sign-only]] <wasm>`**: publish a contract and
+  print its digest. `--nonce` defaults to the account's last nonce plus one.
+- **`contract script call --key PATH [--network NETWORK] [--nonce N]
+  [--output-envelope PATH [--sign-only]] [--import PATH]...
+  [--output-transaction PATH] [--cardano-block-height N]
+  [--cardano-current-slot N] <digest> <script> [<arg>]...`**: run a
+  coordination script locally and submit the resulting transaction, or
+  only write its envelope with `--sign-only`, logging its digest. UTXO
+  arguments are `TRANSACTION:INDEX` references; other arguments are
+  WAVE. Prints the results as a WAVE tuple, with returned UTXOs replaced
+  by their output index. `--import` resolves contracts from local files
+  instead of the ledger. `--nonce` defaults to the key's last nonce plus
+  one and is resolved before the script runs, since it determines the
+  coroutine IDs.
 - **`utxo call <transaction> <index> <method> [<arg>]...`**: call a method
   of an unspent output, discarding the resulting state, and print its
   results as WAVE.
