@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use ed25519_dalek::VerifyingKey;
 use mediatype::MediaType;
 use thiserror::Error;
 use wrpc::{FrameDecodeError, HeaderDecodeError, PackError, ReceiveError, ServeError};
@@ -65,7 +64,7 @@ pub enum PublishPostError {
     #[error("contract `{}` already exists", encode_digest(.0))]
     AlreadyExists([u8; 32]),
     #[error("account ID `{}` not found", hex::encode(.0))]
-    AccountNotFound(VerifyingKey),
+    AccountNotFound([u8; 32]),
     #[error("nonce must be higher than {last_nonce}, got {nonce}")]
     NonceTooLow { last_nonce: u64, nonce: u64 },
     #[error("balance insufficient, required at least {required}, available {available}")]
@@ -96,7 +95,7 @@ pub enum FundPostError {
     #[error("fund transaction account is a weak Ed25519 public key")]
     WeakKey,
     #[error("signer `{}` is not the admin account", hex::encode(.0))]
-    NotAdmin(VerifyingKey),
+    NotAdmin([u8; 32]),
     #[error("nonce must be higher than {last_nonce}, got {nonce}")]
     NonceTooLow { last_nonce: u64, nonce: u64 },
     #[error(transparent)]
