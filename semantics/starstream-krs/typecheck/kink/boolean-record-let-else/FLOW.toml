@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "wrong-field-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-field-type.star" }, entry_path = "wrong-field-type.star" }
+
+[[program]]
+id = "fallback-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-first.star" }, entry_path = "fallback-first.star" }
+
+[[program]]
+id = "no-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/no-else.star" }, entry_path = "no-else.star" }
+
+[[projection]]
+name = "boolean-record-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-boolean-record-let-else-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "boolean-record-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-boolean-record-let-else-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "boolean-record-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "boolean-record-let-else-diagnostics-agree"
+projection = "boolean-record-let-else-diagnostics"
+subjects = ["krs-boolean-record-let-else-checker", "pinned-native-boolean-record-let-else-checker"]

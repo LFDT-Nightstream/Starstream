@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/minted-payment-full-transaction"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/minted-payment.star" }, entry_path = "mint-payment.star", workspace = false }
+
+[[projection]]
+name = "minted-payment-full-transaction"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-minted-transaction"
+command = ["bun", "../minted-quint/observe.ts", "native-capture", "transaction"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "minted-payment-full-transaction", required = false }]
+
+[[implementation]]
+name = "krs-minted-transaction"
+command = ["bun", "../minted-quint/observe.ts", "guest-projection", "transaction"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "minted-payment-full-transaction", required = false }]
+
+[[check]]
+name = "minted-payment-full-transaction-finalizes-the-same-outputs"
+projection = "minted-payment-full-transaction"
+subjects = ["native-minted-transaction", "krs-minted-transaction"]
+required = true

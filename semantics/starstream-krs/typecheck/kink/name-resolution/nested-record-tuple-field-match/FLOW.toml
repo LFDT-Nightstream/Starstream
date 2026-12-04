@@ -1,0 +1,74 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "only-tuple-canonical"
+text = "compile"
+inputs = { entry_path = "only-tuple-canonical.star", workspace = false, source = { "$file" = "fixtures/only-tuple-canonical.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "only-tuple-foreign"
+text = "compile"
+inputs = { entry_path = "only-tuple-foreign.star", workspace = false, source = { "$file" = "fixtures/only-tuple-foreign.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "only-tuple-foreign-default"
+text = "compile"
+inputs = { entry_path = "only-tuple-foreign-default.star", workspace = false, source = { "$file" = "fixtures/only-tuple-foreign-default.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-and-tuple-canonical"
+text = "compile"
+inputs = { entry_path = "record-and-tuple-canonical.star", workspace = false, source = { "$file" = "fixtures/record-and-tuple-canonical.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-and-tuple-foreign"
+text = "compile"
+inputs = { entry_path = "record-and-tuple-foreign.star", workspace = false, source = { "$file" = "fixtures/record-and-tuple-foreign.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "imported-tuple-canonical"
+text = "compile"
+inputs = { entry_path = "imported-tuple-canonical.star", workspace = true, source = { "$file" = "fixtures/imported-tuple-canonical.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "imported-tuple-alias"
+text = "compile"
+inputs = { entry_path = "imported-tuple-alias.star", workspace = true, source = { "$file" = "fixtures/imported-tuple-alias.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "tuple-partition"
+text = "compile"
+inputs = { entry_path = "tuple-partition.star", workspace = false, source = { "$file" = "fixtures/tuple-partition.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "nested-tuples-canonical"
+text = "compile"
+inputs = { entry_path = "nested-tuples-canonical.star", workspace = false, source = { "$file" = "fixtures/nested-tuples-canonical.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "nested-record-tuple-field-match-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-record-tuple-field-match-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-tuple-field-match-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-nested-record-tuple-field-match-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-tuple-field-match-diagnostics", required = false }]
+
+[[check]]
+name = "nested-record-tuple-field-match-diagnostics-agree"
+projection = "nested-record-tuple-field-match-diagnostics"
+subjects = ["krs-nested-record-tuple-field-match-checker", "pinned-native-nested-record-tuple-field-match-checker"]
+required = true

@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "named-scalar-subject"
+file = "fixtures/named-scalar-subject.star"
+
+[[program]]
+id = "nested-positional-arity-and-subject"
+file = "fixtures/nested-positional-arity-and-subject.star"
+
+[[program]]
+id = "named-unknown-field"
+file = "fixtures/named-unknown-field.star"
+
+[[program]]
+id = "nested-unknown-named"
+file = "fixtures/nested-unknown-named.star"
+
+[[program]]
+id = "top-level-known-named-used-positionally"
+file = "fixtures/top-level-known-named-used-positionally.star"
+
+[[program]]
+id = "top-level-known-positional-used-bare"
+file = "fixtures/top-level-known-positional-used-bare.star"
+
+[[program]]
+id = "correct-named-subject"
+file = "fixtures/correct-named-subject.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "match-subject-check"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["match-subject-check"]
+

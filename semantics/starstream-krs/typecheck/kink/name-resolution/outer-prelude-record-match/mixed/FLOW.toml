@@ -1,0 +1,48 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "result-mixed-projected-tuple-and-record-duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-mixed-projected-tuple-and-record-duplicate.star" }, entry_path = "result-mixed-projected-tuple-and-record-duplicate.star" }
+
+[[program]]
+id = "result-mixed-projected-tuple-and-record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-mixed-projected-tuple-and-record-guest.star" }, entry_path = "result-mixed-projected-tuple-and-record-guest.star" }
+
+[[program]]
+id = "result-mixed-projected-tuple-and-record-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-mixed-projected-tuple-and-record-missing.star" }, entry_path = "result-mixed-projected-tuple-and-record-missing.star" }
+
+[[program]]
+id = "result-mixed-projected-tuple-and-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-mixed-projected-tuple-and-record.star" }, entry_path = "result-mixed-projected-tuple-and-record.star" }
+
+[[projection]]
+name = "outer-prelude-mixed-observation"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-outer-prelude-mixed"
+command = ["bun", "../observe.ts", "--krs", "mixed"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-mixed-observation", required = false }]
+
+[[implementation]]
+name = "frozen-outer-prelude-mixed"
+command = ["bun", "../observe.ts", "--native", "mixed"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-mixed-observation", required = false }]
+
+[[check]]
+name = "outer-prelude-mixed-diagnostics-and-guest-agree"
+projection = "outer-prelude-mixed-observation"
+subjects = ["krs-outer-prelude-mixed", "frozen-outer-prelude-mixed"]

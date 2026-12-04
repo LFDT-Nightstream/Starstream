@@ -1,10 +1,10 @@
-import { readdir } from "node:fs/promises";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 const wasm = "starstream-to-wasm";
 const runtime = "starstream-runtime";
 const integrationPackages = new Map([
+  ["bitwise", wasm],
   ["let_patterns", wasm],
   ["multifile", wasm],
   ["overflow", wasm],
@@ -29,6 +29,7 @@ type Suite = { id: string; source: string; cases: Map<string, Outcome>; ignoreRe
 function suiteRows(log: string): Suite[] {
   const rows: Suite[] = [];
   let suite: Suite | undefined;
+  let pendingTest: string | undefined;
   for (const line of log.split(/\r?\n/)) {
     const running = /^\s*Running (?:unittests )?(\S+) \((.+)\)$/.exec(line);
     if (running) {
@@ -45,17 +46,27 @@ function suiteRows(log: string): Suite[] {
     if (!suite) continue;
 
     const test = /^test (.+) \.\.\. (ok|FAILED|ignored)(?:, (.*))?$/.exec(line);
-    if (test) {
-      const [, name, verdict, reason] = test;
+    const continued = pendingTest && /^(ok|FAILED|ignored)(?:, (.*))?$/.exec(line);
+    if (test || continued) {
+      const [, name, verdict, reason] = test ?? [line, pendingTest!, continued![1], continued![2]];
       if (suite.cases.has(name)) throw new Error(`${suite.id} lists ${name} twice`);
       const outcome = outcomes[verdict as keyof typeof outcomes];
       suite.cases.set(name, outcome);
       if (outcome === "ignored" && reason) suite.ignoreReasons.set(name, reason);
+      pendingTest = undefined;
+      continue;
+    }
+    // Nested tool stderr can start on the libtest line before its verdict.
+    const interrupted = /^test (.+) \.\.\.\s{2,}\S/.exec(line);
+    if (interrupted) {
+      if (pendingTest) throw new Error(`${suite.id} has no verdict for ${pendingTest}`);
+      pendingTest = interrupted[1];
       continue;
     }
 
     const result = /^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored;/.exec(line);
     if (result) {
+      if (pendingTest) throw new Error(`${suite.id} has no verdict for ${pendingTest}`);
       const cases = [...suite.cases.values()];
       const observed = Object.values(outcomes).map((outcome) => cases.filter((item) => item === outcome).length);
       const reported = result.slice(1).map(Number);
@@ -77,13 +88,22 @@ function recordedRuntimeOutcome(result: string): string {
   return "panic-recorded";
 }
 
-async function* wasmSnapshots(repository: string, outcomes: Map<string, Outcome>) {
-  const tests = join(repository, wasm, "tests");
-  const snapshotDirectory = join(tests, "snapshots");
-  const snapshotFiles = await readdir(snapshotDirectory);
-  const inputs = (await readdir(join(tests, "inputs"))).filter((name) => name.endsWith(".star"));
-  const multifile = (await readdir(join(tests, "multifile"), { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+function git(repository: string, ...arguments_: string[]): string {
+  const result = Bun.spawnSync(["git", ...arguments_], { cwd: repository });
+  if (result.exitCode !== 0) throw new Error(result.stderr.toString());
+  return result.stdout.toString();
+}
+
+function* wasmSnapshots(repository: string, revision: string, outcomes: Map<string, Outcome>) {
+  const tests = `${wasm}/tests`;
+  const snapshotDirectory = `${tests}/snapshots`;
+  const tree = (path: string) => git(repository, "ls-tree", "-r", "-z", "--name-only", revision, "--", path)
+    .split("\0").filter(Boolean).map(file => file.slice(path.length + 1));
+  const snapshotFiles = tree(snapshotDirectory);
+  const inputs = tree(`${tests}/inputs`).filter(name => name.endsWith(".star") && !name.includes("/"));
+  const multifile = [...new Set(tree(`${tests}/multifile`).flatMap(name =>
+    name.includes("/") ? [name.split("/")[0]] : [],
+  ))];
 
   for (const [harness, entries] of [["inputs", inputs], ["multifile", multifile]] as const) {
     const prefix = `${harness}@`;
@@ -95,8 +115,8 @@ async function* wasmSnapshots(repository: string, outcomes: Map<string, Outcome>
     if (outcome === undefined) throw new Error(`Missing Wasm snapshot harness result for ${harness}`);
 
     for (const name of entries.sort()) {
-      const path = join(snapshotDirectory, files.get(name)!);
-      const snapshot = (await Bun.file(path).text()).replaceAll("\r\n", "\n");
+      const path = `${snapshotDirectory}/${files.get(name)!}`;
+      const snapshot = git(repository, "show", `${revision}:${path}`).replaceAll("\r\n", "\n");
       const delimiter = "\n---\n";
       const header = snapshot.indexOf(delimiter);
       if (header === -1) throw new Error(`Missing snapshot header delimiter in ${path}`);
@@ -110,7 +130,7 @@ async function* wasmSnapshots(repository: string, outcomes: Map<string, Outcome>
       }
       yield {
         id: `${wasm}/tests/${harness}/${name}`,
-        snapshot: relative(repository, path),
+        snapshot: path,
         status: outcome === "passed" ? "matched" : "unverified",
         sections: [...sections].sort(),
         embedded,
@@ -119,9 +139,9 @@ async function* wasmSnapshots(repository: string, outcomes: Map<string, Outcome>
   }
 }
 
-const usage = "Usage: bun native-census.ts <static-log> <runtime-log> [--boundary-log <path>]";
+const usage = "Usage: bun native-census.ts <static-log> <runtime-log> [--boundary-log <path>] [--revision <commit-id>]";
 const { positionals, values } = parseArgs({
-  options: { "boundary-log": { type: "string" }, help: { type: "boolean", short: "h" } },
+  options: { "boundary-log": { type: "string" }, revision: { type: "string" }, help: { type: "boolean", short: "h" } },
   allowPositionals: true,
 });
 if (values.help) {
@@ -137,11 +157,15 @@ const repository = resolve(import.meta.dir, "../..");
 const { baseline } = Bun.TOML.parse(await Bun.file(join(import.meta.dir, "docs/parity-inventory.toml")).text()) as {
   baseline: { starstream: string };
 };
+const revision = values.revision ?? baseline.starstream;
+if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error("Expected a full Starstream commit ID");
+git(repository, "cat-file", "-e", `${revision}^{commit}`);
 const logs = values["boundary-log"] ? [...positionals, values["boundary-log"]] : positionals;
 const rows = (await Promise.all(logs.map(async (path) => suiteRows(await Bun.file(path).text())))).flat();
 const suites = new Map(rows.map((row) => [row.id, row]));
-const expected = new Set(["starstream-compiler/lib", "starstream-interpreter/lib", `${wasm}/lib`, `${runtime}/lib"]);
+const expected = new Set(["starstream-compiler/lib", "starstream-interpreter/lib", `${wasm}/lib`, `${runtime}/lib`]);
 for (const [target, pkg] of values["boundary-log"] ? integrationTargets : integrationPackages) {
+  if (target === "bitwise" && !git(repository, "ls-tree", revision, "--", `${pkg}/tests/${target}.rs`).trim()) continue;
   expected.add(`${pkg}/${target}`);
 }
 const different = expected.symmetricDifference(new Set(suites.keys()));
@@ -154,7 +178,7 @@ console.log("# Generated by native-census.ts using the runs in native-baseline.t
 console.log("# Harness pass/fail describes the assertion result, including tests of intentional rejections.");
 console.log("# Embedded outcomes describe what the snapshot records for each entry.");
 console.log("schema = 1");
-console.log(`starstream = ${quote(baseline.starstream)}`);
+console.log(`starstream = ${quote(revision)}`);
 for (const id of [...suites.keys()].sort()) {
   const { source, cases, ignoreReasons } = suites.get(id)!;
   console.log(`\n[[suite]]\nid = ${quote(id)}\nsource = ${quote(source)}`);
@@ -174,7 +198,7 @@ for (const id of [...suites.keys()].sort()) {
     console.log("]");
   }
 }
-for await (const program of wasmSnapshots(repository, suites.get(`${wasm}/snapshots`)!.cases)) {
+for (const program of wasmSnapshots(repository, revision, suites.get(`${wasm}/snapshots`)!.cases)) {
   console.log(`\n[[wasm_snapshot]]\nid = ${quote(program.id)}\nsnapshot = ${quote(program.snapshot)}`);
   console.log(`snapshot_status = ${quote(program.status)}\nsections = ${quote(program.sections)}`);
   console.log("embedded = [");

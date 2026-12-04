@@ -1,0 +1,54 @@
+{
+  "$map": [
+    [
+      {
+        "$string": "starstream:std/ledger#PublicKey"
+      },
+      {
+        "$ctor": {
+          "starstream_typed_ast::host::Signature::Type": [
+            "starstream:std/ledger",
+            "public-key",
+            {
+              "Enum": {
+                "representation": "Variant",
+                "variants": [
+                  {
+                    "Case": {
+                      "name": "Ok",
+                      "payload": {
+                        "Tuple": {
+                          "members": {
+                            "More": {
+                              "head": "Bool",
+                              "rest": "End"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "Case": {
+                      "name": "Err",
+                      "payload": {
+                        "Tuple": {
+                          "members": {
+                            "More": {
+                              "head": "Bool",
+                              "rest": "End"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

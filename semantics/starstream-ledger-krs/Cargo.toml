@@ -38,5 +38,8 @@ cfg = ["ledger_mode=publication"]
 [package.metadata.krs.definitions.funding]
 cfg = ["ledger_mode=funding"]
 
+[package.metadata.krs.definitions.genesis]
+cfg = ["ledger_mode=genesis"]
+
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_mode, values("client", "funding", "publication", "read", "rpc_interface", "statement", "submit", "wire"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_mode, values("client", "funding", "genesis", "publication", "read", "rpc_interface", "statement", "submit", "wire"))'] }

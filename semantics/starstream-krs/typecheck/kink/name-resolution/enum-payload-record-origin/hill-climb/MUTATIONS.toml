@@ -1,0 +1,19 @@
+[[mutation]]
+id = "tag-alone-covers-all-sibling-fields"
+misunderstanding = "Once an enum tag appears in a row, its sibling patterns need not constrain coverage."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--enum_record_tag_row"
+find = "recordRowFields ( Fields:List , size(enumTagColumnTypes ( Variants:List , Index:Int )) )"
+replace = "recordWildcards ( size(enumTagColumnTypes ( Variants:List , Index:Int )) )"
+
+[[mutation]]
+id = "nested-tag-alone-covers-all-child-fields"
+misunderstanding = "A nested enum tag covers every value of its payload, even when its child patterns restrict the row."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--index_nested_enum_tag"
+find = "recordRowFields ( Children:List , nestedRowArity ( {Variants:List [ Tag:Int ]}:>EnumVariant ) )"
+replace = "recordWildcards ( nestedRowArity ( {Variants:List [ Tag:Int ]}:>EnumVariant ) )"

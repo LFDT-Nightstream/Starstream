@@ -5,7 +5,10 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Component as PathPart, Path};
 use std::sync::{Arc, Mutex};
 
-use super::common::{CardanoFixture, Ctx, ENGINE, UtxoCtx, method_hash};
+use super::common::{
+    Ctx, ENGINE, UtxoCtx, cardano_fixture, is_language_trap, method_hash, scalar_argument,
+    scalar_result_reading,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -16,7 +19,7 @@ use starstream_to_wasm::{CompileOptions, CompileResult, to_kebab_case};
 use starstream_types::{FileSystem, MemoryFs, Type as StarType, TypedProgram, UnaryOp, encode_digest};
 use wasmtime::component::{Component, Resource, ResourceAny, Val, types::Type};
 use wasmtime::error::Context as _;
-use wasmtime::{Store, Trap, bail, ensure, format_err};
+use wasmtime::{Store, bail, ensure, format_err};
 
 type NativeUtxo = Utxo<Arc<Mutex<UtxoCtx>>>;
 
@@ -153,19 +156,6 @@ fn options(inputs: &Value) -> CompileOptions {
         check_overflows: inputs["check_overflows"].as_bool().unwrap_or(true),
         ..Default::default()
     }
-}
-
-fn cardano_fixture(inputs: &Value) -> wasmtime::Result<Option<CardanoFixture>> {
-    let Some(entries) = inputs["host_replies"].as_array().filter(|entries| !entries.is_empty()) else {
-        return Ok(None);
-    };
-    let mut fixture = CardanoFixture::default();
-    for (index, entry) in entries.iter().enumerate() {
-        let reply = &entry["Result"];
-        ensure!(reply["id"].as_u64() == Some(index as u64), "fixture response IDs must follow request order");
-        fixture.replies.push_back(reply["value"].as_i64().context("expected an i64 Cardano response")?);
-    }
-    Ok(Some(fixture))
 }
 
 async fn run_component(compiled: CompileResult, inputs: &Value) -> wasmtime::Result<Value> {
@@ -345,8 +335,7 @@ impl Driver {
                     .call_coordination_script(&mut *store, &script, params, &mut results)
                     .await;
                 if let Some(fixture) = &mut store.data_mut().cardano_fixture {
-                    self.observations.extend(fixture.calls.drain(..)
-                        .map(|name| format!("host:starstream:std/cardano:{name}")));
+                    fixture.append_observations(&mut self.observations);
                 }
                 result?;
                 let reading = match results.as_slice() {
@@ -711,15 +700,6 @@ fn rejection(message: String) -> Value {
 
 fn result_reading(value: &Val) -> wasmtime::Result<String> {
     Ok(match value {
-        Val::S8(value) => format!("i8:{value}"),
-        Val::S16(value) => format!("i16:{value}"),
-        Val::S32(value) => format!("i32:{value}"),
-        Val::S64(value) => format!("i64:{value}"),
-        Val::U8(value) => format!("u8:{value}"),
-        Val::U16(value) => format!("u16:{value}"),
-        Val::U32(value) => format!("u32:{value}"),
-        Val::U64(value) => format!("u64:{value}"),
-        Val::Bool(value) => format!("bool:{value}"),
         Val::Tuple(values) => {
             let members = values
                 .iter()
@@ -727,7 +707,8 @@ fn result_reading(value: &Val) -> wasmtime::Result<String> {
                 .collect::<wasmtime::Result<Vec<_>>>()?;
             format!("tuple:[{}]", members.join(","))
         }
-        _ => bail!("unexpected script result: {value:?}"),
+        _ => scalar_result_reading(value)
+            .with_context(|| format!("unexpected script result: {value:?}"))?,
     })
 }
 
@@ -766,40 +747,8 @@ fn argument(value: &Value, parameter: &str, ty: Type) -> wasmtime::Result<Val> {
             .collect::<wasmtime::Result<_>>()
             .map(Val::Record);
     }
-    match ty {
-        Type::Bool => value.as_bool().map(Val::Bool),
-        Type::S8 => value
-            .as_i64()
-            .and_then(|value| i8::try_from(value).ok())
-            .map(Val::S8),
-        Type::S16 => value
-            .as_i64()
-            .and_then(|value| i16::try_from(value).ok())
-            .map(Val::S16),
-        Type::S32 => value
-            .as_i64()
-            .and_then(|value| i32::try_from(value).ok())
-            .map(Val::S32),
-        Type::U8 => value
-            .as_u64()
-            .and_then(|value| u8::try_from(value).ok())
-            .map(Val::U8),
-        Type::U16 => value
-            .as_u64()
-            .and_then(|value| u16::try_from(value).ok())
-            .map(Val::U16),
-        Type::U32 => value
-            .as_u64()
-            .and_then(|value| u32::try_from(value).ok())
-            .map(Val::U32),
-        Type::S64 => value.as_i64().map(Val::S64),
-        Type::U64 => value
-            .as_u64()
-            .or_else(|| value["$int"].as_str()?.parse().ok())
-            .map(Val::U64),
-        _ => None,
-    }
-    .with_context(|| format!("invalid argument {value} for parameter {parameter} of type {ty:?}"))
+    scalar_argument(value, ty.clone())
+        .with_context(|| format!("invalid argument {value} for parameter {parameter} of type {ty:?}"))
 }
 
 fn ensure_runtime_cleanup(context: &Ctx) -> wasmtime::Result<()> {
@@ -820,11 +769,4 @@ fn ensure_runtime_stacks_empty(context: &Ctx) -> wasmtime::Result<()> {
         "runtime effect stack is populated"
     );
     Ok(())
-}
-
-fn is_language_trap(error: &wasmtime::Error) -> bool {
-    matches!(
-        error.downcast_ref::<Trap>(),
-        Some(Trap::UnreachableCodeReached | Trap::IntegerOverflow | Trap::IntegerDivisionByZero)
-    )
 }

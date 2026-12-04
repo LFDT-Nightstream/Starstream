@@ -12,6 +12,15 @@ A retry on the original instance and a call on a new instance of the same compon
 The explicit-clear control still sees that refusal.
 The fresh native invocations each use a fresh Store. [Native observer](native.rs)
 
+At the goal pin `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`, the unchanged fixture leaves one effect frame after the initial unhandled `Reject` in each failed Store.
+The refused follow-ups retain that frame unless the harness clears it explicitly.
+The explicit-clear follow-up still refuses entry.
+The invocation outcomes and application event counts match the later receipt in all six runs. [Target-pin discrepancy](target-pin-discrepancy.json) · [Locked target-pin comparison](target-pin/README.md)
+
+The pinned runtime pops the instance frame and propagates the call error before it checks the effect stack.
+The cleanup commit truncates the stack to its entry depth before propagating the error and retains the push/pop imbalance check.
+The commit describes the retained frames as visible to the embedder in the poisoned Store. Its cleanup covers excess frames. Restoring popped frames and undoing changes to an outer handler frame remain outside this change. [Runtime cleanup](https://github.com/LFDT-Nightstream/Starstream/commit/f5aff34e776d0a3ac932567cf9b4c41904212e55)
+
 The KRS observer checks that the trap unwinds its guest effect scope and leaves a pending export invocation unexecuted.
 The fresh KRS observations each start a new invocation.
 The peer compares termination, application event counts, and the count of remaining effect scopes.

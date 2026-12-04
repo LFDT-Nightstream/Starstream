@@ -1,0 +1,54 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "scoped-block-values"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scoped-block-values.star"
+
+[[program]]
+id = "match-statement"
+file = "semantics/starstream-krs/interpret/kink/fixtures/execution/match-statements.star"
+
+[[program]]
+id = "value-local-cannot-escape"
+text = "fn example() -> i64 { let value = { let hidden: i64 = 1; hidden }; hidden }"
+
+[[program]]
+id = "statement-local-cannot-escape"
+text = "fn example() -> i64 { { let hidden: i64 = 1; hidden } hidden }"
+
+[[program]]
+id = "branch-local-cannot-escape"
+text = "fn example(flag: bool) -> i64 { let value = if (flag) { let hidden: i64 = 1; hidden } else { 0 }; hidden }"
+
+[[program]]
+id = "explicit-return-uses-callable-type"
+text = "fn example() -> i64 { let value = { return true; }; 0 }"
+
+[[program]]
+id = "match-arm-local-cannot-escape"
+text = "fn example(flag: bool) -> i64 { match flag { true => { let hidden: i64 = 1; hidden }, false => { 0 }, } hidden }"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "scoped-block-diagnostic"
+kind = "accepts"
+
+[[projection]]
+name = "checked-scoped-block"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-scoped-block"]
+
+[[implementation]]
+name = "native-starstream-scoped-block-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "scoped-block-diagnostic", required = true }]

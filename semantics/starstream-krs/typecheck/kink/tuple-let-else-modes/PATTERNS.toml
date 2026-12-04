@@ -1,0 +1,15 @@
+[[pattern]]
+id = "tuple-fallback-mode-publishes-a-bindable-body"
+programs = ["annotated","annotatedMutable","annotatedPublic","annotatedPublicMutable","privateMutable","public","publicMutable","annotatedRefutable","annotatedTerminal","mutableTerminal"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "public-tuple-initializer-must-be-public"
+programs = ["publicPrivate", "annotatedPublicPrivate", "publicBeforeFallback"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "public-binding-requires-disclosure" </reason>
+'''

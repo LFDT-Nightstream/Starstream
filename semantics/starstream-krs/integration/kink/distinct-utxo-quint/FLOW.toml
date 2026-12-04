@@ -1,0 +1,48 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/distinct-utxo-execution-only"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/distinct-utxo-types.star" }, entry_path = "distinct-utxo-types.star", workspace = false, test_name = "execution-only" }
+
+[[program]]
+id = "proving/distinct-utxo-full-transaction"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/distinct-utxo-types.star" }, entry_path = "distinct-utxo-types.star", workspace = false, test_name = "transaction" }
+
+[[program]]
+id = "proving/distinct-utxo-wrong-type-method"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/distinct-utxo-types.star" }, entry_path = "distinct-utxo-types.star", workspace = false, test_name = "wrong-type-method" }
+
+[[projection]]
+name = "distinct-utxo-replay"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-distinct-utxo-quint"
+command = ["bun", "../multiple-utxo-quint/observe.ts", "native-capture", "--distinct-utxos"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "distinct-utxo-replay", required = false }]
+
+[[implementation]]
+name = "krs-distinct-utxo-quint"
+command = ["bun", "../multiple-utxo-quint/observe.ts", "guest-projection", "--distinct-utxos"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "distinct-utxo-replay", required = false }]
+
+[[check]]
+name = "distinct-utxo-replay-agrees"
+projection = "distinct-utxo-replay"
+subjects = ["native-distinct-utxo-quint", "krs-distinct-utxo-quint"]
+required = true

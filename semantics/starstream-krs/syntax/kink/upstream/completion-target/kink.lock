@@ -1,0 +1,1848 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::contract::tests::rejects_missing_semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c41a6d37ef157410a825f5ef2c42992cae6664561e5b9bd5f859d104dc60025c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::public_function_modifier_rejected"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "485c1b98cab27fe05fec1c83c654c123a49ed5f937194cd76e6cb5a3234dff0a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::function::tests::public_function_modifier_rejected"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d35f3bbdc0b99d30d6ee16ebdf7dd8355720715c999cf332310079f00b751efd"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::utxo::tests::public_modifier_rejected_inside_abi_impl"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e27578c84d6b3f5297ae490d46929ad368e73b4be5faf63d2565047439afb31c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::utxo::tests::public_modifier_rejected_on_main_function"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "daba591ae44d6785e1292cb1de289f647bf1eeffcfa6f783252bee786020a34b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::token::tests::public_function_modifier_rejected"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "504cedcf1521dc6307295c42c4f0b8c0d3d51fd16b0b5e6cf87f9ef706182bbf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::disclose::tests::disclose_binary_expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86235e096108aa8751d67335fe0e1b722172540fb8f0baed9b3c56d8ab8a299e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::disclose::tests::disclose_identifier"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3574f375d71e5ca65d476a353618b79b9e952cd09c6ea345518e5c0719a73c8c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::emit_raise_runtime::tests::emit_no_args"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3dead46c3440d17ab2a9686bae49c07e1e5a7f270bc0f7cc3bc8df5db3aefe7b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::emit_raise_runtime::tests::emit_with_args"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "db452be2b505ade24068e00c4b793fc56fdf762f574123119118d5c7f5cc4bab"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::emit_raise_runtime::tests::raise_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c52d2fdf2ae91a02dd1348d308e727f4eeb488169569281c86605486dd55d6a9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::emit_raise_runtime::tests::raise_namespaced_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d3d5cda23ef5907336da5d1a9c9deb95c27d16c48222399230a50496c5cfac38"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::emit_raise_runtime::tests::runtime_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dcb3d6537458b1e0f4cfc53736b5a212291496f9298110e4298bb23ceeb71580"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::emit_raise_runtime::tests::runtime_namespaced_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a4f0348bf6ffda9bfc9ed3be6ae58c31238c7103f8345daaf69968b67c165ba5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::if_expr::tests::if_else"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f0a2e55d21dd9b04151718580974d091b9014c49fdc1a83fd114dd4c567a297a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::if_expr::tests::if_else_if"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "24ccc1121498d0311679f28fb5df1d8482f603b32dd5d7d970e0cf38c9a0aef0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::if_expr::tests::if_is_basic"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "52a3b86b3efdb964a8731a521f8765643c908e27167fac5bc6c3c3eb721763f5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::if_expr::tests::if_is_chain"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6ce1adfc74fdc5e41e012f1bc529f92540391e5a0805c40442f3000f8f96fc9c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::if_expr::tests::if_is_mixed"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "841e396b712da8b359fb5bc2d53a1ca926d5050c2e74f6667bae5260f92304f5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::boolean_literal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e4cbb58ba20992bcccc95e6ce65fa991e8f14397c4ea822c96a584c88bb4c38"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::identifier"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dd9d075e1929f5c8ab56f25c8fe3a322049f38b7ca12e9a350d7d36a40357136"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::integer_literal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7fa0f2e5c1def1ce2638771ee95b6e07a83cb5b18b7f9c742dc1481b32757e3b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::integer_literal_binary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ebf535c1edb07920feba728a8d0a501d86ac16dbb1966518c9e4aae57ead5a68"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::integer_literal_hex"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "00e68654a10f8e0419670b57284664cbfc32e9ddcc53706d1cf7b0e408d86331"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::integer_literal_huge_does_not_panic"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e3f0af87d276190202abc4f3bae01e84c444d75ac8e930549518e364ea03e0cb"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::integer_literal_octal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f81d8baf4936b0d35d81a0236737a5b610842ba9f40013984de110846a8b321f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::literal::tests::unit_literal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "70045e70f2310891632bd6107780922e971ae68ccf2d3166480bcb3aedec55c5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::match_expr::tests::match_anonymous_tuple_pattern"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5585ffdbe46f377d8af10253c0f2a017756e9a55fb30b997dafe9752de826b28"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::match_expr::tests::match_expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "30b86a5889a3e13030943a476d932ee6f48854a59998ba52cde462d1e7536a9d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::struct_constructor::tests::struct_literal_expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "35f09364dfd1ed19975a052e7e60e96f9a1c4033d43fabaf1ec060c3f0c0e6f0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::block"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6f19ce8a0e935fa3cd440f1e98b1e19b1a801f7c7ea74961a2f40c776e98a5b5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::enum_constructor_expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e274d0fb5bcbb85ec7ba4948448985ec828109603477cf00bcb6dc2340677942"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::enum_constructor_unit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5f70c9708297a2af72742bff0032edcbe4ff59cafd5b574cb873acba5eb0aa55"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::grouping"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c642d3849d54ac2f498e126af052d1ef8dba1e69da31405a44f469c5b40b8d27"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::nested_tuple_expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "12b35defef59dc71e81b8f102faa0f50f99933e16265b0d3dab98d104f3e85b5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::tuple_expression"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d46df1ebd4c473b14a51b3cdaf3ccc6d0ac1c5253db647f7606258b99efca72e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::tests::tuple_expression_trailing_comma"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5af059f3dfb11310e0d2ed55c2b418a9dd795e34671d9cc976f26515729b840"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::yield_::tests::yield_no_abis"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f453fca9019ccb9b6c951675ce2f8a138768eac873fbf2c0b39ccced216e1b2"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::primary::yield_::tests::yield_trailing_comma"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3cb60b3439f8715936884d38a9946323cb526891b44c6898622a0b734e824d42"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::arithmetic_precedence"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "215c0f654ef118c14d99a9da7bf736e004674518a1b17af02380d4a3272809e3"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::field_access_chain"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6f1b5654b283d65e9b28c1264e08624c57c7d769cee148ea1acf524b9ae28ecc"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::field_access_then_call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d249431d317b4ae9677bcac79d121d0efead818d1b730a649afc8fa014d997e4"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::function_call_chained_with_field"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc3f5121c94d239d721dbfb150f4bd2932d9c64946614c0416dc90dfac112461"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::function_call_no_args"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97e9bfae9f2bd0597d26579aacd4a8cffdfbd0831a59a71ed6c59aa4710737b3"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::function_call_with_args"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "642c977c66badc09b8748ce4d143ba54c5188899ed0e7d0b7f5bfaa021472d0d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::expression::tests::logical_chaining"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9fe97f299d385ed642588c2b10537b509805664e74c0761dec78836502d9ce29"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::assignment"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "18521612739bdf1f08cac5e4e7df17ffe79b030af44dd83748724ae048e63c93"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::assignment_to_identifier_starting_with_let"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1c6d8cadf5d46491a9d38814d05dd5991d9b6a0c4af0c5b17b93894c63b3f4d1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::call_starting_with_emit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a039996ed6c9e4ccb9e53a16f59bbfdc95132f14df1182bbb625be878cac1546"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::expression_statement"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "890461d216b9ae9d748d202587bea0648c4847ef69385711a3527ab407d15d39"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::identifier_starting_with_return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "da1e00e078d1a879d9c376f1d854dc63e315408b64fe93d9a49a8b40b6f79cdf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::identifier_starting_with_true"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eee5f922d18ebe35dd06fc30ff142907411d588daca99e673fe426b006935b00"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::let_binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "608c3add7b31f60cd785e9bab4b2b7c3006b765743927b22dd762b7791622ba6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::let_else_pattern"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40e592763986a0ce2d3d9d5d8a90e6f5445d1288a8b23ece9d6e0592eb734ddb"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::let_mut_binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd445488e8a8fc26d317a73c1f264538dc1e7913613c23a1d2831d085354fb36"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::let_pattern"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53be9df57c81884a73769b14915ce16341b16ebddd6217c187f3742f8d10ddba"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::let_pub_binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "17d5271e19cd837e7a7ea01dea1b34be11519ffc71f74f8480b57dfcf5078991"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::let_pub_mut_binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9475b8f931a53eea9b8c5d5226c19db393cb3e7ce5ba4d44ff586271a4348d7f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::return_with_value"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "945a8a9707ef11fe9dd596125670c38a1339c2c2e418c789ee0867ee20ec48df"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::return_without_value"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a428bf93e619276ea40dbabc4535cdf7c67a0c92b9d974dc15a33db98f2a68e1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::statement::tests::while_loop"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "acc89cbaa488b0a771bb5b1aec717edf844fc2a50d392a040c31114c1377131d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_named"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "368f71109f5f56a4c3147d964147bbe5414c4f78b8d63d2e88640709897e2430"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_named_multiple"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "764bb162da1866adbb7bc2be2a16eca897a053a50d7c0054009728faf53627ea"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_named_with_alias"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "325b69c8b61b6112f379d04954c4af9e57e3274b3e3144b0117ccce0f81c4264"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_namespace"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_path_named"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ef730a0cdf8af07634bf9a822b25717e696a17866076254b29b0637024de0c27"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_path_named_alias"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c0453ccb670c91aba7fc0fa611bac7e39cb2d9224e7482de0c85d8e3188a8233"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_named_trailing_comma"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b94878dabe62e152e8db8a78b060cc0c5689816374b019cf4dff14c9aed29cd"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_path_namespace"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "62f450dc5e20d62168c451f7b5ed03bd7028b071d9bf05a3e479f012c2cb59b1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::import::tests::import_path_parent_relative"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c0ed1787a29935164052d8b4598037924e02f46255f74b67666c850909b0579e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::contract::tests::bare_contract"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba2f4a7dd99db666946bb4a17c3bc24e45780368e959b132de07070ae367726b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::contract::tests::contract_with_whitespace"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f7c9f9a9aeea79e5c4109ed674656edddf949323613965773319ae84e7790ea9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::comment::tests::comment_span_includes_full_text"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6d7f53058c5d3d76fd176edb5e11f49e60fcd22aa0f6022c4c68331ec528f92"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::comment::tests::regular_comment_does_not_start_with_triple_slash"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ddd6523d03d96b3af4eecda08243c4f4f19514839e6c55221b0f8343c90c03a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_empty"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dce8f1e77a87b0ee7222fe5d54615fbc119601aa64d4c90d6810c600287c17ff"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_event_no_params"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "048d7a3cfb834bd6c755944d2676a498e52e551494171e4416bf9abcce047cef"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_event_with_public_param"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8b9589435e4e2f1007cc031ea9f6e87313a54e73882df2e6cb7258f512dba3c6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_method_no_return_type"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf6543e692ee8490e246fe565d383fcb923e1961275d477883b4aef2ceffce17"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_mixed_events_and_methods"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "85160633283eefb33f6e7d21189c49e4a6e6b72e36bd3f947c3ea15cd0a9c3d6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_multiple_events"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e0672625307d4ca2f382684976b0844d2b0384fae8c4b1e2417d44560eceb54c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_single_event"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "355585e71291e1a04d18ec0b9e8b96eee259cffcb08e8f852945871745f4b368"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::abi::tests::abi_with_method"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "909de181b673285dc43c8015231ed6833199a2863169516641733b5f8e2dfe9d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::enum_def::tests::enum_struct_variants"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "74dfbb41341b4ecc6596b97f017bb89d9adc8d9b91757f322e128c22decff73e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::enum_def::tests::enum_tuple_variants"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9828c9cf70d36829783b563edb875cf858b012898e326e83ad5d43a7acb38b13"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::enum_def::tests::enum_unit_variants"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a041b0fd938851a2dbcdd262abe0263f94dd9322e3676fb2978181e47b08e386"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::function::tests::function_script_export"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c7e8b395ca06f7cad343d28fcec7d319a7fcd776588a633aa4c84ad340d979f0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::function::tests::function_simple"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1900df2a73d9bbaaf5c65fc25bc7dac962077e6d625d6a437d65e68aa602e822"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::function::tests::function_with_params"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "31d5d1475b78cde6ed9e25cf0fad79317181038534301cd3a8bc55545ad0a362"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::function::tests::function_with_public_param"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "78ff536160cbe0eaaea22e5ab70fa16a3abf7f58c50d79ce1680081e8d3dea46"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::function::tests::function_with_tuple_types"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "468547845ce339e45c92108d2fa1cc8d79c2a208a93517cfff1832df154720dd"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::struct_def::tests::struct_multiple_fields"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edd5200217cd4e8b10b2adecec11b3994662ee244cf6cf0f2ad33e98a1b2f795"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::struct_def::tests::struct_single_field"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a43651bdc4f8dd5ecf02e238ee975d3555839d9dc351fcfe1dd447bbba1f7dd1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::token::tests::token_empty"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "740a2469d44ef42d5b2f1e1e5d68ab9b231c2ded18f24ef304947b89ecbeb6cf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::token::tests::token_full"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8faf503034a99d89b6ebea1be00b3b125ed6f1556ae7ccce978e2a3dcea610f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::token::tests::token_with_impl"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f7814ed3f9f4a5b2713ccac6d92a03225f195080dc8b053a96f56fa3d7ea364e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::token::tests::token_with_indexed_storage"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1bcd6c01cdb01a52b18b5b4705ae97baafe40eafc0ead223e706b16a1a89fc17"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::token::tests::token_with_mint_burn"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd2d79345e5bdbd14574acd8dca93177a08171cfb806c56e3cd4d8f8ea7453a4"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::utxo::tests::utxo_empty"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "234fa4bb25d12d2f72399747521434b73c59b9cb3d83bc4b037c2b52da4355f4"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::utxo::tests::utxo_with_public_methods"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f619cd06b9bb1863a968bf23b6c75b0ccd0d207cba60e97f58c59ca1310c218"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-acceptance"
+program = "parser::definition::utxo::tests::utxo_with_storage"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "baee273d95ad2cd42b277f12bd88ab77079363c9daab2bb906fc533c0a4e0d77"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::contract::tests::rejects_missing_semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::public_function_modifier_rejected"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::function::tests::public_function_modifier_rejected"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::utxo::tests::public_modifier_rejected_inside_abi_impl"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::utxo::tests::public_modifier_rejected_on_main_function"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::token::tests::public_function_modifier_rejected"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::disclose::tests::disclose_binary_expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86235e096108aa8751d67335fe0e1b722172540fb8f0baed9b3c56d8ab8a299e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::disclose::tests::disclose_identifier"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3574f375d71e5ca65d476a353618b79b9e952cd09c6ea345518e5c0719a73c8c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::emit_raise_runtime::tests::emit_no_args"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3dead46c3440d17ab2a9686bae49c07e1e5a7f270bc0f7cc3bc8df5db3aefe7b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::emit_raise_runtime::tests::emit_with_args"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "db452be2b505ade24068e00c4b793fc56fdf762f574123119118d5c7f5cc4bab"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::emit_raise_runtime::tests::raise_call"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c52d2fdf2ae91a02dd1348d308e727f4eeb488169569281c86605486dd55d6a9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::emit_raise_runtime::tests::raise_namespaced_call"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d3d5cda23ef5907336da5d1a9c9deb95c27d16c48222399230a50496c5cfac38"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::emit_raise_runtime::tests::runtime_call"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dcb3d6537458b1e0f4cfc53736b5a212291496f9298110e4298bb23ceeb71580"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::emit_raise_runtime::tests::runtime_namespaced_call"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a4f0348bf6ffda9bfc9ed3be6ae58c31238c7103f8345daaf69968b67c165ba5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::if_expr::tests::if_else"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f0a2e55d21dd9b04151718580974d091b9014c49fdc1a83fd114dd4c567a297a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::if_expr::tests::if_else_if"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "24ccc1121498d0311679f28fb5df1d8482f603b32dd5d7d970e0cf38c9a0aef0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::if_expr::tests::if_is_basic"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "52a3b86b3efdb964a8731a521f8765643c908e27167fac5bc6c3c3eb721763f5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::if_expr::tests::if_is_chain"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6ce1adfc74fdc5e41e012f1bc529f92540391e5a0805c40442f3000f8f96fc9c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::if_expr::tests::if_is_mixed"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "841e396b712da8b359fb5bc2d53a1ca926d5050c2e74f6667bae5260f92304f5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::boolean_literal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e4cbb58ba20992bcccc95e6ce65fa991e8f14397c4ea822c96a584c88bb4c38"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::identifier"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dd9d075e1929f5c8ab56f25c8fe3a322049f38b7ca12e9a350d7d36a40357136"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::integer_literal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7fa0f2e5c1def1ce2638771ee95b6e07a83cb5b18b7f9c742dc1481b32757e3b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::integer_literal_binary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ebf535c1edb07920feba728a8d0a501d86ac16dbb1966518c9e4aae57ead5a68"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::integer_literal_hex"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "00e68654a10f8e0419670b57284664cbfc32e9ddcc53706d1cf7b0e408d86331"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::integer_literal_huge_does_not_panic"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e3f0af87d276190202abc4f3bae01e84c444d75ac8e930549518e364ea03e0cb"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::integer_literal_octal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f81d8baf4936b0d35d81a0236737a5b610842ba9f40013984de110846a8b321f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::literal::tests::unit_literal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "70045e70f2310891632bd6107780922e971ae68ccf2d3166480bcb3aedec55c5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::match_expr::tests::match_anonymous_tuple_pattern"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5585ffdbe46f377d8af10253c0f2a017756e9a55fb30b997dafe9752de826b28"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::match_expr::tests::match_expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "30b86a5889a3e13030943a476d932ee6f48854a59998ba52cde462d1e7536a9d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::struct_constructor::tests::struct_literal_expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "35f09364dfd1ed19975a052e7e60e96f9a1c4033d43fabaf1ec060c3f0c0e6f0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::block"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6f19ce8a0e935fa3cd440f1e98b1e19b1a801f7c7ea74961a2f40c776e98a5b5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::enum_constructor_expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e274d0fb5bcbb85ec7ba4948448985ec828109603477cf00bcb6dc2340677942"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::enum_constructor_unit"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5f70c9708297a2af72742bff0032edcbe4ff59cafd5b574cb873acba5eb0aa55"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::grouping"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c642d3849d54ac2f498e126af052d1ef8dba1e69da31405a44f469c5b40b8d27"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::nested_tuple_expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "12b35defef59dc71e81b8f102faa0f50f99933e16265b0d3dab98d104f3e85b5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::tuple_expression"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d46df1ebd4c473b14a51b3cdaf3ccc6d0ac1c5253db647f7606258b99efca72e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::tests::tuple_expression_trailing_comma"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5af059f3dfb11310e0d2ed55c2b418a9dd795e34671d9cc976f26515729b840"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::yield_::tests::yield_no_abis"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f453fca9019ccb9b6c951675ce2f8a138768eac873fbf2c0b39ccced216e1b2"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::primary::yield_::tests::yield_trailing_comma"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3cb60b3439f8715936884d38a9946323cb526891b44c6898622a0b734e824d42"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::arithmetic_precedence"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "215c0f654ef118c14d99a9da7bf736e004674518a1b17af02380d4a3272809e3"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::field_access_chain"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6f1b5654b283d65e9b28c1264e08624c57c7d769cee148ea1acf524b9ae28ecc"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::field_access_then_call"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d249431d317b4ae9677bcac79d121d0efead818d1b730a649afc8fa014d997e4"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::function_call_chained_with_field"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc3f5121c94d239d721dbfb150f4bd2932d9c64946614c0416dc90dfac112461"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::function_call_no_args"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97e9bfae9f2bd0597d26579aacd4a8cffdfbd0831a59a71ed6c59aa4710737b3"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::function_call_with_args"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "642c977c66badc09b8748ce4d143ba54c5188899ed0e7d0b7f5bfaa021472d0d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::expression::tests::logical_chaining"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9fe97f299d385ed642588c2b10537b509805664e74c0761dec78836502d9ce29"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::assignment"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "18521612739bdf1f08cac5e4e7df17ffe79b030af44dd83748724ae048e63c93"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::assignment_to_identifier_starting_with_let"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1c6d8cadf5d46491a9d38814d05dd5991d9b6a0c4af0c5b17b93894c63b3f4d1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::call_starting_with_emit"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a039996ed6c9e4ccb9e53a16f59bbfdc95132f14df1182bbb625be878cac1546"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::expression_statement"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "890461d216b9ae9d748d202587bea0648c4847ef69385711a3527ab407d15d39"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::identifier_starting_with_return"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "da1e00e078d1a879d9c376f1d854dc63e315408b64fe93d9a49a8b40b6f79cdf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::identifier_starting_with_true"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eee5f922d18ebe35dd06fc30ff142907411d588daca99e673fe426b006935b00"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::let_binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "608c3add7b31f60cd785e9bab4b2b7c3006b765743927b22dd762b7791622ba6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::let_else_pattern"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40e592763986a0ce2d3d9d5d8a90e6f5445d1288a8b23ece9d6e0592eb734ddb"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::let_mut_binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd445488e8a8fc26d317a73c1f264538dc1e7913613c23a1d2831d085354fb36"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::let_pattern"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53be9df57c81884a73769b14915ce16341b16ebddd6217c187f3742f8d10ddba"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::let_pub_binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "17d5271e19cd837e7a7ea01dea1b34be11519ffc71f74f8480b57dfcf5078991"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::let_pub_mut_binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9475b8f931a53eea9b8c5d5226c19db393cb3e7ce5ba4d44ff586271a4348d7f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::return_with_value"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "945a8a9707ef11fe9dd596125670c38a1339c2c2e418c789ee0867ee20ec48df"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::return_without_value"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a428bf93e619276ea40dbabc4535cdf7c67a0c92b9d974dc15a33db98f2a68e1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::statement::tests::while_loop"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "acc89cbaa488b0a771bb5b1aec717edf844fc2a50d392a040c31114c1377131d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_named"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "368f71109f5f56a4c3147d964147bbe5414c4f78b8d63d2e88640709897e2430"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_named_multiple"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "764bb162da1866adbb7bc2be2a16eca897a053a50d7c0054009728faf53627ea"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_named_with_alias"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "325b69c8b61b6112f379d04954c4af9e57e3274b3e3144b0117ccce0f81c4264"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_namespace"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_path_named"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ef730a0cdf8af07634bf9a822b25717e696a17866076254b29b0637024de0c27"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_path_named_alias"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c0453ccb670c91aba7fc0fa611bac7e39cb2d9224e7482de0c85d8e3188a8233"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_named_trailing_comma"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b94878dabe62e152e8db8a78b060cc0c5689816374b019cf4dff14c9aed29cd"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_path_namespace"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "62f450dc5e20d62168c451f7b5ed03bd7028b071d9bf05a3e479f012c2cb59b1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::import::tests::import_path_parent_relative"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c0ed1787a29935164052d8b4598037924e02f46255f74b67666c850909b0579e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::contract::tests::bare_contract"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba2f4a7dd99db666946bb4a17c3bc24e45780368e959b132de07070ae367726b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::contract::tests::contract_with_whitespace"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f7c9f9a9aeea79e5c4109ed674656edddf949323613965773319ae84e7790ea9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::comment::tests::comment_span_includes_full_text"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6d7f53058c5d3d76fd176edb5e11f49e60fcd22aa0f6022c4c68331ec528f92"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::comment::tests::regular_comment_does_not_start_with_triple_slash"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ddd6523d03d96b3af4eecda08243c4f4f19514839e6c55221b0f8343c90c03a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_empty"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dce8f1e77a87b0ee7222fe5d54615fbc119601aa64d4c90d6810c600287c17ff"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_event_no_params"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "048d7a3cfb834bd6c755944d2676a498e52e551494171e4416bf9abcce047cef"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_event_with_public_param"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8b9589435e4e2f1007cc031ea9f6e87313a54e73882df2e6cb7258f512dba3c6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_method_no_return_type"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf6543e692ee8490e246fe565d383fcb923e1961275d477883b4aef2ceffce17"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_mixed_events_and_methods"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "85160633283eefb33f6e7d21189c49e4a6e6b72e36bd3f947c3ea15cd0a9c3d6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_multiple_events"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e0672625307d4ca2f382684976b0844d2b0384fae8c4b1e2417d44560eceb54c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_single_event"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "355585e71291e1a04d18ec0b9e8b96eee259cffcb08e8f852945871745f4b368"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::abi::tests::abi_with_method"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "909de181b673285dc43c8015231ed6833199a2863169516641733b5f8e2dfe9d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::enum_def::tests::enum_struct_variants"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "74dfbb41341b4ecc6596b97f017bb89d9adc8d9b91757f322e128c22decff73e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::enum_def::tests::enum_tuple_variants"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9828c9cf70d36829783b563edb875cf858b012898e326e83ad5d43a7acb38b13"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::enum_def::tests::enum_unit_variants"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a041b0fd938851a2dbcdd262abe0263f94dd9322e3676fb2978181e47b08e386"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::function::tests::function_script_export"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c7e8b395ca06f7cad343d28fcec7d319a7fcd776588a633aa4c84ad340d979f0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::function::tests::function_simple"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1900df2a73d9bbaaf5c65fc25bc7dac962077e6d625d6a437d65e68aa602e822"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::function::tests::function_with_params"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "31d5d1475b78cde6ed9e25cf0fad79317181038534301cd3a8bc55545ad0a362"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::function::tests::function_with_public_param"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "78ff536160cbe0eaaea22e5ab70fa16a3abf7f58c50d79ce1680081e8d3dea46"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::function::tests::function_with_tuple_types"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "468547845ce339e45c92108d2fa1cc8d79c2a208a93517cfff1832df154720dd"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::struct_def::tests::struct_multiple_fields"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edd5200217cd4e8b10b2adecec11b3994662ee244cf6cf0f2ad33e98a1b2f795"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::struct_def::tests::struct_single_field"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a43651bdc4f8dd5ecf02e238ee975d3555839d9dc351fcfe1dd447bbba1f7dd1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::token::tests::token_empty"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "740a2469d44ef42d5b2f1e1e5d68ab9b231c2ded18f24ef304947b89ecbeb6cf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::token::tests::token_full"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8faf503034a99d89b6ebea1be00b3b125ed6f1556ae7ccce978e2a3dcea610f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::token::tests::token_with_impl"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f7814ed3f9f4a5b2713ccac6d92a03225f195080dc8b053a96f56fa3d7ea364e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::token::tests::token_with_indexed_storage"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1bcd6c01cdb01a52b18b5b4705ae97baafe40eafc0ead223e706b16a1a89fc17"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::token::tests::token_with_mint_burn"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd2d79345e5bdbd14574acd8dca93177a08171cfb806c56e3cd4d8f8ea7453a4"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::utxo::tests::utxo_empty"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "234fa4bb25d12d2f72399747521434b73c59b9cb3d83bc4b037c2b52da4355f4"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::utxo::tests::utxo_with_public_methods"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f619cd06b9bb1863a968bf23b6c75b0ccd0d207cba60e97f58c59ca1310c218"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-parser-ast"
+program = "parser::definition::utxo::tests::utxo_with_storage"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "baee273d95ad2cd42b277f12bd88ab77079363c9daab2bb906fc533c0a4e0d77"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-main-parser-acceptance"
+view = "acceptance"
+required = true
+compared = 100
+agreeing = 100
+
+[[compare.view]]
+implementation = "native-frozen-main-parser-ast"
+view = "ast"
+required = true
+compared = 94
+agreeing = 94

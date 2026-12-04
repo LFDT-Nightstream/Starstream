@@ -1,11 +1,12 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
+import type { Declaration, UtxoAbiMethodDeclaration } from "../../handoffs/interleave";
 
 type CheckedParameter = { Parameter: { ty: string } };
 type CheckedMethod = { Method: { name: string; parameters: CheckedParameter[]; result: string } };
 type CheckedResource = {
   name: string;
   parts: ({ Constructor: { name: string; parameters: CheckedParameter[] } } |
-    { AbiImplementation: { methods: CheckedMethod[] } })[];
+    { AbiImplementation: { abi: Declaration; methods: CheckedMethod[] } })[];
 };
 type Definition = string | { Utxo: CheckedResource } | { Script: { name: string; parameters: unknown[]; result: string; body: unknown } };
 type Module = { Module: { id: string; program: { Definitions: { definitions: Definition[] } }; imports: unknown } };
@@ -46,6 +47,8 @@ function surface(module: Module["Module"], instance: string, provider: boolean) 
   strictEqual(resources.length,1, "The checked module must contain the validated provider export");
   const [{ Utxo: resource }] = resources;
   const names = new Map<string, string>([[resource.name,"Utxo"]]);
+  const owner = { Declared: { module: module.id, kind: "Utxo", name: resource.name } };
+  const methods = new Map<string, UtxoAbiMethodDeclaration["UtxoAbiMethod"]>();
   const members: Record<string, Member> = {};
   const args = (params: CheckedParameter[]) => params.map(({ Parameter }) => {
     strictEqual(Parameter.ty,"U64");
@@ -61,9 +64,14 @@ function surface(module: Module["Module"], instance: string, provider: boolean) 
       };
     } else {
       ok("AbiImplementation" in part);
-      for (const { Method } of part.AbiImplementation.methods) {
+      const { abi, methods: implementation } = part.AbiImplementation;
+      strictEqual(abi.Declared.module, module.id);
+      strictEqual(abi.Declared.kind, "Abi");
+      for (const { Method } of implementation) {
         const {name,parameters,result}=Method;
         names.set(resource.name + "::" + name, "Method");
+        ok(!methods.has(name), "The checked Score surface requires distinct method names");
+        methods.set(name, { owner, abi, name });
         ok(result === "U64" || result === "Unit");
         members["[method]utxo." + kebab(name)] = {
           parameters: ["borrow<utxo>", ...args(parameters)], results: result === "U64" ? ["u64"] : [], async: false,
@@ -71,7 +79,7 @@ function surface(module: Module["Module"], instance: string, provider: boolean) 
       }
     }
   }
-  return { members, names };
+  return { members, methods, names };
 }
 
 export function bindCompanions(attestation: Attestation, consumer: Companion, provider: Companion | undefined, exportName: string) {
@@ -95,6 +103,15 @@ export function bindCompanions(attestation: Attestation, consumer: Companion, pr
   function relink(term: unknown): unknown {
     if (Array.isArray(term)) return term.map(relink);
     if (!term || typeof term !== "object") return term;
+    if ("UtxoAbiMethod" in term) {
+      const method = term.UtxoAbiMethod as UtxoAbiMethodDeclaration["UtxoAbiMethod"];
+      deepStrictEqual(method, expected.methods.get(method.name), "resource use outside the validated ABI");
+      const rebound = supplied.methods.get(method.name);
+      ok(rebound, "missing method on the checked provider");
+      strictEqual(rebound.abi.Declared.name, method.abi.Declared.name);
+      references.add(`${method.owner.Declared.name}::${method.name}`);
+      return { UtxoAbiMethod: rebound };
+    }
     if ("Declared" in term) {
       const { name, kind, module } = term.Declared as { name: string; kind: string; module: string };
       strictEqual(module,caller.id);

@@ -1,0 +1,23 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Trap and intrinsic-error sources from the locked postfix receiver corpus."
+definition_sha256 = "6aa0e8d94dfab703f4f83a3b1087cb9d2c13df74fdbcff516f3cc8db4cfba0ac"
+lock_sha256 = "b4eef156af60357e1845b5765f5d061cbdedf2f376ce731c819e39bb9cb95efa"
+
+[query]
+report = "43f5107d-948a-4c74-9fdd-79e0b992621f"
+report_sha256 = "b122acb11bf61d6dbe2b738ebb44b2342f30f8a78e4d4e1f59ec19880689d515"
+patterns = 2
+
+[mutation]
+report = "2fca3ca3-44af-4ae7-a3b7-a57a4522dc8d"
+report_sha256 = "266291f28ce83af038587e69b7dbf7a43073d8643eeb1e36f3983d045f0868ca"
+killed = 1
+witness = "trap-receiver"
+
+[postfix_call_regression]
+report = "d4c15b88-2209-4728-9208-ce3114a5ec85"
+report_sha256 = "000e6838b025acad0b7732271ec2f96afa8e062d3836e0cc0ddff889b1f0a40b"
+required_peers = 20
+open_computed_heads = 2

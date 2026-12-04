@@ -1,0 +1,7 @@
+[[pattern]]
+id = "incomplete-boolean-match-precedes-call-head-classification"
+programs = ["match-partial-trap-head"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''

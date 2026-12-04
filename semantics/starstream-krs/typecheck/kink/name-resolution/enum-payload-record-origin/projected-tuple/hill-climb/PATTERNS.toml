@@ -1,0 +1,32 @@
+[[pattern]]
+id = "closed-tuple-constructors-typecheck"
+programs = ["nested-option", "nested-record"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "partial-tuple-row-does-not-cover-all-fields"
+programs = ["incomplete-tuple-arm"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "repeated-tuple-row-is-unreachable"
+programs = ["redundant-tuple-arm"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "earlier-literal-check-wins"
+programs = ["literal-before-record-field"]
+pattern = '<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>'
+
+[[pattern]]
+id = "earlier-record-field-check-wins"
+programs = ["record-field-before-literal"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unknown-record-field" </reason>'
+
+[[pattern]]
+id = "refused-tuple-does-not-publish-a-program"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

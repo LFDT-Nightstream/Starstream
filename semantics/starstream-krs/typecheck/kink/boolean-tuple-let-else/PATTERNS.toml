@@ -1,0 +1,45 @@
+[[pattern]]
+id = "nested-boolean-test-reads-the-first-inner-field"
+programs = ["tuple-nested-boolean"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedBinary(# typedEqual, bool,
+        # typedTupleElement(# typedTupleElement(_:TypedExpression, 0, _:ValueType), 0, bool),
+        # typedBoolean(true)), _:TypedBody, _:TypedBody)))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "fallback-cannot-see-success-bindings"
+programs = ["tuple-fallback-cannot-see-payload"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+'''
+
+[[pattern]]
+id = "tuple-arity-precedes-a-later-duplicate-binding"
+programs = ["tuple-arity-before-duplicate"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "tuple-pattern-shape" </reason>
+'''
+
+[[pattern]]
+id = "literal-type-precedes-a-later-duplicate-binding"
+programs = ["tuple-member-type-before-duplicate"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "initializer-precedes-the-fallthrough-diagnostic"
+programs = ["tuple-initializer-before-fallback"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+'''

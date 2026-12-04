@@ -72,6 +72,16 @@ request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "capture-write-unbound-rhs"
 view = "capture-static-diagnostic"
 required = false
@@ -104,6 +114,16 @@ request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e76
 implementation = "krs-handler-checker"
 program = "capture-write-unbound-rhs"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -152,6 +172,16 @@ request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "capture-write-later-error"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "capture-public-with-private-rhs"
 view = "capture-static-diagnostic"
 required = false
@@ -184,6 +214,16 @@ request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e146
 implementation = "krs-handler-checker"
 program = "capture-public-with-private-rhs"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -232,6 +272,16 @@ request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "immutable-outer-write"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "handler-name-after"
 view = "capture-static-diagnostic"
 required = false
@@ -264,6 +314,16 @@ request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b
 implementation = "krs-handler-checker"
 program = "handler-name-after"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "handler-name-after"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -312,6 +372,16 @@ request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d705
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "local-shadow"
 view = "capture-static-diagnostic"
 required = false
@@ -352,6 +422,16 @@ request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e585
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "local-shadow"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "parameter-shadow"
 view = "capture-static-diagnostic"
 required = false
@@ -392,6 +472,16 @@ request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c5563101
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "parameter-shadow"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "assignment-unknown-name"
 view = "capture-static-diagnostic"
 required = false
@@ -415,8 +505,8 @@ implementation = "krs-handler-checker"
 program = "assignment-unknown-name"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
 
@@ -427,6 +517,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
 
@@ -472,6 +572,16 @@ request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac8070
 
 [[compare.verdict]]
 implementation = "krs-handler-checker"
+program = "handler-outer-read"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
 program = "read-after-subject-mutation"
 view = "capture-static-diagnostic"
 required = false
@@ -495,8 +605,8 @@ implementation = "krs-handler-checker"
 program = "read-after-subject-mutation"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
 
@@ -507,6 +617,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
 
@@ -535,8 +655,8 @@ implementation = "krs-handler-checker"
 program = "capture-public-read-warning"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[{\"kind\":\"warning\",\"module\":\"capture-public-read-warning.star\",\"code\":\"W0001\"}],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
 
@@ -547,6 +667,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[{\"kind\":\"warning\",\"module\":\"capture-public-read-warning.star\",\"code\":\"W0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
 
@@ -575,8 +705,8 @@ implementation = "krs-handler-checker"
 program = "nested-captures"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"artifact-unsupported\",\"diagnostics\":[],\"publication\":{\"reason\":\"handler-capture\",\"executable\":false}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
 
@@ -587,6 +717,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "nested-captures"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
 
@@ -627,6 +767,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "different"
 difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
 
@@ -664,6 +814,16 @@ request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8
 implementation = "krs-handler-checker"
 program = "narrowed-receiver-capture"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "krs-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -712,6 +872,16 @@ request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
+program = "capture-write-wrong-type"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5a6f9ef719b26f6a874f93d96b5a37f66b503caacf70b7caeff6efdcaf7c97c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
 program = "capture-write-unbound-rhs"
 view = "capture-static-diagnostic"
 required = false
@@ -744,6 +914,16 @@ request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e76
 implementation = "pinned-native-handler-checker"
 program = "capture-write-unbound-rhs"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "78978d0f522b4d0f2c44aa79d999b3b29b5a8e0eee15e66314f711fa745e760b"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-write-unbound-rhs"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -792,6 +972,16 @@ request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
+program = "capture-write-later-error"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "dca667de19711da7d67ef2f2013ea4a78c78d1b917c29b37646fbca07a2b36ae"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
 program = "capture-public-with-private-rhs"
 view = "capture-static-diagnostic"
 required = false
@@ -824,6 +1014,16 @@ request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e146
 implementation = "pinned-native-handler-checker"
 program = "capture-public-with-private-rhs"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fc5885cde928639d3cdb98ffab2092b70dd6a80805b1635eb147a42a62e14685"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-with-private-rhs"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -872,6 +1072,16 @@ request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
+program = "immutable-outer-write"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08ffcc10c0ccd129b7e8e9858c18572303b70ece94d3f6593496658c43f4d9cd"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
 program = "handler-name-after"
 view = "capture-static-diagnostic"
 required = false
@@ -904,6 +1114,16 @@ request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b
 implementation = "pinned-native-handler-checker"
 program = "handler-name-after"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7a97639d8c14363790761678d172377f95246de32cf53968dede01f34ca42b28"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-name-after"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -952,6 +1172,16 @@ request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d705
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
+program = "subject-name-in-handler"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3fca3592841574f94c63221e63b02d46b56c699a6e469bd5cfdca76e61d70523"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
 program = "local-shadow"
 view = "capture-static-diagnostic"
 required = false
@@ -992,6 +1222,16 @@ request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e585
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
+program = "local-shadow"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4a340e7f674070d08301a213e70940a47329b5a1a6e5abb3342ccb9562e58598"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
 program = "parameter-shadow"
 view = "capture-static-diagnostic"
 required = false
@@ -1032,6 +1272,16 @@ request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c5563101
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
+program = "parameter-shadow"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff13ef5a79b79047dea78fa71e505744402b35167c1b570c4c8893c556310113"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
 program = "assignment-unknown-name"
 view = "capture-static-diagnostic"
 required = false
@@ -1055,8 +1305,8 @@ implementation = "pinned-native-handler-checker"
 program = "assignment-unknown-name"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
 
@@ -1067,6 +1317,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "assignment-unknown-name"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "a7e76573c61bc4f62925123416e71c1229128fe186245121d04d3c130eae56ce"
 
@@ -1107,6 +1367,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "different"
 difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "handler-outer-read"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "fc19ffe870c5fb72bc856f63c35331939654b7a5ad07651d72409bcfac807005"
 
@@ -1135,8 +1405,8 @@ implementation = "pinned-native-handler-checker"
 program = "read-after-subject-mutation"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
 
@@ -1147,6 +1417,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "read-after-subject-mutation"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "cf49fcf50cba4139c286ee7f01eb8cd68bec7d65e2174fc032e17b136ad9bd15"
 
@@ -1174,6 +1454,26 @@ request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf61
 implementation = "pinned-native-handler-checker"
 program = "capture-public-read-warning"
 view = "capture-publication-boundary"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "capture-public-read-warning"
+view = "capture-mutable-publication"
 required = false
 verdict = "different"
 difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[{\"kind\":\"warning\",\"module\":\"capture-public-read-warning.star\",\"code\":\"W0001\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
@@ -1182,16 +1482,6 @@ request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf61
 
 [[compare.verdict]]
 implementation = "pinned-native-handler-checker"
-program = "capture-public-read-warning"
-view = "capture-immutable-publication"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "b49652da8e17f21b428c452d0fb755a9b8655d05c477b73a32511b223acf6163"
-
-[[compare.verdict]]
-implementation = "pinned-native-handler-checker"
 program = "nested-captures"
 view = "capture-static-diagnostic"
 required = false
@@ -1215,8 +1505,8 @@ implementation = "pinned-native-handler-checker"
 program = "nested-captures"
 view = "capture-publication-boundary"
 required = false
-verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
 
@@ -1227,6 +1517,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
+outcome = "final"
+request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "nested-captures"
+view = "capture-mutable-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "e3448bc36b2d7c9d3fa8c233fe120848f13db5676051ff6c248166734cbfb480"
 
@@ -1267,6 +1567,16 @@ view = "capture-immutable-publication"
 required = false
 verdict = "different"
 difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\",\"diagnostics\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "tuple-pattern-capture"
+view = "capture-mutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "fe4b79381060e90628661db18e6ba7f861220fece64176bf75e9c07e9d503487"
 
@@ -1304,6 +1614,16 @@ request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8
 implementation = "pinned-native-handler-checker"
 program = "narrowed-receiver-capture"
 view = "capture-immutable-publication"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f082e7de81293caf243b361959f7559f2b7c49358a387b337428d275d88ee8f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-handler-checker"
+program = "narrowed-receiver-capture"
+view = "capture-mutable-publication"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
@@ -1371,10 +1691,10 @@ verdict = "holds"
 classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
 
 [[compare.check]]
-check = "capture-publication-boundary"
+check = "capture-mutable-publication"
 program = "assignment-unknown-name"
-verdict = "does-not-hold"
-classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
 
 [[compare.check]]
 check = "capture-immutable-publication"
@@ -1383,22 +1703,22 @@ verdict = "holds"
 classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
 
 [[compare.check]]
-check = "capture-publication-boundary"
+check = "capture-mutable-publication"
 program = "read-after-subject-mutation"
-verdict = "does-not-hold"
-classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
 
 [[compare.check]]
-check = "capture-publication-boundary"
+check = "capture-mutable-publication"
 program = "capture-public-read-warning"
-verdict = "does-not-hold"
-classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
 
 [[compare.check]]
-check = "capture-publication-boundary"
+check = "capture-mutable-publication"
 program = "nested-captures"
-verdict = "does-not-hold"
-classes = [["krs-handler-checker"], ["pinned-native-handler-checker"]]
+verdict = "holds"
+classes = [["krs-handler-checker", "pinned-native-handler-checker"]]
 
 [[compare.check]]
 check = "capture-immutable-publication"
@@ -1433,7 +1753,7 @@ agreeing = 0
 implementation = "krs-handler-checker"
 view = "capture-publication-boundary"
 required = false
-compared = 5
+compared = 1
 agreeing = 0
 
 [[compare.view]]
@@ -1441,6 +1761,13 @@ implementation = "krs-handler-checker"
 view = "capture-immutable-publication"
 required = false
 compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-handler-checker"
+view = "capture-mutable-publication"
+required = false
+compared = 4
 agreeing = 0
 
 [[compare.view]]
@@ -1461,7 +1788,7 @@ agreeing = 0
 implementation = "pinned-native-handler-checker"
 view = "capture-publication-boundary"
 required = false
-compared = 5
+compared = 1
 agreeing = 0
 
 [[compare.view]]
@@ -1469,4 +1796,11 @@ implementation = "pinned-native-handler-checker"
 view = "capture-immutable-publication"
 required = false
 compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-handler-checker"
+view = "capture-mutable-publication"
+required = false
+compared = 4
 agreeing = 0

@@ -121,6 +121,26 @@ outcome = "final"
 request_sha256 = "f584e79fc18059d515c073bcf2b680c2fd974ca518df0a18750b37fcf321e06c"
 
 [[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "resource-recovery"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0012\",\"kind\":\"error\",\"module\":\"helper.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c576720f0c6825f255899db20957eb4840a253de0e2cb2db415dee8ecd1aea27"
+
+[[compare.verdict]]
+implementation = "krs-ordered-registration"
+program = "resource-hidden-constructor"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0012\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0001\",\"kind\":\"error\",\"module\":\"resource-hidden-constructor.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "90996193370dbea56c16f74965f3a81a064f9ae1975b4e01c3c867ca56095b75"
+
+[[compare.verdict]]
 implementation = "pinned-native-ordered-registration"
 program = "wit-missing-first"
 view = "ordered-import-and-declaration-diagnostics"
@@ -210,6 +230,26 @@ difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["dia
 outcome = "final"
 request_sha256 = "f584e79fc18059d515c073bcf2b680c2fd974ca518df0a18750b37fcf321e06c"
 
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "resource-recovery"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0012\",\"kind\":\"error\",\"module\":\"helper.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c576720f0c6825f255899db20957eb4840a253de0e2cb2db415dee8ecd1aea27"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordered-registration"
+program = "resource-hidden-constructor"
+view = "ordered-import-and-declaration-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0012\",\"kind\":\"error\",\"module\":\"helper.star\"},{\"code\":\"E0001\",\"kind\":\"error\",\"module\":\"resource-hidden-constructor.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "90996193370dbea56c16f74965f3a81a064f9ae1975b4e01c3c867ca56095b75"
+
 # Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
 # specification and implementations) give one value of its projection, before any waiver:
 # holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
@@ -270,6 +310,18 @@ program = "declaration-cross-kind"
 verdict = "holds"
 classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
 
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "resource-recovery"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
+[[compare.check]]
+check = "ordered-registration-diagnostics"
+program = "resource-hidden-constructor"
+verdict = "holds"
+classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
+
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
@@ -277,12 +329,12 @@ classes = [["krs-ordered-registration", "pinned-native-ordered-registration"]]
 implementation = "krs-ordered-registration"
 view = "ordered-import-and-declaration-diagnostics"
 required = false
-compared = 9
+compared = 11
 agreeing = 0
 
 [[compare.view]]
 implementation = "pinned-native-ordered-registration"
 view = "ordered-import-and-declaration-diagnostics"
 required = false
-compared = 9
+compared = 11
 agreeing = 0

@@ -1,0 +1,57 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_mode = "module-check"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_receipt_sha256 = "af7562276fd0e70c1988e33436db7d46e29d2ab97b2bbc877b6cfaadc0583512"
+
+[comparison]
+check = "match-variant-subject-diagnostics-agree"
+peer_checks = 36
+lock_sha256 = "84a915e8976abc01d2ecbdd96257b5b5552d97b45ec236f43f5283758a51fff8"
+joined_locked_report_sha256 = "eb7d5d1cb462c1b3ea850c10a03a80d487a6e028b9a9021762030ae3871f2f90"
+
+[[affected_corpus]]
+path = "typecheck/kink/match-enum-tuple-payload"
+required_agreements = 17
+lock_sha256 = "e060719b4627b52ae91703d31fb19df7136b18313505054f1626bdc791a0fffa"
+joined_locked_report_sha256 = "9848f04c469e6f7d3276ef5d5524a1c64535c8da36bf6513b86e0c60be58d5f1"
+
+[[affected_corpus]]
+path = "interpret/kink/match-enum-unit-payload"
+required_agreements = 1
+lock_sha256 = "8d45ab702335bbc97cec937107341b3aea0ed4698d6d24998861763d69c87394"
+joined_locked_report_sha256 = "7906d656017151094f55cb821cc84ac7d9a3d0e144077451c83bee7501d894e4"
+
+[[affected_corpus]]
+path = "interpret/kink/match-enum-scalar-payload"
+required_agreements = 2
+lock_sha256 = "b2760bdcc81c77cd4ffbf8bfd27d687123c6e9f1102aceab3a58970f3c8f6a6f"
+joined_locked_report_sha256 = "3d930d07e84b5349f3219fcee151b9bbbf25aec43ea97c9aee8decddb8b0db30"
+
+[[affected_corpus]]
+path = "interpret/kink/match-enum-tuple-payload"
+required_agreements = 3
+lock_sha256 = "8e077fd73921b7d15272f9b6877db8eb6a27f653317decfa3bf1aa27612da771"
+joined_locked_report_sha256 = "abaacf09e5d27ba149b4e0bfb6ba2188f3fc7913f1071d48703be2bdec96aeff"
+
+[[affected_corpus]]
+path = "typecheck/kink/nested-variant-patterns"
+required_agreements = 17
+lock_sha256 = "d7f4b3e490468fad5e0f089f142c250df1c900242e4b697fdbacd30533bedf1c"
+joined_locked_report_sha256 = "dace3572015b86576d162aaf289f1e86ddad605e00fc387a4ddc334cf85bca1b"
+
+[[affected_corpus]]
+path = "typecheck/kink/named-variant-let-else"
+required_agreements = 19
+lock_sha256 = "295ebf84819dbe900e324f9ece269d4bfd2355238bf9df38c1dab47e998c9347"
+joined_locked_report_sha256 = "582785ba8c83382d7cc9c00c9bac9b235f0f97e3a6a36fbb91e9b1dfe63722dc"
+
+[hill_climb]
+locked_pattern_obligations = 7
+explicit_fixture_claims = 7
+authored_mutants_killed = 3
+lock_sha256 = "c1fb532385ba893cdb6995e3c4bd49a4174ef06b596be06a8ab199a596e8e439"
+joined_locked_query_sha256 = "b05d357e921dbda6c08923aed5b2007f0ef1e1b3ac846a84f6df32a3761bbe32"
+joined_locked_mutation_sha256 = "a954ab5bec7f91493b51ba05b22941b340f3b09ad22ee68286891d4073aa3dc5"

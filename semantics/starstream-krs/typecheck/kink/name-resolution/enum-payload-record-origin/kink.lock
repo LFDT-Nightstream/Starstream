@@ -1,0 +1,1588 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-named-alternate-with-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1b29250f0ad0532c0f99a3243f87eb391f380b5d733ad9958201792117c85db3"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-named-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-named-alternate.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "be310420169709ce45074ca8799e7197568e65fca539abce7b39d056de5d1c87"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-named-matches"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1125d3432bd61dad682b97ba2469806f884508db3fe15f3d374cb5a444efbb21"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-named-mixed"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-named-mixed.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a346baaa2d77cec38ce2ba6231d1a587d1f4b8fca422351674401b05fe3219ab"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-positional-alternate-with-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b9b6bedc5555cebc6198d01b20d2ff634952ce7a328af10f6613276b8b69dd4a"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-positional-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-positional-alternate.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43354373842b19a2ffcd3f366226d4e9746d66e00e3301ab52ca8eefc3a88f16"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-positional-matches"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6fa3043ddc4ae8f5cd6c343068849e980140aaeb81fc12d899941d9ffc341c58"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-positional-mixed"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-positional-mixed.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "18c2546ed2789972cf979724c9bbd1cdeed7f9974ff29b0a6d38db7e49606b42"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "canonical-after-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"canonical-after-default.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b3c1998767f9020563e5974f947dc9a3bd0172305825fd27968286d69052abf"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "correlation-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c75ac3a022345506b3c29341ed3124b886a46f043a4f6fab04aa6d2180e2473"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "correlation-duplicate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"correlation-duplicate.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9477e7dce89b554de3e6c5712e1fbebba1a8e18813dd8c5b7a9aac5dea1fc5d2"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "correlation-partial"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"correlation-partial.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d6197cb829425395c0afdd900191817fe04002e95b5895005a3a5fd816d10b6"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "foreign-after-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "446d22b0d537355393ea2f78287e31cc4c29e4fe3e0fa7cb94eae1622682210d"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8ba43a2643363b3491fcc8be3ff9bd14ca70a7f762367ce02422f0e9ff7dae66"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-canonical"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "466e300b6d1b8ad2de9b5f30c7387bd96f82b58bacd97452c32233585127b90c"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-field-before-literal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-field-before-literal.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f6d3175612a90d137822327f2848a9e7fa71296dbf4448e4b049566782040d7"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-literal-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-literal-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f2e197feffc94375a67ba99b3164c243ac83a7cf8ece0cc24ed9f3e324a40cef"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-shape-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-shape-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9ae726c46e72aa2d68635ecb580172c9585419e88105d1d71289ada4cc0142d4"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-subject-inner"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "02b35b9f7b685f16404ab78b81232130e4d7d3a835694bb8455cfa8223515164"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-written-owner-other"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-written-owner-other.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "338391cb3e4d1c519315fca4ee1ea61deb16d350329b1f02635737c920ec8611"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a201ea43af40b1109a68798aa8dc11a86a3aeb4f6873443b8eceb21bc10b5034"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-canonical"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "203e8641e507ad3862a3537ebfa7c0a1e2c3e40f54b976e043e1351a6cfe02da"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-field-before-literal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-field-before-literal.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "554d6657607196886a28f430a15f7d23a8db63844fff86deb30a5d4a1efd5db5"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-literal-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-literal-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "90d5f7cf26801737207f72258074a67858067d59615b6d8aa1828e087ae1e408"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-shape-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-shape-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0c4d64193742a525688b54a967e300f7ceb1fd04997858eb6c3235a38f9012c1"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "subject-inner"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eebc09b9e81c226a90894cc6ca8ff8737c063b5241c102c7213ee67f9e99a782"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "written-owner-other"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"written-owner-other.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1bd9e65248e525d5bbcfca581602ea62c8d0ad17e9df5658a49140e29430f324"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-unit-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43dc410287f2ca66cd8b94d3d93ce386f281c8e703b39d1426c44ead2a2e50bf"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-unit-missing"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unit-missing.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b58aee93280dec13fc36d79797585baa8ea417e2a84cb44613fa2794ee219bc8"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-enum-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e960b014bb98ce8d366078444971a22f0ec3f792e1b27f258a7709c98d5cbd63"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-enum-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-enum-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6599f7762f207a65746d8837c967fcf861585de7985489c2e8872270d341bbbc"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-enum-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-enum-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b698145f3525ba43bbca182b5e8ae4111b3ada9f55a188aeb7a8a18db05b3e26"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-enum-wrong-type"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-enum-wrong-type.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b32d873da8b361cb5605df060c67fe1eb1b11200fb7b3084a445a13574eedc3c"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-unit-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a4c93279f5cde0472426c1721c36a8839b5be4d78fa6ad4a751dfbddc749ecd"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-unit-missing"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-missing.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f6a8954e290663d1415182ad36831b976b77cfa6499009f1f812aa4a0afd5a29"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-unit-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e72416dc6c0a4bc1378dd2fb2b63cb8af8e68f921405f83a717f5a2e03213938"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "positional-unit-wrong-type"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-wrong-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1831b9caa8d86c0c1452e39d977957d01b2ab439a39b51de7c3c8792acad7c57"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "tuple-sibling-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d729b8f5b5260a9b7dece546c0fc3799bed2a65c381c34e2add5384aeb34032b"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "tuple-sibling-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-sibling-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43c8b4ad64bfd37683513eb8efba8555518f2c5a7632b7d2a2605c109f16cf22"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "tuple-sibling-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-sibling-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7852873dc1e42e7e954325c71c9893374b4d4d1166fa216cbd6b657e72d404f1"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "tuple-sibling-wrong-arity"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-sibling-wrong-arity.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8d7c2001870252a133a028ca040abbe5836a3873f7711cff28371c9b70b37a18"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-owner-actual"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2ae5eb3c89c503f198ee5924d3c46ee594f33eecd7ea3a8565cbc7ebbc526abb"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-owner-written"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-owner-written.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea5393f60864a66cced53e9df4d38956ae928de0aab12f2122a124d787bb4bf9"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "tuple-depth-two-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1f769da267bde65f5adb8414ffacede2cf808d6bcd76509b2b18f1c88ba596ed"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "tuple-depth-two-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-depth-two-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0734eae23fc33cbbadaeef0555f78bc0151554e3f44ae7ff166eafb6b56126a2"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-reordered-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d025b1230fdd35c37f991e7203cb462e47b10fd1c632e8c720b0b67d2cbb2f83"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-reordered-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-reordered-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0153b07d120971ba00cbe4a4ef57925fd3f2294eeda8c1934c2fcb934cedc749"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "named-reordered-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-reordered-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "df84dd5afe7bd876f29f0191e51426686b42a1ba2d375c73e3f39c7a8011ecf5"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "option-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4587d765f4e4ac457734b4eec45258c0721d23e30dd44ea94b26b2239e4a9c7e"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "option-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b2fb9882860fa31b3c7f3918867c703bd83090229f390a77e74a4f61b4b3d107"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "result-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c63263ed0c7dc91b8748aa787a6fc3a51aa4ddf4c2948f9734fb25cde39620e8"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "result-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "007e422b4b865cd4c31eb87f550865d79e2ab5e9afbfd2482b7174e9bdfe0dd3"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "direct-integer"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9fad6c25a324cdc56469295708680ea818da12da1b617b2a491082a447121f03"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "projected-integer"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "edeb97d0bee6633279228a51631f6d4f46fec883d1955bf755da71f01a03d432"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "enum-record-child-layouts"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eb8a63b8d723b0093e5a2c4acc114c130b471a054aa78c081eda4e42f3cedec7"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "custom-tag-under-enum-prelude"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0d1ffaaa1d6b2fb8a95b5f43c1e586b81115fd61f2b81ca8feb2b5633307f617"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-option-tag-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "490cf93a13668bec2cd7529afdf16b668050aa38bfd4ec2a5d0244738640f03a"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-option-tag-incomplete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-option-tag-incomplete.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a87ade2afdfeff0b167cdb1a9f45b28b8974c8a2dc476fa8f152d2d2866b33c"
+
+[[compare.verdict]]
+implementation = "krs-enum-payload-record-origin"
+program = "nested-option-tag-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-option-tag-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c70d4bff26346088f4fd5b0f296682ccd6bdc0f39d0bd377adb94cdaf22cf7e"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-named-alternate-with-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1b29250f0ad0532c0f99a3243f87eb391f380b5d733ad9958201792117c85db3"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-named-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-named-alternate.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "be310420169709ce45074ca8799e7197568e65fca539abce7b39d056de5d1c87"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-named-matches"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1125d3432bd61dad682b97ba2469806f884508db3fe15f3d374cb5a444efbb21"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-named-mixed"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-named-mixed.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a346baaa2d77cec38ce2ba6231d1a587d1f4b8fca422351674401b05fe3219ab"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-positional-alternate-with-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b9b6bedc5555cebc6198d01b20d2ff634952ce7a328af10f6613276b8b69dd4a"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-positional-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-positional-alternate.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43354373842b19a2ffcd3f366226d4e9746d66e00e3301ab52ca8eefc3a88f16"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-positional-matches"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6fa3043ddc4ae8f5cd6c343068849e980140aaeb81fc12d899941d9ffc341c58"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-positional-mixed"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"enum-positional-mixed.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "18c2546ed2789972cf979724c9bbd1cdeed7f9974ff29b0a6d38db7e49606b42"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "canonical-after-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"canonical-after-default.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b3c1998767f9020563e5974f947dc9a3bd0172305825fd27968286d69052abf"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "correlation-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c75ac3a022345506b3c29341ed3124b886a46f043a4f6fab04aa6d2180e2473"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "correlation-duplicate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"correlation-duplicate.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9477e7dce89b554de3e6c5712e1fbebba1a8e18813dd8c5b7a9aac5dea1fc5d2"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "correlation-partial"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"correlation-partial.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d6197cb829425395c0afdd900191817fe04002e95b5895005a3a5fd816d10b6"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "foreign-after-default"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "446d22b0d537355393ea2f78287e31cc4c29e4fe3e0fa7cb94eae1622682210d"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8ba43a2643363b3491fcc8be3ff9bd14ca70a7f762367ce02422f0e9ff7dae66"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-canonical"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "466e300b6d1b8ad2de9b5f30c7387bd96f82b58bacd97452c32233585127b90c"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-field-before-literal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-field-before-literal.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f6d3175612a90d137822327f2848a9e7fa71296dbf4448e4b049566782040d7"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-literal-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-literal-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f2e197feffc94375a67ba99b3164c243ac83a7cf8ece0cc24ed9f3e324a40cef"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-shape-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-shape-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9ae726c46e72aa2d68635ecb580172c9585419e88105d1d71289ada4cc0142d4"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-subject-inner"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "02b35b9f7b685f16404ab78b81232130e4d7d3a835694bb8455cfa8223515164"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-written-owner-other"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-written-owner-other.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "338391cb3e4d1c519315fca4ee1ea61deb16d350329b1f02635737c920ec8611"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-alternate"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a201ea43af40b1109a68798aa8dc11a86a3aeb4f6873443b8eceb21bc10b5034"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-canonical"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "203e8641e507ad3862a3537ebfa7c0a1e2c3e40f54b976e043e1351a6cfe02da"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-field-before-literal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-field-before-literal.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "554d6657607196886a28f430a15f7d23a8db63844fff86deb30a5d4a1efd5db5"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-literal-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-literal-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "90d5f7cf26801737207f72258074a67858067d59615b6d8aa1828e087ae1e408"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-shape-before-field"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-shape-before-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0c4d64193742a525688b54a967e300f7ceb1fd04997858eb6c3235a38f9012c1"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "subject-inner"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eebc09b9e81c226a90894cc6ca8ff8737c063b5241c102c7213ee67f9e99a782"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "written-owner-other"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"written-owner-other.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1bd9e65248e525d5bbcfca581602ea62c8d0ad17e9df5658a49140e29430f324"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-unit-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43dc410287f2ca66cd8b94d3d93ce386f281c8e703b39d1426c44ead2a2e50bf"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-unit-missing"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unit-missing.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b58aee93280dec13fc36d79797585baa8ea417e2a84cb44613fa2794ee219bc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-enum-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e960b014bb98ce8d366078444971a22f0ec3f792e1b27f258a7709c98d5cbd63"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-enum-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-enum-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6599f7762f207a65746d8837c967fcf861585de7985489c2e8872270d341bbbc"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-enum-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-enum-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b698145f3525ba43bbca182b5e8ae4111b3ada9f55a188aeb7a8a18db05b3e26"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-enum-wrong-type"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-enum-wrong-type.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b32d873da8b361cb5605df060c67fe1eb1b11200fb7b3084a445a13574eedc3c"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-unit-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a4c93279f5cde0472426c1721c36a8839b5be4d78fa6ad4a751dfbddc749ecd"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-unit-missing"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-missing.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f6a8954e290663d1415182ad36831b976b77cfa6499009f1f812aa4a0afd5a29"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-unit-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e72416dc6c0a4bc1378dd2fb2b63cb8af8e68f921405f83a717f5a2e03213938"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "positional-unit-wrong-type"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-wrong-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1831b9caa8d86c0c1452e39d977957d01b2ab439a39b51de7c3c8792acad7c57"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "tuple-sibling-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d729b8f5b5260a9b7dece546c0fc3799bed2a65c381c34e2add5384aeb34032b"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "tuple-sibling-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-sibling-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43c8b4ad64bfd37683513eb8efba8555518f2c5a7632b7d2a2605c109f16cf22"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "tuple-sibling-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-sibling-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7852873dc1e42e7e954325c71c9893374b4d4d1166fa216cbd6b657e72d404f1"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "tuple-sibling-wrong-arity"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-sibling-wrong-arity.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8d7c2001870252a133a028ca040abbe5836a3873f7711cff28371c9b70b37a18"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-owner-actual"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2ae5eb3c89c503f198ee5924d3c46ee594f33eecd7ea3a8565cbc7ebbc526abb"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-owner-written"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-owner-written.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea5393f60864a66cced53e9df4d38956ae928de0aab12f2122a124d787bb4bf9"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "tuple-depth-two-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1f769da267bde65f5adb8414ffacede2cf808d6bcd76509b2b18f1c88ba596ed"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "tuple-depth-two-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"tuple-depth-two-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0734eae23fc33cbbadaeef0555f78bc0151554e3f44ae7ff166eafb6b56126a2"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-reordered-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d025b1230fdd35c37f991e7203cb462e47b10fd1c632e8c720b0b67d2cbb2f83"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-reordered-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-reordered-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0153b07d120971ba00cbe4a4ef57925fd3f2294eeda8c1934c2fcb934cedc749"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "named-reordered-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-reordered-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "df84dd5afe7bd876f29f0191e51426686b42a1ba2d375c73e3f39c7a8011ecf5"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "option-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4587d765f4e4ac457734b4eec45258c0721d23e30dd44ea94b26b2239e4a9c7e"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "option-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b2fb9882860fa31b3c7f3918867c703bd83090229f390a77e74a4f61b4b3d107"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "result-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c63263ed0c7dc91b8748aa787a6fc3a51aa4ddf4c2948f9734fb25cde39620e8"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "result-diagonal"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-diagonal.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "007e422b4b865cd4c31eb87f550865d79e2ab5e9afbfd2482b7174e9bdfe0dd3"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "direct-integer"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9fad6c25a324cdc56469295708680ea818da12da1b617b2a491082a447121f03"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "projected-integer"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "edeb97d0bee6633279228a51631f6d4f46fec883d1955bf755da71f01a03d432"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "enum-record-child-layouts"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eb8a63b8d723b0093e5a2c4acc114c130b471a054aa78c081eda4e42f3cedec7"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "custom-tag-under-enum-prelude"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0d1ffaaa1d6b2fb8a95b5f43c1e586b81115fd61f2b81ca8feb2b5633307f617"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-option-tag-complete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "490cf93a13668bec2cd7529afdf16b668050aa38bfd4ec2a5d0244738640f03a"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-option-tag-incomplete"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-option-tag-incomplete.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a87ade2afdfeff0b167cdb1a9f45b28b8974c8a2dc476fa8f152d2d2866b33c"
+
+[[compare.verdict]]
+implementation = "frozen-native-enum-payload-record-origin"
+program = "nested-option-tag-redundant"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-option-tag-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c70d4bff26346088f4fd5b0f296682ccd6bdc0f39d0bd377adb94cdaf22cf7e"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-named-alternate-with-default"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-named-alternate"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-named-matches"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-named-mixed"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-positional-alternate-with-default"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-positional-alternate"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-positional-matches"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-positional-mixed"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "canonical-after-default"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "correlation-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "correlation-duplicate"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "correlation-partial"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "foreign-after-default"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-alternate"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-canonical"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-field-before-literal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-literal-before-field"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-shape-before-field"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-subject-inner"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-written-owner-other"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-alternate"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-canonical"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-field-before-literal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-literal-before-field"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-shape-before-field"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "subject-inner"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "written-owner-other"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-unit-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-unit-missing"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-enum-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-enum-diagonal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-enum-redundant"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-enum-wrong-type"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-unit-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-unit-missing"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-unit-redundant"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "positional-unit-wrong-type"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "tuple-sibling-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "tuple-sibling-diagonal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "tuple-sibling-redundant"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "tuple-sibling-wrong-arity"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-owner-actual"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-owner-written"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "tuple-depth-two-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "tuple-depth-two-diagonal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-reordered-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-reordered-diagonal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "named-reordered-redundant"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "option-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "option-diagonal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "result-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "result-diagonal"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "direct-integer"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "projected-integer"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "enum-record-child-layouts"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "custom-tag-under-enum-prelude"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-option-tag-complete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-option-tag-incomplete"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+[[compare.check]]
+check = "enum-payload-record-origin-diagnostics-agree"
+program = "nested-option-tag-redundant"
+verdict = "holds"
+classes = [["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-enum-payload-record-origin"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+compared = 59
+agreeing = 0
+
+[[compare.view]]
+implementation = "frozen-native-enum-payload-record-origin"
+view = "enum-payload-record-origin-diagnostics"
+required = false
+compared = 59
+agreeing = 0

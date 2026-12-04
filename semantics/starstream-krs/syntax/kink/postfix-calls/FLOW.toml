@@ -1,0 +1,122 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "postfix-grouped-empty"
+text = "fn control() { (foo)() }"
+
+[[program]]
+id = "postfix-grouped-qualified"
+text = "fn control() { (pkg::foo)(1, true,) }"
+
+[[program]]
+id = "postfix-call-result"
+text = "fn control() { foo()()(2,) }"
+
+[[program]]
+id = "postfix-method-result"
+text = "fn control() { obj.method(1)(2,).field.next() }"
+
+[[program]]
+id = "postfix-grouped-field"
+text = "fn control() { (obj.method)(x) }"
+
+[[program]]
+id = "postfix-literal"
+text = "fn control() { 1(x) }"
+
+[[program]]
+id = "postfix-boolean"
+text = "fn control() { true() }"
+
+[[program]]
+id = "postfix-unit"
+text = "fn control() { ()() }"
+
+[[program]]
+id = "postfix-tuple"
+text = "fn control() { (a, b)(c) }"
+
+[[program]]
+id = "postfix-record"
+text = "fn control() { Box { value: 1 }(2) }"
+
+[[program]]
+id = "postfix-block"
+text = "fn control() { { let y = 1; y }(2) }"
+
+[[program]]
+id = "postfix-block-with-space"
+text = "fn control() { { 1 } (2) }"
+
+[[program]]
+id = "postfix-conditional"
+text = "fn control() { if (x) { f } else { g }(3) }"
+
+[[program]]
+id = "postfix-match"
+text = "fn control() { match (input) { _ => { f }, }() }"
+
+[[program]]
+id = "postfix-negation"
+text = "fn control() { -f()(1) }"
+
+[[program]]
+id = "postfix-not"
+text = "fn control() { !f()(1) }"
+
+[[program]]
+id = "postfix-grouped-negation"
+text = "fn control() { (-f)(1) }"
+
+[[program]]
+id = "postfix-runtime-call-result"
+text = "fn control() { runtime f()(3) }"
+
+[[program]]
+id = "postfix-error"
+text = "fn control() { error() }"
+
+[[program]]
+id = "postfix-method-and-field"
+text = "fn control() { f()(1).x.m(2).value }"
+
+[[program]]
+id = "invalid-postfix-only-argument-separator"
+text = "fn control() { (f)(,) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-postfix-double-argument-separator"
+text = "fn control() { f()(1,,2) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-postfix-missing-argument-separator"
+text = "fn control() { f()(1 2) }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-postfix-unclosed-arguments"
+text = "fn control() { f()(1 }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "source-acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "source-ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-postfix-*"] }
+
+[[implementation]]
+name = "pinned-native-postfix-parser"
+command = ["bun","../observe-native-ast.ts","--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "source-acceptance", required = true }, { projection = "source-ast", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"

@@ -24,5 +24,13 @@ cfg = ["typecheck_mode=run"]
 dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
 cfg = ["typecheck_mode=graph"]
 
+[package.metadata.krs.definitions.lexical-schemes]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["typecheck_mode=schemes"]
+
+[package.metadata.krs.definitions.enum-payload-origins]
+dependencies = ["starstream-syntax:ast", "starstream-typed-ast:terms"]
+cfg = ["typecheck_mode=enum-payload-origins"]
+
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(typecheck_mode, values("run", "graph"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(typecheck_mode, values("run", "graph", "schemes", "enum-payload-origins"))'] }

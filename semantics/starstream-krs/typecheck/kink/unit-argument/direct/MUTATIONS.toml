@@ -1,0 +1,9 @@
+[[mutation]]
+id = "read-next-unit-argument-slot"
+misunderstanding = "A Unit argument requires no runtime payload, so its checked read can use a different parameter slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--unit_argument"
+find = "# typedValueArgument ( Slot:Int , Ty:ValueType )"
+replace = "# typedValueArgument ( ( Slot:Int +Int 1 ) , Ty:ValueType )"

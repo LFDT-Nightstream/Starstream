@@ -1,0 +1,71 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../"
+
+[[program]]
+id = "integer-tuple-let-else/7"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/integer-tuple-let-else.star" }, entry_path = "integer-tuple-let-else.star", fixture_arguments = [7] }
+
+[[program]]
+id = "integer-tuple-let-else/6"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/integer-tuple-let-else.star" }, entry_path = "integer-tuple-let-else.star", fixture_arguments = [6] }
+
+[[program]]
+id = "integer-tuple-radix/7"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/integer-tuple-radix.star" }, entry_path = "integer-tuple-radix.star", fixture_arguments = [7] }
+
+[[program]]
+id = "integer-tuple-radix/6"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/integer-tuple-radix.star" }, entry_path = "integer-tuple-radix.star", fixture_arguments = [6] }
+
+[[program]]
+id = "integer-tuple-narrow-width/42"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/integer-tuple-narrow-width.star" }, entry_path = "integer-tuple-narrow-width.star", fixture_arguments = [42] }
+
+[[program]]
+id = "tuple-independent-integer-boolean/7-1"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/tuple-independent-integer-boolean.star" }, entry_path = "tuple-independent-integer-boolean.star", fixture_arguments = [7,1] }
+
+[[program]]
+id = "tuple-independent-integer-boolean/7-0"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/tuple-independent-integer-boolean.star" }, entry_path = "tuple-independent-integer-boolean.star", fixture_arguments = [7,0] }
+
+[[program]]
+id = "tuple-independent-integer-boolean/6-1"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/integer-tuple-let-else/fixtures/tuple-independent-integer-boolean.star" }, entry_path = "tuple-independent-integer-boolean.star", fixture_arguments = [6,1] }
+
+[[projection]]
+name = "integer-tuple-guest-result"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-integer-tuple-guest"
+command = ["bun", "../checked-core-i64.ts", "--krs", "--arguments"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "integer-tuple-guest-result", required = false }]
+
+[[implementation]]
+name = "pinned-native-integer-tuple-core"
+command = ["bun", "../checked-core-i64.ts", "--native", "--arguments"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "integer-tuple-guest-result", required = false }]
+
+[[check]]
+name = "integer-tuple-guest-results-agree"
+projection = "integer-tuple-guest-result"
+subjects = ["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]

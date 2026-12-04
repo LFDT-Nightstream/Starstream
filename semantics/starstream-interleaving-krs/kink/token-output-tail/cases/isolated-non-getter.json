@@ -1,0 +1,12 @@
+{
+  "Scan": {
+    "process": 3,
+    "remaining": [
+      {
+        "Other": {
+          "event": "return"
+        }
+      }
+    ]
+  }
+}

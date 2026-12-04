@@ -1,0 +1,8 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "c0bbac26bf79b47071b05fd612cffb728095c0772d5cf89c776a2df08602e18c" }, index = 4294967296 } }, contract = { "$hex" = "8f809f5e9124a1d0aa4c1f7fa12a8874358471595c4a13bfd3b46c9a3e5880b8" }, instance = "method-call-utxo" } }] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-output-index"

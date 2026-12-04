@@ -1,0 +1,52 @@
+# Raw expression ranges recorded independently of identifier component comparison.
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+
+[[difference]]
+fixture = "inputs/option_result.star"
+owner = "make_some"
+kind = "call"
+qualified = "Option::Some"
+native = [36,53]
+krs = [36,52]
+trailing_native_bytes = "\n"
+classification = "native-trailing-padding"
+
+[[difference]]
+fixture = "inputs/option_result.star"
+owner = "make_none"
+kind = "read"
+qualified = "Option::None"
+native = [92,105]
+krs = [92,104]
+trailing_native_bytes = "\n"
+classification = "native-trailing-padding"
+
+[[difference]]
+fixture = "inputs/option_result.star"
+owner = "make_ok"
+kind = "call"
+qualified = "Result::Ok"
+native = [322,337]
+krs = [322,336]
+trailing_native_bytes = "\n"
+classification = "native-trailing-padding"
+
+[[difference]]
+fixture = "inputs/option_result.star"
+owner = "make_err"
+kind = "call"
+qualified = "Result::Err"
+native = [381,400]
+krs = [381,399]
+trailing_native_bytes = "\n"
+classification = "native-trailing-padding"
+
+[[difference]]
+fixture = "inputs/require_hash_preimage.star"
+owner = "create_hash"
+kind = "call"
+qualified = "RequireHashPreimage::create"
+native = [717,764]
+krs = [717,763]
+trailing_native_bytes = "\n"
+classification = "native-trailing-padding"

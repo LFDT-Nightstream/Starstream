@@ -1,0 +1,16 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "enum-payload-origins" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "solved-enum-formal"
+kind = "end"
+compare = ["observation"]
+
+[run]
+projections = ["solved-enum-formal"]

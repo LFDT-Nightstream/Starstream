@@ -1,0 +1,152 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/bit-and-i64.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "815e53cb92fdea5fa2b4fa95896d61f2b0fb9df5504c3bc0c826590ee7ccc08f"
+
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/bit-or-i64.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3364ab4bdff933deb5f97924a55a1ff1c473f23149ba99328a17007c7812820f"
+
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/bit-xor-i64.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9ecf9d9b26846153b0e19573cfc18bc1aa6babb0938a26ea4e37f30b3398cf94"
+
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/shift-left-i64-sign.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "98514d1fe3f9b499c2d9bb20a597e08be07d3c6ef65976d903a08f7488a3cf57"
+
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/shift-left-i8-sign.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e170f5e90ac68664f0ddb707f9e1bd45ce2d0bee2775e47d0141eb5219d0b4c3"
+
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/shift-right-i64-negative.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "45d4498ccd1afcf267bbce3ff2aa3abefea68f321a8317f1d29e430b3ad4e432"
+
+[[compare.verdict]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+program = "cases/shift-right-u8-logical.toml"
+view = "native-interpreter-results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c331fc062270e291ff7b5bb4d296b47f64793daa73618e8d503bb914643895b1"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "starstream-pinned-bitwise-tree-walker"
+view = "native-interpreter-results"
+required = true
+compared = 7
+agreeing = 7
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "bit-and-i64"
+status = "hit"
+witness = "cases/bit-and-i64.toml"
+
+[[query.pattern]]
+id = "bit-xor-i64"
+status = "hit"
+witness = "cases/bit-xor-i64.toml"
+
+[[query.pattern]]
+id = "bit-or-i64"
+status = "hit"
+witness = "cases/bit-or-i64.toml"
+
+[[query.pattern]]
+id = "shift-left-i64-sign"
+status = "hit"
+witness = "cases/shift-left-i64-sign.toml"
+
+[[query.pattern]]
+id = "shift-right-i64-negative"
+status = "hit"
+witness = "cases/shift-right-i64-negative.toml"
+
+[[query.pattern]]
+id = "shift-right-u8-logical"
+status = "hit"
+witness = "cases/shift-right-u8-logical.toml"
+
+[[query.pattern]]
+id = "shift-left-i8-sign"
+status = "hit"
+witness = "cases/shift-left-i8-sign.toml"

@@ -251,7 +251,7 @@ async function auditStageEvidence(docs: string, showMissing: boolean) {
       requireEvidence(snapshot.sections.includes(section), `Baseline Wasm snapshot for ${fixture} has no ${section} section`);
       requireEvidence(mapping.observations?.includes(baseline_observation),
         `No migration observation ${baseline_observation} for ${fixture}`);
-      checkEvidence(`Wasm snapshot ${fixture} [${observation}]`, evidence);
+      checkEvidence(`Wasm snapshot ${fixture} / ${section} [${observation}]`, evidence);
       linkedSnapshots.add(fixture);
     }
   }

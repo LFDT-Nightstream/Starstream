@@ -21,7 +21,7 @@ pub enum EffectName {
     Wit { namespace: string::String, package: string::String, interface: string::String, name: string::String },
 }
 
-/// Source of one immutable scalar in the activation opening the handler scope.
+/// Source of a scalar value or mutable lexical place in the enclosing activation.
 #[k::constructors(sort = CaptureSource, result = k::KResult, internal)]
 pub enum Capture {
     #[k::syntax("#captureLocal({slot}, {ty})")]
@@ -30,6 +30,10 @@ pub enum Capture {
     Argument { slot: Int, ty: PrimitiveType },
     #[k::syntax("#captureInheritedArgument({slot}, {ty})")]
     Inherited { slot: Int, ty: PrimitiveType },
+    #[k::syntax("#captureLocalPlace({slot}, {ty})")]
+    LocalPlace { slot: Int, ty: PrimitiveType },
+    #[k::syntax("#captureInheritedPlace({slot}, {ty})")]
+    InheritedPlace { slot: Int, ty: PrimitiveType },
 }
 
 #[k::constructors(sort = TypedHandler, result = k::KResult, internal)]

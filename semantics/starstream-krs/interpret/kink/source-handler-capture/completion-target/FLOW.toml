@@ -1,0 +1,63 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "read-after-subject-mutation"
+text = "compile"
+inputs = { entry_path = "read-after-subject-mutation.star", source = { "$file" = "typecheck/kink/upstream/diagnostics/handler-capture/fixtures/read-after-subject-mutation.star" } }
+
+[[program]]
+id = "assignment-unknown-name"
+text = "compile"
+inputs = { entry_path = "assignment-unknown-name.star", source = { "$file" = "typecheck/kink/upstream/diagnostics/handler-capture/fixtures/assignment-unknown-name.star" } }
+
+[[program]]
+id = "nested-captures"
+text = "compile"
+inputs = { entry_path = "nested-captures.star", source = { "$file" = "typecheck/kink/upstream/diagnostics/handler-capture/fixtures/nested-captures.star" } }
+
+[[projection]]
+name = "completion-target-handler-source"
+kind = "end"
+compare = ["diagnostic"]
+
+[[projection]]
+name = "completion-target-handler-lowering"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "completion-target-native-handler-compiler"
+command = ["bun", "observe-native.ts", "checker"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "workspace", "fixture_paths", "fixture_sources", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "completion-target-handler-source", required = false },
+]
+
+[[implementation]]
+name = "completion-target-native-handler-lowering"
+command = ["bun", "observe-native.ts", "lowering"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "workspace", "fixture_paths", "fixture_sources", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "completion-target-handler-lowering", required = true },
+]
+
+[[implementation]]
+name = "krs-handler-checker"
+command = ["bun", "../../../../typecheck/kink/upstream/diagnostics/handler-capture/observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "workspace", "fixture_paths", "fixture_sources", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "completion-target-handler-source", required = false }]
+
+[[check]]
+name = "completion-target-handler-source"
+projection = "completion-target-handler-source"
+subjects = ["krs-handler-checker", "completion-target-native-handler-compiler"]

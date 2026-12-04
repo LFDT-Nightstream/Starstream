@@ -1,0 +1,32 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "complete"
+file = "fixtures/record-declared-tuple.star"
+
+[[program]]
+id = "incomplete"
+file = "fixtures/record-declared-tuple-missing.star"
+
+[[program]]
+id = "duplicate"
+file = "fixtures/record-declared-tuple-redundant.star"
+
+[[program]]
+id = "wrong-arity"
+file = "fixtures/record-declared-tuple-wrong-arity.star"
+
+[[projection]]
+name = "record-tuple-row-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["record-tuple-row-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

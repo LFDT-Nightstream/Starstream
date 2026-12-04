@@ -1,0 +1,765 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5c1e4f180559879938f2ec35ee66dcfa4e39f5902aef1217f9e711c97a85cc14"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-lf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5c1e4f180559879938f2ec35ee66dcfa4e39f5902aef1217f9e711c97a85cc14"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-lf"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5c1e4f180559879938f2ec35ee66dcfa4e39f5902aef1217f9e711c97a85cc14"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb61cff45135ac1f4c70e9d3bad16c5dd2a4712073ba8941abb6b924b9fcc589"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-lf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb61cff45135ac1f4c70e9d3bad16c5dd2a4712073ba8941abb6b924b9fcc589"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-lf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cb61cff45135ac1f4c70e9d3bad16c5dd2a4712073ba8941abb6b924b9fcc589"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7bc8f9081159f5c7fee3ebfdb2c5b7a691e35435cffd1145c0934f2eaa2a487c"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-lf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7bc8f9081159f5c7fee3ebfdb2c5b7a691e35435cffd1145c0934f2eaa2a487c"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-lf"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7bc8f9081159f5c7fee3ebfdb2c5b7a691e35435cffd1145c0934f2eaa2a487c"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ff0c413f5d8dcbfc40e94b09cc06fb4e905abad480b482664063dab58acdb0dd"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-lf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ff0c413f5d8dcbfc40e94b09cc06fb4e905abad480b482664063dab58acdb0dd"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-lf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff0c413f5d8dcbfc40e94b09cc06fb4e905abad480b482664063dab58acdb0dd"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bd1a92302d9643f5d0847ce165da143f3b1f279bf8e3f1331d7eda9ce3e0014c"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bd1a92302d9643f5d0847ce165da143f3b1f279bf8e3f1331d7eda9ce3e0014c"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bd1a92302d9643f5d0847ce165da143f3b1f279bf8e3f1331d7eda9ce3e0014c"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6689f433bc80ade7aa1d688447f27adf9f37fb397a36be9395fe14a715c6f34e"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6689f433bc80ade7aa1d688447f27adf9f37fb397a36be9395fe14a715c6f34e"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "6689f433bc80ade7aa1d688447f27adf9f37fb397a36be9395fe14a715c6f34e"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "735b7070ffaef66fdfc24de34803d9dfdd7d36fb01cf12ff2ed3d5ab7cdc5767"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "735b7070ffaef66fdfc24de34803d9dfdd7d36fb01cf12ff2ed3d5ab7cdc5767"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "735b7070ffaef66fdfc24de34803d9dfdd7d36fb01cf12ff2ed3d5ab7cdc5767"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "46fc39594cb3e8390beed2a3f39f1a48dcd32f06d77c6c8b3a9b5190ec0339f6"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "46fc39594cb3e8390beed2a3f39f1a48dcd32f06d77c6c8b3a9b5190ec0339f6"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "46fc39594cb3e8390beed2a3f39f1a48dcd32f06d77c6c8b3a9b5190ec0339f6"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-cr"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "32ab9373f1fdb927da7b965cefca7d46510f24597bdadf39e8a67fa9a1ce5960"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-cr"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "32ab9373f1fdb927da7b965cefca7d46510f24597bdadf39e8a67fa9a1ce5960"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-cr"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "32ab9373f1fdb927da7b965cefca7d46510f24597bdadf39e8a67fa9a1ce5960"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-cr"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fdaef87f5bc6f611504c5e51d940ff6fdfdf214b755fd2904375575f47ee7205"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-cr"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fdaef87f5bc6f611504c5e51d940ff6fdfdf214b755fd2904375575f47ee7205"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-cr"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fdaef87f5bc6f611504c5e51d940ff6fdfdf214b755fd2904375575f47ee7205"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-cr"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c5a52d04470d9abc538f0f1f9e71482a4c2fa78763f6b6a39245fc83c938d1f8"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-cr"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c5a52d04470d9abc538f0f1f9e71482a4c2fa78763f6b6a39245fc83c938d1f8"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-cr"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c5a52d04470d9abc538f0f1f9e71482a4c2fa78763f6b6a39245fc83c938d1f8"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-cr"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "362a5ed5c4f1661f3bf61b78e5d6387d10b297c769687edd346923abfe4310f9"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-cr"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "362a5ed5c4f1661f3bf61b78e5d6387d10b297c769687edd346923abfe4310f9"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-cr"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "362a5ed5c4f1661f3bf61b78e5d6387d10b297c769687edd346923abfe4310f9"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-body-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3aad1aaed747a0465ea969b4cb0cf4dac62bcb0ce1d9801054559d559edfbb8f"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-body-lf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3aad1aaed747a0465ea969b4cb0cf4dac62bcb0ce1d9801054559d559edfbb8f"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-test-body-lf"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3aad1aaed747a0465ea969b4cb0cf4dac62bcb0ce1d9801054559d559edfbb8f"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-body-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a9857bd82df0bcd257de99a96e3efb60b5cc144653b825626ae1797eaa5b9419"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-body-lf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a9857bd82df0bcd257de99a96e3efb60b5cc144653b825626ae1797eaa5b9419"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-test-body-lf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a9857bd82df0bcd257de99a96e3efb60b5cc144653b825626ae1797eaa5b9419"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-selected-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "438c859c61a80005a46d1f0589332e95c2574b5798e786fcea0e538944795feb"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-selected-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "438c859c61a80005a46d1f0589332e95c2574b5798e786fcea0e538944795feb"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "raw-path-selected-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "438c859c61a80005a46d1f0589332e95c2574b5798e786fcea0e538944795feb"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-selected-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "727668cf3907daeb7b8727ee16862a2a666f7f0a8eafe00438c64871f65581bf"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-selected-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "727668cf3907daeb7b8727ee16862a2a666f7f0a8eafe00438c64871f65581bf"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "escaped-path-selected-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "727668cf3907daeb7b8727ee16862a2a666f7f0a8eafe00438c64871f65581bf"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "outside-test-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c94be8e74abd13b86d3dfcc9253d1719e3204ca45c86dc2ee41b542aa4d1546"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "outside-test-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c94be8e74abd13b86d3dfcc9253d1719e3204ca45c86dc2ee41b542aa4d1546"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "outside-test-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3c94be8e74abd13b86d3dfcc9253d1719e3204ca45c86dc2ee41b542aa4d1546"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "outside-path-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "672ba0ffcd2c2e9ffac376c60fdf0af237a91d46a9008b3c7778db315160aeea"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "outside-path-crlf"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "672ba0ffcd2c2e9ffac376c60fdf0af237a91d46a9008b3c7778db315160aeea"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "outside-path-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "672ba0ffcd2c2e9ffac376c60fdf0af237a91d46a9008b3c7778db315160aeea"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-unclosed-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dd2fbd43b6ef4aca1939f4e6d89cffd1cf335ba168fa77972075e1cbd7b82d26"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-unclosed-lf"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "dd2fbd43b6ef4aca1939f4e6d89cffd1cf335ba168fa77972075e1cbd7b82d26"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-unclosed-lf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "dd2fbd43b6ef4aca1939f4e6d89cffd1cf335ba168fa77972075e1cbd7b82d26"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-path-unclosed-crlf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d1239b6405ac149e7aa094fecc6eb83245410628cc4d559d2149c09e099d11e7"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-path-unclosed-crlf"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d1239b6405ac149e7aa094fecc6eb83245410628cc4d559d2149c09e099d11e7"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-path-unclosed-crlf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d1239b6405ac149e7aa094fecc6eb83245410628cc4d559d2149c09e099d11e7"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-unknown-escape"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "896c5974de1a1ead36812430e2d537a55cbcecf0cfc32b7e2a224da73b566347"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-unknown-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "896c5974de1a1ead36812430e2d537a55cbcecf0cfc32b7e2a224da73b566347"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-unknown-escape"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "896c5974de1a1ead36812430e2d537a55cbcecf0cfc32b7e2a224da73b566347"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-path-unknown-escape"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "94f049528274a795b82ef8dfcb971dd8134089f4f8c65a827746631706096291"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-path-unknown-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "94f049528274a795b82ef8dfcb971dd8134089f4f8c65a827746631706096291"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-path-unknown-escape"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "94f049528274a795b82ef8dfcb971dd8134089f4f8c65a827746631706096291"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-backslash-lf"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3a34222cc46fc467ab4c8f9224d1163309177a7f08c0111302f4dd5223472dea"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-backslash-lf"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3a34222cc46fc467ab4c8f9224d1163309177a7f08c0111302f4dd5223472dea"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "invalid-test-backslash-lf"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3a34222cc46fc467ab4c8f9224d1163309177a7f08c0111302f4dd5223472dea"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "extra-test-form-feed-escape"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7b49b29281283c2c96d8f80718c381f25368c153f30ead2a4852d45b3664953e"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "extra-test-form-feed-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7b49b29281283c2c96d8f80718c381f25368c153f30ead2a4852d45b3664953e"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "extra-test-form-feed-escape"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7b49b29281283c2c96d8f80718c381f25368c153f30ead2a4852d45b3664953e"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "extra-path-unicode-escape"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c41a8f3046b9dc381f5dc269ea2f8651522ea54b1e5a3bc65d37cbe4594a1907"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "extra-path-unicode-escape"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c41a8f3046b9dc381f5dc269ea2f8651522ea54b1e5a3bc65d37cbe4594a1907"
+
+[[compare.verdict]]
+implementation = "frozen-native-quoted-source-parser"
+program = "extra-path-unicode-escape"
+view = "native-raw-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c41a8f3046b9dc381f5dc269ea2f8651522ea54b1e5a3bc65d37cbe4594a1907"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-quoted-source-parser"
+view = "acceptance"
+required = true
+compared = 25
+agreeing = 25
+
+[[compare.view]]
+implementation = "frozen-native-quoted-source-parser"
+view = "ast"
+required = true
+compared = 18
+agreeing = 18
+
+[[compare.view]]
+implementation = "frozen-native-quoted-source-parser"
+view = "native-raw-ast"
+required = true
+compared = 8
+agreeing = 8
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-raw-ast"
+implementation = "frozen-native-quoted-source-parser"
+equal = 8
+different = 0
+pending = 0

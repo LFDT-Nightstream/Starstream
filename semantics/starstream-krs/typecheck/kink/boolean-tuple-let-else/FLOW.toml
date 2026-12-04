@@ -1,0 +1,67 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "tuple-boolean"
+file = "fixtures/tuple-boolean.star"
+
+[[program]]
+id = "tuple-nested-boolean"
+file = "fixtures/tuple-nested-boolean.star"
+
+[[program]]
+id = "tuple-irrefutable"
+file = "fixtures/tuple-irrefutable.star"
+
+[[program]]
+id = "tuple-fallback-outer-shadow"
+file = "fixtures/tuple-fallback-outer-shadow.star"
+
+[[program]]
+id = "tuple-no-else"
+text = "script fn select(flag: i64) -> i64 { let (true, value) = (flag == 1, 42); value }\n"
+
+[[program]]
+id = "tuple-wrong-arity"
+text = "script fn select(flag: i64) -> i64 { let (true, value, _) = (flag == 1, 42) else { return 0; }; value }\n"
+
+[[program]]
+id = "tuple-boolean-type"
+text = "script fn select(flag: i64) -> i64 { let (true, value) = (flag, 42) else { return 0; }; value }\n"
+
+[[program]]
+id = "tuple-fallback-first"
+text = "script fn select(flag: i64) -> i64 { let (true, value) = (flag, 42) else {}; value }\n"
+
+[[program]]
+id = "tuple-fallback-cannot-see-payload"
+text = "script fn select(flag: i64) -> i64 { let (true, value) = (flag == 1, 42) else { return value; }; value }\n"
+
+[[program]]
+id = "tuple-duplicate-binding"
+text = "script fn select(flag: i64) -> i64 { let value = 0; let (true, value) = (flag == 1, 42) else { return 0; }; value }\n"
+
+[[program]]
+id = "tuple-arity-before-duplicate"
+text = "script fn select(flag: i64) -> i64 { let (true, value, value) = (flag == 1, 42) else { return 0; }; value }\n"
+
+[[program]]
+id = "tuple-member-type-before-duplicate"
+text = "script fn select(flag: i64) -> i64 { let (true, value, value) = (flag, 42, 7) else { return 0; }; value }\n"
+
+[[program]]
+id = "tuple-initializer-before-fallback"
+text = "fn check() -> i64 { let (true, value) = missing else {}; value }\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "boolean-tuple-let-else-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "native-frozen-boolean-tuple-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "boolean-tuple-let-else-diagnostic", required = true }]

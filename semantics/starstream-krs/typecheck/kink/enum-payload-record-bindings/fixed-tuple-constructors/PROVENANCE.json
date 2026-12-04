@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "modelPatchSha256": "28dbeede2dc032021ff0469d4561f0d82b36ed6e5c8fca65169e44569933c917",
+  "exactVerificationSha256": "a9ae5eb32f0af756bde9eee95eef0aeef46450513d5de749daf8ce3a1c96c39e",
+  "checkerCases": 28,
+  "checkedGraphsPublished": 20,
+  "diagnosticRefusals": 8,
+  "guestCases": 6,
+  "resolvedBaselineDisagreements": [
+    "option-some-let-else",
+    "annotated-option-some-let-else",
+    "annotated-option-some-plain-let",
+    "option-none-let-else",
+    "record-irrefutable-let",
+    "nominal-unit-let-else",
+    "nominal-positional-let-else",
+    "nominal-record-named-outer-let-else",
+    "nominal-single-tag-plain-let",
+    "nominal-single-tag-let-else",
+    "deep-fixed-tuple-option-let-else",
+    "option-guest",
+    "nominal-single-tag-plain-guest"
+  ],
+  "kinkChecker": {
+    "cases": 28,
+    "sha256": "d125d5bc597c5c05dda743db5d6e1f88b019879473f5c36a492ae033e4c55fbc"
+  },
+  "kinkGuest": {
+    "cases": 6,
+    "sha256": "495d07c65e741216d948df7bf29452ca156fe65d19a37063740930f7c0bc0927"
+  },
+  "joinedLockedChecker": {
+    "report": "4e9afe9f-9eb4-48a1-a98a-3bf05f1264c0",
+    "reportSha256": "651f3caef760663fe26623895fee409212669b786a6c5963a48e2e423dda14e5",
+    "lockSha256": "6069c4eaa434b725d32f8e1ceff179d3fc4bdd761c056d1ea641a6adba7809bc",
+    "cases": 28
+  },
+  "joinedLockedGuest": {
+    "report": "3c334a0a-2885-4d37-b053-2597ae0e1b1b",
+    "reportSha256": "b0c6e707fed83598889fae9f405421e5ce77adb40a15c8b5f3f84c4870d23a1e",
+    "lockSha256": "02e4630a91189929a6ffc5f93aa659259d17a61104a546a1ffee05fb0860ff3c",
+    "cases": 6
+  },
+  "joinedLockedPatterns": {
+    "report": "8f9fee46-da0d-4737-bab2-d02a3aa01d7d",
+    "reportSha256": "34ba2a0a1f21879180266f477fc669427f43cce746fb125197d2e9326d9ba120",
+    "requiredPositiveRows": 6,
+    "requiredNegativeRows": 6
+  },
+  "selectedMutationWitness": {
+    "report": "a783d21f-7afa-4d6d-9bc1-e8c6767466c3",
+    "reportSha256": "0f86f44b7bb8331d9aeb8e3edc9d6709a75ebfd57bc92e10093deedb6cd5e024",
+    "program": "annotated-fallback",
+    "killed": 1
+  },
+  "joinedLockedMutations": {
+    "report": "00b67bde-3424-4db4-91b9-6d593d7ae1cc",
+    "reportSha256": "0fe0a497d2c0aefe7728b502365762bd6a4833feba1d8f3d30a5891a9d05be78",
+    "killed": 1,
+    "survived": 0
+  }
+}

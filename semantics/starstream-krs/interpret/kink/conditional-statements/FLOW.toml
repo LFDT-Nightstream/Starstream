@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "earlyReturn"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/conditional-statement.star" }, entry_path = "conditional-statement.star", fixture_arguments = [1] }
+
+[[program]]
+id = "continuation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/conditional-statement.star" }, entry_path = "conditional-statement.star", fixture_arguments = [0] }
+
+[[projection]]
+name = "conditional-statement-result"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-conditional-statement-guest"
+command = ["bun", "../checked-core-i64.ts", "--krs"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "conditional-statement-result", required = false }]
+
+[[implementation]]
+name = "pinned-native-conditional-statement-core"
+command = ["bun", "../checked-core-i64.ts", "--native"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "conditional-statement-result", required = false }]
+
+[[check]]
+name = "conditional-statement-results-agree"
+projection = "conditional-statement-result"
+subjects = ["krs-conditional-statement-guest", "pinned-native-conditional-statement-core"]

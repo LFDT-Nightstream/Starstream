@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/guest.star" }, entry_path = "guest.star", test_name = "Anonymous tuple in positional enum payload" }
+
+[[projection]]
+name = "ordered-positional-enum-tuple-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-positional-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-positional-enum-tuple-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-positional-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-positional-enum-tuple-payload-events", required = false }]
+
+[[check]]
+name = "positional-enum-tuple-payload-exits-agree"
+projection = "ordered-positional-enum-tuple-payload-events"
+subjects = ["krs-positional-enum-tuple-payload-guest", "pinned-native-positional-enum-tuple-payload-guest"]

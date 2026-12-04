@@ -1,0 +1,678 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "option-else-first"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-else-first.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "756f1563fee1c5ae53e0787850966e2c4a1626883ff0acf24ab29257cfd05a5c"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "option-subject-before-shape"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-subject-before-shape.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7218c925debdded2087f22b63783f42bf076bb12777693ee4a0c028d1019a3ce"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "source-outer-option-shape"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0122cb353201f85cfde0595e2ed7455b0d370089636f9748be17a17618338d3b"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "source-outer-option-shape-reversed"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"source-outer-option-shape-reversed.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "234211526711b42e2ef96599012740c6025c87b3d5ae5327f37e15a56389b546"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "source-outer-option-shape-wrong-payload"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"source-outer-option-shape-wrong-payload.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b7921e1a82bf5d7b6b29bcf5ef889c63e0b8e4d95b359f41b90a99ba43c61c78"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "source-custom-variant-in-result"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "22a42680f03c51e02670b62371c1558d69d2564a504a97058cf3246b8abb347b"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "declared-named-payload"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e56ee323f85db325b8efb386ecebc6d3479ba370aab44a2e37981fc26153e07"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "aliased-prelude-layout"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d694e0f8e1adbd287ecd7a6760d9ce0cbdea09543e480e8bdbb3180d2ba03c8"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "structural-conditional-layouts"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e5c8528c1b4c3610b4eaab886ee8912f6786f80822baa782852f2d25d8a8e02e"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "source-custom-enum-root"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96569bc193db7326f2c1c3b012fbd59fbd61fb6d4fe617ecd4261f03c6873a0c"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "prelude-binding-controls"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "455c2da35069084d320763be260736f32fd86447ba59c8d4b4fa52a274ac64db"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-branches-without-record-pattern"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0467d8d67bb577a5042f05883459195615baa9b3cd2260936e2f5f90df5f7ae0"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-complete"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ab41e78783c3dab2cd2e5fb46948eb507d5c07b4ca776d077178087e959d160c"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-grouped"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "44b5078f4d4c72794aafdf5a13faa361192cba7de740d639d08139da03ba89b7"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-helper-subject"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "10f1e5c73a69b8838c4ee493c425d3a8addc138081f4b25ed9a681ddc1ab0ea0"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-missing"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-missing.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f3279298749e77196ab36809f500c7374bebb4e1d4343dafeedcf88aa9df7462"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-nested-value"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "564d0a63cd88354939c726a449ea029ede1b0c120bd26117fb8a9e8a5fcd444c"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-redundant"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1e89140e76c769df115147401fd5df5eaf40e9174941d766b0a2e5dbc3326d67"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-short-tuple"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-short-tuple.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b35cbb723283e2f02d98ff29438d029133b148adbba7b03a3e3529f91cbdb71"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-wrong-arity"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-arity.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "92375a8f11f35f3f507f1d645b02bb5998205522178cf6a4481acd1b9784f458"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-wrong-nested-tag"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-nested-tag.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "82a67a39ad449eb0e687e84e6064d2176dd09c8dde71807f436b5c4c3b6d8448"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-wrong-nested-type"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-nested-type.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c94903b1ef2a3c555e86c469f32bea4f4ab861908246b9919044e40de758bd3"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-wrong-outer-precedence"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-outer-precedence.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7f3d2596500c00b99035724601ceb893b242878bdee062fb580588eb636456dd"
+
+[[compare.verdict]]
+implementation = "krs-closed-prelude-payload"
+program = "result-option-wrong-outer-tag"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-outer-tag.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d026a095fcfeb800209f9cc7af7d9c5f9c68878f94bc1cee7d1072594b392acf"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "option-else-first"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-else-first.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "756f1563fee1c5ae53e0787850966e2c4a1626883ff0acf24ab29257cfd05a5c"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "option-subject-before-shape"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-subject-before-shape.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7218c925debdded2087f22b63783f42bf076bb12777693ee4a0c028d1019a3ce"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "source-outer-option-shape"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0122cb353201f85cfde0595e2ed7455b0d370089636f9748be17a17618338d3b"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "source-outer-option-shape-reversed"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"source-outer-option-shape-reversed.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "234211526711b42e2ef96599012740c6025c87b3d5ae5327f37e15a56389b546"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "source-outer-option-shape-wrong-payload"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"source-outer-option-shape-wrong-payload.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b7921e1a82bf5d7b6b29bcf5ef889c63e0b8e4d95b359f41b90a99ba43c61c78"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "source-custom-variant-in-result"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "22a42680f03c51e02670b62371c1558d69d2564a504a97058cf3246b8abb347b"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "declared-named-payload"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e56ee323f85db325b8efb386ecebc6d3479ba370aab44a2e37981fc26153e07"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "aliased-prelude-layout"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d694e0f8e1adbd287ecd7a6760d9ce0cbdea09543e480e8bdbb3180d2ba03c8"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "structural-conditional-layouts"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e5c8528c1b4c3610b4eaab886ee8912f6786f80822baa782852f2d25d8a8e02e"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "source-custom-enum-root"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96569bc193db7326f2c1c3b012fbd59fbd61fb6d4fe617ecd4261f03c6873a0c"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "prelude-binding-controls"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "455c2da35069084d320763be260736f32fd86447ba59c8d4b4fa52a274ac64db"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-branches-without-record-pattern"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0467d8d67bb577a5042f05883459195615baa9b3cd2260936e2f5f90df5f7ae0"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-complete"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ab41e78783c3dab2cd2e5fb46948eb507d5c07b4ca776d077178087e959d160c"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-grouped"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "44b5078f4d4c72794aafdf5a13faa361192cba7de740d639d08139da03ba89b7"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-helper-subject"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "10f1e5c73a69b8838c4ee493c425d3a8addc138081f4b25ed9a681ddc1ab0ea0"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-missing"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-missing.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f3279298749e77196ab36809f500c7374bebb4e1d4343dafeedcf88aa9df7462"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-nested-value"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "564d0a63cd88354939c726a449ea029ede1b0c120bd26117fb8a9e8a5fcd444c"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-redundant"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-redundant.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1e89140e76c769df115147401fd5df5eaf40e9174941d766b0a2e5dbc3326d67"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-short-tuple"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-short-tuple.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b35cbb723283e2f02d98ff29438d029133b148adbba7b03a3e3529f91cbdb71"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-wrong-arity"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-arity.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "92375a8f11f35f3f507f1d645b02bb5998205522178cf6a4481acd1b9784f458"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-wrong-nested-tag"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-nested-tag.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "82a67a39ad449eb0e687e84e6064d2176dd09c8dde71807f436b5c4c3b6d8448"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-wrong-nested-type"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-nested-type.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c94903b1ef2a3c555e86c469f32bea4f4ab861908246b9919044e40de758bd3"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-wrong-outer-precedence"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-outer-precedence.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7f3d2596500c00b99035724601ceb893b242878bdee062fb580588eb636456dd"
+
+[[compare.verdict]]
+implementation = "frozen-closed-prelude-payload"
+program = "result-option-wrong-outer-tag"
+view = "closed-prelude-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-option-wrong-outer-tag.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d026a095fcfeb800209f9cc7af7d9c5f9c68878f94bc1cee7d1072594b392acf"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "option-else-first"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "option-subject-before-shape"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "source-outer-option-shape"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "source-outer-option-shape-reversed"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "source-outer-option-shape-wrong-payload"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "source-custom-variant-in-result"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "declared-named-payload"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "aliased-prelude-layout"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "structural-conditional-layouts"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "source-custom-enum-root"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "prelude-binding-controls"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-branches-without-record-pattern"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-complete"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-grouped"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-helper-subject"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-missing"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-nested-value"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-redundant"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-short-tuple"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-wrong-arity"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-wrong-nested-tag"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-wrong-nested-type"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-wrong-outer-precedence"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+[[compare.check]]
+check = "closed-prelude-payload-diagnostics-agree"
+program = "result-option-wrong-outer-tag"
+verdict = "holds"
+classes = [["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-closed-prelude-payload"
+view = "closed-prelude-payload-diagnostics"
+required = false
+compared = 24
+agreeing = 0
+
+[[compare.view]]
+implementation = "frozen-closed-prelude-payload"
+view = "closed-prelude-payload-diagnostics"
+required = false
+compared = 24
+agreeing = 0

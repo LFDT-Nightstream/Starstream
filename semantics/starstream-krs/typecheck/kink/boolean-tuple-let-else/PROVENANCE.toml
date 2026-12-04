@@ -1,0 +1,30 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_checking]
+run = "371a914b-1e74-4e91-b539-ec66e46e9e9a"
+report_sha256 = "149a6f860056791b0c5cd08ec5d1feae5ff243510df43e201a44f0246bf20c6d"
+required_agreement = 13
+
+[locked_queries]
+run = "d34494f6-97ed-4932-809f-1721c2b125af"
+report_sha256 = "9aa52215c16bc1965519457294925532913af879a7890885c19d079167c93080"
+held_claims = 5
+
+[joined_guest_comparison]
+run = "117e59af-8a9e-45d0-8738-96e441969108"
+report_sha256 = "3c3cbaf1bd8e0b7e324d1587ad8bb14802833098e4c3bd381dc7120bea0e1f2e"
+held_checks = 7
+
+[locked_guest_shadow_snapshots]
+run = "b7f5d09d-749e-471d-b522-20bd0941b4f2"
+report_sha256 = "b0f73140273b36fb77d26f7263c363cde2340219512789565e07b225e9e27715"
+required_agreement = 2
+scope = "Independent snapshots of the native and KRS results for one identical input."
+
+[tier_one]
+run = "64d5c8b4-fa63-4e3e-a51f-1fb9365a4ece"
+report_sha256 = "c40a2815f7becebe522a8e083e218074bb87ac7cd2bef304ea116ba7d69498b4"
+programs = 13
+checker_obligations_covered = 603
+checker_obligations_total = 5258

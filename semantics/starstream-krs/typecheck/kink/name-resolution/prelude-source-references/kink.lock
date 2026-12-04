@@ -1,0 +1,276 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "option-nonexhaustive-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-nonexhaustive-enum.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "563387b53febe88c958401817edd1335bb1ebb263240783b06d75b9723d345e1"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "option-scalar-control"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5cff96bc7cf5f037e3ac873f9934c5a034ede0df6d26f7fe6080a92e42e60d1b"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "option-source-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a83353c4cda7032bb9225b8df1df4e3ee5a1ab3454d6857ec19d8baa18399a7"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "option-wrong-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-wrong-record-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3bf5cd3f50415b1ea8d59706879e7bfd3f583f41ca3c0c703e3fe4a4e05e50f9"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "result-source-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b59c8bade7239c5d3bb92255d0872834f5f9be10742372c8d1d9a8643a9c74d"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "prelude-constructor-expressions-are-fresh"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a92f74a9084e45ba99ebe654aad10f01eb5208125e90dd6e233c55ca8de4eec7"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "result-err-source-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c983bb22c8d423e7059b0300560ebe0aebe0a6c1e9df8c61311f015ad8ee1773"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "result-ok-wrong-carrier"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-ok-wrong-carrier.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bdf84fe5b40db38c690a67e7bf6e899b592e292e6d994314b5a8a9d91ec8b4b6"
+
+[[compare.verdict]]
+implementation = "krs-prelude-reference-checker"
+program = "same-option-carriers"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d1960842a49fb78f525af8ef6f5af6a0a9b5e456b8b2985ea593078e65d2325e"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "option-nonexhaustive-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-nonexhaustive-enum.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "563387b53febe88c958401817edd1335bb1ebb263240783b06d75b9723d345e1"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "option-scalar-control"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5cff96bc7cf5f037e3ac873f9934c5a034ede0df6d26f7fe6080a92e42e60d1b"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "option-source-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a83353c4cda7032bb9225b8df1df4e3ee5a1ab3454d6857ec19d8baa18399a7"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "option-wrong-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-wrong-record-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3bf5cd3f50415b1ea8d59706879e7bfd3f583f41ca3c0c703e3fe4a4e05e50f9"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "result-source-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b59c8bade7239c5d3bb92255d0872834f5f9be10742372c8d1d9a8643a9c74d"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "prelude-constructor-expressions-are-fresh"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a92f74a9084e45ba99ebe654aad10f01eb5208125e90dd6e233c55ca8de4eec7"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "result-err-source-enum"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c983bb22c8d423e7059b0300560ebe0aebe0a6c1e9df8c61311f015ad8ee1773"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "result-ok-wrong-carrier"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"result-ok-wrong-carrier.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bdf84fe5b40db38c690a67e7bf6e899b592e292e6d994314b5a8a9d91ec8b4b6"
+
+[[compare.verdict]]
+implementation = "native-prelude-reference-checker"
+program = "same-option-carriers"
+view = "checker-diagnostics"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d1960842a49fb78f525af8ef6f5af6a0a9b5e456b8b2985ea593078e65d2325e"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "option-nonexhaustive-enum"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "option-scalar-control"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "option-source-enum"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "option-wrong-record-owner"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "result-source-enum"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "prelude-constructor-expressions-are-fresh"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "result-err-source-enum"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "result-ok-wrong-carrier"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+[[compare.check]]
+check = "prelude-references-checker-agrees"
+program = "same-option-carriers"
+verdict = "holds"
+classes = [["krs-prelude-reference-checker", "native-prelude-reference-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-prelude-reference-checker"
+view = "checker-diagnostics"
+required = false
+compared = 9
+agreeing = 6
+
+[[compare.view]]
+implementation = "native-prelude-reference-checker"
+view = "checker-diagnostics"
+required = false
+compared = 9
+agreeing = 6

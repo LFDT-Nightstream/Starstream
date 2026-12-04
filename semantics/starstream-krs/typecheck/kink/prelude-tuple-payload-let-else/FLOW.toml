@@ -1,0 +1,103 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-annotated"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-annotated.star" }, entry_path = "option-annotated.star" }
+
+[[program]]
+id = "option-annotation-before-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-annotation-before-else.star" }, entry_path = "option-annotation-before-else.star" }
+
+[[program]]
+id = "option-bad-literal-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-bad-literal-type.star" }, entry_path = "option-bad-literal-type.star" }
+
+[[program]]
+id = "option-bad-width"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-bad-width.star" }, entry_path = "option-bad-width.star" }
+
+[[program]]
+id = "option-else-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-else-first.star" }, entry_path = "option-else-first.star" }
+
+[[program]]
+id = "option-else-preexisting"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-else-preexisting.star" }, entry_path = "option-else-preexisting.star" }
+
+[[program]]
+id = "option-else-unbound"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-else-unbound.star" }, entry_path = "option-else-unbound.star" }
+
+[[program]]
+id = "option-literal-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-literal-before-shape.star" }, entry_path = "option-literal-before-shape.star" }
+
+[[program]]
+id = "option-payload-arity-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-payload-arity-first.star" }, entry_path = "option-payload-arity-first.star" }
+
+[[program]]
+id = "option-scalar-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-scalar-payload.star" }, entry_path = "option-scalar-payload.star" }
+
+[[program]]
+id = "option-shape-before-literal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-shape-before-literal.star" }, entry_path = "option-shape-before-literal.star" }
+
+[[program]]
+id = "option-subject-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-subject-before-shape.star" }, entry_path = "option-subject-before-shape.star" }
+
+[[program]]
+id = "option-wrong-tuple-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-wrong-tuple-arity.star" }, entry_path = "option-wrong-tuple-arity.star" }
+
+[[program]]
+id = "prelude-binding-controls"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-binding-controls.star" }, entry_path = "prelude-binding-controls.star" }
+
+[[program]]
+id = "result-uses-opposite-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-uses-opposite-type.star" }, entry_path = "result-uses-opposite-type.star" }
+
+[[projection]]
+name = "prelude-tuple-payload-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-prelude-tuple-payload-let-else-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "prelude-tuple-payload-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-prelude-tuple-payload-let-else-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "prelude-tuple-payload-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "prelude-tuple-payload-let-else-diagnostics-agree"
+projection = "prelude-tuple-payload-let-else-diagnostics"
+subjects = ["krs-prelude-tuple-payload-let-else-checker", "pinned-native-prelude-tuple-payload-let-else-checker"]

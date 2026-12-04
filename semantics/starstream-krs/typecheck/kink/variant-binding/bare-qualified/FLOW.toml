@@ -1,0 +1,136 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "bare-singleton-plain-inferred"
+text = "enum Only { Missing } fn f(c: Only) { let Only::Missing = c; }\n"
+
+[[program]]
+id = "bare-refutable-plain-inferred"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) { let Choice::Missing = c; }\n"
+
+[[program]]
+id = "bare-singleton-plain-annotated"
+text = "enum Only { Missing } fn f(c: Only) -> i64 { let Only::Missing: Only = c; 3 }\n"
+
+[[program]]
+id = "bare-refutable-plain-annotated"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) -> i64 { let Choice::Missing: Choice = c; 3 }\n"
+
+[[program]]
+id = "bare-singleton-mutable-inferred"
+text = "enum Only { Missing } fn f(c: Only) { let mut Only::Missing = c; }\n"
+
+[[program]]
+id = "bare-refutable-mutable-inferred"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) { let mut Choice::Missing = c; }\n"
+
+[[program]]
+id = "bare-singleton-mutable-annotated"
+text = "enum Only { Missing } fn f(c: Only) -> i64 { let mut Only::Missing: Only = c; 3 }\n"
+
+[[program]]
+id = "bare-refutable-mutable-annotated"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) -> i64 { let mut Choice::Missing: Choice = c; 3 }\n"
+
+[[program]]
+id = "bare-singleton-public-inferred"
+text = "enum Only { Missing } fn f(pub c: Only) -> i64 { let pub Only::Missing = c; 3 }\n"
+
+[[program]]
+id = "bare-refutable-public-inferred"
+text = "enum Choice { Pick(i64), Missing } fn f(pub c: Choice) -> i64 { let pub Choice::Missing = c; 3 }\n"
+
+[[program]]
+id = "bare-singleton-public-annotated"
+text = "enum Only { Missing } fn f(pub c: Only) { let pub Only::Missing: Only = c; }\n"
+
+[[program]]
+id = "bare-refutable-public-annotated"
+text = "enum Choice { Pick(i64), Missing } fn f(pub c: Choice) { let pub Choice::Missing: Choice = c; }\n"
+
+[[program]]
+id = "bare-singleton-public-mutable-inferred"
+text = "enum Only { Missing } fn f(pub c: Only) -> i64 { let pub mut Only::Missing = c; 3 }\n"
+
+[[program]]
+id = "bare-refutable-public-mutable-inferred"
+text = "enum Choice { Pick(i64), Missing } fn f(pub c: Choice) -> i64 { let pub mut Choice::Missing = c; 3 }\n"
+
+[[program]]
+id = "bare-singleton-public-mutable-annotated"
+text = "enum Only { Missing } fn f(pub c: Only) { let pub mut Only::Missing: Only = c; }\n"
+
+[[program]]
+id = "bare-refutable-public-mutable-annotated"
+text = "enum Choice { Pick(i64), Missing } fn f(pub c: Choice) { let pub mut Choice::Missing: Choice = c; }\n"
+
+[[program]]
+id = "refutable-before-continuation"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) -> i64 { let Choice::Missing = c; unknown }\n"
+
+[[program]]
+id = "option-none"
+text = "fn f(c: Option<i64>) { let Option::None = c; }\n"
+
+[[program]]
+id = "bare-positional-payload"
+text = "enum Only { Pick(i64) } fn f(c: Only) { let Only::Pick = c; }\n"
+
+[[program]]
+id = "bare-record-payload"
+text = "enum Only { Pick { value: i64 } } fn f(c: Only) { let Only::Pick = c; }\n"
+
+[[program]]
+id = "unknown-member"
+text = "enum Only { Missing } fn f(c: Only) { let Only::Absent = c; }\n"
+
+[[program]]
+id = "unknown-member-before-coverage"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) { let Choice::Absent = c; }\n"
+
+[[program]]
+id = "public-private-subject"
+text = "enum Only { Missing } fn f(c: Only) { let pub Only::Missing = c; }\n"
+
+[[program]]
+id = "annotation-before-disclosure"
+text = "enum Only { Missing } fn f(c: Only) { let pub mut Only::Missing: bool = c; }\n"
+
+[[program]]
+id = "subject-type-before-coverage"
+text = "enum Choice { Pick(i64), Missing } fn f(c: i64) { let Choice::Missing = c; }\n"
+
+[[program]]
+id = "plain-name-neighbor"
+text = "fn f(c: i64) -> i64 { let mut value: i64 = c; value = 3; value }\n"
+
+[[program]]
+id = "anonymous-tuple-neighbor"
+text = "fn f(pair: (i64, bool)) -> i64 { let (value, _) = pair; value }\n"
+
+[[program]]
+id = "neighbor-modified-irrefutable-tuple-variant"
+text = "enum Only { Pick(i64) } fn f(c: Only) -> i64 { let mut Only::Pick(value) = c; value = value + 1; value }\n"
+
+[[program]]
+id = "neighbor-modified-refutable-tuple-variant"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) -> i64 { let mut Choice::Pick(value) = c; value = value + 1; value }\n"
+
+[[program]]
+id = "neighbor-record-public-mutable-continuing"
+text = "struct Point { value: i64 } fn f(pub p: Point) -> i64 { let pub mut Point { value } = p; value = value + 1; value }\n"
+
+[[program]]
+id = "neighbor-bare-public-mutable-annotated-continuing"
+text = "enum Choice { Pick(i64), Missing } fn f(pub c: Choice) -> i64 { let pub mut Choice::Missing: Choice = c else { return 0; }; 1 }\n"
+
+[[projection]]
+name = "diagnostic-family"
+kind = "accepts"
+
+[[implementation]]
+name = "frozen-native-bare-qualified-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "diagnostic-family", required = true }]

@@ -16,6 +16,10 @@ The trace projector's event-4 refusal remains a separate observation reported by
 Full transaction replay of the attached transfer remains open.
 The finalization leaf compares Quint and KRS using the captured getter and recorded new owner at an isolated post-guest checkpoint. It also checks the stale-owner refusal. [Finalization comparison](finalization/README.md)
 
+At the completion target `583a8b25`, both native snapshots and the independent guest-prefix comparison replayed under the unchanged lock with a fresh cache.
+The native replay remains unavailable at the owner-clearing transition after detach.
+The receipt identifies the unchanged trace, Quint and public ledger source boundaries. [Completion-target receipt](completion-target.toml)
+
 ## Reproduction
 
 Run from `semantics/starstream-krs` with Bun dependencies installed and `KRS` configured.
@@ -43,4 +47,14 @@ git -C ../.. archive "$pin" | tar -xf - -C "$native_archive"
 bun "$leaf/prepare-native.ts" "$native_archive" "$native_observer"
 cargo build --offline --locked --manifest-path "$native_observer/Cargo.toml"
 export STARSTREAM_ATTACHED_DETACH_TRACE_ORACLE="$native_observer/target/debug/starstream-pinned-attached-detach-replay-probe"
+```
+
+To replay at the completion target, use a frozen target archive and the Cargo JSON build log from the [pinned standalone ledger handoff build](../../token-bindings/README.md).
+The preparer validates the archive and links the observer with the existing libraries.
+
+```sh
+scratch=$(mktemp -d)
+bun "$leaf/prepare-native.ts" "$frozen_native_archive" "$scratch" --completion-artifacts "$handoff_artifact_log"
+export STARSTREAM_ATTACHED_DETACH_TRACE_ORACLE="$scratch/starstream-pinned-attached-detach-replay-probe"
+"$KRS" kink compare --corpus "$leaf" --jobs 2 --cache "$scratch/cache" --locked
 ```

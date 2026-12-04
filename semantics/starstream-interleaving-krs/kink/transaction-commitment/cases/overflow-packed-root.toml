@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "overflow-packed-root.json" }
+
+[provenance]
+found_by = "Pinned ivc_state::tests::checked_encoding_preserves_tags_and_rejects_overflow"
+reason = "Packed 4294967296 would be the first coordinator ID above the 30-bit local index bound."

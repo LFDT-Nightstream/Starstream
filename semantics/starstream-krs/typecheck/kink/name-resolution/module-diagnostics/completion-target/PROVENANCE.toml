@@ -1,0 +1,38 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+historical_reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+
+[source]
+compiler_tests_blob = "a92293b145cf6073e46b0b9a90100a96f4c9ebe7"
+fixture_tree = "480daf483ea166be55b3b611b1669ae103d87166"
+verified_fixture_files = 25
+cardano_wit_blob = "de95b36a704c40dc6bf8d1b2640c8b4771134759"
+ledger_wit_blob = "ad1f552f86030132a66f100dc9be977a83e4fa66"
+
+[observer]
+compiler_source_tree = "25384505035a75162b0e86473ae08ffd1af81eed"
+types_source_tree = "33d12517b608991771e6cd8ac94d996dd6e28252"
+native_cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+native_fixture_loader_blob = "17400cac50778f961d5251a32d18b68b501cb2ab"
+module_diagnostics_projection_blob = "06154c427d1e97b215dcbc9cee3be2af10512170"
+comparison_adapter_blob = "e426c57efebd7880a021a70bb5620168da20aeb2"
+thin_link_module_sha256 = "177e0d0b62c07b3e88fbdb5d05230d61d30f6325d76af56c9cb3c4a94ac2e45d"
+native_executable_sha256 = "bfe4d2fea95d5a2bd7dc41e8fc7e99508ceab29be681356daff3e4dd146bfeb7"
+
+[comparison]
+check = "structured-module-diagnostics"
+peer_checks = 11
+observer_failures = 0
+flow_sha256 = "b953130bf5c3d44fbc0847dadb4130f74e57a81f83f8aa381d4bc88a059a3c43"
+historical_lock_sha256 = "a2cb5c6d1597dd928ef1760782a74210a6021c62be6777706c568b78489e18c1"
+lock_sha256 = "95f80a34044476730825358b1a58e5918837a37d56f3e1bb97ca452865867df8"
+lock_status = "unchanged"
+report_sha256 = "177be829dc9d6273e143214543a0339dff1492f281e670f0786dfbfdf1394c1d"
+joined_report_sha256 = "3ccc7127c54dfe68b86ca035ec78f4024a1a9af073d93981ba6c34f280889f7a"
+
+[eight_case_checkpoint]
+peer_checks = 8
+lock_sha256 = "cb09e8c131f677cbd89a6da61c36db68298de9009757750ae092f7a62cde22b2"
+report_sha256 = "793547e617ad410c578bdeb2004fd123b357d1cfe2d343966db708c22d6b1c2d"
+joined_report_sha256 = "ec490abd85c6b878e1d351810adaf85c11ec2ea5bf819818c599620e82011ad9"

@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "known-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "91b3d1735ec3c94ebd9887f8670f310f4e7296569e1a171f46ed327d524b4d67"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "known-scalar-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"known-scalar-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cda17bef76a733c4409c155c4b6072ef164a005c3f59968a290d791811b65a4f"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "trap-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"trap-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b0b755e889971155b3893db677b7db79feaedd24a29db45571ea425c6d445f94"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "trap-block-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"trap-block-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "290d268ffb671a8419d484b3ffdae44ecb8e13f218444570836166477276f719"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "trap-conditional-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"trap-conditional-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "852bdec2888c289f6b6621319328b4e9b44a350b4bd13b35e1e8b7c51a96ba9f"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "intrinsic-receiver-error"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"intrinsic-receiver-error.star\",\"code\":\"E0001\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c95230f426853b0e836d79f7b2cdd71a010d56772a2c56c1aeef73544cbcbe23"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "nonfunction-record-field"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"nonfunction-record-field.star\",\"code\":\"E0029\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c1dfda8dd14005e449b04d0e232275cf4f33b6596af43607c5c7c498d0a91bd5"
+
+[[compare.verdict]]
+implementation = "krs-postfix-receivers"
+program = "absent-record-field"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"absent-record-field.star\",\"code\":\"E0022\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe79e58d9979f38dc53931a8f0de23e1200eef3a88b16b556617562d721dd94c"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "known-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "91b3d1735ec3c94ebd9887f8670f310f4e7296569e1a171f46ed327d524b4d67"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "known-scalar-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"known-scalar-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cda17bef76a733c4409c155c4b6072ef164a005c3f59968a290d791811b65a4f"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "trap-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"trap-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b0b755e889971155b3893db677b7db79feaedd24a29db45571ea425c6d445f94"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "trap-block-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"trap-block-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "290d268ffb671a8419d484b3ffdae44ecb8e13f218444570836166477276f719"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "trap-conditional-receiver"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"trap-conditional-receiver.star\",\"code\":\"E0021\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "852bdec2888c289f6b6621319328b4e9b44a350b4bd13b35e1e8b7c51a96ba9f"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "intrinsic-receiver-error"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"intrinsic-receiver-error.star\",\"code\":\"E0001\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c95230f426853b0e836d79f7b2cdd71a010d56772a2c56c1aeef73544cbcbe23"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "nonfunction-record-field"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"nonfunction-record-field.star\",\"code\":\"E0029\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c1dfda8dd14005e449b04d0e232275cf4f33b6596af43607c5c7c498d0a91bd5"
+
+[[compare.verdict]]
+implementation = "native-postfix-receivers"
+program = "absent-record-field"
+view = "postfix-receiver-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"rejected\",\"diagnostics\":[{\"module\":\"absent-record-field.star\",\"code\":\"E0022\",\"kind\":\"error\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe79e58d9979f38dc53931a8f0de23e1200eef3a88b16b556617562d721dd94c"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "known-receiver"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "known-scalar-receiver"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "trap-receiver"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "trap-block-receiver"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "trap-conditional-receiver"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "intrinsic-receiver-error"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "nonfunction-record-field"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+[[compare.check]]
+check = "postfix-receivers-agree"
+program = "absent-record-field"
+verdict = "holds"
+classes = [["krs-postfix-receivers", "native-postfix-receivers"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-postfix-receivers"
+view = "postfix-receiver-diagnostics"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-postfix-receivers"
+view = "postfix-receiver-diagnostics"
+required = false
+compared = 8
+agreeing = 0

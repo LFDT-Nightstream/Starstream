@@ -1,0 +1,335 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-mixed-left"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "29dabe272e02455530ee4a7ecd69802ce0f66bb58f31529027816266ba0895aa"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-mixed-left"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "29dabe272e02455530ee4a7ecd69802ce0f66bb58f31529027816266ba0895aa"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-reverse-spelling"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3e370561a648ac0dc0a186fcafe31310a797466f20b6c441fddf5983939bb6ea"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-reverse-spelling"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3e370561a648ac0dc0a186fcafe31310a797466f20b6c441fddf5983939bb6ea"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-right-group"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "14cfd8a8e358451c60de096834964fea4e134bde918df64f2f1cca4361004d08"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-right-group"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "14cfd8a8e358451c60de096834964fea4e134bde918df64f2f1cca4361004d08"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-left-group"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f8350f0bc08e6e7cc13187446baa5aa0300c4ea43f0504e9e80113c4d90c3d0"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-left-group"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f8350f0bc08e6e7cc13187446baa5aa0300c4ea43f0504e9e80113c4d90c3d0"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-shift-prefix"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d620af10961363cd65f50129c3f412cd51b4e174c135bb6f8f8b815db5f793dd"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-shift-prefix"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d620af10961363cd65f50129c3f412cd51b4e174c135bb6f8f8b815db5f793dd"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-bitwise-logic"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "020af7dfd8905f7099eeebfc5be7bbe3ccbb6b3f62345a754ae864e78a00b6ad"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-bitwise-logic"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "020af7dfd8905f7099eeebfc5be7bbe3ccbb6b3f62345a754ae864e78a00b6ad"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-unary-postfix"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47290cb1b8e519d9046aebae5ae80ade8504bf29ee3e19967810d7f98cb3c623"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-unary-postfix"
+view = "relational-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47290cb1b8e519d9046aebae5ae80ade8504bf29ee3e19967810d7f98cb3c623"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-terminal-less"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e2259196cc32681a731bca6acde16ace348df93f5e5dec1d85c6de3294150a4f"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-terminal-less"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e2259196cc32681a731bca6acde16ace348df93f5e5dec1d85c6de3294150a4f"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-terminal-ge"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4e2575e3c358c9771bbd90ab3a751d4e72238871053ef912370e2d0562dd3bd5"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-terminal-ge"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4e2575e3c358c9771bbd90ab3a751d4e72238871053ef912370e2d0562dd3bd5"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-duplicate"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "09cc2dbdc20412892b922f04829dfb0d1780681d173f22038c681dbb13742ecf"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-duplicate"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "09cc2dbdc20412892b922f04829dfb0d1780681d173f22038c681dbb13742ecf"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-three-left"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7644c9642de7072285341f7747648d4fd86c496cb45a98e8834afebc3f759dc0"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-three-left"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7644c9642de7072285341f7747648d4fd86c496cb45a98e8834afebc3f759dc0"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-three-right"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "21fd5289fb2ed005857047723120c5c174fcd4b472337bb07ff6e578a0279334"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-three-right"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "21fd5289fb2ed005857047723120c5c174fcd4b472337bb07ff6e578a0279334"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-double-equal"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ff5a39d73785b04f6ecab90fe29848a5f0426f20088eb7aab73ce9fe4e00d936"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-double-equal"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ff5a39d73785b04f6ecab90fe29848a5f0426f20088eb7aab73ce9fe4e00d936"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-empty-group"
+view = "relational-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "59db98356228c3c8091dd103ecf5e3b50f81fd17d9de2169c1380560ad773797"
+
+[[compare.verdict]]
+implementation = "frozen-relational-parser"
+program = "relational-empty-group"
+view = "relational-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "59db98356228c3c8091dd103ecf5e3b50f81fd17d9de2169c1380560ad773797"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-relational-parser"
+view = "relational-acceptance"
+required = true
+compared = 14
+agreeing = 14
+
+[[compare.view]]
+implementation = "frozen-relational-parser"
+view = "relational-ast"
+required = true
+compared = 7
+agreeing = 7
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "mixed-relational-chain"
+status = "hit"
+witness = "relational-mixed-left"
+
+[[query.pattern]]
+id = "right-grouped-relational-operand"
+status = "hit"
+witness = "relational-right-group"
+
+[[query.pattern]]
+id = "shift-and-relational-prefixes"
+status = "hit"
+witness = "relational-shift-prefix"

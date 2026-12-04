@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "returnAfterBinding"
+text = "fn f(flag: bool) -> i64 { if (flag) { let y = 1; return y; }; 0 }\n"
+
+[[program]]
+id = "returnWithoutSemicolon"
+text = "fn f(flag: bool) -> i64 { if (flag) { return 1; } 0 }\n"
+
+[[program]]
+id = "bothArmsReturn"
+text = "fn f(flag: bool) -> i64 { if (flag) { return 1; } else { return 2; }; 0 }\n"
+
+[[program]]
+id = "bothArmsHaveValue"
+text = "fn f(flag: bool) -> i64 { if (flag) { 1 } else { 2 }; 0 }\n"
+
+[[program]]
+id = "noElseValue"
+text = "fn f(flag: bool) -> i64 { if (flag) { 1 }; 0 }\n"
+
+[[program]]
+id = "oneArmReturns"
+text = "fn f(flag: bool) -> i64 { if (flag) { return 1; } else { 2 }; 0 }\n"
+
+[[program]]
+id = "incompatibleArmTypes"
+text = "fn f(flag: bool) -> i64 { if (flag) { 1 } else { false }; 0 }\n"
+
+[[program]]
+id = "notABooleanCondition"
+text = "fn f() -> i64 { if (1) { return 1; }; 0 }\n"
+
+[[program]]
+id = "incorrectReturnType"
+text = "fn f(flag: bool) -> i64 { if (flag) { return false; }; 0 }\n"
+
+[[program]]
+id = "emptyBranchTail"
+text = "fn f(flag: bool) -> i64 { if (flag) { let value = 1; }; 0 }\n"
+
+[[program]]
+id = "returnAfterScalarFallback"
+text = "fn f(a: i64, gate: bool) -> i64 { if (gate) { let a = 42 else { return a; }; return a; }; a }\n"
+
+[[projection]]
+name = "conditional-statement-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "frozen-native-conditional-statement-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "conditional-statement-diagnostic", required = true }]

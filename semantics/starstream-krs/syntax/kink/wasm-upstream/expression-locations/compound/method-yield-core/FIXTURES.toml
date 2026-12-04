@@ -1,0 +1,63 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+source_inventory = "../../qualified/SOURCES.toml"
+
+[[fixture]]
+id = "inputs/effect_outer_handler.star"
+sha256 = "a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3"
+method_heads = 1
+standalone_yields = 1
+
+[[fixture]]
+id = "inputs/if_abi.star"
+sha256 = "ad34b5973d418f2bb75ee07cc123c8e9f12ea372ef3e5039ca9305f356290fde"
+method_heads = 1
+standalone_yields = 0
+
+[[fixture]]
+id = "inputs/require_hash_preimage.star"
+sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+method_heads = 1
+standalone_yields = 1
+needs_sha256lib = true
+
+[[fixture]]
+id = "inputs/score.star"
+sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+method_heads = 1
+standalone_yields = 1
+
+[[fixture]]
+id = "inputs/token_attach.star"
+sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+method_heads = 3
+standalone_yields = 1
+
+[[fixture]]
+id = "inputs/token_mint_burn.star"
+sha256 = "10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2"
+method_heads = 1
+standalone_yields = 0
+
+[[fixture]]
+id = "inputs/utxo_public.star"
+sha256 = "e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01"
+method_heads = 10
+standalone_yields = 5
+
+[[fixture]]
+id = "inputs/yield.star"
+sha256 = "35aa5de3ffbdba29f99470addc49a69d23e800e6ead65dc8902c4d27221f99b8"
+method_heads = 0
+standalone_yields = 1
+
+[[fixture]]
+id = "method-heads.star"
+sha256 = "71b2a4cc30847ebe4d83243fbd748e3d226d89c6d14c3b315cb62c7cc58ccfa3"
+method_heads = 2
+standalone_yields = 0
+
+[[fixture]]
+id = "yield-wrappers.star"
+sha256 = "97c31af2bc912620f8029200edbafce523509c64310e87d2ab42b53d527732ef"
+method_heads = 0
+standalone_yields = 3

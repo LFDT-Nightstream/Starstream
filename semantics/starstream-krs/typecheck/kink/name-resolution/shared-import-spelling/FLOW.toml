@@ -1,0 +1,51 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "named-then-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/shared-import-spelling/fixtures/named-then-namespace.star" }, fixture_paths = ["north.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/fixtures/north.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "namespace-then-named"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/shared-import-spelling/fixtures/namespace-then-named.star" }, fixture_paths = ["north.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/fixtures/north.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "bare-binding-required"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/shared-import-spelling/fixtures/bare-binding-required.star" }, fixture_paths = ["north.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/fixtures/north.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "namespace-binding-required"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/shared-import-spelling/fixtures/namespace-binding-required.star" }, fixture_paths = ["north.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/fixtures/north.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[projection]]
+name = "shared-import-spelling-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-shared-import-spelling"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "shared-import-spelling-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-shared-import-spelling"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "shared-import-spelling-diagnostics", required = false }]
+
+[[check]]
+name = "separate-callable-and-namespace-bindings"
+projection = "shared-import-spelling-diagnostics"
+subjects = ["krs-shared-import-spelling", "native-shared-import-spelling"]
+required = true

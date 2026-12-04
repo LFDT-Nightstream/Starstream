@@ -1,0 +1,63 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Twenty exact adjacent-delimiter block spans and one empty control. The native peer reads AST sections attested by the frozen snapshots::inputs run."
+
+[comparison]
+flow_sha256 = "627f8f42d79b64fe184b711b696d14fab97f73b264ca9f1477a83ea3734767b7"
+lock_sha256 = "11841eafb54b51fd26cfd3bde4b687ecbb02dea6fcc91c52c5141890115fe662"
+locked_report_sha256 = "aa14c5719b793dfc8aa6b3109d2ac9d4ea79b0d341406e38d144d9aca15897c1"
+peer_checks = 5
+native_snapshots = 0
+
+[[comparison.peer]]
+check = "original-adjacent-block-origins-agree"
+subjects = ["pinned-native-block-origins","krs-typed-block-origins"]
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/let_else.star"
+sha256 = "0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1"
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/match_expression.star"
+sha256 = "1437992f825d79b5a1c793e117ddfa2eeee597028a0eb5b794610b062e92944b"
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/option_result.star"
+sha256 = "c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21"
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/tuple.star"
+sha256 = "ee014544ebbee54c09576fa3947c188b8527b603880cbb838488edd2b70f84e6"
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/if_expression.star"
+sha256 = "7b3dd3cc4f96869867c3cac0369d777c9882f30725fb6fefe5dcffe2c1053bd2"
+
+[[observer_source]]
+path = "semantics/starstream-krs/syntax/kink/wasm-upstream/block-origins/observe.ts"
+sha256 = "fcc3048a1824620d19608b3c091d837010a975fb9e438005855015697ee50c3e"
+
+[[observer_source]]
+path = "semantics/starstream-krs/syntax/kink/wasm-upstream/block-origins/PROVENANCE.toml"
+sha256 = "95c3e0326a188958c4de0a68a2dc8078d154ca22b614df1a95cdec5a709f96bb"
+
+[[program]]
+id = "inputs/let_else.star"
+request_sha256 = "9f5c223c6ad43c85cd11f53cad35e149665fc6fd724cdc5f6a113e1acc0de101"
+
+[[program]]
+id = "inputs/match_expression.star"
+request_sha256 = "f00300dcee1afed9aa926434f07ee64e7f26c7967f1f95f59700afb1615b6c11"
+
+[[program]]
+id = "inputs/option_result.star"
+request_sha256 = "977bf8746454efcea2530e345914ffbdfc3374ce85641cc4932b5fe754cfd8e8"
+
+[[program]]
+id = "inputs/tuple.star"
+request_sha256 = "01ef0b0d9a74b2943f9cef9bec933b6c7f110df3d82f2c4785a630061f1e9918"
+
+[[program]]
+id = "inputs/if_expression.star"
+request_sha256 = "646cbcc1323688bea3a1e4c1f7dd10af0725d3667951ca3f0222fe407810f3cc"

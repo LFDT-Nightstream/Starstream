@@ -1,0 +1,39 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[run]
+projections = ["same-binding-lifetime"]
+
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "pinned-observation-of-known-consume"
+kind = "accepts"
+relation = "snapshot"
+domain = ["generated/resume-before-same-binding.toml"]
+
+[[projection]]
+name = "same-binding-lifetime"
+kind = "accepts"
+
+[[projection]]
+name = "native-admission-controls"
+kind = "accepts"
+domain = { exclude = ["generated/resume-before-same-binding.toml"] }
+
+[[implementation]]
+name = "pinned-native-resource-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [
+  { projection = "pinned-observation-of-known-consume", required = true },
+  { projection = "native-admission-controls", required = true },
+]

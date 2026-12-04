@@ -1,0 +1,54 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "catchall-body-error.star",
+      "sourceSha256": "d125a94bfa9d0c2e38c44c8947f42d2246b78934e2bcab3a6aaaefb8868c4e3a",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "catchall-body-error.star"
+        }
+      ]
+    },
+    {
+      "source": "catchall-mixed-widths.star",
+      "sourceSha256": "547cf67701b6653a17d159a57dd993c133341249c62ad1c9c6b72e7ba76144fd",
+      "diagnostics": []
+    },
+    {
+      "source": "catchall-shared-widths.star",
+      "sourceSha256": "f68b45ded92813678a2a5e255c47259c09d9afea4355ab17e5feedd47983d874",
+      "diagnostics": []
+    },
+    {
+      "source": "closed-catchall-guest.star",
+      "sourceSha256": "08deffddd7612d5522481e9d310ed59a1e574ab2d656c0c7d405c28be44aa634",
+      "diagnostics": []
+    },
+    {
+      "source": "scrutinee-error-first.star",
+      "sourceSha256": "2cb750a8a885c48fd4762033430565dcc327f677ea6f8dde157687bff2d81992",
+      "diagnostics": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "scrutinee-error-first.star"
+        }
+      ]
+    },
+    {
+      "source": "separate-constructors-mixed-widths.star",
+      "sourceSha256": "7224118a1608de1594208b519e533048bd7116d03f2ed386a2c0a9da97e1649e",
+      "diagnostics": []
+    }
+  ],
+  "guest": {
+    "events": [
+      43,
+      -7
+    ]
+  }
+}

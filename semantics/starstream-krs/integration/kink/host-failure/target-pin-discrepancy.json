@@ -1,0 +1,113 @@
+{
+  "fixture": "host/unhandled-effect-and-fresh-invocations",
+  "fixture_sha256": "1ac24cd035279b312cf7dd051d7ee968fec6d4faa65b7f2b521c620dc908c2f5",
+  "reference_revision": "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a",
+  "comparison_revision": "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f",
+  "cleanup_commit": "f5aff34e776d0a3ac932567cf9b4c41904212e55",
+  "reference_raw_sha256": "3c9f5e48a57933cffeabbabd999fab117c0d96bcce5e5dce4ee1fece6530b2d2",
+  "comparison_raw_sha256": "5513902c485d893bcc3b5eee9d6e59fbaaa1f6cc6572872a978d4b6092c2294f",
+  "runs": [
+    {
+      "name": "fresh_store_healthy",
+      "target": {
+        "initial_outcome": null,
+        "initial_effect_frames": null,
+        "continuation_outcome": "returned",
+        "cumulative_application_events": 1,
+        "remaining_effect_frames": 0
+      },
+      "later": {
+        "initial_outcome": null,
+        "initial_effect_frames": null,
+        "continuation_outcome": "returned",
+        "cumulative_application_events": 1,
+        "remaining_effect_frames": 0
+      }
+    },
+    {
+      "name": "fresh_store_probe",
+      "target": {
+        "initial_outcome": null,
+        "initial_effect_frames": null,
+        "continuation_outcome": "unhandled-keep",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      },
+      "later": {
+        "initial_outcome": null,
+        "initial_effect_frames": null,
+        "continuation_outcome": "unhandled-keep",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      }
+    },
+    {
+      "name": "new_instance_healthy",
+      "target": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 1,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 1
+      },
+      "later": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 0,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      }
+    },
+    {
+      "name": "new_instance_probe",
+      "target": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 1,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 1
+      },
+      "later": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 0,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      }
+    },
+    {
+      "name": "new_instance_probe_after_explicit_clear",
+      "target": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 1,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      },
+      "later": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 0,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      }
+    },
+    {
+      "name": "same_instance_healthy",
+      "target": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 1,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 1
+      },
+      "later": {
+        "initial_outcome": "unhandled-reject",
+        "initial_effect_frames": 0,
+        "continuation_outcome": "refused-entry",
+        "cumulative_application_events": 0,
+        "remaining_effect_frames": 0
+      }
+    }
+  ]
+}

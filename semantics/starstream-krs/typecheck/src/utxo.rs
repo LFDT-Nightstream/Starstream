@@ -2,19 +2,19 @@
 
 use crate::abi::{AbiMethodNames, AbiMethodTable, ImplementedAbis};
 use crate::annotations::{Annotated, AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
-use crate::artifact::{BodyCheck, BodyReport, CheckBodyReportIn, CheckBracedBodyReportIn, CheckedBody, CheckedBodyReport};
+use crate::artifact::{BodyCheck, BodyReport, CheckBracedBodyReportIn, CheckedBody, CheckedBodyReport};
 use crate::calls::BindFunction;
 use crate::declaration::{DeclarationCheck, DefinitionResult, MemberWarning, MemberWarnings, WarningGroup};
 use crate::invoke::FindBinding;
-use crate::names::IdentifierText;
+use crate::names::{IdentifierOrigin, IdentifierText};
 use crate::parameters::{
-    CheckResourceParameters, CheckScopedParameters, CheckedParameters, ParameterCheck, ParameterTypes,
+    CheckResourceParameters, CheckedParameters, FormalAnnotationsResolved, ParameterCheck, ParameterTypes,
 };
 use crate::plan::{
     Binding, BindingName, BindingPlace, BoundName, Mode, Pending, Plan, Qualified,
 };
-use crate::resource_scope::{MemberFunction, ReadResourceFunction, ResourceFunction, UniquePublicMethodNames};
-use crate::types::Expected;
+use crate::resource_scope::{HasWrittenResourceResult, MemberFunction, ReadResourceFunction, ResourceFunction, UniquePublicMethodNames};
+use crate::types::{AttributeProblem, CheckProblem, Expected, Problem};
 use crate::validate::SupportsStoredValue;
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 use starstream_syntax::abi::{
@@ -24,9 +24,9 @@ use starstream_syntax::abi::{
 use starstream_syntax::utxo::{
     Member, StorageFields, UtxoFields, UtxoMember, UtxoMemberList, UtxoMembers,
 };
-use starstream_syntax::{Block, Body, BracedBlock, SourceIdentifier, TypeAnnotation};
+use starstream_syntax::{Block, BracedBlock, SourceIdentifier, TypeAnnotation};
 use starstream_typed_ast::abi::{AbiMethod, TypedAbiMethod};
-use starstream_typed_ast::call::{Callee, DeclId, DeclarationId};
+use starstream_typed_ast::call::{Callee, DeclId, DeclarationId, Origin, SourceOrigin};
 use starstream_typed_ast::utxo::{
     ResourceMethod, StorageField, TypedResourceMethod, TypedStorageField, TypedUtxoPart, UtxoPart,
 };
@@ -72,8 +72,11 @@ pub enum PartsCheck {
 pub enum MethodsCheck {
     #[k::syntax("#reportedUtxoMethods({result}, {warnings})")]
     Reported { result: CheckedMethods, warnings: List<MemberWarnings> },
-    #[k::syntax("#checkedUtxoMethods({methods})")]
-    Ready { methods: List<TypedResourceMethod> },
+    #[k::syntax("#checkedUtxoMethods({methods}, {name_origins})")]
+    Ready {
+        methods: List<TypedResourceMethod>,
+        name_origins: List<SourceOrigin>,
+    },
     #[k::syntax("#rejectedUtxoMethodBody({reason})")]
     BodyRejected { reason: crate::types::CheckProblem },
     #[k::syntax("#rejectedUtxoMethods({reason})")]
@@ -361,33 +364,27 @@ pub fn CheckPart(
 
 k::equations! {
     for CheckPart;
-    constructor: (Member::Constructor(_, name, body), storage, implemented) =>
-        CheckConstructor(IdentifierText(name), body, ParameterCheck::Ready([], map::empty()), storage, implemented);
-    parameterized_constructor: (Member::ConstructorWithParameters(_, name, params, body), storage, implemented) =>
-        CheckConstructor(IdentifierText(name), body, CheckScopedParameters(params, storage, ParameterCheck::Ready([], map::empty())),
-            storage, implemented);
-    constructor_with_public_parameters: (Member::ConstructorWithPublicParameters(_, name, params, body), storage, implemented) =>
-        CheckConstructor(IdentifierText(name), body, CheckResourceParameters(params, storage, ParameterCheck::Ready([], map::empty())),
-            storage, implemented);
+    constructor: (Member::Constructor(_, function), storage, implemented) =>
+        CheckConstructor(ReadResourceFunction(function, storage), HasWrittenResourceResult(function), storage, implemented);
     unit_method: (Member::UnitMethod(name, body), storage, _) =>
-        PublishPublicMethod(CheckResourceMethod(IdentifierText(name), body, AggregateType::Unit(), storage));
+        PublishPublicMethod(CheckResourceMethod(name, body, AggregateType::Unit(), storage));
     value_method: (Member::Method(name, ty, body), storage, _) =>
-        PublishPublicMethod(CheckResourceMethod(IdentifierText(name), body, Annotated(ty), storage));
+        PublishPublicMethod(CheckResourceMethod(name, body, Annotated(ty), storage));
     parameterized_unit_method: (Member::UnitMethodWithParameters(name, params, body), bindings, _) =>
-        PublishPublicMethod(CheckParameterizedMethod(IdentifierText(name), body, AggregateType::Unit(),
+        PublishPublicMethod(CheckParameterizedMethod(name, body, AggregateType::Unit(),
             CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), bindings));
     parameterized_value_method: (Member::MethodWithParameters(name, params, ty, body), bindings, _) =>
-        PublishPublicMethod(CheckParameterizedMethod(IdentifierText(name), body, Annotated(ty),
+        PublishPublicMethod(CheckParameterizedMethod(name, body, Annotated(ty),
             CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), bindings));
     abi_implementation: (member @ Member::AbiImpl(abi, _), storage, _) =>
-        CheckAbiImplementation(IdentifierText(abi), FindBinding(storage, Qualified::Abi(IdentifierText(abi))), member, storage);
+        CheckAbiImplementation(abi, FindBinding(storage, Qualified::Abi(IdentifierText(abi))), member, storage);
     empty_abi_implementation: (member @ Member::AbiImplEmpty(abi), storage, _) =>
-        CheckAbiImplementation(IdentifierText(abi), FindBinding(storage, Qualified::Abi(IdentifierText(abi))), member, storage);
+        CheckAbiImplementation(abi, FindBinding(storage, Qualified::Abi(IdentifierText(abi))), member, storage);
 }
 
 #[k::function(partial, internal)]
 pub fn CheckResourceMethod(
-    name: k::Term<string::String>,
+    name: k::Term<SourceIdentifier>,
     body: k::Term<BracedBlock>,
     result: k::Term<ValueType>,
     bindings: k::Term<Map<BindingName, Binding>>,
@@ -395,7 +392,7 @@ pub fn CheckResourceMethod(
 
 #[k::function(partial, internal)]
 pub fn CheckParameterizedMethod(
-    name: k::Term<string::String>,
+    name: k::Term<SourceIdentifier>,
     body: k::Term<BracedBlock>,
     result: k::Term<ValueType>,
     parameters: k::Term<CheckedParameters>,
@@ -404,7 +401,7 @@ pub fn CheckParameterizedMethod(
 
 #[k::function(total, internal)]
 pub fn PublishMethod(
-    name: k::Term<string::String>,
+    name: k::Term<SourceIdentifier>,
     parameters: k::Term<List<TypedParameter>>,
     body: k::Term<CheckedBody>,
 ) -> k::Term<CheckedMethods>;
@@ -429,7 +426,8 @@ k::equations! {
 k::equations! {
     for PublishMethod;
     checked_method: (name, params, BodyCheck::Ready(result, body)) =>
-        MethodsCheck::Ready(list::item(ResourceMethod::Method(name, params, result, body)));
+        MethodsCheck::Ready(list::item(ResourceMethod::Method(IdentifierText(name), params, result, body)),
+            list::item(IdentifierOrigin(name)));
     rejected_method: (_, _, BodyCheck::Rejected(reason)) => MethodsCheck::BodyRejected(reason);
     unsupported_method: (_, _, BodyCheck::Unsupported(reason)) => MethodsCheck::Unsupported(reason);
 }
@@ -438,7 +436,7 @@ k::equations! {
     for PublishPublicMethod;
     reported_public_method: (MethodsCheck::Reported(result, warnings)) =>
         PartsCheck::Reported(PublishPublicMethod(result), warnings);
-    public_method: (MethodsCheck::Ready(methods)) =>
+    public_method: (MethodsCheck::Ready(methods, _)) =>
         PartsCheck::Ready(list::item(UtxoPart::PublicMethod(list::get(methods, 0))));
     rejected_public_method_body: (MethodsCheck::BodyRejected(reason)) => PartsCheck::BodyRejected(reason);
     rejected_public_method: (MethodsCheck::Rejected(reason)) => PartsCheck::Rejected(reason);
@@ -447,7 +445,7 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn CheckAbiImplementation(
-    abi: k::Term<string::String>,
+    abi: k::Term<SourceIdentifier>,
     declared: k::Term<Binding>,
     member: k::Term<UtxoMember>,
     bindings: k::Term<Map<BindingName, Binding>>,
@@ -458,14 +456,14 @@ k::equations! {
     compare_checked_methods: (name, BoundName::Bound(BindingPlace::AbiDeclaration(declared), Expected::Fixed(AggregateType::Abi(abi)), _), Member::AbiImpl(_, methods), bindings) =>
         PublishAbiImplementation(name, abi, declared, CheckAbiMethods(methods, bindings));
     compare_empty_implementation: (name, BoundName::Bound(BindingPlace::AbiDeclaration(declared), Expected::Fixed(AggregateType::Abi(abi)), _), Member::AbiImplEmpty(_), _) =>
-        PublishAbiImplementation(name, abi, declared, MethodsCheck::Ready([]));
+        PublishAbiImplementation(name, abi, declared, MethodsCheck::Ready([], []));
     #[k::equation(owise)]
     missing_abi_declaration: (_, _, _, _) => PartsCheck::Rejected("unknown-abi");
 }
 
 #[k::function(partial, internal)]
 pub fn PublishAbiImplementation(
-    name: k::Term<string::String>,
+    name: k::Term<SourceIdentifier>,
     abi: k::Term<DeclarationId>,
     declared: k::Term<List<TypedAbiMethod>>,
     methods: k::Term<CheckedMethods>,
@@ -474,8 +472,10 @@ pub fn PublishAbiImplementation(
 #[k::function(partial, internal)]
 pub fn VerifyAbiMethods(
     abi: k::Term<DeclarationId>,
+    implementation_origin: k::Term<SourceOrigin>,
     method_order: k::Term<List<string::String>>,
     methods: k::Term<List<TypedResourceMethod>>,
+    origins: k::Term<List<SourceOrigin>>,
     index: k::Term<Int>,
     remaining: k::Term<Map<string::String, TypedAbiMethod>>,
 ) -> k::Term<CheckedParts>;
@@ -483,8 +483,10 @@ pub fn VerifyAbiMethods(
 #[k::function(partial, internal)]
 pub fn VerifyNextAbiMethod(
     abi: k::Term<DeclarationId>,
+    implementation_origin: k::Term<SourceOrigin>,
     method_order: k::Term<List<string::String>>,
     methods: k::Term<List<TypedResourceMethod>>,
+    origins: k::Term<List<SourceOrigin>>,
     index: k::Term<Int>,
     remaining: k::Term<Map<string::String, TypedAbiMethod>>,
     method: k::Term<TypedResourceMethod>,
@@ -492,6 +494,8 @@ pub fn VerifyNextAbiMethod(
 
 #[k::function(total, internal)]
 pub fn VerifyAbiMethodSignature(
+    abi: k::Term<DeclarationId>,
+    origin: k::Term<SourceOrigin>,
     method: k::Term<TypedResourceMethod>,
     signature: k::Term<TypedAbiMethod>,
     next: k::Term<CheckedParts>,
@@ -523,9 +527,11 @@ pub fn JoinMethods(
 k::equations! {
     for PublishAbiImplementation;
     reported_implementation: (name, abi, declared, MethodsCheck::Reported(result, warnings)) =>
-        PartsCheck::Reported(PublishAbiImplementation(name, abi, declared, result), list::item(MemberWarning::AbiMethods(name, warnings)));
-    implementation: (_, abi, declared, MethodsCheck::Ready(methods)) =>
-        VerifyAbiMethods(abi, AbiMethodNames(declared, 0), methods, 0, AbiMethodTable(declared, 0, map::empty()));
+        PartsCheck::Reported(PublishAbiImplementation(name, abi, declared, result),
+            list::item(MemberWarning::AbiMethods(IdentifierText(name), warnings)));
+    implementation: (name, abi, declared, MethodsCheck::Ready(methods, origins)) =>
+        VerifyAbiMethods(abi, IdentifierOrigin(name), AbiMethodNames(declared, 0),
+            methods, origins, 0, AbiMethodTable(declared, 0, map::empty()));
     rejected_implementation_body: (_, _, _, MethodsCheck::BodyRejected(reason)) => PartsCheck::BodyRejected(reason);
     rejected_implementation: (_, _, _, MethodsCheck::Rejected(reason)) => PartsCheck::Rejected(reason);
     unsupported_implementation: (_, _, _, MethodsCheck::Unsupported(reason)) => PartsCheck::Unsupported(reason);
@@ -534,39 +540,64 @@ k::equations! {
 k::equations! {
     for VerifyAbiMethods;
     #[k::requires(index < list::size(methods))]
-    next_method: (abi, method_order, methods, index, remaining) =>
-        VerifyNextAbiMethod(abi, method_order, methods, index, remaining, list::get(methods, index));
+    next_method: (abi, implementation_origin, method_order, methods, origins, index, remaining) =>
+        VerifyNextAbiMethod(abi, implementation_origin, method_order, methods, origins, index, remaining, list::get(methods, index));
     #[k::requires(index == list::size(methods) && map::size(remaining) == 0)]
-    all_methods: (abi, method_order, methods, index, remaining) =>
+    all_methods: (abi, _, method_order, methods, _, index, remaining) =>
         PartsCheck::Ready(list::item(UtxoPart::AbiImplementation(abi, methods, method_order)));
     #[k::requires(index == list::size(methods) && map::size(remaining) > 0)]
-    missing_method: (_, _, methods, index, remaining) => PartsCheck::BodyRejected("abi-method-not-found");
+    missing_method: (_, origin, _, methods, _, index, remaining) =>
+        PartsCheck::BodyRejected(AttributeProblem("abi-method-not-found", origin));
 }
 
 k::equations! {
     for VerifyNextAbiMethod;
     #[k::requires(map::in_keys(name, remaining))]
-    known_abi_method: (abi, method_order, methods, index, remaining, method @ ResourceMethod::Method(name, _, _, _)) =>
-        VerifyAbiMethodSignature(method, map::get(remaining, name),
-            VerifyAbiMethods(abi, method_order, methods, index + 1, map::remove(remaining, name)));
+    known_abi_method: (abi, implementation_origin, method_order, methods, origins, index, remaining, method @ ResourceMethod::Method(name, _, _, _)) =>
+        VerifyAbiMethodSignature(abi, list::get(origins, index), method, map::get(remaining, name),
+            VerifyAbiMethods(abi, implementation_origin, method_order, methods, origins, index + 1, map::remove(remaining, name)));
     #[k::requires(!map::in_keys(name, remaining))]
-    unexpected_abi_method: (_, _, _, _, remaining, ResourceMethod::Method(name, _, _, _)) =>
-        PartsCheck::BodyRejected("abi-method-not-found");
+    unexpected_abi_method: (_, _, _, _, origins, index, remaining, ResourceMethod::Method(name, _, _, _)) =>
+        PartsCheck::BodyRejected(AttributeProblem("abi-method-not-found", list::get(origins, index)));
 }
 
 k::equations! {
     for VerifyAbiMethodSignature;
     #[k::requires(list::size(implemented) != list::size(declared))]
-    parameter_count: (ResourceMethod::Method(_, implemented, _, _), AbiMethod::Method(_, declared, _), _) =>
-        PartsCheck::BodyRejected("call-argument-count");
+    parameter_count: (abi, origin, ResourceMethod::Method(_, implemented, _, _), AbiMethod::Method(name, declared, _), _) =>
+        PartsCheck::BodyRejected(AbiMethodArityProblem(abi, name, list::size(declared), list::size(implemented), origin));
     #[k::requires(list::size(implemented) == list::size(declared) && !kequal::eq(StructuralTypes(ParameterTypes(implemented, 0)), StructuralTypes(ParameterTypes(declared, 0))))]
-    parameter_types: (ResourceMethod::Method(_, implemented, _, _), AbiMethod::Method(_, declared, _), _) =>
+    parameter_types: (_, _, ResourceMethod::Method(_, implemented, _, _), AbiMethod::Method(_, declared, _), _) =>
         PartsCheck::BodyRejected("call-argument-type");
     #[k::requires(list::size(implemented) == list::size(declared) && kequal::eq(StructuralTypes(ParameterTypes(implemented, 0)), StructuralTypes(ParameterTypes(declared, 0))) && !kequal::eq(StructuralType(crate::invoke::AbiMethodResult(found)), StructuralType(crate::invoke::AbiMethodResult(expected))))]
-    result_type: (ResourceMethod::Method(_, implemented, found, _), AbiMethod::Method(_, declared, expected), _) =>
-        PartsCheck::BodyRejected("return-mismatch");
+    result_type: (abi, origin, ResourceMethod::Method(_, implemented, found, _), AbiMethod::Method(name, declared, expected), _) =>
+        PartsCheck::BodyRejected(AbiMethodReturnProblem(abi, name, origin));
     #[k::equation(owise)]
-    compatible_signature: (ResourceMethod::Method(_, _, _, _), AbiMethod::Method(_, _, _), next) => next;
+    compatible_signature: (_, _, ResourceMethod::Method(_, _, _, _), AbiMethod::Method(_, _, _), next) => next;
+}
+
+#[k::function(total)]
+fn AbiMethodArityProblem(
+    abi: k::Term<DeclarationId>, method: k::Term<string::String>, expected: k::Term<Int>, found: k::Term<Int>,
+    origin: k::Term<SourceOrigin>,
+) -> k::Term<CheckProblem>;
+
+k::equations! {
+    for AbiMethodArityProblem;
+    unlocated_arity_problem: (_, _, _, _, Origin::Unlocated()) => "call-argument-count";
+    located_arity_problem: (abi, method, expected, found, origin @ Origin::Span(_, _, _)) =>
+        AttributeProblem(Problem::AbiMethodArity(abi, method, expected, found), origin);
+}
+
+#[k::function(total)]
+fn AbiMethodReturnProblem(
+    abi: k::Term<DeclarationId>, method: k::Term<string::String>, origin: k::Term<SourceOrigin>,
+) -> k::Term<CheckProblem>;
+
+k::equations! {
+    for AbiMethodReturnProblem;
+    unlocated_return_problem: (_, _, Origin::Unlocated()) => "return-mismatch";
+    located_return_problem: (abi, method, Origin::Span(_, _, _)) => Problem::AbiMethodReturn(abi, method);
 }
 
 k::equations! {
@@ -587,7 +618,7 @@ fn last_abi_method(
 k::equations! {
     for CheckResolvedAbiMethod;
     ready_implementation: (MemberFunction::Function(name, parameters @ ParameterCheck::Ready(_, _), ResolvedAnnotation::Known(result), body), bindings) =>
-        CheckParameterizedMethod(IdentifierText(name), body, result, parameters, bindings);
+        CheckParameterizedMethod(name, body, result, parameters, bindings);
     rejected_implementation_parameters: (MemberFunction::Function(_, ParameterCheck::Rejected(reason), _, _), _) =>
         MethodsCheck::BodyRejected(reason);
     unsupported_implementation_parameters: (MemberFunction::Function(_, ParameterCheck::Unsupported(), _, _), _) =>
@@ -602,22 +633,22 @@ k::equations! {
     for JoinMethods;
     join_first_warnings: (MethodsCheck::Reported(first, warnings), rest) =>
         PrependMethodWarnings(JoinMethods(first, rest), warnings);
-    join_later_warnings: (first @ MethodsCheck::Ready(_), MethodsCheck::Reported(rest, warnings)) =>
+    join_later_warnings: (first @ MethodsCheck::Ready(_, _), MethodsCheck::Reported(rest, warnings)) =>
         PrependMethodWarnings(JoinMethods(first, rest), warnings);
-    join_methods_joined: (MethodsCheck::Ready(first), MethodsCheck::Ready(rest)) => MethodsCheck::Ready(list::concat(first, rest));
+    join_methods_joined: (MethodsCheck::Ready(first, first_origins), MethodsCheck::Ready(rest, rest_origins)) =>
+        MethodsCheck::Ready(list::concat(first, rest), list::concat(first_origins, rest_origins));
     join_methods_first_body_rejected: (MethodsCheck::BodyRejected(reason), _) => MethodsCheck::BodyRejected(reason);
     join_methods_first_rejected: (MethodsCheck::Rejected(reason), _) => MethodsCheck::Rejected(reason);
     join_methods_first_unsupported: (MethodsCheck::Unsupported(reason), _) => MethodsCheck::Unsupported(reason);
-    join_methods_later_body_rejected: (MethodsCheck::Ready(_), MethodsCheck::BodyRejected(reason)) => MethodsCheck::BodyRejected(reason);
-    join_methods_later_rejected: (MethodsCheck::Ready(_), MethodsCheck::Rejected(reason)) => MethodsCheck::Rejected(reason);
-    join_methods_later_unsupported: (MethodsCheck::Ready(_), MethodsCheck::Unsupported(reason)) => MethodsCheck::Unsupported(reason);
+    join_methods_later_body_rejected: (MethodsCheck::Ready(_, _), MethodsCheck::BodyRejected(reason)) => MethodsCheck::BodyRejected(reason);
+    join_methods_later_rejected: (MethodsCheck::Ready(_, _), MethodsCheck::Rejected(reason)) => MethodsCheck::Rejected(reason);
+    join_methods_later_unsupported: (MethodsCheck::Ready(_, _), MethodsCheck::Unsupported(reason)) => MethodsCheck::Unsupported(reason);
 }
 
 #[k::function(partial, internal)]
 pub fn CheckConstructor(
-    name: k::Term<string::String>,
-    body: k::Term<Body>,
-    parameters: k::Term<CheckedParameters>,
+    function: k::Term<ResourceFunction>,
+    written_result: k::Term<Bool>,
     storage: k::Term<Map<BindingName, Binding>>,
     implemented: k::Term<Set<DeclarationId>>,
 ) -> k::Term<CheckedParts>;
@@ -631,11 +662,23 @@ pub fn PublishConstructor(
 
 k::equations! {
     for CheckConstructor;
-    check_body: (name, body, ParameterCheck::Ready(params, arguments), storage, implemented) =>
-        PublishConstructorReport(name, params, CheckBodyReportIn(body, AggregateType::Unit(),
+    check_body: (MemberFunction::Function(name, ParameterCheck::Ready(params, arguments), ResolvedAnnotation::Known(_), body),
+        false, storage, implemented) =>
+        PublishConstructorReport(IdentifierText(name), params, CheckBracedBodyReportIn(body, AggregateType::Unit(),
             map::update_all(storage, arguments), Mode::Constructor(implemented)));
-    rejected_parameter: (_, _, ParameterCheck::Rejected(reason), _, _) => PartsCheck::Rejected(reason);
-    unsupported_parameter: (_, _, ParameterCheck::Unsupported(), _, _) => PartsCheck::Unsupported("parameter-type");
+    #[k::requires(FormalAnnotationsResolved(parameters))]
+    written_result: (MemberFunction::Function(_, parameters, ResolvedAnnotation::Known(_), _), true, _, _) =>
+        PartsCheck::Rejected("constructor-explicit-result");
+    #[k::requires(FormalAnnotationsResolved(parameters))]
+    rejected_constructor_result: (MemberFunction::Function(_, parameters, ResolvedAnnotation::Rejected(reason), _), _, _, _) =>
+        PartsCheck::Rejected(reason);
+    unsupported_constructor_result: (MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Unsupported(), _), _, _, _) =>
+        PartsCheck::Unsupported("constructor-result-type");
+    #[k::equation(owise)]
+    rejected_parameter: (MemberFunction::Function(_, ParameterCheck::Rejected(reason), _, _), _, _, _) =>
+        PartsCheck::Rejected(reason);
+    unsupported_parameter: (MemberFunction::Function(_, ParameterCheck::Unsupported(), _, _), _, _, _) =>
+        PartsCheck::Unsupported("parameter-type");
 }
 
 k::equations! {
@@ -724,7 +767,7 @@ k::equations! {
 
 #[k::function(total)]
 fn PublishMethodReport(
-    name: k::Term<string::String>, params: k::Term<List<TypedParameter>>, report: k::Term<CheckedBodyReport>,
+    name: k::Term<SourceIdentifier>, params: k::Term<List<TypedParameter>>, report: k::Term<CheckedBodyReport>,
 ) -> k::Term<CheckedMethods>;
 
 k::equations! {
@@ -732,7 +775,7 @@ k::equations! {
     clean_method: (name, params, BodyReport::Checked(body, [])) => PublishMethod(name, params, body);
     reported_method: (name, params, BodyReport::Checked(body, [first, rest @ ..])) =>
         MethodsCheck::Reported(PublishMethod(name, params, body),
-            list::item(MemberWarning::Method(name, list::concat(list::item(first), rest))));
+            list::item(MemberWarning::Method(IdentifierText(name), list::concat(list::item(first), rest))));
 }
 
 #[k::function(total)]

@@ -1,0 +1,42 @@
+[[pattern]]
+id = "exact-pinned-empty-transaction-blocks"
+programs = ["cases/empty.toml"]
+pattern = '''
+<result>
+  # transactionCommitmentBlocks(
+    ListItem(ListItem(1398013960) ListItem(1) ListItem(2) ListItem(3) ListItem(4) ListItem(5) ListItem(6) ListItem(7))
+    ListItem(ListItem(8) ListItem(21) ListItem(22) ListItem(23) ListItem(24) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013958) ListItem(4) ListItem(11) ListItem(12) ListItem(13) ListItem(14) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013959) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0)))
+</result>
+'''
+
+[[pattern]]
+id = "reserved-owner-tag-refuses-commitment"
+programs = ["cases/reserved-owner-tag.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'
+
+[[pattern]]
+id = "unknown-token-owner-refuses-statement"
+programs = ["cases/invalid-token-owner.toml", "cases/missing-token-output-owner.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidCommitmentStatement) </result>'
+
+[[pattern]]
+id = "noncanonical-field-word-refuses-commitment"
+programs = ["cases/noncanonical-root.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'
+
+[[pattern]]
+id = "packed-key-domain-and-contiguity"
+programs = ["cases/negative-packed-root.toml", "cases/overflow-packed-root.toml", "cases/max-packed-utxo-gap.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'
+
+[[pattern]]
+id = "native-canonical-input-and-output-words"
+programs = ["cases/noncanonical-utxo-input.toml", "cases/noncanonical-token-input.toml", "cases/noncanonical-utxo-output.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'
+
+[[pattern]]
+id = "input-method-words-fit-u32"
+programs = ["cases/out-of-range-method-selector.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'

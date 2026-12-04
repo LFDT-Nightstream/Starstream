@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "original-unlocated.json" }
+
+[provenance]
+found_by = "Pinned Starstream helper_type_error_names_helper, helpers/negate.star"
+reason = "The ordinary unannotated source graph isolates module attribution from operand attribution."

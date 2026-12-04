@@ -1,0 +1,65 @@
+[[pattern]]
+id = "boolean-operands-refused"
+programs = ["boolean-and", "boolean-or", "boolean-xor"]
+pattern = '<outcome> "rejected" </outcome> <reason> "binary-operand-mismatch" </reason>'
+
+[[pattern]]
+id = "mixed-shift-widths-refused"
+programs = ["mixed-left-shift", "mixed-right-shift"]
+pattern = '<outcome> "rejected" </outcome> <reason> "binary-operand-mismatch" </reason>'
+
+[[pattern]]
+id = "typed-mixed-bitwise-precedence"
+programs = ["precedence"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("prec", _:List, i64,
+    # typedTail(# typedBinary(# typedBitOr, i64, # typedArgument(0, i64),
+      # typedBinary(# typedBitXor, i64, # typedArgument(1, i64),
+        # typedBinary(# typedBitAnd, i64, # typedArgument(2, i64),
+          # typedBinary(# typedShiftLeft, i64,
+            # typedBinary(# typedAdd, i64, # typedInteger(15, i64), # typedInteger(1, i64)),
+            # typedInteger(2, i64))))))))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "typed-signed-shifts"
+programs = ["signed-shifts"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("shl", _:List, i64,
+    # typedTail(# typedBinary(# typedShiftLeft, i64, # typedArgument(0, i64), # typedArgument(1, i64)))))
+  ListItem(# typedScript("shr", _:List, i64,
+    # typedTail(# typedBinary(# typedShiftRight, i64, # typedArgument(0, i64), # typedArgument(1, i64))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "typed-unsigned-shifts"
+programs = ["unsigned-shifts"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("shl", _:List, u64,
+    # typedTail(# typedBinary(# typedShiftLeft, u64, # typedArgument(0, u64), # typedArgument(1, u64)))))
+  ListItem(# typedScript("shr", _:List, u64,
+    # typedTail(# typedBinary(# typedShiftRight, u64, # typedArgument(0, u64), # typedArgument(1, u64)))))
+  _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "typed-discarded-shift"
+programs = ["discarded-shift"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("discard_oob", _:List, i64,
+    # checkedDiscard(# typedBinary(# typedShiftLeft, i64, # typedArgument(0, i64), # typedArgument(1, i64)),
+      # typedTail(# typedInteger(0, i64))))))
+</typedProgram>
+'''

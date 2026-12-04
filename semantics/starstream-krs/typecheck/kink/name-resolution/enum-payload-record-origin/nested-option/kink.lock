@@ -1,0 +1,340 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "enum-record-second-arm-unsupported"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9dd010d2301958f0d1bee115a8189cd0dd67134e0ebbc131f5c974704e662ba0"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-complete"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "61a666ef93a4e05c3d33327eb3445a06aa5049aafec6bad2f45ab43b178562ed"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-missing-none"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-missing-none.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fcda5a0b1bc895b8ed45e5a90c9f54a8b4ac07bcbe84642665d8c76815414070"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-duplicate-some"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-duplicate-some.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "024094c6fbab7c9b2396bbf430b7f6f506cac664aff1604a4a721a36bc674d3f"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-shadowed-by-wildcard"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-shadowed-by-wildcard.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05aeec300b985a2a914496ad381a7eda67f6c918b790ab3712133128adb1348a"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-wrong-literal"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-wrong-literal.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a1206a44e6ef105afbaed41bba6d62648e4a8e4ff406a564e375bcafabe32b8c"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-final-probe-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d8b163bfef8c783570ca89a739790bf7afb50b781c73cca4a465ab50d24ea1ad"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-ordered-no-binding-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b2a186cb2b23ae45580c5a2a33927e2cc99205b7a23b47574c1b2ce6a41cc59"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-final-no-binding-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d94d87e58c74fae7804d420e112955be91e80b4bda602e26c99e7c12b42df992"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-final-reference-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a0351e1b571e912befb2175c39970b7016fa67c32a0007d68c846ee7249bbd35"
+
+[[compare.verdict]]
+implementation = "krs-nested-option-record"
+program = "option-ordered-reference-factored-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6467ab59d526166276754fa4b0af4929d8fc49def636eedf23edc8a0a944f212"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "enum-record-second-arm-unsupported"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9dd010d2301958f0d1bee115a8189cd0dd67134e0ebbc131f5c974704e662ba0"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-complete"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "61a666ef93a4e05c3d33327eb3445a06aa5049aafec6bad2f45ab43b178562ed"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-missing-none"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-missing-none.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fcda5a0b1bc895b8ed45e5a90c9f54a8b4ac07bcbe84642665d8c76815414070"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-duplicate-some"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-duplicate-some.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "024094c6fbab7c9b2396bbf430b7f6f506cac664aff1604a4a721a36bc674d3f"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-shadowed-by-wildcard"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-shadowed-by-wildcard.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05aeec300b985a2a914496ad381a7eda67f6c918b790ab3712133128adb1348a"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-wrong-literal"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"option-wrong-literal.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a1206a44e6ef105afbaed41bba6d62648e4a8e4ff406a564e375bcafabe32b8c"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-final-probe-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d8b163bfef8c783570ca89a739790bf7afb50b781c73cca4a465ab50d24ea1ad"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-ordered-no-binding-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b2a186cb2b23ae45580c5a2a33927e2cc99205b7a23b47574c1b2ce6a41cc59"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-final-no-binding-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d94d87e58c74fae7804d420e112955be91e80b4bda602e26c99e7c12b42df992"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-final-reference-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a0351e1b571e912befb2175c39970b7016fa67c32a0007d68c846ee7249bbd35"
+
+[[compare.verdict]]
+implementation = "frozen-native-nested-option-record"
+program = "option-ordered-reference-factored-guest"
+view = "nested-option-record-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6467ab59d526166276754fa4b0af4929d8fc49def636eedf23edc8a0a944f212"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "enum-record-second-arm-unsupported"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-complete"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-missing-none"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-duplicate-some"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-shadowed-by-wildcard"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-wrong-literal"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-final-probe-guest"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-ordered-no-binding-guest"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-final-no-binding-guest"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-final-reference-guest"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+[[compare.check]]
+check = "nested-option-record-diagnostics-agree"
+program = "option-ordered-reference-factored-guest"
+verdict = "holds"
+classes = [["krs-nested-option-record", "frozen-native-nested-option-record"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-nested-option-record"
+view = "nested-option-record-diagnostics"
+required = false
+compared = 11
+agreeing = 0
+
+[[compare.view]]
+implementation = "frozen-native-nested-option-record"
+view = "nested-option-record-diagnostics"
+required = false
+compared = 11
+agreeing = 0

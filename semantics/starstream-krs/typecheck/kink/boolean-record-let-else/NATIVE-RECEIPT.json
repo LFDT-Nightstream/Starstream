@@ -1,0 +1,54 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "wrong-field-type",
+      "files": [
+        {
+          "file": "wrong-field-type.star",
+          "sha256": "fcd37cf6dce52b76e987acc1503c9bde6d6a3f39f23ab1db95c2e57f3a85e0c3"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "wrong-field-type.star"
+        }
+      ]
+    },
+    {
+      "id": "fallback-first",
+      "files": [
+        {
+          "file": "fallback-first.star",
+          "sha256": "2c64940539fb2b8cd6284080f96eed74ae295945183fb3aec5f99611bcda49fd"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0058",
+          "kind": "error",
+          "module": "fallback-first.star"
+        }
+      ]
+    },
+    {
+      "id": "no-else",
+      "files": [
+        {
+          "file": "no-else.star",
+          "sha256": "d956b3d9704eac5ebb15e14e7cd0b1321bf56ecee59125bb603aef073355843d"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "no-else.star"
+        }
+      ]
+    }
+  ]
+}

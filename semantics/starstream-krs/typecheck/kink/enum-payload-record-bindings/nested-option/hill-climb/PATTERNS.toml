@@ -1,0 +1,32 @@
+[[pattern]]
+id = "nested-option-probe-allows-shared-fallback"
+programs = ["positional-let-else", "named-let-else"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "plain-binding-rejects-a-partial-probe"
+programs = ["positional-plain-refutable", "named-plain-refutable", "refutability-before-tail-error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>'
+
+[[pattern]]
+id = "plain-binding-admits-total-nested-probe"
+programs = ["plain-single-nested-variant"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "fallback-error-precedes-the-payload-error"
+programs = ["fallback-before-payload-error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>'
+
+[[pattern]]
+id = "payload-literal-error-precedes-coverage"
+programs = ["bad-payload-before-refutability", "bad-payload-before-missing-field"]
+pattern = '<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>'
+
+[[pattern]]
+id = "no-rejected-binding-publishes-a-checked-program"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+expect = "no"

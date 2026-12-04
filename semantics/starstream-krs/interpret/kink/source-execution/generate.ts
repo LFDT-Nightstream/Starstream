@@ -25,7 +25,10 @@ const controlCases = ["short-circuit", "short-circuit-else-if", "while-scope"].m
   replies: [],
   catalog: undefined,
 }));
-const comparisonCases = ["less", "less-equal", "greater", "greater-equal", "integer-comparisons", "ordering-operand-order"].map((fixture) => ({
+const comparisonCases = [
+  "less", "less-equal", "greater", "greater-equal", "integer-comparisons",
+  "ordering-operand-order", "ordering-integer-equality",
+].map((fixture) => ({
   id: fixture.startsWith("ordering-") ? fixture : `ordering-${fixture}`,
   witness: fixture === "ordering-operand-order"
     ? "Preserve the order of effectful operands and fixed-width integer comparisons"
@@ -33,6 +36,25 @@ const comparisonCases = ["less", "less-equal", "greater", "greater-equal", "inte
   file: `${sourceFixtures}/${fixture}.star`,
   graph: true,
   action: { CallScript: { name: "example", arguments: [] } },
+  replies: [],
+  catalog: undefined,
+}));
+const scopedBlocks = [
+  { id: "local-value", name: "local_value", arguments: [] },
+  { id: "branch-yes", name: "branch_value", arguments: [true] },
+  { id: "branch-no", name: "branch_value", arguments: [false] },
+  { id: "statement-scope", name: "statement_scope", arguments: [] },
+  { id: "explicit-return", name: "explicit_return", arguments: [] },
+  { id: "match-update-yes", name: "update_and_continue", arguments: [true], fixture: "match-statements.star" },
+  { id: "match-update-no", name: "update_and_continue", arguments: [false], fixture: "match-statements.star" },
+  { id: "match-return", name: "return_from_arm", arguments: [true], fixture: "match-statements.star" },
+  { id: "match-continue", name: "return_from_arm", arguments: [false], fixture: "match-statements.star" },
+].map(({ id, name, arguments: args, fixture = "scoped-block-values.star" }) => ({
+  id: `scoped-block-${id}`,
+  witness: `Scoped source block in ${name}`,
+  file: `${sourceFixtures}/${fixture}`,
+  graph: true,
+  action: { CallScript: { name, arguments: args } },
   replies: [],
   catalog: undefined,
 }));
@@ -132,7 +154,7 @@ const orderedStorageScript = {
   replies: [],
   catalog: undefined,
 };
-const cases = [...heightCases, ...controlCases, ...comparisonCases, resumedStorageTrap, ...records, ...products, ...localCalls, earlyReturn, ...scalarMatches, orderedStorage, orderedStorageScript, ...variantCases.map(([arm, enabled]) => ({
+const cases = [...heightCases, ...controlCases, ...comparisonCases, ...scopedBlocks, resumedStorageTrap, ...records, ...products, ...localCalls, earlyReturn, ...scalarMatches, orderedStorage, orderedStorageScript, ...variantCases.map(([arm, enabled]) => ({
   id: `match-named-variant-${arm}`,
   witness: `Archived KINK execution case semantics/starstream-krs/kink/parameterized/match-named-variant.star#${arm}`,
   file: "interpret/kink/fixtures/control-flow/match-named-variant.star",

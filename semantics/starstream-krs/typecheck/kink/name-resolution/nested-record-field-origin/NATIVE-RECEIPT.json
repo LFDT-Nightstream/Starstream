@@ -1,0 +1,100 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "local-canonical",
+      "files": [
+        {
+          "file": "local-canonical.star",
+          "sha256": "9607755a2793a5e44c09ebecfa14f800829c6ce5f5d28ead19ccd478807c4284"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "local-other",
+      "files": [
+        {
+          "file": "local-other.star",
+          "sha256": "828d9a36894b9d8daad778b2484d5a1392b88aff52621316764fcb867c1c6adc"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "local-other.star"
+        }
+      ]
+    },
+    {
+      "id": "imported-qualified",
+      "files": [
+        {
+          "file": "imported-qualified.star",
+          "sha256": "97af35e5688d0dd7c38afbb5e6841be5c10f2f289d06d2d32e2108ef89c8df5d"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "45897b85335238ec84ec1409cefc1cd78af6876f125cece29de3ec5f09466d48"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "imported-written-alias",
+      "files": [
+        {
+          "file": "imported-written-alias.star",
+          "sha256": "b161ec274e4c65a2b53af7174c0af2037dcd3f13b446bd113bb5e589bf25b728"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "45897b85335238ec84ec1409cefc1cd78af6876f125cece29de3ec5f09466d48"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "imported-written-alias.star"
+        }
+      ]
+    },
+    {
+      "id": "local-imported-field-qualified",
+      "files": [
+        {
+          "file": "local-imported-field-qualified.star",
+          "sha256": "6bf5c5b83f6f642805ccdb9997bc2bade9a4c92323394ac1ad0252e6e23677ab"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "45897b85335238ec84ec1409cefc1cd78af6876f125cece29de3ec5f09466d48"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "local-imported-field-other",
+      "files": [
+        {
+          "file": "local-imported-field-other.star",
+          "sha256": "d3d0edcd7faabb076ae309922471065ce58baeec74de8def7761282c8c2ffeac"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "45897b85335238ec84ec1409cefc1cd78af6876f125cece29de3ec5f09466d48"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "local-imported-field-other.star"
+        }
+      ]
+    }
+  ]
+}

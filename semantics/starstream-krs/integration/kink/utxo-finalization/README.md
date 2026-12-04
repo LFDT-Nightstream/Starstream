@@ -31,7 +31,10 @@ Both legs produce:
 
 The normal entry is `integration/kink/handoffs/interleave.ts::runInterleaver`, which calls `starstream-native-oracle --interleave`.
 This leaf invokes it with `verify: false`.
-The shared observations cover the scheduler handoff and logical finalization suffix.
+The shared observations compare the logical finalization suffix and the ordered event history for each owner.
+The root coordinator has 14 events and each of the three UTXOs has seven.
+Each constructor entry agrees with its own allocation request. The coordinator calls slot 2, then slot 0, then slot 1. Each method entry belongs to that allocation and returns Unit.
+Slot 1 has a retirement event and no getter. The only getters are the last events of slots 0 and 2, and each binds its own output root.
 The original corpus keeps the physical Wasmtime and statement snapshot.
 Circuit satisfaction, commitment checks, and ledger persistence remain separate obligations.
 

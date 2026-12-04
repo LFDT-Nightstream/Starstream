@@ -1,0 +1,62 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "named-import-retains-enum-type"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/main-named-import-retains-enum-type.star" }, fixture_paths = ["shade.star","values.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/shade-named-import-retains-enum-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/values-named-import-retains-enum-type.star" }] }
+
+[[program]]
+id = "namespace-import-retains-enum-type"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/main-namespace-import-retains-enum-type.star" }, fixture_paths = ["shade.star","values.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/shade-named-import-retains-enum-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/values-named-import-retains-enum-type.star" }] }
+
+[[program]]
+id = "retained-enum-type-before-new-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/main-retained-enum-type-before-new-namespace.star" }, fixture_paths = ["shade.star","values.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/shade-named-import-retains-enum-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/values-named-import-retains-enum-type.star" }] }
+
+[[program]]
+id = "retained-enum-type-after-new-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/main-retained-enum-type-after-new-namespace.star" }, fixture_paths = ["shade.star","values.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/shade-named-import-retains-enum-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/values-named-import-retains-enum-type.star" }] }
+
+[[program]]
+id = "retained-type-has-no-variant-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/main-retained-type-has-no-variant-namespace.star" }, fixture_paths = ["shade.star","values.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/shade-named-import-retains-enum-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/values-named-import-retains-enum-type.star" }] }
+
+[[program]]
+id = "successful-publication-has-variant-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/main-successful-publication-has-variant-namespace.star" }, fixture_paths = ["shade.star","values.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/shade-successful-publication-has-variant-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/enum-namespace-recovery/fixtures/values-named-import-retains-enum-type.star" }] }
+
+[[projection]]
+name = "enum-namespace-recovery-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-namespace-recovery"
+command = ["bun", "../resource-namespace-collisions/observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-namespace-recovery-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-enum-namespace-recovery"
+command = ["bun", "../resource-namespace-collisions/observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-namespace-recovery-diagnostics", required = false }]
+
+[[check]]
+name = "enum-type-and-namespace-recovery"
+projection = "enum-namespace-recovery-diagnostics"
+subjects = ["krs-enum-namespace-recovery", "native-enum-namespace-recovery"]
+required = true

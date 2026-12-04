@@ -1,0 +1,113 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "projected-tuple-option"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option.star", source = { "$file" = "fixtures/projected-tuple-option.star" } }
+
+[[program]]
+id = "projected-tuple-record"
+text = "compile"
+inputs = { entry_path = "projected-tuple-record.star", source = { "$file" = "fixtures/projected-tuple-record.star" } }
+
+[[program]]
+id = "projected-tuple-integer"
+text = "compile"
+inputs = { entry_path = "projected-tuple-integer.star", source = { "$file" = "fixtures/projected-tuple-integer.star" } }
+
+[[program]]
+id = "projected-tuple-option-incomplete"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option-incomplete.star", source = { "$file" = "fixtures/projected-tuple-option-incomplete.star" } }
+
+[[program]]
+id = "projected-tuple-option-redundant"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option-redundant.star", source = { "$file" = "fixtures/projected-tuple-option-redundant.star" } }
+
+[[program]]
+id = "projected-tuple-option-arity"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option-arity.star", source = { "$file" = "fixtures/projected-tuple-option-arity.star" } }
+
+[[program]]
+id = "projected-tuple-record-unknown-field"
+text = "compile"
+inputs = { entry_path = "projected-tuple-record-unknown-field.star", source = { "$file" = "fixtures/projected-tuple-record-unknown-field.star" } }
+
+[[program]]
+id = "projected-tuple-record-alone"
+text = "compile"
+inputs = { entry_path = "projected-tuple-record-alone.star", source = { "$file" = "fixtures/projected-tuple-record-alone.star" } }
+
+[[program]]
+id = "projected-tuple-option-guest"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option-guest.star", source = { "$file" = "fixtures/projected-tuple-option-guest.star" } }
+
+[[program]]
+id = "projected-tuple-record-guest"
+text = "compile"
+inputs = { entry_path = "projected-tuple-record-guest.star", source = { "$file" = "fixtures/projected-tuple-record-guest.star" } }
+
+[[program]]
+id = "projected-tuple-nominal-unit-tag"
+text = "compile"
+inputs = { entry_path = "projected-tuple-nominal-unit-tag.star", source = { "$file" = "fixtures/projected-tuple-nominal-unit-tag.star" } }
+
+[[program]]
+id = "projected-tuple-nominal-positional-tag"
+text = "compile"
+inputs = { entry_path = "projected-tuple-nominal-positional-tag.star", source = { "$file" = "fixtures/projected-tuple-nominal-positional-tag.star" } }
+
+[[program]]
+id = "projected-tuple-nominal-record-tag"
+text = "compile"
+inputs = { entry_path = "projected-tuple-nominal-record-tag.star", source = { "$file" = "fixtures/projected-tuple-nominal-record-tag.star" } }
+
+[[program]]
+id = "projected-tuple-named-payload-option"
+text = "compile"
+inputs = { entry_path = "projected-tuple-named-payload-option.star", source = { "$file" = "fixtures/projected-tuple-named-payload-option.star" } }
+
+[[program]]
+id = "projected-tuple-option-none"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option-none.star", source = { "$file" = "fixtures/projected-tuple-option-none.star" } }
+
+[[program]]
+id = "projected-tuple-literal-before-record-field"
+text = "compile"
+inputs = { entry_path = "projected-tuple-literal-before-record-field.star", source = { "$file" = "fixtures/projected-tuple-literal-before-record-field.star" } }
+
+[[program]]
+id = "projected-tuple-record-field-before-literal"
+text = "compile"
+inputs = { entry_path = "projected-tuple-record-field-before-literal.star", source = { "$file" = "fixtures/projected-tuple-record-field-before-literal.star" } }
+
+[[projection]]
+name = "projected-tuple-checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-projected-tuple-checker-diagnostics"
+command = ["bun", "../observe.ts", "--krs", "projected-tuple"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "projected-tuple-checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-projected-tuple-checker-diagnostics"
+command = ["bun", "../observe.ts", "--native", "projected-tuple"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "projected-tuple-checker-diagnostics", required = false }]
+
+[[check]]
+name = "projected-tuple-checker-diagnostics-agree"
+projection = "projected-tuple-checker-diagnostics"
+subjects = ["krs-projected-tuple-checker-diagnostics", "pinned-native-projected-tuple-checker-diagnostics"]

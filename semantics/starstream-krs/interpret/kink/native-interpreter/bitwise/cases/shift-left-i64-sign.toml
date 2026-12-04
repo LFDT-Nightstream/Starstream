@@ -1,0 +1,6 @@
+[provenance]
+found_by = "starstream-interpreter/lib::eval_bitwise/4"
+
+[inputs]
+PGM = { "$data-file" = "program.json" }
+ACTIONS = [{ CallScript = { name = "shift-left-i64-sign", arguments = [] } }]

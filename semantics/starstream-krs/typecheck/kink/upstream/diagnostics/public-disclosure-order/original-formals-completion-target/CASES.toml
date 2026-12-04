@@ -1,0 +1,198 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+selector = "starstream-to-wasm/snapshots::inputs"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+sha256lib_wasm_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"
+
+[[fixture]]
+id = "original-require-hash-preimage"
+entry = "inputs/require_hash_preimage.star"
+variant = "original"
+source_sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+original_source = "examples/require_hash_preimage.star"
+original_source_sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@require_hash_preimage.star.snap"
+original_snapshot_sha256 = "7075261831ce8d631fb086c296adceb7819b9c3b7298079e123ab22236982925"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+native_outcome = "accepted"
+needs_sha256lib = true
+native_diagnostics = []
+
+[[fixture]]
+id = "private-create"
+entry = "inputs/require_hash_preimage.star"
+variant = "remove-pub"
+source_sha256 = "8236939a56ab48e5b53ec76f4e77bacf027fbea2d02ff2cfe745d8a977e54218"
+original_source = "examples/require_hash_preimage.star"
+original_source_sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@require_hash_preimage.star.snap"
+original_snapshot_sha256 = "7075261831ce8d631fb086c296adceb7819b9c3b7298079e123ab22236982925"
+native_receipt_sha256 = "a0f1f14a10b043c5040a1a86bc1c46023d08e9c3cd5db80d6857484640f7d2fe"
+native_outcome = "rejected"
+needs_sha256lib = true
+parameter_ordinal = 0
+owner = "RequireHashPreimage"
+member = "create"
+formal = "hash"
+removed_pub_byte_range = [349,353]
+private_rhs_byte_range = [378,382]
+native_diagnostics = [{ code = "E0045", kind = "error", module = "inputs/require_hash_preimage.star" }]
+
+[[fixture]]
+id = "disclosed-create"
+entry = "inputs/require_hash_preimage.star"
+variant = "disclose-recovery"
+source_sha256 = "ee9ca173cd1bb75db6860f638300df3c729b41090696e8f05d26460484b71325"
+original_source = "examples/require_hash_preimage.star"
+original_source_sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@require_hash_preimage.star.snap"
+original_snapshot_sha256 = "7075261831ce8d631fb086c296adceb7819b9c3b7298079e123ab22236982925"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+native_outcome = "accepted"
+needs_sha256lib = true
+parameter_ordinal = 0
+owner = "RequireHashPreimage"
+member = "create"
+formal = "hash"
+removed_pub_byte_range = [349,353]
+private_rhs_byte_range = [378,382]
+native_diagnostics = []
+
+[[fixture]]
+id = "original-score"
+entry = "inputs/score.star"
+variant = "original"
+source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+native_outcome = "accepted"
+needs_sha256lib = false
+native_diagnostics = []
+
+[[fixture]]
+id = "private-plus-chips"
+entry = "inputs/score.star"
+variant = "remove-pub"
+source_sha256 = "6912d471864f704bdb8b6e43594c658e6b8a32f9f79df668720c6152ec2ffeb3"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "2f5cc1f61ba2a017dc642ec29b46e46178770669e7c49ae6b7f9c011fd71fa74"
+native_outcome = "rejected"
+needs_sha256lib = false
+parameter_ordinal = 0
+owner = "ScoreProgress"
+abi = "Score"
+member = "plus_chips"
+formal = "chips2"
+removed_pub_byte_range = [375,379]
+private_rhs_byte_range = [410,424]
+native_diagnostics = [{ code = "E0045", kind = "error", module = "inputs/score.star" }]
+
+[[fixture]]
+id = "disclosed-plus-chips"
+entry = "inputs/score.star"
+variant = "disclose-recovery"
+source_sha256 = "a600ccf490dffd64b9d4307af5b431fec5e028ce6d4f071e50572fb61172822f"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+native_outcome = "accepted"
+needs_sha256lib = false
+parameter_ordinal = 0
+owner = "ScoreProgress"
+abi = "Score"
+member = "plus_chips"
+formal = "chips2"
+removed_pub_byte_range = [375,379]
+private_rhs_byte_range = [410,424]
+native_diagnostics = []
+
+[[fixture]]
+id = "private-plus-mult"
+entry = "inputs/score.star"
+variant = "remove-pub"
+source_sha256 = "a6165ac371fcb9cb182c82df6b7283d2a1ab8e5d598088815189291b93647966"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "2f5cc1f61ba2a017dc642ec29b46e46178770669e7c49ae6b7f9c011fd71fa74"
+native_outcome = "rejected"
+needs_sha256lib = false
+parameter_ordinal = 0
+owner = "ScoreProgress"
+abi = "Score"
+member = "plus_mult"
+formal = "mult2"
+removed_pub_byte_range = [461,465]
+private_rhs_byte_range = [494,506]
+native_diagnostics = [{ code = "E0045", kind = "error", module = "inputs/score.star" }]
+
+[[fixture]]
+id = "disclosed-plus-mult"
+entry = "inputs/score.star"
+variant = "disclose-recovery"
+source_sha256 = "d90384fb213b06fa55a30d79d53f93001d6cc74e65fff0fc9497ac142a101941"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+native_outcome = "accepted"
+needs_sha256lib = false
+parameter_ordinal = 0
+owner = "ScoreProgress"
+abi = "Score"
+member = "plus_mult"
+formal = "mult2"
+removed_pub_byte_range = [461,465]
+private_rhs_byte_range = [494,506]
+native_diagnostics = []
+
+[[fixture]]
+id = "private-mult-mult"
+entry = "inputs/score.star"
+variant = "remove-pub"
+source_sha256 = "d9bcbc887fb17d346041e4e33cc683d5b702ba461a1676446831343154fa3c27"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "2f5cc1f61ba2a017dc642ec29b46e46178770669e7c49ae6b7f9c011fd71fa74"
+native_outcome = "rejected"
+needs_sha256lib = false
+parameter_ordinal = 0
+owner = "ScoreProgress"
+abi = "Score"
+member = "mult_mult"
+formal = "mult_pct"
+removed_pub_byte_range = [543,547]
+private_rhs_byte_range = [579,600]
+native_diagnostics = [{ code = "E0045", kind = "error", module = "inputs/score.star" }]
+
+[[fixture]]
+id = "disclosed-mult-mult"
+entry = "inputs/score.star"
+variant = "disclose-recovery"
+source_sha256 = "cfaf70639ea6ddbb7871865b5bdfde005cbe98248d14321f2f093bbea0b5e584"
+original_source = "starstream-to-wasm/tests/inputs/score.star"
+original_source_sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+original_snapshot = "starstream-to-wasm/tests/snapshots/inputs@score.star.snap"
+original_snapshot_sha256 = "22766eece811fabd6f1deaea20bdc919186961d2bfa6fe5142e33b1ba8f08c9d"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+native_outcome = "accepted"
+needs_sha256lib = false
+parameter_ordinal = 0
+owner = "ScoreProgress"
+abi = "Score"
+member = "mult_mult"
+formal = "mult_pct"
+removed_pub_byte_range = [543,547]
+private_rhs_byte_range = [579,600]
+native_diagnostics = []

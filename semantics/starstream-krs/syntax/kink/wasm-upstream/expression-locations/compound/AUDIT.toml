@@ -1,0 +1,567 @@
+# Raw compound syntax ranges over the original single-file Wasm snapshot sources.
+# This capture uses the fused method and yield grammar. Current child and parent paths appear in method-yield-core/OCCURRENCES.toml.
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+original_sources = 40
+aligned_compound_occurrences = 156
+exact_envelopes = 118
+trailing_padding = 38
+parenthesized_envelopes = 97
+parenthesized_sources = 18
+native_method_heads = 18
+paired_yield_wrapper_boundaries = 10
+krs_public_method_body_wrappers = 2
+
+[[form]]
+kind = "binary"
+exact = 20
+native_trailing_padding = 6
+
+[[form]]
+kind = "runtime"
+exact = 1
+native_trailing_padding = 1
+
+[[form]]
+kind = "call"
+exact = 36
+native_trailing_padding = 9
+
+[[form]]
+kind = "raise"
+exact = 8
+native_trailing_padding = 0
+
+[[form]]
+kind = "method-call"
+exact = 16
+native_trailing_padding = 2
+
+[[form]]
+kind = "emit"
+exact = 33
+native_trailing_padding = 0
+
+[[form]]
+kind = "if"
+exact = 0
+native_trailing_padding = 7
+
+[[form]]
+kind = "match"
+exact = 0
+native_trailing_padding = 9
+
+[[form]]
+kind = "field-access"
+exact = 0
+native_trailing_padding = 3
+
+[[form]]
+kind = "tuple"
+exact = 3
+native_trailing_padding = 1
+
+[[form]]
+kind = "disclose"
+exact = 1
+native_trailing_padding = 0
+
+[[native_trailing_padding]]
+source = "inputs/add.star"
+owner = "add"
+kind = "binary"
+operator = "+"
+native = [43, 49]
+krs = [43, 48]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/blockheight.star"
+owner = "reexport"
+kind = "runtime"
+native = [114, 136]
+krs = [114, 135]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/blockheight.star"
+owner = "second"
+kind = "call"
+native = [171, 182]
+krs = [171, 181]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/effect_outer_handler.star"
+owner = { description = "Effect search reaches outer instance handler", kind = "test", ordinal = 0 }
+kind = "call"
+native = [460, 467]
+krs = [460, 466]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/effect_raise.star"
+owner = { description = "Test", kind = "test", ordinal = 0 }
+kind = "call"
+native = [257, 264]
+krs = [257, 263]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/effect_raise_params.star"
+owner = { description = "Test", kind = "test", ordinal = 0 }
+kind = "call"
+native = [319, 326]
+krs = [319, 325]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/error.star"
+owner = "assert_small"
+kind = "if"
+native = [40, 80]
+krs = [40, 79]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/if_abi.star"
+owner = "maybe_hello"
+kind = "if"
+native = [82, 145]
+krs = [82, 144]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/if_abi.star"
+owner = "maybe_hello"
+kind = "method-call"
+native = [106, 120]
+krs = [106, 115]
+trailing_bytes = "\n    "
+
+[[native_trailing_padding]]
+source = "inputs/if_elseif_else.star"
+owner = "main"
+kind = "if"
+native = [23, 111]
+krs = [23, 110]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/if_expression.star"
+owner = "main"
+kind = "if"
+native = [30, 115]
+krs = [30, 114]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/integer_radix.star"
+owner = "main"
+kind = "binary"
+operator = "+"
+native = [150, 163]
+krs = [150, 162]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/match_expression.star"
+owner = "match_foo"
+kind = "match"
+native = [164, 392]
+krs = [164, 391]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/match_expression.star"
+owner = "match_foo"
+kind = "field-access"
+native = [229, 243]
+krs = [229, 234]
+trailing_bytes = "\n        "
+
+[[native_trailing_padding]]
+source = "inputs/match_expression.star"
+owner = "match_with_wildcard"
+kind = "match"
+native = [441, 549]
+krs = [441, 548]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/match_expression.star"
+owner = "match_literal"
+kind = "match"
+native = [590, 687]
+krs = [590, 686]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/match_expression.star"
+owner = "match_point"
+kind = "match"
+native = [790, 914]
+krs = [790, 913]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/match_expression.star"
+owner = "match_point"
+kind = "binary"
+operator = "+"
+native = [851, 865]
+krs = [851, 856]
+trailing_bytes = "\n        "
+
+[[native_trailing_padding]]
+source = "inputs/multiple_functions.star"
+owner = "main"
+kind = "if"
+native = [37, 100]
+krs = [37, 99]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/option_result.star"
+owner = "make_some"
+kind = "call"
+native = [36, 53]
+krs = [36, 52]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/option_result.star"
+owner = "unwrap_option"
+kind = "match"
+native = [156, 279]
+krs = [156, 278]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/option_result.star"
+owner = "make_ok"
+kind = "call"
+native = [322, 337]
+krs = [322, 336]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/option_result.star"
+owner = "make_err"
+kind = "call"
+native = [381, 400]
+krs = [381, 399]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/option_result.star"
+owner = "unwrap_result"
+kind = "match"
+native = [457, 580]
+krs = [457, 579]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/require_hash_preimage.star"
+owner = "create_hash"
+kind = "call"
+native = [717, 764]
+krs = [717, 763]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/require_hash_preimage.star"
+owner = "consume_hash"
+kind = "method-call"
+native = [835, 855]
+krs = [835, 854]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/require_hash_preimage.star"
+owner = { abi = "IRequireHashPreimage", kind = "utxo-abi-method", memberOrdinal = 2, methodOrdinal = 0, name = "consume", utxo = "RequireHashPreimage", utxoOrdinal = 0 }
+kind = "if"
+native = [557, 627]
+krs = [557, 614]
+trailing_bytes = "\n            "
+
+[[native_trailing_padding]]
+source = "inputs/score.star"
+owner = { abi = "Score", kind = "utxo-abi-method", memberOrdinal = 2, methodOrdinal = 2, name = "mult_mult", utxo = "ScoreProgress", utxoOrdinal = 0 }
+kind = "binary"
+operator = "*"
+native = [583, 599]
+krs = [583, 598]
+trailing_bytes = " "
+
+[[native_trailing_padding]]
+source = "inputs/struct_param.star"
+owner = "total_value"
+kind = "binary"
+operator = "*"
+native = [97, 122]
+krs = [97, 121]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/struct_param.star"
+owner = "total_value"
+kind = "field-access"
+native = [97, 109]
+krs = [97, 108]
+trailing_bytes = " "
+
+[[native_trailing_padding]]
+source = "inputs/struct_param.star"
+owner = "total_value"
+kind = "field-access"
+native = [111, 122]
+krs = [111, 121]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/tuple.star"
+owner = "swap"
+kind = "match"
+native = [48, 117]
+krs = [48, 116]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/tuple.star"
+owner = "swap"
+kind = "tuple"
+native = [93, 108]
+krs = [93, 99]
+trailing_bytes = "\n        "
+
+[[native_trailing_padding]]
+source = "inputs/tuple.star"
+owner = "nested"
+kind = "match"
+native = [170, 301]
+krs = [170, 300]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/tuple.star"
+owner = "nested"
+kind = "binary"
+operator = "+"
+native = [224, 238]
+krs = [224, 229]
+trailing_bytes = "\n        "
+
+[[native_trailing_padding]]
+source = "inputs/tuple.star"
+owner = "sum_pair"
+kind = "match"
+native = [331, 458]
+krs = [331, 457]
+trailing_bytes = "\n"
+
+[[native_trailing_padding]]
+source = "inputs/tuple.star"
+owner = "sum_pair"
+kind = "call"
+native = [337, 353]
+krs = [337, 352]
+trailing_bytes = " "
+
+[[native_trailing_padding]]
+source = "inputs/utxo_public.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 3, name = "other", utxo = "Counter", utxoOrdinal = 0 }
+kind = "if"
+native = [404, 494]
+krs = [404, 489]
+trailing_bytes = "\n    "
+
+[[yield_wrapper]]
+fixture = "inputs/effect_outer_handler.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 0, name = "new", utxo = "TriggerUtxo", utxoOrdinal = 0 }
+native = [146, 160]
+krs = [146, 161]
+form = "blockAbiYield"
+
+[[yield_wrapper]]
+fixture = "inputs/require_hash_preimage.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 1, name = "create", utxo = "RequireHashPreimage", utxoOrdinal = 0 }
+native = [396, 423]
+krs = [396, 424]
+form = "blockAbiYield"
+
+[[yield_wrapper]]
+fixture = "inputs/score.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 1, name = "new", utxo = "ScoreProgress", utxoOrdinal = 0 }
+native = [280, 292]
+krs = [280, 328]
+form = "blockAbiYieldThen"
+
+[[yield_wrapper]]
+fixture = "inputs/token_attach.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 0, name = "new", utxo = "Holder", utxoOrdinal = 0 }
+native = [508, 515]
+krs = [508, 516]
+form = "blockBareYield"
+
+[[yield_wrapper]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 2, name = "new", utxo = "Counter", utxoOrdinal = 0 }
+native = [240, 247]
+krs = [240, 346]
+form = "blockBareYieldThen"
+
+[[yield_wrapper]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 2, name = "new", utxo = "Counter", utxoOrdinal = 0 }
+native = [286, 298]
+krs = [286, 346]
+form = "blockAbiYieldThen"
+
+[[yield_wrapper]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 2, name = "new", utxo = "Counter", utxoOrdinal = 0 }
+native = [338, 345]
+krs = [338, 346]
+form = "blockBareYield"
+
+[[yield_wrapper]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 3, name = "other", utxo = "Counter", utxoOrdinal = 0 }
+native = [428, 435]
+krs = [428, 436]
+form = "blockBareYield"
+
+[[yield_wrapper]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 3, name = "other", utxo = "Counter", utxoOrdinal = 0 }
+native = [466, 478]
+krs = [466, 479]
+form = "blockAbiYield"
+
+[[yield_wrapper]]
+fixture = "inputs/yield.star"
+owner = { kind = "utxo-constructor", memberOrdinal = 0, name = "hello_utxo", utxo = "MyUtxo", utxoOrdinal = 0 }
+native = [82, 92]
+krs = [82, 93]
+form = "blockAbiYield"
+
+[[native_method_head]]
+fixture = "inputs/effect_outer_handler.star"
+owner = "main"
+native_head = [332, 347]
+krs_call = [332, 349]
+
+[[native_method_head]]
+fixture = "inputs/if_abi.star"
+owner = "maybe_hello"
+native_head = [106, 113]
+krs_call = [106, 115]
+
+[[native_method_head]]
+fixture = "inputs/require_hash_preimage.star"
+owner = "consume_hash"
+native_head = [835, 847]
+krs_call = [835, 854]
+
+[[native_method_head]]
+fixture = "inputs/score.star"
+owner = "example"
+native_head = [740, 755]
+krs_call = [740, 759]
+
+[[native_method_head]]
+fixture = "inputs/token_attach.star"
+owner = "attach_any"
+native_head = [573, 581]
+krs_call = [573, 585]
+
+[[native_method_head]]
+fixture = "inputs/token_attach.star"
+owner = "move_token"
+native_head = [675, 683]
+krs_call = [675, 691]
+
+[[native_method_head]]
+fixture = "inputs/token_attach.star"
+owner = "move_token"
+native_head = [697, 705]
+krs_call = [697, 713]
+
+[[native_method_head]]
+fixture = "inputs/token_mint_burn.star"
+owner = "call_token_mint"
+native_head = [442, 451]
+krs_call = [442, 453]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Public methods at an empty yield", kind = "test", ordinal = 0 }
+native_head = [727, 738]
+krs_call = [727, 741]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Public methods alongside an explicit ABI", kind = "test", ordinal = 1 }
+native_head = [835, 850]
+krs_call = [835, 852]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Public methods alongside an explicit ABI", kind = "test", ordinal = 1 }
+native_head = [869, 880]
+krs_call = [869, 883]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Storage updates and public resume across three yields", kind = "test", ordinal = 2 }
+native_head = [1001, 1012]
+krs_call = [1001, 1015]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Storage updates and public resume across three yields", kind = "test", ordinal = 2 }
+native_head = [1022, 1037]
+krs_call = [1022, 1039]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Storage updates and public resume across three yields", kind = "test", ordinal = 2 }
+native_head = [1056, 1067]
+krs_call = [1056, 1070]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Storage updates and public resume across three yields", kind = "test", ordinal = 2 }
+native_head = [1077, 1092]
+krs_call = [1077, 1094]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Storage updates and public resume across three yields", kind = "test", ordinal = 2 }
+native_head = [1111, 1122]
+krs_call = [1111, 1125]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Public methods in another constructor's nested yield", kind = "test", ordinal = 3 }
+native_head = [1244, 1255]
+krs_call = [1244, 1258]
+
+[[native_method_head]]
+fixture = "inputs/utxo_public.star"
+owner = { description = "Constructor call chaining", kind = "test", ordinal = 4 }
+native_head = [1314, 1332]
+krs_call = [1314, 1335]
+
+[[krs_public_method_body]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-public-method", memberOrdinal = 1, name = "advance", utxo = "Counter", utxoOrdinal = 0 }
+krs_body = [167, 190]
+form = "bracedBlockSyntaxBlock"
+
+[[krs_public_method_body]]
+fixture = "inputs/utxo_public.star"
+owner = { kind = "utxo-public-method", memberOrdinal = 4, name = "add", utxo = "Counter", utxoOrdinal = 0 }
+krs_body = [527, 585]
+form = "bracedBlockSyntaxBlock"

@@ -1,0 +1,22 @@
+[[pattern]]
+id = "checked-resume-omits-unreachable-remainder"
+programs = ["generated/resume-then-binding.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("resume-then-binding.star",
+    # typedProgram(ListItem(# typedUtxo("Counter", .List,
+      ListItem(# typedPublicMethod(# typedResourceMethod("advance", .List, # checkedUnitType, # typedResume)))))), .Map)),
+    ListItem("resume-then-binding.star"))
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "bad-resume-remainder-is-still-checked"
+programs = ["generated/resume-checks-bad-initializer.toml"]
+pattern = '<outcome> "rejected" </outcome> <reason> "assignment-mismatch" </reason>'
+
+[[pattern]]
+id = "terminal-tuple-validates-scrutinee-shape"
+programs = ["generated/mutable-tuple-terminal-scalar.toml"]
+pattern = '<outcome> "rejected" </outcome> <reason> "tuple-pattern-shape" </reason>'

@@ -1,0 +1,16 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+authored_programs = 41
+native_admitted = 30
+native_rejected = 11
+required_peer_checks_holding = 41
+observer_failures = 0
+flow_sha256 = "51ed520734ec9d573410ebd1932779348266d333db832cc29632bb693135e8fd"
+lock_status = "unchanged"
+lock_sha256 = "079a42f8d3de24e1d9e41541138a99fe43bff03fe5f35d4ab4394a802ab7fdb4"
+report_sha256 = "08952ca7b36aab108b81ebfc23904cabc50969e87893ac40bd4059428c766ccb"
+joined_locked_report_sha256 = "60bd2c6b899de2bbe786d876d4986ed288f16ae6003b0e45062bbf8290860801"

@@ -1,0 +1,484 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b3d74305a73d8912baffae07c7a34ff9f82f932b4dac04360a102ed2054e482f"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b3d74305a73d8912baffae07c7a34ff9f82f932b4dac04360a102ed2054e482f"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-mutable"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9218ef54eae27459b35b69954ff57680688b211feaa3ab4997aa3c455e7f6f5c"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-mutable"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9218ef54eae27459b35b69954ff57680688b211feaa3ab4997aa3c455e7f6f5c"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-nested-tuple"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d804e9a4a17d42ffdb1846219099b83a06aadd6ced10d2e50c652d29863264dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-nested-tuple"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d804e9a4a17d42ffdb1846219099b83a06aadd6ced10d2e50c652d29863264dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-no-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c51e6c528df6c8c6f59eb8331ff4b6a71233726faac4bf3b069ad753290f947"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-no-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c51e6c528df6c8c6f59eb8331ff4b6a71233726faac4bf3b069ad753290f947"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-public-mutable"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e29dfb13e6b3988fb00fa70563afbb504cf3bb66c80f9498a90c2757339c0a50"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-public-mutable"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e29dfb13e6b3988fb00fa70563afbb504cf3bb66c80f9498a90c2757339c0a50"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-public"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b214d47453839c0021a829fc4aedba9e8a0875ec50b64724dcef96fc04139f4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-public"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b214d47453839c0021a829fc4aedba9e8a0875ec50b64724dcef96fc04139f4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3669e29f4d31143f9545f6496c3b26fb675e4946f6dfe3ab7901318edea01377"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3669e29f4d31143f9545f6496c3b26fb675e4946f6dfe3ab7901318edea01377"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "bare-unit-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fbfc4ffe2e303a0c9fec96cc5729b87b4784157f3929e44d93e864be87eea122"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "bare-unit-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fbfc4ffe2e303a0c9fec96cc5729b87b4784157f3929e44d93e864be87eea122"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "conditional-initializer"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "904843438cee16e6493fd58cd7f7fc4b5d89d15c33790f041bff2da7467b8855"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "conditional-initializer"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "904843438cee16e6493fd58cd7f7fc4b5d89d15c33790f041bff2da7467b8855"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "mutable-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2884bd1ddbd203e3fe0522450f47b7f5dd55492b19da58aa4aa27df916f187a"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "mutable-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2884bd1ddbd203e3fe0522450f47b7f5dd55492b19da58aa4aa27df916f187a"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "mutable-no-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1f87e47d9d3ca87b199fbca7682738174ad2784c6d300d3216532ebd184e2d22"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "mutable-no-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1f87e47d9d3ca87b199fbca7682738174ad2784c6d300d3216532ebd184e2d22"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "mutable-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "108aadc48ff82941bebb8c15f9226bb6d91cc0be368bf242a106411deb27f316"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "mutable-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "108aadc48ff82941bebb8c15f9226bb6d91cc0be368bf242a106411deb27f316"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "ordinary-tuple-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2d4ea34aa598f516d9a44d4dadf9e0ef880198e1c6719c3ec8589b54ed7bdf8c"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "ordinary-tuple-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2d4ea34aa598f516d9a44d4dadf9e0ef880198e1c6719c3ec8589b54ed7bdf8c"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "positional-variant-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26ed0f78daca0890858f66181ee4311a9c1b8636f784b8e325a59fbcbb17ea45"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "positional-variant-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26ed0f78daca0890858f66181ee4311a9c1b8636f784b8e325a59fbcbb17ea45"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1d1cbb652e700a26cce8634382036af3cb4050f9b26051031ba7bdf707ab859"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1d1cbb652e700a26cce8634382036af3cb4050f9b26051031ba7bdf707ab859"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-mutable-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9dbefe492ca2c966656c4dabb18e83ebdcfe0785a07b224f48c908d1ee83347f"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-mutable-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9dbefe492ca2c966656c4dabb18e83ebdcfe0785a07b224f48c908d1ee83347f"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-mutable-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c5d3fbc9d2acb18c7e064b1944aacd8414b06a540e188e476a2fd5801e59eb62"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-mutable-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c5d3fbc9d2acb18c7e064b1944aacd8414b06a540e188e476a2fd5801e59eb62"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-private-initializer"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fb09f63bcbcab58c6e9b948cf8b4337e9c1daf5b6d9e7914f9a18f1ed130edc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-private-initializer"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fb09f63bcbcab58c6e9b948cf8b4337e9c1daf5b6d9e7914f9a18f1ed130edc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9663d9bc32dfa2b3301d24828608324c08bb319da87c45809611f16488b22232"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "public-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9663d9bc32dfa2b3301d24828608324c08bb319da87c45809611f16488b22232"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "record-variant-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ffb06a797eff673017b30105420f0824d3fe0d9c3bbdb22ad34231e5765d9145"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "record-variant-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ffb06a797eff673017b30105420f0824d3fe0d9c3bbdb22ad34231e5765d9145"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-no-annotation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b68115e8bd0f609c4a25121059d25cab3963efe03fa377dec566288c54e4fdbc"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-no-annotation"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b68115e8bd0f609c4a25121059d25cab3963efe03fa377dec566288c54e4fdbc"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-no-delimiters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "904a41a4d80f0db2dcb0f52403807526b5d92f6b22f9a1709944970bc1ff90af"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-no-delimiters"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "904a41a4d80f0db2dcb0f52403807526b5d92f6b22f9a1709944970bc1ff90af"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-modifier-order"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "035bc633e8159d034b5522e829026bc11e4bb5204d50e3593b60dc44d3946c8d"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-modifier-order"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "035bc633e8159d034b5522e829026bc11e4bb5204d50e3593b60dc44d3946c8d"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-no-terminator"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "bf188506017faacb7ea03788a1feea026f4ffa24103e031abe4ec50ecf692cf8"
+
+[[compare.verdict]]
+implementation = "frozen-native-tuple-let-else-parser"
+program = "invalid-no-terminator"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "bf188506017faacb7ea03788a1feea026f4ffa24103e031abe4ec50ecf692cf8"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-tuple-let-else-parser"
+view = "acceptance"
+required = true
+compared = 24
+agreeing = 24
+
+[[compare.view]]
+implementation = "frozen-native-tuple-let-else-parser"
+view = "ast"
+required = true
+compared = 20
+agreeing = 20

@@ -1,0 +1,213 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_suite = "starstream-to-wasm/snapshots"
+selector = "inputs"
+source_inventory = "../qualified/SOURCES.toml"
+frozen_bare_read_boundary_census_sha256 = "3c664ee46c1a05587283313e95c6df096f07ba0ec802cb5f5450b107110f94cb"
+locked_report_sha256 = "17c1b4051b45c5e984738a9af1b813c3f755357013215fa9c5ef49a5a6456c8a"
+typed_boundary_discriminator_sha256 = "06ee1a2a0e9137d3169167a4d8a5f8467e2099c441b15baad13745c8cfeede52"
+
+[scope]
+original_fixtures = 40
+comparison_fixtures = 12
+applicable_bare_read_fixtures = 11
+equal_bare_read_ranges = 43
+native_padded_bare_reads = 44
+qualified_padding_controls = 1
+remaining_bare_identifier_components_already_compared = 44
+
+[observer]
+native_sha256 = "f4a9d33c3238a2370cb73f763ae84b2188473af37b01522b22338103cd7ad196"
+located_krs_sha256 = "24defe1d1841b552b15fe737259cd0255286f65da0f8e1385b9941e96799f332"
+parse_ir_sha256 = "09540a64dbddccff53c88833204709188b02dd2c7db871952f1b256e17fc911d"
+sha256lib_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"
+
+[qualified_lf_control]
+fixture = "inputs/option_result.star"
+owner = "make_none"
+qualified = "Option::None"
+native = [92,105]
+krs = [92,104]
+disposition = "native-trailing-padding"
+
+[[identifier_next_byte]]
+next = " "
+equal = 0
+padded = 31
+
+[[identifier_next_byte]]
+next = "\n"
+equal = 0
+padded = 13
+
+[[identifier_next_byte]]
+next = "."
+equal = 20
+padded = 0
+
+[[identifier_next_byte]]
+next = ")"
+equal = 16
+padded = 0
+
+[[identifier_next_byte]]
+next = ";"
+equal = 3
+padded = 0
+
+[[identifier_next_byte]]
+next = ","
+equal = 4
+padded = 0
+
+[[applicable]]
+id = "inputs/effect_outer_handler.star"
+ranges = [ [332,339] ]
+
+[[applicable]]
+id = "inputs/if_abi.star"
+ranges = [ [106,107] ]
+
+[[applicable]]
+id = "inputs/match_expression.star"
+ranges = [ [229,232] ]
+
+[[applicable]]
+id = "inputs/multiple_functions.star"
+ranges = [ [41,45] ]
+
+[[applicable]]
+id = "inputs/require_hash_preimage.star"
+ranges = [ [382,386], [534,542], [569,574], [756,761], [835,839], [848,853], [938,942], [1032,1036] ]
+
+[[applicable]]
+id = "inputs/score.star"
+ranges = [ [322,326], [422,428], [505,510], [740,744] ]
+
+[[applicable]]
+id = "inputs/struct_param.star"
+ranges = [ [97,101], [111,115] ]
+
+[[applicable]]
+id = "inputs/token_attach.star"
+ranges = [ [318,326], [436,444], [573,574], [582,584], [675,676], [684,690], [697,698], [706,712], [730,731], [733,737] ]
+
+[[applicable]]
+id = "inputs/token_mint_burn.star"
+ranges = [ [215,220], [442,443], [488,491] ]
+
+[[applicable]]
+id = "inputs/tuple.star"
+ranges = [ [94,95], [97,98] ]
+
+[[applicable]]
+id = "inputs/utxo_public.star"
+ranges = [ [562,563], [727,734], [835,842], [869,876], [1001,1008], [1022,1029], [1056,1063], [1077,1084], [1111,1118], [1244,1251] ]
+
+[[padded]]
+id = "inputs/add.star"
+identifier = [ [43,44], [47,48] ]
+native_expression = [ [43,45], [47,49] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/effect_raise_params.star"
+identifier = [ [284,286] ]
+native_expression = [ [284,287] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/error.star"
+identifier = [ [44,49] ]
+native_expression = [ [44,50] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/integer_radix.star"
+identifier = [ [150,153], [156,162] ]
+native_expression = [ [150,154], [156,163] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/let_else.star"
+identifier = [ [84,89], [126,131] ]
+native_expression = [ [84,90], [126,132] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/match_expression.star"
+identifier = [ [170,173], [333,334], [447,450], [596,597], [796,799], [851,852], [855,856] ]
+native_expression = [ [170,174], [333,343], [447,451], [596,598], [796,800], [851,853], [855,865] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/multiple_functions.star"
+identifier = [ [148,152] ]
+native_expression = [ [148,153] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/option_result.star"
+identifier = [ [162,165], [209,210], [463,466], [508,509] ]
+native_expression = [ [162,166], [209,219], [463,467], [508,518] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/require_hash_preimage.star"
+identifier = [ [561,565] ]
+native_expression = [ [561,566] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/score.star"
+identifier = [ [314,319], [414,419], [498,502], [583,587], [590,598] ]
+native_expression = [ [314,320], [414,420], [498,503], [583,588], [590,599] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/token_attach.star"
+identifier = [ [278,286], [396,404] ]
+native_expression = [ [278,287], [396,405] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/token_mint_burn.star"
+identifier = [ [231,236] ]
+native_expression = [ [231,241] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/tuple.star"
+identifier = [ [54,58], [176,181], [224,225], [228,229], [282,283], [390,391] ]
+native_expression = [ [54,59], [176,182], [224,226], [228,238], [282,292], [390,400] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/utxo_public.star"
+identifier = [ [265,270], [316,321], [554,559], [574,579] ]
+native_expression = [ [265,271], [316,322], [554,560], [574,584] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/utxo_storage.star"
+identifier = [ [142,149], [214,224] ]
+native_expression = [ [142,150], [214,225] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/utxo_storage_err.star"
+identifier = [ [96,103] ]
+native_expression = [ [96,104] ]
+disposition = "native-trailing-padding"
+
+[[padded]]
+id = "inputs/while_simple.star"
+identifier = [ [51,54], [77,80] ]
+native_expression = [ [51,55], [77,81] ]
+disposition = "native-trailing-padding"
+
+[joined_comparison]
+check = "target-adjacent-bare-read-range-agreement"
+peer_checks = 12
+lock_sha256 = "6642b6cff32e23b8b3845b31eae808e285e1c20652ded529e9fbcd7f511aec6e"
+report_sha256 = "bec2791307e303841b6e61aa72056e7ffded739783c66c4a27b939d72a6697af"

@@ -1,0 +1,87 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "always-visible-named"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-always-visible-named.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[program]]
+id = "always-visible-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-always-visible-namespace.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[program]]
+id = "typed-signature-mismatch"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-typed-signature-mismatch.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[program]]
+id = "implemented-never-yielded"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-implemented-never-yielded.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-implemented-never-yielded.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[program]]
+id = "branch-yields-intersect"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-branch-yields-intersect.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-branch-yields-intersect.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[program]]
+id = "multiple-constructor-yields-intersect"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-multiple-constructor-yields-intersect.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-multiple-constructor-yields-intersect.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[program]]
+id = "first-yield-int-accepts-int"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-first-yield-int-accepts-int.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "first-yield-int-rejects-bool"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-first-yield-int-rejects-bool.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "first-yield-bool-rejects-int"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-first-yield-bool-rejects-int.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "first-yield-bool-accepts-bool"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-first-yield-bool-accepts-bool.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "same-owner-distinct-yield-aliases"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/main-same-owner-distinct-yield-aliases.star" }, fixture_paths = ["bridge.star","provider.star","abi.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/bridge-always-visible-named.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/provider-same-owner-distinct-yield-aliases.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/fixtures/abi-always-visible-named.star" }] }
+
+[[projection]]
+name = "transitive-method-visibility-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-transitive-method-visibility"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "transitive-method-visibility-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-transitive-method-visibility"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "transitive-method-visibility-diagnostics", required = false }]
+
+[[check]]
+name = "concrete-resource-abi-visibility"
+projection = "transitive-method-visibility-diagnostics"
+subjects = ["krs-transitive-method-visibility", "native-transitive-method-visibility"]
+required = true

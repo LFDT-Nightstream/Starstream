@@ -1,0 +1,18 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "lexical-schemes" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "unit-helper-equation-carrier"
+file = "unit-helper-selected.star"
+inputs = { HELPER = "choose" }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "lexical-observation"
+kind = "end"
+compare = ["observation"]

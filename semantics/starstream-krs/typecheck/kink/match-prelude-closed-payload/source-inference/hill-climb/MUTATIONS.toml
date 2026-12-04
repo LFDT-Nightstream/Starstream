@@ -1,0 +1,49 @@
+[[mutation]]
+id = "walk-only-the-outer-match-type"
+misunderstanding = "Following the scrutinee's outer representative is enough to recover the matrix column types."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--solve_coverage_columns"
+find = "zonkType ( walk ( Ty:TypeRef , Bindings:Map ) , Types:Substitution )"
+replace = "walk ( Ty:TypeRef , Bindings:Map )"
+
+[[mutation]]
+id = "erase-the-inferred-record-origin"
+misunderstanding = "A record pattern can constrain an inferred payload by its layout alone."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--inferred_projected_record_field"
+find = "recordPatternReference ( Name:ScopedName , Visible:Map , # recordShape ( Fields:List ) )"
+replace = "# fixed ( # recordShape ( Fields:List ) )"
+
+[[mutation]]
+id = "discard-the-common-conditional-layout"
+misunderstanding = "Tuple pattern planning can always recover the type of an inline conditional after checking its arms."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--conditional_match_subject"
+find = "commonMatchSubjectLayout ( matchSubjectLayout ( Yes:Plan , Inferred:TypeRef ) , matchSubjectLayout ( No:Plan , Inferred:TypeRef ) , Inferred:TypeRef )"
+replace = "Inferred:TypeRef"
+
+[[mutation]]
+id = "forget-the-closed-prelude-type-of-an-alias"
+misunderstanding = "Copying a value to a local discards the source layout of its closed prelude type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--source_prelude_alias"
+find = 'size(freeTypeRepresentatives ( Actual:TypeRef , # substitution ( .Map , .Set ) )) ==Int #token("0","Int")::Int'
+replace = "false"
+
+[[mutation]]
+id = "require-identical-source-types-at-a-conditional-join"
+misunderstanding = "Structurally equal closed branches lose their planning layout when their written payload types differ."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--structural_match_subject_layout"
+find = "equivalentClosedMatchLayouts ( Yes:TypeRef , No:TypeRef , # substitution ( .Map , .Set ) )"
+replace = "false"

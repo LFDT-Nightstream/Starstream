@@ -1,0 +1,26 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_suite = "starstream-to-wasm/snapshots"
+selector = "inputs"
+source_inventory = "../../qualified/SOURCES.toml"
+lock_sha256 = "98337c0c0e49774e4ddc02b086ace14e24560d23cd1d3042edc934c15091ea8b"
+locked_report_sha256 = "a7e91c8b854a22d3e8bf2d8b6d90a858e2c3e40a331b7e45edfdf9c377ff1228"
+joined_locked_report_sha256 = "71a74062ac3f3869ede9f68732464455303d104f7a035ff65062b399d999aac6"
+joined_original_parser_locked_report_sha256 = "b367a098466e15c109f970a685814879da172da3ec6eeb21d37c72d8d808bcb0"
+raw_continuity_report_sha256 = "69b10b5388e0397e7359d53f6821179cf7b4dfdcb89b41f0685fa6c9b7ac0d03"
+
+[scope]
+original_sources = 8
+method_head_cases = 8
+method_head_ranges = 20
+standalone_yield_cases = 7
+standalone_yield_ranges = 13
+padded_discriminator_cases = 2
+required_agreements = 15
+report_only_differences = 2
+
+[observer]
+native_sha256 = "f4a9d33c3238a2370cb73f763ae84b2188473af37b01522b22338103cd7ad196"
+located_krs_sha256 = "63dbdac0e285dfec9054dd329cb520b108908265be1d9d517701fc3a83c563d4"
+parse_ir_sha256 = "ae8838b1a9f6c479cdff93a902aec0edbd4c8c392c4b0219bbfc4450c8c6dab6"
+sha256lib_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"

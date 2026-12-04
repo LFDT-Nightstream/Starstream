@@ -1,0 +1,53 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "record-declared-tuple"
+text = "compile"
+inputs = { entry_path = "record-declared-tuple.star", source = { "$file" = "fixtures/record-declared-tuple.star" } }
+
+[[program]]
+id = "record-declared-tuple-missing"
+text = "compile"
+inputs = { entry_path = "record-declared-tuple-missing.star", source = { "$file" = "fixtures/record-declared-tuple-missing.star" } }
+
+[[program]]
+id = "record-declared-tuple-redundant"
+text = "compile"
+inputs = { entry_path = "record-declared-tuple-redundant.star", source = { "$file" = "fixtures/record-declared-tuple-redundant.star" } }
+
+[[program]]
+id = "record-declared-tuple-wrong-arity"
+text = "compile"
+inputs = { entry_path = "record-declared-tuple-wrong-arity.star", source = { "$file" = "fixtures/record-declared-tuple-wrong-arity.star" } }
+
+[[program]]
+id = "record-declared-tuple-guest"
+text = "compile"
+inputs = { entry_path = "record-declared-tuple-guest.star", source = { "$file" = "fixtures/record-declared-tuple-guest.star" } }
+
+[[projection]]
+name = "record-tuple-checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-record-tuple-checker-diagnostics"
+command = ["bun", "../observe.ts", "--krs", "record-tuple"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-tuple-checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-record-tuple-checker-diagnostics"
+command = ["bun", "../observe.ts", "--native", "record-tuple"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-tuple-checker-diagnostics", required = false }]
+
+[[check]]
+name = "record-tuple-checker-diagnostics-agree"
+projection = "record-tuple-checker-diagnostics"
+subjects = ["krs-record-tuple-checker-diagnostics", "pinned-native-record-tuple-checker-diagnostics"]

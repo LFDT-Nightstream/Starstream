@@ -1,0 +1,16 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "observerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "closed-result-complete.star",
+      "sourceSha256": "2921c0a4c20136314264dab0481c068e3251820cbf948884f4627ac3a505987b",
+      "nativeOutputSha256": "543174c15fd00a0a3361ab7fe5a58e4fc74d74164a3214bf9e2537717283a188"
+    },
+    {
+      "source": "option-option-complete.star",
+      "sourceSha256": "6acecab31d4928041dcd3d8e39072381617962a477ed59385ac6734a75a53f5e",
+      "nativeOutputSha256": "27d7116f060ac4a6e3aa41f7195fd4bc57881d8325cc8e197467e870ee1c851c"
+    }
+  ]
+}

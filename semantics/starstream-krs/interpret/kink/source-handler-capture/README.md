@@ -32,9 +32,9 @@ The focused mutation view compares completion and ordered application events. Bo
 | Dispatch reads the raising activation | `generated/cross.toml` | 15 → 300 |
 | Nested forwarding reads the parent handler’s first formal argument | `generated/nested.toml` | 25 → 33 |
 
-The checker controls retain `unsupported/handler-capture` for a mutable enclosing read and an immutable aggregate capture.
-An attempted write to the immutable outer binding remains `rejected/immutable-assignment`.
-Mutable capture policy, captured resources and storage, and lifetime across UTXO suspension remain open.
+The checker controls retain `unsupported/handler-capture` for an immutable aggregate capture and `rejected/immutable-assignment` for an attempted write to an immutable outer binding.
+The [mutable place corpus](live-places/README.md) exercises scalar enclosing places during ordinary effect suspension.
+Captured resources and storage and lifetime across UTXO suspension remain open.
 
 Run from `semantics/starstream-krs` with `KRS` configured. The native adapter uses the [checked-integer observer](../overflow/u64-checked/native.rs) built at the pinned revision. Set `STARSTREAM_HANDLER_CODEGEN_ORACLE` to the equivalent executable if it is built outside the default native oracle target. The observer records compile diagnostics before any entry point is invoked.
 

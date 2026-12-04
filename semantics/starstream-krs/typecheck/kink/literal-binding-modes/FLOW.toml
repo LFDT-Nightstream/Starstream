@@ -1,0 +1,256 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "integer-private-inferred-ordinary"
+text = "fn f(subject: i64) -> i64 { let 1 = subject; 1 }\n"
+
+[[program]]
+id = "integer-private-inferred-fallback"
+text = "fn f(subject: i64) -> i64 { let 1 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-private-annotated-ordinary"
+text = "fn f(subject: i64) -> i64 { let 1: i64 = subject; 1 }\n"
+
+[[program]]
+id = "integer-private-annotated-fallback"
+text = "fn f(subject: i64) -> i64 { let 1: i64 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-mutable-inferred-ordinary"
+text = "fn f(subject: i64) -> i64 { let mut 1 = subject; 1 }\n"
+
+[[program]]
+id = "integer-mutable-inferred-fallback"
+text = "fn f(subject: i64) -> i64 { let mut 1 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-mutable-annotated-ordinary"
+text = "fn f(subject: i64) -> i64 { let mut 1: i64 = subject; 1 }\n"
+
+[[program]]
+id = "integer-mutable-annotated-fallback"
+text = "fn f(subject: i64) -> i64 { let mut 1: i64 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-public-inferred-ordinary"
+text = "fn f(pub subject: i64) -> i64 { let pub 1 = subject; 1 }\n"
+
+[[program]]
+id = "integer-public-inferred-fallback"
+text = "fn f(pub subject: i64) -> i64 { let pub 1 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-public-annotated-ordinary"
+text = "fn f(pub subject: i64) -> i64 { let pub 1: i64 = subject; 1 }\n"
+
+[[program]]
+id = "integer-public-annotated-fallback"
+text = "fn f(pub subject: i64) -> i64 { let pub 1: i64 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-public-mutable-inferred-ordinary"
+text = "fn f(pub subject: i64) -> i64 { let pub mut 1 = subject; 1 }\n"
+
+[[program]]
+id = "integer-public-mutable-inferred-fallback"
+text = "fn f(pub subject: i64) -> i64 { let pub mut 1 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "integer-public-mutable-annotated-ordinary"
+text = "fn f(pub subject: i64) -> i64 { let pub mut 1: i64 = subject; 1 }\n"
+
+[[program]]
+id = "integer-public-mutable-annotated-fallback"
+text = "fn f(pub subject: i64) -> i64 { let pub mut 1: i64 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-private-inferred-ordinary"
+text = "fn f(subject: bool) -> i64 { let true = subject; 1 }\n"
+
+[[program]]
+id = "boolean-private-inferred-fallback"
+text = "fn f(subject: bool) -> i64 { let true = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-private-annotated-ordinary"
+text = "fn f(subject: bool) -> i64 { let true: bool = subject; 1 }\n"
+
+[[program]]
+id = "boolean-private-annotated-fallback"
+text = "fn f(subject: bool) -> i64 { let true: bool = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-mutable-inferred-ordinary"
+text = "fn f(subject: bool) -> i64 { let mut true = subject; 1 }\n"
+
+[[program]]
+id = "boolean-mutable-inferred-fallback"
+text = "fn f(subject: bool) -> i64 { let mut true = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-mutable-annotated-ordinary"
+text = "fn f(subject: bool) -> i64 { let mut true: bool = subject; 1 }\n"
+
+[[program]]
+id = "boolean-mutable-annotated-fallback"
+text = "fn f(subject: bool) -> i64 { let mut true: bool = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-public-inferred-ordinary"
+text = "fn f(pub subject: bool) -> i64 { let pub true = subject; 1 }\n"
+
+[[program]]
+id = "boolean-public-inferred-fallback"
+text = "fn f(pub subject: bool) -> i64 { let pub true = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-public-annotated-ordinary"
+text = "fn f(pub subject: bool) -> i64 { let pub true: bool = subject; 1 }\n"
+
+[[program]]
+id = "boolean-public-annotated-fallback"
+text = "fn f(pub subject: bool) -> i64 { let pub true: bool = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-public-mutable-inferred-ordinary"
+text = "fn f(pub subject: bool) -> i64 { let pub mut true = subject; 1 }\n"
+
+[[program]]
+id = "boolean-public-mutable-inferred-fallback"
+text = "fn f(pub subject: bool) -> i64 { let pub mut true = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "boolean-public-mutable-annotated-ordinary"
+text = "fn f(pub subject: bool) -> i64 { let pub mut true: bool = subject; 1 }\n"
+
+[[program]]
+id = "boolean-public-mutable-annotated-fallback"
+text = "fn f(pub subject: bool) -> i64 { let pub mut true: bool = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-private-inferred-ordinary"
+text = "fn f(subject: ()) -> i64 { let () = subject; 1 }\n"
+
+[[program]]
+id = "unit-private-inferred-fallback"
+text = "fn f(subject: ()) -> i64 { let () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-private-annotated-ordinary"
+text = "fn f(subject: ()) -> i64 { let (): () = subject; 1 }\n"
+
+[[program]]
+id = "unit-private-annotated-fallback"
+text = "fn f(subject: ()) -> i64 { let (): () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-mutable-inferred-ordinary"
+text = "fn f(subject: ()) -> i64 { let mut () = subject; 1 }\n"
+
+[[program]]
+id = "unit-mutable-inferred-fallback"
+text = "fn f(subject: ()) -> i64 { let mut () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-mutable-annotated-ordinary"
+text = "fn f(subject: ()) -> i64 { let mut (): () = subject; 1 }\n"
+
+[[program]]
+id = "unit-mutable-annotated-fallback"
+text = "fn f(subject: ()) -> i64 { let mut (): () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-public-inferred-ordinary"
+text = "fn f(pub subject: ()) -> i64 { let pub () = subject; 1 }\n"
+
+[[program]]
+id = "unit-public-inferred-fallback"
+text = "fn f(pub subject: ()) -> i64 { let pub () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-public-annotated-ordinary"
+text = "fn f(pub subject: ()) -> i64 { let pub (): () = subject; 1 }\n"
+
+[[program]]
+id = "unit-public-annotated-fallback"
+text = "fn f(pub subject: ()) -> i64 { let pub (): () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-public-mutable-inferred-ordinary"
+text = "fn f(pub subject: ()) -> i64 { let pub mut () = subject; 1 }\n"
+
+[[program]]
+id = "unit-public-mutable-inferred-fallback"
+text = "fn f(pub subject: ()) -> i64 { let pub mut () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "unit-public-mutable-annotated-ordinary"
+text = "fn f(pub subject: ()) -> i64 { let pub mut (): () = subject; 1 }\n"
+
+[[program]]
+id = "unit-public-mutable-annotated-fallback"
+text = "fn f(pub subject: ()) -> i64 { let pub mut (): () = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "terminalUnit"
+text = "fn f(subject: ()) { let (): () = subject; }\n"
+
+[[program]]
+id = "terminalModifiedUnit"
+text = "fn f(subject: ()) { let mut () = subject; }\n"
+
+[[program]]
+id = "terminalPublicLiteralFallback"
+text = "fn f(pub subject: i64) { let pub mut 1: i64 = subject else { return; }; }\n"
+
+[[program]]
+id = "radixFallback"
+text = "fn f(subject: u8) -> i64 { let mut 0x2a = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "rangeFailure"
+text = "fn f(subject: u8) -> i64 { let mut 0x100 = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "annotationBeforeDisclosure"
+text = "fn f(subject: i64) -> i64 { let pub true: bool = subject else {}; 1 }\n"
+
+[[program]]
+id = "disclosureBeforeFallback"
+text = "fn f(subject: i64) -> i64 { let pub 1 = subject else {}; 1 }\n"
+
+[[program]]
+id = "fallbackBeforeWrongLiteral"
+text = "fn f(subject: i64) -> i64 { let mut true = subject else {}; 1 }\n"
+
+[[program]]
+id = "fallbackWrongLiteral"
+text = "fn f(subject: i64) -> i64 { let mut true = subject else { return 0; }; 1 }\n"
+
+[[program]]
+id = "ordinaryWrongLiteral"
+text = "fn f(subject: i64) -> i64 { let mut () = subject; 1 }\n"
+
+[[program]]
+id = "ordinaryPublicPrivateLiteral"
+text = "fn f(subject: ()) -> i64 { let pub () = subject; 1 }\n"
+
+[[program]]
+id = "initializerBeforeUnknownAnnotation"
+text = "fn f() -> i64 { let mut 1: Missing = unknown else {}; 1 }\n"
+
+[[program]]
+id = "unknownAnnotation"
+text = "fn f(subject: i64) -> i64 { let mut 1: Missing = subject else {}; 1 }\n"
+
+[[projection]]
+name = "literal-binding-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "frozen-native-literal-binding-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "literal-binding-diagnostic", required = true }]

@@ -1,0 +1,28 @@
+[[pattern]]
+id = "solved-match-publishes-its-checked-helper"
+programs = ["inferred-constructor-match", "inferred-conditional-match", "inferred-conditional-local", "closed-conditional-record-tuple-match"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "conditional-operand-mismatch-precedes-arm-checking"
+programs = ["conditional-mismatched-operand"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "branch-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "closed-source-layout-survives-alias-and-branch-join"
+programs = ["aliased-prelude-layout", "structural-conditional-layouts"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("inspect", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+'''

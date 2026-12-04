@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { feedFreshUtxos } from "./feed";
+import { instanceHistories } from "./process-histories";
 import { type Output, attributeFinalization } from "./suffix";
 import { fixture, integration, packageDirectory, runtimeEvidence } from "./workspace";
 
@@ -24,6 +25,7 @@ assert.deepEqual(
 
 const mode = Bun.argv[2];
 let suffix;
+let histories;
 if (mode === "guest") {
   const [
     { interpretProgram },
@@ -37,7 +39,8 @@ if (mode === "guest") {
   assert.equal(end.cells.outcome, "completed");
   const outcome = guestOutcome(end);
   assert.ok("Returned" in outcome);
-  const feed = feedFreshUtxos(guestTrace(end).instance_events, outcome.Returned.resources, logicalReplayEncoding(), methods);
+  const { instance_events } = guestTrace(end);
+  const feed = feedFreshUtxos(instance_events, outcome.Returned.resources, logicalReplayEncoding(), methods);
   const oracle = Bun.env.STARSTREAM_NATIVE_ORACLE ?? join(packageDirectory, "target/debug/starstream-native-oracle");
   const replay = runInterleaver(oracle, feed.projection, false);
   assert.equal(replay.replay, undefined);
@@ -50,6 +53,12 @@ if (mode === "guest") {
     replay.steps.slice(rootReturn + 1), replay.utxos.length, replay.coordinators.length,
     replay.statement.outputs as Output[], feed.storage, feed.method,
   );
+  const initial = instance_events.flatMap(event => {
+    if (!("Create" in event)) return [];
+    assert.equal(event.Create.arguments.length, 1);
+    return [event.Create.arguments[0]];
+  });
+  histories = instanceHistories(feed.projection.instances, replay.statement.outputs, initial, feed.method);
 } else if (mode === "native") {
   const { nativeFacts } = await import(join(runtimeEvidence, "project.ts"));
   const result = Bun.spawnSync([fixture.nativeExecutable], {
@@ -60,6 +69,11 @@ if (mode === "guest") {
   assert.equal(observed.source_sha256, fixture.digest);
   const { shared, finalization } = nativeFacts(observed);
   const allocations = shared.allocation.length;
+  const nativeMethod = (selector: readonly number[]) => {
+    const named = Object.entries(observed.method_names).find(([, words]) => Bun.deepEquals(words, selector));
+    assert.ok(named);
+    return named[0];
+  };
   suffix = attributeFinalization(
     finalization.suffix, allocations, observed.histories.length - allocations,
     finalization.statement.outputs as Output[],
@@ -68,14 +82,12 @@ if (mode === "guest") {
       assert.equal(count?.carrier, "s64");
       return { count: count.value };
     },
-    (selector) => {
-      const named = Object.entries(observed.method_names).find(([, words]) => Bun.deepEquals(words, selector));
-      assert.ok(named);
-      return named[0];
-    },
+    nativeMethod,
   );
+  histories = instanceHistories(observed.histories, finalization.statement.outputs as Output[],
+    shared.allocation.map(({ initial }) => initial), nativeMethod);
 } else {
   throw new Error("Expected guest or native observation mode");
 }
 
-console.log(JSON.stringify({ end: "final", cells: { observations: [JSON.stringify({ digest: fixture.digest, suffix })] }, readings: [] }));
+console.log(JSON.stringify({ end: "final", cells: { observations: [JSON.stringify({ digest: fixture.digest, suffix, histories })] }, readings: [] }));

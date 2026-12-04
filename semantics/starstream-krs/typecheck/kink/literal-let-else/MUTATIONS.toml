@@ -5,8 +5,8 @@ expect = "kill"
 
 [[mutation.edit]]
 rule = "starstream_typecheck--artifact--literal_let_else"
-find = "typedBlockOf ( Next:Plan , Types:Substitution , Locals:Map ) , typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:Map )"
-replace = "typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:Map ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:Map )"
+find = "typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:BodySlots )"
+replace = "typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots )"
 
 [[mutation]]
 id = "allow-let-else-fallthrough"
@@ -27,3 +27,13 @@ expect = "kill"
 rule = "starstream_typecheck--validate--literal_let_else"
 find = "follow ( validate ( Pattern:Plan , Types:Substitution ) , follow ( validate ( Fallback:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) ) )"
 replace = "follow ( validate ( Fallback:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) )"
+
+[[mutation]]
+id = "check-scalar-pattern-before-fallback"
+misunderstanding = "The scalar pattern is checked before the fallback's body and exit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--let_else_types"
+find = "collectLiteralConstraint ( Pattern:Plan , checkFallback ( Fallback:Plan , collect ( Value:Plan , Solution:Solution ) ) )"
+replace = "checkFallback ( Fallback:Plan , collectLiteralConstraint ( Pattern:Plan , collect ( Value:Plan , Solution:Solution ) ) )"

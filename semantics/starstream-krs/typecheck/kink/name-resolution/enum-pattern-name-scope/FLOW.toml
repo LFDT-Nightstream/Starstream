@@ -1,0 +1,84 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "bare-local-binding"
+text = "compile"
+inputs = { entry_path = "bare-local-binding.star", workspace = false, source = { "$file" = "fixtures/bare-local-binding.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "bare-local-value"
+text = "compile"
+inputs = { entry_path = "bare-local-value.star", workspace = false, source = { "$file" = "fixtures/bare-local-value.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "qualified-local-constant"
+text = "compile"
+inputs = { entry_path = "qualified-local-constant.star", workspace = false, source = { "$file" = "fixtures/qualified-local-constant.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "qualified-local-incomplete"
+text = "compile"
+inputs = { entry_path = "qualified-local-incomplete.star", workspace = false, source = { "$file" = "fixtures/qualified-local-incomplete.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "bare-imported-constant"
+text = "compile"
+inputs = { entry_path = "bare-imported-constant.star", workspace = true, source = { "$file" = "fixtures/bare-imported-constant.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "named-imported-enum"
+text = "compile"
+inputs = { entry_path = "named-imported-enum.star", workspace = true, source = { "$file" = "fixtures/named-imported-enum.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "namespace-imported-enum"
+text = "compile"
+inputs = { entry_path = "namespace-imported-enum.star", workspace = true, source = { "$file" = "fixtures/namespace-imported-enum.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "bare-prelude-binding"
+text = "compile"
+inputs = { entry_path = "bare-prelude-binding.star", workspace = false, source = { "$file" = "fixtures/bare-prelude-binding.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "unknown-outer-enum-namespace"
+text = "compile"
+inputs = { entry_path = "unknown-outer-enum-namespace.star", workspace = true, source = { "$file" = "fixtures/unknown-outer-enum-namespace.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "unknown-inner-enum-namespace"
+text = "compile"
+inputs = { entry_path = "unknown-inner-enum-namespace.star", workspace = true, source = { "$file" = "fixtures/unknown-inner-enum-namespace.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "unknown-qualified-enum-tag"
+text = "compile"
+inputs = { entry_path = "unknown-qualified-enum-tag.star", workspace = true, source = { "$file" = "fixtures/unknown-qualified-enum-tag.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[projection]]
+name = "enum-pattern-name-scope-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-pattern-name-scope-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-pattern-name-scope-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-enum-pattern-name-scope-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-pattern-name-scope-diagnostics", required = false }]
+
+[[check]]
+name = "enum-pattern-name-scope-diagnostics-agree"
+projection = "enum-pattern-name-scope-diagnostics"
+subjects = ["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]
+required = true

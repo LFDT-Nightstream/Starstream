@@ -1,0 +1,159 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "parameter-aliased-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/parameter-aliased-provider.star" }, entry_path = "parameter-aliased-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "parameter-aliased-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/parameter-aliased-alias.star" }, entry_path = "parameter-aliased-alias.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "constructor-alias-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-alias-provider.star" }, entry_path = "constructor-alias-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "constructor-alias-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-alias-alias.star" }, entry_path = "constructor-alias-alias.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "ascribed-left-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ascribed-left-local.star" }, entry_path = "ascribed-left-local.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "ascribed-left-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ascribed-left-provider.star" }, entry_path = "ascribed-left-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "helper-provider-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-provider-provider.star" }, entry_path = "helper-provider-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "helper-provider-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-provider-local.star" }, entry_path = "helper-provider-local.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "unaliased"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unaliased.star" }, entry_path = "unaliased.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "qualified"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/qualified.star" }, entry_path = "qualified.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alias.star" }, entry_path = "alias.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "mixed-alias-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mixed-alias-first.star" }, entry_path = "mixed-alias-first.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "mixed-canonical-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mixed-canonical-first.star" }, entry_path = "mixed-canonical-first.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "mixed-complete-then-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mixed-complete-then-fallback.star" }, entry_path = "mixed-complete-then-fallback.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "mixed-wildcard-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mixed-wildcard-first.star" }, entry_path = "mixed-wildcard-first.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "canonical-wildcard-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/canonical-wildcard-first.star" }, entry_path = "canonical-wildcard-first.star", workspace = true, fixture_paths = ["point.star"], fixture_sources = [{ "$file" = "fixtures/point.star" }] }
+
+[[program]]
+id = "record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-guest.star" }, entry_path = "record-guest.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-missing.star" }, entry_path = "record-missing.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-redundant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-redundant.star" }, entry_path = "record-redundant.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-missing-field.star" }, entry_path = "record-missing-field.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-wrong-subject-before-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-wrong-subject-before-field.star" }, entry_path = "record-wrong-subject-before-field.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "field-type-before-unknown"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/field-type-before-unknown.star" }, entry_path = "field-type-before-unknown.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "unknown-before-field-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-before-field-type.star" }, entry_path = "unknown-before-field-type.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "field-duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/field-duplicate.star" }, entry_path = "field-duplicate.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "empty-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-record.star" }, entry_path = "empty-record.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "alternate-name-field-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alternate-name-field-guest.star" }, entry_path = "alternate-name-field-guest.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "match-named-record-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-named-record-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-named-record-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-named-record-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-named-record-diagnostics", required = false }]
+
+[[check]]
+name = "match-named-record-diagnostics-agree"
+projection = "match-named-record-diagnostics"
+subjects = ["krs-match-named-record-checker", "pinned-native-match-named-record-checker"]
+required = true

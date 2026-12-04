@@ -4,14 +4,28 @@ use super::utxo::{ElaborateMethod, Functions, JoinMembers, MethodEntry, Resource
 use super::{Annotated, IdentifierText};
 use crate::image::{AggregateType, Capabilities, Capability, Instruction, ValueType};
 use crate::source::elaborate::{Binding, BindingName, ResolvedCode};
-use k::builtin::{Map, kequal, map};
+use k::builtin::{Map, Set, kequal, map, set, string};
 use starstream_syntax::SourceIdentifier;
 use starstream_syntax::abi::{
     AbiImplementations, AbiSignatures, Implementation, ImplementationList,
     Signature, SignatureList,
 };
+use starstream_syntax::utxo::{Member, UtxoMemberList, UtxoMembers};
 
-pub use starstream_typecheck::abi::{CollectAbis, ImplementedAbis};
+pub use starstream_typecheck::abi::CollectAbis;
+
+#[k::function(total, internal)]
+pub fn ImplementedAbiNames(members: k::Term<UtxoMembers>) -> k::Term<Set<string::String>>;
+
+k::equations! {
+    for ImplementedAbiNames;
+    remaining_members: (UtxoMemberList::More(head, rest)) =>
+        set::union(ImplementedAbiNames(head), ImplementedAbiNames(rest));
+    implemented_abi: (Member::AbiImpl(name, _)) => set::item(IdentifierText(name));
+    implemented_empty_abi: (Member::AbiImplEmpty(name)) => set::item(IdentifierText(name));
+    #[k::equation(owise)]
+    member_without_implementation: (_) => set::empty();
+}
 
 // The legacy image accepts nullary ABI methods and compares their declared result types.
 #[k::function(partial, internal)]

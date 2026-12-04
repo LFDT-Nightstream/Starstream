@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "named-correlation-complete"
+file = "fixtures/named-correlation-complete.star"
+
+[[program]]
+id = "integer-out-of-range-missing"
+file = "fixtures/integer-out-of-range-missing.star"
+
+[[program]]
+id = "positional-partial-overlap"
+file = "fixtures/positional-partial-overlap.star"
+
+[[program]]
+id = "named-correlation"
+file = "fixtures/named-correlation.star"
+
+[[program]]
+id = "integer-equal-spelling"
+file = "fixtures/integer-equal-spelling.star"
+
+[[program]]
+id = "integer-out-of-range-covered"
+file = "fixtures/integer-out-of-range-covered.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "enum-tuple-match-check"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["enum-tuple-match-check"]

@@ -1,0 +1,97 @@
+[[pattern]]
+id = "one-slot-with-independent-scalar-write-and-reads"
+programs = ["generated/mutable-write-dual-use.toml"]
+pattern = '''
+<observation>
+  # lexicalConstraintsCollected(
+    ListItem(# checkedSchemeUse(Slot:Int, WriteSite:Int, # schemeWrite, i64))
+    ListItem(# checkedSchemeUse(Slot:Int, BoolSite:Int, # schemeRead, bool))
+    ListItem(# checkedSchemeUse(Slot:Int, IntSite:Int, # schemeRead, i64)))
+</observation>
+requires (WriteSite =/=Int BoolSite) andBool (WriteSite =/=Int IntSite) andBool (BoolSite =/=Int IntSite)
+'''
+
+[[pattern]]
+id = "one-slot-with-independent-structured-write-and-reads"
+programs = ["generated/reachable-mutable-structured.toml"]
+pattern = '''
+<observation>
+  # lexicalConstraintsCollected(
+    ListItem(# checkedSchemeUse(Slot:Int, WriteSite:Int, # schemeWrite,
+      # enumShape(# optionRepresentation,
+        ListItem(# enumVariant("None", # unitVariantPayload))
+        ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(bool, noMemberTypes)))))))
+    ListItem(# checkedSchemeUse(Slot:Int, BoolSite:Int, # schemeRead,
+      # enumShape(# optionRepresentation,
+        ListItem(# enumVariant("None", # unitVariantPayload))
+        ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(bool, noMemberTypes)))))))
+    ListItem(# checkedSchemeUse(Slot:Int, IntSite:Int, # schemeRead,
+      # enumShape(# optionRepresentation,
+        ListItem(# enumVariant("None", # unitVariantPayload))
+        ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))))))
+</observation>
+requires (WriteSite =/=Int BoolSite) andBool (WriteSite =/=Int IntSite) andBool (BoolSite =/=Int IntSite)
+'''
+
+[[pattern]]
+id = "integer-uses-share-one-width"
+programs = ["generated/integer-same-width.toml"]
+pattern = '''
+<observation>
+  # lexicalConstraintsCollected(
+    ListItem(# checkedSchemeUse(Slot:Int, First:Int, # schemeRead, i8))
+    ListItem(# checkedSchemeUse(Slot:Int, Second:Int, # schemeRead, i8)))
+</observation>
+requires First =/=Int Second
+'''
+
+[[pattern]]
+id = "integer-bound-slot-cannot-change-width"
+programs = ["generated/integer-dual-width.toml"]
+pattern = '<observation> # lexicalConstraintsRejected("return-mismatch") </observation>'
+
+[[pattern]]
+id = "instantiate-open-members-through-a-product"
+programs = ["generated/product-polymorphic-binding.toml"]
+pattern = '''
+<observation>
+  # lexicalConstraintsCollected(
+    ListItem(# checkedSchemeUse(Slot:Int, First:Int, # schemeRead,
+      tupleType(memberType(
+        # enumShape(# optionRepresentation,
+          ListItem(# enumVariant("None", # unitVariantPayload))
+          ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(bool, noMemberTypes))))),
+        memberType(bool, noMemberTypes)))))
+    ListItem(# checkedSchemeUse(Slot:Int, Second:Int, # schemeRead,
+      tupleType(memberType(
+        # enumShape(# optionRepresentation,
+          ListItem(# enumVariant("None", # unitVariantPayload))
+          ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))),
+        memberType(bool, noMemberTypes))))))
+</observation>
+requires First =/=Int Second
+'''
+
+[[pattern]]
+id = "closed-record-carrier-survives-two-declarations"
+programs = ["generated/named-record-monomorphic-binding.toml"]
+pattern = '''
+<observation>
+  # lexicalConstraintsCollected(
+    ListItem(# checkedSchemeUse(Original:Int, First:Int, # schemeRead,
+      # recordShape(ListItem(# recordField("value", i64)))))
+    ListItem(# checkedSchemeUse(Alias:Int, Second:Int, # schemeRead,
+      # recordShape(ListItem(# recordField("value", i64))))))
+</observation>
+requires (Original =/=Int Alias) andBool (First =/=Int Second)
+'''
+
+[[pattern]]
+id = "selected-unit-helper-collects-no-inferred-reads"
+programs = ["generated/unit-helper-selected.toml"]
+pattern = '<observation> # lexicalConstraintsCollected(.List) </observation>'
+
+[[pattern]]
+id = "initializer-rejection-prevents-scheme-publication"
+programs = ["generated/rejected-binding-does-not-open-scheme.toml"]
+pattern = '<observation> # lexicalConstraintsRejected("assignment-mismatch") </observation>'

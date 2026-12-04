@@ -6,6 +6,8 @@ pub mod account;
 pub mod block;
 #[cfg(ledger_mode = "funding")]
 pub mod funding;
+#[cfg(ledger_mode = "genesis")]
+pub mod genesis;
 #[cfg(ledger_mode = "client")]
 pub mod client;
 #[cfg(any(ledger_mode = "publication", ledger_mode = "read"))]
@@ -27,6 +29,7 @@ pub mod rpc_interface;
     ledger_mode = "client",
     ledger_mode = "publication",
     ledger_mode = "funding",
+    ledger_mode = "genesis",
     ledger_mode = "statement",
     ledger_mode = "submit",
     ledger_mode = "wire"

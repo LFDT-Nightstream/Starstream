@@ -2,7 +2,7 @@
 
 use super::control::LowerArms;
 use super::product::LowerProduct;
-use super::types::{Empty, Resolved, Solution, Solved, Substitution};
+use super::types::{Empty, ProblemReason, Resolved, Solution, Solved, Substitution};
 use crate::image::{
     AggregateType, Code, EvaluatedValue, Evaluation, Expression, Instruction, IntegerType, Operand,
     ValueData, ValueType,
@@ -139,7 +139,7 @@ pub fn EmitEquality(
 
 k::equations! {
     for LowerSolved;
-    invalid_source: (_, Solved::Error(reason, _)) => ResolvedCode::Error(LegacyTypeReason(reason));
+    invalid_source: (_, Solved::Error(problem, _)) => ResolvedCode::Error(LegacyTypeReason(ProblemReason(problem)));
     well_typed_source: (plan, Solved::Yes(types, _)) => LowerLegacyBody(plan, types);
 }
 
@@ -186,7 +186,7 @@ k::equations! {
     lower_tuple: (Tuple(members, _), types) => LowerProduct(members, types);
     lower_disclosed: (Disclosed(_, value), types) => LowerValue(value, types);
     lower_group: (Group(value), types) => LowerValue(value, types);
-    negate: (Negation(ty, _, value), types) => LowerNegation(value, Resolved(ty, types), types);
+    negate: (Negation(ty, _, value, _), types) => LowerNegation(value, Resolved(ty, types), types);
     integer: (Arithmetic(op, ty, _, left, right), types) =>
         EmitArithmetic(LowerOperator(op), Resolved(ty, types), LowerValue(left, types), LowerValue(right, types));
     lower_equality: (Equality(_, _, left, right), types) =>

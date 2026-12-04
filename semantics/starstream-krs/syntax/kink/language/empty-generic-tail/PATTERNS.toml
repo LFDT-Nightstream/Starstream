@@ -1,0 +1,15 @@
+[[pattern]]
+id = "retain-an-empty-inner-type-at-the-paired-close"
+programs = ["generic-empty-tail", "generic-empty-qualified-tail"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ARG:SourceIdentifier : OUTER:ScopedName < INNER:ScopedName < >> ) {} </ast>
+'''
+
+[[pattern]]
+id = "retain-right-shift-in-expression-position"
+programs = ["shift-unchanged"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr >> COUNT:SourceExpr
+} </ast>
+'''

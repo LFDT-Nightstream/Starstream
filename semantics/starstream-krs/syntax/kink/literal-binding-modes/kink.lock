@@ -1,0 +1,1511 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7592d75ef0706e9cbd3cdc175257ad888bee6a89ebaf1a247af97beeed9a9cdb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7592d75ef0706e9cbd3cdc175257ad888bee6a89ebaf1a247af97beeed9a9cdb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3bb99bca4f46851ec1a79c17083db04e9c923a70c4e42f6a96e3361bbc198fd7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3bb99bca4f46851ec1a79c17083db04e9c923a70c4e42f6a96e3361bbc198fd7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "949a1a677a2970538ad1bbedfe7fd812b9920fdf611e72ac020f8a192aa7c468"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "949a1a677a2970538ad1bbedfe7fd812b9920fdf611e72ac020f8a192aa7c468"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f6557d46f249eecffcc0965c492aa6aef15780029dd6032d46fcadd8aa75b8aa"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-private-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f6557d46f249eecffcc0965c492aa6aef15780029dd6032d46fcadd8aa75b8aa"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "83440e7e7e3410c7f1c095527645a3c8d8460b2bfbb8e951a7bb95e6fb2633c5"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "83440e7e7e3410c7f1c095527645a3c8d8460b2bfbb8e951a7bb95e6fb2633c5"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc133e23b9e48da51b5be1ff53ce75804df3b57069fc3409711e777e5833e12e"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc133e23b9e48da51b5be1ff53ce75804df3b57069fc3409711e777e5833e12e"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "effc0a4e03d313e6bc42ed55221b305b889ba387824ae7e67acba7755f3b3206"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "effc0a4e03d313e6bc42ed55221b305b889ba387824ae7e67acba7755f3b3206"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2b7d93ffb19dfe51dda7acc9e5498730e7eb9d06ed2b65a9ac4ebde0c202d6a1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-mutable-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2b7d93ffb19dfe51dda7acc9e5498730e7eb9d06ed2b65a9ac4ebde0c202d6a1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a63830a5c94536b125b4662f419704493e4f742eaaa739992f6131292d10a8f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a63830a5c94536b125b4662f419704493e4f742eaaa739992f6131292d10a8f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0df6d059f385a707fcab7e00aa9014305141c3f51a13155334ee45805d190b3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0df6d059f385a707fcab7e00aa9014305141c3f51a13155334ee45805d190b3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bcfb8aaf1d5498edf0cfa609bbc35fe4034500b8c8f5cff96b8184b8cec03e95"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bcfb8aaf1d5498edf0cfa609bbc35fe4034500b8c8f5cff96b8184b8cec03e95"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "12e840ce6b537654b89c8949d08f4bcebf6a1045e23ff1f76bf08d07f729b6f3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "12e840ce6b537654b89c8949d08f4bcebf6a1045e23ff1f76bf08d07f729b6f3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "551ef9c23f2a0c9763d2d5dd493796f3b6a5e74054b0b9bc7f0a4f03c0d33440"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "551ef9c23f2a0c9763d2d5dd493796f3b6a5e74054b0b9bc7f0a4f03c0d33440"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8b9c5c0db6370b9ebadb3c918fd73d4c914cd2745684bd45fced292abe6af40c"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8b9c5c0db6370b9ebadb3c918fd73d4c914cd2745684bd45fced292abe6af40c"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eaa7143ccfd8c0bbe86c78410201aef28f73a155ffda8a68f38efca097eb3fc7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eaa7143ccfd8c0bbe86c78410201aef28f73a155ffda8a68f38efca097eb3fc7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0222937b5f5f833186de6704650ec6358623fe5d0c11112656ee2cf89d9cebd7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "integer-public-mutable-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0222937b5f5f833186de6704650ec6358623fe5d0c11112656ee2cf89d9cebd7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "07ac61b40aef868a686ac977e3e7f967deb57b147ee49fa8e4fca2f77e377509"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "07ac61b40aef868a686ac977e3e7f967deb57b147ee49fa8e4fca2f77e377509"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a721ca27502d4fe0bcf28d5b31626790bf457a992b4f26e124aa216d8e1039b1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a721ca27502d4fe0bcf28d5b31626790bf457a992b4f26e124aa216d8e1039b1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dbb23cc1bee2bee13ac9c320bfa3e8de979fff3c0137b0c1861b23339bd7cdee"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dbb23cc1bee2bee13ac9c320bfa3e8de979fff3c0137b0c1861b23339bd7cdee"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "56c32f398c39747df8338fc88a4caaef2df29e8e8e6a3fcf84fdb571d9a2af7f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-private-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "56c32f398c39747df8338fc88a4caaef2df29e8e8e6a3fcf84fdb571d9a2af7f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b14167af10b089798cf6376e0720345f8bd38ef920bb84539a016dbe0b284a50"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b14167af10b089798cf6376e0720345f8bd38ef920bb84539a016dbe0b284a50"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ce09ad4339502620782ec6e3ed6b30735047ecc625db5f554179c9c254819fbb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ce09ad4339502620782ec6e3ed6b30735047ecc625db5f554179c9c254819fbb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc248d4cd436c132710d661aaadb67b4da5d82cfe8c1db18be11facf96709c14"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc248d4cd436c132710d661aaadb67b4da5d82cfe8c1db18be11facf96709c14"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "05609bfad0184851d9b7afbf3339d481c9f322ad9ed770860638376cb839c6ab"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-mutable-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "05609bfad0184851d9b7afbf3339d481c9f322ad9ed770860638376cb839c6ab"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ce611f952b5ca96c08172c1bbdcc7301f4b3f45ed075072c417354bee8327ff"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ce611f952b5ca96c08172c1bbdcc7301f4b3f45ed075072c417354bee8327ff"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b90214b0f4464bfde7d84cde62ea42b93b22f3bec86fa8c65d3adab06f23d031"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b90214b0f4464bfde7d84cde62ea42b93b22f3bec86fa8c65d3adab06f23d031"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eabc8cbe59091e98fcac78b7b6957e6b7f56f0ecda2fc71e83c456cc98060a14"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eabc8cbe59091e98fcac78b7b6957e6b7f56f0ecda2fc71e83c456cc98060a14"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97eb9a4a45cd6e3af704cccd38a0f0bac9b51569b8973055fcc55d21a323e34a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97eb9a4a45cd6e3af704cccd38a0f0bac9b51569b8973055fcc55d21a323e34a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2121d0b062f2450af2e071a3cd3b7d1881621e3a2668b3d7de9ca405ba58f2be"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2121d0b062f2450af2e071a3cd3b7d1881621e3a2668b3d7de9ca405ba58f2be"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a20343f250ce3fd5ce7c996b0155a08c2c3fc2562da11cb0e7e6200d518021a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a20343f250ce3fd5ce7c996b0155a08c2c3fc2562da11cb0e7e6200d518021a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b59c14f1171873c297a3f783fc6d5e1d40cb79a50c540b825f22590b727a47db"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b59c14f1171873c297a3f783fc6d5e1d40cb79a50c540b825f22590b727a47db"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5aec8c420a7c0941cc59a70934826fa96bdac01edda2b8e2948fb34c19ff30ce"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "boolean-public-mutable-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5aec8c420a7c0941cc59a70934826fa96bdac01edda2b8e2948fb34c19ff30ce"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a2e577c5ac83cf074976dc3c1c578a5da29e5c8e5bd02680b28678095a00cfc"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0a2e577c5ac83cf074976dc3c1c578a5da29e5c8e5bd02680b28678095a00cfc"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "940bbb0e3b79a3fe96cd4216f8f2d7b3ef88da1b065c39dc42d5a3161e2d0fa8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "940bbb0e3b79a3fe96cd4216f8f2d7b3ef88da1b065c39dc42d5a3161e2d0fa8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e66a03e6c7f19a929dec06fb05b0eda5eeedc83322709f78beb18e302412540f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e66a03e6c7f19a929dec06fb05b0eda5eeedc83322709f78beb18e302412540f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f2432a56ab78c2294179dd00ffa06604e6b326d7cc04f2a4ff73fe32d46f03f6"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-private-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f2432a56ab78c2294179dd00ffa06604e6b326d7cc04f2a4ff73fe32d46f03f6"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4050810258761d32bca5f5991bdcf2f76012c974f8b280b6953eb0057e0cb2da"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4050810258761d32bca5f5991bdcf2f76012c974f8b280b6953eb0057e0cb2da"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "67daf53ff33a4232852618d0d242febf74ecde6372cfcf19580e03e0f1556e76"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "67daf53ff33a4232852618d0d242febf74ecde6372cfcf19580e03e0f1556e76"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1472ccedad31b190812b9e41e57f932e0195c38e04ee93d2a05fa491eaf272bb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1472ccedad31b190812b9e41e57f932e0195c38e04ee93d2a05fa491eaf272bb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ed978c922928b92e54891bcb3eb184d04eccba8f7ab3c7e9647653a38b2c75d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-mutable-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ed978c922928b92e54891bcb3eb184d04eccba8f7ab3c7e9647653a38b2c75d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6b3b131dbeeeee81a63864b594af8d6760ce9f05121707f6515d89def794e15"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6b3b131dbeeeee81a63864b594af8d6760ce9f05121707f6515d89def794e15"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae3e13540327ed3d44eb24906bb318b6af04fee234ad7d479ec389e27b6bfe0c"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae3e13540327ed3d44eb24906bb318b6af04fee234ad7d479ec389e27b6bfe0c"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "da422917c55f70a15137fb695aae786a5b30046d1d7974c6027f965efbbff32d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "da422917c55f70a15137fb695aae786a5b30046d1d7974c6027f965efbbff32d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40750c931630f8cff6c7abbad1013cd77c2c79a95cecbc22f0589724b8e11a95"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40750c931630f8cff6c7abbad1013cd77c2c79a95cecbc22f0589724b8e11a95"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-inferred-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f085e0aeb671e041c8b97d550658da3d070cac5f4e7b980b4ddbeaa5c5c1d85"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-inferred-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f085e0aeb671e041c8b97d550658da3d070cac5f4e7b980b4ddbeaa5c5c1d85"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-inferred-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90bb2d6dd1dba01b199309c27cbe8d51d9dbf3a5c8bc0403325787bb54e46eb4"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-inferred-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90bb2d6dd1dba01b199309c27cbe8d51d9dbf3a5c8bc0403325787bb54e46eb4"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa9cd109dd69a25484c2d51831708781ab7dbfa5d1a3336e73f4d1962134a633"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa9cd109dd69a25484c2d51831708781ab7dbfa5d1a3336e73f4d1962134a633"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c3ce4bc38f09400a0dc512f48f2f437745d54fe9dd39ccc085d04e9916b3d91"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unit-public-mutable-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c3ce4bc38f09400a0dc512f48f2f437745d54fe9dd39ccc085d04e9916b3d91"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminalUnit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "06758b0314bb274ab13e2043ec00db61161f0ac1fe1608f4bd24624c9aa911f4"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminalUnit"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "06758b0314bb274ab13e2043ec00db61161f0ac1fe1608f4bd24624c9aa911f4"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminalModifiedUnit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7ee774e117996b3e5f82f26519d4c96b9ab64907acb0ca93b9bb873bdf675230"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminalModifiedUnit"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7ee774e117996b3e5f82f26519d4c96b9ab64907acb0ca93b9bb873bdf675230"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminalPublicLiteralFallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc5e7e716f1bb636a8afac10cf5c8f55e46cc16729fe4172a128d7bf4c98cd20"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminalPublicLiteralFallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc5e7e716f1bb636a8afac10cf5c8f55e46cc16729fe4172a128d7bf4c98cd20"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "radixFallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90b316cae82e88c0bc6d9534aba0c13cc913691d0c0db4a9b955406c794978d5"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "radixFallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90b316cae82e88c0bc6d9534aba0c13cc913691d0c0db4a9b955406c794978d5"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "rangeFailure"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dac1df07d29a84cafde0ba4d77701a03d7be3b4d6e82b84c0260d3fae1b7f4c1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "rangeFailure"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dac1df07d29a84cafde0ba4d77701a03d7be3b4d6e82b84c0260d3fae1b7f4c1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotationBeforeDisclosure"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f455aa8eb464612acd82eb25b4e0553d41a87395d0cfd414490ec87bb98cf2de"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotationBeforeDisclosure"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f455aa8eb464612acd82eb25b4e0553d41a87395d0cfd414490ec87bb98cf2de"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "disclosureBeforeFallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "73fc3ac3f686584881103aa11cd10b6f83f2bf8c6ea33e4d6dca533dc3c58783"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "disclosureBeforeFallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "73fc3ac3f686584881103aa11cd10b6f83f2bf8c6ea33e4d6dca533dc3c58783"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "fallbackBeforeWrongLiteral"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1d74ba796fb77496eecd50859fed5c8566fa5014e27a68c04baec0de751ea502"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "fallbackBeforeWrongLiteral"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1d74ba796fb77496eecd50859fed5c8566fa5014e27a68c04baec0de751ea502"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "fallbackWrongLiteral"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6cd92e3230519e0af10339ca2cfb90202a83a6ea7fd1f6615849a9bf70c42545"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "fallbackWrongLiteral"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6cd92e3230519e0af10339ca2cfb90202a83a6ea7fd1f6615849a9bf70c42545"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "ordinaryWrongLiteral"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ceaecc17697b7cdf40a5242e7a0a229de6a2d8a2517b6e23c6307b98303a7665"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "ordinaryWrongLiteral"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ceaecc17697b7cdf40a5242e7a0a229de6a2d8a2517b6e23c6307b98303a7665"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "ordinaryPublicPrivateLiteral"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "18d74948308060f15f50e25fd36ed3ab7beeb246bdcd1cdddc95c300fac89512"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "ordinaryPublicPrivateLiteral"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "18d74948308060f15f50e25fd36ed3ab7beeb246bdcd1cdddc95c300fac89512"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "initializerBeforeUnknownAnnotation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "76d5d7be41c8bd9f92e5f445d9da1fce2663566ddce7ec2ba362092447fc411f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "initializerBeforeUnknownAnnotation"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "76d5d7be41c8bd9f92e5f445d9da1fce2663566ddce7ec2ba362092447fc411f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unknownAnnotation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9036f32d6752415a906aa22203f4aa5429792a3db9a00358fb6dcd39e4fe8b18"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "unknownAnnotation"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9036f32d6752415a906aa22203f4aa5429792a3db9a00358fb6dcd39e4fe8b18"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-unmodified-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "02877641783e3a75e984aa4be3884dd56319308f94d5073faeafee9e4cdcf635"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-unmodified-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "02877641783e3a75e984aa4be3884dd56319308f94d5073faeafee9e4cdcf635"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-unmodified-annotated-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c06cb8d19c5c6bd7490eb0fcbb04d9f54e8d06b93ec4a6769460b3bac1249ba"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-unmodified-annotated-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c06cb8d19c5c6bd7490eb0fcbb04d9f54e8d06b93ec4a6769460b3bac1249ba"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-unmodified-untyped-unit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "144b7036eb066287300ba902a43e4fd070ecc0bf5f8a8f163465dce6d51d9b42"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-unmodified-untyped-unit"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "144b7036eb066287300ba902a43e4fd070ecc0bf5f8a8f163465dce6d51d9b42"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-public-annotated-ordinary"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd9350963e603a67a11f707b8b8d1758b48bbfdcfd10795b81f3063bf9f90b2a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-public-annotated-ordinary"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd9350963e603a67a11f707b8b8d1758b48bbfdcfd10795b81f3063bf9f90b2a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-mutable-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "20c51c57181fe64ee2bc4a596c30c38ca5d0542ce85f70e4b34f33757866ebd8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-mutable-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "20c51c57181fe64ee2bc4a596c30c38ca5d0542ce85f70e4b34f33757866ebd8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-public-mutable-radix"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1b40802ea75924e3e02d3815ddda2fa2d3be96a3c5047e26566c63a69389e949"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "terminal-public-mutable-radix"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1b40802ea75924e3e02d3815ddda2fa2d3be96a3c5047e26566c63a69389e949"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "octal-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8f5d4ff0342cb69798b971d76d49a87652ab820190030a6527c7d5b1ff818f3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "octal-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8f5d4ff0342cb69798b971d76d49a87652ab820190030a6527c7d5b1ff818f3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "plain-name-neighbor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb5de8638bfb050e71e3dab7f53ee3a3d6d545278208c517c95d068271847f5d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "plain-name-neighbor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb5de8638bfb050e71e3dab7f53ee3a3d6d545278208c517c95d068271847f5d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "anonymous-tuple-neighbor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0433526c0560ccc0d3e0650374296044259e6ff0ad99bcb4ab7c13290fa7ae9"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "anonymous-tuple-neighbor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0433526c0560ccc0d3e0650374296044259e6ff0ad99bcb4ab7c13290fa7ae9"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "neighbor-record-public-mutable-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a5f2076bed738552c9489e994fbf7c7c68df035d7b1cf7ac5a1d21e08d667d5d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "neighbor-record-public-mutable-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a5f2076bed738552c9489e994fbf7c7c68df035d7b1cf7ac5a1d21e08d667d5d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "neighbor-bare-public-mutable-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "39a7d340230aed8f1c57020fd334954c335602518c9ca6aa53260d6f98903f89"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "neighbor-bare-public-mutable-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "39a7d340230aed8f1c57020fd334954c335602518c9ca6aa53260d6f98903f89"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "bare-variant-else-neighbor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6503a386f014c75c8e46cdb9ea5027182f43039afb31c853364371bec7dfab6e"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "bare-variant-else-neighbor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6503a386f014c75c8e46cdb9ea5027182f43039afb31c853364371bec7dfab6e"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotated-tuple-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7b813ac87a5ccc4d34c32590fb3611f528beb92e97b17f36f086f80efccefb98"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotated-tuple-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7b813ac87a5ccc4d34c32590fb3611f528beb92e97b17f36f086f80efccefb98"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotated-name-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eca6b3fcabbf926c116b0579aafae0eb7f5c2b059ad9486771208da486e1a0a8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotated-name-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eca6b3fcabbf926c116b0579aafae0eb7f5c2b059ad9486771208da486e1a0a8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotated-wildcard-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fc6602b87bc5a42c0a96cb78622939e4bbf601bc6848f222d8eee1b2567e25ac"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "annotated-wildcard-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fc6602b87bc5a42c0a96cb78622939e4bbf601bc6848f222d8eee1b2567e25ac"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-fallback-braces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6f63bd8c375d81e071ad7ab241c1de8a6525a7715f37be8b9ddf2fbd3c51dbcf"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-fallback-braces"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6f63bd8c375d81e071ad7ab241c1de8a6525a7715f37be8b9ddf2fbd3c51dbcf"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-missing-type"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1885147b614eafd1e4c3ebfa73a6cede2d3224164dab3aecd323e5eae17adf06"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-missing-type"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "1885147b614eafd1e4c3ebfa73a6cede2d3224164dab3aecd323e5eae17adf06"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-modifier-order"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "02a8184b81626eca3692b55a898c1c83a2ae76986fcf640f3f70c601a806716f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-modifier-order"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "02a8184b81626eca3692b55a898c1c83a2ae76986fcf640f3f70c601a806716f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-terminal-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "792c41f38a024c15d8040dd582b7265d0c00a47926f0f973bdf02970e6452e94"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-terminal-semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "792c41f38a024c15d8040dd582b7265d0c00a47926f0f973bdf02970e6452e94"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-negative-literal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4ba63e347ea89f12bdc8ced166b0bc996ff6458393a459563fb0169a283efbab"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-parser"
+program = "invalid-negative-literal"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4ba63e347ea89f12bdc8ced166b0bc996ff6458393a459563fb0169a283efbab"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-literal-binding-parser"
+view = "acceptance"
+required = true
+compared = 81
+agreeing = 81
+
+[[compare.view]]
+implementation = "frozen-native-literal-binding-parser"
+view = "ast"
+required = true
+compared = 76
+agreeing = 76

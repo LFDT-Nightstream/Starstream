@@ -1,0 +1,70 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "inputs/effect_recursion.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_recursion.star" } }
+
+[[program]]
+id = "inputs/events.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/events.star" } }
+
+[[program]]
+id = "inputs/require_hash_preimage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, needs_sha256lib = true }
+
+[[program]]
+id = "inputs/score.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" } }
+
+[[program]]
+id = "inputs/utxo_impl_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star" } }
+
+[[program]]
+id = "inputs/utxo_impl_abi_err.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star" } }
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" } }
+
+[[program]]
+id = "inputs/utxo_storage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_storage.star" } }
+
+[[projection]]
+name = "member-atomic-expression-locations"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-member-expressions"
+command = ["bun", "../observe.ts", "--native", "--members"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "member-atomic-expression-locations", required = false }]
+
+[[implementation]]
+name = "krs-member-expression-locations"
+command = ["bun", "../observe.ts", "--members"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "member-atomic-expression-locations", required = false }]
+
+[[check]]
+name = "member-atomic-expression-locations-agree"
+projection = "member-atomic-expression-locations"
+subjects = ["pinned-native-member-expressions", "krs-member-expression-locations"]
+required = true

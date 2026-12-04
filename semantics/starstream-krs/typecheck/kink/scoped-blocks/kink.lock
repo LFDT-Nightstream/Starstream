@@ -1,0 +1,190 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "block-values-are-unsupported"
+status = "killed"
+killer = "scoped-block-values"
+projections = [
+  { name = "checked-scoped-block", status = "killed", killer = "scoped-block-values" },
+]
+
+[[run.mutation]]
+id = "branch-values-cannot-contain-statements"
+status = "killed"
+killer = "scoped-block-values"
+projections = [
+  { name = "checked-scoped-block", status = "killed", killer = "scoped-block-values" },
+]
+
+[[run.mutation]]
+id = "discard-skips-the-scoped-block"
+status = "killed"
+killer = "scoped-block-values"
+projections = [
+  { name = "checked-scoped-block", status = "killed", killer = "scoped-block-values" },
+]
+
+[[run.mutation]]
+id = "discard-skips-the-match-statement"
+status = "killed"
+killer = "match-statement"
+projections = [
+  { name = "checked-scoped-block", status = "killed", killer = "match-statement" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "checked-scoped-block"
+killed = 4
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "scoped-block-values"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a94f2f31f3c88d92ed7bf1c762bc081cbfc2b27a38b74b248c1851d40392ab80"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "match-statement"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5bbf3cc31ffeee995afb9a5bea65e9804e6a572330b1cac4a32cb25266291753"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "value-local-cannot-escape"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "e9c82d7aadcf6e0c52f74959f030af3343af47357ea1730787e570729a9b5b18"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "statement-local-cannot-escape"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "8ecc784115e4871b70371cde3e3ead25148ecf49c8539286d1cddfc3f1ea0810"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "branch-local-cannot-escape"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "3a79db13c8ecb12b7b7f09d799086dbb986ebf4c56a2bc00c86fd8100da8da4c"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "explicit-return-uses-callable-type"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"return-mismatch"}'
+outcome = "rejected"
+request_sha256 = "a7cf67cf9f549657291de3dd06754865cb2fbedfad678a0e221812fc9653c918"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-block-checker"
+program = "match-arm-local-cannot-escape"
+view = "scoped-block-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "7e9d158f01da415fe0f49ca842e4082f0814e6db51128e0845a7e58d3b0d648f"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-scoped-block-checker"
+view = "scoped-block-diagnostic"
+required = true
+compared = 7
+agreeing = 7
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "retain-discarded-match-before-continuation"
+status = "hit"
+witness = "match-statement"
+
+[[query.pattern]]
+id = "rejection-discards-the-checked-artifact"
+status = "hit"
+witness = "value-local-cannot-escape"

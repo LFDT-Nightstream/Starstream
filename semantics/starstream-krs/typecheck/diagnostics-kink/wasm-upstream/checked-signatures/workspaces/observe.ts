@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { WorkspaceFixture } from "../../../../../syntax/kink/workspace-fixture";
-import { canonicalJSON, checkedWorkspaceFacts, normalize } from "../signatures";
+import { canonicalJSON, checkedWorkspaceFacts, hasCheckerWarnings, normalize } from "../signatures";
 
-type Accepted = { outcome: "accepted" } & ReturnType<typeof checkedWorkspaceFacts>;
-type Rejected = { outcome: "rejected"; diagnostics: { module: string; code: string }[] };
+type Accepted = { outcome: "accepted"; warningsPresent: boolean } & ReturnType<typeof checkedWorkspaceFacts>;
+type Rejected = { outcome: "rejected"; warningsPresent: boolean; diagnostics: { module: string; code: string }[] };
 type NativeResult = Accepted | Rejected | { outcome: "unavailable"; reason: string };
 const root = resolve(import.meta.dir, "../../../../..");
 const sourceModel = Bun.env.STARSTREAM_SOURCE_MODEL ?? root;
@@ -18,6 +18,7 @@ function native(directory: string): Accepted | Rejected {
   if (child.exitCode !== 0) throw Error(child.stderr.toString().trim());
   const { observation } = JSON.parse(child.stdout.toString()) as { observation: NativeResult };
   if (observation.outcome === "unavailable") throw Error(observation.reason);
+  strictEqual(typeof observation.warningsPresent, "boolean", "Expected native warning presence");
   if (observation.outcome === "rejected") ok(observation.diagnostics.length, "Native checker rejection has no diagnostic");
   return observation;
 }
@@ -28,8 +29,9 @@ async function krs(directory: string): Promise<Accepted | Rejected> {
   const { checkGraph }: typeof import("../../../../run") =
     await import(join(checkerModel, "typecheck/run.ts"));
   const result = checkGraph(loadWorkspaceGraph(directory));
+  const warningsPresent = hasCheckerWarnings(result.cells.warnings);
   if (result.class === "finished") {
-    return { outcome: "accepted", ...checkedWorkspaceFacts(result as Parameters<typeof checkedWorkspaceFacts>[0]) };
+    return { outcome: "accepted", warningsPresent, ...checkedWorkspaceFacts(result as Parameters<typeof checkedWorkspaceFacts>[0]) };
   }
   strictEqual(result.class, "refused");
   strictEqual(result.cells.outcome, "rejected");
@@ -39,6 +41,7 @@ async function krs(directory: string): Promise<Accepted | Rejected> {
   strictEqual(result.reason, diagnostics[0].Body.reason);
   return {
     outcome: "rejected",
+    warningsPresent,
     diagnostics: diagnostics.map(({ Body: { module, reason } }) => {
       switch (reason) {
         case "call-argument-type": return { module, code: "E0031" };
@@ -73,6 +76,7 @@ async function observe(request: { protocol: string; inputs: WorkspaceFixture }, 
     if (result.outcome === "rejected") return result;
     return {
       outcome: result.outcome,
+      warningsPresent: result.warningsPresent,
       entries: result.entries.toSorted(),
       modules: result.modules
         .map(({ id, facts }) => ({ id, facts: normalize(facts) }))

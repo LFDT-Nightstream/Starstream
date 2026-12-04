@@ -1,0 +1,214 @@
+# Exact source registration for the two SDK genesis selectors.
+# Paths and line numbers refer to the frozen Starstream tree unless noted.
+
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+change = "689e0ffc795e339661a688994f4a6fc762f4b57f"
+native_source = "starstream-js/test/ledger.test.ts"
+native_source_sha256 = "8f7b3943dccfbaf0e06a7f9678cc2c43a3c173c5c87cf5a71eedbfe77cbbac9a"
+status = "decoded-scope-verified"
+
+[compiler_input]
+lines = [57, 63]
+tool = "WasmCompiler.compile"
+entry = "score.star"
+base_source = "examples/score.star"
+base_sha256 = "846dfd73eba0567c41caff7be98a47e544b15e07177d89c71f0fac0b9d4a2ff9"
+append_utf8 = "\nscript fn update(prog: ScoreProgress) { prog.plus_chips(5); }\n"
+bytes = 1061
+sha256 = "a6f0a83921c5ed067077c64fba4cd916084220725d9994784e4c46691a9b8861"
+component_artifact = "Use compiler_capture to reproduce the exact input and component."
+
+[compiler_capture]
+toolchain = "1.99.1"
+target = "wasm32-unknown-unknown"
+workspace = "Frozen git archive, with only workspace membership narrowed for offline Cargo resolution."
+workspace_members = ["starstream-compiler-web", "starstream-compiler", "starstream-interpreter", "starstream-runtime", "starstream-to-wasm", "starstream-types", "starstream-wasm-opt", "examples/sha256lib"]
+pinned_workspace_sha256 = "c208a943bf81e40266562c7935e7ff1fdaa3c62b188968b980c0768c6f360cad"
+scoped_workspace_sha256 = "7f2bfc2210ce082e184d9cf1cc85770555b4207ebe1dea7c30c4546f66efbef4"
+pinned_cargo_lock_sha256 = "c8a3634c4cd03a9a3c85d37c41540d147253fd77a6216a99701e43e843473f70"
+scoped_cargo_lock_sha256 = "e9e0d53ed75438d525da6f2d30c10eb5a2fb3282addf7614823f65a6a88ed1c2"
+package_identity = "All 281 scoped lock entries retain their pinned package name, version, source and checksum."
+compiler_wasm_sha256 = "91ff46f9692c74d019b0e435a27c912ed6af91c61183b30563460fda04161650"
+compiler_bridge_sha256 = "f9ab1d41f83c4cbe83c38052341a92d2ce6cb5b61c974b665d2118fe590fd3ac"
+digest_bridge_sha256 = "9f292b5dd0480ae63795bf14be11d45efc172a86922f3a405ee00fc0795d3ae3"
+component_bytes = 9992
+component_sha256 = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f"
+contract_digest = "bciqkmiswgecyu3i3wgsbf4qerajauqmblxzwelw4tpe54kzbofyjddy"
+identical_fresh_instances = 2
+
+[contract_input]
+line = 65
+type = "Uint8Array"
+algorithm = "SHA-256"
+bytes = 32
+source = "The exact component from the shared SDK compiler setup."
+configuration_encoding = "WasmLedger.start uses encodeDigest to serialize the raw bytes as a base32-lower multibase sha2-256 multihash."
+status = "captured"
+
+[startup]
+network = "dev"
+admin = "Raw Ed25519 public key derived from SHA-256 of UTF-8 admin by ed25519PublicKey in the test."
+script = "example"
+args = "omitted"
+
+[[start]]
+id = "startup"
+test = "genesis"
+lines = [70, 79]
+imports = "The single component supplied to contract_input."
+
+[[start]]
+id = "missing-import"
+test = "genesis failure"
+lines = [217, 227]
+imports = "omitted"
+
+[[start]]
+id = "unknown-field"
+test = "genesis failure"
+lines = [228, 242]
+imports = "omitted"
+extra_script_fields = { arg = [] }
+
+[evidence.score_runtime]
+pin = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+lock = "semantics/starstream-krs/integration/kink/score-runtime/completion-target/kink.lock"
+check = "completion-target-score-agrees"
+program = "starstream-runtime/score/example"
+scope = "Execution of example from the unextended Score source gives a logical output named score-progress with six registered methods."
+
+[evidence.score_http]
+pin = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+lock = "semantics/starstream-krs/integration/kink/score-runtime/http-live/kink.lock"
+check = "score-http-exact-submission-and-live-getter"
+program = "starstream-ledger/http#score-live-getter-and-lineage"
+scope = "Historical HTTP fixture with two genesis outputs from the unextended Score component and a different network."
+
+[evidence.ledger_read]
+lock = "semantics/starstream-ledger-krs/kink/kink.lock"
+claims = ["genesis-returns-the-indexed-snapshot", "missing-output"]
+scope = "The authored meter fixture checks indexed genesis reads and absent outputs."
+
+[evidence.sdk_decoded]
+pin = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+receipt = "../integration/kink/sdk-genesis/completion-target.toml"
+check = "sdk-decoded-genesis-agrees"
+scope = "Exact decoded startup, logical guest execution, ledger readback and missing-import refusal. SDK transport and schema decoding belong to the native SDK boundary."
+
+[[assertion]]
+test = "genesis"
+line = 116
+expected = "getNetworkName() returns dev."
+scope = "Ledger startup and network metadata"
+status = "verified-decoded-scope"
+observed = "Both peers observe dev as the configured network."
+outside_semantic_slice = "The SDK wRPC getter delivers the network string."
+
+[[assertion]]
+test = "genesis"
+line = 117
+expected = "getBlock(0n) returns undefined."
+scope = "Decoded ledger read and SDK response"
+status = "verified-decoded-scope"
+observed = "The exact native startup has no blocks and the frozen getter excludes height zero. KRS executes GetBlock(0) and observes absence."
+outside_semantic_slice = "The SDK block getter decodes absence as undefined."
+
+[[assertion]]
+test = "genesis"
+line = 120
+expected = "getGenesisOutputs() has one entry."
+scope = "Ledger startup publication"
+status = "verified-decoded-scope"
+observed = "Exact native startup yields one output. Independent KRS guest execution yields one logical output and KRS ledger readback contains one entry."
+outside_semantic_slice = "The SDK decodes the output sequence from the ledger response."
+
+[[assertion]]
+test = "genesis"
+line = 122
+expected = "output.contract equals the raw contract digest passed to startup."
+scope = "Decoded contract identity and SDK byte rendering"
+status = "verified-decoded-scope"
+observed = "Both peers preserve the exact 32 raw bytes as the startup import and output identity. The pinned SDK digest codec separately round-trips the raw bytes."
+outside_semantic_slice = "The SDK transports startup identity and returns the output digest as a Uint8Array."
+
+[[assertion]]
+test = "genesis"
+line = 123
+expected = "output.instance is score-progress."
+scope = "Decoded output instance"
+status = "verified-decoded-scope"
+observed = "Both peers observe score-progress in the decoded output. The KRS guest produces the declared ScoreProgress resource."
+outside_semantic_slice = "The SDK decodes the instance string."
+
+[[assertion]]
+test = "genesis"
+line = 124
+expected = "output.methods has six entries."
+scope = "Decoded output methods"
+status = "verified-decoded-scope"
+observed = "Both peers agree on six logical method hashes. KRS ledger readback preserves the supplied method set."
+outside_semantic_slice = "The SDK decodes the method sequence."
+
+[[assertion]]
+test = "genesis"
+line = 125
+expected = "output.state is nonempty."
+scope = "Physical component state"
+status = "verified-decoded-scope"
+observed = "Native startup produces one physical snapshot. KRS publishes and reads back that supplied snapshot. Independent guest execution agrees on suspension point 1, chips 42 and multiplier 4."
+outside_semantic_slice = "SDK state decoding and independent physical Wasm snapshot construction."
+
+[[assertion]]
+test = "genesis"
+line = 127
+expected = "getOutput({ transaction: undefined, index: 0 }) equals that startup output."
+scope = "Genesis index lookup and SDK result"
+status = "verified-decoded-scope"
+observed = "The native vector element at zero equals its startup output. KRS GetInput returns the same normalized snapshot at zero."
+outside_semantic_slice = "The SDK array lookup returns an object equal to the SDK startup output."
+
+[[assertion]]
+test = "genesis"
+line = 131
+expected = "getOutput({ transaction: undefined, index: 1 }) returns undefined."
+scope = "Genesis index lookup and SDK result"
+status = "verified-decoded-scope"
+observed = "Native index one is absent. KRS GetInput reports output-not-found."
+outside_semantic_slice = "The SDK array lookup renders absence as undefined."
+
+[[assertion]]
+test = "genesis"
+line = 134
+expected = "getWit() contains get-name: func() -> string;"
+scope = "Global ledger interface delivery"
+status = "outside-semantic-slice"
+observed = "The declaration is present in frozen starstream-ledger/wit/ledger.wit. The historical Rust HTTP test compares full global WIT."
+outside_semantic_slice = "The original SDK text WIT response."
+
+[[assertion]]
+test = "genesis"
+line = 136
+expected = "getWitWasm() starts with bytes 00 61 73 6d."
+scope = "Global ledger interface delivery"
+status = "outside-semantic-slice"
+observed = "The frozen HTTP handler selects the embedded WIT Wasm via its Accept header branch."
+outside_semantic_slice = "The original SDK Wasm WIT response."
+
+[[assertion]]
+test = "genesis failure"
+line = 225
+expected = "Startup rejects a missing imported contract and names encodeDigest(contract)."
+scope = "Decoded imported-contract lookup and SDK exception"
+status = "verified-decoded-scope"
+observed = "The frozen exact native empty-import start names the canonical digest. KRS refuses startup with contract-not-imported for the same raw digest."
+outside_semantic_slice = "WasmLedger.start propagates the native error across the SDK call boundary."
+
+[[assertion]]
+test = "genesis failure"
+line = 242
+expected = "Startup rejects unknown field `arg`."
+scope = "Native WebAssembly configuration decoding and SDK exception"
+status = "outside-semantic-slice"
+observed = "The frozen Rust GenesisScript has deny_unknown_fields. WebAssembly startup decodes that type before entering the genesis builder."
+outside_semantic_slice = "The exact original SDK exception on arg: []."

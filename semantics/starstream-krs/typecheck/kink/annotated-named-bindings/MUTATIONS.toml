@@ -1,0 +1,19 @@
+[[mutation]]
+id = "readonly-named-pattern-fields"
+misunderstanding = "A mutable named binding grants read-only access to its projected locals."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--bind_variant_field_name"
+find = "patternMutable ( Context:ProductPatternContext )"
+replace = "false"
+
+[[mutation]]
+id = "read-first-record-field-for-every-binding"
+misunderstanding = "A named record pattern can read each field from the first declared field slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record--copy_record_binding"
+find = "recordFieldName ( {Fields:List [ Index:Int ]}:>RecordField )"
+replace = 'recordFieldName ( {Fields:List [ #token("0","Int")::Int ]}:>RecordField )'

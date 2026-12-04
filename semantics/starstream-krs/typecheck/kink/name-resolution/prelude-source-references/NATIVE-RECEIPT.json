@@ -1,0 +1,69 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "option-nonexhaustive-enum.star",
+      "sourceSha256": "6ba463271dae5a638eb66c92d39ffcc344f3fe682cbc2fcf6e7c14355f88f07a",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "option-nonexhaustive-enum.star"
+        }
+      ]
+    },
+    {
+      "source": "option-scalar-control.star",
+      "sourceSha256": "a389c361bb14f985807f178c73f91c8ad05dde9d7538d5630d55129560cf9b87",
+      "diagnostics": []
+    },
+    {
+      "source": "option-source-enum.star",
+      "sourceSha256": "43a4122be5288492631eaffa0ec472dcc2f328016ac36f9142c43dbebd526b8d",
+      "diagnostics": []
+    },
+    {
+      "source": "option-wrong-record-owner.star",
+      "sourceSha256": "27ee874c92c56e637f9b4ab1f4bdb64f43c888b084bb1a896ea3c17e92892cf4",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "option-wrong-record-owner.star"
+        }
+      ]
+    },
+    {
+      "source": "result-source-enum.star",
+      "sourceSha256": "37acb117fc9f6f125fd291638a813cde7733a9250cfd70395cd7e5213113f6c1",
+      "diagnostics": []
+    },
+    {
+      "source": "prelude-constructor-expressions-are-fresh.star",
+      "sourceSha256": "96e34ad938a30f57c3ff45d131a63ba316fcf93169e269b743ee4ad59c620c01",
+      "diagnostics": []
+    },
+    {
+      "source": "result-err-source-enum.star",
+      "sourceSha256": "11f9ef50f424fadea89224fef0dcca39e9c917a1b5211d59ce31b29ad96d8f16",
+      "diagnostics": []
+    },
+    {
+      "source": "result-ok-wrong-carrier.star",
+      "sourceSha256": "673c4bbe96656b6493869e5651022e8e1a13802675510b983612ed7ada4250a6",
+      "diagnostics": [
+        {
+          "code": "E0025",
+          "kind": "error",
+          "module": "result-ok-wrong-carrier.star"
+        }
+      ]
+    },
+    {
+      "source": "same-option-carriers.star",
+      "sourceSha256": "3d27592dd7c5b7c26e283faf624b5d23d2dba2428f62e854e780c4bbaf439fbe",
+      "diagnostics": []
+    }
+  ]
+}

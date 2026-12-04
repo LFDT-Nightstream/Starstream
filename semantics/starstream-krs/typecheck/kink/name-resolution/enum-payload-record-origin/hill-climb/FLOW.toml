@@ -1,0 +1,92 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "correlation-complete"
+file = "fixtures/correlation-complete.star"
+
+[[program]]
+id = "correlation-partial"
+file = "fixtures/correlation-partial.star"
+
+[[program]]
+id = "foreign-after-default"
+file = "fixtures/foreign-after-default.star"
+
+[[program]]
+id = "canonical-after-default"
+file = "fixtures/canonical-after-default.star"
+
+[[program]]
+id = "nested-enum-diagonal"
+file = "fixtures/nested-enum-diagonal.star"
+
+[[program]]
+id = "nested-owner-actual"
+file = "fixtures/nested-owner-actual.star"
+
+[[program]]
+id = "nested-owner-written"
+file = "fixtures/nested-owner-written.star"
+
+[[program]]
+id = "tuple-sibling-diagonal"
+file = "fixtures/tuple-sibling-diagonal.star"
+
+[[program]]
+id = "positional-unit-redundant"
+file = "fixtures/positional-unit-redundant.star"
+
+[[program]]
+id = "named-reordered-redundant"
+file = "fixtures/named-reordered-redundant.star"
+
+[[program]]
+id = "option-diagonal"
+file = "fixtures/option-diagonal.star"
+
+[[program]]
+id = "result-diagonal"
+file = "fixtures/result-diagonal.star"
+
+[[program]]
+id = "direct-integer"
+file = "fixtures/direct-integer.star"
+
+[[program]]
+id = "projected-integer"
+file = "fixtures/projected-integer.star"
+
+[[program]]
+id = "enum-record-child-layouts"
+file = "fixtures/enum-record-child-layouts.star"
+
+[[program]]
+id = "custom-tag-under-enum-prelude"
+file = "fixtures/custom-tag-under-enum-prelude.star"
+
+[[program]]
+id = "nested-option-tag-complete"
+file = "fixtures/nested-option-tag-complete.star"
+
+[[program]]
+id = "nested-option-tag-incomplete"
+file = "fixtures/nested-option-tag-incomplete.star"
+
+[[program]]
+id = "nested-option-tag-redundant"
+file = "fixtures/nested-option-tag-redundant.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "enum-record-coverage"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["enum-record-coverage"]

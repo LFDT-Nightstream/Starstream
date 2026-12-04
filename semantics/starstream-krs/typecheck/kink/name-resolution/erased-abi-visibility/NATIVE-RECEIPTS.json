@@ -1,0 +1,71 @@
+{
+  "nativePin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "fixture": "fixtures/concrete-write-private-actual.star",
+      "sha256": "7cc78b16ef4d95c73314e89dafbb354fd44581ba73800184d43ec9d321da4933",
+      "diagnostics": []
+    },
+    {
+      "fixture": "fixtures/different-abi-hides-method.star",
+      "sha256": "a2847b4aa04ef24a8f5f1a1254aa2ce2c6c98aa4799cd11f9c1fdf1503bef71e",
+      "diagnostics": [
+        {
+          "code": "E0048",
+          "kind": "error",
+          "module": "different-abi-hides-method.star"
+        }
+      ]
+    },
+    {
+      "fixture": "fixtures/erased-without-narrowing.star",
+      "sha256": "bed450a99d72812431f1e0e6a00aacdc5a4c4441837fe6f38adb504f683dd111",
+      "diagnostics": [
+        {
+          "code": "E0021",
+          "kind": "error",
+          "module": "erased-without-narrowing.star"
+        }
+      ]
+    },
+    {
+      "fixture": "fixtures/narrowed-handle-hides-concrete-method.star",
+      "sha256": "8049fed236449b496c69fe7f70759db152bb8c00b4e8e830cc51f12108bf49fd",
+      "diagnostics": [
+        {
+          "code": "E0048",
+          "kind": "error",
+          "module": "narrowed-handle-hides-concrete-method.star"
+        }
+      ]
+    },
+    {
+      "fixture": "fixtures/narrowed-public-formal-private-actual.star",
+      "sha256": "6b1c3847cee806619aa852ca84f9c4835813db69f576843e0bde2624dc9ca77d",
+      "diagnostics": []
+    },
+    {
+      "fixture": "fixtures/narrowed-public-formal-wrong-type.star",
+      "sha256": "52430edac5db2f00bc830e54cb6308d4dc443ac131a16b5ef3bdcb6e10149bdb",
+      "diagnostics": [
+        {
+          "code": "E0031",
+          "kind": "error",
+          "module": "narrowed-public-formal-wrong-type.star"
+        }
+      ]
+    },
+    {
+      "fixture": "fixtures/private-implementation-formal-storage-refusal.star",
+      "sha256": "c99f5e11753f72904c53de496082bbc9b6734d011b0c721d535c21b7e00707bf",
+      "diagnostics": [
+        {
+          "code": "E0045",
+          "kind": "error",
+          "module": "private-implementation-formal-storage-refusal.star"
+        }
+      ]
+    }
+  ]
+}

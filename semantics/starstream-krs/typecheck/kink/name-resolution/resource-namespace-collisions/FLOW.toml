@@ -1,0 +1,82 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "resource-then-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-resource-then-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-resource-then-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "namespace-then-resource"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-namespace-then-resource.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-resource-then-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "separate-resource-and-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-separate-resource-and-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-resource-then-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "namespace-shares-record-type"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-namespace-shares-record-type.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-namespace-shares-record-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "namespace-collides-with-empty-resource"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-namespace-collides-with-empty-resource.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-namespace-collides-with-empty-resource.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "local-resource-collides-with-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-local-resource-collides-with-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-resource-then-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "local-collision-retains-nominal-type"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-local-collision-retains-nominal-type.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-local-collision-retains-nominal-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "type-without-namespace-can-share-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-type-without-namespace-can-share-alias.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-local-collision-retains-nominal-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "local-collision-does-not-publish-constructor"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-local-collision-does-not-publish-constructor.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-local-collision-retains-nominal-type.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }] }
+
+[[program]]
+id = "type-collision-precedes-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/main-type-collision-precedes-namespace.star" }, fixture_paths = ["resource.star","functions.star","point.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/resource-resource-then-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/functions-resource-then-namespace.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/fixtures/point-type-collision-precedes-namespace.star" }] }
+
+[[projection]]
+name = "resource-namespace-collisions-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-resource-namespace-collisions"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "resource-namespace-collisions-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-resource-namespace-collisions"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "resource-namespace-collisions-diagnostics", required = false }]
+
+[[check]]
+name = "constructor-namespace-occupancy"
+projection = "resource-namespace-collisions-diagnostics"
+subjects = ["krs-resource-namespace-collisions", "native-resource-namespace-collisions"]
+required = true

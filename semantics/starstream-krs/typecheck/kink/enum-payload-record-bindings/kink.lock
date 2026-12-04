@@ -1,0 +1,1666 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "named-record-payload-let-else"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c49328e2d8640ff181fff990cfa4f83600233051b298fb5f3a1f291d7edcf86e"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "positional-record-payload-let-else"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "22de3bed03f7a14bccc6d5db582b62b7a1cb98d849fd16639743af4a9cd859c9"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "positional-record-payload-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f6843c4ffac61fbc3beb5491adef3d7ddfeae31d42280ffd223e0842618da669"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "named-record-payload-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a6ece26436d8eb0598c2d892c31b6097911d5882f2dc546c09b5012a7f7019be"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8eefe019744cb892c95c9382dec278d49be51604bed38745a6ba71096b3e5218"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "unknown-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-field.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0f4655948e60f92742aa86e5ec30ebd382a628b262049a397c40d8fc7f06c4f"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "duplicate-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"duplicate-field.star\",\"E0019\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e93cdf386ee6041562b546ec80c48e6e831ad62e6dbe0a05e22c0749dbb7bcc3"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "bad-literal-before-duplicate"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bad-literal-before-duplicate.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bc048de01baea9d6a0105f01455d875d7d45a8aa2194620faa8fb8489d93ff72"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "bad-literal-before-missing"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bad-literal-before-missing.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "447c5489b1aad19b826ea7f2cee86e5aa9e819c66b719b47601bdd9157533e77"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "wrong-record-shape-before-bad-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-record-shape-before-bad-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a1def92c49bfacda8dd5888a3996422e9fddce6602c6cb384a5012a2fdd44274"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "wrong-scrutinee-before-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-scrutinee-before-missing-field.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e37c7350df33f5f0c95f3c20c4e079308398ad8a1311ff4e8306678bc5162ce2"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "critical-fallback-before-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"critical-fallback-before-missing-field.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "50965788328ecfe1423cc0a2b48dee24fdb6ebef96edc4255190977693186acc"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "unknown-record"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-record.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1f65dfa39021e4e69e1d735fa54c4e1855072734ba02a7fe99aaf5a44843c193"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "unknown-record-namespace"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-record-namespace.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e3c04b1ccca9788bfd7a05175f8c17eeb9a8e068e595153132f40414193dd32"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "untested-tag-in-plain-binding"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"untested-tag-in-plain-binding.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05c1e387e22c4c55d8ad1635adbdaa5eb8260114e2824e0ed2623da2175dab2b"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "bool-literal-in-single-tag-plain-binding"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bool-literal-in-single-tag-plain-binding.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b175cd4e5e2eeec7defa885b25b1aaec99731fc97fe2ef856b71efb5af9a500b"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "wrong-record-name-in-single-tag-plain-binding"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-record-name-in-single-tag-plain-binding.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cfd8bb43bd47456a9d2cb29cebc181cb764246927ce36e210fedf4d3111f05d5"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "plain-refutability-before-next-error"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"plain-refutability-before-next-error.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "21364dfced1c3a25ebfa92ab23320f8acd7f0adb727702ba634777cb9f4414c4"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "plain-bad-literal-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"plain-bad-literal-before-refutability.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b1e2eecb6b67f33020ba8663fa532e36fe4c3543d1ba672acb042f20839b0d9"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "tag-only-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea033ebc89d1e12a7c954a1fd9b8f09ba75f2d2ae563ff82d48d43d94dc5de4b"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "mutable-plain-let-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bb402339ae76c1ddf7a98b1c630aaa1ea80f74f0b51e6838bc82d270c31391eb"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "mutable-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bb6d948c555778f861a1d56f99f3415c95b2e644b25c98e0747dd0095a4079bf"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8ef8c59c10137a561e2ad996972817afc32fae183e741ee749f3540f379e6e72"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "constructor-initializer-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b12d37f420888724e211a2c602066a2133d517170b297b57e5d0c471817e0405"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "alias-initializer-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "97b750c4418cd0c73fac88be3dc74a67df51dddd4baa0d044b16e74de9b1ced6"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "nested-record-chain-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7269db7cd5e0252cd62f6095984e8dc61f7891311e41805d3423c08c84785b39"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "named-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "40c3863c162d03708346eae8f3fb82990956202e9f245ee36bd4fb953a25026b"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "positional-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cad354a23fa18442d81ccd3895ca8ba05a152d962178eb4408b6dae3c7c7b934"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "positional-plain-let-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0569f79030543ac83f82441194dae5835f55626a2817f80399d0075d1a3a36ca"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "named-plain-let-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f9423790ab9935713f93a55904398c8c875c08869bcfd880efcedaf2a5b0c13"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-selects-ascribed-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a5e7e0cb1200a3820dc00b89823c39ff28ddd6a06c2fce06a6f4c2ca5142a6f7"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-refutes-initializer-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-refutes-initializer-origin.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a8c2ecf93fe3d67fc8b75777258ca33bc213a345a6cb7c923f93cc8c3b0ddb0c"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "alias-selects-ascribed-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2e56a7ff7111af311010e39864ff5cc8bb3faf338c13ba8463fe9003018017de"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "alias-refutes-initializer-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"alias-refutes-initializer-origin.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca8911f5fd3d6b6b5ec9d591f1593068777c3bb1f9ff286a0129866feb7044e6"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-field-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-field-before-refutability.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f9ee94d57e8cf3e93833d11081e98e2e29ecde76b605c462f470cc0fa85d42c"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-initializer-before-fields"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-initializer-before-fields.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1585fe5b3b677582e32bbae26adb2563b4b1606d0c53f5882f2d55bb30e6f33b"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "constructor-preserves-produced-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d3485f97b410c71933fffd0d22128920b556e60618acd7034293e03ab0074bc2"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "constructor-refutes-written-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"constructor-refutes-written-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f3ee31a4141350d0dc827c9aa2a3ed9a72558660851cbdf29ddf44bfd01d7494"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "constructor-through-inferred-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a62d8b59332d0c6c3aa048240ea3f301c824fab98bd59a72dcb5918b1164fd7f"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "named-constructor-produces-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d765e6ed1ef3875d25d9808074dde28aa0fec588207ab5e656faaf28fa1e84cb"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-bare-tuple-constructor-is-not-value"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-bare-tuple-constructor-is-not-value.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dfc922b46b331c5ed294cf489eab297ed4b4783fc4f68c1009d85a5461783736"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "annotated-record-remains-structural"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-record-remains-structural.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "095da4d272eb25d9aa892b3071303b15b834c61315c7d82ee6ebae844ddc8bad"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-record-canonical-annotation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "11d0cfa5956f4fe37bcf6a9c4268af33a5d1fcdb0993b618f396c7a1d41f4097"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-foreign-record-without-annotation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-foreign-record-without-annotation.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2d2304a8bc040415f2560fd020c65b2878ba11dc0c3ec367fbe5c76b608604d3"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-canonical-unannotated"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "09ead67afd68f96a01edad16b085573f8e5cf9ebe1dd5362894e211d74f222c9"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-canonical-nested"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7443e49c62c1c43d9ef0399d5bebec02bf34c61e872aa0aa9ba80970a14d0219"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-foreign-nested"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-foreign-nested.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "798b1d2dac978c6f36021e7326527ca95151e44ddcd31dabb167c18f6ccc578a"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-nested-field-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-nested-field-before-refutability.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f4cc1724f453fb4d41f94d0886732e3b62f0297490f0cbc97689eed55acab461"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-field-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-field-before-refutability.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c4cfaeafe2d1764b21c78a3dc5a8e6533e0f153ea3e28c6c3422bb1b38066e5e"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-literal-before-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-literal-before-missing-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f1eb419c28c81a0264958c5e759239e7c86946d9a07de965a12c4938c1d842e"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-refutability-before-continuation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-refutability-before-continuation.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "850161ad79174724729e6de2b044abf6de56494ba19bb3104e0799cc353ec7e1"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-scalar-literal-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-scalar-literal-refutability.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6075717c36b87a4681c7183d422d06757d49c45e9e22092036c2eff1db458df"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-annotated-initializer-before-malformed"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-annotated-initializer-before-malformed.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f4e2cd558c2ac16fc7fd25f82adbdcf825830d01fd4a93c762066aff3136775e"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-annotated-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-annotated-missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "06da048b660b8fc7051859fc0d88e1bb212cd059318f1788f8d2eea56149fe6f"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "ordinary-annotated-adopts-declaration"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "81df79d94d4c8b01e6c382cf88c87cd5d1bacd9a6223f89e2277c648f267525f"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-return-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "42d2f83c1767a7c604dc40bda8f06827a311459f660892b0ab3735303ca39bbb"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-nullary-return-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5e292da165787f677a343ac395fd318fb29f952ef08b92394335fa276e1ca02c"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-refutable-return-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"helper-refutable-return-record-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "467be98b0f63204ab2852bae634401225cc84e2a13fcf099a7e5f7fe9d6fc5bc"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-wrong-return-argument"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"helper-wrong-return-argument.star\",\"E0031\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1e240aabfc082cc058e83256367c9fb3d051fe821d8ca279a95925f2e1ae6fc2"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-selects-declared-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6c11e1f7d58f6c9fe3845885a48e9d39362ba053f328e3adcb173f6094a80637"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-refutes-argument-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"helper-refutes-argument-record-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "87cac1064bfc03ed792088e29fe3704e4b5230ba9bc99d6d6cd70f49955e3bc9"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-checker"
+program = "helper-ordinary-record-return"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9db930647b2d7685c99802e05778601e15057fc6c9a6e8d04337c71a1259029e"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "named-record-payload-let-else"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c49328e2d8640ff181fff990cfa4f83600233051b298fb5f3a1f291d7edcf86e"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "positional-record-payload-let-else"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "22de3bed03f7a14bccc6d5db582b62b7a1cb98d849fd16639743af4a9cd859c9"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "positional-record-payload-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f6843c4ffac61fbc3beb5491adef3d7ddfeae31d42280ffd223e0842618da669"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "named-record-payload-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a6ece26436d8eb0598c2d892c31b6097911d5882f2dc546c09b5012a7f7019be"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8eefe019744cb892c95c9382dec278d49be51604bed38745a6ba71096b3e5218"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "unknown-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-field.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0f4655948e60f92742aa86e5ec30ebd382a628b262049a397c40d8fc7f06c4f"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "duplicate-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"duplicate-field.star\",\"E0019\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e93cdf386ee6041562b546ec80c48e6e831ad62e6dbe0a05e22c0749dbb7bcc3"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "bad-literal-before-duplicate"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bad-literal-before-duplicate.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bc048de01baea9d6a0105f01455d875d7d45a8aa2194620faa8fb8489d93ff72"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "bad-literal-before-missing"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bad-literal-before-missing.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "447c5489b1aad19b826ea7f2cee86e5aa9e819c66b719b47601bdd9157533e77"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "wrong-record-shape-before-bad-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-record-shape-before-bad-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a1def92c49bfacda8dd5888a3996422e9fddce6602c6cb384a5012a2fdd44274"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "wrong-scrutinee-before-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-scrutinee-before-missing-field.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e37c7350df33f5f0c95f3c20c4e079308398ad8a1311ff4e8306678bc5162ce2"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "critical-fallback-before-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"critical-fallback-before-missing-field.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "50965788328ecfe1423cc0a2b48dee24fdb6ebef96edc4255190977693186acc"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "unknown-record"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-record.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1f65dfa39021e4e69e1d735fa54c4e1855072734ba02a7fe99aaf5a44843c193"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "unknown-record-namespace"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-record-namespace.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e3c04b1ccca9788bfd7a05175f8c17eeb9a8e068e595153132f40414193dd32"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "untested-tag-in-plain-binding"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"untested-tag-in-plain-binding.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05c1e387e22c4c55d8ad1635adbdaa5eb8260114e2824e0ed2623da2175dab2b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "bool-literal-in-single-tag-plain-binding"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bool-literal-in-single-tag-plain-binding.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b175cd4e5e2eeec7defa885b25b1aaec99731fc97fe2ef856b71efb5af9a500b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "wrong-record-name-in-single-tag-plain-binding"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-record-name-in-single-tag-plain-binding.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cfd8bb43bd47456a9d2cb29cebc181cb764246927ce36e210fedf4d3111f05d5"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "plain-refutability-before-next-error"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"plain-refutability-before-next-error.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "21364dfced1c3a25ebfa92ab23320f8acd7f0adb727702ba634777cb9f4414c4"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "plain-bad-literal-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"plain-bad-literal-before-refutability.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b1e2eecb6b67f33020ba8663fa532e36fe4c3543d1ba672acb042f20839b0d9"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "tag-only-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea033ebc89d1e12a7c954a1fd9b8f09ba75f2d2ae563ff82d48d43d94dc5de4b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "mutable-plain-let-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bb402339ae76c1ddf7a98b1c630aaa1ea80f74f0b51e6838bc82d270c31391eb"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "mutable-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bb6d948c555778f861a1d56f99f3415c95b2e644b25c98e0747dd0095a4079bf"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8ef8c59c10137a561e2ad996972817afc32fae183e741ee749f3540f379e6e72"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "constructor-initializer-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b12d37f420888724e211a2c602066a2133d517170b297b57e5d0c471817e0405"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "alias-initializer-plain-let"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "97b750c4418cd0c73fac88be3dc74a67df51dddd4baa0d044b16e74de9b1ced6"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "nested-record-chain-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7269db7cd5e0252cd62f6095984e8dc61f7891311e41805d3423c08c84785b39"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "named-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "40c3863c162d03708346eae8f3fb82990956202e9f245ee36bd4fb953a25026b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "positional-let-else-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cad354a23fa18442d81ccd3895ca8ba05a152d962178eb4408b6dae3c7c7b934"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "positional-plain-let-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0569f79030543ac83f82441194dae5835f55626a2817f80399d0075d1a3a36ca"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "named-plain-let-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f9423790ab9935713f93a55904398c8c875c08869bcfd880efcedaf2a5b0c13"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-selects-ascribed-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a5e7e0cb1200a3820dc00b89823c39ff28ddd6a06c2fce06a6f4c2ca5142a6f7"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-refutes-initializer-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-refutes-initializer-origin.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a8c2ecf93fe3d67fc8b75777258ca33bc213a345a6cb7c923f93cc8c3b0ddb0c"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "alias-selects-ascribed-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2e56a7ff7111af311010e39864ff5cc8bb3faf338c13ba8463fe9003018017de"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "alias-refutes-initializer-origin"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"alias-refutes-initializer-origin.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca8911f5fd3d6b6b5ec9d591f1593068777c3bb1f9ff286a0129866feb7044e6"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-field-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-field-before-refutability.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f9ee94d57e8cf3e93833d11081e98e2e29ecde76b605c462f470cc0fa85d42c"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-initializer-before-fields"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-initializer-before-fields.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1585fe5b3b677582e32bbae26adb2563b4b1606d0c53f5882f2d55bb30e6f33b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "constructor-preserves-produced-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d3485f97b410c71933fffd0d22128920b556e60618acd7034293e03ab0074bc2"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "constructor-refutes-written-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"constructor-refutes-written-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f3ee31a4141350d0dc827c9aa2a3ed9a72558660851cbdf29ddf44bfd01d7494"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "constructor-through-inferred-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a62d8b59332d0c6c3aa048240ea3f301c824fab98bd59a72dcb5918b1164fd7f"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "named-constructor-produces-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d765e6ed1ef3875d25d9808074dde28aa0fec588207ab5e656faaf28fa1e84cb"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-bare-tuple-constructor-is-not-value"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-bare-tuple-constructor-is-not-value.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dfc922b46b331c5ed294cf489eab297ed4b4783fc4f68c1009d85a5461783736"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "annotated-record-remains-structural"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"annotated-record-remains-structural.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "095da4d272eb25d9aa892b3071303b15b834c61315c7d82ee6ebae844ddc8bad"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-record-canonical-annotation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "11d0cfa5956f4fe37bcf6a9c4268af33a5d1fcdb0993b618f396c7a1d41f4097"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-foreign-record-without-annotation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-foreign-record-without-annotation.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2d2304a8bc040415f2560fd020c65b2878ba11dc0c3ec367fbe5c76b608604d3"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-canonical-unannotated"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "09ead67afd68f96a01edad16b085573f8e5cf9ebe1dd5362894e211d74f222c9"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-canonical-nested"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7443e49c62c1c43d9ef0399d5bebec02bf34c61e872aa0aa9ba80970a14d0219"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-foreign-nested"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-foreign-nested.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "798b1d2dac978c6f36021e7326527ca95151e44ddcd31dabb167c18f6ccc578a"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-nested-field-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-nested-field-before-refutability.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f4cc1724f453fb4d41f94d0886732e3b62f0297490f0cbc97689eed55acab461"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-field-before-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-field-before-refutability.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c4cfaeafe2d1764b21c78a3dc5a8e6533e0f153ea3e28c6c3422bb1b38066e5e"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-literal-before-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-literal-before-missing-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f1eb419c28c81a0264958c5e759239e7c86946d9a07de965a12c4938c1d842e"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-refutability-before-continuation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-refutability-before-continuation.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "850161ad79174724729e6de2b044abf6de56494ba19bb3104e0799cc353ec7e1"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-scalar-literal-refutability"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-scalar-literal-refutability.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6075717c36b87a4681c7183d422d06757d49c45e9e22092036c2eff1db458df"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-annotated-initializer-before-malformed"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-annotated-initializer-before-malformed.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f4e2cd558c2ac16fc7fd25f82adbdcf825830d01fd4a93c762066aff3136775e"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-annotated-missing-field"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-annotated-missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "06da048b660b8fc7051859fc0d88e1bb212cd059318f1788f8d2eea56149fe6f"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "ordinary-annotated-adopts-declaration"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "81df79d94d4c8b01e6c382cf88c87cd5d1bacd9a6223f89e2277c648f267525f"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-return-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "42d2f83c1767a7c604dc40bda8f06827a311459f660892b0ab3735303ca39bbb"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-nullary-return-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5e292da165787f677a343ac395fd318fb29f952ef08b92394335fa276e1ca02c"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-refutable-return-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"helper-refutable-return-record-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "467be98b0f63204ab2852bae634401225cc84e2a13fcf099a7e5f7fe9d6fc5bc"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-wrong-return-argument"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"helper-wrong-return-argument.star\",\"E0031\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1e240aabfc082cc058e83256367c9fb3d051fe821d8ca279a95925f2e1ae6fc2"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-selects-declared-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6c11e1f7d58f6c9fe3845885a48e9d39362ba053f328e3adcb173f6094a80637"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-refutes-argument-record-owner"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"helper-refutes-argument-record-owner.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "87cac1064bfc03ed792088e29fe3704e4b5230ba9bc99d6d6cd70f49955e3bc9"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-checker"
+program = "helper-ordinary-record-return"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9db930647b2d7685c99802e05778601e15057fc6c9a6e8d04337c71a1259029e"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "named-record-payload-let-else"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "positional-record-payload-let-else"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "positional-record-payload-plain-let"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "named-record-payload-plain-let"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "missing-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "unknown-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "duplicate-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "bad-literal-before-duplicate"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "bad-literal-before-missing"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "wrong-record-shape-before-bad-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "wrong-scrutinee-before-missing-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "critical-fallback-before-missing-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "unknown-record"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "unknown-record-namespace"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "untested-tag-in-plain-binding"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "bool-literal-in-single-tag-plain-binding"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "wrong-record-name-in-single-tag-plain-binding"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "plain-refutability-before-next-error"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "plain-bad-literal-before-refutability"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "tag-only-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "mutable-plain-let-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "mutable-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-plain-let"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "constructor-initializer-plain-let"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "alias-initializer-plain-let"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "nested-record-chain-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "named-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "positional-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "positional-plain-let-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "named-plain-let-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-selects-ascribed-origin"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-refutes-initializer-origin"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "alias-selects-ascribed-origin"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "alias-refutes-initializer-origin"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-field-before-refutability"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-initializer-before-fields"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "constructor-preserves-produced-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "constructor-refutes-written-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "constructor-through-inferred-alias"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "named-constructor-produces-record-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-bare-tuple-constructor-is-not-value"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "annotated-record-remains-structural"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-record-canonical-annotation"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-foreign-record-without-annotation"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-canonical-unannotated"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-canonical-nested"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-foreign-nested"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-nested-field-before-refutability"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-field-before-refutability"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-literal-before-missing-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-refutability-before-continuation"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-scalar-literal-refutability"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-annotated-initializer-before-malformed"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-annotated-missing-field"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "ordinary-annotated-adopts-declaration"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-return-record-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-nullary-return-record-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-refutable-return-record-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-wrong-return-argument"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-selects-declared-record-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-refutes-argument-record-owner"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+[[compare.check]]
+check = "enum-record-binding-checker-agrees"
+program = "helper-ordinary-record-return"
+verdict = "holds"
+classes = [["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-enum-record-binding-checker"
+view = "checker-diagnostics"
+required = false
+compared = 62
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-enum-record-binding-checker"
+view = "checker-diagnostics"
+required = false
+compared = 62
+agreeing = 0

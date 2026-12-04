@@ -1,0 +1,259 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/left.toml"
+view = "borrow-owner-events"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "91fbe287796fc6053e483880cc297331796ead1f9ad0421c3cfb2d6bcac65a14"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/left.toml"
+view = "borrow-owner-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "91fbe287796fc6053e483880cc297331796ead1f9ad0421c3cfb2d6bcac65a14"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/left.toml"
+view = "post-retirement-outcome-difference"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "91fbe287796fc6053e483880cc297331796ead1f9ad0421c3cfb2d6bcac65a14"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/left.toml"
+view = "native-post-retirement-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "91fbe287796fc6053e483880cc297331796ead1f9ad0421c3cfb2d6bcac65a14"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/retired.toml"
+view = "borrow-owner-events"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "10afb03e4c02396ee08f776fb5b10025914d0409c1d171a48e660dfb638fd3f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/retired.toml"
+view = "borrow-owner-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "10afb03e4c02396ee08f776fb5b10025914d0409c1d171a48e660dfb638fd3f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/retired.toml"
+view = "post-retirement-outcome-difference"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"outcome","compared":["outcome"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"trap","offset":0,"rendering":"document","truncated":false}},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings","observations"],"outside":"implementation","path":"outcome","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"completed","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "10afb03e4c02396ee08f776fb5b10025914d0409c1d171a48e660dfb638fd3f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/retired.toml"
+view = "native-post-retirement-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "10afb03e4c02396ee08f776fb5b10025914d0409c1d171a48e660dfb638fd3f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/right.toml"
+view = "borrow-owner-events"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "77cc2d2403a5996708d4b799f7a1a81cac8443d5fdfdd22174de5f589e514f98"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/right.toml"
+view = "borrow-owner-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "77cc2d2403a5996708d4b799f7a1a81cac8443d5fdfdd22174de5f589e514f98"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/right.toml"
+view = "post-retirement-outcome-difference"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "77cc2d2403a5996708d4b799f7a1a81cac8443d5fdfdd22174de5f589e514f98"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/right.toml"
+view = "native-post-retirement-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "77cc2d2403a5996708d4b799f7a1a81cac8443d5fdfdd22174de5f589e514f98"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/untaken.toml"
+view = "borrow-owner-events"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d429a5d2b90ff0c467d42aa743131a3c89a9c7bc6b9615716f0df7ab835141b"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/untaken.toml"
+view = "borrow-owner-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d429a5d2b90ff0c467d42aa743131a3c89a9c7bc6b9615716f0df7ab835141b"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/untaken.toml"
+view = "post-retirement-outcome-difference"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0d429a5d2b90ff0c467d42aa743131a3c89a9c7bc6b9615716f0df7ab835141b"
+
+[[compare.verdict]]
+implementation = "pinned-native-nested-borrow"
+program = "cases/untaken.toml"
+view = "native-post-retirement-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0d429a5d2b90ff0c467d42aa743131a3c89a9c7bc6b9615716f0df7ab835141b"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-nested-borrow"
+view = "borrow-owner-events"
+required = true
+compared = 3
+agreeing = 3
+
+[[compare.view]]
+implementation = "pinned-native-nested-borrow"
+view = "borrow-owner-completion"
+required = true
+compared = 3
+agreeing = 3
+
+[[compare.view]]
+implementation = "pinned-native-nested-borrow"
+view = "post-retirement-outcome-difference"
+required = false
+compared = 1
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-nested-borrow"
+view = "native-post-retirement-read"
+required = true
+compared = 1
+agreeing = 1
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-post-retirement-read"
+implementation = "pinned-native-nested-borrow"
+equal = 1
+different = 0
+pending = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "left-helper-and-owner-access-the-same-live-utxo"
+status = "hit"
+witness = "cases/left.toml"
+
+[[query.pattern]]
+id = "right-helper-and-owner-access-the-same-live-utxo"
+status = "hit"
+witness = "cases/right.toml"
+
+[[query.pattern]]
+id = "untaken-retirement-leaves-owner-and-methods-live"
+status = "hit"
+witness = "cases/untaken.toml"
+
+[[query.pattern]]
+id = "nested-resume-retires-handle-and-refuses-owner-getter"
+status = "hit"
+witness = "cases/retired.toml"

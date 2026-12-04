@@ -1,8 +1,8 @@
-//! Subtract finite discriminant tests from the portions not covered by earlier arms.
+//! Subtract typed discriminant tests from the portions not covered by earlier arms.
 
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set};
 
-k::sorts! { PatternPath; Discriminant; Restriction; PatternRegion; PatternCoverage; }
+k::sorts! { PatternPath; Discriminant; DiscriminantDomain; Restriction; PatternRegion; PatternCoverage; }
 
 #[k::constructors(sort = PatternPath, result = k::KResult, internal)]
 pub enum Path {
@@ -12,12 +12,24 @@ pub enum Path {
     VariantField { parent: PatternPath, tag: Int, field: Int },
     #[k::syntax("#patternTupleField({parent}, {field})")]
     TupleField { parent: PatternPath, field: Int },
+    #[k::syntax("#patternRecordField({parent}, {field})")]
+    RecordField { parent: PatternPath, field: Int },
 }
 
 #[k::constructors(sort = Discriminant, result = k::KResult, internal)]
 pub enum Test {
     #[k::syntax("#patternTag({path}, {tag}, {count})")]
     Tag { path: PatternPath, tag: Int, count: Int },
+    #[k::syntax("#patternInteger({path}, {value})")]
+    Integer { path: PatternPath, value: Int },
+}
+
+#[k::constructors(sort = DiscriminantDomain, result = k::KResult)]
+enum Domain {
+    #[k::syntax("#finitePatternDomain({count})")]
+    Finite { count: Int },
+    #[k::syntax("#openIntegerPatternDomain")]
+    OpenInteger(),
 }
 
 #[k::constructors(sort = Restriction, result = k::KResult, internal)]
@@ -49,7 +61,7 @@ fn SubtractRegion(limits: k::Term<Map<PatternPath, Restriction>>, tests: k::Term
 #[k::function(partial)]
 fn SubtractTag(
     bound: k::Term<Restriction>, limits: k::Term<Map<PatternPath, Restriction>>,
-    path: k::Term<PatternPath>, tag: k::Term<Int>, count: k::Term<Int>, rest: k::Term<List<Discriminant>>,
+    path: k::Term<PatternPath>, tag: k::Term<Int>, domain: k::Term<DiscriminantDomain>, rest: k::Term<List<Discriminant>>,
 ) -> k::Term<PatternCoverage>;
 
 #[k::function(total)]
@@ -63,13 +75,33 @@ fn KeepComplement(
 #[k::function(total)]
 fn ExceptTag(
     limits: k::Term<Map<PatternPath, Restriction>>, path: k::Term<PatternPath>,
-    omitted: k::Term<Set<Int>>, count: k::Term<Int>,
+    omitted: k::Term<Set<Int>>, domain: k::Term<DiscriminantDomain>,
 ) -> k::Term<List<PatternRegion>> {
-    if set::size(omitted) < count {
+    if HasUncoveredAxisValues(omitted, domain) {
         [Region::Region(map::update(limits, path, Limit::Except(omitted)))]
     } else {
         []
     }
+}
+
+#[k::function(total)]
+fn HasUncoveredAxisValues(omitted: k::Term<Set<Int>>, domain: k::Term<DiscriminantDomain>) -> k::Term<Bool>;
+
+k::equations! {
+    for HasUncoveredAxisValues;
+    finite_values_left: (omitted, Domain::Finite(count)) => set::size(omitted) < count;
+    integer_literals_leave_values: (_, Domain::OpenInteger()) => true;
+}
+
+#[k::function(partial)]
+fn AxisLimit(limits: k::Term<Map<PatternPath, Restriction>>, path: k::Term<PatternPath>) -> k::Term<Restriction>;
+
+k::equations! {
+    for AxisLimit;
+    #[k::requires(map::in_keys(path, limits))]
+    known_axis_limit: (limits, path) => map::get(limits, path);
+    #[k::requires(!map::in_keys(path, limits))]
+    unrestricted_axis: (limits, path) => Limit::Except(set::empty());
 }
 
 k::equations! {
@@ -82,12 +114,10 @@ k::equations! {
 k::equations! {
     for SubtractRegion;
     covered_region: (_, []) => Coverage::Remaining(true, []);
-    #[k::requires(map::in_keys(path, limits))]
-    known_axis: (limits, [Test::Tag(path, tag, count), rest @ ..]) =>
-        SubtractTag(map::get(limits, path), limits, path, tag, count, rest);
-    #[k::requires(!map::in_keys(path, limits))]
-    open_axis: (limits, [Test::Tag(path, tag, count), rest @ ..]) =>
-        SubtractTag(Limit::Except(set::empty()), limits, path, tag, count, rest);
+    finite_axis: (limits, [Test::Tag(path, tag, count), rest @ ..]) =>
+        SubtractTag(AxisLimit(limits, path), limits, path, tag, Domain::Finite(count), rest);
+    open_integer_axis: (limits, [Test::Integer(path, value), rest @ ..]) =>
+        SubtractTag(AxisLimit(limits, path), limits, path, value, Domain::OpenInteger(), rest);
 }
 
 k::equations! {
@@ -100,9 +130,9 @@ k::equations! {
     #[k::requires(set::contains(tag, tags))]
     excluded_tag: (Limit::Except(tags), limits, _, tag, _, _) => Coverage::Remaining(false, [Region::Region(limits)]);
     #[k::requires(!set::contains(tag, tags))]
-    split_tag: (Limit::Except(tags), limits, path, tag, count, rest) =>
+    split_tag: (Limit::Except(tags), limits, path, tag, domain, rest) =>
         KeepComplement(Region::Region(limits),
-            ExceptTag(limits, path, set::union(tags, set::item(tag)), count),
+            ExceptTag(limits, path, set::union(tags, set::item(tag)), domain),
             SubtractRegion(map::update(limits, path, Limit::Only(tag)), rest));
 }
 

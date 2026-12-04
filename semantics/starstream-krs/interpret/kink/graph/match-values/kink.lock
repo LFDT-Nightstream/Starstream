@@ -91,7 +91,7 @@ view = "value-match-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "1e5a520bcd32cf07a2648c795384e9b6356c18ffd618fecf891297057d233dd9"
+request_sha256 = "71ecc99d86fb83f3f9ae8db90725d2b7b4a5b3a824e865486e6f7db399cc9fdc"
 
 [[compare.verdict]]
 implementation = "native-starstream-value-match"
@@ -100,7 +100,7 @@ view = "value-match-completion"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "1e5a520bcd32cf07a2648c795384e9b6356c18ffd618fecf891297057d233dd9"
+request_sha256 = "71ecc99d86fb83f3f9ae8db90725d2b7b4a5b3a824e865486e6f7db399cc9fdc"
 
 [[compare.verdict]]
 implementation = "native-starstream-value-match"

@@ -1,0 +1,87 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[observer]
+native_executable_sha256 = "83104a22b243e15559a7d47ac6400ec223ad29a8f4f306f0350cac102c5d7c1d"
+native_ast_adapter_sha256 = "7525bc2b1bb1d35b9cb5de46c2be234dd913bad4e61a6fb2b1831b0408abadf7"
+verified_native_files = 449
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+krs_definition_sha256 = "7f28f15576fa9bb88546a492a15e77863afec4013b03e5371240317c69b2a9d3"
+
+[control]
+projection = "conditional-else-ast"
+required_matches = 8
+observer_failures = 0
+lock_status = "unchanged"
+isolated_flow_sha256 = "116d9201a5b230fa37ce79299d0703d63ffe0fc551d658128141040d5d7d6005"
+flow_sha256 = "ea44be1eeaf0a2927bcbe793c3948900fd0a9c3af49a395f16c50af057dd8df4"
+lock_sha256 = "50aab52a175c8033ae7a223c38b4d99d7c05baefa22837df9148bbc6c0448a17"
+isolated_report_sha256 = "87561d41f631af614fa76631fa3eb5196455fdfa0c9a4da83a71c2fb3ac01ff6"
+joined_report_sha256 = "e9172597373e89da9ec1665962c2b98951577ad24f4c0475ea42d08af700519e"
+
+[nested_expressions]
+pattern_claims = 4
+mutation_kills = 8
+ast_matches = 30
+acceptance_matches = 41
+expected_optional_acceptance_differences = 4
+query_report_sha256 = "7df76ce180039bd3fc524c44b6cfcbd3d4d4c4fda704427441e623da76587a74"
+mutation_report_sha256 = "1c1f3836d32fb41107155ffd515e9d0b05997617feaf6c0d972814cef9587396"
+compare_report_sha256 = "f389b7e6068976541e088c87185f9ed8b9bf334ea6354cd538de90900a5686a9"
+joined_query_verify_report_sha256 = "eb6bcfa3549d20022c87ec41f507e0f9ee25b35d3252fe89386ceb2e39062bb7"
+joined_mutation_report_sha256 = "d734866346b4749ea48bfd585727b627b1957b2fd1d161f7caf57a9c241a1fef"
+
+[original_parser]
+admission_matches = 100
+normalized_ast_matches = 94
+lock_status = "unchanged"
+lock_sha256 = "4b6c6eb44a8ac7aaaa40b284dcc103a356b64a66060950e2a5fcfbea63d2ffa3"
+joined_report_sha256 = "3f71c813b136757e5273336680dd16b7fe0c46a1acb9f27da36a90f95ea14cbd"
+
+[[program]]
+id = "conditional-expression-control"
+source_sha256 = "f61ee4adcf7b9691c3a54c64980428af04b769bac0a96791f3e4e50ed8724013"
+binding_constructor = "blockLet"
+conditional_constructor = "conditionalSyntaxConditional"
+
+[[program]]
+id = "conditional-without-else"
+source_sha256 = "cc70573e4180e1230d31346fa12df499ca482b903c1671be9ae07df3fe8f0c45"
+binding_constructor = "blockLet"
+conditional_constructor = "conditionalSyntaxConditionalWithoutElse"
+
+[[program]]
+id = "grouped-initializer-with-fallback"
+source_sha256 = "75a7d25ab95ae86f93b9cff3dc2242e8e0718e34df07646ac7ef6345a74fc668"
+binding_constructor = "blockLetElseName"
+conditional_constructor = "conditionalSyntaxConditionalWithoutElse"
+
+[[program]]
+id = "scalar-fallback"
+source_sha256 = "bc18ce6de38faff4b385711aefa1b8ba317bfaecd38e34fb3290b9aa9ca20301"
+binding_constructor = "blockLetElseName"
+
+[[program]]
+id = "terminal-conditional-binding"
+source_sha256 = "648771450322d154971ce9e8d525971b2a35449352b634ebce44688875b4c2c6"
+binding_constructor = "blockLetLast"
+conditional_constructor = "conditionalSyntaxConditional"
+
+[[program]]
+id = "tuple-conditional-binding"
+source_sha256 = "73241f9e68f8483e0add7129774a2618ad410f007dbd21461fc889f1da2e3785"
+binding_constructor = "blockLetDestructure"
+conditional_constructor = "conditionalSyntaxConditional"
+
+[[program]]
+id = "else-if-conditional-binding"
+source_sha256 = "7b5b35d3cf44b5215a2676ac98e05f8004d839d620a71ec6a7d7afb9e3eeaafe"
+binding_constructor = "blockLet"
+conditional_constructor = "conditionalSyntaxConditional"
+
+[[program]]
+id = "two-elses-with-fallback"
+source_sha256 = "a7cf8b521a0536637d4d080f0e4b25d12f3fbf86641a14a0d0ce2723979c1541"
+binding_constructor = "blockLetElseName"
+conditional_constructor = "conditionalSyntaxConditional"

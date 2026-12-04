@@ -1,0 +1,104 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "record-matches"
+text = "compile"
+inputs = { entry_path = "record-matches.star", workspace = false, source = { "$file" = "fixtures/record-matches.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-alternate"
+text = "compile"
+inputs = { entry_path = "record-alternate.star", workspace = false, source = { "$file" = "fixtures/record-alternate.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-mixed"
+text = "compile"
+inputs = { entry_path = "record-mixed.star", workspace = false, source = { "$file" = "fixtures/record-mixed.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-alternate-with-default"
+text = "compile"
+inputs = { entry_path = "record-alternate-with-default.star", workspace = false, source = { "$file" = "fixtures/record-alternate-with-default.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "record-import-ascription-matches"
+text = "compile"
+inputs = { entry_path = "record-import-ascription-matches.star", workspace = true, source = { "$file" = "fixtures/record-import-ascription-matches.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "record-import-ascription-alternate"
+text = "compile"
+inputs = { entry_path = "record-import-ascription-alternate.star", workspace = true, source = { "$file" = "fixtures/record-import-ascription-alternate.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "correlated-canonical-then-foreign-same-name-count"
+text = "compile"
+inputs = { entry_path = "correlated-canonical-then-foreign-same-name-count.star", workspace = false, source = { "$file" = "fixtures/correlated-canonical-then-foreign-same-name-count.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "correlated-mixed-with-local-default"
+text = "compile"
+inputs = { entry_path = "correlated-mixed-with-local-default.star", workspace = false, source = { "$file" = "fixtures/correlated-mixed-with-local-default.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "correlated-wildcard-before-canonical"
+text = "compile"
+inputs = { entry_path = "correlated-wildcard-before-canonical.star", workspace = false, source = { "$file" = "fixtures/correlated-wildcard-before-canonical.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "correlated-wildcard-before-foreign"
+text = "compile"
+inputs = { entry_path = "correlated-wildcard-before-foreign.star", workspace = false, source = { "$file" = "fixtures/correlated-wildcard-before-foreign.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "duplicate-nested-integer"
+text = "compile"
+inputs = { entry_path = "duplicate-nested-integer.star", workspace = false, source = { "$file" = "fixtures/duplicate-nested-integer.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "mixed-record-and-tuple"
+text = "compile"
+inputs = { entry_path = "mixed-record-and-tuple.star", workspace = false, source = { "$file" = "fixtures/mixed-record-and-tuple.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "open-nested-integer"
+text = "compile"
+inputs = { entry_path = "open-nested-integer.star", workspace = false, source = { "$file" = "fixtures/open-nested-integer.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "reordered-after-wildcard"
+text = "compile"
+inputs = { entry_path = "reordered-after-wildcard.star", workspace = false, source = { "$file" = "fixtures/reordered-after-wildcard.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "reordered-fields"
+text = "compile"
+inputs = { entry_path = "reordered-fields.star", workspace = false, source = { "$file" = "fixtures/reordered-fields.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "nested-record-field-match-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-record-field-match-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-field-match-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-nested-record-field-match-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-field-match-diagnostics", required = false }]
+
+[[check]]
+name = "nested-record-field-match-diagnostics-agree"
+projection = "nested-record-field-match-diagnostics"
+subjects = ["krs-nested-record-field-match-checker", "pinned-native-nested-record-field-match-checker"]
+required = true

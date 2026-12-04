@@ -1,0 +1,185 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "different-option-carriers-extraction-reversed"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "92e429e6af3db2150601b1b183dc478747b6c9a06bdf1d2636fb8b2fa6d63b0f"
+
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "different-option-carriers-formals-reversed"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "38507a07ea7681d08633a5fb3091775f39f19b9d3160f6cf1c208045ac38f317"
+
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "different-option-carriers-separate-functions"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fe04db1c42093317432cd16ab975663dae099ee9897c493058bbb79807e9a02c"
+
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "different-option-carriers"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "11c21f65e20c5b318e693e8899fd0ac002df0c4dec7d442e2c389f8677ac9921"
+
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "nested-option-open-twice-annotated"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d1889dffe39d89cbb429e92477a0ed96469325a6802fa2c51a31b5f7cb3b633b"
+
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "nested-option-open-twice"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "67daf56a4b9df93e3f5b8aaf4b06c0a56d8c3679006c02ae7db585bc6db77842"
+
+[[compare.verdict]]
+implementation = "krs-prelude-pattern-checker"
+program = "nested-option-source-enum"
+view = "krs-prelude-pattern-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6e6632d1d8ee7397516665aece838687e647105a64bdcd1dc460001e00dc140f"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "different-option-carriers-extraction-reversed"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "92e429e6af3db2150601b1b183dc478747b6c9a06bdf1d2636fb8b2fa6d63b0f"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "different-option-carriers-formals-reversed"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "38507a07ea7681d08633a5fb3091775f39f19b9d3160f6cf1c208045ac38f317"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "different-option-carriers-separate-functions"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "fe04db1c42093317432cd16ab975663dae099ee9897c493058bbb79807e9a02c"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "different-option-carriers"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "11c21f65e20c5b318e693e8899fd0ac002df0c4dec7d442e2c389f8677ac9921"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "nested-option-open-twice-annotated"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d1889dffe39d89cbb429e92477a0ed96469325a6802fa2c51a31b5f7cb3b633b"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "nested-option-open-twice"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "67daf56a4b9df93e3f5b8aaf4b06c0a56d8c3679006c02ae7db585bc6db77842"
+
+[[compare.verdict]]
+implementation = "native-prelude-pattern-checker"
+program = "nested-option-source-enum"
+view = "native-prelude-pattern-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6e6632d1d8ee7397516665aece838687e647105a64bdcd1dc460001e00dc140f"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-prelude-pattern-checker"
+view = "krs-prelude-pattern-admission"
+required = true
+compared = 7
+agreeing = 7
+
+[[compare.view]]
+implementation = "native-prelude-pattern-checker"
+view = "native-prelude-pattern-refusal"
+required = true
+compared = 7
+agreeing = 7
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-prelude-pattern-refusal"
+implementation = "native-prelude-pattern-checker"
+equal = 7
+different = 0
+pending = 0

@@ -1,0 +1,35 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "module-helper-match-name"
+file = "fixtures/module-helper-match-name.star"
+
+[[program]]
+id = "module-helper-tuple-pattern"
+file = "fixtures/module-helper-tuple-pattern.star"
+
+[[program]]
+id = "module-helper-outer-local"
+file = "fixtures/module-helper-outer-local.star"
+
+[[program]]
+id = "module-helper-let-binding"
+file = "fixtures/module-helper-let-binding.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-helper-pattern-rejection"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "pinned-native-helper-pattern-rejection"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "native-helper-pattern-rejection", required = true }]

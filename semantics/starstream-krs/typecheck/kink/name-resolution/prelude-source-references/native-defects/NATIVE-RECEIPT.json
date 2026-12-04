@@ -1,0 +1,83 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "different-option-carriers-extraction-reversed.star",
+      "sourceSha256": "d9c503c505ed000eff72b70bc710064a0fbe0fa0d27e87499f1d977d6d291f3d",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "different-option-carriers-extraction-reversed.star"
+        }
+      ]
+    },
+    {
+      "source": "different-option-carriers-formals-reversed.star",
+      "sourceSha256": "e88c09193bcfcd1c6931dd53d45f38517977843ef4c104adcd496e2b05b4b951",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "different-option-carriers-formals-reversed.star"
+        }
+      ]
+    },
+    {
+      "source": "different-option-carriers-separate-functions.star",
+      "sourceSha256": "72d3604a2406e4897aeb51b6689db9c8152b3eba95020bb535d01fa521cf5a18",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "different-option-carriers-separate-functions.star"
+        }
+      ]
+    },
+    {
+      "source": "different-option-carriers.star",
+      "sourceSha256": "3020cb33be3e903606f55e6799be1738cb58d0c9b218f72ac7dccc1d30dd65b2",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "different-option-carriers.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-option-open-twice-annotated.star",
+      "sourceSha256": "dc345df9509f74095cb35c72dcb92613772b4b7503786788fc6e48616d0be05f",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "nested-option-open-twice-annotated.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-option-open-twice.star",
+      "sourceSha256": "234df0693e4daa8596c439819791ca06213adaf9fed438a21bc20a8e6d9d5a58",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "nested-option-open-twice.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-option-source-enum.star",
+      "sourceSha256": "45ad76e57efe326f115686167d446605cfe5414137fe253fa649fdf70bbee91e",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "nested-option-source-enum.star"
+        }
+      ]
+    }
+  ]
+}

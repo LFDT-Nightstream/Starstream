@@ -1,0 +1,14 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "EXPECTATIONS.toml"
+
+[[projection]]
+name = "captured-assignment-readback"
+kind = "end"
+domain = ["generated/assignment-unknown-name.toml", "generated/nested-captures.toml"]
+compare = ["outcome", "guest_outcome"]

@@ -1,0 +1,93 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "tuple-bindings-only"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tuple-bindings-only.star" }, entry_path = "tuple-bindings-only.star" }
+
+[[program]]
+id = "position-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/position-arity.star" }, entry_path = "position-arity.star" }
+
+[[program]]
+id = "position-arity-before-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/position-arity-before-subject.star" }, entry_path = "position-arity-before-subject.star" }
+
+[[program]]
+id = "position-arity-with-fallthrough"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/position-arity-with-fallthrough.star" }, entry_path = "position-arity-with-fallthrough.star" }
+
+[[program]]
+id = "subject-before-tuple-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/subject-before-tuple-arity.star" }, entry_path = "subject-before-tuple-arity.star" }
+
+[[program]]
+id = "subject-before-duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/subject-before-duplicate.star" }, entry_path = "subject-before-duplicate.star" }
+
+[[program]]
+id = "tuple-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tuple-arity.star" }, entry_path = "tuple-arity.star" }
+
+[[program]]
+id = "duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate.star" }, entry_path = "duplicate.star" }
+
+[[program]]
+id = "literal-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/literal-before-shape.star" }, entry_path = "literal-before-shape.star" }
+
+[[program]]
+id = "shape-before-literal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/shape-before-literal.star" }, entry_path = "shape-before-literal.star" }
+
+[[program]]
+id = "fallback-uses-pattern-only-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-uses-pattern-only-name.star" }, entry_path = "fallback-uses-pattern-only-name.star" }
+
+[[program]]
+id = "fallback-preexisting-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-preexisting-name.star" }, entry_path = "fallback-preexisting-name.star" }
+
+[[program]]
+id = "prelude-binding-controls"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-binding-controls.star" }, entry_path = "prelude-binding-controls.star" }
+
+[[projection]]
+name = "positional-enum-tuple-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-positional-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "positional-enum-tuple-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-positional-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "positional-enum-tuple-payload-diagnostics", required = false }]
+
+[[check]]
+name = "positional-enum-tuple-payload-diagnostics-agree"
+projection = "positional-enum-tuple-payload-diagnostics"
+subjects = ["krs-positional-enum-tuple-payload-checker", "pinned-native-positional-enum-tuple-payload-checker"]

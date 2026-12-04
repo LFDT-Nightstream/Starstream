@@ -1,0 +1,16 @@
+[[pattern]]
+id = "published-constructor-keeps-resolved-signature"
+programs = ["generated/constructor-named.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<moduleDeclarations>
+  ("constructor-named/provider.star" |-> # moduleDeclarations(
+    (# constructorNamespace(# declared("constructor-named/provider.star", # declUtxo, "Counter"))
+      |-> # namespaceBinding(("new" |-> # bound(# functionPlace(
+        # callConstructorTarget(# declared("constructor-named/provider.star", # declConstructor, "Counter::new")),
+        ListItem(# recordShape(ListItem(# recordField("value", i64))))),
+        # fixed(# resourceType(# declared("constructor-named/provider.star", # declUtxo, "Counter"))),
+        false)))) _:Map,
+    _:List)) _:Map
+</moduleDeclarations>
+'''

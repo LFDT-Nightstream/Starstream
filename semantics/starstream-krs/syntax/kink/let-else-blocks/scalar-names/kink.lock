@@ -1,0 +1,682 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-inferred-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af9372057cada0fdf4c86ce9159bc1a052e407ea74acf01720d2ee36f49741f7"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-inferred-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af9372057cada0fdf4c86ce9159bc1a052e407ea74acf01720d2ee36f49741f7"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-inferred-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1b9f5ed58b666bec2447991b19c0b12d5f19a6c124f4b29aa1222e1272efa51e"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-inferred-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1b9f5ed58b666bec2447991b19c0b12d5f19a6c124f4b29aa1222e1272efa51e"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3125c482239ae18bcd540bd660917cdd3f2d122658dc5445b725aa3d156013ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3125c482239ae18bcd540bd660917cdd3f2d122658dc5445b725aa3d156013ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edfd2d9ff2bc034e0f425a2ab025aad4139c1295017a495c5d9ddc71b158e79c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "edfd2d9ff2bc034e0f425a2ab025aad4139c1295017a495c5d9ddc71b158e79c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-inferred-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90397320e5ee83704be087063c5b6c9725a8ed7658f1a01c94e63247eb934fc4"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-inferred-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90397320e5ee83704be087063c5b6c9725a8ed7658f1a01c94e63247eb934fc4"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-inferred-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "116b8af152a1935ff17ef4f4cb156991c78e8d8d9756614c5e47db37159c0da1"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-inferred-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "116b8af152a1935ff17ef4f4cb156991c78e8d8d9756614c5e47db37159c0da1"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e99507cda618a327c1e1be6404e0d5fb72fb5fe70eb42e1136cc52b8730415e"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e99507cda618a327c1e1be6404e0d5fb72fb5fe70eb42e1136cc52b8730415e"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "838023f7bf957da8d13c7a84964236f6f755cf5f9a025633ca97e87d03a5ef20"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-mutable-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "838023f7bf957da8d13c7a84964236f6f755cf5f9a025633ca97e87d03a5ef20"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-inferred-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26c90310825ea4afbbf23a8e43859e15a7e7c7a68a330aea8d9634be880405ef"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-inferred-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26c90310825ea4afbbf23a8e43859e15a7e7c7a68a330aea8d9634be880405ef"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-inferred-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87196f58f1a8175763f75b89a048b399dcb4a7bb4e29dc53443f184b8e4544d4"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-inferred-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87196f58f1a8175763f75b89a048b399dcb4a7bb4e29dc53443f184b8e4544d4"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1d97423acaf238b9403df11078cb529467229fd7985a8448f2bda0ba6ad48ebc"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1d97423acaf238b9403df11078cb529467229fd7985a8448f2bda0ba6ad48ebc"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "43539f07d79d580121ef69245e6d0220fc17665b5faf9df4ef1e504518ed6f74"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "43539f07d79d580121ef69245e6d0220fc17665b5faf9df4ef1e504518ed6f74"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-inferred-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b7a9604f9861b5608e954422c5b0e0937aec8b022dd7f8b6ef632c0da27f5af"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-inferred-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b7a9604f9861b5608e954422c5b0e0937aec8b022dd7f8b6ef632c0da27f5af"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-inferred-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40f3b54bb1e43d9160dd3654e8ff3b984c2e91bea623b60d462473b18ea4a4db"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-inferred-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40f3b54bb1e43d9160dd3654e8ff3b984c2e91bea623b60d462473b18ea4a4db"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c316bc9092dd7d1d92daf5e644a77d603fd061a61bff68cac9f2265c1eb8f20c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c316bc9092dd7d1d92daf5e644a77d603fd061a61bff68cac9f2265c1eb8f20c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f8760f453da9062973283fc8f3b401b5761160f1c409647a02e4e75ae6dedf77"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f8760f453da9062973283fc8f3b401b5761160f1c409647a02e4e75ae6dedf77"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "wildcard"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "82f5f9bfb285529609a4167f61e83ec0ec0f261fbcd8e7193eb589237162e791"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "wildcard"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "82f5f9bfb285529609a4167f61e83ec0ec0f261fbcd8e7193eb589237162e791"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "wildcard-annotated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eea0e9814bb81ae42d22d315e1374252cc130da2892d21e8abfa2b4008f7dbe7"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "wildcard-annotated"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eea0e9814bb81ae42d22d315e1374252cc130da2892d21e8abfa2b4008f7dbe7"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "underscore-name"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5d9628441d9c03c81b191f78ee4dfadbeeca04c0870c7a594e3fb4180b7b9e3"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "underscore-name"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5d9628441d9c03c81b191f78ee4dfadbeeca04c0870c7a594e3fb4180b7b9e3"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "underscore-name-annotated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a6c26f8bdb1131bd8052738b8e69c2101a1eaef6c9aeaf922185c7b0ec644b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "underscore-name-annotated"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a6c26f8bdb1131bd8052738b8e69c2101a1eaef6c9aeaf922185c7b0ec644b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "ordinary-binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ada2670f089696663cb33dca22071eab420e46587242dd67af5ade447491850b"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "ordinary-binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ada2670f089696663cb33dca22071eab420e46587242dd67af5ade447491850b"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "scalar-literal-integer"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c288ab00c11ddc8934a93dd433427f0eb07ab36fbbb1fb12a88cf331a3066fb7"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "scalar-literal-integer"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c288ab00c11ddc8934a93dd433427f0eb07ab36fbbb1fb12a88cf331a3066fb7"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "scalar-literal-boolean"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "916975e56b82397583004ba38f76d9f56f892b7f22d31fb1cf86ee3dc3e4d06d"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "scalar-literal-boolean"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "916975e56b82397583004ba38f76d9f56f892b7f22d31fb1cf86ee3dc3e4d06d"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "scalar-literal-unit"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8eb554236e0f278456bbf4c5a16206499841716e5d288b90f0593e5aadf471d6"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "scalar-literal-unit"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8eb554236e0f278456bbf4c5a16206499841716e5d288b90f0593e5aadf471d6"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-initializer-public"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5fbff6747410ac7662d4e74ebcc7e2e64c02d51ad5884e38003047fe6c4a43e2"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "private-initializer-public"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5fbff6747410ac7662d4e74ebcc7e2e64c02d51ad5884e38003047fe6c4a43e2"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "bare-unit-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fbfc4ffe2e303a0c9fec96cc5729b87b4784157f3929e44d93e864be87eea122"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "bare-unit-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fbfc4ffe2e303a0c9fec96cc5729b87b4784157f3929e44d93e864be87eea122"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "positional-variant-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26ed0f78daca0890858f66181ee4311a9c1b8636f784b8e325a59fbcbb17ea45"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "positional-variant-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26ed0f78daca0890858f66181ee4311a9c1b8636f784b8e325a59fbcbb17ea45"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "record-variant-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ffb06a797eff673017b30105420f0824d3fe0d9c3bbdb22ad34231e5765d9145"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "record-variant-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ffb06a797eff673017b30105420f0824d3fe0d9c3bbdb22ad34231e5765d9145"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "ordinary-tuple-fallback"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2d4ea34aa598f516d9a44d4dadf9e0ef880198e1c6719c3ec8589b54ed7bdf8c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "ordinary-tuple-fallback"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2d4ea34aa598f516d9a44d4dadf9e0ef880198e1c6719c3ec8589b54ed7bdf8c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "annotated-public-mutable"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e29dfb13e6b3988fb00fa70563afbb504cf3bb66c80f9498a90c2757339c0a50"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "annotated-public-mutable"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e29dfb13e6b3988fb00fa70563afbb504cf3bb66c80f9498a90c2757339c0a50"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9dbefe492ca2c966656c4dabb18e83ebdcfe0785a07b224f48c908d1ee83347f"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "public-mutable-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9dbefe492ca2c966656c4dabb18e83ebdcfe0785a07b224f48c908d1ee83347f"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-missing-type"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "90c9f11bd8179f8105626eb3a597d42fc39f2aa3e991f24951905fb630c8495c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-missing-type"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "90c9f11bd8179f8105626eb3a597d42fc39f2aa3e991f24951905fb630c8495c"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-fallback-braces"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "87f94fb8ac66b633ef20cd9a81bbedad76fe264f34383f1fe843a4ce27c8f175"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-fallback-braces"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "87f94fb8ac66b633ef20cd9a81bbedad76fe264f34383f1fe843a4ce27c8f175"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-modifier-order"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "15e96ffd244bcf3c4ed650ffadd4a9192d046201abb493b458a4ed76e6dedad1"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-modifier-order"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "15e96ffd244bcf3c4ed650ffadd4a9192d046201abb493b458a4ed76e6dedad1"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-missing-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ffc569e98f6e6c4a22087cd8ce7d93ef617601910cdf58818bd8b13b45b1f1f8"
+
+[[compare.verdict]]
+implementation = "frozen-native-scalar-let-else-parser"
+program = "invalid-missing-semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ffc569e98f6e6c4a22087cd8ce7d93ef617601910cdf58818bd8b13b45b1f1f8"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-scalar-let-else-parser"
+view = "acceptance"
+required = true
+compared = 35
+agreeing = 35
+
+[[compare.view]]
+implementation = "frozen-native-scalar-let-else-parser"
+view = "ast"
+required = true
+compared = 31
+agreeing = 31

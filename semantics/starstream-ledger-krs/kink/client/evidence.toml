@@ -1,0 +1,58 @@
+schema = 1
+definition = "starstream-ledger-krs:client"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+emitted_k_sha256 = "732bf57eca711a3c517c12c3ccf2205e23626f6b125c036be5b5a5095f6c4db1"
+lock_sha256 = "b3193638d3b849565919c2114b6ff5b50536850617f052b6e81158c0a84eedb7"
+
+[observed]
+programs = 21
+baseline_expectations_held = 21
+pattern_obligations_hit = 21
+mutations_killed = 8
+mutations_survived = 0
+mutations_unknown = 0
+tier1_covered = 144
+tier1_open = 36
+
+[runs]
+query = "c90ef6ac-2a24-4b90-bcc3-1187db27f4c4"
+mutation = "b25a1374-44f9-4f8c-884e-ff70f2aac7bb"
+coverage = "0d65fa09-a10d-4e8f-8a52-c22dc4cd2d5f"
+
+[completion_target]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+wit_source = "starstream-ledger/wit/ledger.wit"
+wit_sha256 = "e0004e8320300ead199d9d58c548ee2f71e02a82d4a0565981f386e1d7e88378"
+definition_sha256 = "732bf57eca711a3c517c12c3ccf2205e23626f6b125c036be5b5a5095f6c4db1"
+lock_sha256 = "4a7ccae60258424427f9c08abc5aa13dabbf19931d8142778df302670993b4c5"
+programs = 25
+pattern_obligations_hit = 25
+mutations_killed = 10
+tier1_covered = 151
+tier1_open = 29
+locked_query_sha256 = "09b8dc0be513e460d7924811570ea3a68c3219911055f3459e257961ee1df554"
+locked_mutation_sha256 = "94e577fee167ff9f5e6c086809a20aacd5c5ac01e2fb6065f1486734389b1d3b"
+tier1_report_sha256 = "3a80674c8061ae233e730e75419852de3859f6232b5a29bf56bdb6381e9c2a33"
+
+[[completion_target.disposition]]
+scope = "client"
+status = "covered-by-read-facet"
+items = ["missing_transaction", "published_output", "transaction_outputs"]
+reason = "The client passes OutputView::Snapshots. The read facet passes OutputView::Transactions to the same lookup. Its missing-transaction and published-transaction fixtures check both branches."
+evidence = ["../cases/missing-transaction.toml", "../cases/transaction.toml", "../kink.lock"]
+read_coverage_report_sha256 = "1d89e80cf139a04b43bc6d0c870e0aa056d1851daea0e60d492ded674a04d0cd"
+
+[[completion_target.disposition]]
+scope = "client"
+status = "unreachable-through-valid-reference"
+items = ["output_found:index >= 0:false", "output_not_found:index < 0:true"]
+reason = "ResolveOutput checks ReferenceError before FindOutput can call OutputAt. The unsigned index requirement excludes a negative list index."
+evidence = ["cases/prepare-genesis-negative-index.toml", "../../src/reference.rs", "../../src/lookup.rs"]
+
+[[completion_target.disposition]]
+scope = "client"
+status = "observed-by-locked-pattern"
+items = ["Method::Hash", "Module::Snapshot", "Global::I32", "Global::I64", "Data::Segment"]
+reason = "The client copies the captured snapshots with their complete method sets, module state, globals and memory data. The query checks equality with both concrete genesis inputs as the outputs are prepared in reversed reference order."
+evidence = ["cases/prepare.toml", "cases/input-a.json", "cases/input-b.json", "kink.lock"]

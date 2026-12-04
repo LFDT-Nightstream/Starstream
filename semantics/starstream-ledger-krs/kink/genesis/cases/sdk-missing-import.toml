@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Start = { network = "dev", admin = { "$hex" = "de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7" }, scripts = [{ Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "example", arguments = [] } }] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "contract-not-imported"
+
+[provenance]
+found_by = "starstream-js/test/ledger.test.ts::genesis failure"
+reason = "The frozen compiler capture supplies the decoded contract digest. The original failure omits the component import. Genesis checks the digest-indexed import before dispatch."

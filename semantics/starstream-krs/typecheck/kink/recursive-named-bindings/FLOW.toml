@@ -1,0 +1,76 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "original/nested-single"
+text = "enum Inner { Value(i64) } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)): Outer = data; value }"
+
+[[program]]
+id = "inferred-nested-single"
+text = "enum Inner { Value(i64) } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)) = data; value }"
+
+[[program]]
+id = "public-mutable-nested-single"
+text = "enum Inner { Value(i64) } enum Outer { Pack(Inner) } fn get(pub data: Outer) -> i64 { let pub mut Outer::Pack(Inner::Value(value)): Outer = data; value = 12; let pub output = value; output }"
+
+[[program]]
+id = "nested-in-record-payload"
+text = "enum Inner { Value(i64) } enum Outer { Pack { member: Inner, ready: bool } } fn get(data: Outer) -> i64 { let Outer::Pack { ready: _, member: Inner::Value(value) }: Outer = data; value }"
+
+[[program]]
+id = "nested-record-payload"
+text = "enum Inner { Value { number: i64, ready: bool } } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value { ready: _, number: value }): Outer = data; value }"
+
+[[program]]
+id = "outer-refutable"
+text = "enum Inner { Value(i64) } enum Outer { Pack(Inner), Empty } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)): Outer = data; value }"
+
+[[program]]
+id = "inner-refutable"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)): Outer = data; value }"
+
+[[program]]
+id = "public-mutable-inner-refutable"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(pub data: Outer) -> i64 { let pub mut Outer::Pack(Inner::Value(value)): Outer = data; value = 12; value }"
+
+[[program]]
+id = "deep-inner-refutable"
+text = "enum Inner { Value(i64), Skip } enum Middle { One(Inner) } enum Outer { Pack(Middle, bool) } fn get(data: Outer) -> i64 { let Outer::Pack(Middle::One(Inner::Value(value)), _): Outer = data; value }"
+
+[[program]]
+id = "wildcard-does-not-test-inner"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(_): Outer = data; 41 }"
+
+[[program]]
+id = "compatible-structural-inner"
+text = "enum Inner { Value(i64) } enum Identical { Value(i64) } enum Outer { Pack(Identical) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)): Outer = data; value }"
+
+[[program]]
+id = "nested-fallback"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)) = data else { return 8; }; value }"
+
+[[program]]
+id = "nested-fallback-must-diverge"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(Inner::Value(value)) = data else {}; value }"
+
+[[program]]
+id = "initializer-mismatch-before-coverage"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: i64) -> i64 { let Outer::Pack(Inner::Value(value)): Outer = data; value }"
+
+[[program]]
+id = "match-retains-exhaustiveness"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { match data { Outer::Pack(Inner::Value(value)) => { value } } }"
+
+[[program]]
+id = "match-full-nested-domain"
+text = "enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { match data { Outer::Pack(Inner::Value(value)) => { value }, Outer::Pack(Inner::Skip) => { 8 } } }"
+
+[[projection]]
+name = "binding-and-match-coverage"
+kind = "accepts"
+
+[[implementation]]
+name = "native-recursive-binding-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "binding-and-match-coverage", required = true }]

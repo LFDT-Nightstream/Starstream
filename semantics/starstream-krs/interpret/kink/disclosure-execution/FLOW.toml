@@ -1,0 +1,46 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "typecheck::tests::storage_assignment_from_private_local_with_disclose_ok"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/storage-disclosure/cases/storage_assignment_from_private_local_with_disclose_ok.star" }, entry_path = "storage_assignment_from_private_local_with_disclose_ok.star" }
+
+[[program]]
+id = "typecheck::tests::storage_assignment_from_public_local_without_disclose_ok"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/checked-facts/storage-disclosure/cases/storage_assignment_from_public_local_without_disclose_ok.star" }, entry_path = "storage_assignment_from_public_local_without_disclose_ok.star" }
+
+[[program]]
+id = "inputs/utxo_public.star/test-3"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "utxo_public.star", test_name = "Storage updates and public resume across three yields" }
+
+[[projection]]
+name = "disclosure-storage-and-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-disclosure-execution"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "disclosure-storage-and-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-disclosure-execution"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "disclosure-storage-and-events", required = false }]
+
+[[check]]
+name = "original-disclosure-storage-and-events"
+projection = "disclosure-storage-and-events"
+subjects = ["krs-disclosure-execution", "pinned-native-disclosure-execution"]

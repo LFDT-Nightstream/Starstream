@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "cross-file-argument.json" }
+
+[provenance]
+found_by = "Pinned starstream-to-wasm/snapshots::multifile, cross_file_argument_label"
+reason = "A call mismatch reports the exact argument occurrence and the resolved imported declaration and parameter position."

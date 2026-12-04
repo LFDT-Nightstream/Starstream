@@ -1,0 +1,282 @@
+schema = 1
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+native_receipt = "../NATIVE-RECEIPT.json"
+scope = "Nine single-module inputs for checker-only nested record matrix evidence."
+
+[first_witness_batch]
+report = "54a4fbb8-0f2d-4dc9-8add-a918b970b324"
+report_sha256 = "bdda5c57667afec8ff45e40dbe4b214d43becf58384b895168b11d80a8bda9d1"
+program_selection = 5
+mutants_killed = 5
+mutation_survivors = 0
+
+[baseline_coverage]
+report = "bc2a180a-6ac2-4f8a-8ebe-0ffe05ff4fdc"
+report_sha256 = "16d8f33f38ccffac8799830bb61e8a75c8d1ecc930b291fee02f308d8b230fcb"
+definition_sha256 = "941eb09bf77d0b77f5218e6a93d460fbea285a7acb40cd5d144428e4fb6c819a"
+tier = 1
+programs = 6
+checker_obligations_covered = 697
+checker_obligations_open = 4190
+record_matrix_open_rules = 15
+record_matrix_open_requirements = 6
+record_matrix_open_syntax = 1
+
+[expanded_source_coverage]
+report = "f5fc007c-526b-4f52-a9fd-6098596cfd35"
+report_sha256 = "224167d8c7025deb05deffc0e435a15ee2719ed975cfa77de40fdbd3c98f6419"
+definition_sha256 = "6aa0e8d94dfab703f4f83a3b1087cb9d2c13df74fdbcff516f3cc8db4cfba0ac"
+tier = 1
+programs = 9
+record_matrix_open_rules = 6
+record_matrix_open_requirements = 4
+record_matrix_open_syntax = 0
+
+[locked_query]
+report = "455836dc-e47a-449c-a4fb-8f315b5a018b"
+report_sha256 = "6ab1aa0d53272294215cce8ec585ef34f711ff5850a4a6ec8bcbb300474fcfe9"
+patterns_witnessed = 6
+negative_patterns_met = 2
+
+[expanded_locked_query]
+report = "92fec6f3-f409-4462-a3e2-edd56509121c"
+report_sha256 = "f7771c471801ab694046c0f772855f99bf29a6064e70eee00e57248d90316b5d"
+definition_sha256 = "814104bbb791c4a528b7d27da754370b6c4012c5c81013b2b434d198106527fb"
+lock_sha256 = "5439069a29d49ac7c4863476d45291a345ed634737a8aba4c7ed05ea20cd578d"
+patterns_witnessed = 11
+negative_patterns_met = 2
+
+[locked_mutation_batch]
+report = "470c5486-443d-40eb-8b9d-756e62c07d7c"
+report_sha256 = "20cb2c11c47bc4ec2f4669c61b5dbb6a0ea87585df1d95474dd57b4646c87505"
+definition_sha256 = "941eb09bf77d0b77f5218e6a93d460fbea285a7acb40cd5d144428e4fb6c819a"
+lock_sha256 = "c8e3f260bd7741a94e20fe1ba1e0abfc819beb8d3586e60f65e13571b399a225"
+programs = 6
+mutants_killed = 5
+mutation_survivors = 0
+
+[unit_witness_batch]
+report = "a2af5f4b-e42d-4455-9cb8-24ad17aa410e"
+report_sha256 = "72e84dbcb6b880065f7e173d4789056f3bfc333e4491ab12e86e0f2e6c85cb04"
+definition_sha256 = "814104bbb791c4a528b7d27da754370b6c4012c5c81013b2b434d198106527fb"
+mutants_killed = 2
+mutation_survivors = 0
+
+[mutations_after_lexical_scheme_join]
+report = "1d0753c0-7512-4c30-9586-a7e443a4a2bc"
+report_sha256 = "64da3d2f488d4d7f6c0c349a4a2ee5d333137a8ee64339181910299b66ff3be7"
+mutants_killed = 7
+mutation_survivors = 0
+
+[locked_patterns_after_lexical_scheme_join]
+report = "3f8afa56-bd25-4a80-8057-ebec06b6c62b"
+report_sha256 = "9f339fd3a3d4441ff2b61130140cb30a523f37b7845ffe522e46c40b19f4f88e"
+held_claims = 11
+
+[locked_mutations_after_lexical_scheme_join]
+report = "196c83f9-fd26-4847-ae24-50da2957e7d0"
+report_sha256 = "1e793acdc7c1a20436d14211290e528fb47d52250734d6f4e4d51cbcbbbb30eb"
+mutants_killed = 7
+mutation_survivors = 0
+
+[tier_one_after_lexical_scheme_join]
+report = "c170128b-1b79-4079-98bc-188507d8a4d8"
+report_sha256 = "61586d748010e31c7d5b1ae9e19c789abe86f3877f0648302f805e3798b0fe3e"
+programs = 11
+checker_obligations_covered = 813
+checker_obligations_total = 5258
+record_matrix_rules_covered = 65
+record_matrix_rules_total = 70
+companion_receipt = "../../nested-record-wit-catalog/PROVENANCE.toml"
+
+[tier_one_after_correlated_enum_join]
+report = "65e9f963-e1da-41bc-ad32-fc728d3d984b"
+report_sha256 = "b5669388f10760c9b891b7092c9333a58e9e7eac5da4a9648a1963d5b09acb75"
+record_matrix_rules_covered = 68
+record_matrix_rules_total = 136
+
+[combined_record_matrix_rules_before_binding_join]
+record_matrix_rule_rows_sha256 = "cca168ed252eea4fc22d5ad17fc16af25440ca76e3f258b8b34cc5ec733fc9dc"
+record_matrix_rules_covered = 122
+record_matrix_rules_total = 136
+reports = ["65e9f963-e1da-41bc-ad32-fc728d3d984b", "8a8f6746-76d4-4cb0-afbf-5671881c803c", "ff4ad4b2-d412-4b5f-a09a-333ffa1025d1"]
+reports_sha256 = ["b5669388f10760c9b891b7092c9333a58e9e7eac5da4a9648a1963d5b09acb75", "b4ca7c385f55dcec32c20474a19942c0a01e89ba9433021b1056db0b42d7252d", "5d89407c6a55db87799428f3ced0e117684f0f55a15705bee5b6a1d0f929b977"]
+uncovered = ["index_tuple_integer", "invalid_nested_enum_tag", "missing_enum_row_shape", "nested_projected_tuple_member", "projected_integer_column", "representable_direct_record", "representable_record_integer", "representable_record_tuple", "unavailable_closed_prelude", "unavailable_enum_record_columns", "unavailable_prelude_tag_columns", "unrepresentable_enum_row", "unrepresentable_record_field", "unsupported_projected_tuple_test"]
+
+[combined_tier_one_after_projected_option_binding]
+scope = "One compiled definition after projected Option binding and before outer prelude patterns and finite Boolean matches."
+report_sha256 = "1bcfd52183cdbb7b247ab1d18e57b3d69f3d55b560e7b550b0c402be9b861619"
+definition_sha256 = "3e1d52b89c7b7cedb9cbca01ecd420de7caf59d4cff96780df85d36872b6a15c"
+bundle_flow_sha256 = "bfbb97e73af079753ca6be55034aa9b88b7d0e2cd8cb2017dc60e5a525c873ba"
+source_map_sha256 = "3c50a4c812ff9f845597f5185f3ebce328032c395d0c5d192578c8499f422808"
+programs = 47
+checker_obligations_covered = 1462
+checker_obligations_total = 5550
+record_matrix_rules_covered = 134
+record_matrix_rules_total = 149
+flows = [
+  { corpus = "typecheck/kink/enum-payload-record-bindings/nested-option/hill-climb", sha256 = "74bae860d42c89389aca6723030fa41c1ad0f90837e00fa477bf2fa58b779f95" },
+  { corpus = "typecheck/kink/name-resolution/enum-payload-record-origin/hill-climb", sha256 = "b9a824adc9cdbe33ab960e89eaa45e61e82ca10dbf69c47b367fccb9e0b203e6" },
+  { corpus = "typecheck/kink/name-resolution/enum-payload-record-origin/nested-option/hill-climb", sha256 = "41b1b67cc8f199e5c7c044edd53d69cee68fb7ca0e8e9f81dd5f0836f5ea875a" },
+  { corpus = "typecheck/kink/name-resolution/nested-record-field-match/hill-climb", sha256 = "7589ee6fc95a5cdc20ba114ebbd8f148e1c20740758edf4b6e10802fb8264ade" },
+  { corpus = "typecheck/kink/name-resolution/nested-record-wit-catalog", sha256 = "1cdd6949de189dceebf8686dda36d18f37c27c2f1e62917720d7f0113183966d" },
+]
+uncovered = ["check_solved_record_binding", "covered_record_binding", "earlier_record_binding_failure", "existing_structural_binding_checks", "existing_structural_field_checks", "foreign_record_binding", "invalid_nested_enum_tag", "missing_enum_row_shape", "source_record_binding", "unavailable_closed_prelude", "unavailable_enum_record_columns", "unavailable_prelude_tag_columns", "unrepresentable_enum_row", "unrepresentable_record_field", "unsupported_projected_tuple_test"]
+
+[combined_tier_one_after_projected_tuple_join]
+scope = "One compiled definition with finite Boolean matching, nominal prelude fields, inferred prelude tuple columns and fixed projected tuple constructors."
+report_sha256 = "6b193a5180fd3f17ecb620643a8757a484ceea7f8ad7c9bd65e243246b8b7f30"
+definition_sha256 = "5d0a0b168e2158ad30617d22029878d8bcc6da29033d927ccbfdd000a84e9bbb"
+execution_sha256 = "64c53599cca94d5d91dd5ecd8cce26db846eed70758a41a1e6422f96e6a81eee"
+bundle_flow_sha256 = "534545844c076680cf1195eb101a5cc07ece27ea2e7983c4a2a13bf084f028c8"
+source_map_sha256 = "73d1b9bb9126f5c0819beb44af201f3b87a6ae70086f4664291cfcf3ee1176f5"
+programs = 80
+checker_obligations_covered = 1828
+checker_obligations_total = 5592
+record_matrix_rules_covered = 146
+record_matrix_rules_total = 161
+uncovered = ["closed_prelude_tag_column_names", "ClosedPreludeVariants", "complete_closed_prelude_signature", "existing_structural_binding_checks", "existing_structural_field_checks", "invalid_nested_enum_tag", "keep_unsolved_projection", "missing_enum_row_shape", "query_closed_prelude_tag_head", "unavailable_closed_prelude", "unavailable_enum_record_columns", "unavailable_prelude_tag_columns", "unrepresentable_enum_row", "unrepresentable_record_field", "unsupported_projected_tuple_test"]
+
+[[supplemental_rule_coverage]]
+scope = "Typed WIT ingress for a structural Option column in the same joined checker. Union with the 108-program report by rule identity."
+fixture = "../../nested-record-wit-catalog/PROVENANCE.toml"
+definition_sha256 = "05a3225398a6ae9860eeb9e1c98f333312d37061e8ea4373bfdbd758d1069005"
+newly_exercised = ["closed_prelude_tag_column_names", "ClosedPreludeVariants", "complete_closed_prelude_signature", "query_closed_prelude_tag_head"]
+union_record_matrix_rules_covered = 150
+union_record_matrix_rules_total = 161
+
+[[supplemental_rule_coverage]]
+scope = "Typed WIT ingress of plain bindings over a structural record and a nested structural record field."
+fixture = "../../nested-record-wit-catalog/PROVENANCE.toml"
+definition_sha256 = "05a3225398a6ae9860eeb9e1c98f333312d37061e8ea4373bfdbd758d1069005"
+newly_exercised = ["existing_structural_binding_checks", "existing_structural_field_checks"]
+union_record_matrix_rules_covered = 152
+union_record_matrix_rules_total = 161
+
+[combined_tier_one_after_prelude_type_origins]
+scope = "The prior 80-program source bundle augmented with 28 fixed enum, tuple, WIT, prelude annotation, and helper-result witnesses on the joined checker."
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+report_sha256 = "c35e66de96cfcb0db2033e7828cc49a2f91cf7a62f226879f3e5ddf4affea55c"
+definition_sha256 = "05a3225398a6ae9860eeb9e1c98f333312d37061e8ea4373bfdbd758d1069005"
+bundle_flow_sha256 = "27dc6b0eed9b377b5c44fc0d1a3e0e2af9ec0dc8802c0546d1e0e8c962449b27"
+source_map_sha256 = "0c7f4c654735d0094db80ea04bdea087dc1a6fc0d436e6cffd2794ec972ac420"
+programs = 108
+comparable = 108
+mismatches = 0
+checker_obligations_covered = 2013
+checker_obligations_total = 5651
+record_matrix_rules_covered = 146
+record_matrix_rules_total = 161
+uncovered = ["closed_prelude_tag_column_names", "ClosedPreludeVariants", "complete_closed_prelude_signature", "existing_structural_binding_checks", "existing_structural_field_checks", "invalid_nested_enum_tag", "keep_unsolved_projection", "missing_enum_row_shape", "query_closed_prelude_tag_head", "unavailable_closed_prelude", "unavailable_enum_record_columns", "unavailable_prelude_tag_columns", "unrepresentable_enum_row", "unrepresentable_record_field", "unsupported_projected_tuple_test"]
+
+[[producer_invariant]]
+rules = ["invalid_nested_enum_tag"]
+reason = "FindVariant starts at zero and only selects an index inside the ordered variant list. BindKnownNestedVariant checks structural equality with the stored fixed enum before FinishNestedFields publishes that index. This equality preserves list length and order."
+references = ["src/variants.rs#FindVariant", "src/variants.rs#BindKnownNestedVariant", "src/variants.rs#FinishNestedFields", "typed-ast/src/structural_type.rs#StructuralType"]
+scope = "Source and typed-catalog ingress. The catalog supplies type descriptions, and the binder publishes all planned tags."
+
+[[producer_invariant]]
+rules = ["unsupported_projected_tuple_test"]
+reason = "BindProjectedPayloadTuple starts BindProduct with an empty test list. Its child producer adds tests for Booleans and numbers. Constructor tests are handled by the record planner, and ProjectClosedTuple publishes the resulting child slots through the closed-tuple path instead of CanIndexTupleTests."
+references = ["src/variants.rs#BindProjectedPayloadTuple", "src/variants.rs#ProjectClosedTuple", "src/product.rs#BindChild", "src/record.rs#ProductFieldSteps", "../../enum-payload-record-origin/record-tuple/PROVENANCE.toml"]
+scope = "Current projected scalar tuple and closed tuple constructor producers."
+
+[[superseded_producer_invariant]]
+rules = ["unrepresentable_record_field", "missing_enum_row_shape"]
+reason = "A solved source match can still reach CanBuildRecordFields with an inferred projected field whose solution is absent from the shallow subject reference. The matrix had already discarded the substitution. Row shape and source-name checks now run separately, so missing_enum_row_shape has been replaced by the explicit row-stage dispatch."
+references = ["src/record_coverage.rs#InferCoverageFieldLayouts", "src/record_coverage.rs#CheckRemainingEnumRecordRows", "../../../match-prelude-closed-payload/source-inference/PROVENANCE.toml"]
+probe_manifest_sha256 = "9d8320ff6fb2c22b602d95e641e9d206cf389681fbd2b66faad2abf36bb39a0e"
+
+[structural_column_join_campaign_input]
+scope = "One Tier 1 replay of the prior bundle plus the joined inferred, conditional and typed structural column witnesses."
+programs = 130
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+bundle_flow_sha256 = "ede94aa4426f4aa643cbd147a68b1df80aaeaea3a7b1c9aa75d2191caf4eeca0"
+source_map_sha256 = "4f80745876d3ea60b4d8a0614a63cefd51e3b3aa2d8a51c5d7f7dedd5d37f651"
+
+[structural_column_join_campaign_result]
+report_sha256 = "f8279a78c450881660819ada9d1fb024d975507abc4b1fe09117972d73d181e3"
+comparable = 130
+mismatches = 0
+matrix_rule_obligations = 172
+matrix_rules_covered_in_bundle = 162
+additional_rule = "structural_record_variant"
+additional_witness = "../../nested-record-wit-catalog/custom-variant-columns/PROVENANCE.toml"
+matrix_rules_covered_in_union = 163
+remaining = ["invalid_nested_enum_tag", "keep_unsolved_projection", "unavailable_closed_prelude", "unavailable_enum_record_columns", "unavailable_prelude_tag_columns", "unrepresentable_enum_row", "unrepresentable_record_field", "unsupported_enum_row_fields", "unsupported_projected_tuple_test"]
+
+[structural_column_join_guard_audit]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+probe_manifest_sha256 = "2a2a395f8fd937dac8691eba1056e4ac13ec87d34de5d82773a6b712bc060191"
+fixed_root_source_sha256 = "c5469ac274c708af9120a748627275baeecfbc64ddf617e47aeaced835d645e4"
+fixed_root_catalog_sha256 = "73d1e13edc892481b6fc48129b76deeb8e07aa9870612ec93a7312497396e984"
+fixed_root_rules = ["unavailable_closed_prelude", "unavailable_enum_record_columns"]
+source_root_control_sha256 = "d162c6ad2f415c34c89b85f5853111bf30b328c3715be5b7ed656bfe1b8b81f2"
+source_alias_sha256 = "2a94f23fbe8a2994be187461421a773e187eb3ea436df11a6ad211659d3e2de9"
+source_conditional_sha256 = "f4ab33c5a16d50b9cff31c8506222e2c5487089bea1eb98274866f7dbaaa0cd2"
+source_join_rule = "unrepresentable_enum_row"
+native_diagnostics_for_all_three_source_controls = []
+initial_krs_failure = "enum-record-coverage-required"
+
+[root_and_match_layout_producer_audit]
+definition_sha256 = "d0de3e40a8752360a2b398974665775437c2ad4126e8cb4140d5ccffff798cc3"
+invalid_nested_enum_tag = "Every accepted nested selection uses FindVariant from index zero, including ClosedPreludeVariant. StructuralType preserves ordered tags. BindKnownNestedVariant checks structural equality before FinishNestedFields retains the selected index."
+unavailable_prelude_tag_columns = "The root matrix verifies the arm index against the same ordered variant table used to build its rows. Nested enumerations inherit the checked index from FinishNestedFields. StructuralEnumVariants maps one case per input, and a well-formed source Option or Result produces exactly two ordered cases."
+unsupported_projected_tuple_test = "BindProjectedPayloadTuple calls BindProduct on empty binding steps. Its BindChild producers add Boolean or numeric tests, and PlanRadix returns a numeric plan. The constructor-aware builder publishes a ProjectedTuple with child slots when ProductFieldSteps succeeds. Its fallback reaches FinishProjectedTuple only with an error or unsupported binding state, which cannot publish projected product tests."
+
+[[fixture]]
+id = "record-matches"
+file = "nested-record-field-match/fixtures/record-matches.star"
+sha256 = "7c6c4ae09cc00d91f7f0e3b079aa58bef75222e663a179d45da196f8631dc35d"
+
+[[fixture]]
+id = "correlated-wildcard-before-foreign"
+file = "nested-record-field-match/fixtures/correlated-wildcard-before-foreign.star"
+sha256 = "348eaaf7faa4e6672c192e96f5df6104ddfb6931c0895bf9dd93c87f30a0c3b9"
+
+[[fixture]]
+id = "record-alternate"
+file = "nested-record-field-match/fixtures/record-alternate.star"
+sha256 = "6d0df5bfd0b393c25b51f523924af6dd070b4b933b46f5460d199f002fb71736"
+
+[[fixture]]
+id = "correlated-canonical-then-foreign-same-name-count"
+file = "nested-record-field-match/fixtures/correlated-canonical-then-foreign-same-name-count.star"
+sha256 = "a83957ecb1cde6f32951273be9a06ed907f640f780b0a527a393f94b7ceaefe1"
+
+[[fixture]]
+id = "correlated-wildcard-before-canonical"
+file = "nested-record-field-match/fixtures/correlated-wildcard-before-canonical.star"
+sha256 = "ff8c7f086ba0d073ae1be155ec3858bdc138e9456264407cd193fe300fd04d31"
+
+[[fixture]]
+id = "duplicate-nested-integer"
+file = "nested-record-field-match/fixtures/duplicate-nested-integer.star"
+sha256 = "0b47113d590fe64e9c8bcd49a3bf463d99fd6b380f0caf2d23fb42aa82d9976c"
+
+
+[[fixture]]
+id = "only-tuple-foreign-default"
+file = "nested-record-tuple-field-match/fixtures/only-tuple-foreign-default.star"
+sha256 = "7fc92e1716841d60ca2a4146d59fa8dbca5c34f0841818aa25a4b3f61688ca8c"
+native_evidence = "../../nested-record-tuple-field-match/NATIVE-RECEIPT.json"
+
+[[fixture]]
+id = "mixed-record-and-tuple"
+file = "nested-record-field-match/fixtures/mixed-record-and-tuple.star"
+sha256 = "9fcc329aecac4f2c59cec7a28c6a90582771c3681671063d9c8e522990e4f29c"
+native_evidence = "../../nested-record-field-match/NATIVE-RECEIPT.json"
+
+[[fixture]]
+id = "tuple-without-explicit-head"
+file = "nested-record-field-match/hill-climb/fixtures/tuple-without-explicit-head.star"
+sha256 = "a336e0c1ab9b140212e7f072e416b3d0b5df6e99c55a92f4a69ba7e66cc62128"
+native_evidence = "authored-native-module-check"
+
+[tuple_wildcard_native]
+program = "tuple-without-explicit-head"
+mode = "module-check"
+observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+diagnostics = []

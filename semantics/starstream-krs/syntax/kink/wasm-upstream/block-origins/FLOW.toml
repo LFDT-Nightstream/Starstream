@@ -1,0 +1,58 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "inputs/let_else.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/let_else.star" }, entry_path = "inputs/let_else.star" }
+
+[[program]]
+id = "inputs/match_expression.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/match_expression.star" }, entry_path = "inputs/match_expression.star" }
+
+[[program]]
+id = "inputs/option_result.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/option_result.star" }, entry_path = "inputs/option_result.star" }
+
+[[program]]
+id = "inputs/tuple.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/tuple.star" }, entry_path = "inputs/tuple.star" }
+
+[[program]]
+id = "inputs/if_expression.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_expression.star" }, entry_path = "inputs/if_expression.star" }
+
+[[projection]]
+name = "original-adjacent-block-origins"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-block-origins"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "original-adjacent-block-origins", required = false }]
+
+[[implementation]]
+name = "krs-typed-block-origins"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "original-adjacent-block-origins", required = false }]
+
+[[check]]
+name = "original-adjacent-block-origins-agree"
+projection = "original-adjacent-block-origins"
+subjects = ["pinned-native-block-origins", "krs-typed-block-origins"]
+required = true

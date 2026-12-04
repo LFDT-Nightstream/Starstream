@@ -1,0 +1,47 @@
+[[program]]
+id = "resume-then-binding"
+text = "utxo Counter { pub fn advance() { resume; let after = 1; } }"
+
+[[program]]
+id = "resume-keeps-preceding-scope"
+text = "utxo Counter { pub fn advance() { let before = 1; resume; let after: i64 = before; } }"
+
+[[program]]
+id = "resume-checks-bad-initializer"
+text = "utxo Counter { pub fn advance() { resume; let after: bool = 1; } }"
+
+[[program]]
+id = "resume-checks-bad-tail"
+text = "utxo Counter { pub fn advance() { resume; 1 } }"
+
+[[program]]
+id = "resume-unit-error-wins"
+text = "utxo Counter { pub fn advance() -> i64 { resume; missing; } }"
+
+[[program]]
+id = "resume-context-error-wins"
+text = "fn helper() { resume; missing; }"
+
+[[program]]
+id = "mutable-tuple-terminal"
+text = "fn update(pair: (i64, bool)) { let mut (left, right) = pair; }"
+
+[[program]]
+id = "mutable-tuple-terminal-nested"
+text = "fn update(pair: ((i64, bool), (i64, bool))) { let mut ((left, right,), (up, down)) = pair; }"
+
+[[program]]
+id = "mutable-tuple-terminal-scalar"
+text = "fn update(scalar: i64) { let mut (left, right) = scalar; }"
+
+[[program]]
+id = "mutable-tuple-terminal-literal"
+text = "fn update(pair: (bool, i64)) { let mut (true, right) = pair; }"
+
+[[program]]
+id = "mutable-tuple-terminal-radix"
+text = "fn update(pair: (i64, bool)) { let mut (0x2, right) = pair; }"
+
+[[program]]
+id = "mutable-tuple-terminal-repeat"
+text = "fn update(pair: (i64, bool)) { let mut (same, same) = pair; }"

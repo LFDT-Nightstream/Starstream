@@ -1,0 +1,70 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_suite = "starstream-to-wasm/snapshots"
+selector = "inputs"
+source_inventory = "../../qualified/SOURCES.toml"
+locked_report_sha256 = "ae831b31abf77131102fc8bae85522256ad46fc4a8b948188671d19e0f007d33"
+
+[scope]
+fixtures = 3
+selected_binary_ranges = 5
+new_exact_binary_ranges = 4
+previously_compared_binary_ranges = 1
+aligned_compound_occurrences = 156
+equivalent_full_compound_ranges = 118
+native_padded_compound_ranges = 38
+native_method_head_wrappers = 18
+native_yield_expression_wrappers = 10
+krs_yield_statement_wrappers = 10
+krs_public_method_brace_wrappers = 2
+
+[observer]
+native_sha256 = "f4a9d33c3238a2370cb73f763ae84b2188473af37b01522b22338103cd7ad196"
+located_krs_sha256 = "24defe1d1841b552b15fe737259cd0255286f65da0f8e1385b9941e96799f332"
+parse_ir_sha256 = "09540a64dbddccff53c88833204709188b02dd2c7db871952f1b256e17fc911d"
+
+[[exact_added]]
+id = "inputs/effect_raise_params.star"
+source_sha256 = "2b17dd31dfc4f35fc358f1a4d8e32c236534642976614add88dc88953e47edc6"
+operator = "*"
+range = [284,291]
+krs_path = [1,1,0,1,1,1,2]
+
+[[exact_added]]
+id = "inputs/integer_radix.star"
+source_sha256 = "b9c9170b8ef6f415ce04fd21c7c334ffb4678c9763d0b85f6c93d597db0ad9af"
+operator = "+"
+range = [124,140]
+krs_path = [0,2,3,3,3,1,0]
+
+[[exact_added]]
+id = "inputs/integer_radix.star"
+source_sha256 = "b9c9170b8ef6f415ce04fd21c7c334ffb4678c9763d0b85f6c93d597db0ad9af"
+operator = "+"
+range = [124,134]
+krs_path = [0,2,3,3,3,1,0,0]
+
+[[exact_added]]
+id = "inputs/multiple_functions.star"
+source_sha256 = "3900cf2c1cc9971efdef8e80097860d7cfe81fc4deb2961ddde64eabecb612f1"
+operator = "+"
+range = [148,156]
+krs_path = [1,0,2,2]
+
+[comparison_control]
+id = "inputs/integer_radix.star"
+range = [124, 144]
+operator = "+"
+reason = "This complete left-associated chain also appears in the adjacent-delimiter comparison."
+
+[padded_neighbor]
+id = "inputs/integer_radix.star"
+native_range = [150, 163]
+krs_range = [150, 162]
+rightmost_atom = "name"
+
+[joined_comparison]
+check = "target-binary-integer-right-edge-agreement"
+peer_checks = 3
+lock_sha256 = "38316a42a4602f9e4550ba71237381f3e9b49ce26771ea62179c0920fed74281"
+report_sha256 = "daf3a8f08e77482c9b5383637db2cd42e67b19fd5db022831cc7ae11ff24ed3d"

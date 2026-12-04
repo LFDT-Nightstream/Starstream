@@ -1,0 +1,23 @@
+[[pattern]]
+id = "closed-helper-result-publishes"
+programs = ["ordinary-tuple-helper-result-alias"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "wrong-annotation-rejects-member"
+programs = ["ordinary-tuple-wrong-alias-annotation"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "rejected-tuple-alias-publishes-typed-definitions"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

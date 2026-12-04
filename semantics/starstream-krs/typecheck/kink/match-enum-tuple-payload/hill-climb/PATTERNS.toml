@@ -1,0 +1,48 @@
+[[pattern]]
+id = "named-boolean-cartesian-coverage"
+programs = ["named-correlation-complete"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "integer-coverage-precedes-range"
+programs = ["integer-out-of-range-missing"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "overlap-with-new-values-still-publishes"
+programs = ["positional-partial-overlap"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "missing-boolean-pairs"
+programs = ["named-correlation"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "equal-integer-spellings-are-redundant"
+programs = ["integer-equal-spelling"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+'''
+
+[[pattern]]
+id = "covered-match-still-checks-literal-range"
+programs = ["integer-out-of-range-covered"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+'''
+

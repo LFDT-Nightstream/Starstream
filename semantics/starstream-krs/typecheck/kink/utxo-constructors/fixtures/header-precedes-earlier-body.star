@@ -1,0 +1,1 @@
+utxo Before { main fn start() { missing; } } utxo Counter { main fn start() -> Missing {} }

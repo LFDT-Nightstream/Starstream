@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[corpus]
+root = ".."
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[program]]
+cases = "generated/cases/test_bitwise_precedence_and_comparison/1.toml"
+
+[[program]]
+cases = "generated/cases/test_bitwise_precedence_and_comparison/2.toml"
+
+[[program]]
+cases = "generated/cases/test_bitwise_precedence_and_comparison/3.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/1.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/2.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/3.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/4.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/6.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/8.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/9.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/11.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/12.toml"
+
+[[program]]
+cases = "generated/cases/test_i64_shifts_checked_and_wrapping/13.toml"
+
+[[program]]
+cases = "generated/cases/test_u64_logical_right_shift_and_bounds/1.toml"
+
+[[program]]
+cases = "generated/cases/test_u64_logical_right_shift_and_bounds/2.toml"
+
+[[program]]
+cases = "generated/cases/test_u64_logical_right_shift_and_bounds/4.toml"
+
+[[program]]
+cases = "generated/cases/test_u64_logical_right_shift_and_bounds/7.toml"
+
+[[program]]
+cases = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/3.toml"
+
+[[program]]
+cases = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/5.toml"
+
+[[program]]
+cases = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/19.toml"
+
+[[program]]
+cases = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/20.toml"
+
+[[program]]
+cases = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/24.toml"
+
+[[program]]
+cases = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/26.toml"
+
+[[program]]
+cases = "generated/cases/test_discarded_checked_shift_still_traps/1.toml"
+
+[[projection]]
+name = "bitwise-guest-outcome"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[run]
+projections = ["bitwise-guest-outcome"]

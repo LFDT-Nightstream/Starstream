@@ -1,0 +1,79 @@
+[[mutation]]
+id = "boolean-bitwise-operands-are-admitted"
+misunderstanding = "Sharing an operand type is sufficient, even if that type is bool."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--arithmetic_types"
+find = "requireInteger ( Ty:TypeRef , collect ( Right:Plan , collect ( Left:Plan , Solution:Solution ) ) )"
+replace = "collect ( Right:Plan , collect ( Left:Plan , Solution:Solution ) )"
+
+[[mutation]]
+id = "integer-pair-ignores-left-constraint"
+misunderstanding = "Only the right operand determines the shift width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--arithmetic_types"
+find = "collect ( Right:Plan , collect ( Left:Plan , Solution:Solution ) )"
+replace = "collect ( Right:Plan , Solution:Solution )"
+
+[[mutation]]
+id = "integer-pair-ignores-right-constraint"
+misunderstanding = "The count may have a different width from the shifted value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--arithmetic_types"
+find = "collect ( Right:Plan , collect ( Left:Plan , Solution:Solution ) )"
+replace = "collect ( Left:Plan , Solution:Solution )"
+
+[[mutation]]
+id = "checker-lowers-and-as-or"
+misunderstanding = "The checked artifact may use bitwise or for a source bitwise and."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bit_and"
+find = "# typedBitAnd"
+replace = "# typedBitOr"
+
+[[mutation]]
+id = "checker-lowers-xor-as-or"
+misunderstanding = "Exclusive or and bitwise or share one typed operator."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bit_xor"
+find = "# typedBitXor"
+replace = "# typedBitOr"
+
+[[mutation]]
+id = "checker-lowers-or-as-and"
+misunderstanding = "The checked artifact may use bitwise and for a source bitwise or."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bit_or"
+find = "# typedBitOr"
+replace = "# typedBitAnd"
+
+[[mutation]]
+id = "checker-lowers-left-as-right"
+misunderstanding = "The checked artifact can treat a left shift as a right shift."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--shift_left"
+find = "# typedShiftLeft"
+replace = "# typedShiftRight"
+
+[[mutation]]
+id = "checker-lowers-right-as-left"
+misunderstanding = "The checked artifact can treat a right shift as a left shift."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--shift_right"
+find = "# typedShiftRight"
+replace = "# typedShiftLeft"

@@ -1,0 +1,24 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+source_sha256 = "7f4174c5bd2e4aa19ee216a1ebe45ddcd9b0b7664f2b573474067abbd16ca696"
+native_observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+
+[comparison]
+check = "irrefutable-let-else-effects"
+peer_checks = 1
+observer_failures = 0
+events = [11, 7, 12, 8]
+lock_status = "unchanged"
+lock_sha256 = "65c291202ca73fa2e47fd28b202dc99bb02f43fdac426fe43b774416bcae0da6"
+report_sha256 = "d6abf25352f9a82af8977275abce381bfaa351628e0b687f4922c073ea148fdf"
+joined_report_sha256 = "90b3989bed4323548b6ab6b1ec8a150524f741097592727f52d1985e73b81db6"
+
+[scalar_join]
+program = "scalar-exec"
+source_sha256 = "865b966c777b2993a10183cb374fc2f3741d81721c68864cb7ef96bb95834530"
+events = [11, 12, 14, 43]
+peer_checks_in_joined_corpus = 2
+lock_sha256 = "83abf5bcbd4ae42b2ae8207d7dcd8ae6440de8eca19ce27cd617841a4f11cf52"
+joined_locked_report_sha256 = "a651a627dea4851058986e1f76fa94e38c2b0f90c4a655ab36aad101a3b47b3d"

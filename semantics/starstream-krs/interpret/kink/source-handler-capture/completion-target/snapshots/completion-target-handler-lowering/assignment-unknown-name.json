@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"checker\":{\"diagnostics\":[],\"phase\":\"accepted\"},\"lowering\":{\"errors\":[{\"end\":145,\"message\":\"unknown name \\\"count\\\"\",\"module\":\"assignment-unknown-name.star\",\"start\":140}],\"phase\":\"rejected\"}}"
+  },
+  "end": "final"
+}

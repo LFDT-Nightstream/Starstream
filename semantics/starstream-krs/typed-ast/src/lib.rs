@@ -171,6 +171,8 @@ pub enum Body {
         value: TypedExpression,
         next: TypedBody,
     },
+    #[k::syntax("#checkedAssignCapture({slot}, {value}, {next})")]
+    AssignCapture { slot: Int, value: TypedExpression, next: TypedBody },
     #[k::syntax("#checkedAssign({slot}, {value}, {next})")]
     Assign {
         slot: Int,
@@ -186,6 +188,11 @@ pub enum Body {
     Tail { value: TypedExpression },
     #[k::syntax("#typedReturn({value})")]
     Return { value: TypedExpression },
+    #[k::syntax("#typedUnreachableSuffix({terminal}, {suffix})")]
+    UnreachableSuffix {
+        terminal: TypedBody,
+        suffix: TypedBody,
+    },
     #[k::syntax("#typedIf({condition}, {yes}, {no})")]
     If {
         condition: TypedExpression,

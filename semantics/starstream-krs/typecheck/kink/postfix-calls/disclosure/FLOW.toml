@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "field"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(pair).value }\n"
+
+[[program]]
+id = "groupedField"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { (disclose(pair)).value }\n"
+
+[[program]]
+id = "nestedField"
+text = "struct Inner { value: i64 } struct Outer { inner: Inner } fn f(p: Outer) -> i64 { disclose(p).inner.value }\n"
+
+[[program]]
+id = "method"
+text = "utxo Holder { main fn new() { yield(); } pub fn value() -> i64 { 1 } } script fn read(h: Holder) -> i64 { disclose(h).value() }\n"
+
+[[program]]
+id = "binaryOperand"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(pair).value + 1 }\n"
+
+[[program]]
+id = "unknownField"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(pair).missing }\n"
+
+[[program]]
+id = "scalarHasNoField"
+text = "fn f(p: i64) -> i64 { disclose(p).value }\n"
+
+[[projection]]
+name = "disclosed-postfix-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "frozen-native-disclosed-postfix-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "disclosed-postfix-diagnostic", required = true }]

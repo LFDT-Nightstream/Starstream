@@ -19,7 +19,7 @@ export type MappedFamily = {
 export type PartialEvidence = { native_suite: string; selector: string; variant: string; observation: string; peer: PeerWitness };
 export type PresenceDisposition = {
   native_source: string; native_suite?: string; test?: string; tests?: string[]; selector_prefix?: string; selector_count?: number;
-  status: string; reason: string; evidence?: string;
+  status: string; reason: string; evidence?: string; native_release_required?: true;
 };
 type NamedEvidence = { comparison_evidence?: ComparisonWitness[]; peer_evidence?: PeerWitness[]; query_evidence?: QueryWitness[] };
 export type MappedObservation = {
@@ -69,6 +69,7 @@ export async function auditMappedPresence(
   families: MappedFamily[], census: { id: string; source: string; passed: string[] }[],
   mappings: NativeMapping[], dispositions: PresenceDisposition[], observations: MappedObservation[], partial: PartialEvidence[],
   artifactFixtures: ArtifactFamilyReport | undefined, corpora: Record<string, string>,
+  scopedMultifileFixtures: ReadonlySet<string>,
 ) {
   const issues: SavedEvidenceIssue[] = [];
   const readCorpus = corpusReader(corpora, issues);
@@ -118,7 +119,9 @@ export async function auditMappedPresence(
           if (!stage || stage.program !== programId || stage.corpus !== corpus || stage.mode === "independent") {
             throw new Error(`Wrong fixture join for ${suite.id}::${selector}: ${programId}`);
           }
-          return { ...binding, ...stage, ...noEvidence, inputReady: false, witnesses: [] };
+          const scoped = suite.id === "starstream-to-wasm/snapshots" && selector === "multifile" &&
+            scopedMultifileFixtures.has(binding.input ?? "");
+          return { ...binding, ...stage, inputReady: scoped, savedRun: scoped, compared: scoped, agreed: scoped, witnesses: [] };
         }
         const { flow, alias, witnesses: lock } = await readCorpus(corpus);
         const mode = scope.includes("native-harness-assertions") ? "native-harness" :

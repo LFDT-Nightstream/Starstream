@@ -10,6 +10,7 @@ For an admitted workspace, the observation identifies every checked source modul
 The shared signature projection compares declarations and defined callable roles, labeled parameter types in order, and result types.
 Module and entry lists are sorted by path for this comparison.
 For a refused workspace, the observation compares the ordered list of owning module paths and diagnostic families.
+The check compares the presence of type warnings on either outcome. The pinned native and KRS warning lists are empty in all eight cases.
 
 | Original snapshot | Checked observation |
 | --- | --- |

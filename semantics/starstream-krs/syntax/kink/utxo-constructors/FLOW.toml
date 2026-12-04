@@ -1,0 +1,131 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "original-utxo-with-public-methods"
+text = "utxo Foo {\n    main fn new() { yield(); }\n    pub fn value(pub x: i64) -> i64 { x }\n    pub fn advance() { resume; }\n}\n"
+
+[[program]]
+id = "original-token-mint-and-burn"
+text = "token MyToken {\n    mint fn my_mint_fn() {}\n    burn fn my_burn_fn() {}\n}\n"
+
+[[program]]
+id = "yielding-private-parameters"
+text = "utxo Counter { main fn start(a: i64, b: bool,) { yield(); } }"
+
+[[program]]
+id = "yielding-public-parameters"
+text = "utxo Counter { main fn start(a: i64, pub b: bool,) { yield(); } }"
+
+[[program]]
+id = "contextual-name"
+text = "utxo Counter { main fn main() { yield(); } fn start() {} }"
+
+[[program]]
+id = "empty-constructor"
+text = "utxo Counter { main fn start() {} }"
+
+[[program]]
+id = "empty-private-parameters"
+text = "utxo Counter { main fn start(value: i64) {} }"
+
+[[program]]
+id = "empty-public-parameters"
+text = "utxo Counter { main fn start(pub value: i64,) {} }"
+
+[[program]]
+id = "explicit-unit-empty"
+text = "utxo Counter { main fn start() -> () {} }"
+
+[[program]]
+id = "explicit-unit-yield"
+text = "utxo Counter { main fn start() -> () { yield(); } }"
+
+[[program]]
+id = "explicit-value-yield"
+text = "utxo Counter { main fn start() -> i64 { yield(); } }"
+
+[[program]]
+id = "explicit-value-private-parameters"
+text = "utxo Counter { main fn start(value: i64) -> i64 { value } }"
+
+[[program]]
+id = "explicit-aggregate-public-parameters"
+text = "utxo Counter { main fn start(pub key: (i64, bool),) -> (i64, bool) {} }"
+
+[[program]]
+id = "explicit-unknown-result"
+text = "utxo Counter { main fn start() -> Missing {} }"
+
+[[program]]
+id = "explicit-result-unknown-parameter"
+text = "utxo Counter { main fn start(value: Missing) -> i64 {} }"
+
+[[program]]
+id = "constructor-order-and-members"
+text = "abi Tag {} utxo Counter { storage {} main fn first() {} impl Tag {} main fn second(pub key: i64) { yield(Tag); } pub fn value() -> i64 { 7 } }"
+
+[[program]]
+id = "invalid-original-pub-main"
+text = "utxo Foo { pub main fn new() {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-pub"
+text = "utxo Counter { main pub fn start() {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-script"
+text = "utxo Counter { main script fn start() {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-repeated"
+text = "utxo Counter { main main fn start() {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-no-body"
+text = "utxo Counter { main fn start(); }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-return-type"
+text = "utxo Counter { main fn start() -> {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-formal-separator"
+text = "utxo Counter { main fn start(pub a: i64 pub b: bool) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-untyped-public-formal"
+text = "utxo Counter { main fn start(pub a) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-main-inside-abi-impl"
+text = "utxo Counter { impl Tag { main fn start() {} } }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[implementation]]
+name = "native-starstream-constructor-parser"
+command = ["bun","../observe-native-ast.ts","--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

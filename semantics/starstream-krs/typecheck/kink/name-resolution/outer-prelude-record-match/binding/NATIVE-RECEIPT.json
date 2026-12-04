@@ -1,0 +1,59 @@
+{
+  "revision": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "wasmtimeSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": {
+    "option-record-binding-annotated.star": {
+      "sha256": "09352fea48a6db3f0a8e0fe514261f2ca0c1bb4a23467043bfe0f0dbdb310af5",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "option-record-binding-annotated.star"
+        }
+      ]
+    },
+    "option-record-binding-else-annotated.star": {
+      "sha256": "b946fd11aa11d04bdb3ca0373da34c0ee1efcba7eb207611ea544f6205ac0b83",
+      "diagnostics": []
+    },
+    "option-record-binding-else-guest.star": {
+      "sha256": "8bbb38fbd64966aec2196167f05bd238665d80ce59f0741b951d87d5c71f212d",
+      "diagnostics": []
+    },
+    "option-record-binding-else.star": {
+      "sha256": "b948d63f15a31cbecfc6da227011f47e53702a97bba03a72237f579532563fbc",
+      "diagnostics": []
+    },
+    "option-record-binding.star": {
+      "sha256": "d48138b1aed99b9ebbce7cbf292f71652e849d7d43e3a9a2fc13c506d579112b",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "option-record-binding.star"
+        }
+      ]
+    },
+    "result-record-binding-else.star": {
+      "sha256": "9f9fcfb482cd2faf4097006424508544098bc785c70219c2e3afadaebe9fbb71",
+      "diagnostics": []
+    },
+    "result-record-binding.star": {
+      "sha256": "2a22eaa2fade9b029e6be885194952cbc63add418733ab6c825e4935088edbb7",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "result-record-binding.star"
+        }
+      ]
+    }
+  },
+  "guest": {
+    "events": [
+      41,
+      -1
+    ]
+  }
+}

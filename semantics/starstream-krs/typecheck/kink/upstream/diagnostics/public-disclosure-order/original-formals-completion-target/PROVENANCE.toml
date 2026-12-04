@@ -1,0 +1,11 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined]
+locked_comparison_sha256 = "6c28464bd8509160b9857c277ca48b8ceb65aad6b2448a7f35b459c59d7c5458"
+lock_sha256 = "bc1c7031f84ddba2a76e5804f4fc3dc905b36a74f8c4ee5afdb3473201fcb223"
+peer_checks = 10
+originals = 2
+one_modifier_removals = 4
+explicit_disclose_recoveries = 4

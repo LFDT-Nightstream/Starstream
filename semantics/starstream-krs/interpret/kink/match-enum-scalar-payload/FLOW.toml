@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "boolean-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/boolean-payload.star" }, entry_path = "boolean-payload.star", test_name = "Observe" }
+
+[[program]]
+id = "integer-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/integer-payload.star" }, entry_path = "integer-payload.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-match-enum-scalar-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-enum-scalar-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-enum-scalar-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-enum-scalar-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-enum-scalar-payload-events", required = false }]
+
+[[check]]
+name = "match-enum-scalar-payload-exits-agree"
+projection = "ordered-match-enum-scalar-payload-events"
+subjects = ["krs-match-enum-scalar-payload-guest", "pinned-native-match-enum-scalar-payload-guest"]

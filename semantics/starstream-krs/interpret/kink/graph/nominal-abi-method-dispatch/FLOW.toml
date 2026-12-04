@@ -1,0 +1,25 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "int-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/int-first.star" }, entry_path = "main.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "bool-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bool-first.star" }, entry_path = "main.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "selected-abi-method"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "krs-concrete-abi-guest"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "selected-abi-method", required = true }]

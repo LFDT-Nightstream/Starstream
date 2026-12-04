@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { parseSource } from "./run";
 
-type Ast = string | Record<string, unknown>;
+export type Ast = string | Record<string, unknown>;
+export type ParseModuleSource = (file: string, id: string) => Ast;
 type SourceModule = {
   Module: { id: string; source: Ast; imports: { $map: [string, string][] } };
 };
@@ -63,7 +64,7 @@ export function declaresContract(ast: Ast): boolean {
   return false;
 }
 
-export function loadModuleGraph(entryFile: string, workspaceRoot?: string) {
+export function loadModuleGraph(entryFile: string, workspaceRoot?: string, parse?: ParseModuleSource) {
   let entry: string;
   try {
     entry = realpathSync(entryFile);
@@ -72,7 +73,7 @@ export function loadModuleGraph(entryFile: string, workspaceRoot?: string) {
     throw new ModuleGraphError([{ kind: "read", path: relative(root, entryFile), importer: null }]);
   }
   const root = workspaceRoot === undefined ? dirname(entry) : realpathSync(workspaceRoot);
-  return assembleGraph(root, [entry], entry);
+  return assembleGraph(root, [entry], entry, parse);
 }
 
 function* workspaceSources(dir: string): Generator<string> {
@@ -86,12 +87,17 @@ function* workspaceSources(dir: string): Generator<string> {
   }
 }
 
-export function loadWorkspaceGraph(directory: string) {
+export function loadWorkspaceGraph(directory: string, parse?: ParseModuleSource) {
   const root = realpathSync(directory);
-  return assembleGraph(root, workspaceSources(root));
+  return assembleGraph(root, workspaceSources(root), undefined, parse);
 }
 
-function assembleGraph(root: string, sources: Iterable<string>, singleEntry?: string): SourceModuleGraph {
+function assembleGraph(
+  root: string,
+  sources: Iterable<string>,
+  singleEntry?: string,
+  parse: ParseModuleSource = file => parseSource(file) as Ast,
+): SourceModuleGraph {
   const modules: LoadingModule[] = [];
   const byFile = new Map<string, LoadingModule>();
   const diagnostics: ModuleGraphDiagnostic[] = [];
@@ -115,7 +121,7 @@ function assembleGraph(root: string, sources: Iterable<string>, singleEntry?: st
     byFile.set(file, module);
     switch (extname(file)) {
       case ".star":
-        module.contents = { kind: "source", ast: parseSource(file) as Ast };
+        module.contents = { kind: "source", ast: parse(file, id) };
         break;
       case ".wasm":
         try {

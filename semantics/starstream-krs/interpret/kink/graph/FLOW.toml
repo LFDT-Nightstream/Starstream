@@ -11,7 +11,7 @@ compare = ["observations", "outcome"]
 
 [[implementation]]
 name = "native-starstream-module-graph"
-command = ["../../../target/debug/starstream-native-oracle", "--graph-run"]
+command = ["bun", "native.ts"]
 given = "inputs"
 omits = ["guest", "driver"]
 views = [{ projection = "execution", required = true }]

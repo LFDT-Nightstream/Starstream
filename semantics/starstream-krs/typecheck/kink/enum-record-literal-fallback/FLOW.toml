@@ -1,0 +1,53 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "fallback-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-first.star" }, entry_path = "fallback-first.star" }
+
+[[program]]
+id = "missing-payload-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/missing-payload-field.star" }, entry_path = "missing-payload-field.star" }
+
+[[program]]
+id = "radix-overflow"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/radix-overflow.star" }, entry_path = "radix-overflow.star" }
+
+[[program]]
+id = "unknown-payload-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-payload-field.star" }, entry_path = "unknown-payload-field.star" }
+
+[[program]]
+id = "wrong-literal-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-literal-type.star" }, entry_path = "wrong-literal-type.star" }
+
+[[projection]]
+name = "enum-record-literal-fallback-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-literal-fallback-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-record-literal-fallback-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-enum-record-literal-fallback-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-record-literal-fallback-diagnostics", required = false }]
+
+[[check]]
+name = "enum-record-literal-fallback-diagnostics-agree"
+projection = "enum-record-literal-fallback-diagnostics"
+subjects = ["krs-enum-record-literal-fallback-checker", "pinned-native-enum-record-literal-fallback-checker"]

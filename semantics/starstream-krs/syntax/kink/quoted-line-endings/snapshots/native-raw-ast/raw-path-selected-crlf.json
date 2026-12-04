@@ -1,0 +1,30 @@
+{
+  "cells": {
+    "ast": {
+      "ImportNames": {
+        "items": {
+          "WithTrailingComma": {
+            "item": {
+              "Aliased": {
+                "local": {
+                  "$token": {
+                    "sort": "Id",
+                    "text": "selected"
+                  }
+                },
+                "name": {
+                  "$token": {
+                    "sort": "Id",
+                    "text": "value"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "path": "./first\r\nsecond.star"
+      }
+    }
+  },
+  "end": "final"
+}

@@ -1,0 +1,138 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_suite = "starstream-to-wasm/snapshots"
+native_selector = "inputs"
+source_inventory = "../qualified/SOURCES.toml"
+typed_occurrence_audit_sha256 = "93798ccb9b7baf8edf32616a7d96f376d102b8749958735822fe136ec6b0206a"
+
+[scope]
+fixtures = 40
+applicable_fixtures = 22
+occurrences = 101
+bare_callee = 70
+yield_abi = 6
+method_member = 18
+error = 2
+if_is_subject = 1
+if_is_abi = 1
+field_member = 3
+
+[native]
+verified_frozen_files = 449
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+executable_sha256 = "e23945eaf4c30e6f68d27f84aa1527b52b54ae43998ace5d00e1f20ca936592f"
+observer_source_sha256 = "c2231be360066dc61fc8b24958dc6cde4c18ac7a2208d03da36a2c7ba9d4e191"
+
+[native.artifacts.starstream_compiler]
+path = "target/debug/deps/libstarstream_compiler-2209832e1d5b5fa6.rlib"
+sha256 = "a59468bd1483e0c294f667be900f4a038d2668a39ccb192f694c8e080cd2f16c"
+
+[native.artifacts.starstream_types]
+path = "target/debug/deps/libstarstream_types-f4d0d18fa56e8a6c.rlib"
+sha256 = "470b09c861ff64053d51cc12439787552569577fdaef712b2c0a5537f737dc65"
+
+[native.artifacts.serde_json]
+path = "target/debug/deps/libserde_json-ba311207f5bad520.rlib"
+sha256 = "13fe374bbbf08ad8530b7d13c95f9d13c62fc93c27590235d286134b0acb281c"
+
+[typed_wasm]
+bindings_sha256 = "07f4b440036e7caac6c96315265440247e2ebdec3ed9d34f3e91bd3fed6b4117"
+wasm_sha256 = "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b"
+source_patch_sha256 = "56b9e98f1a91ded0b45676ea43b8693a005c33c6c1c23e81f3d6370c36bd45e4"
+definition_sha256 = "c6c3e5861c272227d8110cf12693585746ff09557ab051fcb588231658e7a4ce"
+definition_ir_sha256 = "09540a64dbddccff53c88833204709188b02dd2c7db871952f1b256e17fc911d"
+sha256lib_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"
+
+[[applicable]]
+id = "inputs/blockheight.star"
+occurrences = 3
+
+[[applicable]]
+id = "inputs/effect_early_return.star"
+occurrences = 1
+
+[[applicable]]
+id = "inputs/effect_outer_handler.star"
+occurrences = 5
+
+[[applicable]]
+id = "inputs/effect_raise.star"
+occurrences = 7
+
+[[applicable]]
+id = "inputs/effect_raise_params.star"
+occurrences = 7
+
+[[applicable]]
+id = "inputs/effect_recursion.star"
+occurrences = 9
+
+[[applicable]]
+id = "inputs/enum.star"
+occurrences = 2
+
+[[applicable]]
+id = "inputs/error.star"
+occurrences = 1
+
+[[applicable]]
+id = "inputs/events.star"
+occurrences = 3
+
+[[applicable]]
+id = "inputs/if_abi.star"
+occurrences = 3
+
+[[applicable]]
+id = "inputs/match_expression.star"
+occurrences = 2
+
+[[applicable]]
+id = "inputs/option_result.star"
+occurrences = 4
+
+[[applicable]]
+id = "inputs/require_hash_preimage.star"
+occurrences = 10
+
+[[applicable]]
+id = "inputs/score.star"
+occurrences = 4
+
+[[applicable]]
+id = "inputs/struct_param.star"
+occurrences = 2
+
+[[applicable]]
+id = "inputs/token_attach.star"
+occurrences = 7
+
+[[applicable]]
+id = "inputs/token_mint_burn.star"
+occurrences = 5
+
+[[applicable]]
+id = "inputs/tuple.star"
+occurrences = 3
+
+[[applicable]]
+id = "inputs/utxo_fn.star"
+occurrences = 2
+
+[[applicable]]
+id = "inputs/utxo_main_fn.star"
+occurrences = 1
+
+[[applicable]]
+id = "inputs/utxo_public.star"
+occurrences = 19
+
+[[applicable]]
+id = "inputs/yield.star"
+occurrences = 1
+
+[joined_comparison]
+check = "target-direct-expression-field-agreement"
+peer_checks = 40
+lock_sha256 = "10705bf7b8032e752bd2b72ffa19376e57c9d0ce4ed971f872e35a918aef8dc8"
+report_sha256 = "9473c14a92a8768e7cc869d181aef01d6baf4386bdd864818615f534cd5849be"

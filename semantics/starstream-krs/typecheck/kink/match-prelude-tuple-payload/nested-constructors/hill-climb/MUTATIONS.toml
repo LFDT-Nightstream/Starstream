@@ -1,0 +1,20 @@
+[[mutation]]
+id = "ignore-structurally-compatible-nested-prelude-cases"
+misunderstanding = "A closed field cannot supply payload types for a prelude constructor pattern."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--matching_prelude_shape"
+find = 'findVariant ( Variants:List , #token("0","Int")::Int , Name:String , Ty:ValueType )'
+replace = '# unknownVariant'
+
+[[mutation]]
+id = "route-nested-result-err-to-ok"
+misunderstanding = "A nested Result Err pattern covers the same tag as Ok."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--closed_nested_result_err"
+find = '#token("\"Err\"","String")::String'
+replace = '#token("\"Ok\"","String")::String'
+

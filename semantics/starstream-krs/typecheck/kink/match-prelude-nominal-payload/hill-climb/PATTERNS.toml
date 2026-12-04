@@ -1,0 +1,22 @@
+[[pattern]]
+id = "complete-declared-tuple-member"
+programs = ["complete", "option-containing-result", "option-declared-tuple-member", "result-error-containing-option", "structural-result-helper"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "missing-declared-tag-leaves-a-residual-row"
+programs = ["missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "different-declared-member-rejects"
+programs = ["wrong-member"]
+pattern = '<outcome> "rejected" </outcome> <reason> "enum-scrutinee-mismatch" </reason>'
+
+[[pattern]]
+id = "refused-row-does-not-publish"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

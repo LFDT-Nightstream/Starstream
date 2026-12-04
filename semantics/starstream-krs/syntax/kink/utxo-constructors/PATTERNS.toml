@@ -1,0 +1,13 @@
+[[pattern]]
+id = "main-wraps-empty-resource-function"
+programs = ["empty-constructor"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier { main fn FUNCTION:SourceIdentifier () {} } </ast>
+'''
+
+[[pattern]]
+id = "main-retains-explicit-result-and-parameters"
+programs = ["explicit-aggregate-public-parameters"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier { main fn FUNCTION:SourceIdentifier (PARAMETERS:UtxoParameters) -> RESULT:TypeAnnotation {} } </ast>
+'''

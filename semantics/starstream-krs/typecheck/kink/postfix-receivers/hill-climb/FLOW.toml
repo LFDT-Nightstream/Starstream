@@ -1,0 +1,24 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "trap-receiver"
+file = "fixtures/trap-receiver.star"
+
+[[program]]
+id = "intrinsic-receiver-error"
+file = "fixtures/intrinsic-receiver-error.star"
+
+[[projection]]
+name = "checked-postfix-receiver"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-postfix-receiver"]
+
+[[patterns]]
+files = "PATTERNS.toml"

@@ -1,0 +1,73 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+
+[[case]]
+id = "typecheck::tests::if_branch_traces"
+selector = "typecheck::tests::if_branch_traces"
+suite = "starstream-compiler/lib"
+file = "typecheck/kink/upstream/checked-facts/cases/if_branch_traces.star"
+entry = "if_branch_traces.star"
+native_source = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__if_branch_traces.snap"
+sha256 = "982c52795431bce9f0458e69d6030416b5873d2545244d02e60cd761d67de2eb"
+
+[[case]]
+id = "typecheck::tests::while_loop_traces"
+selector = "typecheck::tests::while_loop_traces"
+suite = "starstream-compiler/lib"
+file = "typecheck/kink/upstream/checked-facts/cases/while_loop_traces.star"
+entry = "while_loop_traces.star"
+native_source = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__while_loop_traces.snap"
+sha256 = "2941274def36197ef06e79b2e497241a00de7a6f36f4da395cc2c9336e816e01"
+
+[[case]]
+id = "typecheck::tests::binary_add_traces"
+selector = "typecheck::tests::binary_add_traces"
+suite = "starstream-compiler/lib"
+file = "typecheck/kink/upstream/checked-facts/cases/binary_add_traces.star"
+entry = "binary_add_traces.star"
+native_source = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__binary_add_traces.snap"
+sha256 = "05744180a770418fc0480abae516d37b954bca2cf5ad20aa78a63b5e7188bb7d"
+
+[[case]]
+id = "test_bitwise_precedence_and_comparison"
+selector = "test_bitwise_precedence_and_comparison"
+suite = "starstream-to-wasm/bitwise"
+native_source = "starstream-to-wasm/tests/bitwise.rs"
+entry = "test_bitwise_precedence_and_comparison.star"
+sha256 = "7222822fbf1b86197253a96e96b094448d0f65cb69a73ef88f4f2979035f36f9"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_precedence_and_comparison.star"
+
+[[case]]
+id = "test_i64_shifts_checked_and_wrapping"
+selector = "test_i64_shifts_checked_and_wrapping"
+suite = "starstream-to-wasm/bitwise"
+native_source = "starstream-to-wasm/tests/bitwise.rs"
+entry = "test_i64_shifts_checked_and_wrapping.star"
+sha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+file = "syntax/kink/bitwise-upstream/fixtures/test_i64_shifts_checked_and_wrapping.star"
+
+[[case]]
+id = "test_u64_logical_right_shift_and_bounds"
+selector = "test_u64_logical_right_shift_and_bounds"
+suite = "starstream-to-wasm/bitwise"
+native_source = "starstream-to-wasm/tests/bitwise.rs"
+entry = "test_u64_logical_right_shift_and_bounds.star"
+sha256 = "2c2267b18dbe46758f1b9012bff312503a8e2462526923aa2f964616a12980a5"
+file = "syntax/kink/bitwise-upstream/fixtures/test_u64_logical_right_shift_and_bounds.star"
+
+[[case]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping"
+selector = "test_sub32_and_32bit_widths_checked_and_wrapping"
+suite = "starstream-to-wasm/bitwise"
+native_source = "starstream-to-wasm/tests/bitwise.rs"
+entry = "test_sub32_and_32bit_widths_checked_and_wrapping.star"
+sha256 = "5a544bb98a9a8678cb4b0dd519265cf92f940293506c35757023939d2bbc13e2"
+file = "syntax/kink/bitwise-upstream/fixtures/test_sub32_and_32bit_widths_checked_and_wrapping.star"
+
+[[case]]
+id = "test_discarded_checked_shift_still_traps"
+selector = "test_discarded_checked_shift_still_traps"
+suite = "starstream-to-wasm/bitwise"
+native_source = "starstream-to-wasm/tests/bitwise.rs"
+entry = "test_discarded_checked_shift_still_traps.star"
+sha256 = "d566ae33b2cca6d17e9a6eb99ba2ebc3d6401580fb5e605615d7970a7d9a0635"
+file = "syntax/kink/bitwise-upstream/fixtures/test_discarded_checked_shift_still_traps.star"

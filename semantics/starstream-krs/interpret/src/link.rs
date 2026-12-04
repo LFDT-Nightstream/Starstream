@@ -1,13 +1,13 @@
 //! Index executable declarations by the identities assigned by the checker.
 
 use crate::image::{Entries, Entrypoints, Image, LinkedDeclaration, LinkedEntry, Program};
-use crate::lower::LowerTypedBody;
+use crate::lower::{LowerTypedBody, RuntimeResult};
 use crate::lower_token::IndexToken;
 use crate::lower_utxo::LowerResource;
 use k::builtin::{Int, List, Map, list, map, string};
 use starstream_typed_ast::call::{DeclId, DeclKind, DeclarationId, DeclarationKind};
 use starstream_typed_ast::module_graph::{Module, TypedModule};
-use starstream_typed_ast::utxo::{ResourceMethod, TypedUtxoPart, UtxoPart};
+use starstream_typed_ast::utxo::{ResourceMethod, TypedResourceMethod, TypedUtxoPart, UtxoPart};
 use starstream_typed_ast::{Definition, Program as TypedProgram, ResultType, TypedDefinition};
 
 #[k::function(partial, internal)]
@@ -95,7 +95,8 @@ k::equations! {
     index_helper: (module, Definition::Helper(name, parameters, result, body), table) =>
         map::update(table, DeclId::Declared(module, DeclKind::Helper(), name), LinkedEntry::Code(parameters, LowerTypedBody(body, result)));
     index_resource: (module, Definition::Utxo(name, fields, parts), table) =>
-        IndexResource(module, LowerResource(Definition::Utxo(name, fields, parts), Image::End()), IndexPrivateMethods(parts, 0, table));
+        IndexResource(module, LowerResource(Definition::Utxo(name, fields, parts), Image::End()),
+            IndexUtxoParts(parts, 0, DeclId::Declared(module, DeclKind::Utxo(), name), table));
     index_token: (module, Definition::Token(name, fields, members), table) =>
         IndexToken(module, name, fields, members, table);
     #[k::equation(owise)]
@@ -120,29 +121,60 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn IndexPrivateMethods(
+fn IndexUtxoParts(
     parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>,
+    owner: k::Term<DeclarationId>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
-fn IndexPrivateMethod(
-    part: k::Term<TypedUtxoPart>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+fn IndexUtxoPart(
+    part: k::Term<TypedUtxoPart>, owner: k::Term<DeclarationId>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
+
+#[k::function(partial)]
+fn IndexAbiMethods(
+    methods: k::Term<List<TypedResourceMethod>>, index: k::Term<Int>, owner: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
+
+#[k::function(partial)]
+fn IndexAbiMethod(
+    method: k::Term<TypedResourceMethod>, owner: k::Term<DeclarationId>, abi: k::Term<DeclarationId>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 k::equations! {
-    for IndexPrivateMethods;
+    for IndexUtxoParts;
     #[k::requires(index < list::size(parts))]
-    next_private_method_index: (parts, index, table) =>
-        IndexPrivateMethods(parts, index + 1, IndexPrivateMethod(list::get(parts, index), table));
+    next_resource_part: (parts, index, owner, table) =>
+        IndexUtxoParts(parts, index + 1, owner, IndexUtxoPart(list::get(parts, index), owner, table));
     #[k::requires(index == list::size(parts))]
-    all_private_methods_indexed: (parts, index, table) => table;
+    all_resource_parts: (parts, index, _, table) => table;
 }
 
 k::equations! {
-    for IndexPrivateMethod;
-    index_private_method_body: (UtxoPart::PrivateMethod(declaration, ResourceMethod::Method(_, parameters, result, body)), table) =>
+    for IndexUtxoPart;
+    index_private_method_body: (UtxoPart::PrivateMethod(declaration, ResourceMethod::Method(_, parameters, result, body)), _, table) =>
         map::update(table, declaration, LinkedEntry::Code(parameters, LowerTypedBody(body, result)));
+    index_abi_implementation: (UtxoPart::AbiImplementation(abi, methods, _), owner, table) =>
+        IndexAbiMethods(methods, 0, owner, abi, table);
     #[k::equation(owise)]
-    other_utxo_member: (_, table) => table;
+    other_utxo_member: (_, _, table) => table;
+}
+
+k::equations! {
+    for IndexAbiMethods;
+    #[k::requires(index < list::size(methods))]
+    next_abi_method: (methods, index, owner, abi, table) =>
+        IndexAbiMethods(methods, index + 1, owner, abi, IndexAbiMethod(list::get(methods, index), owner, abi, table));
+    #[k::requires(index == list::size(methods))]
+    all_abi_methods: (methods, index, _, _, table) => table;
+}
+
+k::equations! {
+    for IndexAbiMethod;
+    index_nominal_abi_method: (ResourceMethod::Method(name, parameters, result, body), owner, abi, table) =>
+        map::update(table, DeclId::UtxoAbiMethod(owner, abi, name),
+            LinkedEntry::Member(owner, name, parameters, RuntimeResult(result), LowerTypedBody(body, result)));
 }

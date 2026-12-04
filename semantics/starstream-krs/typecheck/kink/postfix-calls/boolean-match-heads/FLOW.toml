@@ -1,0 +1,124 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "match-scalar-head"
+text = "compile"
+inputs = { entry_path = "match-scalar-head.star", source = { "$file" = "fixtures/match-scalar-head.star" } }
+
+[[program]]
+id = "match-trap-head"
+text = "compile"
+inputs = { entry_path = "match-trap-head.star", source = { "$file" = "fixtures/match-trap-head.star" } }
+
+[[program]]
+id = "match-partial-trap-head"
+text = "compile"
+inputs = { entry_path = "match-partial-trap-head.star", source = { "$file" = "fixtures/match-partial-trap-head.star" } }
+
+[[program]]
+id = "match-intrinsic-head-error"
+text = "compile"
+inputs = { entry_path = "match-intrinsic-head-error.star", source = { "$file" = "fixtures/match-intrinsic-head-error.star" } }
+
+[[program]]
+id = "block-return-head"
+text = "compile"
+inputs = { entry_path = "block-return-head.star", source = { "$file" = "fixtures/block-return-head.star" } }
+
+[[program]]
+id = "branch-return-head"
+text = "compile"
+inputs = { entry_path = "branch-return-head.star", source = { "$file" = "fixtures/branch-return-head.star" } }
+
+[[program]]
+id = "record-head"
+text = "compile"
+inputs = { entry_path = "record-head.star", source = { "$file" = "fixtures/record-head.star" } }
+
+[[program]]
+id = "grouped-field-head"
+text = "compile"
+inputs = { entry_path = "grouped-field-head.star", source = { "$file" = "fixtures/grouped-field-head.star" } }
+
+[[program]]
+id = "grouped-absent-field-head"
+text = "compile"
+inputs = { entry_path = "grouped-absent-field-head.star", source = { "$file" = "fixtures/grouped-absent-field-head.star" } }
+
+[[program]]
+id = "grouped-name-wrong-arity"
+text = "compile"
+inputs = { entry_path = "grouped-name-wrong-arity.star", source = { "$file" = "fixtures/grouped-name-wrong-arity.star" } }
+
+[[program]]
+id = "grouped-name-artifact"
+text = "compile"
+inputs = { entry_path = "grouped-name-artifact.star", source = { "$file" = "fixtures/grouped-name-artifact.star" } }
+
+[[program]]
+id = "match-partial-ground-head"
+text = "compile"
+inputs = { entry_path = "match-partial-ground-head.star", source = { "$file" = "fixtures/match-partial-ground-head.star" } }
+
+[[program]]
+id = "match-redundant-ground-head"
+text = "compile"
+inputs = { entry_path = "match-redundant-ground-head.star", source = { "$file" = "fixtures/match-redundant-ground-head.star" } }
+
+[[program]]
+id = "match-partial-width-head"
+text = "compile"
+inputs = { entry_path = "match-partial-width-head.star", source = { "$file" = "fixtures/match-partial-width-head.star" } }
+
+[[program]]
+id = "ordinary-bool-match-complete"
+text = "compile"
+inputs = { entry_path = "ordinary-bool-match-complete.star", source = { "$file" = "fixtures/ordinary-bool-match-complete.star" } }
+
+[[program]]
+id = "ordinary-bool-match-incomplete"
+text = "compile"
+inputs = { entry_path = "ordinary-bool-match-incomplete.star", source = { "$file" = "fixtures/ordinary-bool-match-incomplete.star" } }
+
+[[program]]
+id = "ordinary-bool-match-intrinsic-before-coverage"
+text = "compile"
+inputs = { entry_path = "ordinary-bool-match-intrinsic-before-coverage.star", source = { "$file" = "fixtures/ordinary-bool-match-intrinsic-before-coverage.star" } }
+
+[[program]]
+id = "ordinary-bool-match-redundant"
+text = "compile"
+inputs = { entry_path = "ordinary-bool-match-redundant.star", source = { "$file" = "fixtures/ordinary-bool-match-redundant.star" } }
+
+[[program]]
+id = "old-callee-width-order"
+text = "compile"
+inputs = { entry_path = "old-callee-width-order.star", source = { "$file" = "fixtures/old-callee-width-order.star" } }
+
+[[projection]]
+name = "boolean-match-head-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-boolean-match-head-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "boolean-match-head-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-boolean-match-head-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "boolean-match-head-diagnostics", required = false }]
+
+[[check]]
+name = "boolean-match-head-checkers-agree"
+projection = "boolean-match-head-diagnostics"
+subjects = ["krs-boolean-match-head-checker", "pinned-native-boolean-match-head-checker"]
+required = true

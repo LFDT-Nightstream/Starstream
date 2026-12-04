@@ -1,0 +1,28 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "unit-argument"
+file = "cases/identity.star"
+
+[[program]]
+id = "public-unit-argument"
+file = "cases/public-identity.star"
+
+[[program]]
+id = "unit-argument-wrong-result"
+file = "cases/wrong-result.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "checked-unit-argument"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-unit-argument"]

@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" } }
+
+[[program]]
+id = "inputs/token_mint.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint.star" } }
+
+[[program]]
+id = "inputs/token_mint_burn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" } }
+
+[[projection]]
+name = "token-atomic-expression-locations"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "completion-target-native-token-bodies"
+command = ["bun", "../observe.ts", "--native", "--token-bodies"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "token-atomic-expression-locations", required = false }]
+
+[[implementation]]
+name = "krs-located-token-bodies"
+command = ["bun", "../observe.ts", "--token-bodies"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "token-atomic-expression-locations", required = false }]
+
+[[check]]
+name = "token-atomic-expression-locations-agree"
+projection = "token-atomic-expression-locations"
+subjects = ["completion-target-native-token-bodies", "krs-located-token-bodies"]
+required = true

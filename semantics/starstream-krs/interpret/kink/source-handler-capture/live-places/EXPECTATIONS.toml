@@ -1,0 +1,68 @@
+[[pattern]]
+id = "read-current-enclosing-value"
+programs = ["generated/read-after-subject-mutation.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("read-after-subject-mutation.star", 0)),
+    # declaredAbiEvent("read-after-subject-mutation.star", "Effects", "Log"), ListItem(2)))
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("read-after-subject-mutation.star", 0)),
+    # declaredAbiEvent("read-after-subject-mutation.star", "Effects", "Log"), ListItem(2)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "assignment-survives-effect-resume"
+programs = ["generated/assignment-unknown-name.toml", "generated/capture-public-read-warning.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 3, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "nested-handler-forwards-the-enclosing-place"
+programs = ["generated/nested-captures.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 7, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "handler-local-shadow-does-not-change-outer-binding"
+programs = ["generated/local-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("local-shadow.star", 0)),
+    # declaredAbiEvent("local-shadow.star", "Effects", "Log"), ListItem(9)))
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("local-shadow.star", 0)),
+    # declaredAbiEvent("local-shadow.star", "Effects", "Log"), ListItem(2)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "repeated-handler-updates-one-place-and-cleans-on-return"
+programs = ["generated/return_early.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 2, .Map) </guestOutcome>
+'''
+
+[[pattern]]
+id = "trapped-handler-releases-live-place"
+programs = ["generated/trap_in_handler.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+'''

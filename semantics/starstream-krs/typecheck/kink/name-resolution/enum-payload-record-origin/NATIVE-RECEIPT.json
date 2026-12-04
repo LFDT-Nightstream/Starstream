@@ -1,0 +1,499 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "enum-named-alternate-with-default.star",
+      "sourceSha256": "40df1f610b417985e9a7a0d3fef6b5cec327ae035ce5ceff97b77a38a7743302",
+      "native": []
+    },
+    {
+      "source": "enum-named-alternate.star",
+      "sourceSha256": "d83907a5608dea61a45d331f0595c23ebdd5d61c9670a3ebe59af93f23cd46d5",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "enum-named-alternate.star"
+        }
+      ]
+    },
+    {
+      "source": "enum-named-matches.star",
+      "sourceSha256": "944592c15d9049f758dd651fb92b75c881564d9eb3f11b2bc47b094d2afe8734",
+      "native": []
+    },
+    {
+      "source": "enum-named-mixed.star",
+      "sourceSha256": "8a919cfab7b0a8000c261e981743561f2a3b5f5b95f283db37e60c022943285f",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "enum-named-mixed.star"
+        }
+      ]
+    },
+    {
+      "source": "enum-positional-alternate-with-default.star",
+      "sourceSha256": "4beb1bb90c79e5a8ff62e86d4baab7e7b6a05d619ef25aca39fd4cf22462da02",
+      "native": []
+    },
+    {
+      "source": "enum-positional-alternate.star",
+      "sourceSha256": "0d1b349c1cac8f0f0070ddd9eea17902ff4794a4bfb34769db1b4f8866cb8e52",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "enum-positional-alternate.star"
+        }
+      ]
+    },
+    {
+      "source": "enum-positional-matches.star",
+      "sourceSha256": "2ed9a9f6718ef8a024b3b4383901b0645aa144db1a66435ca8930a1560f3bb12",
+      "native": []
+    },
+    {
+      "source": "enum-positional-mixed.star",
+      "sourceSha256": "70b28e23ea37f0d4742c1c0768ac439dca4370084d6a08f21528b9f3d17024ea",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "enum-positional-mixed.star"
+        }
+      ]
+    },
+    {
+      "source": "canonical-after-default.star",
+      "sourceSha256": "a217418e06a2cd002988c7cb218fca712b0a72ede81980b93736640f79d74292",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "canonical-after-default.star"
+        }
+      ]
+    },
+    {
+      "source": "correlation-complete.star",
+      "sourceSha256": "cfacf55ef504a1346749bdc0db2ed93c3851364895760c1d0f277101a3ae442e",
+      "native": []
+    },
+    {
+      "source": "correlation-duplicate.star",
+      "sourceSha256": "168845e149b262e95a328dcc368343282e71fb2e8fdc76f5d42d7fcf02cd344b",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "correlation-duplicate.star"
+        }
+      ]
+    },
+    {
+      "source": "correlation-partial.star",
+      "sourceSha256": "bb2384d6e2d7589cd7565f1f4c5aef83b64112250e2fc2bb94023a3708ed5a6d",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "correlation-partial.star"
+        }
+      ]
+    },
+    {
+      "source": "foreign-after-default.star",
+      "sourceSha256": "a7f8f9198b5c03ac8f8dcb6cbf1405c30121baac421248a2f123872e260e2a5d",
+      "native": []
+    },
+    {
+      "source": "named-alternate.star",
+      "sourceSha256": "bbd41541b36cb9bcc3622f3155833bb53b5571616a15ba95c31829a4aeaf1cb4",
+      "native": []
+    },
+    {
+      "source": "named-canonical.star",
+      "sourceSha256": "5c3ef041e2a8984c52ffcffaa69cd5d1ce4a4b2a674166066566740a6a51de16",
+      "native": []
+    },
+    {
+      "source": "named-field-before-literal.star",
+      "sourceSha256": "2d39d3bd3952276f2c357bfdc5f9ff2f98c82def1d2406dccfdb42d027fdf52d",
+      "native": [
+        {
+          "code": "E0018",
+          "kind": "error",
+          "module": "named-field-before-literal.star"
+        }
+      ]
+    },
+    {
+      "source": "named-literal-before-field.star",
+      "sourceSha256": "4ad5cb5018e36d98adb8dfbc1b38aed631dc5679cb7b0754153ec9fb4b4eca8c",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "named-literal-before-field.star"
+        }
+      ]
+    },
+    {
+      "source": "named-shape-before-field.star",
+      "sourceSha256": "4de56acfd5421c8648a19b4729e05e7df3af85657835abf9843a90629fff4b04",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "named-shape-before-field.star"
+        }
+      ]
+    },
+    {
+      "source": "named-subject-inner.star",
+      "sourceSha256": "1f50cc88066e19dc26fae9ef232aa2fa29467e5b4b67f6eb2db177b54d5c6ee4",
+      "native": []
+    },
+    {
+      "source": "named-written-owner-other.star",
+      "sourceSha256": "e76131909b4675b1bd2d55c6a6829e25747a760322ce9ad69b6c48338a1aa3c2",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "named-written-owner-other.star"
+        }
+      ]
+    },
+    {
+      "source": "positional-alternate.star",
+      "sourceSha256": "1c6f1ad3359499478af4c9fb8b4cca41225da7c84683a20ebeadd4d364b5bcc6",
+      "native": []
+    },
+    {
+      "source": "positional-canonical.star",
+      "sourceSha256": "45750e71990062eae8208671cdeff99a416905f1017eb82daa186f5ecb29c589",
+      "native": []
+    },
+    {
+      "source": "positional-field-before-literal.star",
+      "sourceSha256": "1462317ff09ef3c8a5f0adc649ad7e7b0dd7f1e14d63cdd2444c0e219cc0a470",
+      "native": [
+        {
+          "code": "E0018",
+          "kind": "error",
+          "module": "positional-field-before-literal.star"
+        }
+      ]
+    },
+    {
+      "source": "positional-literal-before-field.star",
+      "sourceSha256": "d034cf2206b875cab1d884d349dc3ab32aeade665cd0b81239204d0a15d0efb3",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "positional-literal-before-field.star"
+        }
+      ]
+    },
+    {
+      "source": "positional-shape-before-field.star",
+      "sourceSha256": "05da144e106054de118413da362563dc81565a05ef0c9ebc386b417290bd5660",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "positional-shape-before-field.star"
+        }
+      ]
+    },
+    {
+      "source": "subject-inner.star",
+      "sourceSha256": "9375aceb21deb63056142a9960087171bf5c202bd181695af286d1bdca2335d9",
+      "native": []
+    },
+    {
+      "source": "written-owner-other.star",
+      "sourceSha256": "a2ce1d933c5e8023929d733e23851c94572d71f272bd672b3a959a0e5d740104",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "written-owner-other.star"
+        }
+      ]
+    },
+    {
+      "source": "named-unit-complete.star",
+      "sourceSha256": "a95653d1a1da393ce61e477f509476d7cc3d89dcf401eaca46ea458256f26e8a",
+      "native": []
+    },
+    {
+      "source": "named-unit-missing.star",
+      "sourceSha256": "cb35dd950b44b20274e26c885e3bd2f2a01310bd80fec139ee20cd347f34eb4c",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "named-unit-missing.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-enum-complete.star",
+      "sourceSha256": "420b432e059b56c0ece5466ee6f246fd32003af3872c7fcec6617022b88ea6ed",
+      "native": []
+    },
+    {
+      "source": "nested-enum-diagonal.star",
+      "sourceSha256": "0db7bb1a8759fcbe51089b242b6fc0e4cbbfd8bb7228e5ae03ce6c27cc6d1676",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "nested-enum-diagonal.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-enum-redundant.star",
+      "sourceSha256": "b57cbf8d30ff9f5bc6d1b61ad880b02b5b6137814ffb4bea1d3b73521c5121eb",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "nested-enum-redundant.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-enum-wrong-type.star",
+      "sourceSha256": "09788d1d36162b77ef47304f41ac74f519264791a060cac462a8a79456f66834",
+      "native": [
+        {
+          "code": "E0025",
+          "kind": "error",
+          "module": "nested-enum-wrong-type.star"
+        }
+      ]
+    },
+    {
+      "source": "positional-unit-complete.star",
+      "sourceSha256": "4df6facf04a75048d9fe9c7bc4fb23969ce6b9a81dccf669bde723b0958459cd",
+      "native": []
+    },
+    {
+      "source": "positional-unit-missing.star",
+      "sourceSha256": "133e1b97b2486470c8b111269b5edd980d0115e51372d065ab5f2f3b42ce996e",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "positional-unit-missing.star"
+        }
+      ]
+    },
+    {
+      "source": "positional-unit-redundant.star",
+      "sourceSha256": "c15fbccf886ef4405ecf8d9e2835e2be25cab12fa7028e0388d209acc7598b27",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "positional-unit-redundant.star"
+        }
+      ]
+    },
+    {
+      "source": "positional-unit-wrong-type.star",
+      "sourceSha256": "4319b416448f579245279ec94d91dc0c2bd4ee8bef5b1d15f5fd880950150194",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "positional-unit-wrong-type.star"
+        }
+      ]
+    },
+    {
+      "source": "tuple-sibling-complete.star",
+      "sourceSha256": "3c6348047c8b6210493bab9f73a5eb2ad6d3a370e1b20646695e3f3de93553c6",
+      "native": []
+    },
+    {
+      "source": "tuple-sibling-diagonal.star",
+      "sourceSha256": "b7b5899cc50bc0688a1adca08cd61330cc1f9e8456e332061f8319986c560c00",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "tuple-sibling-diagonal.star"
+        }
+      ]
+    },
+    {
+      "source": "tuple-sibling-redundant.star",
+      "sourceSha256": "5f3320784a162de29a1795c8e294a4430c821f7352cee6822897d97c87635224",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "tuple-sibling-redundant.star"
+        }
+      ]
+    },
+    {
+      "source": "tuple-sibling-wrong-arity.star",
+      "sourceSha256": "0e3cad13775ae4dab18d2707303b995cea6a9152713eb1941050735929f8bbd2",
+      "native": [
+        {
+          "code": "E0056",
+          "kind": "error",
+          "module": "tuple-sibling-wrong-arity.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-owner-actual.star",
+      "sourceSha256": "f2149c59732999cecc67d297577d793c70368a85a82d85db67ed8c63ae319d96",
+      "native": []
+    },
+    {
+      "source": "nested-owner-written.star",
+      "sourceSha256": "fc22f542b6ed08de6b099aa6bfa42bb840c3720e0f092d4bea40e380c60b3fc8",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "nested-owner-written.star"
+        }
+      ]
+    },
+    {
+      "source": "tuple-depth-two-complete.star",
+      "sourceSha256": "1a12756216a43701ee428d777aabf08ffbb47e1d8490405bdb6e79c779e71917",
+      "native": []
+    },
+    {
+      "source": "tuple-depth-two-diagonal.star",
+      "sourceSha256": "8c933e575d0e7a53835eadc55fdef5a33bb83a20c2f2dad29aa49f2719e2bb2f",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "tuple-depth-two-diagonal.star"
+        }
+      ]
+    },
+    {
+      "source": "named-reordered-complete.star",
+      "sourceSha256": "e2111943c41a20db087a43e21ad42845cfc5e5fd6a0c77b95c7a458ef39426b8",
+      "native": []
+    },
+    {
+      "source": "named-reordered-diagonal.star",
+      "sourceSha256": "8fe49a88a46016030de5baa9784732849dacf9175af838428ac2431b684999c6",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "named-reordered-diagonal.star"
+        }
+      ]
+    },
+    {
+      "source": "named-reordered-redundant.star",
+      "sourceSha256": "c469401d7bdbcc36465625dda711c69425e6df24a417943f6c0d11889c1e9ed4",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "named-reordered-redundant.star"
+        }
+      ]
+    },
+    {
+      "source": "option-complete.star",
+      "sourceSha256": "6fdcc802748009f87a3a47987b1e39f5938d415b73f4690c33b2ccbae6d9149d",
+      "native": []
+    },
+    {
+      "source": "option-diagonal.star",
+      "sourceSha256": "d696608e90bd361c1c9786d33eb1392d69f93d17a3e67a9374fb0597074db7fd",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "option-diagonal.star"
+        }
+      ]
+    },
+    {
+      "source": "result-complete.star",
+      "sourceSha256": "c605542393ec7533002334e80ad3f3592b42c6b7dfd397395535f41277362805",
+      "native": []
+    },
+    {
+      "source": "result-diagonal.star",
+      "sourceSha256": "e9c934081bc5e3bee4890aadae18d22755898c3a8cefce6ff3e4f4c50a9d815f",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "result-diagonal.star"
+        }
+      ]
+    },
+    {
+      "source": "direct-integer.star",
+      "sourceSha256": "2dd448ca8d9e7ce3866a613f98d8d838a2c5bdca593677e3ddde70bff0ab3a64",
+      "native": []
+    },
+    {
+      "source": "projected-integer.star",
+      "sourceSha256": "768a2a746915f88d0df187196d0ae95f6547deb56976abdf504c7aa8194ea486",
+      "native": []
+    },
+    {
+      "source": "enum-record-child-layouts.star",
+      "sourceSha256": "567c473d1a54baf1ea584979572b4468044ffdfcfd91e5fefd4056fdc2a079b8",
+      "native": []
+    },
+    {
+      "source": "custom-tag-under-enum-prelude.star",
+      "sourceSha256": "f9dfa96f2c98280cc2621a58794a1d6dcdd874f3214970d522a574a29e1b53f7",
+      "native": []
+    },
+    {
+      "source": "nested-option-tag-complete.star",
+      "sourceSha256": "cffc466525b31a588c088befde3f5f58ebe2c06c77aa1725122425872d15fee6",
+      "native": []
+    },
+    {
+      "source": "nested-option-tag-incomplete.star",
+      "sourceSha256": "200146db5476a2c8f3dfd9f97dc4d37376b4ae4e30b8bd4c5911512ffea056ba",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "nested-option-tag-incomplete.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-option-tag-redundant.star",
+      "sourceSha256": "28974e60374e3ff1cb087003cca42e519ee411b3e094cc1f90aaa47d916e2419",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "nested-option-tag-redundant.star"
+        }
+      ]
+    }
+  ]
+}

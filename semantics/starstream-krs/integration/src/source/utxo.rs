@@ -1,6 +1,6 @@
 //! Elaborate storage, public capabilities and UTXO continuations from source.
 
-use super::abi::{AbiCapabilities, ElaborateImplementation, ImplementedAbis};
+use super::abi::{AbiCapabilities, ElaborateImplementation, ImplementedAbiNames};
 use super::elaborate::{
     Binding, BindingName, BindingPlace, BoundName, CheckStorageDisclosure, CodeResult, Collect, ElaborateBody,
     EmitStorageWrite, LowerValue, Mode, OperandResult, Plan, PlanValue, PublicExpression,
@@ -13,8 +13,8 @@ use crate::image::{
     Integer, Storage, StorageFields as FieldLayout, ValueType,
 };
 use k::builtin::{Int, Map, Set, map, set, string};
-use starstream_syntax::SourceIdentifier;
-use starstream_syntax::abi::{AbiSignatures, YieldAbiList, YieldAbis};
+use starstream_syntax::{BracedBlock, BracedBlockSyntax, SourceIdentifier};
+use starstream_syntax::abi::{AbiSignatures, Implementation, YieldAbiList, YieldAbis};
 use starstream_syntax::utxo::{
     Member, StorageFields, UtxoFields, UtxoMember, UtxoMemberList, UtxoMembers,
 };
@@ -100,7 +100,7 @@ pub fn ElaborateResource(
     abis: k::Term<Map<string::String, AbiSignatures>>,
 ) -> k::Term<CheckedResource> {
     BuildResource(ElaborateMembers(members,
-        Methods::Scope(PublicMethods(members, Capability::End()), abis, ImplementedAbis(members, set::empty())),
+        Methods::Scope(PublicMethods(members, Capability::End()), abis, ImplementedAbiNames(members)),
         Draft::Collecting(Fields::Valid(Storage::End(), map::empty()), Functions::Valid(Entries::End(), Entries::End()), 1)))
 }
 
@@ -263,10 +263,13 @@ k::equations! {
 
 k::equations! {
     for ElaborateMember;
-    constructor: (Member::Constructor(_, name, body), bindings, methods, next_point) =>
+    constructor: (Member::Constructor(_, Implementation::UnitBody(name, body)), bindings, methods, next_point) =>
         ConstructorEntry(name, ElaborateConstructor(body, bindings, methods, next_point));
-    constructor_with_parameters: (Member::ConstructorWithParameters(_, name, parameters, body), bindings, methods, next_point) =>
-        ConstructorEntry(name, BindConstructor(parameters, body, bindings, map::empty(), 0, methods, next_point));
+    empty_constructor: (Member::Constructor(_, Implementation::EmptyBody(name)), _, _, _) =>
+        ConstructorEntry(name, ResolvedCode::Code(Instruction::Retire()));
+    #[k::equation(owise)]
+    unsupported_constructor: (Member::Constructor(_, _), _, _, _) =>
+        Functions::Invalid("unsupported-constructor-signature");
     #[k::requires(map::in_keys(IdentifierText(name), abis))]
     abi_method: (Member::AbiImpl(name, methods), bindings, Methods::Scope(_, abis, _), _) =>
         ElaborateImplementation(map::get(abis, IdentifierText(name)), methods, bindings);
@@ -277,6 +280,24 @@ k::equations! {
         MethodEntry(name, ElaborateMethod(BracedContents(body), AggregateType::Unit(), bindings));
     value_method: (Member::Method(name, ty, body), bindings, _, _) =>
         MethodEntry(name, ElaborateMethod(BracedContents(body), Annotated(ty), bindings));
+}
+
+#[k::equation]
+fn legacy_constructor_with_parameters(
+    name: SourceIdentifier, parameters: Parameters, body: Body, bindings: Map, methods: MethodEnvironment, next_point: Int,
+    k::term![ElaborateMember(Member::Constructor(_, Implementation::UnitBodyWithParameters(name, parameters, body)),
+        bindings, methods, next_point)]: k::Term<ResourceEntries>,
+) -> k::Term<ResourceEntries> {
+    ConstructorEntry(name, BindConstructor(parameters, BracedBlockSyntax::Block(body), bindings, map::empty(), 0, methods, next_point))
+}
+
+#[k::equation]
+fn legacy_empty_constructor_with_parameters(
+    name: SourceIdentifier, parameters: Parameters, bindings: Map, methods: MethodEnvironment, next_point: Int,
+    k::term![ElaborateMember(Member::Constructor(_, Implementation::EmptyBodyWithParameters(name, parameters)),
+        bindings, methods, next_point)]: k::Term<ResourceEntries>,
+) -> k::Term<ResourceEntries> {
+    ConstructorEntry(name, BindConstructor(parameters, BracedBlockSyntax::EmptyBlock(), bindings, map::empty(), 0, methods, next_point))
 }
 
 k::equations! {
@@ -310,7 +331,7 @@ k::equations! {
 #[k::function(partial, internal)]
 pub fn BindConstructor(
     parameters: k::Term<Parameters>,
-    body: k::Term<Body>,
+    body: k::Term<BracedBlock>,
     bindings: k::Term<Map<BindingName, Binding>>,
     declared: k::Term<Map<string::String, Int>>,
     slot: k::Term<Int>,
@@ -331,10 +352,26 @@ k::equations! {
             map::update(declared, IdentifierText(name), slot), slot + 1, methods, next_point);
     #[k::requires(!map::in_keys(IdentifierText(name), declared))]
     last_parameter: (FormalParameters::Last(name, ty), body, bindings, declared, slot, methods, next_point) =>
-        ElaborateConstructor(body, map::update(bindings, IdentifierText(name), ConstructorArgument(slot, Annotated(ty))),
+        ElaborateBracedConstructor(body, map::update(bindings, IdentifierText(name), ConstructorArgument(slot, Annotated(ty))),
             methods, next_point);
+    trailing_parameter: (FormalParameters::TrailingParameter(name, ty), body, bindings, declared, slot, methods, next_point) =>
+        BindConstructor(FormalParameters::Last(name, ty), body, bindings, declared, slot, methods, next_point);
     #[k::equation(owise)]
     reused_parameter: (_, _, _, _, _, _, _) => ResolvedCode::Error("duplicate-parameter");
+}
+
+#[k::function(partial)]
+fn ElaborateBracedConstructor(
+    body: k::Term<BracedBlock>, bindings: k::Term<Map<BindingName, Binding>>,
+    methods: k::Term<MethodEnvironment>, point: k::Term<Int>,
+) -> k::Term<CodeResult>;
+
+k::equations! {
+    for ElaborateBracedConstructor;
+    braced_constructor_body: (BracedBlockSyntax::Block(body), bindings, methods, point) =>
+        ElaborateConstructor(body, bindings, methods, point);
+    empty_constructor_body: (BracedBlockSyntax::EmptyBlock(), _, _, _) =>
+        ResolvedCode::Code(Instruction::Retire());
 }
 
 #[k::function(total, internal)]
@@ -345,8 +382,8 @@ pub fn YieldCount(body: k::Term<Body>) -> k::Term<Int>;
 
 k::equations! {
     for MemberYields;
-    constructor_yields: (Member::Constructor(_, _, body)) => YieldCount(body);
-    constructor_with_parameters_yields: (Member::ConstructorWithParameters(_, _, _, body)) => YieldCount(body);
+    constructor_yields: (Member::Constructor(_, Implementation::UnitBody(_, body))) => YieldCount(body);
+    constructor_with_parameters_yields: (Member::Constructor(_, Implementation::UnitBodyWithParameters(_, _, body))) => YieldCount(body);
     #[k::equation(owise)]
     method_yields: (_) => 0;
 }
@@ -404,14 +441,14 @@ k::equations! {
     #[k::requires(!map::in_keys(IdentifierText(name), bindings))]
     unknown_last_store: (Block::AssignLast(name, _), bindings, _, _) => ResolvedCode::Error("unbound-name");
     yield_then: (Block::BareYieldThen(next), bindings, methods, point) =>
-        BeforeYield(point, PublicCapabilities(methods), ElaborateConstructor(next, bindings, methods, point + 1));
+        BeforeYield(point, LegacyPublicCapabilities(methods), ElaborateConstructor(next, bindings, methods, point + 1));
     yield_last: (Block::BareYield(), _, methods, point) =>
-        ResolvedCode::Code(Instruction::Suspend(point, PublicCapabilities(methods), Instruction::Retire()));
+        ResolvedCode::Code(Instruction::Suspend(point, LegacyPublicCapabilities(methods), Instruction::Retire()));
     explicit_yield_then: (Block::AbiYieldThen(abis, next), bindings, methods, point) =>
-        BeforeExplicitYield(abis, methods, PublicCapabilities(methods),
+        BeforeExplicitYield(abis, methods, LegacyPublicCapabilities(methods),
             point, ElaborateConstructor(next, bindings, methods, point + 1));
     explicit_last_yield: (Block::AbiYield(abis), _, methods, point) =>
-        BeforeExplicitYield(abis, methods, PublicCapabilities(methods),
+        BeforeExplicitYield(abis, methods, LegacyPublicCapabilities(methods),
             point, ResolvedCode::Code(Instruction::Retire()));
     retire: (Block::ReturnUnit(), _, _, _) => ResolvedCode::Code(Instruction::Retire());
     #[k::equation(owise)]
@@ -443,10 +480,10 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn PublicCapabilities(methods: k::Term<MethodEnvironment>) -> k::Term<Capabilities>;
+pub fn LegacyPublicCapabilities(methods: k::Term<MethodEnvironment>) -> k::Term<Capabilities>;
 
 k::equations! {
-    for PublicCapabilities;
+    for LegacyPublicCapabilities;
     public_only: (Methods::Scope(public, _, _)) => public;
 }
 

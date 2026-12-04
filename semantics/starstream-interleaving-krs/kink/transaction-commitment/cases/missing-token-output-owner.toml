@@ -1,0 +1,6 @@
+[inputs]
+PGM = { Encode = { statement = { Statement = { entry = { Entry = { script = [1, 2, 3, 4, 5, 6, 7, 8], arguments = [0, 0, 0, 0] } }, inputs = [], input_tokens = [], outputs = [], output_tokens = [{ Output = { token = 0, owner = 1, storage = [1, 0, 0, 0] } }], signers = [] } }, roots = { "$map" = [[2, { "$list" = [1, 2, 3, 4] }], [4, { "$list" = [5, 6, 7, 8] }]] } } }
+
+[provenance]
+found_by = "Pinned transaction::check_token_records"
+reason = "An output token has a root and consecutive index but no surviving UTXO owner."

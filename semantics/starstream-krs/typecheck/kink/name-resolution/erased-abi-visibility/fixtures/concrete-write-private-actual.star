@@ -1,0 +1,39 @@
+abi Configure {
+    fn write(value: i64);
+}
+
+abi Observe {
+    fn read() -> i64;
+}
+
+utxo Counter {
+    storage {
+        let mut value: i64;
+    }
+
+    main fn new(pub initial: i64) {
+        value = initial;
+        yield(Configure, Observe);
+    }
+
+    impl Configure {
+        fn write(pub input: i64) {
+            value = input;
+        }
+    }
+
+    impl Observe {
+        fn read() -> i64 {
+            value
+        }
+    }
+
+    pub fn inspect() -> i64 {
+        value
+    }
+}
+
+script fn caller(input: i64) {
+    let handle = Counter::new(input);
+    handle.write(input);
+}

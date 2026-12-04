@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[observe.log]]
+name = "scalar-event-values"
+cell = "guest.trace.application_events"
+element = "ApplicationEventValues"
+at = []
+
+[[projection]]
+name = "borrow-owner-events"
+kind = "trace"
+channels = ["scalar-event-values"]
+domain = { exclude = ["cases/retired.toml"] }
+
+[[projection]]
+name = "borrow-owner-completion"
+kind = "end"
+compare = ["outcome", "reason"]
+domain = { exclude = ["cases/retired.toml"] }
+
+[[projection]]
+name = "post-retirement-outcome-difference"
+kind = "end"
+compare = ["outcome"]
+domain = ["cases/retired.toml"]
+
+[[projection]]
+name = "native-post-retirement-read"
+kind = "end"
+relation = "snapshot"
+domain = ["cases/retired.toml"]
+
+[[implementation]]
+name = "pinned-native-nested-borrow"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings"]
+views = [
+  { projection = "borrow-owner-events", required = true },
+  { projection = "borrow-owner-completion", required = true },
+  { projection = "post-retirement-outcome-difference", required = false },
+  { projection = "native-post-retirement-read", required = true },
+]

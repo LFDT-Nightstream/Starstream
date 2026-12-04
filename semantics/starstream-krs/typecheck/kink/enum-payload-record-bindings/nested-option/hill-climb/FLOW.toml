@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "positional-let-else"
+file = "fixtures/positional-let-else.star"
+
+[[program]]
+id = "named-let-else"
+file = "fixtures/named-let-else.star"
+
+[[program]]
+id = "positional-plain-refutable"
+file = "fixtures/positional-plain-refutable.star"
+
+[[program]]
+id = "named-plain-refutable"
+file = "fixtures/named-plain-refutable.star"
+
+[[program]]
+id = "plain-single-nested-variant"
+file = "fixtures/plain-single-nested-variant.star"
+
+[[program]]
+id = "refutability-before-tail-error"
+file = "fixtures/refutability-before-tail-error.star"
+
+[[program]]
+id = "fallback-before-payload-error"
+file = "fixtures/fallback-before-payload-error.star"
+
+[[program]]
+id = "bad-payload-before-refutability"
+file = "fixtures/bad-payload-before-refutability.star"
+
+[[program]]
+id = "bad-payload-before-missing-field"
+file = "fixtures/bad-payload-before-missing-field.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "nested-projected-binding-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["nested-projected-binding-outcome"]

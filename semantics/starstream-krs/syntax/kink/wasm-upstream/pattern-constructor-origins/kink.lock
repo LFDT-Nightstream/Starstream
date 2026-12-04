@@ -1,0 +1,1094 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/add.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"1d0858625f0d19ea9c6c90143d870a04625ab25484472094a976fc8b7021c6c3\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f620f2a7d2a380b7dd55fe8a5fc5aed90f179a8adf1bd22cf07391d5a6e5930"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/blockheight.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e700bf38dc2d75a85ccda48a864fc9a893fd04cf70cc91807fb5c409fbe251d2\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b0de9d1bfc7469dd8a606d302dc80f252b2b86d229299740d75ef9b35691ce8"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/effect_early_return.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"077882ecfe0b9706fc35a6b203c2f33cc62789875d36f598b48e0325ec2eca14\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f7866b4f21496bf9416c418766d88c08e7dc03069f58f8ba5609a437acf732f1"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/effect_outer_handler.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/effect_raise.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"380b851d3e50061815d5322501f6c193d9a8bb2b4edcefdbe97d9bcbfa27f55a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "17a317c58fd6a6a29fbc9629eab38d1fb8f6c9d8f638048087f1f98f691691e1"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/effect_raise_params.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"2b17dd31dfc4f35fc358f1a4d8e32c236534642976614add88dc88953e47edc6\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f961ed7fec65d0adb146b29ce1f7d03f1756bec116e5f754124f55efef46a3e2"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/effect_recursion.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"48a3929ec99d2e07c38dc243d787cfaf51660b3be4597c3f89e3ef4916e9aa1e\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6ff4d0a05ae08eeb1338e1718367dd2b3f29f682cae3e8aeb5561dd16f2f491"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/empty.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08188a3065a92a58c1e11ff44ede099c3129f604b6c6e9d9729d07fd526eee01"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/enum.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"f9c677d89807d8ce40ab8d062f1ca29e2398b0db2b9c647715f82dc09bc3dd02\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee97b0fc6f7fac33ac52cb4bd1443547c38e5ef6280d4459ef55708391a7ddff"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/enum_simple.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0cbcbc0130af25384374bd3d6413b103744af8d741a7ef7d6fcec8a4e9536d0a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d3bbda3b925fc1da8f868752b9283d0c70f53e8702f4a824ea00f2855fea5a29"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/error.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"9a4f2072f5471fce57c5b9635b4954c0bedb23d6bbd88a05b6780fdb891675c5\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "80d09408ed56597e210347b118cf5550b32ef9561b8246ebd920486809664b71"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/events.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"51b3d9354131a80e23df965677760a82f93443d458f5a419c45d21fc10cfe63c\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e6815f674442b38828f7bbd1c99b6a74ff47cdeaa87bc64359411ea2f1259e5"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/if_abi.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ad34b5973d418f2bb75ee07cc123c8e9f12ea372ef3e5039ca9305f356290fde\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "df493438dc167e2587677f54cbd97e4cbe52469d3cfc5295b584a5dadb45ba12"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/if_elseif_else.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0c15f43aa31c28d73dadef054909ac438f46a7ebcf74ce1234671e4f09842b57\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe4929cb2b699f6dd01b69270cf65270f3a53f64f1722a932b9ba176f54c17fd"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/if_expression.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"7b3dd3cc4f96869867c3cac0369d777c9882f30725fb6fefe5dcffe2c1053bd2\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "646cbcc1323688bea3a1e4c1f7dd10af0725d3667951ca3f0222fe407810f3cc"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/import_public_key.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"3e4153ade03a4665ceac6fa1558b7638824db7e61398e71e4faca283fc8f3d4c\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "75f159d66dde57dbaa25e28683138c66f976ab0696eee7c780660ccc3c8fac07"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/integer_radix.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"b9c9170b8ef6f415ce04fd21c7c334ffb4678c9763d0b85f6c93d597db0ad9af\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "863454862edbbe17256832d6407ddf79e084f6bdcf8ac51e323fe49a75a0f730"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/let_else.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1\",\"patterns\":[{\"owner\":{\"spelling\":\"unwrap_or_zero\",\"range\":[10,24]},\"role\":\"let-binding\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Option\",\"range\":[62,68]},{\"spelling\":\"Some\",\"range\":[70,74]}]}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f5c223c6ad43c85cd11f53cad35e149665fc6fd724cdc5f6a113e1acc0de101"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/match_expression.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"1437992f825d79b5a1c793e117ddfa2eeee597028a0eb5b794610b062e92944b\",\"patterns\":[{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[184,187]},{\"spelling\":\"Thing\",\"range\":[189,194]}]},{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Thing\",\"range\":[195,200]},{\"spelling\":\"Wow\",\"range\":[202,205]}]},{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[254,257]},{\"spelling\":\"Bar\",\"range\":[259,262]}]},{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[304,307]},{\"spelling\":\"Baz\",\"range\":[309,312]}]},{\"owner\":{\"spelling\":\"match_with_wildcard\",\"range\":[398,417]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[461,464]},{\"spelling\":\"Bar\",\"range\":[466,469]}]},{\"owner\":{\"spelling\":\"match_point\",\"range\":[751,762]},\"role\":\"match-arm\",\"form\":\"record-constructor\",\"parts\":[{\"spelling\":\"Message\",\"range\":[810,817]},{\"spelling\":\"Point\",\"range\":[819,824]}]}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f00300dcee1afed9aa926434f07ee64e7f26c7967f1f95f59700afb1615b6c11"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/multiple_functions.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"3900cf2c1cc9971efdef8e80097860d7cfe81fc4deb2961ddde64eabecb612f1\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b09671b737c0d65bc42a20075226ba1ce108d7300c9b4f6162f8864b732eb4ca"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/option_result.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21\",\"patterns\":[{\"owner\":{\"spelling\":\"unwrap_option\",\"range\":[111,124]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Option\",\"range\":[176,182]},{\"spelling\":\"Some\",\"range\":[184,188]}]},{\"owner\":{\"spelling\":\"unwrap_option\",\"range\":[111,124]},\"role\":\"match-arm\",\"form\":\"qualified-name\",\"parts\":[{\"spelling\":\"Option\",\"range\":[230,236]},{\"spelling\":\"None\",\"range\":[238,242]}]},{\"owner\":{\"spelling\":\"unwrap_result\",\"range\":[406,419]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Result\",\"range\":[477,483]},{\"spelling\":\"Ok\",\"range\":[485,487]}]},{\"owner\":{\"spelling\":\"unwrap_result\",\"range\":[406,419]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Result\",\"range\":[529,535]},{\"spelling\":\"Err\",\"range\":[537,540]}]}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "977bf8746454efcea2530e345914ffbdfc3374ce85641cc4932b5fe754cfd8e8"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/require_hash_preimage.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/score.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/struct_definition.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"b47efa3335e47563d5e931935c197fcae3f3283d1628045a1214aefdd94832ac\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7ad9cdf2ce165ac41615625bf4c931f4977387c4c9cdc3045006539b1bbdf94"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/struct_param.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"672815d7b24200d63bea1e95cb9f812d8f3ba4a408fe580c31dac75947f8402a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "edea36e1a6bafd633145cb6ee6e016b04fcaadf5c1b4ef13a150e1b3e9b6ecc4"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/token_attach.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/token_mint.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e9825cc91e8e1f4c54164a7acba14d94d65ae6349d47db9c46a771866097af97\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "69bd7239046e73ff448a6fe3ea4aa4ce056f2e0da3879e9e9d7e2c917b9d7e26"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/token_mint_burn.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a5aca424baddd3559abb597f8dfaef74eb5ddedf67ed699c715a8b5f3fb28bf"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/tuple.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ee014544ebbee54c09576fa3947c188b8527b603880cbb838488edd2b70f84e6\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "01ef0b0d9a74b2943f9cef9bec933b6c7f110df3d82f2c4785a630061f1e9918"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_fn.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ea055efe93c27aa1856da5105d645a220517b1108980ea6db8a5d1f9f6b7080a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2700e20678c1bdada8a9f85453fde52a018058782024e2807346a1fee16a2941"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_impl_abi.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"7c7f27535d659647c3eb3cfc5db3ee2687ca366fa90f026d88d41e8d4e475909\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "896432ea85cada78deb4bd45c1e959fd2b8ac481bbc9287376a027bb9bd57bbe"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_impl_abi_err.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"aaf6c0d6a7e8193a9b576c2415faa69f49d07ffeb6e9c6e6a7455c16467d8a52\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9d95820a3b11ecdd3b25c6d13a201b76991692072645ec889226569b10a1bec8"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_main_fn.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ed56ec96d94b671009fae9738cffcfeb76892412d262cb9e96391dec372b5bd3\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d0b7689108608bb0186261db943d50f0bc57a3cf3d6a4eefb53e7df2a4e99be0"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_nothing.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"c12203b76a3a14173633532902461cedcff414ae2293023f9a404806ce53b456\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43baf98236c63e4faa7aed810c5bf74c27e72b5b7701bf11c4d724c1ca28c766"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_public.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_storage.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"5fd5abdd63fb732215948ecd00498ca60a16125856364e0943c63b09f36e032b\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b60859952d1012b67bf4e5e6208e729404ff5025c51b115caacc5329e6581e78"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_storage_err.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"b4cdad3e86dbf32232e4bbe4ade4aa2af3d48bcee8b6655187a9c12e9aa3c7b7\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d84411eb72e115d304d985bce1292bb13e12dd62d4e8e022ce212af2328b8c02"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/utxo_types.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ee905b158f654b57cff7ae16a9b74074e7c8d230bc4f5176a5e037d2b44d3eb1\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8d29fb35910cdffab001b82a7b63f7c2b36c879e3068d41eb260b41023d256a"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/while_simple.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"1dfa1fcc7929c20ef94057ccf8db198fe450472f05dcd721da7d5f3b4e9142d1\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2278b1dd05281bbb18a3b75d2f61ee6b6a348f43bce8fef58f11e2f80e5fd4f0"
+
+[[compare.verdict]]
+implementation = "pinned-native-pattern-constructor-origins"
+program = "inputs/yield.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"35aa5de3ffbdba29f99470addc49a69d23e800e6ead65dc8902c4d27221f99b8\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ef5ce7f7783a111b322f8ffc707181dbd7a9c0ffe95e41b392cb31b7a1e097ec"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/add.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"1d0858625f0d19ea9c6c90143d870a04625ab25484472094a976fc8b7021c6c3\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2f620f2a7d2a380b7dd55fe8a5fc5aed90f179a8adf1bd22cf07391d5a6e5930"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/blockheight.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e700bf38dc2d75a85ccda48a864fc9a893fd04cf70cc91807fb5c409fbe251d2\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b0de9d1bfc7469dd8a606d302dc80f252b2b86d229299740d75ef9b35691ce8"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/effect_early_return.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"077882ecfe0b9706fc35a6b203c2f33cc62789875d36f598b48e0325ec2eca14\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f7866b4f21496bf9416c418766d88c08e7dc03069f58f8ba5609a437acf732f1"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/effect_outer_handler.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/effect_raise.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"380b851d3e50061815d5322501f6c193d9a8bb2b4edcefdbe97d9bcbfa27f55a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "17a317c58fd6a6a29fbc9629eab38d1fb8f6c9d8f638048087f1f98f691691e1"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/effect_raise_params.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"2b17dd31dfc4f35fc358f1a4d8e32c236534642976614add88dc88953e47edc6\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f961ed7fec65d0adb146b29ce1f7d03f1756bec116e5f754124f55efef46a3e2"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/effect_recursion.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"48a3929ec99d2e07c38dc243d787cfaf51660b3be4597c3f89e3ef4916e9aa1e\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6ff4d0a05ae08eeb1338e1718367dd2b3f29f682cae3e8aeb5561dd16f2f491"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/empty.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08188a3065a92a58c1e11ff44ede099c3129f604b6c6e9d9729d07fd526eee01"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/enum.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"f9c677d89807d8ce40ab8d062f1ca29e2398b0db2b9c647715f82dc09bc3dd02\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee97b0fc6f7fac33ac52cb4bd1443547c38e5ef6280d4459ef55708391a7ddff"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/enum_simple.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0cbcbc0130af25384374bd3d6413b103744af8d741a7ef7d6fcec8a4e9536d0a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d3bbda3b925fc1da8f868752b9283d0c70f53e8702f4a824ea00f2855fea5a29"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/error.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"9a4f2072f5471fce57c5b9635b4954c0bedb23d6bbd88a05b6780fdb891675c5\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "80d09408ed56597e210347b118cf5550b32ef9561b8246ebd920486809664b71"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/events.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"51b3d9354131a80e23df965677760a82f93443d458f5a419c45d21fc10cfe63c\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e6815f674442b38828f7bbd1c99b6a74ff47cdeaa87bc64359411ea2f1259e5"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/if_abi.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ad34b5973d418f2bb75ee07cc123c8e9f12ea372ef3e5039ca9305f356290fde\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "df493438dc167e2587677f54cbd97e4cbe52469d3cfc5295b584a5dadb45ba12"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/if_elseif_else.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0c15f43aa31c28d73dadef054909ac438f46a7ebcf74ce1234671e4f09842b57\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe4929cb2b699f6dd01b69270cf65270f3a53f64f1722a932b9ba176f54c17fd"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/if_expression.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"7b3dd3cc4f96869867c3cac0369d777c9882f30725fb6fefe5dcffe2c1053bd2\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "646cbcc1323688bea3a1e4c1f7dd10af0725d3667951ca3f0222fe407810f3cc"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/import_public_key.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"3e4153ade03a4665ceac6fa1558b7638824db7e61398e71e4faca283fc8f3d4c\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "75f159d66dde57dbaa25e28683138c66f976ab0696eee7c780660ccc3c8fac07"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/integer_radix.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"b9c9170b8ef6f415ce04fd21c7c334ffb4678c9763d0b85f6c93d597db0ad9af\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "863454862edbbe17256832d6407ddf79e084f6bdcf8ac51e323fe49a75a0f730"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/let_else.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1\",\"patterns\":[{\"owner\":{\"spelling\":\"unwrap_or_zero\",\"range\":[10,24]},\"role\":\"let-binding\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Option\",\"range\":[62,68]},{\"spelling\":\"Some\",\"range\":[70,74]}]}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f5c223c6ad43c85cd11f53cad35e149665fc6fd724cdc5f6a113e1acc0de101"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/match_expression.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"1437992f825d79b5a1c793e117ddfa2eeee597028a0eb5b794610b062e92944b\",\"patterns\":[{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[184,187]},{\"spelling\":\"Thing\",\"range\":[189,194]}]},{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Thing\",\"range\":[195,200]},{\"spelling\":\"Wow\",\"range\":[202,205]}]},{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[254,257]},{\"spelling\":\"Bar\",\"range\":[259,262]}]},{\"owner\":{\"spelling\":\"match_foo\",\"range\":[131,140]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[304,307]},{\"spelling\":\"Baz\",\"range\":[309,312]}]},{\"owner\":{\"spelling\":\"match_with_wildcard\",\"range\":[398,417]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Foo\",\"range\":[461,464]},{\"spelling\":\"Bar\",\"range\":[466,469]}]},{\"owner\":{\"spelling\":\"match_point\",\"range\":[751,762]},\"role\":\"match-arm\",\"form\":\"record-constructor\",\"parts\":[{\"spelling\":\"Message\",\"range\":[810,817]},{\"spelling\":\"Point\",\"range\":[819,824]}]}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f00300dcee1afed9aa926434f07ee64e7f26c7967f1f95f59700afb1615b6c11"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/multiple_functions.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"3900cf2c1cc9971efdef8e80097860d7cfe81fc4deb2961ddde64eabecb612f1\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b09671b737c0d65bc42a20075226ba1ce108d7300c9b4f6162f8864b732eb4ca"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/option_result.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21\",\"patterns\":[{\"owner\":{\"spelling\":\"unwrap_option\",\"range\":[111,124]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Option\",\"range\":[176,182]},{\"spelling\":\"Some\",\"range\":[184,188]}]},{\"owner\":{\"spelling\":\"unwrap_option\",\"range\":[111,124]},\"role\":\"match-arm\",\"form\":\"qualified-name\",\"parts\":[{\"spelling\":\"Option\",\"range\":[230,236]},{\"spelling\":\"None\",\"range\":[238,242]}]},{\"owner\":{\"spelling\":\"unwrap_result\",\"range\":[406,419]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Result\",\"range\":[477,483]},{\"spelling\":\"Ok\",\"range\":[485,487]}]},{\"owner\":{\"spelling\":\"unwrap_result\",\"range\":[406,419]},\"role\":\"match-arm\",\"form\":\"tuple-constructor\",\"parts\":[{\"spelling\":\"Result\",\"range\":[529,535]},{\"spelling\":\"Err\",\"range\":[537,540]}]}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "977bf8746454efcea2530e345914ffbdfc3374ce85641cc4932b5fe754cfd8e8"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/require_hash_preimage.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/score.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/struct_definition.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"b47efa3335e47563d5e931935c197fcae3f3283d1628045a1214aefdd94832ac\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7ad9cdf2ce165ac41615625bf4c931f4977387c4c9cdc3045006539b1bbdf94"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/struct_param.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"672815d7b24200d63bea1e95cb9f812d8f3ba4a408fe580c31dac75947f8402a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "edea36e1a6bafd633145cb6ee6e016b04fcaadf5c1b4ef13a150e1b3e9b6ecc4"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/token_attach.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/token_mint.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e9825cc91e8e1f4c54164a7acba14d94d65ae6349d47db9c46a771866097af97\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "69bd7239046e73ff448a6fe3ea4aa4ce056f2e0da3879e9e9d7e2c917b9d7e26"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/token_mint_burn.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a5aca424baddd3559abb597f8dfaef74eb5ddedf67ed699c715a8b5f3fb28bf"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/tuple.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ee014544ebbee54c09576fa3947c188b8527b603880cbb838488edd2b70f84e6\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "01ef0b0d9a74b2943f9cef9bec933b6c7f110df3d82f2c4785a630061f1e9918"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_fn.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ea055efe93c27aa1856da5105d645a220517b1108980ea6db8a5d1f9f6b7080a\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2700e20678c1bdada8a9f85453fde52a018058782024e2807346a1fee16a2941"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_impl_abi.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"7c7f27535d659647c3eb3cfc5db3ee2687ca366fa90f026d88d41e8d4e475909\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "896432ea85cada78deb4bd45c1e959fd2b8ac481bbc9287376a027bb9bd57bbe"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_impl_abi_err.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"aaf6c0d6a7e8193a9b576c2415faa69f49d07ffeb6e9c6e6a7455c16467d8a52\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9d95820a3b11ecdd3b25c6d13a201b76991692072645ec889226569b10a1bec8"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_main_fn.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ed56ec96d94b671009fae9738cffcfeb76892412d262cb9e96391dec372b5bd3\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d0b7689108608bb0186261db943d50f0bc57a3cf3d6a4eefb53e7df2a4e99be0"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_nothing.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"c12203b76a3a14173633532902461cedcff414ae2293023f9a404806ce53b456\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "43baf98236c63e4faa7aed810c5bf74c27e72b5b7701bf11c4d724c1ca28c766"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_public.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_storage.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"5fd5abdd63fb732215948ecd00498ca60a16125856364e0943c63b09f36e032b\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b60859952d1012b67bf4e5e6208e729404ff5025c51b115caacc5329e6581e78"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_storage_err.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"b4cdad3e86dbf32232e4bbe4ade4aa2af3d48bcee8b6655187a9c12e9aa3c7b7\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d84411eb72e115d304d985bce1292bb13e12dd62d4e8e022ce212af2328b8c02"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/utxo_types.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"ee905b158f654b57cff7ae16a9b74074e7c8d230bc4f5176a5e037d2b44d3eb1\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8d29fb35910cdffab001b82a7b63f7c2b36c879e3068d41eb260b41023d256a"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/while_simple.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"1dfa1fcc7929c20ef94057ccf8db198fe450472f05dcd721da7d5f3b4e9142d1\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2278b1dd05281bbb18a3b75d2f61ee6b6a348f43bce8fef58f11e2f80e5fd4f0"
+
+[[compare.verdict]]
+implementation = "krs-typed-pattern-constructor-origins"
+program = "inputs/yield.star"
+view = "pattern-constructor-source-origins"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"35aa5de3ffbdba29f99470addc49a69d23e800e6ead65dc8902c4d27221f99b8\",\"patterns\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ef5ce7f7783a111b322f8ffc707181dbd7a9c0ffe95e41b392cb31b7a1e097ec"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/add.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/blockheight.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/effect_early_return.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/effect_raise.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/effect_raise_params.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/effect_recursion.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/empty.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/enum.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/enum_simple.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/error.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/events.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/if_abi.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/if_elseif_else.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/if_expression.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/import_public_key.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/integer_radix.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/let_else.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/match_expression.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/multiple_functions.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/option_result.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/struct_definition.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/struct_param.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/token_mint.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/token_mint_burn.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/tuple.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_fn.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_impl_abi.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_impl_abi_err.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_main_fn.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_nothing.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_storage.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_storage_err.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/utxo_types.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/while_simple.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+[[compare.check]]
+check = "original-pattern-constructor-origins-agree"
+program = "inputs/yield.star"
+verdict = "holds"
+classes = [["pinned-native-pattern-constructor-origins", "krs-typed-pattern-constructor-origins"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-pattern-constructor-origins"
+view = "pattern-constructor-source-origins"
+required = false
+compared = 40
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-typed-pattern-constructor-origins"
+view = "pattern-constructor-source-origins"
+required = false
+compared = 40
+agreeing = 0

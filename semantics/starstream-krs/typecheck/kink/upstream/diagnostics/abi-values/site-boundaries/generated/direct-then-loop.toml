@@ -1,0 +1,2 @@
+[inputs]
+PGM = { "$data-file" = "direct-then-loop.json" }

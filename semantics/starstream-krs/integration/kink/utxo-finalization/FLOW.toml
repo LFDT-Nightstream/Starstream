@@ -5,7 +5,7 @@ krs = { package = "starstream-interpret", definition = "run" }
 cases = "cases/consumed-gap.toml"
 
 [[projection]]
-name = "utxo-allocation-finalization-suffix"
+name = "utxo-owner-histories-and-finalization"
 kind = "end"
 compare = ["observations"]
 
@@ -18,7 +18,7 @@ omits = [
   "guest", "outcome", "reason", "guest_outcome", "hydrated_inputs", "invocations", "host_replies",
   "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
 ]
-views = [{ projection = "utxo-allocation-finalization-suffix", required = false }]
+views = [{ projection = "utxo-owner-histories-and-finalization", required = false }]
 
 [[implementation]]
 name = "pinned-native-utxo-finalization-suffix"
@@ -28,10 +28,10 @@ omits = [
   "guest", "outcome", "reason", "guest_outcome", "hydrated_inputs", "invocations", "host_replies",
   "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
 ]
-views = [{ projection = "utxo-allocation-finalization-suffix", required = false }]
+views = [{ projection = "utxo-owner-histories-and-finalization", required = false }]
 
 [[check]]
 name = "transaction-interleaver-finalizes-allocation-slots"
-projection = "utxo-allocation-finalization-suffix"
+projection = "utxo-owner-histories-and-finalization"
 subjects = ["krs-guest-to-transaction-interleaver", "pinned-native-utxo-finalization-suffix"]
 required = true

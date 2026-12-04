@@ -2,8 +2,13 @@ schema = 1
 
 [scope]
 target = "The Starstream source language, checked artifacts, interpreter, and language-facing host behavior at the pinned revisions. Include the fixture transport and observable ledger and proving interactions."
-boundary = "Use native compiled components and Wasmtime as references where appropriate. The emitter rewrite proceeds as a parallel milestone against shared wasm-krs terms. The pinned source and guest parity gates keep their existing inventory. Core Wasm execution belongs to wasm-krs. Standalone ledger node operations, user interfaces, editor tooling, and proof algorithm internals are separate products."
+boundary = "Use native compiled components and Wasmtime as references where appropriate. The emitter rewrite against shared wasm-krs terms is parked. The pinned source and guest parity gates keep their existing inventory. Core Wasm execution belongs to wasm-krs. Standalone ledger node operations, user interfaces, editor tooling, and proof algorithm internals are separate products."
 completion = "Close the feature-parity goal only after baseline-parity passes. Completed implementation milestones are checkpoints."
+
+[completion_target]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+assertion_delta = "main-reference-delta.toml"
 
 [reference_target]
 starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
@@ -32,7 +37,9 @@ inventory_check = ["bun", "parity-status.ts", "--require-complete"]
 [orchestration]
 dependency_order = "Schedule work by the required artifact. Source parsing publishes the AST, the checker supplies the checked graph, the guest publishes invocation and host observations, and transaction integration consumes the guest observations and ledger contract. Existing verified handoffs let independent work in later packages proceed while upstream packages add coverage."
 ownership = "Give each available worker a ready tranche with one owner for each shared artifact and corpus lock. Assign the next ready tranche when a worker frees up. Track unavailable inputs, explicit scope decisions and exhausted agent capacity as distinct reasons for waiting."
-progress = "Keep progress.toml and the generated progress.html current with package assignments, tracked KINK runs and artifact verification. Shared evidence auditing can run concurrently against saved locks. The tracker records both the KINK exit and any required peer checks left inconclusive, and stops a chained verification at an inconclusive comparison."
+delegation_scope = "Give each agent named local cases, artifact boundaries, file ownership, and a specific KINK or proof evidence deliverable. Record unexpected behavior as a scoped language parity observation. End that line of work and hand the observation back to the orchestrator if investigating it would require a security review, reproduction of an attack, or probing an external service."
+team_decisions = "When the written language rules and pinned observations leave a correctness decision open, add the question and affected cases to the decision register in progress.toml. Link only the batches that need the decision, so other ready work can proceed."
+progress = "Keep progress.toml and the generated progress.html current with package assignments, tracked KINK runs and artifact verification. Shared evidence auditing can run concurrently against saved locks. The tracker records the KINK exit and stops a chained verification if a required peer check or baseline expectation remains inconclusive."
 
 [[verification_gate]]
 id = "corpus"

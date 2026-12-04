@@ -1,0 +1,24 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+check = "match-enum-unit-payload-diagnostics-agree"
+peer_checks = 12
+lock_sha256 = "dc9aa3f7719fb872f24f2e8e295d41fa4c8610247ae2abcc1a414fad44498af4"
+joined_locked_report_sha256 = "14b010c67617dfe5d1b872f3857bd6e343b9c359c96e80811fe5008338ebae7c"
+
+[hill_climb]
+locked_pattern_obligations = 4
+explicit_fixture_claims = 5
+authored_mutants_killed = 2
+lock_sha256 = "2363e989274879e5738bca297bca20ca51829049fb9034872f8f50708b12329e"
+joined_locked_query_sha256 = "5e14157252b69c794cbdcf18d27d2b6270e01efd6ee7f24b40f4f7ada713288b"
+joined_locked_mutation_sha256 = "0e411de124f11ae4d0d95a3a868a8598cc7bfb83579fbb2c2217573e5c29bdfe"
+
+[prefix_order_native]
+source_sha256 = "0a050f07ca4907749d56f1d815720f55862c3952509d2ffafd12c0f1abff9598"
+receipt_sha256 = "6abe7d16bff31ba00179f535ae7fffb184ddb6fe6af17c9b7652947e5819391f"
+code = "E0008"

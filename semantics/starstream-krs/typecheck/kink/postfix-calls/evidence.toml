@@ -1,0 +1,24 @@
+schema = 1
+definition = "starstream-typecheck:main"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+emitted_k_sha256 = "91fa208abb4d66a7ed082b1afee145c245781ac7abd3f8921f19ae276e752dde"
+direct_lock_sha256 = "7a688a068050cf208403eca82ee4b1826c466e831a6fad7d56dd91df12ee8240"
+graph_lock_sha256 = "3eeb32db105751f7662820bac1e8cf354f1025df71c7c168fe7fcb4867da95e4"
+
+[observed]
+graph_comparisons_held = 16
+graph_report_only_differences = 2
+programs = 9
+pattern_obligations_hit = 6
+mutations_killed = 4
+mutations_survived = 0
+mutations_unknown = 0
+tier1_covered = 375
+tier1_open = 3596
+
+[runs]
+compare = "c06c68ba-cbd6-47b7-a347-e130ab636612"
+query = "d3eaeda5-fb36-4192-9d66-782b4f741572"
+mutation = "75bc1c99-8ca4-4c36-bda8-517e42e25c76"
+coverage = "0119b47a-9524-438e-a11e-16b08abd3a15"

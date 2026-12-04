@@ -1,0 +1,64 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "all-added-source-whitespace"
+text = "               　contract;               　contract;               　"
+
+[[program]]
+id = "whitespace-between-formal-tokens-and-division"
+text = "fn f(pub value: i64, ) -> i64 { value  /  2 }"
+
+[[program]]
+id = "line-and-block-comment-priority"
+text = "// first  contract;\n/*   /* nested-looking */ contract;　contract;"
+
+[[program]]
+id = "ascii-quoted-comment-markers"
+text = "import {} from \"./a // b/* c */.star\"; test \"a // b/*c*/ d\" { 1; }"
+
+[[program]]
+id = "original-shebang-with-declaration"
+file = "starstream-to-wasm/tests/inputs/empty.star"
+
+[[program]]
+id = "invalid-zero-width-space"
+text = "contract;​contract;"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-split-return-arrow"
+text = "fn f() - > i64 { 1 }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-unterminated-block-comment"
+text = "/* first 　 contract;"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "admission"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-unicode-whitespace-admission"
+command = ["bun", "../../observe-native-ast.ts", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "admission", required = true }]
+
+[[implementation]]
+name = "frozen-native-unicode-whitespace-ast"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "ast", required = true }]

@@ -1,0 +1,9 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_receipt_sha256 = "1c615169b966cd1dc1423d5ece55bd6da6edea1e170dc0d72a661984bad53416"
+
+[locked_checker_comparison]
+run = "c9f538bc-f839-4bf5-ad6e-adf7851a6d3c"
+report_sha256 = "157fab64905f1bd1777e33c350daa3e3ec237b78c111346ef7fc527945d443c9"
+lock_sha256 = "756294ee11fd64ad97c498717d27d400c0598ac51e7c75c2ce3dad7dbbd60d72"
+required_agreement = 7

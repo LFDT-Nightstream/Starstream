@@ -1,0 +1,177 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+origin = "authored source workspaces observed by the frozen native module checker"
+
+[locked_checker_comparison]
+run = "2c275e75-59ef-4de4-bc6f-a0bc1415f227"
+report_sha256 = "7346123485b86d82279c351faf674a1ab5223f4ca0ceb7b59b7d21b7062d512d"
+lock_sha256 = "694903fd6a6168053f6d1dd523a0c19c740a31d512b63add6f3970ea8cdc9b85"
+required_agreement = 11
+
+[sort_specific_yield_checker_replay]
+run = "ac06e50a-b51a-4fdb-a951-e9e42e265488"
+report_sha256 = "0420b677ff2e1206d32a2b3add366497adf1df4af5199964b75c87cdce2c3394"
+required_agreement = 11
+
+[completion_target_score_regression]
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+corpus = "integration/kink/score-runtime/completion-target"
+run = "17221590-5d9d-4f48-88cb-746fd85613f9"
+report_sha256 = "5d1ad16c74635e6508431624349f735b01b4bcbbc589fc95dfd9ce0a5a528422"
+required_agreement = 3
+
+[earlier_pin_checked_artifact_regression]
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+corpus = "typecheck/kink/upstream/checked-facts/wasm-complete-resource-bodies"
+run = "6ac01b85-b24a-41a0-b192-b9dae661a92e"
+report_sha256 = "f6fc4ed54d511685b8318ae297c0c5c20b70d389bd698796854521a37ebec097"
+required_agreement = 4
+
+[earlier_pin_linked_artifact_regression]
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+corpus = "typecheck/kink/upstream/checked-facts/wasm-linked-inputs"
+run = "f3c605a5-b480-48ec-9fd6-769717e4a6cf"
+report_sha256 = "d9b659f8bd25ea09231e5c91718d73d5fa49efa7640ab2ac447fff3c0f46fa38"
+required_agreement = 5
+
+[earlier_pin_finalization_regression]
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+scope = "Direct replay of the original three-UTXO source against the pinned guest and interleaving oracles. Each pair produced identical observer output."
+guest_observation_sha256 = "9b9551b0bf35c4940e4d7a5c674cc36e2ed912ad1694f861b65a920e1343970b"
+interleaving_observation_sha256 = "80d3bfcdb4c5be65f844b1ae015f97ffe7282d9ea57ca0485bf8839364e94d52"
+
+[earlier_pin_external_score_regression]
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+scope = "Direct paired replay of the original Score source through the external checked bridge."
+observation_sha256 = "972b7d8c62ceb8d204bd917fc70a632937c7fd7f121fc18ab00bed4b5918c1f7"
+
+[[fixture]]
+id = "always-visible-named"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-always-visible-named.star", sha256 = "ea2ad0543b5b5440056a718d941f6c7c1c981226bdb663784d0a5140d5be6294" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-always-visible-named.star", sha256 = "49482683acdd85faac78ee9593ba46dc2fd3298460ecb244f67476912ab3730a" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+[[fixture]]
+id = "always-visible-namespace"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-always-visible-namespace.star", sha256 = "5e2c1379aa046c2a9a49cfd4262680def0ded4b8b15ecde0587d1e097e85ec89" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-always-visible-named.star", sha256 = "49482683acdd85faac78ee9593ba46dc2fd3298460ecb244f67476912ab3730a" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+[[fixture]]
+id = "typed-signature-mismatch"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0031", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-typed-signature-mismatch.star", sha256 = "e5eff5a700b30bb5e07c30f7011f80b8ce92f7def28b9e0890a31c9acedde264" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-always-visible-named.star", sha256 = "49482683acdd85faac78ee9593ba46dc2fd3298460ecb244f67476912ab3730a" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+[[fixture]]
+id = "implemented-never-yielded"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0048", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-implemented-never-yielded.star", sha256 = "5e2c1379aa046c2a9a49cfd4262680def0ded4b8b15ecde0587d1e097e85ec89" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-implemented-never-yielded.star", sha256 = "bab8842ed0e1c40cbfd2abba13de8024a6b68ab3d1fa1e3b0aaab9ca60c0bb98" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+[[fixture]]
+id = "branch-yields-intersect"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0048", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-branch-yields-intersect.star", sha256 = "5e2c1379aa046c2a9a49cfd4262680def0ded4b8b15ecde0587d1e097e85ec89" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-branch-yields-intersect.star", sha256 = "23b165ef3cf14a67d7dd23816040e2eca298b59f2cb4eaa0f7663bfb92fec082" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+[[fixture]]
+id = "multiple-constructor-yields-intersect"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0048", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-multiple-constructor-yields-intersect.star", sha256 = "5e2c1379aa046c2a9a49cfd4262680def0ded4b8b15ecde0587d1e097e85ec89" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-multiple-constructor-yields-intersect.star", sha256 = "d2ef68a81e45a886ea64b522adc3f729d69783742550e5c7c351aa8f4891ecd8" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+
+[[fixture]]
+id = "first-yield-int-accepts-int"
+ordered_native_diagnostics = [
+
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-first-yield-int-accepts-int.star", sha256 = "a9ffbbe09732fa873fae7ff08ec0226b3accb24222e3aa276e098c7985719103" },
+]
+
+
+[[fixture]]
+id = "first-yield-int-rejects-bool"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0031", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-first-yield-int-rejects-bool.star", sha256 = "483f10c8fd509f5172ba7dfc89a48ea32a872a421509bda874c37b30770712c1" },
+]
+
+
+[[fixture]]
+id = "first-yield-bool-rejects-int"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0031", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-first-yield-bool-rejects-int.star", sha256 = "5e5cb547aa52c94a351e4f60a2d32aa1d5fcaede8df2c54858b9c77933c2fff5" },
+]
+
+
+[[fixture]]
+id = "first-yield-bool-accepts-bool"
+ordered_native_diagnostics = [
+
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-first-yield-bool-accepts-bool.star", sha256 = "ca5ef90e0bceb8bd83d2a0b4072680909cbfdd4dc16d65fae8b4a8a2e2e5b219" },
+]
+
+
+[[fixture]]
+id = "same-owner-distinct-yield-aliases"
+ordered_native_diagnostics = [
+
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-same-owner-distinct-yield-aliases.star", sha256 = "5e2c1379aa046c2a9a49cfd4262680def0ded4b8b15ecde0587d1e097e85ec89" },
+  { path = "bridge.star", fixture = "fixtures/bridge-always-visible-named.star", sha256 = "060f477a535456911f303cd1a67d949033d18af5207a53237a1b73f406182816" },
+  { path = "provider.star", fixture = "fixtures/provider-same-owner-distinct-yield-aliases.star", sha256 = "efac85fdf16af300d2da5c90af109d3522d9e298cb735727a9c64532bc08a635" },
+  { path = "abi.star", fixture = "fixtures/abi-always-visible-named.star", sha256 = "c9fbb5f161d317fcce89ccc07e5fb520669d0e523b0e55f044977296c1eee92a" },
+]
+
+[component_observer]
+native_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+binary_sha256 = "c8c41e22576ce3fb8f219a3cbf7b4ad06d2abb9db9e6ab11000e4c37d348c83a"
+observer_source_sha256 = "f42330bd872b8a9071fbff9266a512e17ac9443ffc2595f2b14b7d857807040c"
+receipt = "NATIVE-COMPONENT-RECEIPT.json"
+receipt_sha256 = "de6caaeb893ce242fb77894e768541d3adaa462601bf32e13ea4c72c0944f1f9"

@@ -1,0 +1,182 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:token-output-tail"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "skip-pending-callback-events-before-getter"
+status = "killed"
+killer = "cases/captured-pending-attach.toml"
+projections = [
+  { name = "token-output-storage-tail", status = "killed", killer = "cases/captured-pending-attach.toml" },
+]
+
+[[run.mutation]]
+id = "report-first-token-index-as-process-index"
+status = "killed"
+killer = "cases/captured-pending-attach.toml"
+projections = [
+  { name = "token-output-storage-tail", status = "killed", killer = "cases/captured-pending-attach.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "token-output-storage-tail"
+killed = 2
+survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "no-z3"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::token_output_tail::Step::Other",
+]
+waived = [
+]
+
+# No condition flip ran: the front end derives none, or `--tier 1` runs none.
+[coverage.flips]
+run = false
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-interleaver"
+program = "cases/captured-pending-attach.toml"
+view = "token-output-storage-tail"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae49958031773feceab346f29281916f81fbda327226751408b5b19dcf61f4d7"
+
+[[compare.verdict]]
+implementation = "pinned-native-interleaver"
+program = "cases/isolated-getter.toml"
+view = "token-output-storage-tail"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "be9576e3e8c0221a9aeeae3da411b14a786c0b351ce67927b038041b06a0ab75"
+
+[[compare.verdict]]
+implementation = "pinned-native-interleaver"
+program = "cases/isolated-non-getter.toml"
+view = "token-output-storage-tail"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "23c1603c2a9bcfc5baf38acd3bdde9da4767a5204874ad66277bd7204b667d6e"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-interleaver"
+view = "token-output-storage-tail"
+required = true
+compared = 3
+agreeing = 3
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "captured-pending-attach-reports-three-steps"
+status = "hit"
+witness = "cases/captured-pending-attach.toml"
+
+[[query.pattern]]
+id = "singleton-token-getter-retains-storage"
+status = "hit"
+witness = "cases/isolated-getter.toml"
+
+[[query.pattern]]
+id = "singleton-return-is-not-the-token-getter"
+status = "hit"
+witness = "cases/isolated-non-getter.toml"

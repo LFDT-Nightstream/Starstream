@@ -1,0 +1,45 @@
+[[pattern]]
+id = "fixed-tuple-partition-and-wildcard-are-exhaustive"
+programs = ["fixed-tuple"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedHelper("partition_fixed", _:List, _:CheckedResult, _:TypedBody))
+    ListItem(# typedHelper("wildcard_fixed", _:List, _:CheckedResult, _:TypedBody))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "structural-record-field-has-no-source-declaration-origin"
+programs = ["missing-record-origin", "fixed-outer-option-missing-record-origin", "encoded-outer-option-missing-record-origin", "fixed-outer-result-missing-record-origin"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unsupported-nested-record-match-provenance" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+[[pattern]]
+id = "fixed-option-tags-complete-the-result-row"
+programs = ["fixed-option-in-result"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "missing-fixed-option-tag-leaves-a-residual-row"
+programs = ["fixed-option-in-result-missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "structural-prelude-tags-complete-the-matrix"
+programs = ["fixed-option-shaped-variant", "fixed-result-shaped-variant"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "missing-structural-prelude-tag-leaves-a-residual-row"
+programs = ["fixed-option-shaped-variant-missing", "fixed-result-shaped-variant-missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'

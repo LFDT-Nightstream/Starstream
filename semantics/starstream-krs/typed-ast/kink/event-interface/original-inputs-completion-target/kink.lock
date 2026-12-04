@@ -1,0 +1,366 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/effect_outer_handler.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/effects\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3527ba1012891ee5cd050d7ef5da83258e95dda593348e5b79664fb5746bd914"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/effect_raise.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8b8c454d3edbd03c04696f7347f43c668309571299b0ca9d571e3393ddb4f7de"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/effect_raise_params.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c0edf22ba7661e84776810b3854ecac60eda505746c5e532a6f90ec3f6546b5e"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/effect_recursion.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/effects\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "831eb7b3e8fba99e061d0bc44054c160c36ee0106ee6ea4b27c0c4ad1efecd42"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/events.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo\",\"name\":\"hello\",\"parameters\":[[\"one\",\"i32\"],[\"two-two\",\"i32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f657c8bbc03fc2085f2bb145ff2e998616719b08b980d771ef56ce4161faf60b"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/score.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/score\",\"name\":\"finish\",\"parameters\":[[\"total\",\"u64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "889815bc741cf241455d71646b6f544e8a2bf363583571a94251ad73b285ba79"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/token_attach.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/my-token-events\",\"name\":\"attached\",\"parameters\":[[\"count\",\"u64\"]],\"result\":\"unit\"},{\"interface\":\"starstream:events/my-token-events\",\"name\":\"detached\",\"parameters\":[[\"count\",\"u64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d91414c2f7d5ab4fcdc52bb8ad5d19ef4448e8c90141913741730c94a820e18a"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/token_mint_burn.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/my-token-events\",\"name\":\"test\",\"parameters\":[[\"total\",\"u64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b3e92e47c7918f6871195a023d99a63ed4a1124aadb05e611e7e52b30de7112b"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/utxo_fn.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo-abi\",\"name\":\"hello-event\",\"parameters\":[],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c6395b3dda6e302dacdf3c7978d7dcfc305dffb80b907b7be90e5692d899b05"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/utxo_main_fn.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo-abi\",\"name\":\"hello-event\",\"parameters\":[],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8bc36c33bade7f49048fcabfdbb761d1e35fd89eda5ac8511978cd7d4c2e26f"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/utxo_public.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/observations\",\"name\":\"value\",\"parameters\":[[\"value\",\"i64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a35133b5e981886704e89cf272aa7dac10f7b43176956c60a7dcc730096b77cf"
+
+[[compare.verdict]]
+implementation = "decoded-pinned-component"
+program = "inputs/effect_early_return.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e8f7f23f251e4a1b6c2336b52cc554bf5de20f424825235cb94296456e362df5"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/effect_outer_handler.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/effects\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3527ba1012891ee5cd050d7ef5da83258e95dda593348e5b79664fb5746bd914"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/effect_raise.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8b8c454d3edbd03c04696f7347f43c668309571299b0ca9d571e3393ddb4f7de"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/effect_raise_params.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c0edf22ba7661e84776810b3854ecac60eda505746c5e532a6f90ec3f6546b5e"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/effect_recursion.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/effects\",\"name\":\"log\",\"parameters\":[[\"point\",\"u32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "831eb7b3e8fba99e061d0bc44054c160c36ee0106ee6ea4b27c0c4ad1efecd42"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/events.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo\",\"name\":\"hello\",\"parameters\":[[\"one\",\"i32\"],[\"two-two\",\"i32\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f657c8bbc03fc2085f2bb145ff2e998616719b08b980d771ef56ce4161faf60b"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/score.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/score\",\"name\":\"finish\",\"parameters\":[[\"total\",\"u64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "889815bc741cf241455d71646b6f544e8a2bf363583571a94251ad73b285ba79"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/token_attach.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/my-token-events\",\"name\":\"attached\",\"parameters\":[[\"count\",\"u64\"]],\"result\":\"unit\"},{\"interface\":\"starstream:events/my-token-events\",\"name\":\"detached\",\"parameters\":[[\"count\",\"u64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d91414c2f7d5ab4fcdc52bb8ad5d19ef4448e8c90141913741730c94a820e18a"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/token_mint_burn.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/my-token-events\",\"name\":\"test\",\"parameters\":[[\"total\",\"u64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b3e92e47c7918f6871195a023d99a63ed4a1124aadb05e611e7e52b30de7112b"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/utxo_fn.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo-abi\",\"name\":\"hello-event\",\"parameters\":[],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c6395b3dda6e302dacdf3c7978d7dcfc305dffb80b907b7be90e5692d899b05"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/utxo_main_fn.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/foo-abi\",\"name\":\"hello-event\",\"parameters\":[],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8bc36c33bade7f49048fcabfdbb761d1e35fd89eda5ac8511978cd7d4c2e26f"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/utxo_public.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"interface\":\"starstream:events/observations\",\"name\":\"value\",\"parameters\":[[\"value\",\"i64\"]],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a35133b5e981886704e89cf272aa7dac10f7b43176956c60a7dcc730096b77cf"
+
+[[compare.verdict]]
+implementation = "checked-event-interface"
+program = "inputs/effect_early_return.star"
+view = "event-interface"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e8f7f23f251e4a1b6c2336b52cc554bf5de20f424825235cb94296456e362df5"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/effect_raise.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/effect_raise_params.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/effect_recursion.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/events.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/token_mint_burn.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/utxo_fn.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/utxo_main_fn.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+[[compare.check]]
+check = "original-event-import-agrees-with-checked-declaration"
+program = "inputs/effect_early_return.star"
+verdict = "holds"
+classes = [["decoded-pinned-component", "checked-event-interface"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "decoded-pinned-component"
+view = "event-interface"
+required = false
+compared = 12
+agreeing = 0
+
+[[compare.view]]
+implementation = "checked-event-interface"
+view = "event-interface"
+required = false
+compared = 12
+agreeing = 0

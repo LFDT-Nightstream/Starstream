@@ -1,0 +1,75 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_mode = "module-check"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_probe_sha256 = "7668b42e20baf5a629452e1b6dcf10fab373f17e68d29668fdc988b98c8af56a"
+direct_native_replay_sha256 = "80489106aff149c28728dc0b73d4df016c6006cd808aed7f42d15f2e54d2151d"
+
+[[fixture]]
+id = "known-receiver"
+source_sha256 = "ed92876e680ab61cfaea178ea6a45a98fb9cc3b6a75fe01f989435fb0510ddff"
+direct_request_sha256 = "283548736f6c5c8289731e8456dcdd8c90a958d5fb87a24632d2425a6977bea3"
+native_phase = "accepted"
+native_diagnostics = []
+
+[[fixture]]
+id = "known-scalar-receiver"
+source_sha256 = "28f89370cec17b959f0a69613f8253470a200320b8ec28315a1fda6622b9f36e"
+direct_request_sha256 = "f91b71a8763c51766e0f40ef634a65b738a803e3486e49223f2f9c36ec3d28c2"
+native_phase = "rejected"
+native_diagnostics = [{ module = "known-scalar-receiver.star", code = "E0021", kind = "error" }]
+
+[[fixture]]
+id = "trap-receiver"
+source_sha256 = "07a5c0ff453f1324229a266a4ede810205dee3ebaaa9359017ea9d7c58ab6d10"
+direct_request_sha256 = "8b4eceb0535688e36e3426ff4e29172a824b99c6e5ba2ca6ce518f1ced46f595"
+native_phase = "rejected"
+native_diagnostics = [{ module = "trap-receiver.star", code = "E0021", kind = "error" }]
+
+[[fixture]]
+id = "trap-block-receiver"
+source_sha256 = "f1e5ef90ebcbc74e30763b8214995d011d14003a742b6c993c764b011bf6e250"
+direct_request_sha256 = "399353cef38151ecdb896593cfd25f92678ab44c7f237f0667540ea56501ff07"
+native_phase = "rejected"
+native_diagnostics = [{ module = "trap-block-receiver.star", code = "E0021", kind = "error" }]
+
+[[fixture]]
+id = "trap-conditional-receiver"
+source_sha256 = "0d492daccba2aee80a98bebbc7cc06fd72ca66cef6e20f3dd782cc3006c88f2b"
+direct_request_sha256 = "2577176e93c92d4582ea2fcf8fe6673ccf263c34476a6bcee49e027acef72c35"
+native_phase = "rejected"
+native_diagnostics = [{ module = "trap-conditional-receiver.star", code = "E0021", kind = "error" }]
+
+[[fixture]]
+id = "intrinsic-receiver-error"
+source_sha256 = "b8d9c095d907df51d9e7675fe6eddb44ff2e7d2ecaa12c72f003b5f71dc5ce9a"
+direct_request_sha256 = "6bc872a4864eedb8bdb2bc890e4755042c29af450cb01d4d60486f0d2c75bc18"
+native_phase = "rejected"
+native_diagnostics = [{ module = "intrinsic-receiver-error.star", code = "E0001", kind = "error" }]
+
+[[fixture]]
+id = "nonfunction-record-field"
+source_sha256 = "d2bd7077784f0e9b30e2ccb3d445e2a2b3206007f4f83a1ab7bccace5c10cd43"
+direct_request_sha256 = "903291ec9a2ec5041feaf4bc71228d01e0f0a7f7f236fce1e5524c462745ed67"
+native_phase = "rejected"
+native_diagnostics = [{ module = "nonfunction-record-field.star", code = "E0029", kind = "error" }]
+
+[[fixture]]
+id = "absent-record-field"
+source_sha256 = "0d5cc1e41f3096660c33265d88c227ab62a8427b19d96b10f3a2449f27f5469c"
+direct_request_sha256 = "c6849165f62b74c5bd020654d878e294a79d9457162ec06e35347ef96c769dbe"
+native_phase = "rejected"
+native_diagnostics = [{ module = "absent-record-field.star", code = "E0022", kind = "error" }]
+[syntax_probe]
+phase = "parsed"
+inputs = 8
+definition_k_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+direct_parser_receipt_sha256 = "292a703e2352928b5bef9ef6ee1847d188025ed42d2859e850744aef445d8928"
+
+[locked_comparison]
+report = "c71b84be-2c7a-4776-af78-cbe3679713e3"
+report_sha256 = "a36f4ef5bb4e4dae2b82d4a54cf1053313607f727dfc7b2108be72e1f24fc41b"
+lock_sha256 = "436b02e6a0ffe4b9e427edc3d9c6863078629a392bfd854501266d0a1ddc3c11"
+required_peers = 8

@@ -1,0 +1,20 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+runtime_source_blob = "59996c76d0c2212a8468741e69a144794d5044b5"
+observer_sha256 = "552ec6fa47f822696e437aa6a2d7596a4c45aefe065d9e20aea62f2748eadb3e"
+runtime_common_sha256 = "eec2d01c24ff9771656cc17b5c85a100fcff0b51b3ec60d05ba6867432c31325"
+native_executable_sha256 = "e89005050a4620c3401ceaee430a8ee6b4efda4ee8aff40597514f34c574a500"
+native_build_receipt_sha256 = "34a7b506aa0b9725b595198a91a89d1bd894574386d4937a77ae8486705a781f"
+sealed_observation_sha256 = "80e9c1145d5e163c8c7dbe9a28a550450dbb61cd3c114f24303268865e11aa15"
+caller_component_sha256 = "25906f6bd9cbdd357f329425507da4cd001bcfe278754d1196f25993aadf210e"
+provider_component_sha256 = "c858b03bc913e707372e346385f49941ddc212398d873f608b092840794019a5"
+
+[inputs]
+"fixtures/caller.star" = "e665057eca3c36ae60c5a12844d611411495d0916ba94945ba16c860978396bf"
+"fixtures/provider.star" = "cad148c524e2e02ae554850020a137d913f7f74befb24094bb0d7de13ef2ba73"
+"fixtures/token.star" = "10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2"
+
+[observations]
+preflight = { path = "observations/preflight.json", sha256 = "ff050d9813723c2efffda5d13f3528b6b38da0d84682329e6a8f20335e4cc01c", stage = "instantiated" }
+same_component = { path = "observations/same-component.json", sha256 = "8a5f179d725e3131f02db428e372f22cd6f5809fd16405d4218c8cfac31cf2cf", stage = "call", diagnostic = "cannot lift own resource from a borrow" }
+cross_component = { path = "observations/cross-component.json", sha256 = "cac6b335d06a53c99ea7db8dac500a042199dc3af34e49147b6a849e7a1a48d1", stage = "call", diagnostic = "cannot lift own resource from a borrow" }

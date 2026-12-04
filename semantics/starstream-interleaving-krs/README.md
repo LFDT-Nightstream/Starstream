@@ -1,5 +1,14 @@
 # Starstream interleaving checkpoints
 
+## Transaction commitment
+
+The `transaction-commitment` definition consumes the verifier's statement and packed root map.
+It checks owner allocation ranges, token references, and field words before encoding ordered records as eight-word blocks with zero padding.
+KINK can inspect the emitted blocks directly and compares their fold with the pinned native verifier output. [Direct corpus](kink/transaction-commitment/FLOW.toml) · [Live comparison](../starstream-krs/integration/kink/transaction-commitment/README.md)
+
+The 13 direct cases cover all 177 Tier-one obligations, distinguish all 19 automatic flips, and kill all nine authored mutations.
+Five typed refusal comparisons agree with the pinned native verifier. [Inputs, replay, and lock](kink/transaction-commitment/README.md)
+
 ## UTXO output scan
 
 The `utxo-scan` definition starts with allocation-ordered lifecycle and storage checkpoints after guest execution.

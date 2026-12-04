@@ -1,0 +1,366 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "named-broader-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-broader-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b56a7a72a515bf2d3f61855c360dbae29840e26d6aa3c1d35926fd1e1fb6e5f"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "named-missing-other-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-missing-other-tag.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "23969becd6a9351497660ff5a07d4199896c3088931d422c9de93a433f0265e5"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "named-sole-unit-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a00642649b549295f9a55c5fb82d83aa9a3bc1028da01a35fddc1b577a1165fa"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "named-unit-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unit-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "253b8e11a3596b74faf8dd317ae79d72093581213654f760a59079b662080195"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "named-wrong-field-type"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-field-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f526cefd0422a3e6fc007dc9fbc32009ac06e56374a510c1d84ce5b804b0a258"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-broader-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-broader-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71985e87c0a1aa0f8b95dc941114d207fcc57aecd2bbe04c128f34ca33d6e956"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-missing-other-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-missing-other-tag.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57654a354ac33068f8362d11373a3ea9126563dddcd576ca9c48dbbb1b1d3291"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-sole-unit-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2602d3805b0aaf592314ad0f309f74b007f79cb97d0695100328c40727703a42"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-subject-before-field-error"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-subject-before-field-error.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1b02a841e4d56b3cbbfda7d21093a430dbc599b24b6a82c877d26984c0b31fe0"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-unit-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6b2e098e2b8a5f4abb66bd7314e872e415d959410f8346b39d6a80143e9c19c0"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-wrong-enum-subject"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-enum-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "018053ce4ec6106a52bf5fd88ef2e310a6d18118f37885ce22469e6eab9d883f"
+
+[[compare.verdict]]
+implementation = "krs-match-enum-unit-payload-checker"
+program = "positional-wrong-field-type"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-field-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5fbf18812935cffc988eb42fdb6c4210bf739ec4bdbdc1b4299a4b5548a90e71"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "named-broader-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-broader-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b56a7a72a515bf2d3f61855c360dbae29840e26d6aa3c1d35926fd1e1fb6e5f"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "named-missing-other-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-missing-other-tag.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "23969becd6a9351497660ff5a07d4199896c3088931d422c9de93a433f0265e5"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "named-sole-unit-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a00642649b549295f9a55c5fb82d83aa9a3bc1028da01a35fddc1b577a1165fa"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "named-unit-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unit-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "253b8e11a3596b74faf8dd317ae79d72093581213654f760a59079b662080195"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "named-wrong-field-type"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-field-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f526cefd0422a3e6fc007dc9fbc32009ac06e56374a510c1d84ce5b804b0a258"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-broader-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-broader-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71985e87c0a1aa0f8b95dc941114d207fcc57aecd2bbe04c128f34ca33d6e956"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-missing-other-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-missing-other-tag.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57654a354ac33068f8362d11373a3ea9126563dddcd576ca9c48dbbb1b1d3291"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-sole-unit-tag"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2602d3805b0aaf592314ad0f309f74b007f79cb97d0695100328c40727703a42"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-subject-before-field-error"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-subject-before-field-error.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1b02a841e4d56b3cbbfda7d21093a430dbc599b24b6a82c877d26984c0b31fe0"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-unit-first"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-unit-first.star\",\"E0028\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6b2e098e2b8a5f4abb66bd7314e872e415d959410f8346b39d6a80143e9c19c0"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-wrong-enum-subject"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-enum-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "018053ce4ec6106a52bf5fd88ef2e310a6d18118f37885ce22469e6eab9d883f"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+program = "positional-wrong-field-type"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-field-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5fbf18812935cffc988eb42fdb6c4210bf739ec4bdbdc1b4299a4b5548a90e71"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "named-broader-first"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "named-missing-other-tag"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "named-sole-unit-tag"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "named-unit-first"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "named-wrong-field-type"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-broader-first"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-missing-other-tag"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-sole-unit-tag"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-subject-before-field-error"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-unit-first"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-wrong-enum-subject"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+[[compare.check]]
+check = "match-enum-unit-payload-diagnostics-agree"
+program = "positional-wrong-field-type"
+verdict = "holds"
+classes = [["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-match-enum-unit-payload-checker"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+compared = 12
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-match-enum-unit-payload-checker"
+view = "match-enum-unit-payload-diagnostics"
+required = false
+compared = 12
+agreeing = 0

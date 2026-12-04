@@ -1,0 +1,33 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[check]
+observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+isolated_locked_report_sha256 = "6feea06e789951ce8763b5931de30b332f09a13dcbf456d411771126e905c211"
+joined_locked_report_sha256 = "2926c65565a53785e58f50a3e258165543f6093a2084447e0ad6a0c00d38c2a7"
+lock_sha256 = "e060719b4627b52ae91703d31fb19df7136b18313505054f1626bdc791a0fffa"
+peer_checks = 17
+
+[guest]
+observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+isolated_locked_report_sha256 = "2a5ef8600d994bda0acaa336feb65c4f0c6607b7a01f26400c4547a4e776d340"
+joined_locked_report_sha256 = "c98e07e01583cdae6afcf94449483c13a35cbc16aed64da635ff4c9ae37f71a8"
+lock_sha256 = "8e077fd73921b7d15272f9b6877db8eb6a27f653317decfa3bf1aa27612da771"
+peer_checks = 3
+single_scrutinee_events = [99, 22, 99, 44]
+
+[standalone_large]
+native_code = "E0027"
+krs_reason = "non-exhaustive-match"
+source_sha256 = "34740d044599607dc587e9ec213b32903b111c968d98dc87c57f38a63b2bd6ce"
+native_receipt_sha256 = "c1ec63f4cdb61b89ad31fb0bf59ebde7d5b4cd636aa476d65548f29b42b789cf"
+joined_locked_query_sha256 = "4114a6cd07e39f961223aeccf7f807b668df8e38f11414c5e99e264468e39614"
+lock_sha256 = "2fa216bc1dfb6612601aa00ca9d1685306a9871316e94e099c545b7c832654e8"
+
+[hill_climb]
+explicit_claims_held = 6
+authored_mutants_killed = 3
+lock_sha256 = "3a0383e7691bc2233e636a80bd7b3e7abd1590bc28daf2a5b17c04d66d83abe5"
+joined_locked_query_sha256 = "ca0cd3969939883feb9bc37675f4d2bec5c990e96b471defdece62b9fd40be30"
+joined_locked_mutation_sha256 = "7381f80f287e3b7db83ad95fa50a6fd6b62652e6413b8f06ca1029c9217d65ef"

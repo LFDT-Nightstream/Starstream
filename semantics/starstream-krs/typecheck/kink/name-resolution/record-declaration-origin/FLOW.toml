@@ -1,0 +1,41 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "local-alias-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "entry.star", source = { "$file" = "fixtures/entry.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[projection]]
+name = "record-source-acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "record-declaration-and-structural-artifact"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "krs-record-declaration-origin"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "record-source-acceptance", required = false },
+  { projection = "record-declaration-and-structural-artifact", required = true },
+]
+
+[[implementation]]
+name = "pinned-native-record-source"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-source-acceptance", required = false }]
+
+[[check]]
+name = "record-source-acceptance-agrees"
+projection = "record-source-acceptance"
+subjects = ["krs-record-declaration-origin", "pinned-native-record-source"]
+required = true

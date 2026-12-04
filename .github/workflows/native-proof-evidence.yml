@@ -22,7 +22,7 @@
 #       - name: Check out the pinned native reference
 #         uses: actions/checkout@v4
 #         with:
-#           ref: 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a
+#           ref: 583a8b2511f3ada84e9d10e2977b357e8bbc468a
 #           path: native-proof-pin
 #           persist-credentials: false
 #       - uses: oven-sh/setup-bun@v2

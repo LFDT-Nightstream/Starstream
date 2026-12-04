@@ -1,0 +1,1 @@
+fn keep(value: ()) -> i64 { value }

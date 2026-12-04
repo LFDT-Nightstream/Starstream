@@ -1,0 +1,99 @@
+[[mutation]]
+id = "reverse-hydration-order"
+misunderstanding = "The guest can consume hydrated snapshots in the opposite order to their references."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "accept-snapshot"
+find = "Loaded:List ListItem(# loadedInput ( Reference:OutputRef , Snapshot:OutputSnapshot ))"
+replace = "ListItem(# loadedInput ( Reference:OutputRef , Snapshot:OutputSnapshot )) Loaded:List"
+
+[[mutation]]
+id = "use-handle-as-previous-input-index"
+misunderstanding = "A guest handle doubles as its input position in the assembled transaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "bind-input-position"
+find = "size(References:List) , Snapshot:OutputSnapshot"
+replace = "Handle:Int , Snapshot:OutputSnapshot"
+
+[[mutation]]
+id = "treat-all-survivors-as-new-outputs"
+misunderstanding = "Every output is a freshly allocated UTXO."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record-continuing-output"
+find = "continuedInput ( Index:Int )"
+replace = "newCoroutine"
+
+[[mutation]]
+id = "prepend-new-output"
+misunderstanding = "A new output takes priority over the continuation already recorded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record-new-output"
+find = "Outputs:List ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine ))"
+replace = "ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine )) Outputs:List"
+
+[[mutation]]
+id = "match-only-component"
+misunderstanding = "A continuation may change its UTXO export if it comes from the same component."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--client--match_snapshot_identity"
+find = "ActualInstance:String ==String Instance:String"
+replace = "ActualInstance:String ==String ActualInstance:String"
+
+[[mutation]]
+id = "forget-continuing-handle"
+misunderstanding = "Only fresh allocations need to count as seen output handles."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record-continuing-output"
+find = "Survivors:Set => Survivors:Set |Set SetItem(Handle:Int)"
+replace = "Survivors:Set"
+
+[[mutation]]
+id = "discard-required-signers"
+misunderstanding = "Checked signer requirements can be dropped when the transaction is assembled."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "finish-transaction"
+find = "List2Set(RequiredSigners:List)"
+replace = ".Set"
+
+[[mutation]]
+id = "ignore-transaction-output-index"
+misunderstanding = "A transaction reference always selects that transaction's first output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--lookup--projected_output"
+find = "}:>List , Index:Int )"
+replace = "}:>List , 0 )"
+
+[[mutation]]
+id = "ignore-genesis-index-width"
+misunderstanding = "Genesis input positions do not need to fit the ledger interface's unsigned index."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--reference--invalid_genesis_index"
+find = '"invalid-output-index"'
+replace = '""'
+
+[[mutation]]
+id = "ignore-continued-snapshot-lineage-width"
+misunderstanding = "A continued snapshot can be prepared with an index outside its wire representation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--reference--invalid_lineage"
+find = '"invalid-previous-input-index"'
+replace = '""'

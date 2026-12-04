@@ -1,0 +1,340 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "always-visible-named"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc46c7fbc740f5189cfdd20ede9afffcf66f056ca92e5139f4dfb615d0c9ac96"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "always-visible-namespace"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "63ca77a21c65df2f89e67d9d3ab062729eefdf228466159ee89ab802a2f9b517"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "typed-signature-mismatch"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0031\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f1c4d6a2cec6d0f8a9b8ee5c1c7366d06da3e6187469c9c68ecec157320d2a82"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "implemented-never-yielded"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0048\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0f16257d4042835400bacf17e36b860ca6b9125ea51c697aff096300e2b4025b"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "branch-yields-intersect"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0048\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c2143b670f95767667992d1ecb49a1402b064f6257fbe75980c68ba1463102c1"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "multiple-constructor-yields-intersect"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0048\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "213f8f42169725c9b818d92047ccffaf3df3d9b8b3fc10db40c098322d9e5298"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "first-yield-int-accepts-int"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bd20c8eaee85430f9e550ad74743aadf49aec5ee26563936d26706cf59565a59"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "first-yield-int-rejects-bool"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0031\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7e5641e0f17064426c1cad6c46f9ec82f77362db34e08d257bcf0dd41c8737c7"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "first-yield-bool-rejects-int"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0031\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08db103b29f76546d992b8b33aed72be31e60fe896708d633f5b832b93110e4b"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "first-yield-bool-accepts-bool"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "999fe3518a1eb9a44ab2ac4907934d03a8d5b8125f4535eaf7670bf7b098d02b"
+
+[[compare.verdict]]
+implementation = "krs-transitive-method-visibility"
+program = "same-owner-distinct-yield-aliases"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b87b5b438c196f0ba83cb7030cfe1fc9710a5ee395cdfcde10057a904d83354"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "always-visible-named"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fc46c7fbc740f5189cfdd20ede9afffcf66f056ca92e5139f4dfb615d0c9ac96"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "always-visible-namespace"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "63ca77a21c65df2f89e67d9d3ab062729eefdf228466159ee89ab802a2f9b517"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "typed-signature-mismatch"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0031\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f1c4d6a2cec6d0f8a9b8ee5c1c7366d06da3e6187469c9c68ecec157320d2a82"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "implemented-never-yielded"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0048\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0f16257d4042835400bacf17e36b860ca6b9125ea51c697aff096300e2b4025b"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "branch-yields-intersect"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0048\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c2143b670f95767667992d1ecb49a1402b064f6257fbe75980c68ba1463102c1"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "multiple-constructor-yields-intersect"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0048\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "213f8f42169725c9b818d92047ccffaf3df3d9b8b3fc10db40c098322d9e5298"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "first-yield-int-accepts-int"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bd20c8eaee85430f9e550ad74743aadf49aec5ee26563936d26706cf59565a59"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "first-yield-int-rejects-bool"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0031\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7e5641e0f17064426c1cad6c46f9ec82f77362db34e08d257bcf0dd41c8737c7"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "first-yield-bool-rejects-int"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0031\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08db103b29f76546d992b8b33aed72be31e60fe896708d633f5b832b93110e4b"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "first-yield-bool-accepts-bool"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "999fe3518a1eb9a44ab2ac4907934d03a8d5b8125f4535eaf7670bf7b098d02b"
+
+[[compare.verdict]]
+implementation = "native-transitive-method-visibility"
+program = "same-owner-distinct-yield-aliases"
+view = "transitive-method-visibility-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b87b5b438c196f0ba83cb7030cfe1fc9710a5ee395cdfcde10057a904d83354"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "always-visible-named"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "always-visible-namespace"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "typed-signature-mismatch"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "implemented-never-yielded"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "branch-yields-intersect"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "multiple-constructor-yields-intersect"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "first-yield-int-accepts-int"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "first-yield-int-rejects-bool"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "first-yield-bool-rejects-int"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "first-yield-bool-accepts-bool"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+[[compare.check]]
+check = "concrete-resource-abi-visibility"
+program = "same-owner-distinct-yield-aliases"
+verdict = "holds"
+classes = [["krs-transitive-method-visibility", "native-transitive-method-visibility"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-transitive-method-visibility"
+view = "transitive-method-visibility-diagnostics"
+required = false
+compared = 11
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-transitive-method-visibility"
+view = "transitive-method-visibility-diagnostics"
+required = false
+compared = 11
+agreeing = 0

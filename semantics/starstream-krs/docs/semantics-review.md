@@ -46,9 +46,11 @@ The case IDs below refer to the [native compiler diagnostic flow](../typecheck/d
 | Effect handler scope | Typechecking accepts reads and writes of enclosing locals in handlers. Codegen reports an unknown name for both operations because handler lowering constructs a fresh locals map. [Read reproducer](../typecheck/diagnostics-kink/cases/codegen/handler-outer-read.star) · [Write reproducer](../typecheck/diagnostics-kink/cases/codegen/assignment-unknown-name.star) | Decide capture semantics, including whether writes affect the calling frame, and make the static and dynamic behavior agree. |
 | Effects across the ABI | `codegen/imported-effect-handler` typechecks with the standard `TokenReleased` effect, then lowering reports an unknown handler. `component/option-effect-return` reaches component encoding with a flattened signature that disagrees with the declared effect result. | Decide which effects, handlers, and signatures are supported across component boundaries and where unsupported forms should be diagnosed. |
 | UTXO constructor control | The pinned native checker accepts `resume` in a constructor. Component validation reports a tail-call result type mismatch. The KRS checker rejects the same source. The guest witness confirms that a unit method resumes the continuation saved at an earlier yield. [Native diagnostic](../typecheck/diagnostics-kink/snapshots/diagnostics/component/resume-in-constructor.json) · [KRS witnesses](../typecheck/kink/resume-scope/README.md) | Report the missing suspended continuation at the source boundary in the native compiler. |
+| Repeated constructor formals | With an omitted result annotation, the pinned native checker accepts repeated formals and resolves references to the last formal. KRS rejects the repeated name. Both checkers agree on the compound cases with a written unit result or an unknown result type. [Constructor comparison](../typecheck/kink/utxo-constructors/README.md) | Specify whether repeated formals are allowed and which binding a reference selects. |
 | UTXO ABI error recovery | A failed implementation leaves its storage scope active in the pinned checker. An unrelated helper can resolve a storage name and skip its E0001 diagnostic. Supplying the missing method brings E0001 back without changing the helper. KRS reports E0001 in both inputs. [Pinned snapshot and KRS witnesses](../typecheck/kink/upstream/diagnostics/utxo-abi-recovery/scope-isolation/README.md) | Restore declaration scope on both success and failure. The original four-diagnostic fixture separately agrees on code order. |
 | Repeated UTXO storage names | The pinned parser preserves each storage section in member order. Typechecking accepts fields with the same name and resolves each callable against the fields visible at its declaration. Component validation rejects the repeated field name in the exported storage record. [Resource declaration evidence](../syntax/kink/resource-declarations/README.md) | Decide whether to reject the second declaration during checking or define distinct persistent identities and their ABI names. |
 | Script-local UTXO cleanup | A script creates a UTXO, reads two storage fields through methods, and resumes it to retirement. KRS observes return value `12` and a retired instance. The native observer reaches its cleanup check and reports a populated resource table. The equivalent externally driven field and method checks agree. [Ordered storage and cleanup comparison](../interpret/kink/source-execution/README.md#ordered-utxo-storage) | Identify the native table entries that remain after the script and determine their ownership and lifetime. |
+| Concrete UTXO method lifetime | A nested helper retires a UTXO. The pinned native runtime reports a dropped context with no registered methods and still completes the owner's subsequent public method call. KRS traps at that call. Three neighboring borrow and branch controls agree. [Locked comparison](../interpret/kink/graph/nested-borrow/README.md) | Bring concrete public method dispatch into agreement with the [documented UTXO lifetime rule](../../../docs/language-spec.md#utxo-methods-and-coroutine-lifetimes). |
 | Resource methods and separate contracts | Generic `Token.detach` typechecks, and Wasm generation reports a missing callable. KRS executes that source with a hydrated token, runs the declared callback, and detaches the token. Passing an imported concrete UTXO to a function taking `Utxo` in a separately built contract lacks an upcast in `codegen/cross-contract-upcast`. [Generic detach witness](../interpret/kink/tokens/generic-detach/README.md) | Decide which resource operations and coercions are supported across the host and contract boundaries. |
 | ABI name collisions | `component/duplicate-export-name` compiles two distinct Starstream names that both become `foo-bar`. Component metadata validation rejects the duplicate export. | Validate collisions at the WIT naming boundary and attribute the diagnostic to both source declarations. |
 | Boolean ordering | The pinned truth table gives true for `false <= false`. Checked source execution now agrees with Wasmtime for all four Boolean operand pairs under each ordering operator and verifies event order across effectful operands. [Truth table](../../../docs/language-spec.md#truth-tables) | [Locked source execution](../interpret/kink/source-execution/kink.lock) |
@@ -166,7 +168,36 @@ Keep positions in the parse result or a source-map sidecar so the same term can 
 
 ### Disclosure warnings accompany checker errors
 
-The original `warning_and_error_are_both_returned` input reports W0001 for disclosing already-public storage before E0045 rejects a private assignment to that storage. Both KRS checker entry points retain the warning alongside the rejection. The locked native comparison agrees on the phase, module and order. Byte ranges and rendered source labels remain open. [Warning corpus](../typecheck/kink/upstream/diagnostics/disclosure-warnings/README.md) · [Native snapshot](../../../starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__warning_and_error_are_both_returned.snap) · [Source-origin request](krs-typed-source-origins.md)
+The original `warning_and_error_are_both_returned` input reports W0001 for disclosing already-public storage before E0045 rejects a private assignment to that storage.
+Both KRS checker entry points retain the warning alongside the rejection.
+The locked native peers agree on phase, module, diagnostic order, and the full expression range for W0001.
+The E0045 range and the rendered diagnostic text remain open. [Warning corpus](../typecheck/kink/upstream/diagnostics/disclosure-warnings/README.md) · [Primary ranges](../typecheck/kink/upstream/diagnostics/disclosure-warnings/source-labels/README.md) · [Native snapshot](../../../starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__warning_and_error_are_both_returned.snap)
+
+### Module function names in patterns
+
+The pinned native checker reports the enum pattern diagnostic E0025 when a bare binder shares its spelling with a module helper.
+KRS binds the name in all four scoped cases, including nested tuple patterns and a match with an enclosing parameter of that name.
+The language specification shows unqualified bindings and qualified enum patterns, and bare-name precedence remains implicit.
+The corpus records the four differences alongside passing controls for ordinary lexical shadowing and match-arm isolation. [Pattern lookup corpus](../typecheck/kink/name-resolution/pattern-lookup/README.md)
+
+### Checked statements after a control transfer
+
+The original `effect_early_return.star` checked body retains the resolved raise after the protected block's return.
+KRS preserves the suffix in the checked artifact and lowers the terminal statement to guest execution.
+The complete checked-body comparison passes at the pin, and the embedded test completes without application events in both runtimes. [Original effect bodies](../typecheck/kink/upstream/checked-facts/wasm-complete-effect-bodies/README.md)
+
+### Current resource capability at method entry
+
+The pinned native erased-resource dispatcher resolves a component export.
+KRS additionally checks the available methods against the live resource state before entering the member.
+Native dispatch should enforce the current advertised capability at the same boundary.
+The static policy for aliases across resource transitions and branch joins remains open. [Resource dispatch](../../../starstream-runtime/src/lib.rs#L849) · [Static resource inventory](parity-inventory.toml)
+
+### Failed invocation effect frames
+
+The same host-failure fixture leaves one effect frame at the target revision and zero after the later cleanup change.
+The comparison across revisions agrees on invocation outcomes and application event counts in all six runs.
+The Store still refuses a follow-up after the test clears the retained frame. [Target-pin observations](../integration/kink/host-failure/README.md)
 
 ### Component export spelling collisions
 

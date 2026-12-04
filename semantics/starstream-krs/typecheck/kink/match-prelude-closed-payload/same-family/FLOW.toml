@@ -1,0 +1,24 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "closed-result-complete"
+file = "fixtures/closed-result-complete.star"
+
+[[program]]
+id = "option-option-complete"
+file = "fixtures/option-option-complete.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-same-family-pattern-refusal"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "frozen-native-same-family-pattern-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "native-same-family-pattern-refusal", required = true }]

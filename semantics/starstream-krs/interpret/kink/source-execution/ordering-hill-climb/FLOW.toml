@@ -1,0 +1,32 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[corpus]
+root = ".."
+
+# Equal operands distinguish strict from inclusive integer ordering. The other
+# integer case distinguishes direction, and the effectful case tests Boolean ordering.
+[[program]]
+cases = "generated/ordering-integer-equality.toml"
+
+[[program]]
+cases = "generated/ordering-integer-comparisons.toml"
+
+[[program]]
+cases = "generated/ordering-operand-order.toml"
+
+[[program]]
+cases = "generated/ordering-*.toml"
+exclude = [
+  "generated/ordering-integer-equality.toml",
+  "generated/ordering-integer-comparisons.toml",
+  "generated/ordering-operand-order.toml",
+]
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "ordering-outcome"
+kind = "end"
+compare = ["outcome", "observations", "guest.trace.application_events"]

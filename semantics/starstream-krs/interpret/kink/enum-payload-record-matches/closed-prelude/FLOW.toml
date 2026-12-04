@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "result-option-record-guest"
+text = "compile"
+inputs = { entry_path = "result-option-record-guest.star", source = { "$file" = "fixtures/result-option-record-guest.star" }, test_name = "Observe" }
+
+[[program]]
+id = "match-join-layout-guest"
+text = "compile"
+inputs = { entry_path = "match-join-layout-guest.star", source = { "$file" = "fixtures/match-join-layout-guest.star" }, test_name = "Observe" }
+
+[[program]]
+id = "prelude-helper-local-guest"
+text = "compile"
+inputs = { entry_path = "prelude-helper-local-guest.star", source = { "$file" = "fixtures/prelude-helper-local-guest.star" }, test_name = "Observe" }
+
+[[program]]
+id = "prelude-helper-bare-import-guest"
+text = "compile"
+inputs = { entry_path = "prelude-helper-bare-import-guest.star", source = { "$file" = "fixtures/prelude-helper-bare-import-guest.star" }, test_name = "Observe", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/prelude-helper-provider.star" }] }
+
+[[program]]
+id = "prelude-helper-namespace-import-guest"
+text = "compile"
+inputs = { entry_path = "prelude-helper-namespace-import-guest.star", source = { "$file" = "fixtures/prelude-helper-namespace-import-guest.star" }, test_name = "Observe", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/prelude-helper-provider.star" }] }
+
+[[projection]]
+name = "closed-prelude-guest-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-closed-prelude-guest-events"
+command = ["bun", "../observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "closed-prelude-guest-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-closed-prelude-guest-events"
+command = ["bun", "../observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "closed-prelude-guest-events", required = false }]
+
+[[check]]
+name = "closed-prelude-guest-events-agree"
+projection = "closed-prelude-guest-events"
+subjects = ["krs-closed-prelude-guest-events", "pinned-native-closed-prelude-guest-events"]

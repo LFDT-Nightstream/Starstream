@@ -1,0 +1,39 @@
+[[mutation]]
+id = "ignore-unmatched-enum-tags"
+misunderstanding = "Binding-only payload fields make the entire enum pattern irrefutable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--only_variant_tags"
+find = '''checkPatternCoverage ( Subject:TypeRef , Arm:ArmPlan , #token("\"refutable-let-pattern\"","String")::String , Solution:Solution )'''
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "ignore-payload-literal-refutability"
+misunderstanding = "A well-typed payload literal cannot make an ordinary enum binding refutable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--refutable_payload_test"
+find = '''withError ( Solution:Solution , #token("\"refutable-let-pattern\"","String")::String )'''
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "report-invalid-variant-payload-before-subject"
+misunderstanding = "A missing named payload field makes checking the scrutinee type unnecessary."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_subject_before_payload_error"
+find = "classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , SubjectError:String )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "skip-ordinary-tuple-payload-binding"
+misunderstanding = "An ordinary tuple payload can skip field checking when classifying refutability."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--bind_let_payload_tuple"
+find = '''bindProjectedPayloadTuple ( Pattern:TuplePattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , # productLetPattern ( Mutable:Bool , Public:Bool ) )'''
+replace = "# variantFieldUnsupported"

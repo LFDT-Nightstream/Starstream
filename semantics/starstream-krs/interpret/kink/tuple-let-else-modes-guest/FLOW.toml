@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "annotated-boolean"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-boolean.star" }, entry_path = "annotated-boolean.star", test_name = "Annotated Boolean tuple let-else" }
+
+[[program]]
+id = "mutable-boolean"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mutable-boolean.star" }, entry_path = "mutable-boolean.star", test_name = "Mutable Boolean tuple let-else" }
+
+[[program]]
+id = "public-mutable-boolean"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/public-mutable-boolean.star" }, entry_path = "public-mutable-boolean.star", test_name = "Public mutable Boolean tuple let-else" }
+
+[[projection]]
+name = "tuple-mode-let-else-i64-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-tuple-mode-let-else-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "tuple-mode-let-else-i64-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-tuple-mode-let-else-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "tuple-mode-let-else-i64-events", required = false }]
+
+[[check]]
+name = "tuple-mode-let-else-guest-exits-agree"
+projection = "tuple-mode-let-else-i64-events"
+subjects = ["krs-tuple-mode-let-else-guest", "pinned-native-tuple-mode-let-else-guest"]

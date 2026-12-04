@@ -1,0 +1,31 @@
+[[pattern]]
+id = "unit-binding-publishes-a-checked-body"
+programs = ["unit-public-mutable-annotated-ordinary", "terminalUnit", "terminalModifiedUnit"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "ordinary-integer-and-boolean-bindings-are-refutable"
+programs = ["integer-mutable-annotated-ordinary", "boolean-public-inferred-ordinary"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''
+
+[[pattern]]
+id = "literal-publicity-is-checked-before-fallback"
+programs = ["disclosureBeforeFallback", "ordinaryPublicPrivateLiteral"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "public-binding-requires-disclosure" </reason>
+'''
+
+[[pattern]]
+id = "both-literal-binding-forms-classify-pattern-type-mismatch"
+programs = ["ordinaryWrongLiteral", "fallbackWrongLiteral"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''

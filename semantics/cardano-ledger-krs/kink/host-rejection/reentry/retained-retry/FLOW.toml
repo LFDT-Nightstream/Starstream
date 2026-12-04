@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "host/cardano-admission-failure-and-recovery"
+text = "run-test"
+inputs = { source = { "$file" = "context.star" }, entry_path = "context.star" }
+
+[[projection]]
+name = "retained-invocation-and-reply"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-cardano-retained-retry"
+command = ["bun", "../observe.ts", "native-retained-retry"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "retained-invocation-and-reply", required = false }]
+
+[[implementation]]
+name = "checked-cardano-retained-retry"
+command = ["bun", "../observe.ts", "checked-retained-retry"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "retained-invocation-and-reply", required = false }]
+
+[[check]]
+name = "retry-consumes-retained-cardano-reply"
+projection = "retained-invocation-and-reply"
+subjects = ["native-cardano-retained-retry", "checked-cardano-retained-retry"]
+required = true

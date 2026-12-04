@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "c0bbac26bf79b47071b05fd612cffb728095c0772d5cf89c776a2df08602e18c" }, index = 0 } }, contract = { "$hex" = "8f809f5e9124a1d0aa4c1f7fa12a8874358471595c4a13bfd3b46c9a3e5880b8" }, instance = "method-call-utxo" } }] } }
+TRANSACTIONS = { "$data-file" = "coordination-transaction-outputs.json" }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/tests/proving.rs::coordination_script_transactions_prove_and_verify"
+reason = "The proof-free native replay passes output zero from example to again. Use the captured digest, export, selector and storage."

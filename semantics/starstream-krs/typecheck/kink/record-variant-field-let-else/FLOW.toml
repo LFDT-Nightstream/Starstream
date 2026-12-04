@@ -1,0 +1,79 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "record-closed-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-closed-payload.star" }, entry_path = "record-closed-payload.star" }
+
+[[program]]
+id = "record-closed-unit"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-closed-unit.star" }, entry_path = "record-closed-unit.star" }
+
+[[program]]
+id = "record-closed-payload-without-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-closed-payload-without-fallback.star" }, entry_path = "record-closed-payload-without-fallback.star" }
+
+[[program]]
+id = "record-nested-variant-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-nested-variant-arity.star" }, entry_path = "record-nested-variant-arity.star" }
+
+[[program]]
+id = "record-nested-variant-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-nested-variant-subject.star" }, entry_path = "record-nested-variant-subject.star" }
+
+[[program]]
+id = "record-tuple-closed-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-tuple-closed-payload.star" }, entry_path = "record-tuple-closed-payload.star" }
+
+[[program]]
+id = "record-closed-prelude-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-closed-prelude-control.star" }, entry_path = "record-closed-prelude-control.star" }
+
+[[program]]
+id = "single-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/single-variant.star" }, entry_path = "single-variant.star" }
+
+[[program]]
+id = "single-variant-with-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/single-variant-with-fallback.star" }, entry_path = "single-variant-with-fallback.star" }
+
+[[program]]
+id = "record-nested-enum-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-nested-enum-payload.star" }, entry_path = "record-nested-enum-payload.star" }
+
+[[projection]]
+name = "record-variant-field-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-record-variant-field-let-else"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-variant-field-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-record-variant-field-let-else"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-variant-field-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "record-variant-field-let-else-agrees"
+projection = "record-variant-field-let-else-diagnostics"
+subjects = ["krs-record-variant-field-let-else", "native-record-variant-field-let-else"]
+required = true

@@ -1,0 +1,29 @@
+[[mutation]]
+id = "named-variant-reports-positional-subject-mismatch"
+misunderstanding = "A named variant uses the positional enum subject diagnostic."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--assemble_named_payload"
+find = 'type-mismatch'
+replace = 'enum-scrutinee-mismatch'
+
+[[mutation]]
+id = "nested-positional-arity-is-a-subject-mismatch"
+misunderstanding = "The child subject diagnostic wins over wrong positional arity."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--positional_constructor_arity"
+find = 'enum-payload-mismatch'
+replace = 'enum-scrutinee-mismatch'
+
+[[mutation]]
+id = "bare-positional-constructor-is-unbound"
+misunderstanding = "A bare positional constructor cannot resolve in the source scope."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--positional_function_constant"
+find = 'enum-scrutinee-mismatch'
+replace = 'unbound-name'

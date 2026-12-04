@@ -1,0 +1,44 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../.."
+
+[[program]]
+id = "inferred-constructor-match"
+file = "fixtures/inferred-constructor-match.star"
+
+[[program]]
+id = "inferred-conditional-match"
+file = "fixtures/inferred-conditional-match.star"
+
+[[program]]
+id = "inferred-conditional-local"
+file = "fixtures/inferred-conditional-local.star"
+
+[[program]]
+id = "closed-conditional-record-tuple-match"
+file = "fixtures/closed-conditional-record-tuple-match.star"
+
+[[program]]
+id = "conditional-mismatched-operand"
+file = "fixtures/conditional-mismatched-operand.star"
+
+[[program]]
+id = "aliased-prelude-layout"
+file = "fixtures/aliased-prelude-layout.star"
+
+[[program]]
+id = "structural-conditional-layouts"
+file = "fixtures/structural-conditional-layouts.star"
+
+[[projection]]
+name = "inferred-match-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["inferred-match-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

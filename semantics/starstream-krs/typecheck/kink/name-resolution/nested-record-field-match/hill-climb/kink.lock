@@ -1,0 +1,199 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# A killed row's `killed_by`, where it has one, is every program whose comparison
+# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
+# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
+# it did not compare every program (a first-kill run), so it says nothing of the others.
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "foreign-written-row-is-useless"
+status = "killed"
+killer = "correlated-wildcard-before-foreign"
+killed_by = [
+  "correlated-canonical-then-foreign-same-name-count",
+  "correlated-wildcard-before-foreign",
+  "only-tuple-foreign-default",
+  "record-alternate",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "correlated-wildcard-before-foreign" },
+]
+
+[[run.mutation]]
+id = "retain-different-explicit-head"
+status = "killed"
+killer = "record-matches"
+killed_by = [
+  "correlated-canonical-then-foreign-same-name-count",
+  "correlated-wildcard-before-foreign",
+  "mixed-record-and-tuple",
+  "only-tuple-foreign-default",
+  "record-alternate",
+  "record-matches",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "record-matches" },
+]
+
+[[run.mutation]]
+id = "any-seen-names-complete-record"
+status = "killed"
+killer = "correlated-canonical-then-foreign-same-name-count"
+killed_by = [
+  "correlated-canonical-then-foreign-same-name-count",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "correlated-canonical-then-foreign-same-name-count" },
+]
+
+[[run.mutation]]
+id = "drop-specialized-wildcard"
+status = "killed"
+killer = "correlated-wildcard-before-foreign"
+killed_by = [
+  "correlated-wildcard-before-canonical",
+  "correlated-wildcard-before-foreign",
+  "only-tuple-foreign-default",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "correlated-wildcard-before-foreign" },
+]
+
+[[run.mutation]]
+id = "skip-literal-equality"
+status = "killed"
+killer = "duplicate-nested-integer"
+killed_by = [
+  "duplicate-nested-integer",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "duplicate-nested-integer" },
+]
+
+[[run.mutation]]
+id = "reject-unit-in-compound-guest-values"
+status = "killed"
+killer = "ordinary-unit-match"
+killed_by = [
+  "ordinary-unit-match",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "ordinary-unit-match" },
+]
+
+[[run.mutation]]
+id = "skip-ordinary-unit-field-type-check"
+status = "killed"
+killer = "unit-match-wrong-type"
+killed_by = [
+  "unit-match-wrong-type",
+]
+projections = [
+  { name = "nested-record-matrix-verdict", status = "killed", killer = "unit-match-wrong-type" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "nested-record-matrix-verdict"
+killed = 7
+survivors = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "canonical-record-column-covers-domain"
+status = "hit"
+witness = "record-matches"
+
+[[query.pattern]]
+id = "foreign-constructor-is-useful-after-local-wildcard"
+status = "hit"
+witness = "record-matches"
+
+[[query.pattern]]
+id = "foreign-constructors-do-not-specialize-as-canonical"
+status = "hit"
+witness = "record-alternate"
+
+[[query.pattern]]
+id = "mixed-written-heads-leave-partition-uncovered"
+status = "hit"
+witness = "record-alternate"
+
+[[query.pattern]]
+id = "local-wildcard-makes-canonical-row-redundant"
+status = "hit"
+witness = "correlated-wildcard-before-canonical"
+
+[[query.pattern]]
+id = "equal-integers-make-later-literal-redundant"
+status = "hit"
+witness = "correlated-wildcard-before-canonical"
+
+[[query.pattern]]
+id = "rejection-with-published-record-artifact"
+status = "open"
+
+[[query.pattern]]
+id = "missing-declaration-origin-in-resolved-records"
+status = "open"
+
+[[query.pattern]]
+id = "default-covers-foreign-tuple-member"
+status = "hit"
+witness = "record-matches"
+
+[[query.pattern]]
+id = "named-record-and-boolean-tuple-siblings-publish"
+status = "hit"
+witness = "record-matches"
+
+[[query.pattern]]
+id = "wildcard-tuple-sibling-publishes"
+status = "hit"
+witness = "record-matches"
+
+[[query.pattern]]
+id = "unit-sibling-preserves-exhaustiveness"
+status = "hit"
+witness = "record-matches"
+
+[[query.pattern]]
+id = "non-unit-field-rejects-unit-pattern"
+status = "hit"
+witness = "unit-match-wrong-type"

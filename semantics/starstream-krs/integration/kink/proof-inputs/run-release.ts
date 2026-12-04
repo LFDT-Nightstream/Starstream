@@ -3,9 +3,9 @@ import { join, resolve } from "node:path";
 
 const workspace = resolve(import.meta.dir, "../../..");
 const roadmap = Bun.TOML.parse(await Bun.file(join(workspace, "docs/semantics-roadmap.toml")).text()) as {
-  reference_target: { starstream: string };
+  completion_target: { starstream: string };
 };
-const nativeRevision = roadmap.reference_target.starstream;
+const nativeRevision = roadmap.completion_target.starstream;
 const runtime = ["-p", "starstream-proving-runtime", "--features", "proof-tests"];
 const cargoTest = ["cargo", "test", "--locked", "--release", "--color", "never"];
 const groups = [
@@ -25,20 +25,45 @@ const groups = [
         "outer_handler_receives_arguments_and_returns_a_wide_scalar",
         "handler_results_preserve_scalar_widths_and_signed_bits",
       ] },
-      { name: "runtime_e2e", selectors: ["proving::minted_payment_proof_round_trip"], ignored: true },
+      { name: "runtime_e2e", selectors: [
+        "minimal_method_call_transaction_satisfies_the_circuit",
+        "score_transaction_satisfies_the_circuit",
+        "storage_counter_transaction_satisfies_the_circuit",
+        "multiple_utxos_finalize_in_allocation_order_with_consumed_gap",
+      ] },
+      { name: "runtime_e2e", selectors: [
+        "traced_transactions_satisfy_the_quint_specification",
+        "proving::minted_payment_proof_round_trip",
+        "proving::two_utxo_proofs_keep_order_and_bind_each_finalized_root",
+        "proving::minimal_method_call_transaction_proves_and_verifies",
+        "proving::minimal_method_call_wasm_and_interleaving_proofs_verify",
+      ], ignored: true },
+      { name: "rayon_proving", selectors: ["warm_proof_on_the_only_global_rayon_worker_verifies"], ignored: true },
     ],
   },
   {
     package: "starstream-ledger",
     options: ["-p", "starstream-ledger"],
     targets: [
-      { name: "proving", selectors: ["pay_to_public_key_spend_proves_the_stored_signer"], ignored: true },
+      { name: "proving", selectors: [
+        "pay_to_public_key_spend_proves_the_stored_signer",
+        "authorized_amount_transactions_prove_and_verify",
+        "coordination_script_transactions_prove_and_verify",
+      ], ignored: true },
+    ],
+  },
+  {
+    package: "starstream-interleaving-prover",
+    options: ["-p", "starstream-interleaving-prover"],
+    targets: [
+      { name: "transaction_conformance", selectors: ["transaction_digest_rejects_wrong_instance_roots"] },
     ],
   },
 ];
 const plan = groups.map((group) => ({
   package: group.package,
-  build: [...cargoTest, ...group.options, ...group.targets.flatMap(({ name }) => ["--test", name]), "--no-run"],
+  build: [...cargoTest, ...group.options, ...[...new Set(group.targets.map(({ name }) => name))]
+    .flatMap((name) => ["--test", name]), "--no-run"],
   tests: group.targets.flatMap(({ name, selectors, ignored }) => selectors.map((selector) => ({
     source: `${group.package}/tests/${name}.rs`,
     selector,

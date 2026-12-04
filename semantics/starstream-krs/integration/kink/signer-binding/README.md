@@ -11,7 +11,8 @@ The local replay observation exercises the semantic statement binding.
 
 ## Canonical KRS handoff
 
-The required peer check `signer-collection-and-statement` runs the unchanged source from the pinned signer test through the native ledger and through the KRS source graph, checker, interpreter and ledger client.
+The required peer check `signer-collection-and-statement` runs the exact source from the shared pinned signer helper through the native ledger and the KRS source graph, checker, interpreter and ledger client.
+The fixture ends at the original final brace.
 The checker resolves the standard effect import and token attachment in the full module.
 The guest executes the selected `create` and `spend` exports.
 The same check also runs the signer-only fixture as a focused regression. [Full source](pay-to-public-key-spend.star) · [Signer-only source](../../../typecheck/diagnostics-kink/ledger-runtime/pay-to-public-key.star) · [KINK flow](FLOW.toml)

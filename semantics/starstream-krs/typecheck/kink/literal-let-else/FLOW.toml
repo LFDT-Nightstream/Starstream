@@ -30,13 +30,48 @@ script fn test(x: u8) -> i64 {
 }
 """
 
+[[program]]
+id = "control/literal-terminal"
+text = "fn check(value: i64) { let 1 = value else { return; }; }"
+
+[[program]]
+id = "control/typed-literal-terminal"
+text = "fn check(value: i64) { let 1: i64 = value else { return; }; }"
+
+[[program]]
+id = "control/terminal-empty-fallback"
+text = "fn check(value: i64) { let 1 = value else {}; }"
+
+[[program]]
+id = "control/typed-continuing-empty-fallback"
+text = "fn check(value: i64) -> i64 { let 1: i64 = value else {}; 41 }"
+
+[[program]]
+id = "control/variant-continuing-empty-fallback"
+text = "fn check(wrapped: Option<i64>) -> i64 { let Option::Some(value) = wrapped else {}; value }"
+
+[[program]]
+id = "control/variant-terminal-empty-fallback"
+text = "fn check(wrapped: Option<i64>) { let Option::Some(value) = wrapped else {}; }"
+
+[[program]]
+id = "control/fallback-before-pattern-mismatch"
+text = "fn check(value: i64) -> i64 { let true = value else {}; 41 }"
+
 [[patterns]]
 files = "PATTERNS.toml"
 
 [[projection]]
 name = "literal-let-else-diagnostic"
 kind = "accepts"
-domain = ["control/*"]
+
+[[projection]]
+name = "checked-literal-let-else"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-literal-let-else"]
 
 [[implementation]]
 name = "native-literal-let-else"

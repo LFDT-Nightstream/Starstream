@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "no-fallback-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/no-fallback-guest.star" }, entry_path = "no-fallback-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-irrefutable-enum-tuple-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-irrefutable-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-irrefutable-enum-tuple-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-irrefutable-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-irrefutable-enum-tuple-payload-events", required = false }]
+
+[[check]]
+name = "irrefutable-enum-tuple-payload-exits-agree"
+projection = "ordered-irrefutable-enum-tuple-payload-events"
+subjects = ["krs-irrefutable-enum-tuple-payload-guest", "pinned-native-irrefutable-enum-tuple-payload-guest"]

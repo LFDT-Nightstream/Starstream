@@ -1,0 +1,116 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "bare-local-binding",
+      "files": [
+        {
+          "file": "bare-local-binding.star",
+          "sha256": "287e004eb6210c026fe9fb8efe09114b11db2fc211bc70c4bd361faaa01ca2bd"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "bare-local-value",
+      "files": [
+        {
+          "file": "bare-local-value.star",
+          "sha256": "e05f0edd405bcd60595624ea673184f1e0097ca93481929a112b406f68039537"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "bare-local-value.star"
+        }
+      ]
+    },
+    {
+      "id": "qualified-local-constant",
+      "files": [
+        {
+          "file": "qualified-local-constant.star",
+          "sha256": "01ede65bdfb27deba32351e7f9f47193310d9c592cc70586466a0a144653ca41"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "qualified-local-incomplete",
+      "files": [
+        {
+          "file": "qualified-local-incomplete.star",
+          "sha256": "663dcbf80da91e5c074a7e2c8b015dad68e3f8bbc1c0c3a775c799a99e98c96f"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "qualified-local-incomplete.star"
+        }
+      ]
+    },
+    {
+      "id": "bare-imported-constant",
+      "files": [
+        {
+          "file": "bare-imported-constant.star",
+          "sha256": "f752d30dbb09922a4d8d558af20d382d8ea242c677b3aa2f526398d24e34ddc9"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "466d505b2bf28a7fe06c57d6f01d551a694fa46c30581ba1c1277771bfa54622"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0037",
+          "kind": "error",
+          "module": "bare-imported-constant.star"
+        }
+      ]
+    },
+    {
+      "id": "named-imported-enum",
+      "files": [
+        {
+          "file": "named-imported-enum.star",
+          "sha256": "f9199d59d6ef85a5d10739c603cadf3835a562ac8321d2c19e4cbd7d2464a9a4"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "466d505b2bf28a7fe06c57d6f01d551a694fa46c30581ba1c1277771bfa54622"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "namespace-imported-enum",
+      "files": [
+        {
+          "file": "namespace-imported-enum.star",
+          "sha256": "98701ea985c3eca2103bcda8d8a89e6cc010f691fcdc12c08c7399e7a53abed5"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "466d505b2bf28a7fe06c57d6f01d551a694fa46c30581ba1c1277771bfa54622"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "bare-prelude-binding",
+      "files": [
+        {
+          "file": "bare-prelude-binding.star",
+          "sha256": "a331c2b85db9c37db25b2808275a09db6758a360a42cdf41fe857d2c0737dc7e"
+        }
+      ],
+      "diagnostics": []
+    }
+  ]
+}

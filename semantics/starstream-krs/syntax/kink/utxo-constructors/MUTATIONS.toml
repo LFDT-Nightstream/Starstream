@@ -1,0 +1,19 @@
+[[mutation]]
+id = "constructor-takes-script-modifier"
+misunderstanding = "A UTXO main function requires the coordinator's script modifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberConstructor"
+find = 'MainKeyword AbiImplementation [symbol(memberConstructor), format(%1 %2)]'
+replace = 'MainKeyword "script" AbiImplementation [symbol(memberConstructor), format(%1 %2 %3)]'
+
+[[mutation]]
+id = "empty-function-body-needs-semicolon"
+misunderstanding = "An empty resource function body must contain a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "implementationEmptyBody"
+find = '"{" "}" [symbol(implementationEmptyBody), format(%1 %2%3%4 %5%6)]'
+replace = '"{" ";" "}" [symbol(implementationEmptyBody), format(%1 %2%3%4 %5%6%7)]'

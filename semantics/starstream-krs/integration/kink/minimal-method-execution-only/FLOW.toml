@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/minimal-method-execution-only"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/minimal-method-call.star" }, entry_path = "minimal-method-call.star", workspace = false }
+
+[[projection]]
+name = "minimal-method-execution-only"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-minimal-method-execution"
+command = ["bun", "../minimal-method-transaction/observe.ts", "native-capture", "--execution-only"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "minimal-method-execution-only", required = false }]
+
+[[implementation]]
+name = "krs-minimal-method-execution"
+command = ["bun", "../minimal-method-transaction/observe.ts", "guest-projection", "--execution-only"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "minimal-method-execution-only", required = false }]
+
+[[check]]
+name = "minimal-method-call-returns-after-the-bound-utxo-call"
+projection = "minimal-method-execution-only"
+subjects = ["native-minimal-method-execution", "krs-minimal-method-execution"]
+required = true

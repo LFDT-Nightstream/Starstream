@@ -1,0 +1,157 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "abi-signature-erased"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "handler-patterns-erased"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-between-abi-keyword-name"
+text = "abi /* name */ Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-after-keyword"
+text = "abi Effects { event Open(pub ready: bool); effect /* name */ Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-after-name"
+text = "abi Effects { event Open(pub ready: bool); effect Reply /* open */ (pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-before-public-formal"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(/* parameter */ pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-after-public-marker"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub /* name */ payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-before-formal-comma"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)> /* after type */, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-after-formal-comma"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, /* before formal */ count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-after-trailing-comma"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64, /* close */ ) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-before-return-arrow"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) /* arrow */ -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-after-return-arrow"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> /* result */ pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-effect-before-semicolon"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64> /* semicolon */ ; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-abi-event-between-formal-type"
+text = "abi Effects { event Open(pub ready: /* type */ bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "comment-abi-method-between-formal-type"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: /* type */ i64); }"
+
+[[program]]
+id = "comment-handler-between-subject-and-clause"
+text = "script fn run() { try {} /* next */ with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-after-with"
+text = "script fn run() { try {} with /* name */ package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-before-outer-open"
+text = "script fn run() { try {} with package::Effects::Reply /* open */ (pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-before-first-pattern"
+text = "script fn run() { try {} with package::Effects::Reply(/* first */ pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-inside-outer-trailing"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(), /* close */ ) {} }"
+
+[[program]]
+id = "comment-handler-inside-record-name"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet /* fields */ { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-before-record-field-colon"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload /* colon */ : pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-after-record-field-colon"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: /* nested */ pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-after-nested-anon-comma"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, /* next */ pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-before-nested-anon-close"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready, /* inner close */ )), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "comment-handler-before-body"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) /* body */ {} }"
+
+[[program]]
+id = "comment-handler-inside-body"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) { /* empty body */ } }"
+
+[[projection]]
+name = "native-comment-placement"
+kind = "accepts"
+domain = ["comment-*"]
+
+[[projection]]
+name = "native-comment-refusal"
+kind = "accepts"
+relation = "snapshot"
+domain = ["comment-*"]
+
+[[projection]]
+name = "erased-admission"
+kind = "accepts"
+domain = ["*-erased"]
+
+[[projection]]
+name = "erased-ast"
+kind = "end"
+compare = ["ast"]
+domain = ["*-erased"]
+
+[[projection]]
+name = "comment-ast-agrees-with-erased-control"
+kind = "end"
+compare = ["ast"]
+domain = ["comment-*"]
+
+[[implementation]]
+name = "frozen-native-abi-handler-comments"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [
+  { projection = "native-comment-placement", required = false },
+  { projection = "native-comment-refusal", required = true },
+  { projection = "erased-admission", required = true },
+  { projection = "erased-ast", required = true },
+]
+
+[[implementation]]
+name = "frozen-native-erased-comment-control"
+command = ["bun", "observe-erased-control.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "comment-ast-agrees-with-erased-control", required = true }]

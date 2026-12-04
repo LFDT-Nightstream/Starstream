@@ -1,0 +1,78 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "wit-record-direct-name"
+text = "compile"
+inputs = { entry_path = "wit-record-direct-name.star", source = { "$file" = "fixtures/wit-record-direct-name.star" } }
+
+[[program]]
+id = "wit-record-canonical"
+text = "compile"
+inputs = { entry_path = "wit-record-canonical.star", source = { "$file" = "fixtures/wit-record-canonical.star" } }
+
+[[program]]
+id = "wit-record-foreign"
+text = "compile"
+inputs = { entry_path = "wit-record-foreign.star", source = { "$file" = "fixtures/wit-record-foreign.star" } }
+
+[[program]]
+id = "wit-record-field-canonical"
+text = "compile"
+inputs = { entry_path = "wit-record-field-canonical.star", source = { "$file" = "fixtures/wit-record-field-canonical.star" } }
+
+[[program]]
+id = "wit-record-field"
+text = "compile"
+inputs = { entry_path = "wit-record-field.star", source = { "$file" = "fixtures/wit-record-field.star" } }
+
+[[program]]
+id = "wit-record-field-tuple"
+text = "compile"
+inputs = { entry_path = "wit-record-field-tuple.star", source = { "$file" = "fixtures/wit-record-field-tuple.star" } }
+
+[[program]]
+id = "wit-record-field-wildcard"
+text = "compile"
+inputs = { entry_path = "wit-record-field-wildcard.star", source = { "$file" = "fixtures/wit-record-field-wildcard.star" } }
+
+[[program]]
+id = "wit-record-else-corrected"
+text = "compile"
+inputs = { entry_path = "wit-record-else-corrected.star", source = { "$file" = "fixtures/wit-record-else-corrected.star" } }
+
+[[program]]
+id = "wit-record-literal"
+text = "compile"
+inputs = { entry_path = "wit-record-literal.star", source = { "$file" = "fixtures/wit-record-literal.star" } }
+
+[[program]]
+id = "wit-record-qualified-pattern"
+text = "compile"
+inputs = { entry_path = "wit-record-qualified-pattern.star", source = { "$file" = "fixtures/wit-record-qualified-pattern.star" } }
+
+[[projection]]
+name = "wit-record-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-wit-record-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "wit-record-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-wit-record-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "wit-record-diagnostics", required = false }]
+
+[[check]]
+name = "wit-record-checkers-agree"
+projection = "wit-record-diagnostics"
+subjects = ["krs-wit-record-checker", "native-wit-record-checker"]

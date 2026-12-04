@@ -1,0 +1,19 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "constructor-namespace-publication"
+kind = "end"
+compare = ["outcome", "reason", "module_diagnostics", "typed_module_graph"]
+
+[run]
+projections = ["constructor-namespace-publication"]

@@ -1,0 +1,77 @@
+{
+  "$map": [
+    [
+      {
+        "$string": "starstream:std/ledger#PublicKey"
+      },
+      {
+        "$ctor": {
+          "starstream_typed_ast::host::Signature::Type": [
+            "starstream:std/ledger",
+            "public-key",
+            {
+              "Enum": {
+                "representation": "Variant",
+                "variants": [
+                  {
+                    "Case": {
+                      "name": "Ready",
+                      "payload": {
+                        "Tuple": {
+                          "members": {
+                            "More": {
+                              "head": {
+                                "Tuple": {
+                                  "members": {
+                                    "More": {
+                                      "head": {
+                                        "Enum": {
+                                          "representation": "Variant",
+                                          "variants": [
+                                            {
+                                              "Case": {
+                                                "name": "On",
+                                                "payload": "Unit"
+                                              }
+                                            },
+                                            {
+                                              "Case": {
+                                                "name": "Off",
+                                                "payload": "Unit"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "rest": {
+                                        "More": {
+                                          "head": "Bool",
+                                          "rest": "End"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "rest": "End"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "Case": {
+                      "name": "Empty",
+                      "payload": "Unit"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

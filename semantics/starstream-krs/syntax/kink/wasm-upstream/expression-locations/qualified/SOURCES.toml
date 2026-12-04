@@ -1,0 +1,164 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+native_suite = "starstream-to-wasm/snapshots"
+selector = "inputs"
+
+[[case]]
+id = "inputs/add.star"
+sha256 = "1d0858625f0d19ea9c6c90143d870a04625ab25484472094a976fc8b7021c6c3"
+
+[[case]]
+id = "inputs/blockheight.star"
+sha256 = "e700bf38dc2d75a85ccda48a864fc9a893fd04cf70cc91807fb5c409fbe251d2"
+
+[[case]]
+id = "inputs/effect_early_return.star"
+sha256 = "077882ecfe0b9706fc35a6b203c2f33cc62789875d36f598b48e0325ec2eca14"
+
+[[case]]
+id = "inputs/effect_outer_handler.star"
+sha256 = "a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3"
+
+[[case]]
+id = "inputs/effect_raise.star"
+sha256 = "380b851d3e50061815d5322501f6c193d9a8bb2b4edcefdbe97d9bcbfa27f55a"
+
+[[case]]
+id = "inputs/effect_raise_params.star"
+sha256 = "2b17dd31dfc4f35fc358f1a4d8e32c236534642976614add88dc88953e47edc6"
+
+[[case]]
+id = "inputs/effect_recursion.star"
+sha256 = "48a3929ec99d2e07c38dc243d787cfaf51660b3be4597c3f89e3ef4916e9aa1e"
+
+[[case]]
+id = "inputs/empty.star"
+sha256 = "9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa"
+
+[[case]]
+id = "inputs/enum.star"
+sha256 = "f9c677d89807d8ce40ab8d062f1ca29e2398b0db2b9c647715f82dc09bc3dd02"
+
+[[case]]
+id = "inputs/enum_simple.star"
+sha256 = "0cbcbc0130af25384374bd3d6413b103744af8d741a7ef7d6fcec8a4e9536d0a"
+
+[[case]]
+id = "inputs/error.star"
+sha256 = "9a4f2072f5471fce57c5b9635b4954c0bedb23d6bbd88a05b6780fdb891675c5"
+
+[[case]]
+id = "inputs/events.star"
+sha256 = "51b3d9354131a80e23df965677760a82f93443d458f5a419c45d21fc10cfe63c"
+
+[[case]]
+id = "inputs/if_abi.star"
+sha256 = "ad34b5973d418f2bb75ee07cc123c8e9f12ea372ef3e5039ca9305f356290fde"
+
+[[case]]
+id = "inputs/if_elseif_else.star"
+sha256 = "0c15f43aa31c28d73dadef054909ac438f46a7ebcf74ce1234671e4f09842b57"
+
+[[case]]
+id = "inputs/if_expression.star"
+sha256 = "7b3dd3cc4f96869867c3cac0369d777c9882f30725fb6fefe5dcffe2c1053bd2"
+
+[[case]]
+id = "inputs/import_public_key.star"
+sha256 = "3e4153ade03a4665ceac6fa1558b7638824db7e61398e71e4faca283fc8f3d4c"
+
+[[case]]
+id = "inputs/integer_radix.star"
+sha256 = "b9c9170b8ef6f415ce04fd21c7c334ffb4678c9763d0b85f6c93d597db0ad9af"
+
+[[case]]
+id = "inputs/let_else.star"
+sha256 = "0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1"
+
+[[case]]
+id = "inputs/match_expression.star"
+sha256 = "1437992f825d79b5a1c793e117ddfa2eeee597028a0eb5b794610b062e92944b"
+
+[[case]]
+id = "inputs/multiple_functions.star"
+sha256 = "3900cf2c1cc9971efdef8e80097860d7cfe81fc4deb2961ddde64eabecb612f1"
+
+[[case]]
+id = "inputs/option_result.star"
+sha256 = "c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21"
+
+[[case]]
+id = "inputs/require_hash_preimage.star"
+sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+needs_sha256lib = true
+
+[[case]]
+id = "inputs/score.star"
+sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+
+[[case]]
+id = "inputs/struct_definition.star"
+sha256 = "b47efa3335e47563d5e931935c197fcae3f3283d1628045a1214aefdd94832ac"
+
+[[case]]
+id = "inputs/struct_param.star"
+sha256 = "672815d7b24200d63bea1e95cb9f812d8f3ba4a408fe580c31dac75947f8402a"
+
+[[case]]
+id = "inputs/token_attach.star"
+sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+
+[[case]]
+id = "inputs/token_mint.star"
+sha256 = "e9825cc91e8e1f4c54164a7acba14d94d65ae6349d47db9c46a771866097af97"
+
+[[case]]
+id = "inputs/token_mint_burn.star"
+sha256 = "10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2"
+
+[[case]]
+id = "inputs/tuple.star"
+sha256 = "ee014544ebbee54c09576fa3947c188b8527b603880cbb838488edd2b70f84e6"
+
+[[case]]
+id = "inputs/utxo_fn.star"
+sha256 = "ea055efe93c27aa1856da5105d645a220517b1108980ea6db8a5d1f9f6b7080a"
+
+[[case]]
+id = "inputs/utxo_impl_abi.star"
+sha256 = "7c7f27535d659647c3eb3cfc5db3ee2687ca366fa90f026d88d41e8d4e475909"
+
+[[case]]
+id = "inputs/utxo_impl_abi_err.star"
+sha256 = "aaf6c0d6a7e8193a9b576c2415faa69f49d07ffeb6e9c6e6a7455c16467d8a52"
+
+[[case]]
+id = "inputs/utxo_main_fn.star"
+sha256 = "ed56ec96d94b671009fae9738cffcfeb76892412d262cb9e96391dec372b5bd3"
+
+[[case]]
+id = "inputs/utxo_nothing.star"
+sha256 = "c12203b76a3a14173633532902461cedcff414ae2293023f9a404806ce53b456"
+
+[[case]]
+id = "inputs/utxo_public.star"
+sha256 = "e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01"
+
+[[case]]
+id = "inputs/utxo_storage.star"
+sha256 = "5fd5abdd63fb732215948ecd00498ca60a16125856364e0943c63b09f36e032b"
+
+[[case]]
+id = "inputs/utxo_storage_err.star"
+sha256 = "b4cdad3e86dbf32232e4bbe4ade4aa2af3d48bcee8b6655187a9c12e9aa3c7b7"
+
+[[case]]
+id = "inputs/utxo_types.star"
+sha256 = "ee905b158f654b57cff7ae16a9b74074e7c8d230bc4f5176a5e037d2b44d3eb1"
+
+[[case]]
+id = "inputs/while_simple.star"
+sha256 = "1dfa1fcc7929c20ef94057ccf8db198fe450472f05dcd721da7d5f3b4e9142d1"
+
+[[case]]
+id = "inputs/yield.star"
+sha256 = "35aa5de3ffbdba29f99470addc49a69d23e800e6ead65dc8902c4d27221f99b8"

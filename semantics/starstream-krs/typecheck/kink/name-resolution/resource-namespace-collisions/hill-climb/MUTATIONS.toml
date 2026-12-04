@@ -1,0 +1,69 @@
+[[mutation]]
+id = "ignore-namespace-when-importing-resource"
+misunderstanding = "A named resource import occupies only the type namespace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--link--resource_namespace_collision"
+find = "# constructorNamespace ( Owner:DeclarationId ) in_keys(Declarations:Map) andThenBool ownsNamespace ( Local:String , Scope:Map )"
+replace = "false"
+
+[[mutation]]
+id = "ignore-occupied-utxo-constructor-namespace"
+misunderstanding = "A module namespace can replace a previously published UTXO constructor namespace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--qualified--resource_constructor_namespace"
+find = "# constructorNamespace ( Owner:DeclarationId ) in_keys(Scope:Map)"
+replace = "false"
+
+[[mutation]]
+id = "ignore-occupied-token-mint-namespace"
+misunderstanding = "A module namespace can replace a previously published token mint namespace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--qualified--token_constructor_namespace"
+find = "# constructorNamespace ( Owner:DeclarationId ) in_keys(Scope:Map)"
+replace = "false"
+
+[[mutation]]
+id = "publish-constructors-after-namespace-collision"
+misunderstanding = "A failed namespace publication can still export its constructors alongside the type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--constructor_namespace_collision"
+find = "Scope:Map [ # constructorNamespace ( Owner:DeclarationId ) <- undef ]"
+replace = "Scope:Map"
+
+[[mutation]]
+id = "ignore-result-namespace"
+misunderstanding = "A module import can use the Result prelude namespace as its alias."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--qualified--prelude_result_namespace"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "drop-enum-type-on-namespace-collision"
+misunderstanding = "A failed enum namespace publication also discards its checked type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--conflicting_enum_namespace"
+find = '''recordTypeFailure ( Name:String , #token("\"duplicate-module-namespace\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List )'''
+replace = '''recordTypeFailure ( Name:String , #token("\"duplicate-module-namespace\"","String")::String , Types:Map , Scope:Map [ # typeName ( Name:String ) <- undef ] , Names:List , Issues:List )'''
+
+[[mutation]]
+id = "omit-successful-enum-variant-namespace"
+misunderstanding = "Registering the enum type is sufficient to make its variant names visible."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--publish_variant_namespace"
+find = "Scope:Map [ # constructorNamespace ( Owner:DeclarationId ) <- Binding:Binding ]"
+replace = "Scope:Map"

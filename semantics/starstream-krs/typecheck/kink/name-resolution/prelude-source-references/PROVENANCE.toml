@@ -1,0 +1,23 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_locked_agreement]
+report = "59c4c078-946b-43a0-90cc-62aa0463a935"
+report_sha256 = "3174f066ed5e527636c52b2f12feaec57a8106253f9d0e9d9ca7fc678225e199"
+agreeing = 9
+
+[joined_locked_defect_observations]
+report = "b9f28f7b-aade-4f6b-8c65-d7f906af3684"
+report_sha256 = "479a9cc7522fec027168dd47438dae108ba8760d598e46f2e4e49143dda98704"
+sources = 7
+native_e0008_refusal_snapshots = 7
+krs_checked_graph_admissions = 7
+scope = "Each endpoint independently matches its declared observation."
+
+[standalone_locked_paired_audit]
+query = "f41a81d8-a25c-47c8-aa16-35449a09f2c1"
+query_sha256 = "e6dff9e4be2c9c2f6a6882a9879f3d02a2ccf8ed6aabf4b9a896b135aeab3217"
+comparison = "4cb3e6fd-8884-4e07-87d3-c09664bce147"
+comparison_sha256 = "a6bc42626f220a1c1f7a8cae2e17a36effc35130cf393d6fe0966a9e9d8b9e3d"
+paired_dispositions = ["static.option-pattern-fresh-scalar-carriers", "static.option-pattern-fresh-nested-enum"]

@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"source_sha256\":\"c36c5d5893071107a1a0c2f824b8536d6f3909259f9d98398c3233fbf3337fe5\",\"class\":\"refused\",\"outcome\":\"unsupported\",\"reason\":\"polymorphic-lexical-carrier\",\"diagnostics\":[],\"checked_graph_cell\":{\"Modules\":{\"entries\":[],\"modules\":[]}}}"
+  },
+  "end": "final"
+}

@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "concrete-write-private-actual"
+file = "fixtures/concrete-write-private-actual.star"
+
+[[program]]
+id = "different-abi-hides-method"
+file = "fixtures/different-abi-hides-method.star"
+
+[[program]]
+id = "erased-without-narrowing"
+file = "fixtures/erased-without-narrowing.star"
+
+[[program]]
+id = "narrowed-handle-hides-concrete-method"
+file = "fixtures/narrowed-handle-hides-concrete-method.star"
+
+[[program]]
+id = "narrowed-public-formal-private-actual"
+file = "fixtures/narrowed-public-formal-private-actual.star"
+
+[[program]]
+id = "narrowed-public-formal-wrong-type"
+file = "fixtures/narrowed-public-formal-wrong-type.star"
+
+[[program]]
+id = "private-implementation-formal-storage-refusal"
+file = "fixtures/private-implementation-formal-storage-refusal.star"
+
+[[projection]]
+name = "erased-abi-visibility-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "frozen-native-erased-abi-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "erased-abi-visibility-diagnostic", required = true }]

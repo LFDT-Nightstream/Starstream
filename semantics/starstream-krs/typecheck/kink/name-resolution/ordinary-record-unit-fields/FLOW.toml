@@ -1,0 +1,59 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "ordinary-unit-binding"
+text = "compile"
+inputs = { entry_path = "ordinary-unit-binding.star", workspace = false, source = { "$file" = "fixtures/ordinary-unit-binding.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "ordinary-unit-match"
+text = "compile"
+inputs = { entry_path = "ordinary-unit-match.star", workspace = false, source = { "$file" = "fixtures/ordinary-unit-match.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "unit-binding-wrong-type"
+text = "compile"
+inputs = { entry_path = "unit-binding-wrong-type.star", workspace = false, source = { "$file" = "fixtures/unit-binding-wrong-type.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "unit-match-wrong-type"
+text = "compile"
+inputs = { entry_path = "unit-match-wrong-type.star", workspace = false, source = { "$file" = "fixtures/unit-match-wrong-type.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "unit-before-unknown-field"
+text = "compile"
+inputs = { entry_path = "unit-before-unknown-field.star", workspace = false, source = { "$file" = "fixtures/unit-before-unknown-field.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "unknown-field-before-unit"
+text = "compile"
+inputs = { entry_path = "unknown-field-before-unit.star", workspace = false, source = { "$file" = "fixtures/unknown-field-before-unit.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "ordinary-record-unit-fields-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-ordinary-record-unit-fields-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-record-unit-fields-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-ordinary-record-unit-fields-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-record-unit-fields-diagnostics", required = false }]
+
+[[check]]
+name = "ordinary-record-unit-fields-diagnostics-agree"
+projection = "ordinary-record-unit-fields-diagnostics"
+subjects = ["krs-ordinary-record-unit-fields-checker", "pinned-native-ordinary-record-unit-fields-checker"]
+required = true

@@ -1,0 +1,19 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::inputs"
+selected_native_export = "test19"
+selected_krs_test_index = 0
+qualified_events = 3
+source_sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+snapshot_sha256 = "05f0a751b4b84a8f9050e9c85b371b1deb194b7a2fe9f4fb34819158232d3dd4"
+native_wrapper_receipt_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"
+native_wrapper_environment = { INSTA_UPDATE = "no" }
+isolated_receipt_sha256 = "005e4f8ead8ef824419ca3d8040e2247370410dd676bb5264e68a09e4676183d"
+
+[comparison]
+check = "original-embedded-qualified-events-agree"
+peer_checks = 1
+lock_sha256 = "612c37b4930197e98afc110411fb2d25f25a592fe570f3efadaed9323e9f677c"
+isolated_locked_report_sha256 = "7bedaa47d8d81c7141fa3e636eef1c3deba7b817701421d57ec8951526cd795f"
+joined_locked_report_sha256 = "bdffc15042677bf562a3467f499f0dcb9b9a8151183c1fb9f4c1c2ef0a7bec6e"

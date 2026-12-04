@@ -80,7 +80,7 @@ export function qnt(step: NativeStep) {
   }
 }
 
-export async function stageExecution(repository: string, revision: string, prefix: string) {
+export async function stageExecution(repository: string, revision: string, prefix: string, initial = "new_tx") {
   const cli = Bun.env.QUINT ?? join(repository, "starstream-interleaving-spec/node_modules/.bin/quint");
   const pinned = (path: string) => gitSource(repository, revision, path);
   const quintManifest = JSON.parse(pinned("starstream-interleaving-spec/package.json").toString());
@@ -101,7 +101,7 @@ export async function stageExecution(repository: string, revision: string, prefi
     const file = join(evidence, name + "_{test}_{seq}.json");
     await Bun.write(path, `module replay_trace {
   import starstream.* from "./starstream"
-  action init = { state' = new_tx }
+  action init = { state' = ${initial} }
   run exact = init
 ${actions.map(action => `    .then(${action})`).join("\n")}
 }

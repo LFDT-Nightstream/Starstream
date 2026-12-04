@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "inferred-constructor-match"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/inferred-constructor-match.star" }, entry_path = "inferred-constructor-match.star" }
+
+[[program]]
+id = "inferred-conditional-match"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/inferred-conditional-match.star" }, entry_path = "inferred-conditional-match.star" }
+
+[[program]]
+id = "inferred-conditional-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/inferred-conditional-local.star" }, entry_path = "inferred-conditional-local.star" }
+
+[[program]]
+id = "closed-conditional-record-tuple-match"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/closed-conditional-record-tuple-match.star" }, entry_path = "closed-conditional-record-tuple-match.star" }
+
+[[program]]
+id = "conditional-mismatched-operand"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/conditional-mismatched-operand.star" }, entry_path = "conditional-mismatched-operand.star" }
+
+[[projection]]
+name = "inferred-prelude-match-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-inferred-prelude-match"
+command = ["bun", "../observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "inferred-prelude-match-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-inferred-prelude-match"
+command = ["bun", "../observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "inferred-prelude-match-diagnostics", required = false }]
+
+[[check]]
+name = "inferred-prelude-match-diagnostics-agree"
+projection = "inferred-prelude-match-diagnostics"
+subjects = ["krs-inferred-prelude-match", "frozen-inferred-prelude-match"]

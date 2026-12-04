@@ -1,0 +1,127 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_observer_sha256 = "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466"
+native_observer_source_sha256 = "0ed0864d3a57c461b528da27ea1646c3f6bcfbae56e72a4317962511c5b60e3b"
+proof_source = "starstream-compiler whitespace padding through Chumsky 0.11.2 char::is_whitespace"
+baseline_definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+prototype_definition_sha256 = "8a3efeff44341cf7a1727370c28ee5b675d83b8f0933b099eae2435e7f97e9c6"
+wasm_provenance_binding_sha256 = "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b"
+direct_verification_sha256 = "f69c15025e78011bfe2998c76439c361b68c82c83f421656efeb540dc8a86618"
+native_white_space_count = 25
+k_default_white_space_count = 9
+added_codepoints = ["U+00A0","U+1680","U+2000","U+2001","U+2002","U+2003","U+2004","U+2005","U+2006","U+2007","U+2008","U+2009","U+200A","U+202F","U+205F","U+3000"]
+non_white_space_controls = ["U+0008","U+000E","U+001F","U+0021","U+0084","U+0086","U+009F","U+00A1","U+167F","U+1681","U+180E","U+1FFF","U+200B","U+2027","U+202E","U+2030","U+205E","U+2060","U+2FFF","U+3001","U+FEFF"]
+
+[joined_layout_comparison]
+locked_report_sha256 = "0e610dc2c470c858be6bed056fa878c16a206033fcbd0ed8519dac620c131ebc"
+lock_sha256 = "12a34d0add287e9d0c95f52e27926549f6f70eb6541c399e63bf49b4cc91cb36"
+original_parser_locked_report_sha256 = "8a9aa75144c7e0ad5a8cc87060317bc75a727fe2b0326860308988525692a342"
+
+[joined_quoted_utf8_comparison]
+corpus = "syntax/kink/quoted-line-endings/utf8"
+locked_report_sha256 = "4c6f4c7ab424804fd0fe874666285573bce87dcc12e6b53f0207c15aeaa38d5e"
+lock_sha256 = "fe72f7b5728c916df934a3f6392023c18a196a37d2b92622c5269012583714f8"
+
+[[case]]
+id = "all-added-source-whitespace"
+source_sha256 = "707a6bc895edbc098ec272b170d256a0bfd8a86d32b399cb42f70923dd0b385d"
+native = "final"
+baseline = "parse-error"
+prototype = "parsed"
+full_ast_direct_agreement = true
+ascii_reference_sha256 = "24c46dfd53a3e706555afeae80a600082c79a6cd811dacdc5d5dbc1f6bd966bb"
+
+[[case]]
+id = "whitespace-between-formal-tokens-and-division"
+source_sha256 = "f19e84400845cddf2c01c9462e72d0c1568481743fa3dd84cd9e7ad989b820bb"
+native = "final"
+baseline = "parse-error"
+prototype = "parsed"
+full_ast_direct_agreement = true
+ascii_reference_sha256 = "b2a393a4a44ac72f94211723279e1a0693d5ee8dc41c1333b34ba1634bdcde43"
+
+[[case]]
+id = "line-and-block-comment-priority"
+source_sha256 = "8e0f6feb4bff5d9e4301c1663450f73e06e79fb5526a37403959d8ca0375e6cc"
+native = "final"
+baseline = "parse-error"
+prototype = "parsed"
+full_ast_direct_agreement = true
+ascii_reference_sha256 = "f5b011d15d4d95b7e263b255aa1e0fd34b36f8dc4c1af25a85463f83e290daf6"
+
+[[case]]
+id = "ascii-quoted-comment-markers"
+source_sha256 = "d840a0bbb7c9bdd4820d19d1bc1c41c746175c410eb7d150f4e03d242fb0cd34"
+native = "final"
+baseline = "parsed"
+prototype = "parsed"
+full_ast_direct_agreement = true
+
+[[case]]
+id = "unicode-whitespace-inside-quoted-token"
+source_sha256 = "af1d0e3e0837fe8eb0e9fbd95e6a3d09f058d1196effeea01331ecbc6415a1b2"
+native = "final"
+baseline = "parsed"
+prototype = "parsed"
+full_ast_direct_agreement = true
+
+[[case]]
+id = "original-shebang-with-declaration"
+source_sha256 = "9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa"
+native = "final"
+baseline = "parsed"
+prototype = "parsed"
+full_ast_direct_agreement = true
+
+[[case]]
+id = "invalid-zero-width-space"
+source_sha256 = "34a7b08843227168302150e0794cb8e26ff83db84ac2574c2ce53c885561a1fa"
+native = "rejected"
+baseline = "parse-error"
+prototype = "parse-error"
+full_ast_direct_agreement = false
+
+[[case]]
+id = "invalid-split-return-arrow"
+source_sha256 = "842cb3a84506f5e38ad9afe934129f0d3bf86e6bffa35af2a26f8ca09f131deb"
+native = "rejected"
+baseline = "parse-error"
+prototype = "parse-error"
+full_ast_direct_agreement = false
+
+[[case]]
+id = "invalid-unterminated-block-comment"
+source_sha256 = "25c9e5386361fa7dafccab93bed12bf7e21ffda35271c8feb6daf16f3c67515c"
+native = "rejected"
+baseline = "parse-error"
+prototype = "parse-error"
+full_ast_direct_agreement = false
+
+[[remaining_boundary]]
+id = "layout-only-nbsp"
+source_hex = "c2a0"
+baseline = "parse-error"
+prototype = "parsed"
+native = "rejected"
+
+[[remaining_boundary]]
+id = "line-comment-cr"
+source_hex = "2f2f20636f6d6d656e740d636f6e74726163743b0a636f6e74726163743b0a"
+baseline = "parsed"
+prototype = "parsed"
+native = "final"
+
+[[remaining_boundary]]
+id = "line-comment-line-separator"
+source_hex = "2f2f20636f6d6d656e74e280a8636f6e74726163743b0a636f6e74726163743b0a"
+baseline = "parsed"
+prototype = "parsed"
+native = "final"
+
+[[remaining_boundary]]
+id = "leading-lf-shebang"
+source_hex = "0a23217374617273747265616d0a636f6e74726163743b"
+baseline = "parsed"
+prototype = "parsed"
+native = "rejected"

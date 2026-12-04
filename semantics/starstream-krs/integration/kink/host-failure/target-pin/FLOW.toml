@@ -1,0 +1,76 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "host/unhandled-effect-and-fresh-invocations"
+text = "run-test"
+inputs = { source = { "$file" = "reentry.star" }, entry_path = "reentry.star" }
+
+[[projection]]
+name = "pinned-native-invocations"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "fresh-invocation-outcomes-and-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[projection]]
+name = "remaining-effect-frames"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-snapshot"
+command = ["bun", "observe.ts", "native-snapshot"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "pinned-native-invocations", required = true }]
+
+[[implementation]]
+name = "pinned-native-invocations"
+command = ["bun", "observe.ts", "native-invocations"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "fresh-invocation-outcomes-and-events", required = false }]
+
+[[implementation]]
+name = "krs-invocations"
+command = ["bun", "observe.ts", "guest-invocations"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "fresh-invocation-outcomes-and-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-effect-frames"
+command = ["bun", "observe.ts", "native-frames"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "remaining-effect-frames", required = false }]
+
+[[implementation]]
+name = "krs-effect-scopes"
+command = ["bun", "observe.ts", "guest-frames"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "remaining-effect-frames", required = false }]
+
+[[check]]
+name = "invocation-outcomes-and-events-agree"
+projection = "fresh-invocation-outcomes-and-events"
+subjects = ["pinned-native-invocations", "krs-invocations"]
+required = true
+
+[[check]]
+name = "remaining-effect-frames-agree"
+projection = "remaining-effect-frames"
+subjects = ["pinned-native-effect-frames", "krs-effect-scopes"]
+required = false
+reason = "The target pin retains one frame after the failed call. KRS leaves zero scopes. Preserve the measured counts."

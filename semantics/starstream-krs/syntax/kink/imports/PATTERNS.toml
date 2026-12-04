@@ -2,9 +2,9 @@
 id = "explicit-identity-alias-before-bare-name"
 programs = ["import-path-identical-alias-and-bare-name"]
 pattern = '''
-<ast> import {
-  NAME:SourceIdentifier as NAME:SourceIdentifier , NAME:SourceIdentifier
-} from PATH:String ; </ast>
+<ast> # importNames (
+  NAME:SourceIdentifier as NAME:SourceIdentifier , NAME:SourceIdentifier , PATH:String
+) </ast>
 '''
 
 [[pattern]]

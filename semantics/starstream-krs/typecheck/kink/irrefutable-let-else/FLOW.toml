@@ -1,0 +1,99 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "record-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-fallback.star" }, entry_path = "record-fallback.star" }
+
+[[program]]
+id = "annotated-record-plain"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-record-plain.star" }, entry_path = "annotated-record-plain.star" }
+
+[[program]]
+id = "tuple-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tuple-fallback.star" }, entry_path = "tuple-fallback.star" }
+
+[[program]]
+id = "tuple-plain"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tuple-plain.star" }, entry_path = "tuple-plain.star" }
+
+[[program]]
+id = "nested-tuple-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-tuple-fallback.star" }, entry_path = "nested-tuple-fallback.star" }
+
+[[program]]
+id = "empty-tuple-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-tuple-fallback.star" }, entry_path = "empty-tuple-fallback.star" }
+
+[[program]]
+id = "empty-record-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-record-fallback.star" }, entry_path = "empty-record-fallback.star" }
+
+[[program]]
+id = "bad-initializer-and-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-initializer-and-fallback.star" }, entry_path = "bad-initializer-and-fallback.star" }
+
+[[program]]
+id = "bad-fallback-and-pattern"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-fallback-and-pattern.star" }, entry_path = "bad-fallback-and-pattern.star" }
+
+[[program]]
+id = "bad-pattern-only"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-pattern-only.star" }, entry_path = "bad-pattern-only.star" }
+
+[[program]]
+id = "fallback-cannot-read-pattern-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-cannot-read-pattern-local.star" }, entry_path = "fallback-cannot-read-pattern-local.star" }
+
+[[program]]
+id = "initializers-cannot-read-pattern-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/initializers-cannot-read-pattern-local.star" }, entry_path = "initializers-cannot-read-pattern-local.star" }
+
+[[program]]
+id = "fallback-local-isolation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-local-isolation.star" }, entry_path = "fallback-local-isolation.star" }
+
+[[program]]
+id = "fallback-return-cannot-cover-success"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-return-cannot-cover-success.star" }, entry_path = "fallback-return-cannot-cover-success.star" }
+
+[[projection]]
+name = "irrefutable-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-irrefutable-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-native-irrefutable-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "irrefutable-let-else-diagnostics"
+projection = "irrefutable-let-else-diagnostics"
+subjects = ["krs-irrefutable-checker", "frozen-native-irrefutable-checker"]

@@ -1,0 +1,37 @@
+[[pattern]]
+id = "mixed-canonical-coverage"
+programs = ["mixed-complete"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "deep-canonical-coverage"
+programs = ["deep-complete"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "mixed-tuple-remainder-is-useful"
+programs = ["mixed-missing-rest"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "deep-foreign-record-preserves-a-remainder"
+programs = ["deep-foreign-record"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "mixed-duplicate-tuple-is-redundant"
+programs = ["mixed-duplicate-tuple"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "deep-record-after-option-wildcard-is-redundant"
+programs = ["deep-shadowed-some"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "no-published-program-after-pattern-rejection"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

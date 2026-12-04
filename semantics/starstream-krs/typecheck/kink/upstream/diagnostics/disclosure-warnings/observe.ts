@@ -1,17 +1,20 @@
 import { packageDirectory } from "../../../../../krs-run";
 import { loadFixtureGraph, type WorkspaceFixture } from "../../../../../syntax/kink/workspace-fixture";
 import { checkAst, checkGraph } from "../../../../run";
+import type { ParseModuleSource } from "../../../../../syntax/module-graph";
 
-type Inputs = Pick<WorkspaceFixture, "source"> & {
+export type Inputs = Pick<WorkspaceFixture, "source"> & {
   entry_path?: string;
   workspace?: boolean;
   fixture_paths?: WorkspaceFixture["fixture_paths"];
   fixture_sources?: WorkspaceFixture["fixture_sources"];
 };
-type Diagnostic = { kind: "warning" | "error"; module: string; code: string };
+type Span = { module: string; start: number; end: number };
+type Diagnostic = { kind: "warning" | "error"; module: string; code: string; primary?: Span };
 type Phase = "accepted" | "type-rejected";
-type Report = { facet: "main" | "graph"; phase: Phase; diagnostics: Diagnostic[] };
-type Warning = { UnnecessaryDisclosure: { site: unknown } };
+export type Report = { facet: "main" | "graph"; phase: Phase; diagnostics: Diagnostic[] };
+type UnlocatedWarning = { UnnecessaryDisclosure: { site: unknown } };
+type Warning = UnlocatedWarning | { At: { warning: UnlocatedWarning; origin: { Span: Span } } };
 type BodyWarnings = { warnings: Warning[] };
 type Routine = BodyWarnings & { name: string };
 type MethodIdentity = { UtxoHelper: { index: number; owner: { Declared: { kind: string; module: string; name: string } } } };
@@ -83,11 +86,14 @@ function warningBodies(module: string, facet: Report["facet"], declaration: Decl
 
 function warnings(module: string, facet: Report["facet"], declaration: DeclarationReport, owners: OwnerReport[]): Diagnostic[] {
   return warningBodies(module, facet, declaration).flatMap(({ body, warnings }) => warnings.map((warning) => {
-    if (warning.UnnecessaryDisclosure?.site === undefined) {
+    const located: { warning: UnlocatedWarning; origin?: { Span: Span } } = "At" in warning ? warning.At : { warning };
+    if (located.warning.UnnecessaryDisclosure?.site === undefined) {
       throw new Error("Expected an unnecessary-disclosure checker warning with a body site");
     }
+    const primary = located.origin?.Span;
+    if (located.origin && primary?.module !== module) throw new Error("Warning source module differs from its checker owner");
     owners.push({ module, body });
-    return { kind: "warning", module, code: "W0001" };
+    return { kind: "warning", module, code: "W0001", ...(primary ? { primary } : {}) };
   }));
 }
 
@@ -97,7 +103,7 @@ function problem(module: string, reason: string | undefined): Diagnostic {
   return { kind: "error", module, code };
 }
 
-async function checkerReports(inputs: Inputs, assertOwners?: AssertOwners): Promise<Report[]> {
+export async function checkerReports(inputs: Inputs, assertOwners?: AssertOwners, parse?: ParseModuleSource): Promise<Report[]> {
   const entryPath = inputs.entry_path ?? "main.star";
   const graph = await loadFixtureGraph({
     source: inputs.source,
@@ -105,7 +111,7 @@ async function checkerReports(inputs: Inputs, assertOwners?: AssertOwners): Prom
     workspace: inputs.workspace ?? false,
     fixture_paths: inputs.fixture_paths ?? [],
     fixture_sources: inputs.fixture_sources ?? [],
-  });
+  }, parse);
   const reports: Report[] = [];
   const modules = graph.Modules.modules;
   if (modules.length === 1 && "Module" in modules[0]) {

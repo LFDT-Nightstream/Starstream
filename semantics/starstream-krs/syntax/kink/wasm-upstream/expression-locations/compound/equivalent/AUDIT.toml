@@ -1,0 +1,230 @@
+# KRS paths identify the captured observer and parser IR below.
+# The three moved paths in utxo_public.star are listed in ../method-yield-core/OCCURRENCES.toml.
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+krs = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_suite = "starstream-to-wasm/snapshots"
+selector = "inputs"
+source_inventory = "../../qualified/SOURCES.toml"
+
+[scope]
+original_sources = 40
+selected_sources = 8
+aligned_compound_occurrences = 156
+equivalent_full_ranges = 118
+previously_compared_ranges = 97
+selected_binary_ranges = 16
+selected_chained_receiver_ranges = 1
+other_equivalent_binary_ranges = 4
+native_padded_ranges = 38
+native_method_head_wrappers = 18
+native_yield_expression_wrappers = 10
+krs_yield_statement_wrappers = 10
+krs_public_method_brace_wrappers = 2
+
+[observer]
+native_sha256 = "f4a9d33c3238a2370cb73f763ae84b2188473af37b01522b22338103cd7ad196"
+located_krs_sha256 = "24defe1d1841b552b15fe737259cd0255286f65da0f8e1385b9941e96799f332"
+parse_ir_sha256 = "09540a64dbddccff53c88833204709188b02dd2c7db871952f1b256e17fc911d"
+sha256lib_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"
+compound_census_sha256 = "291b4216c2e09232babd53a1959dc113f13ef5a2fc90a078bf4730e979fcb44b"
+
+[[source]]
+id = "inputs/error.star"
+sha256 = "9a4f2072f5471fce57c5b9635b4954c0bedb23d6bbd88a05b6780fdb891675c5"
+
+[[source.occurrence]]
+kind = "binary"
+operator = ">="
+range = [44,55]
+krs_path = [0,2,0]
+owner_json = "\"assert_small\""
+
+[[source]]
+id = "inputs/integer_radix.star"
+sha256 = "b9c9170b8ef6f415ce04fd21c7c334ffb4678c9763d0b85f6c93d597db0ad9af"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [124,144]
+krs_path = [0,2,3,3,3,1]
+owner_json = "\"main\""
+
+[[source]]
+id = "inputs/require_hash_preimage.star"
+sha256 = "42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "!="
+range = [561,574]
+krs_path = [1,1,1,0,1,1,1,1,2,2,0,0]
+owner_json = "{\"abi\":\"IRequireHashPreimage\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"consume\",\"utxo\":\"RequireHashPreimage\",\"utxoOrdinal\":0}"
+
+[[source]]
+id = "inputs/score.star"
+sha256 = "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "*"
+range = [314,326]
+krs_path = [1,0,1,1,0,1,1,1,0,1]
+owner_json = "{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"new\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [414,428]
+krs_path = [1,0,1,1,1,1,0,2,1]
+owner_json = "{\"abi\":\"Score\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"plus_chips\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [498,510]
+krs_path = [1,0,1,1,1,1,1,0,2,1]
+owner_json = "{\"abi\":\"Score\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":1,\"name\":\"plus_mult\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "/"
+range = [583,604]
+krs_path = [1,0,1,1,1,1,1,1,0,2,1]
+owner_json = "{\"abi\":\"Score\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":2,\"name\":\"mult_mult\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0}"
+
+[[source]]
+id = "inputs/token_attach.star"
+sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [278,290]
+krs_path = [1,0,2,1,1,1,0,2,1]
+owner_json = "{\"abi\":\"Token\",\"kind\":\"token-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"attach\",\"token\":\"MyToken\",\"tokenOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "-"
+range = [396,408]
+krs_path = [1,0,2,1,1,1,1,2,1]
+owner_json = "{\"abi\":\"Token\",\"kind\":\"token-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":1,\"name\":\"detach\",\"token\":\"MyToken\",\"tokenOrdinal\":0}"
+
+[[source]]
+id = "inputs/utxo_public.star"
+sha256 = "e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [265,276]
+krs_path = [1,1,0,1,1,1,0,1,1,2,0,1]
+owner_json = "{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [316,328]
+krs_path = [1,1,0,1,1,1,0,1,1,2,0,2,1,1]
+owner_json = "{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [554,563]
+krs_path = [1,1,0,1,1,1,1,1,0,3,0,1,0]
+owner_json = "{\"kind\":\"utxo-public-method\",\"memberOrdinal\":4,\"name\":\"add\",\"utxo\":\"Counter\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "call"
+operator = ""
+range = [1314,1328]
+krs_path = [1,1,1,1,1,1,1,0,2,0,1,0]
+owner_json = "{\"description\":\"Constructor call chaining\",\"kind\":\"test\",\"ordinal\":4}"
+
+[[source]]
+id = "inputs/utxo_storage.star"
+sha256 = "5fd5abdd63fb732215948ecd00498ca60a16125856364e0943c63b09f36e032b"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [142,153]
+krs_path = [0,1,1,0,1,1,1]
+owner_json = "{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"increment\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0}"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [214,228]
+krs_path = [0,1,1,1,1,1,1]
+owner_json = "{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"increment_mult\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0}"
+
+[[source]]
+id = "inputs/while_simple.star"
+sha256 = "1dfa1fcc7929c20ef94057ccf8db198fe450472f05dcd721da7d5f3b4e9142d1"
+
+[[source.occurrence]]
+kind = "binary"
+operator = "<"
+range = [51,59]
+krs_path = [0,1,2,0]
+owner_json = "\"main\""
+
+[[source.occurrence]]
+kind = "binary"
+operator = "+"
+range = [77,84]
+krs_path = [0,1,2,1,0,1]
+owner_json = "\"main\""
+
+[[exact_outside_projection]]
+id = "inputs/effect_raise_params.star"
+owner_json = "\"main\""
+operator = "*"
+range = [284,291]
+
+[[exact_outside_projection]]
+id = "inputs/integer_radix.star"
+owner_json = "\"main\""
+operator = "+"
+range = [124,140]
+
+[[exact_outside_projection]]
+id = "inputs/integer_radix.star"
+owner_json = "\"main\""
+operator = "+"
+range = [124,134]
+
+[[exact_outside_projection]]
+id = "inputs/multiple_functions.star"
+owner_json = "\"compute\""
+operator = "+"
+range = [148,156]
+
+[raw_ast_fields]
+native_expression_ranges = 459
+compound_ranges = 184
+name_wrapper_ranges = 176
+integer_ranges = 86
+boolean_ranges = 11
+error_ranges = 2
+unit_literal_ranges = 0
+bare_read_identifier_ranges = 87
+bare_read_wrappers_equal_to_identifier = 43
+bare_read_wrappers_wider_than_identifier = 44
+qualified_read_wrappers = 1
+bare_callee_wrappers = 70
+qualified_callee_wrappers = 18
+qualified_component_identifier_ranges = 38
+method_head_identifier_ranges = 18
+standalone_field_identifier_ranges = 3
+yield_abi_identifier_ranges = 6
+if_is_condition_identifier_ranges = 2
+
+[joined_comparison]
+check = "target-equivalent-expression-envelope-agreement"
+peer_checks = 8
+lock_sha256 = "e0d319cc7bf350847925d1b47d8021e8eb9893285571959827f449fde5114b8f"
+report_sha256 = "6cd0451ecda2a540f13a5b5623c8d82aec48cf69ea69af79e0e9fb8231cb3ba9"

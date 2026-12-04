@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "record-tuple-fields"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-tuple-fields.star" }, entry_path = "record-tuple-fields.star", test_name = "Anonymous tuple in record field" }
+
+[[program]]
+id = "mixed-nested-fields"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mixed-nested-fields.star" }, entry_path = "mixed-nested-fields.star", test_name = "Nested tuple and record field projections" }
+
+[[program]]
+id = "record-nesting-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-nesting-control.star" }, entry_path = "record-nesting-control.star", test_name = "Nested ordinary record fields" }
+
+[[projection]]
+name = "ordered-record-tuple-let-else-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-record-tuple-let-else-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-record-tuple-let-else-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-record-tuple-let-else-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-record-tuple-let-else-events", required = false }]
+
+[[check]]
+name = "record-tuple-let-else-exits-agree"
+projection = "ordered-record-tuple-let-else-events"
+subjects = ["krs-record-tuple-let-else-guest", "pinned-native-record-tuple-let-else-guest"]

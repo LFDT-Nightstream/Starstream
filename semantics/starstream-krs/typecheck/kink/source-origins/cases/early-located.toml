@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "early-located.json" }
+
+[provenance]
+found_by = "Scoped unsigned variable operand control"
+reason = "The operand is known unsigned during constraint solving, before the post-inference width check."

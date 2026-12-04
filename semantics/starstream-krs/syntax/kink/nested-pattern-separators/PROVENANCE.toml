@@ -1,0 +1,107 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+observer_sha256 = "83104a22b243e15559a7d47ac6400ec223ad29a8f4f306f0350cac102c5d7c1d"
+adapter_source_sha256 = "7525bc2b1bb1d35b9cb5de46c2be234dd913bad4e61a6fb2b1831b0408abadf7"
+
+[[case]]
+id = "mixed"
+source_sha256 = "e727b21ae1489c97f51aff47e1f7f0efca8a228553562ebd1a767be907510347"
+accepted = true
+
+[[case]]
+id = "all-trailing"
+source_sha256 = "240ba348fc1f395b2572712263ddc7d563e62014f21bc2640cc23f506e8c1088"
+accepted = true
+
+[[case]]
+id = "nested-record-payload"
+source_sha256 = "b9eca2f7aa00c6e30624ecedc224647558081f07446183d6d3dee9393c39ed7d"
+accepted = true
+
+[[case]]
+id = "named-empty-vs-unit"
+source_sha256 = "2ce47391ea9a921e632c2f81e2794ac209ec2190784208fb31366e7fc3b53904"
+accepted = true
+
+[[case]]
+id = "named-empty-record"
+source_sha256 = "3eca437913d471e21f0f2695706b7369dc54de89cc4e2a27ae04c82ad49eaf24"
+accepted = true
+
+[[case]]
+id = "nested-tuple-then-record"
+source_sha256 = "a418b1200f8fde93e54ae5b643598b8d29bc3b5265ed3aae9e1fcf5509078a22"
+accepted = true
+
+[[case]]
+id = "outer-named-field"
+source_sha256 = "0074c60e66345e33e8b887506da34a89e64ef953c223ae7fe3a6002b74625cf5"
+accepted = true
+
+[[case]]
+id = "qualifiers-correct"
+source_sha256 = "6c58b73b87776aaa8d5eb791536e84e8e0b4e78bf675b7f68b3dd3c8ad9bdfe4"
+accepted = true
+
+[[case]]
+id = "anonymous-singleton"
+source_sha256 = "0629665e8aa0f74c5f4c84ba0f14831abcb58ee621d5ecd7b58a1a7eb341e0f4"
+accepted = false
+message = "found ')' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "doubled-named-comma"
+source_sha256 = "d1a27955c8d0101dc0e52df4451d380da41c402214db0dbc960c3925ccadf70e"
+accepted = false
+message = "found ',' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "doubled-tuple-comma"
+source_sha256 = "7e1ca40d119350c015330f78558ee6d481b27c9aa7063309b8e463b370fec176"
+accepted = false
+message = "found ',' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "missing-tuple-comma"
+source_sha256 = "8e83bb7ba4fc69763ee470f1dea1b3c83cd0f6264effc70c80242f29f5cc15e5"
+accepted = false
+message = "found 'y' expected ':', '{', '(', or ','"
+
+[[case]]
+id = "missing-record-value"
+source_sha256 = "31144b47afa5ae922097dad5817a85eb2ec53b449e1bf0f63ebec4cbbcbe95a0"
+accepted = false
+message = "found '}' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "doubled-record-comma"
+source_sha256 = "1757ea691d1fa91e8e23e667e696708bd7451d4d5834d0a99488903e5e51bf67"
+accepted = false
+message = "found ',' expected identifier, or '}'"
+
+[[case]]
+id = "doubled-scope"
+source_sha256 = "b5a636300b475e1cc58a914558336ce5ec0577d969ba424fc44cf6b88bff738a"
+accepted = false
+message = "found ':' expected identifier"
+
+[[case]]
+id = "empty-leading-named-comma"
+source_sha256 = "592a7d17ad05a6a17efed1e87db6c90608e9fa4d4d869ad96fee8cd508ddca22"
+accepted = false
+message = "found ',' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "empty-leading-record-comma"
+source_sha256 = "9555215673eeb36575e4be3a6ac57fa15c19cc92bedac2b640e4aef43658a1ab"
+accepted = false
+message = "found ',' expected identifier, or '}'"
+
+[verification]
+accepted = 8
+expected_parse_rejections = 9
+normalized_ast_equal = 8
+source_claims_held = 3
+locked_query_sha256 = "50e91e4c58596f5d78a5099ba2a63f64682255f343bf0c3c7f81ab1381111862"
+parse_baselines_sha256 = "0d341256e8e2d3fff55bd955a89a69bde154c829c6b5a35e210efce42b531dca"

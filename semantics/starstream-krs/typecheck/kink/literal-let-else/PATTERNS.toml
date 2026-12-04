@@ -1,6 +1,6 @@
 [[pattern]]
 id = "literal-let-else-publishes-a-checked-program"
-programs = ["original/literal-branches", "original/narrow-patterns"]
+programs = ["original/literal-branches", "original/narrow-patterns", "control/literal-terminal", "control/typed-literal-terminal"]
 pattern = '''
 <outcome> "completed" </outcome>
 <typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
@@ -8,7 +8,14 @@ pattern = '''
 
 [[pattern]]
 id = "let-else-fallback-must-diverge"
-programs = ["control/fallback-continues"]
+programs = [
+  "control/fallback-continues",
+  "control/terminal-empty-fallback",
+  "control/typed-continuing-empty-fallback",
+  "control/variant-continuing-empty-fallback",
+  "control/variant-terminal-empty-fallback",
+  "control/fallback-before-pattern-mismatch",
+]
 pattern = '''
 <outcome> "rejected" </outcome>
 <reason> "let-else-fallthrough" </reason>

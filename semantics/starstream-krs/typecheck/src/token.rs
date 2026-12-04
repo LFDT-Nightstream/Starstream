@@ -7,11 +7,11 @@ use crate::declaration::{DeclarationCheck, DefinitionResult, MemberWarning, Memb
 use crate::names::IdentifierText;
 use crate::parameters::{CheckResourceParameters, CheckedParameters, ParameterCheck, ParameterTypes};
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Mode, Qualified};
-use crate::resource_scope::{MemberFunction, ReadResourceFunction, ResourceFunction, ResourceMemberId};
+use crate::resource_scope::{HasWrittenResourceResult, MemberFunction, ReadResourceFunction, ResourceFunction, ResourceMemberId};
 use crate::types::Expected;
 use crate::validate::SupportsStoredValue;
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
-use starstream_syntax::abi::{AbiImplementation, AbiImplementations, Implementation, ImplementationList};
+use starstream_syntax::abi::{AbiImplementation, AbiImplementations, ImplementationList};
 use starstream_syntax::token::{Field as SourceField, Fields, Part, Parts, TokenField, TokenFields, TokenPart, TokenParts};
 use starstream_syntax::{SourceIdentifier, TypeAnnotation};
 use starstream_typed_ast::call::{Callee, DeclKind, DeclarationId};
@@ -55,13 +55,10 @@ fn last_token_part(
 #[k::function(total, internal)]
 pub fn AddTokenPart(part: k::Term<TokenPart>, shape: k::Term<TokenShape>) -> k::Term<TokenShape>;
 
-#[k::function(total, internal)]
-pub fn MintHasExplicitResult(function: k::Term<AbiImplementation>) -> k::Term<Bool>;
-
 k::equations! {
     for AddTokenPart;
     count_mint: (Part::Mint(_, function), Shape::Summary(_, token_impls, annotated)) =>
-        Shape::Summary(true, token_impls, annotated || MintHasExplicitResult(function));
+        Shape::Summary(true, token_impls, annotated || HasWrittenResourceResult(function));
     #[k::requires(string::eq(IdentifierText(abi), "Token"))]
     count_token_impl: (Part::TokenAbiImpl(abi, _), Shape::Summary(has_mint, token_impls, annotated)) =>
         Shape::Summary(has_mint, token_impls + 1, annotated);
@@ -70,16 +67,6 @@ k::equations! {
         Shape::Summary(has_mint, token_impls + 1, annotated);
     #[k::equation(owise)]
     other_token_part: (_, shape) => shape;
-}
-
-k::equations! {
-    for MintHasExplicitResult;
-    annotated_mint: (Implementation::ValueBody(_, _, _)) => true;
-    annotated_mint_with_parameters: (Implementation::ValueBodyWithParameters(_, _, _, _)) => true;
-    annotated_empty_mint: (Implementation::EmptyValueBody(_, _)) => true;
-    annotated_empty_mint_with_parameters: (Implementation::EmptyValueBodyWithParameters(_, _, _)) => true;
-    #[k::equation(owise)]
-    implicit_mint_result: (_) => false;
 }
 
 #[k::function(partial, internal)]
@@ -132,25 +119,13 @@ fn last_token_callable(part: TokenPart, owner: DeclarationId, scope: Map,
 
 k::equations! {
     for BindTokenPart;
-    #[k::requires(!MintHasExplicitResult(function))]
-    register_mint: (Part::Mint(_, function), owner, scope) => BindMint(ReadResourceFunction(function, scope), owner, scope);
     register_burn: (Part::Burn(_, function), owner, scope) => BindBurn(ReadResourceFunction(function, scope), owner, scope);
     #[k::equation(owise)]
     token_part_does_not_export: (_, _, scope) => scope;
 }
 
 #[k::function(partial, internal)]
-pub fn BindMint(member: k::Term<ResourceFunction>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Map<BindingName, Binding>>;
-
-#[k::function(partial, internal)]
 pub fn BindBurn(member: k::Term<ResourceFunction>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Map<BindingName, Binding>>;
-
-k::equations! {
-    for BindMint;
-    mint_signature: (MemberFunction::Function(name, params, _, _), owner, scope) =>
-        BindFunction(Qualified::Constructor(owner, IdentifierText(name)), Callee::TokenMint(ResourceMemberId(owner, DeclKind::TokenMint(), name)),
-            AggregateType::ConcreteToken(owner), params, scope);
-}
 
 k::equations! {
     for BindBurn;

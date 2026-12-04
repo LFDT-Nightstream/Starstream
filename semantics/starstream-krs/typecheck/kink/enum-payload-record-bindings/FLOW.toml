@@ -1,0 +1,338 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named-record-payload-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-record-payload-let-else.star" }, entry_path = "named-record-payload-let-else.star" }
+
+[[program]]
+id = "positional-record-payload-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-record-payload-let-else.star" }, entry_path = "positional-record-payload-let-else.star" }
+
+[[program]]
+id = "positional-record-payload-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-record-payload-plain-let.star" }, entry_path = "positional-record-payload-plain-let.star" }
+
+[[program]]
+id = "named-record-payload-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-record-payload-plain-let.star" }, entry_path = "named-record-payload-plain-let.star" }
+
+[[program]]
+id = "missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/missing-field.star" }, entry_path = "missing-field.star" }
+
+[[program]]
+id = "unknown-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-field.star" }, entry_path = "unknown-field.star" }
+
+[[program]]
+id = "duplicate-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-field.star" }, entry_path = "duplicate-field.star" }
+
+[[program]]
+id = "bad-literal-before-duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-literal-before-duplicate.star" }, entry_path = "bad-literal-before-duplicate.star" }
+
+[[program]]
+id = "bad-literal-before-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-literal-before-missing.star" }, entry_path = "bad-literal-before-missing.star" }
+
+[[program]]
+id = "wrong-record-shape-before-bad-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-record-shape-before-bad-field.star" }, entry_path = "wrong-record-shape-before-bad-field.star" }
+
+[[program]]
+id = "wrong-scrutinee-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-scrutinee-before-missing-field.star" }, entry_path = "wrong-scrutinee-before-missing-field.star" }
+
+[[program]]
+id = "critical-fallback-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/critical-fallback-before-missing-field.star" }, entry_path = "critical-fallback-before-missing-field.star" }
+
+[[program]]
+id = "unknown-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-record.star" }, entry_path = "unknown-record.star" }
+
+[[program]]
+id = "unknown-record-namespace"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-record-namespace.star" }, entry_path = "unknown-record-namespace.star" }
+
+[[program]]
+id = "untested-tag-in-plain-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/untested-tag-in-plain-binding.star" }, entry_path = "untested-tag-in-plain-binding.star" }
+
+[[program]]
+id = "bool-literal-in-single-tag-plain-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bool-literal-in-single-tag-plain-binding.star" }, entry_path = "bool-literal-in-single-tag-plain-binding.star" }
+
+[[program]]
+id = "wrong-record-name-in-single-tag-plain-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-record-name-in-single-tag-plain-binding.star" }, entry_path = "wrong-record-name-in-single-tag-plain-binding.star" }
+
+[[program]]
+id = "plain-refutability-before-next-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-refutability-before-next-error.star" }, entry_path = "plain-refutability-before-next-error.star" }
+
+[[program]]
+id = "plain-bad-literal-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-bad-literal-before-refutability.star" }, entry_path = "plain-bad-literal-before-refutability.star" }
+
+[[program]]
+id = "tag-only-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tag-only-let-else-guest.star" }, entry_path = "tag-only-let-else-guest.star" }
+
+[[program]]
+id = "mutable-plain-let-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mutable-plain-let-guest.star" }, entry_path = "mutable-plain-let-guest.star" }
+
+[[program]]
+id = "mutable-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mutable-let-else-guest.star" }, entry_path = "mutable-let-else-guest.star" }
+
+[[program]]
+id = "annotated-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-plain-let.star" }, entry_path = "annotated-plain-let.star" }
+
+[[program]]
+id = "constructor-initializer-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-initializer-plain-let.star" }, entry_path = "constructor-initializer-plain-let.star" }
+
+[[program]]
+id = "alias-initializer-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alias-initializer-plain-let.star" }, entry_path = "alias-initializer-plain-let.star" }
+
+[[program]]
+id = "nested-record-chain-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-record-chain-let-else-guest.star" }, entry_path = "nested-record-chain-let-else-guest.star" }
+
+[[program]]
+id = "named-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-else-guest.star" }, entry_path = "named-let-else-guest.star" }
+
+[[program]]
+id = "positional-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-else-guest.star" }, entry_path = "positional-let-else-guest.star" }
+
+[[program]]
+id = "positional-plain-let-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-plain-let-guest.star" }, entry_path = "positional-plain-let-guest.star" }
+
+[[program]]
+id = "named-plain-let-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-plain-let-guest.star" }, entry_path = "named-plain-let-guest.star" }
+
+[[program]]
+id = "annotated-selects-ascribed-origin"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-selects-ascribed-origin.star" }, entry_path = "annotated-selects-ascribed-origin.star" }
+
+[[program]]
+id = "annotated-refutes-initializer-origin"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-refutes-initializer-origin.star" }, entry_path = "annotated-refutes-initializer-origin.star" }
+
+[[program]]
+id = "alias-selects-ascribed-origin"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alias-selects-ascribed-origin.star" }, entry_path = "alias-selects-ascribed-origin.star" }
+
+[[program]]
+id = "alias-refutes-initializer-origin"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alias-refutes-initializer-origin.star" }, entry_path = "alias-refutes-initializer-origin.star" }
+
+[[program]]
+id = "annotated-field-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-field-before-refutability.star" }, entry_path = "annotated-field-before-refutability.star" }
+
+[[program]]
+id = "annotated-initializer-before-fields"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-initializer-before-fields.star" }, entry_path = "annotated-initializer-before-fields.star" }
+
+[[program]]
+id = "constructor-preserves-produced-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-preserves-produced-owner.star" }, entry_path = "constructor-preserves-produced-owner.star" }
+
+[[program]]
+id = "constructor-refutes-written-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-refutes-written-owner.star" }, entry_path = "constructor-refutes-written-owner.star" }
+
+[[program]]
+id = "constructor-through-inferred-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-through-inferred-alias.star" }, entry_path = "constructor-through-inferred-alias.star" }
+
+[[program]]
+id = "named-constructor-produces-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-constructor-produces-record-owner.star" }, entry_path = "named-constructor-produces-record-owner.star" }
+
+[[program]]
+id = "annotated-bare-tuple-constructor-is-not-value"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-bare-tuple-constructor-is-not-value.star" }, entry_path = "annotated-bare-tuple-constructor-is-not-value.star" }
+
+[[program]]
+id = "annotated-record-remains-structural"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-record-remains-structural.star" }, entry_path = "annotated-record-remains-structural.star" }
+
+[[program]]
+id = "ordinary-record-canonical-annotation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-record-canonical-annotation.star" }, entry_path = "ordinary-record-canonical-annotation.star" }
+
+[[program]]
+id = "ordinary-foreign-record-without-annotation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-foreign-record-without-annotation.star" }, entry_path = "ordinary-foreign-record-without-annotation.star" }
+
+[[program]]
+id = "ordinary-canonical-unannotated"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-canonical-unannotated.star" }, entry_path = "ordinary-canonical-unannotated.star" }
+
+[[program]]
+id = "ordinary-canonical-nested"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-canonical-nested.star" }, entry_path = "ordinary-canonical-nested.star" }
+
+[[program]]
+id = "ordinary-foreign-nested"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-foreign-nested.star" }, entry_path = "ordinary-foreign-nested.star" }
+
+[[program]]
+id = "ordinary-nested-field-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-nested-field-before-refutability.star" }, entry_path = "ordinary-nested-field-before-refutability.star" }
+
+[[program]]
+id = "ordinary-field-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-field-before-refutability.star" }, entry_path = "ordinary-field-before-refutability.star" }
+
+[[program]]
+id = "ordinary-literal-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-literal-before-missing-field.star" }, entry_path = "ordinary-literal-before-missing-field.star" }
+
+[[program]]
+id = "ordinary-refutability-before-continuation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-refutability-before-continuation.star" }, entry_path = "ordinary-refutability-before-continuation.star" }
+
+[[program]]
+id = "ordinary-scalar-literal-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-scalar-literal-refutability.star" }, entry_path = "ordinary-scalar-literal-refutability.star" }
+
+[[program]]
+id = "ordinary-annotated-initializer-before-malformed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-annotated-initializer-before-malformed.star" }, entry_path = "ordinary-annotated-initializer-before-malformed.star" }
+
+[[program]]
+id = "ordinary-annotated-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-annotated-missing-field.star" }, entry_path = "ordinary-annotated-missing-field.star" }
+
+[[program]]
+id = "ordinary-annotated-adopts-declaration"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-annotated-adopts-declaration.star" }, entry_path = "ordinary-annotated-adopts-declaration.star" }
+
+[[program]]
+id = "helper-return-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-return-record-owner.star" }, entry_path = "helper-return-record-owner.star" }
+
+[[program]]
+id = "helper-nullary-return-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-nullary-return-record-owner.star" }, entry_path = "helper-nullary-return-record-owner.star" }
+
+[[program]]
+id = "helper-refutable-return-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-refutable-return-record-owner.star" }, entry_path = "helper-refutable-return-record-owner.star" }
+
+[[program]]
+id = "helper-wrong-return-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-wrong-return-argument.star" }, entry_path = "helper-wrong-return-argument.star" }
+
+[[program]]
+id = "helper-selects-declared-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-selects-declared-record-owner.star" }, entry_path = "helper-selects-declared-record-owner.star" }
+
+[[program]]
+id = "helper-refutes-argument-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-refutes-argument-record-owner.star" }, entry_path = "helper-refutes-argument-record-owner.star" }
+
+[[program]]
+id = "helper-ordinary-record-return"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/helper-ordinary-record-return.star" }, entry_path = "helper-ordinary-record-return.star" }
+
+[[projection]]
+name = "checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-binding-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-enum-record-binding-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[check]]
+name = "enum-record-binding-checker-agrees"
+projection = "checker-diagnostics"
+subjects = ["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]

@@ -1,0 +1,18 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+
+[case]
+id = "qualified-record-run"
+entry_sha256 = "4cff34b0623433b5dcf8e43295b6663dc0d57f24575cb520d60b1111a565da3c"
+provider_sha256 = "0caca02ff05759509909033b38e0468aa58e50deebdcc6530771d955ac93ef4d"
+native_observer_sha256 = "a6886ad10ed5d01a36eafbb735a95816db8fc3c4eaaa327727dff6a5a4b4c561"
+native_export = "test5"
+native_test_label = "Qualified Record Run"
+native_output_count = 0
+native_raw_receipt_sha256 = "aaf20652b6f673860d351801e0b182a25c35b4d634f912c7046217f7d475a994"
+native_adapter_receipt_sha256 = "314002b691396f9a2d2aa6c894ab9cc77ed2454741673073cc3905fa180f42ef"
+joined_locked_report_sha256 = "e07285af8533548137a93d7296fe8c09eb2448cc9b9ed58faec7c3c56b0622d4"
+joined_lock_sha256 = "ebb8a00e2124311894db56083efa32f55358448eeaa71ca353714e490de3deb3"
+named_typeref_locked_report_sha256 = "f79de3a73a3896d55406e4343238d0cf57c0fa7e93cadeef20d4d53603d8c667"

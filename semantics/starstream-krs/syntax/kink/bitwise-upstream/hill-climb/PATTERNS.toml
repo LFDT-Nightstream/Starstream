@@ -1,0 +1,47 @@
+[[pattern]]
+id = "arithmetic-shift-bitwise-and-equality"
+programs = ["mixed-precedence"]
+pattern = '''
+<ast> script fn PREC:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr | B:SourceExpr ^ C:SourceExpr & X:SourceExpr + Y:SourceExpr << Z:SourceExpr
+}
+script fn MASK:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr & BITS:SourceExpr == ZERO:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "generic-closers-and-expression-shift"
+programs = ["nested-generic-and-shift"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr >> COUNT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "shift-is-an-expression-statement"
+programs = ["discarded-shift"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr << COUNT:SourceExpr ; RESULT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "shift-chain"
+programs = ["left-associated-shifts"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr >> B:SourceExpr << C:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "bitwise-expression-in-ordering"
+programs = ["bitwise-before-ordering"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr | B:SourceExpr < C:SourceExpr
+} </ast>
+'''

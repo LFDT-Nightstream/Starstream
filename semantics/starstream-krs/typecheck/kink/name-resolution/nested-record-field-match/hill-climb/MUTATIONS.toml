@@ -1,0 +1,69 @@
+[[mutation]]
+id = "foreign-written-row-is-useless"
+misunderstanding = "A shape-compatible row with a foreign written constructor is always redundant."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--query_foreign_record_head"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "retain-different-explicit-head"
+misunderstanding = "Specialization can retain rows with a different explicit constructor or literal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--explicit_record_head"
+find = "Written:CoverageHead ==K Head:CoverageHead"
+replace = "true"
+
+[[mutation]]
+id = "any-seen-names-complete-record"
+misunderstanding = "Any nonempty set of written record names makes the declared signature complete."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--complete_written_record_signature"
+find = "size(Heads:Set) ==Int"
+replace = "size(Heads:Set) >=Int"
+
+[[mutation]]
+id = "drop-specialized-wildcard"
+misunderstanding = "A default row contributes nothing when a constructor or literal is selected."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--wildcard_matches_record_head"
+find = "ListItem(# recordCoverageRow ( recordWildcards ( Arity:Int ) Tail:List )) "
+replace = ""
+
+[[mutation]]
+id = "skip-literal-equality"
+misunderstanding = "An explicit integer only overlaps prior wildcards and never an equal literal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--query_record_integer"
+find = "specializeRecordRows ( Rows:List , Head:CoverageHead , #token(\"0\",\"Int\")::Int )"
+replace = "defaultRecordRows ( Rows:List )"
+
+[[mutation]]
+id = "reject-unit-in-compound-guest-values"
+misunderstanding = "A compound guest value with a unit field has no supported layout."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--component_unit_value"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "skip-ordinary-unit-field-type-check"
+misunderstanding = "A unit field pattern can match any ordinary record field."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record--check_record_unit_field"
+find = "# patternConstraint ( Ty:TypeRef , # fixed ( unitType ) , Steps:PatternSteps )"
+replace = "Steps:PatternSteps"

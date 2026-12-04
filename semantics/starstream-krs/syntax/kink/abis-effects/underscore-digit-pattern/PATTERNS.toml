@@ -1,0 +1,21 @@
+[[pattern]]
+id = "underscore-digit-is-named-tuple-payload-binding"
+programs = ["handler-nested-underscore-digit"]
+pattern = '''
+<ast> script fn #token("run","Id")::Id ( ) {
+  try {} with #token("package","Id")::Id :: #token("Effects","Id")::Id :: #token("Reply","Id")::Id
+    ( #token("pkg","Id")::Id :: #token("Outer","Id")::Id ( #token("_0","Id")::Id , ) ) {}
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-digit-is-explicit-record-field-binding"
+programs = ["handler-nested-explicit-underscore-digit"]
+pattern = '''
+<ast> script fn #token("run","Id")::Id ( ) {
+  try {} with #token("package","Id")::Id :: #token("Effects","Id")::Id :: #token("Reply","Id")::Id
+    ( #token("pkg","Id")::Id :: #token("Outer","Id")::Id {
+      #token("member","Id")::Id : #token("_0","Id")::Id ,
+    } , ) {}
+} </ast>
+'''

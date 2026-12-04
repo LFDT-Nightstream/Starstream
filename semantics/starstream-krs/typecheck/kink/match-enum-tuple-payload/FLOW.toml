@@ -1,0 +1,113 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named-wildcard-fields"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wildcard-fields.star" }, entry_path = "named-wildcard-fields.star" }
+
+[[program]]
+id = "named-broader-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-broader-first.star" }, entry_path = "named-broader-first.star" }
+
+[[program]]
+id = "named-correlation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-correlation.star" }, entry_path = "named-correlation.star" }
+
+[[program]]
+id = "named-correlation-complete"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-correlation-complete.star" }, entry_path = "named-correlation-complete.star" }
+
+[[program]]
+id = "named-wrong-arity-before-coverage"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wrong-arity-before-coverage.star" }, entry_path = "named-wrong-arity-before-coverage.star" }
+
+[[program]]
+id = "named-wrong-literal-before-redundancy"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wrong-literal-before-redundancy.star" }, entry_path = "named-wrong-literal-before-redundancy.star" }
+
+[[program]]
+id = "positional-narrower-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-narrower-first.star" }, entry_path = "positional-narrower-first.star" }
+
+[[program]]
+id = "positional-partition-true-false"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-partition-true-false.star" }, entry_path = "positional-partition-true-false.star" }
+
+[[program]]
+id = "positional-missing-boolean"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-missing-boolean.star" }, entry_path = "positional-missing-boolean.star" }
+
+[[program]]
+id = "positional-missing-other-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-missing-other-tag.star" }, entry_path = "positional-missing-other-tag.star" }
+
+[[program]]
+id = "positional-partial-overlap"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-partial-overlap.star" }, entry_path = "positional-partial-overlap.star" }
+
+[[program]]
+id = "positional-duplicate-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-duplicate-payload.star" }, entry_path = "positional-duplicate-payload.star" }
+
+[[program]]
+id = "positional-extra-arm-invalid-body"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-extra-arm-invalid-body.star" }, entry_path = "positional-extra-arm-invalid-body.star" }
+
+[[program]]
+id = "integer-cover-tail"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/integer-cover-tail.star" }, entry_path = "integer-cover-tail.star" }
+
+[[program]]
+id = "integer-equal-spelling"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/integer-equal-spelling.star" }, entry_path = "integer-equal-spelling.star" }
+
+[[program]]
+id = "integer-out-of-range-covered"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/integer-out-of-range-covered.star" }, entry_path = "integer-out-of-range-covered.star" }
+
+[[program]]
+id = "integer-out-of-range-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/integer-out-of-range-missing.star" }, entry_path = "integer-out-of-range-missing.star" }
+
+[[projection]]
+name = "match-enum-tuple-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-enum-tuple-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-enum-tuple-payload-diagnostics", required = false }]
+
+[[check]]
+name = "match-enum-tuple-payload-diagnostics-agree"
+projection = "match-enum-tuple-payload-diagnostics"
+subjects = ["krs-match-enum-tuple-payload-checker", "pinned-native-match-enum-tuple-payload-checker"]

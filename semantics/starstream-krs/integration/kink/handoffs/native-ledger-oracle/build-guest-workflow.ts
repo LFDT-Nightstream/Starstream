@@ -10,8 +10,8 @@ const pin = await pinnedRevision();
 const baseOracle = import.meta.dir;
 const baseName = "starstream-ledger-handoff-oracle";
 const workflow = Bun.argv[2];
-assert.ok(workflow === "score" || workflow === "authorization" || workflow === "external-score",
-  "Expected score, authorization, or external-score");
+assert.ok(workflow === "score" || workflow === "authorization" || workflow === "external-score" || workflow === "coordination",
+  "Expected score, authorization, external-score, or coordination");
 const name = `starstream-pinned-ledger-${workflow}-oracle`;
 const harness = "starstream-runtime/tests/common/mod.rs";
 const target = Bun.env.CARGO_TARGET_DIR ? resolve(Bun.env.CARGO_TARGET_DIR) : join(baseOracle, "target");

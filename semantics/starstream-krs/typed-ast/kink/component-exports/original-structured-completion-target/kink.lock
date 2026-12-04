@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/import_public_key.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"foo\",\"parameters\":[[\"p\",{\"record\":[[\"dummy\",\"u64\"]]}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "67a0ae79d44e7c553bb636764cb3c1ef35229821a945cc012c358c5d7f7f065e"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/if_abi.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"maybe-hello\",\"parameters\":[[\"u\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[\"i32\"]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "76671f4736fedd939564d700e6fa35189f3c7544facb1b9f841c8819bff81588"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/let_else.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"unwrap-or-zero\",\"parameters\":[[\"value\",{\"option\":\"i64\"}]],\"results\":[\"i64\"]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe11ab629595cf6001fc1b3fe4dd7deebc309ee1f38080ba11f7752426c188c2"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/option_result.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"run\",\"parameters\":[[\"x\",{\"record\":[[\"x\",{\"option\":\"i64\"}]]}],[\"y\",{\"result\":{\"err\":\"bool\",\"ok\":\"i64\"}}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7cd861858754e0e80c614d80cc2621ebf920a9af4d455c8336272224d5a4f358"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/struct_param.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"total-value\",\"parameters\":[[\"item\",{\"record\":[[\"amount\",\"i64\"],[\"price\",\"i64\"]]}]],\"results\":[\"i64\"]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c20dcd178c4e9886bca5a88dabc0b4afcd5e67f8e32a93b1fd618f5d177a135a"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/token_attach.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"attach-any\",\"parameters\":[[\"t\",{\"handle\":{\"owner\":\"starstream:std/builtin::token\",\"ownership\":\"borrow\"}}],[\"to\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[]},{\"name\":\"move-token\",\"parameters\":[[\"source\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}],[\"dest\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d91414c2f7d5ab4fcdc52bb8ad5d19ef4448e8c90141913741730c94a820e18a"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/utxo_types.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"script-accepts-utxos\",\"parameters\":[[\"utxo\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}],[\"my-utxo\",{\"handle\":{\"owner\":\"starstream:self/my-utxo::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c8a44bfd90567f0e3c0feae99dbc057d87b7d8a5665848ddf164eafea1a0d7c"
+
+[[compare.verdict]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+program = "inputs/require_hash_preimage.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"consume-hash\",\"parameters\":[[\"utxo\",{\"handle\":{\"owner\":\"starstream:self/require-hash-preimage::utxo\",\"ownership\":\"borrow\"}}],[\"input\",\"u64\"]],\"results\":[]},{\"name\":\"create-hash\",\"parameters\":[[\"input\",\"u64\"]],\"results\":[{\"handle\":{\"owner\":\"starstream:self/require-hash-preimage::utxo\",\"ownership\":\"own\"}}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/import_public_key.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"foo\",\"parameters\":[[\"p\",{\"record\":[[\"dummy\",\"u64\"]]}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "67a0ae79d44e7c553bb636764cb3c1ef35229821a945cc012c358c5d7f7f065e"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/if_abi.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"maybe-hello\",\"parameters\":[[\"u\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[\"i32\"]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "76671f4736fedd939564d700e6fa35189f3c7544facb1b9f841c8819bff81588"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/let_else.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"unwrap-or-zero\",\"parameters\":[[\"value\",{\"option\":\"i64\"}]],\"results\":[\"i64\"]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fe11ab629595cf6001fc1b3fe4dd7deebc309ee1f38080ba11f7752426c188c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/option_result.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"run\",\"parameters\":[[\"x\",{\"record\":[[\"x\",{\"option\":\"i64\"}]]}],[\"y\",{\"result\":{\"err\":\"bool\",\"ok\":\"i64\"}}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7cd861858754e0e80c614d80cc2621ebf920a9af4d455c8336272224d5a4f358"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/struct_param.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"total-value\",\"parameters\":[[\"item\",{\"record\":[[\"amount\",\"i64\"],[\"price\",\"i64\"]]}]],\"results\":[\"i64\"]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c20dcd178c4e9886bca5a88dabc0b4afcd5e67f8e32a93b1fd618f5d177a135a"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/token_attach.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"attach-any\",\"parameters\":[[\"t\",{\"handle\":{\"owner\":\"starstream:std/builtin::token\",\"ownership\":\"borrow\"}}],[\"to\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[]},{\"name\":\"move-token\",\"parameters\":[[\"source\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}],[\"dest\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d91414c2f7d5ab4fcdc52bb8ad5d19ef4448e8c90141913741730c94a820e18a"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/utxo_types.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"script-accepts-utxos\",\"parameters\":[[\"utxo\",{\"handle\":{\"owner\":\"starstream:std/builtin::utxo\",\"ownership\":\"borrow\"}}],[\"my-utxo\",{\"handle\":{\"owner\":\"starstream:self/my-utxo::utxo\",\"ownership\":\"borrow\"}}]],\"results\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c8a44bfd90567f0e3c0feae99dbc057d87b7d8a5665848ddf164eafea1a0d7c"
+
+[[compare.verdict]]
+implementation = "pinned-native-component-signatures"
+program = "inputs/require_hash_preimage.star"
+view = "structured-coordinator-export-signatures"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"name\":\"consume-hash\",\"parameters\":[[\"utxo\",{\"handle\":{\"owner\":\"starstream:self/require-hash-preimage::utxo\",\"ownership\":\"borrow\"}}],[\"input\",\"u64\"]],\"results\":[]},{\"name\":\"create-hash\",\"parameters\":[[\"input\",\"u64\"]],\"results\":[{\"handle\":{\"owner\":\"starstream:self/require-hash-preimage::utxo\",\"ownership\":\"own\"}}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/import_public_key.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/if_abi.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/let_else.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/option_result.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/struct_param.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/utxo_types.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+[[compare.check]]
+check = "original-structured-coordinator-exports"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-coordinator-interface-and-checked-signatures"
+view = "structured-coordinator-export-signatures"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-component-signatures"
+view = "structured-coordinator-export-signatures"
+required = false
+compared = 8
+agreeing = 0

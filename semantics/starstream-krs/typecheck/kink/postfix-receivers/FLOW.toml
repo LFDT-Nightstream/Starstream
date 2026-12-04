@@ -1,0 +1,69 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "known-receiver"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/known-receiver.star" }, entry_path = "known-receiver.star" }
+
+[[program]]
+id = "known-scalar-receiver"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/known-scalar-receiver.star" }, entry_path = "known-scalar-receiver.star" }
+
+[[program]]
+id = "trap-receiver"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/trap-receiver.star" }, entry_path = "trap-receiver.star" }
+
+[[program]]
+id = "trap-block-receiver"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/trap-block-receiver.star" }, entry_path = "trap-block-receiver.star" }
+
+[[program]]
+id = "trap-conditional-receiver"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/trap-conditional-receiver.star" }, entry_path = "trap-conditional-receiver.star" }
+
+[[program]]
+id = "intrinsic-receiver-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/intrinsic-receiver-error.star" }, entry_path = "intrinsic-receiver-error.star" }
+
+[[program]]
+id = "nonfunction-record-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nonfunction-record-field.star" }, entry_path = "nonfunction-record-field.star" }
+
+[[program]]
+id = "absent-record-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/absent-record-field.star" }, entry_path = "absent-record-field.star" }
+
+[[projection]]
+name = "postfix-receiver-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-postfix-receivers"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "postfix-receiver-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-postfix-receivers"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "postfix-receiver-diagnostics", required = false }]
+
+[[check]]
+name = "postfix-receivers-agree"
+projection = "postfix-receiver-diagnostics"
+subjects = ["krs-postfix-receivers", "native-postfix-receivers"]
+required = true

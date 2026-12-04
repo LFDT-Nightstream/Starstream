@@ -1,0 +1,31 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_receipt_sha256 = "27e11a33e81d528d994d70cc1188f33836c88c95cc6b66072fd01e7cf32879aa"
+cases = 8
+
+[[additional_fixture]]
+id = "unknown-outer-enum-namespace"
+source_sha256 = "e9fb364880f2dd11057dca7ddd5c89f3a0802f0f59b069ce8946fc7318f8fc14"
+direct_request_sha256 = "1bb99b06e30c47e97d6c2bd7ce563372f35fbd7e311bad18008b4cf383a20b92"
+native_diagnostic = "E0017"
+
+[[additional_fixture]]
+id = "unknown-inner-enum-namespace"
+source_sha256 = "4accf9539250d68ed5e0a2d5dad2b6fc95cc4c164ca2f570bcb1ae6a98c3ab2e"
+direct_request_sha256 = "ce17c3273d4e7e79674be23f823e0ebcd8a24a91905a07ca84ab0f912efefe70"
+native_diagnostic = "E0017"
+
+[[additional_fixture]]
+id = "unknown-qualified-enum-tag"
+source_sha256 = "bd50aa79cb08d0c92c40e1fc202bf00bff917dac35e660e38d47f24ae47af937"
+direct_request_sha256 = "82d203b2a9312b54de177aff5da93504b63e4916edbb2e0dd08d2deaf55b7138"
+native_diagnostic = "E0001"
+
+[locked_comparison]
+report = "c111f783-422a-4e71-8d40-8013fe44a0a6"
+report_sha256 = "83cdba54300d6f54758530e79982f129007476ded9dbac7b73e6ae525a3c7a7c"
+lock_sha256 = "e5754ef6e1b2e795f462a18b48cc48141f8876817d2019af830cc8ce2b7ca711"
+required_peers = 11

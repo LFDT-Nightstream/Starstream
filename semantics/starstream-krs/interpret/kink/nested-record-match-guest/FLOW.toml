@@ -1,0 +1,39 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "tuple-named-records"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tuple-named-records.star" }, entry_path = "tuple-named-records.star", workspace = false, fixture_paths = [], fixture_sources = [], test_name = "Observe" }
+
+[[program]]
+id = "direct-nested-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/direct-nested-record.star" }, entry_path = "direct-nested-record.star", workspace = false, fixture_paths = [], fixture_sources = [], test_name = "Observe" }
+
+[[projection]]
+name = "ordered-nested-record-match-guest-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-record-match-guest-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-nested-record-match-guest-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-nested-record-match-guest-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-nested-record-match-guest-events", required = false }]
+
+[[check]]
+name = "nested-record-match-guest-exits-agree"
+projection = "ordered-nested-record-match-guest-events"
+subjects = ["krs-nested-record-match-guest-guest", "pinned-native-nested-record-match-guest-guest"]
+required = true

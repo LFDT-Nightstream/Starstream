@@ -1,0 +1,9 @@
+[[mutation]]
+id = "forget-constructor-continuation"
+misunderstanding = "Checked allocation does not retain whether its first suspension will return on resume."
+expect = { same-binding-lifetime = "kill" }
+
+[[mutation.edit]]
+rule = "starstream_typecheck--resource_flow--allocation"
+find = "knownTerminalConstructor ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId )"
+replace = "false"

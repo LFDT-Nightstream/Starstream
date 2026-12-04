@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { loadWitnesses, readToml } from "./kink-evidence.ts";
 import { checkProgramInputs, findProgram, missingProgram, savedEvidence, type CasePresence, type Flow, type SavedEvidence, type Witnesses } from "./kink-program-presence.ts";
 import {
-  auditArtifactPresence, type ArtifactFamilyReport, type ArtifactFixture, type ArtifactSettings,
+  auditArtifactPresence, auditMultifileWrapperScope, type ArtifactFamilyReport, type ArtifactFixture, type ArtifactSettings,
   type EmbeddedObservations, type SnapshotMapping, type SnapshotObservations,
 } from "./upstream-artifact-presence.ts";
 import { auditRuntimePresence, type AssertionPresenceSettings, type RuntimeFamilyReport } from "./upstream-runtime-presence.ts";
@@ -13,7 +13,8 @@ import {
   type PartialEvidence, type PresenceDisposition,
 } from "./upstream-mapped-presence.ts";
 import {
-  auditBoundaryPresence, auditTargetPresence, type ReferenceFamilyReport, type ReferenceTarget, type TargetMigration,
+  auditBoundaryPresence, auditNativeReleaseAssertions, auditTargetPresence,
+  type NativeReleaseStatus, type ReferenceFamilyReport, type ReferenceTarget, type TargetMigration,
 } from "./upstream-reference-presence.ts";
 
 type Family = { id: string; native_suite: string; corpus: string; selector_count: number };
@@ -22,6 +23,7 @@ type Mapping = { native_source: string; native_module?: string; corpus?: string;
 type Binding = { source: string; selector: string; program: string; corpus: string };
 type Migration = TargetMigration & {
   census: string;
+  native_release: { completion_receipt: string };
   presence_family: Family[];
   mapped_presence_family: MappedFamily[];
   mapped_presence_partial?: PartialEvidence[];
@@ -32,6 +34,11 @@ type Migration = TargetMigration & {
   snapshot_observation_evidence?: SnapshotObservations;
   embedded_observation_evidence?: EmbeddedObservations;
   observation_evidence?: MappedObservation[];
+  native_only_target_assertion?: {
+    native_suite: string; selector: string; reference_revision: string;
+    source: string; source_sha256: string; expected: string; expected_sha256: string; observed_sha256: string;
+    scope: string; independent_krs_observations: number;
+  }[];
 };
 type Census = {
   starstream: string;
@@ -47,6 +54,12 @@ type NativeCoreReceipt = {
   ignored: number;
   normalized_selector_sha256: string;
 };
+type NativeSnapshotWrapperReceipt = {
+  starstream: string; suite: string; passed: string[]; failed: string[];
+  wrapper_sha256: string; log_sha256: string; environment: Record<string, string>;
+};
+type NativeOutcome = "passed" | "failed" | "ignored";
+type NativeSelectorOutcomeChange = { id: string; previous: NativeOutcome; completion: NativeOutcome };
 type CaseReport = Binding & CasePresence & SavedEvidence;
 type FamilyReport = Omit<Family, "selector_count"> & {
   denominator: number;
@@ -79,6 +92,11 @@ export type UpstreamPresenceSummary = {
     failed: number;
     ignored: number;
   };
+  completionNativeCore?: UpstreamPresenceSummary["targetNativeCore"];
+  addedCompletionSelectors: string[];
+  removedCompletionSelectors: string[];
+  changedCompletionSelectorOutcomes: NativeSelectorOutcomeChange[];
+  nativeOnlyCompletionSelectors: string[];
   boundaryPasses: number;
   wasmFixtures: number;
   embeddedTests: number;
@@ -88,6 +106,7 @@ export type UpstreamPresenceSummary = {
   openSelectors: OpenSelector[];
   artifactFamilies: ArtifactFamilyReport[];
   referenceFamilies: ReferenceFamilyReport[];
+  nativeReleaseAssertions: NativeReleaseStatus[];
   savedEvidenceIssues: { corpus: string; reason: string }[];
 };
 
@@ -114,11 +133,12 @@ async function presence(binding: Binding, flow: Flow | undefined): Promise<CaseP
 }
 
 function auditNativeCoreReceipt(
-  receipt: NativeCoreReceipt | undefined, target: string, suites: Census["suite"],
+  receipt: NativeCoreReceipt | undefined, target: string, suites: Census["suite"], members: string[],
 ): UpstreamPresenceSummary["targetNativeCore"] {
   if (!receipt) return undefined;
   const ids = new Set(receipt.suite_ids);
-  const selections = suites.filter(({ id }) => ids.has(id))
+  const packages = new Set(members);
+  const selections = suites.filter(({ id }) => packages.has(id.split("/")[0]))
     .map(({ id, passed, failed, ignored }) => ({
       id, passed: [...passed].sort(), failed: [...failed].sort(), ignored: [...ignored].sort(),
     }))
@@ -127,30 +147,102 @@ function auditNativeCoreReceipt(
   const passed = selections.reduce((total, row) => total + row.passed.length, 0);
   const failed = selections.reduce((total, row) => total + row.failed.length, 0);
   const ignored = selections.reduce((total, row) => total + row.ignored.length, 0);
-  if (receipt.starstream !== target || ids.size !== receipt.suite_ids.length ||
+  if (receipt.starstream !== target || selections.length === 0 || ids.size !== receipt.suite_ids.length ||
       selections.length !== ids.size || selections.length !== receipt.suites ||
+      selections.some(({ id }) => !ids.has(id)) ||
       digest !== receipt.normalized_selector_sha256 ||
       passed !== receipt.passed || failed !== receipt.failed || ignored !== receipt.ignored) {
-    throw new Error("Native core receipt differs from the target pin or the recorded selector census");
+    throw new Error("Native core receipt differs from the target pin or full recorded core census");
   }
   return { revision: target, suites: selections.length, total: passed + failed + ignored, passed, failed, ignored };
 }
 
+function coreSelectorOutcomes(census: Census, receipt: NativeCoreReceipt) {
+  const ids = new Set(receipt.suite_ids);
+  const results = new Map<string, NativeOutcome>();
+  for (const suite of census.suite) {
+    if (!ids.has(suite.id)) continue;
+    for (const outcome of ["passed", "failed", "ignored"] as const) {
+      for (const test of suite[outcome]) {
+        const id = `${suite.id}::${test}`;
+        if (results.has(id)) throw new Error(`Duplicate native core selector ${id}`);
+        results.set(id, outcome);
+      }
+    }
+  }
+  return results;
+}
+
 export async function auditUpstreamPresence(familyId?: string): Promise<UpstreamPresenceSummary> {
-  const [migration, inventory, nativeBaseline] = await Promise.all([
+  const [migration, inventory, nativeBaseline, roadmap] = await Promise.all([
     readToml<Migration>(join(docs, "kink-upstream-migration.toml")),
     readToml<{ corpora: Record<string, string>; obligation: { id: string }[] }>(join(docs, "parity-inventory.toml")),
     readToml<{
       starstream: string;
+      core_workspace: { members: string[] };
       target_core?: NativeCoreReceipt;
+      completion_target_core?: NativeCoreReceipt & { census: string };
+      completion_target_snapshot_wrappers?: NativeSnapshotWrapperReceipt;
       boundary: { runtime_e2e: { source: string; passed: string[]; intended_rejection: string[] } };
     }>(
       join(docs, "native-baseline.toml")),
+    readToml<{ completion_target: { starstream: string } }>(join(docs, "semantics-roadmap.toml")),
   ]);
   const census = await readToml<Census>(join(docs, migration.census));
   if (migration.baseline !== census.starstream || nativeBaseline.starstream !== census.starstream) {
     throw new Error("Migration, native census, and supplemental runs use different baseline revisions");
   }
+  const completionReceipt = nativeBaseline.completion_target_core;
+  const completionPin = roadmap.completion_target.starstream;
+  const completionCensus = completionReceipt && await readToml<Census>(join(docs, completionReceipt.census));
+  if (completionCensus && completionCensus.starstream !== completionPin) {
+    throw new Error("Native completion census differs from the frozen target pin");
+  }
+  const previousReceipt = nativeBaseline.target_core;
+  const targetNativeCore = auditNativeCoreReceipt(previousReceipt, migration.target, census.suite, nativeBaseline.core_workspace.members);
+  const completionNativeCore = completionCensus && auditNativeCoreReceipt(
+    completionReceipt, completionPin, completionCensus.suite, nativeBaseline.core_workspace.members,
+  );
+  const previousSelectors = previousReceipt && coreSelectorOutcomes(census, previousReceipt);
+  const completionSelectors = completionReceipt && completionCensus && coreSelectorOutcomes(completionCensus, completionReceipt);
+  const addedCompletionSelectors = previousSelectors && completionSelectors
+    ? [...completionSelectors.keys()].filter((id) => !previousSelectors.has(id)) : [];
+  const removedCompletionSelectors = previousSelectors && completionSelectors
+    ? [...previousSelectors.keys()].filter((id) => !completionSelectors.has(id)) : [];
+  const changedCompletionSelectorOutcomes = previousSelectors && completionSelectors
+    ? [...previousSelectors].flatMap(([id, previous]) => {
+      const completion = completionSelectors.get(id);
+      return completion !== undefined && completion !== previous ? [{ id, previous, completion }] : [];
+    }) : [];
+  const nativeOnlyCompletionSelectors = (migration.native_only_target_assertion ?? []).map((row) => {
+    const selector = `${row.native_suite}::${row.selector}`;
+    if (row.reference_revision !== completionPin || !addedCompletionSelectors.includes(selector) ||
+        row.scope !== "native-only-formatter" || row.independent_krs_observations !== 0 ||
+        createHash("sha256").update(row.source).digest("hex") !== row.source_sha256 ||
+        createHash("sha256").update(row.expected).digest("hex") !== row.expected_sha256 ||
+        row.observed_sha256 !== row.expected_sha256) {
+      throw new Error(`Invalid completion-target native-only assertion ${selector}`);
+    }
+    return selector;
+  });
+  const nativeReleaseAssertions = await auditNativeReleaseAssertions([
+    ...migration.target_delta.filter((row) => row.native_release_required).flatMap(({ native_source: source, tests }) =>
+      tests.map((selector) => ({ source, selector, scope: "target-delta" as const }))),
+    ...migration.disposition.filter((row) => row.native_release_required).flatMap((row) => {
+      const { native_source: source, native_suite, test, tests, selector_prefix } = row;
+      const names = test ? [test] : tests ?? [];
+      if (!names.length || (test && tests) || selector_prefix || new Set(names).size !== names.length) {
+        throw new Error(`Expected exact native release selectors for ${source}`);
+      }
+      return names.map((selector) => {
+        if (!census.suite.some((suite) => (!native_suite || suite.id === native_suite) &&
+          belongsTo(source, suite, selector) && suite.passed.includes(selector))) {
+          throw new Error(`Native release selector ${source}::${selector} is absent from the historical census`);
+        }
+        return { source, selector, scope: "original" as const };
+      });
+    }),
+  ], completionPin, migration.native_release.completion_receipt);
   const families = migration.presence_family.filter(({ id }) => !familyId || id === familyId);
   const mappedFamilies = migration.mapped_presence_family.filter(({ id }) => !familyId || id === familyId);
   const auditTarget = familyId === undefined || familyId === "target-delta";
@@ -249,9 +341,24 @@ export async function auditUpstreamPresence(familyId?: string): Promise<Upstream
   const runtime = auditRuntime ? await auditRuntimePresence(
     migration.assertion_presence, familyId, census.suite, migration.mapping, inventory.corpora,
   ) : undefined;
+  const scopedWrappers = migration.disposition.filter(({ status }) => status === "native-wrapper-with-scoped-agreement");
+  const scopedMultifile = scopedWrappers[0];
+  if (scopedWrappers.length && (scopedWrappers.length !== 1 || scopedMultifile.test !== "multifile" ||
+      scopedMultifile.native_source !== "starstream-to-wasm/tests/snapshots.rs")) {
+    throw new Error("Unrecognized native snapshot wrapper scope");
+  }
+  const wrapperReceipt = nativeBaseline.completion_target_snapshot_wrappers;
+  const wrapperPassed = wrapperReceipt?.starstream === completionPin &&
+    wrapperReceipt.suite === "starstream-to-wasm/snapshots" &&
+    wrapperReceipt.passed.includes("multifile") && !wrapperReceipt.failed.includes("multifile") &&
+    wrapperReceipt.environment.INSTA_UPDATE === "no" &&
+    [wrapperReceipt.wrapper_sha256, wrapperReceipt.log_sha256].every((digest) => /^[a-f0-9]{64}$/.test(digest));
+  const scopedMultifileFixtures = artifacts && scopedMultifile && wrapperPassed ?
+    auditMultifileWrapperScope(artifacts.families) : new Set<string>();
   const mapped = await auditMappedPresence(
     mappedFamilies, census.suite, migration.mapping, migration.disposition, migration.observation_evidence ?? [],
-    migration.mapped_presence_partial ?? [], artifacts?.families.find(({ id }) => id === "wasm-fixtures"), inventory.corpora,
+    migration.mapped_presence_partial ?? [], artifacts?.families.find(({ id }) => id === "wasm-fixtures"),
+    inventory.corpora, scopedMultifileFixtures,
   );
   const referenceFamilies = await Promise.all([
     ...(auditTarget ? [readToml<{ reference_target: ReferenceTarget; package_gate: { id: string }[] }>(
@@ -293,7 +400,12 @@ export async function auditUpstreamPresence(familyId?: string): Promise<Upstream
     baseline: census.starstream,
     target: migration.target,
     rust,
-    targetNativeCore: auditNativeCoreReceipt(nativeBaseline.target_core, migration.target, census.suite),
+    targetNativeCore,
+    completionNativeCore,
+    addedCompletionSelectors,
+    removedCompletionSelectors,
+    changedCompletionSelectorOutcomes,
+    nativeOnlyCompletionSelectors,
     boundaryPasses: nativeBaseline.boundary.runtime_e2e.passed.length,
     wasmFixtures: census.wasm_snapshot.length,
     embeddedTests: census.wasm_snapshot.reduce((count, { embedded }) => count + embedded.length, 0),
@@ -307,6 +419,7 @@ export async function auditUpstreamPresence(familyId?: string): Promise<Upstream
     openSelectors,
     artifactFamilies: artifacts?.families.filter(({ id }) => !familyId || familyId === id) ?? [],
     referenceFamilies: referenceFamilies.map(({ report }) => report),
+    nativeReleaseAssertions,
     savedEvidenceIssues,
   };
 }
@@ -325,12 +438,17 @@ if (import.meta.main) {
     if (values.json) {
       console.log(JSON.stringify(summary, null, 2));
     } else {
-      const { baseline, target, rust, targetNativeCore, boundaryPasses, wasmFixtures, embeddedTests, targetSelectors, scope } = summary;
+      const { baseline, target, rust, targetNativeCore, completionNativeCore, boundaryPasses, wasmFixtures, embeddedTests, targetSelectors, scope } = summary;
       console.log(`Upstream fixture presence · baseline ${baseline.slice(0, 12)} · target ${target.slice(0, 12)}`);
       console.log(`Full census · ${rust.passed} Rust passes · ${rust.failed} failed · ${rust.ignored} ignored · ${boundaryPasses} separate boundary passes`);
       if (targetNativeCore) {
-        console.log(`Native core at target · ${targetNativeCore.passed}/${targetNativeCore.total} passed across ${targetNativeCore.suites} suites`);
+        console.log(`Native core at previous reference · ${targetNativeCore.passed}/${targetNativeCore.total} passed across ${targetNativeCore.suites} suites`);
       }
+      if (completionNativeCore) {
+        console.log(`Native core at completion pin · ${completionNativeCore.passed}/${completionNativeCore.total} passed across ${completionNativeCore.suites} suites`);
+      }
+      const releasePassed = summary.nativeReleaseAssertions.filter(({ status }) => status === "passed").length;
+      console.log(`Required native release assertions at target · ${releasePassed}/${summary.nativeReleaseAssertions.length} passed`);
       console.log(`Separate denominators · ${wasmFixtures} Wasm fixtures · ${embeddedTests} embedded tests · ${targetSelectors} target-delta selectors`);
       console.log(`Scope · ${scope.auditedRustSelectors} audited Rust selectors · ${scope.unauditedRustPasses} baseline Rust passes unaudited · ${scope.outsideSemanticSlice} outside semantic slice`);
       console.log("Input readiness checks manifest and fixture files. A saved run or comparison can come from an exact stage variant.");
@@ -375,24 +493,30 @@ if (import.meta.main) {
       for (const report of summary.artifactFamilies) {
         console.log(`${report.id}  ${report.present}/${report.denominator} baseline entries declared · ${report.inputReady} baseline input sets ready · ${report.runnable} independent stages input-ready · ${report.savedRun} saved KRS runs · ${report.compared} compared · ${report.agreed} agreed`);
         console.log(`  ${report.snapshotOrParkedOnly} with only native snapshots or parked emitter entries · ${report.nativeSnapshotSaved} with saved native snapshots · ${report.parkedEmitter} with parked emitter entries`);
+        for (const observation of report.nativeObservations) {
+          console.log(`  ${observation.name}  ${observation.denominator} original cases · ${observation.inputReady} scoped inputs ready · ${observation.compared} with scoped comparisons · ${observation.agreed} with scoped agreement`);
+        }
         for (const stage of report.stages.filter(({ mode }) => mode === "independent")) {
           console.log(`  ${stage.name}  ${stage.present} declared · ${stage.inputReady} inputs ready · ${stage.compared} compared · ${stage.agreed} agreed`);
         }
         if (values["show-missing"]) {
-          for (const { fixture, test, stages } of report.rows) {
+          for (const { fixture, test, stages, nativeObservations } of report.rows) {
             const missing = [...new Set(stages.flatMap(({ missingInputs }) => missingInputs))];
             const independent = stages.some(({ runnable }) => runnable);
-            if (independent && !missing.length && stages.some(({ agreed }) => agreed)) continue;
+            const withoutScopeAgreement = nativeObservations.filter((name) =>
+              !stages.some(({ baselineObservation, agreed }) => baselineObservation === name && agreed));
+            if (independent && !missing.length && !withoutScopeAgreement.length && stages.some(({ agreed }) => agreed)) continue;
             console.log(`  ${fixture}${test ? `#${test}` : ""}  ${[
               ...(!independent ? ["no input-ready independent stage"] : []),
               ...(!stages.some(({ compared }) => compared) ? ["no linked saved comparison"] : []),
+              ...(withoutScopeAgreement.length ? [`no scoped agreement for ${withoutScopeAgreement.join(", ")}`] : []),
               ...missing.map((path) => `missing ${relative(repository, path)}`),
             ].join(" · ")}`);
           }
         }
       }
       for (const report of summary.referenceFamilies) {
-        console.log(`${report.id} ${report.revision.slice(0, 12)}  ${report.denominator} selectors · ${report.present} KINK registered · ${report.inputReady} linked inputs ready · ${report.savedRun} linked saved runs · ${report.compared} scope comparisons · ${report.agreed} agreed · ${report.krsVerified} KRS scope verified`);
+        console.log(`${report.id} ${report.revision.slice(0, 12)}  ${report.denominator} selectors · ${report.present} KINK registered · ${report.fixtureReady} linked fixtures ready · ${report.inputReady} observation inputs ready · ${report.savedRun} linked saved runs · ${report.compared} scope comparisons · ${report.agreed} agreed · ${report.krsVerified} KRS scope verified`);
         console.log(`  ${report.nativePassed} exact native pass receipts · ${report.nativeCiRegistered} native CI-only registrations`);
         if (values["show-missing"]) {
           for (const row of report.rows.filter(({ krsVerified, inputReady }) => !krsVerified || !inputReady)) {

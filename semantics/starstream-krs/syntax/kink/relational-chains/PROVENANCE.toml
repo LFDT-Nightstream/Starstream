@@ -1,0 +1,80 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+observer_sha256 = "83104a22b243e15559a7d47ac6400ec223ad29a8f4f306f0350cac102c5d7c1d"
+adapter_source_sha256 = "7525bc2b1bb1d35b9cb5de46c2be234dd913bad4e61a6fb2b1831b0408abadf7"
+
+[[case]]
+id = "relational-mixed-left"
+source_sha256 = "b3b7722b506b954bfb9082d6083e0a797f2920d2334db975e1aad3d770902a3c"
+accepted = true
+
+[[case]]
+id = "relational-reverse-spelling"
+source_sha256 = "ec1a80aa2fad0f9303a0619b5d221d0ff705bf2941621cd2c5fcd39708213fc1"
+accepted = true
+
+[[case]]
+id = "relational-right-group"
+source_sha256 = "bcf2e1e325932eb96eac76b397dd46a729369a84323863920225ea5ad2fc832c"
+accepted = true
+
+[[case]]
+id = "relational-left-group"
+source_sha256 = "e94aea89cddfac93d5cf2a09431d6d0916f63e50b01e40f7255b6a7b68eb2c8e"
+accepted = true
+
+[[case]]
+id = "relational-shift-prefix"
+source_sha256 = "6c93ce6984fb2b889592baa2a9010562934b93c2e28348bd0c5d842762282da7"
+accepted = true
+
+[[case]]
+id = "relational-bitwise-logic"
+source_sha256 = "5e50ceeaa569c5bdac31327e99ee140852101ee342cd35781b8c55ff2784aa4d"
+accepted = true
+
+[[case]]
+id = "relational-unary-postfix"
+source_sha256 = "beac87fe5cf02acdee1c7b538fec83063e16da74cf5bf665176cb3c60705f2ce"
+accepted = true
+
+[[case]]
+id = "relational-terminal-less"
+source_sha256 = "cc28649678d42909643d51a58c4dcc93a79b26e325844111c504c284e973ebd5"
+accepted = false
+message = "found '}' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"
+
+[[case]]
+id = "relational-terminal-ge"
+source_sha256 = "f18789ec7d627212fc298bcb066d194f9d1f19d3b561b4e014b01def870c0012"
+accepted = false
+message = "found '}' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"
+
+[[case]]
+id = "relational-duplicate"
+source_sha256 = "adab06a2975b3935503044e3ce922c1256cc20ecf8bc6b9157a445c86c24cd94"
+accepted = false
+message = "found '<' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"
+
+[[case]]
+id = "relational-three-left"
+source_sha256 = "1e53ad8e6f8002a32ddaebc8b1e84b62b9556244fcb53b0567183af059e36879"
+accepted = false
+message = "found '<' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"
+
+[[case]]
+id = "relational-three-right"
+source_sha256 = "0fdd70f32a50c7fcb0cf75b2e7cda521417bea09b857d586b72c9ec2ed186869"
+accepted = false
+message = "found '>' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"
+
+[[case]]
+id = "relational-double-equal"
+source_sha256 = "88756e0a6375a7bfbb8e55aa038fbb9128103f6edc5bb5f692d97c99790246c2"
+accepted = false
+message = "found '=' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"
+
+[[case]]
+id = "relational-empty-group"
+source_sha256 = "e41c6b576c1a29c3406904c34cc9538b43053b3dc491f006914c894d8e058222"
+accepted = false
+message = "found ')' expected '/', '-', '!', '(', '0', digit, identifier, or '{'"

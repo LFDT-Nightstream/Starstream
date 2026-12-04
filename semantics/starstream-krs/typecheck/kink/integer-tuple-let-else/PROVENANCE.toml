@@ -1,0 +1,33 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_checker_comparison]
+run = "2fbdb05d-9933-4bbd-a260-e14aed773a68"
+report_sha256 = "ca3c55bcabb7e6b850249534f7a6cecc7a56fb21d842136bfd00b95973237f93"
+required_agreement = 8
+lock_disposition = "Unchanged."
+
+[joined_guest_comparison]
+run = "8d47851e-1fbb-4354-bdfc-e418d0a65a54"
+report_sha256 = "ba3b0671ba66ae901a6a80b2f5900df76a48833705e185819134630359461b2a"
+held_checks = 8
+lock_disposition = "Unchanged."
+
+[joined_query]
+run = "f41d67b2-e269-43f1-8681-82c7ef571435"
+report_sha256 = "b3de89746aedba1007bef96a8e20cb617ae3321b466431dfa540e7d23e0b02d9"
+held_claims = 7
+hit_rows = 8
+
+[locked_mutations]
+run = "5e009777-12b6-4a50-9c97-3e845f829969"
+report_sha256 = "08e0628079504cd13330294926570ffecdd3c7af0555245ec1c5af5dbed0e27a"
+killed = 3
+survived = 0
+
+[tier_one_after_lexical_join]
+run = "eba9e637-cd82-4e30-a8f7-09f968cd232a"
+report_sha256 = "f59efebddbcbc6feeb1e113f3684d261b1402153f2f12178982d60faa508863d"
+programs = 8
+checker_obligations_covered = 564
+checker_obligations_total = 5258

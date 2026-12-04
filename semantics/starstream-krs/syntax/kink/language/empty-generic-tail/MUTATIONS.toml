@@ -1,0 +1,9 @@
+[[mutation]]
+id = "require-an-extra-close-for-the-empty-inner-type"
+misunderstanding = "An empty inner generic needs an extra closing token before the paired close."
+expect = "kill"
+
+[[mutation.edit]]
+production = "openGenericItemsEmptyTail"
+find = 'ScopedName "<" [symbol(openGenericItemsEmptyTail)'
+replace = 'ScopedName "<" ">" [symbol(openGenericItemsEmptyTail)'

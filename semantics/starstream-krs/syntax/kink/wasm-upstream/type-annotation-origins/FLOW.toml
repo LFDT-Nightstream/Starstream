@@ -1,0 +1,264 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "inputs/add.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/add.star" }, entry_path = "inputs/add.star" }
+
+[[program]]
+id = "inputs/blockheight.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/blockheight.star" }, entry_path = "inputs/blockheight.star" }
+
+[[program]]
+id = "inputs/effect_early_return.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_early_return.star" }, entry_path = "inputs/effect_early_return.star" }
+
+[[program]]
+id = "inputs/effect_outer_handler.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_outer_handler.star" }, entry_path = "inputs/effect_outer_handler.star" }
+
+[[program]]
+id = "inputs/effect_raise.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise.star" }, entry_path = "inputs/effect_raise.star" }
+
+[[program]]
+id = "inputs/effect_raise_params.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise_params.star" }, entry_path = "inputs/effect_raise_params.star" }
+
+[[program]]
+id = "inputs/effect_recursion.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_recursion.star" }, entry_path = "inputs/effect_recursion.star" }
+
+[[program]]
+id = "inputs/empty.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/empty.star" }, entry_path = "inputs/empty.star" }
+
+[[program]]
+id = "inputs/enum.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/enum.star" }, entry_path = "inputs/enum.star" }
+
+[[program]]
+id = "inputs/enum_simple.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/enum_simple.star" }, entry_path = "inputs/enum_simple.star" }
+
+[[program]]
+id = "inputs/error.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/error.star" }, entry_path = "inputs/error.star" }
+
+[[program]]
+id = "inputs/events.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/events.star" }, entry_path = "inputs/events.star" }
+
+[[program]]
+id = "inputs/if_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_abi.star" }, entry_path = "inputs/if_abi.star" }
+
+[[program]]
+id = "inputs/if_elseif_else.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_elseif_else.star" }, entry_path = "inputs/if_elseif_else.star" }
+
+[[program]]
+id = "inputs/if_expression.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_expression.star" }, entry_path = "inputs/if_expression.star" }
+
+[[program]]
+id = "inputs/import_public_key.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/import_public_key.star" }, entry_path = "inputs/import_public_key.star" }
+
+[[program]]
+id = "inputs/integer_radix.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/integer_radix.star" }, entry_path = "inputs/integer_radix.star" }
+
+[[program]]
+id = "inputs/let_else.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/let_else.star" }, entry_path = "inputs/let_else.star" }
+
+[[program]]
+id = "inputs/match_expression.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/match_expression.star" }, entry_path = "inputs/match_expression.star" }
+
+[[program]]
+id = "inputs/multiple_functions.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/multiple_functions.star" }, entry_path = "inputs/multiple_functions.star" }
+
+[[program]]
+id = "inputs/option_result.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/option_result.star" }, entry_path = "inputs/option_result.star" }
+
+[[program]]
+id = "inputs/require_hash_preimage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", needs_sha256lib = true }
+
+[[program]]
+id = "inputs/score.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "inputs/score.star" }
+
+[[program]]
+id = "inputs/struct_definition.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/struct_definition.star" }, entry_path = "inputs/struct_definition.star" }
+
+[[program]]
+id = "inputs/struct_param.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/struct_param.star" }, entry_path = "inputs/struct_param.star" }
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "inputs/token_attach.star" }
+
+[[program]]
+id = "inputs/token_mint.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint.star" }, entry_path = "inputs/token_mint.star" }
+
+[[program]]
+id = "inputs/token_mint_burn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "inputs/token_mint_burn.star" }
+
+[[program]]
+id = "inputs/tuple.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/tuple.star" }, entry_path = "inputs/tuple.star" }
+
+[[program]]
+id = "inputs/utxo_fn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_fn.star" }, entry_path = "inputs/utxo_fn.star" }
+
+[[program]]
+id = "inputs/utxo_impl_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star" }, entry_path = "inputs/utxo_impl_abi.star" }
+
+[[program]]
+id = "inputs/utxo_impl_abi_err.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star" }, entry_path = "inputs/utxo_impl_abi_err.star" }
+
+[[program]]
+id = "inputs/utxo_main_fn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_main_fn.star" }, entry_path = "inputs/utxo_main_fn.star" }
+
+[[program]]
+id = "inputs/utxo_nothing.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_nothing.star" }, entry_path = "inputs/utxo_nothing.star" }
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "inputs/utxo_public.star" }
+
+[[program]]
+id = "inputs/utxo_storage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_storage.star" }, entry_path = "inputs/utxo_storage.star" }
+
+[[program]]
+id = "inputs/utxo_storage_err.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_storage_err.star" }, entry_path = "inputs/utxo_storage_err.star" }
+
+[[program]]
+id = "inputs/utxo_types.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_types.star" }, entry_path = "inputs/utxo_types.star" }
+
+[[program]]
+id = "inputs/while_simple.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/while_simple.star" }, entry_path = "inputs/while_simple.star" }
+
+[[program]]
+id = "inputs/yield.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/yield.star" }, entry_path = "inputs/yield.star" }
+
+[[projection]]
+name = "written-type-source-origins"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-written-type-origins"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "written-type-source-origins", required = false }]
+
+[[implementation]]
+name = "krs-typed-written-type-origins"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "written-type-source-origins", required = false }]
+
+[[check]]
+name = "original-written-type-origins-agree"
+projection = "written-type-source-origins"
+subjects = ["pinned-native-written-type-origins", "krs-typed-written-type-origins"]
+required = true
+
+[[projection]]
+name = "padded-original-tuple-wrapper"
+kind = "end"
+compare = ["diagnostic"]
+domain = { include = ["inputs/tuple.star"] }
+
+[[implementation]]
+name = "pinned-native-padded-original-tuple"
+command = ["bun", "observe.ts", "--native", "padded"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "padded-original-tuple-wrapper", required = false }]
+
+[[implementation]]
+name = "krs-padded-original-tuple"
+command = ["bun", "observe.ts", "--krs", "padded"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "padded-original-tuple-wrapper", required = false }]
+
+[[check]]
+name = "original-padded-tuple-wrapper-ranges"
+projection = "padded-original-tuple-wrapper"
+subjects = ["pinned-native-padded-original-tuple", "krs-padded-original-tuple"]
+required = false
+reason = "The two observers independently verify the original return annotation range, which includes one following space in the native wrapper."

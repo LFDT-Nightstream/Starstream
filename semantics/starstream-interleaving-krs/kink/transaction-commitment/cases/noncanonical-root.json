@@ -1,0 +1,15 @@
+{
+  "Encode": {
+    "statement": {
+      "Statement": {
+        "entry": { "Entry": { "script": [1, 2, 3, 4, 5, 6, 7, 8], "arguments": [0, 0, 0, 0] } },
+        "inputs": [],
+        "input_tokens": [],
+        "outputs": [],
+        "output_tokens": [],
+        "signers": []
+      }
+    },
+    "roots": { "$map": [[4, { "$list": [18446744073709551557, 2, 3, 4] }]] }
+  }
+}

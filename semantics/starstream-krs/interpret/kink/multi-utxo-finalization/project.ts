@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { utxoMethodTarget, type CallTarget, type Declaration } from "../../../integration/kink/handoffs/interleave";
 import { entry } from "./fixture";
 
 const unit = [0, 0, 0, 0];
@@ -22,14 +23,13 @@ export type NativeCapture = {
   storage: StorageField[][];
 };
 
-type Declaration = { Declared: { kind: string; module: string; name: string } };
 type Coordinator = { Coordinator: { id: number; declaration: Declaration } };
 type Utxo = { Utxo: { id: number } };
 type Receiver = Coordinator | Utxo;
 type ActiveMethods = "End" | { Method: { name: string; rest: ActiveMethods } };
 type GuestEvent = {
-  Enter?: { process: Receiver; target: Declaration; arguments: unknown[] };
-  Call?: { caller: Receiver; callee: Utxo; target: Declaration; arguments: unknown[] };
+  Enter?: { process: Receiver; target: CallTarget; arguments: unknown[] };
+  Call?: { caller: Receiver; callee: Utxo; target: CallTarget; arguments: unknown[] };
   Create?: { caller: Receiver; handle: number; constructor: Declaration; arguments: unknown[] };
   Retire?: { handle: number };
   Return?: { process: Receiver; ty: string; value: string };
@@ -190,10 +190,12 @@ export function guestFacts(execution: GuestCapture) {
     if (!event.Call) return [];
     const call = event.Call;
     assert.deepEqual(call.caller, root);
-    const target = call.target.Declared;
-    const method = methods.find((name) => target.name === "CounterUtxo::" + name);
+    const target = utxoMethodTarget(call.target);
+    assert.ok(target);
+    assert.deepEqual(target.owner, declared("Utxo", "CounterUtxo"));
+    if (target.abi) assert.deepEqual(target.abi, declared("Abi", "Counter"));
+    const method = methods.find((name) => target.name === name);
     assert.ok(method);
-    assert.deepEqual(call.target, declared("Method", "CounterUtxo::" + method));
     assert.deepEqual(call.arguments, []);
     assert.deepEqual(events[index + 1].Enter, { process: call.callee, target: call.target, arguments: [] });
     const transition = events[index + 2];

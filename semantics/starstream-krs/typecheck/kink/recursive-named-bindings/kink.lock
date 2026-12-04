@@ -1,0 +1,234 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "skip-nested-discriminant"
+status = "killed"
+killer = "inner-refutable"
+projections = [
+  { name = "binding-and-match-coverage", status = "killed", killer = "inner-refutable" },
+]
+
+[[run.mutation]]
+id = "skip-outer-discriminant"
+status = "killed"
+killer = "outer-refutable"
+projections = [
+  { name = "binding-and-match-coverage", status = "killed", killer = "outer-refutable" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "binding-and-match-coverage"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "original/nested-single"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f1e3d47232adedccc8fbb6306ba075d8a0f452b0f02bb6905f3b33d054944b0"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "inferred-nested-single"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d3c154538ba6c15267b95af08024a3eeacbbf24c681fe65b5f7b234096cb98b6"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "public-mutable-nested-single"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8506e449aec79b4d1aba179904e7868192a1ebcb04af855bbd8683ef662701c5"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "nested-in-record-payload"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e6dc0b7784d907f7ca116c3703c25d094cec739eaed795cfc4308c6bca7a45af"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "nested-record-payload"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "50d4856cb6d6e675b57d161f75f612509f73ee1e0f751ceda48b1c5226a7a5e5"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "outer-refutable"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "23c471c1575ddacabf677ac9602ec78d223b700f7334b70595d11d547803a515"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "inner-refutable"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "19e8854d8ac8b14b22c95ccd1870afff9edb781d5c7762286ccace0d672967d1"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "public-mutable-inner-refutable"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "4b00d265de5a32739f4b76e7531944b8d266b8cf905e8a56b36ff0b5bfc22b2e"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "deep-inner-refutable"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "9635aba8982f883673ca463f5497e24e3c651f2602b5a037a9968bc53ae91b88"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "wildcard-does-not-test-inner"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d7da68003f435a2aa3f26d7125265ac368c3786a6c12886db63a60ebee9cf306"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "compatible-structural-inner"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a2216d9b1935ef2b303e97867c4b4022cf5fb7d089ad706e2abec009c784f233"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "nested-fallback"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c393b767247c665989904acceb3910b7ceb2deeb2c47fba33b98f1011c6bd669"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "nested-fallback-must-diverge"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "54a35ab57290f99fa608710484fcbbe705be4d250f1e38aacc7ab029494b4c19"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "initializer-mismatch-before-coverage"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "8ffe1712074f77f76585419e2c373eba9063f97e27b52663d793694d1d330e91"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "match-retains-exhaustiveness"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"non-exhaustive-match"}'
+outcome = "rejected"
+request_sha256 = "9dd82c0b5a1298232b6390d226305215b6f731e8123020928d8d754f18f021e7"
+
+[[compare.verdict]]
+implementation = "native-recursive-binding-checker"
+program = "match-full-nested-domain"
+view = "binding-and-match-coverage"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "366660b562dcb7b7974441cfd6643f2026ded11343752d28da6c62cf207e7351"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-recursive-binding-checker"
+view = "binding-and-match-coverage"
+required = true
+compared = 16
+agreeing = 16

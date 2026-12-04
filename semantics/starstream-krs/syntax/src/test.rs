@@ -3,6 +3,7 @@
 use k::builtin::string;
 
 use crate::{Body, SourceDeclaration};
+use crate::quoted::{DecodeQuotedSource, QuotedSource};
 
 #[k::token(regex = r"test", prec = 4)]
 pub struct TestKeyword(pub String);
@@ -10,6 +11,9 @@ pub struct TestKeyword(pub String);
 #[k::constructors(sort = SourceDeclaration, result = k::KResult)]
 pub enum TestDeclaration {
     #[k::syntax("{keyword} {description} {{ {body} }}")]
+    #[k::desugar]
+    ParsedNamedTest { keyword: TestKeyword, description: QuotedSource, body: Body },
+    #[k::syntax("#namedTest({keyword}, {description}, {body})", internal)]
     NamedTest {
         keyword: TestKeyword,
         description: string::String,
@@ -18,10 +22,27 @@ pub enum TestDeclaration {
     #[k::syntax("{keyword} {{ {body} }}")]
     AnonymousTest { keyword: TestKeyword, body: Body },
     #[k::syntax("{keyword} {description} {{}}")]
+    #[k::desugar]
+    ParsedEmptyNamedTest { keyword: TestKeyword, description: QuotedSource },
+    #[k::syntax("#emptyNamedTest({keyword}, {description})", internal)]
     EmptyNamedTest {
         keyword: TestKeyword,
         description: string::String,
     },
     #[k::syntax("{keyword} {{}}")]
     EmptyAnonymousTest { keyword: TestKeyword },
+}
+
+#[k::desugar]
+fn named_test(
+    k::term![TestDeclaration::ParsedNamedTest(keyword, name, body)]: k::Term<SourceDeclaration>,
+) -> k::Term<SourceDeclaration> {
+    TestDeclaration::NamedTest(keyword, DecodeQuotedSource(name), body)
+}
+
+#[k::desugar]
+fn empty_named_test(
+    k::term![TestDeclaration::ParsedEmptyNamedTest(keyword, name)]: k::Term<SourceDeclaration>,
+) -> k::Term<SourceDeclaration> {
+    TestDeclaration::EmptyNamedTest(keyword, DecodeQuotedSource(name))
 }

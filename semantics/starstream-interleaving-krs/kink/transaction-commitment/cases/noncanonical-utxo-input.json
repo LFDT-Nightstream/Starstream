@@ -1,0 +1,32 @@
+{
+  "Encode": {
+    "statement": {
+      "Statement": {
+        "entry": {"Entry": {"script": [9, 0, 10, 0, 11, 0, 12, 0], "arguments": [31, 32, 33, 34]}},
+        "inputs": [
+          {"Input": {"storage": [1, 2, 3, 4], "methods": [[1, 0, 2, 0, 3, 0, 4, 0]]}},
+          {"Input": {"storage": [18446744073709551557, 8, 9, 10], "methods": []}}
+        ],
+        "input_tokens": [
+          {"Input": {"owner": 1, "storage": [7, 0, 0, 0]}}
+        ],
+        "outputs": [
+          {"Output": {"utxo": 0, "storage": [17, 18, 19, 20], "methods": [[2, 0, 2, 0, 2, 0, 2, 0], [1, 0, 1, 0, 1, 0, 1, 0], [2, 0, 2, 0, 2, 0, 2, 0]]}}
+        ],
+        "output_tokens": [
+          {"Output": {"token": 0, "owner": 0, "storage": [7, 0, 0, 0]}},
+          {"Output": {"token": 1, "owner": 0, "storage": [13, 0, 0, 0]}}
+        ],
+        "signers": [18446744073709551615]
+      }
+    },
+    "roots": { "$map": [
+      [1, {"$list": [11, 12, 13, 14]}],
+      [2, {"$list": [21, 22, 23, 24]}],
+      [4, {"$list": [41, 42, 43, 44]}],
+      [5, {"$list": [51, 52, 53, 54]}],
+      [6, {"$list": [61, 62, 63, 64]}],
+      [8, {"$list": [81, 82, 83, 84]}]
+    ] }
+  }
+}

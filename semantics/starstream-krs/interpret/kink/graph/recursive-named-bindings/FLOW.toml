@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "recursive-bindings-and-fallback"
+text = "compile"
+inputs = { source = { "$file" = "recursive-runtime.star" }, entry_path = "recursive-runtime.star", test_name = "Recursive named bindings" }
+
+[[projection]]
+name = "recursive-binding-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-recursive-binding-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "recursive-binding-events", required = false }]
+
+[[implementation]]
+name = "krs-recursive-binding-guest"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "recursive-binding-events", required = false }]
+
+[[check]]
+name = "recursive-binding-events-agree"
+projection = "recursive-binding-events"
+subjects = ["pinned-native-recursive-binding-guest", "krs-recursive-binding-guest"]
+required = true

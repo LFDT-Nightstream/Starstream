@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "bare-unit"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-unit.star" }, entry_path = "bare-unit.star", test_name = "Bare unit let-else exits" }
+
+[[program]]
+id = "record-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-variant.star" }, entry_path = "record-variant.star", test_name = "Record variant let-else exits" }
+
+[[program]]
+id = "nested-positional"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-positional.star" }, entry_path = "nested-positional.star", test_name = "Nested positional let-else exits" }
+
+[[projection]]
+name = "variant-let-else-i64-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-variant-let-else-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "variant-let-else-i64-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-variant-let-else-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "variant-let-else-i64-events", required = false }]
+
+[[check]]
+name = "variant-let-else-guest-exits-agree"
+projection = "variant-let-else-i64-events"
+subjects = ["krs-variant-let-else-guest", "pinned-native-variant-let-else-guest"]

@@ -1,0 +1,9 @@
+[[mutation]]
+id = "disable-nested-tags-in-projected-tuple-bindings"
+misunderstanding = "A fixed tuple payload needs no nested tag projections in a let-else binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--projected_variant_tuple"
+find = "# patternBound ( Scope:Scope , # noBindingSteps ) , true"
+replace = "# patternBound ( Scope:Scope , # noBindingSteps ) , false"

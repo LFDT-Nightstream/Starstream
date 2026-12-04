@@ -1410,547 +1410,27 @@ request_sha256 = "38e55e6b43919e75e47e64ee4e9abf97f0c21a5df4fd77df494ade41e54923
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "annotation-nested-tuple-precedence"
+program = "annotation-compact-double-close-before-assignment"
 view = "annotation-acceptance"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "annotation-nested-tuple-precedence"
+program = "annotation-compact-double-close-before-assignment"
 view = "annotation-acceptance-differences"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
 outcome = "final"
-request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "annotation-nested-tuple-precedence"
+program = "annotation-compact-double-close-before-assignment"
 view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "annotation-nested-tuple-precedence"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "annotation-nested-tuple-precedence"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-tuple"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-tuple"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-tuple"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-tuple"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-tuple"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-trailing-tuple"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-trailing-tuple"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-trailing-tuple"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-trailing-tuple"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-singleton-trailing-tuple"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-incomplete-qualified-name"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-incomplete-qualified-name"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-incomplete-qualified-name"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-incomplete-qualified-name"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-incomplete-qualified-name"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-split-qualifier"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-split-qualifier"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-split-qualifier"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-split-qualifier"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-split-qualifier"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-reserved-qualifier"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-reserved-qualifier"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-reserved-qualifier"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-reserved-qualifier"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-reserved-qualifier"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-generic-close"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-generic-close"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-generic-close"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-generic-close"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-generic-close"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-extra-generic-close"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-extra-generic-close"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-extra-generic-close"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-extra-generic-close"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-extra-generic-close"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-double-separator"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-double-separator"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-double-separator"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-double-separator"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-double-separator"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-separator"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-separator"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-separator"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-separator"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-missing-separator"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-empty-with-separator"
-view = "annotation-acceptance"
-required = true
-verdict = "equal"
-outcome = "rejected"
-request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-empty-with-separator"
-view = "annotation-acceptance-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-empty-with-separator"
-view = "aggregate-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-empty-with-separator"
-view = "aggregate-comment-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-annotation-empty-with-separator"
-view = "call-acceptance"
-required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "different-annotation-compact-generics-before-assignment"
-view = "annotation-acceptance"
 required = true
 verdict = "not-compared"
 reason = "outside-domain"
@@ -1959,43 +1439,612 @@ request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "different-annotation-compact-generics-before-assignment"
+program = "annotation-compact-double-close-before-assignment"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "annotation-compact-double-close-before-assignment"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "annotation-nested-tuple-precedence"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "annotation-nested-tuple-precedence"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "annotation-nested-tuple-precedence"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "annotation-nested-tuple-precedence"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "annotation-nested-tuple-precedence"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5411f9b9e4b2d99ccc5fcb77101190abd695608684a7dd9d65e9ebc644fbf238"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-tuple"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-tuple"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-tuple"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-tuple"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-tuple"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a0b319978b85c99c9afce6fec124ead310797373fdd4dd08c9a8d1c19c685c95"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-trailing-tuple"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-trailing-tuple"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-trailing-tuple"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-trailing-tuple"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-singleton-trailing-tuple"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "4827c2d3a5cf9d95d8b382fda35ffcb2cc9a32b668d9a08dcb1429d8c68d5fac"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-incomplete-qualified-name"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-incomplete-qualified-name"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-incomplete-qualified-name"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-incomplete-qualified-name"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-incomplete-qualified-name"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "968158fac8fd3422c504a4d38abe4ef738950c7b0d39eaa31071b303de1a51fc"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-split-qualifier"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-split-qualifier"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-split-qualifier"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-split-qualifier"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-split-qualifier"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b4530578554f68b90d52bb69267f643bdded35b22610f8609e019f4984b61c13"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-reserved-qualifier"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-reserved-qualifier"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-reserved-qualifier"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-reserved-qualifier"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-reserved-qualifier"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "31da4de9f7bcd13a3c023b4f5f5e3380b8279db9b1549fd5d01be595622191af"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-generic-close"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-generic-close"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-generic-close"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-generic-close"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-generic-close"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "dcd6d4f9b02c65e5eda1de3fcb3e1d406febb5dee1ebeb45f05f32beff977baf"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-extra-generic-close"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-extra-generic-close"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-extra-generic-close"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-extra-generic-close"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-extra-generic-close"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e46674ea1dd7b9200d438b803f1d2386c35fc4701327b42d46ce59c38fff93de"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-double-separator"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-double-separator"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-double-separator"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-double-separator"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-double-separator"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f46452c455490e49a3b75f7fc0873e1babef60344b4fc32c04daad48a8b1b052"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-separator"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-separator"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-separator"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-separator"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-missing-separator"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "57dba1d9a9c53dbca0d2bd515e5e7306ddb3d5b3421f3972ca22ecc2af1df2e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-empty-with-separator"
+view = "annotation-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-empty-with-separator"
+view = "annotation-acceptance-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-empty-with-separator"
+view = "aggregate-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-empty-with-separator"
+view = "aggregate-comment-differences"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "invalid-annotation-empty-with-separator"
+view = "call-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a9f1851df69e85fd89a99d52a08392149114cf7789256bdaaf3f03dda809e9a6"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-annotation-single-close-before-assignment"
+view = "annotation-acceptance"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "fd759520c581e29a2910dae347f1c666417152f8dbe20dd46a0fb8cfe76fbbd1"
+
+[[compare.verdict]]
+implementation = "native-starstream-parser-acceptance"
+program = "different-annotation-single-close-before-assignment"
 view = "annotation-acceptance-differences"
 required = false
 verdict = "different"
 difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
-request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+request_sha256 = "fd759520c581e29a2910dae347f1c666417152f8dbe20dd46a0fb8cfe76fbbd1"
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "different-annotation-compact-generics-before-assignment"
+program = "different-annotation-single-close-before-assignment"
 view = "aggregate-acceptance"
 required = true
 verdict = "not-compared"
 reason = "outside-domain"
 outcome = "final"
-request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+request_sha256 = "fd759520c581e29a2910dae347f1c666417152f8dbe20dd46a0fb8cfe76fbbd1"
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "different-annotation-compact-generics-before-assignment"
+program = "different-annotation-single-close-before-assignment"
 view = "aggregate-comment-differences"
 required = false
 verdict = "not-compared"
 reason = "outside-domain"
 outcome = "final"
-request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+request_sha256 = "fd759520c581e29a2910dae347f1c666417152f8dbe20dd46a0fb8cfe76fbbd1"
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "different-annotation-compact-generics-before-assignment"
+program = "different-annotation-single-close-before-assignment"
 view = "call-acceptance"
 required = true
 verdict = "not-compared"
 reason = "outside-domain"
 outcome = "final"
-request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+request_sha256 = "fd759520c581e29a2910dae347f1c666417152f8dbe20dd46a0fb8cfe76fbbd1"
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
@@ -4774,6 +4823,15 @@ request_sha256 = "38e55e6b43919e75e47e64ee4e9abf97f0c21a5df4fd77df494ade41e54923
 
 [[compare.verdict]]
 implementation = "native-starstream-ast"
+program = "annotation-compact-double-close-before-assignment"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "24f3f1ae9c1a099b3f9f64e6fc019f1a9bc16dcc0c0a7e041431c452ae585a6d"
+
+[[compare.verdict]]
+implementation = "native-starstream-ast"
 program = "annotation-nested-tuple-precedence"
 view = "ast"
 required = true
@@ -4873,7 +4931,7 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-ast"
-program = "different-annotation-compact-generics-before-assignment"
+program = "different-annotation-single-close-before-assignment"
 view = "ast"
 required = true
 verdict = "not-compared"
@@ -5346,8 +5404,8 @@ outcome = "not-asked"
 implementation = "native-starstream-parser-acceptance"
 view = "annotation-acceptance"
 required = true
-compared = 18
-agreeing = 18
+compared = 19
+agreeing = 19
 
 [[compare.view]]
 implementation = "native-starstream-parser-acceptance"
@@ -5381,5 +5439,5 @@ agreeing = 18
 implementation = "native-starstream-ast"
 view = "ast"
 required = true
-compared = 52
-agreeing = 52
+compared = 53
+agreeing = 53

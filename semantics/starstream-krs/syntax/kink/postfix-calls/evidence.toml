@@ -1,0 +1,18 @@
+schema = 1
+definition = "starstream-syntax:parse"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+emitted_k_sha256 = "99d302737c994a8be556a2989e49e4fce48c161bf5481fce6ab657fe906d3bd7"
+lock_sha256 = "be925694ec127f0821ce993f87236737450db62cd4eca7fa129fc0b82c5cb67a"
+
+[observed]
+programs = 24
+native_acceptance_equal = 24
+native_ast_equal = 20
+parse_rejections_equal = 4
+pattern_claims_held = 2
+mutations_killed = 2
+mutations_survived = 0
+mutations_unknown = 0
+tier1_covered = 5
+tier1_open = 318

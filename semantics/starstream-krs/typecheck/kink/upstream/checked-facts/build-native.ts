@@ -1,6 +1,7 @@
 import { chmod, copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { stringify } from "smol-toml";
 import { readToml } from "../../../../kink-evidence.ts";
 
@@ -10,14 +11,16 @@ type Manifest = { workspace: { members: string[]; "default-members"?: string[] }
 
 const directory = import.meta.dir;
 const repository = resolve(directory, "../../../../../..");
-const inputs = Bun.argv.slice(2);
-const codegen = inputs[0] === "--codegen";
-if (codegen) inputs.shift();
+const { values: { codegen, revision }, positionals: inputs } = parseArgs({
+  args: Bun.argv.slice(2),
+  options: { codegen: { type: "boolean" }, revision: { type: "string" } },
+  allowPositionals: true,
+});
 const executable = codegen ? "starstream-codegen-oracle" : "starstream-checked-facts-oracle";
 const nativeCrates = ["starstream-compiler", "starstream-types"];
 if (codegen) nativeCrates.push("starstream-to-wasm", "starstream-wasm-opt", "starstream-runtime");
 if (inputs.length !== 0 && inputs.length !== 2) {
-  throw new Error("Usage: bun build-native.ts [--codegen] [<Rust observer source> <output executable>]");
+  throw new Error("Usage: bun build-native.ts [--codegen] [--revision <commit-id>] [<Rust observer source> <output executable>]");
 }
 if (codegen && inputs.length === 0) throw new Error("Codegen mode requires observer source and output");
 const source = inputs[0] === undefined ? join(directory, "native.rs") : resolve(inputs[0]);
@@ -32,14 +35,17 @@ function packageIdentity({ name, version, source, checksum }: Package): string {
   return JSON.stringify([name, version, source, checksum]);
 }
 
-const { target } = await readToml<{ target: string }>(join(directory, "../../../../docs/kink-upstream-migration.toml"));
+const { target: auditTarget } = await readToml<{ target: string }>(join(directory, "../../../../docs/kink-upstream-migration.toml"));
+const target = revision ?? auditTarget;
+if (!/^[0-9a-f]{40}$/.test(target)) throw new Error("Expected an exact Starstream commit ID");
 const scratch = await mkdtemp(join(tmpdir(), "starstream-checked-facts-oracle-"));
 try {
   const archive = join(scratch, "source.tar");
   await run(["git", "archive", "--output", archive, target,
     "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ...nativeCrates, "docs/errors", "docs/warnings",
   ], repository);
-  await run(["tar", "-xf", archive], scratch);
+  // A shared Cargo target can contain local crates from a different source revision.
+  await run(["tar", "-m", "-xf", archive], scratch);
 
   const manifestPath = join(scratch, "Cargo.toml");
   const lockPath = join(scratch, "Cargo.lock");
@@ -58,6 +64,7 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+miette.workspace = true
 serde_json.workspace = true
 starstream-compiler.workspace = true
 starstream-types.workspace = true

@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/storage-counter-statement"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/storage-counter.star" }, entry_path = "storage-counter.star", workspace = false }
+
+[[projection]]
+name = "storage-counter-statement"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-storage-counter"
+command = ["bun", "../minimal-method-transaction/observe.ts", "native-capture", "--storage-counter"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "storage-counter-statement", required = false }]
+
+[[implementation]]
+name = "krs-storage-counter"
+command = ["bun", "../minimal-method-transaction/observe.ts", "guest-projection", "--storage-counter"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "storage-counter-statement", required = false }]
+
+[[check]]
+name = "storage-counter-statement-agrees"
+projection = "storage-counter-statement"
+subjects = ["native-storage-counter", "krs-storage-counter"]
+required = true

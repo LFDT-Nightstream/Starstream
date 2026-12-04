@@ -16,6 +16,9 @@ Eleven KRS pattern claims require the corresponding AST on each original input.
 The optional native comparison records the original refusals as differences. The required `native-comment-rejection` view snapshots each native refusal and its message.
 [Original Tree-sitter source](../../../../../../tree-sitter-starstream/test/corpus/comments.txt) · [Existing formal-list source](../FLOW.toml) · [Patterns](PATTERNS.toml)
 
+The replay at `583a8b2511f3ada84e9d10e2977b357e8bbc468a` reproduced all 11 native diagnostics and six erased-comment ASTs and confirmed all 11 declared KRS AST claims.
+The completion receipt records the exact input and snapshot digests. [Completion-target receipt](completion-target.toml)
+
 The exact skipped source ranges remain open.
 The AST observations cover declarations and expressions.
 [Typed source origins request](../../../../docs/krs-typed-source-origins.md)

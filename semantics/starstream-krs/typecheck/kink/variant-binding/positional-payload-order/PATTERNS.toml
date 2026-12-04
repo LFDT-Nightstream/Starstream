@@ -1,0 +1,23 @@
+[[pattern]]
+id = "invalid-subject-precedes-payload-binding"
+programs = ["compound", "compound-before-same-body-continuation", "positional-else-wrong-subject", "option-payload-name-already-bound", "result-payload-name-already-bound"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "valid-subject-checks-payload-binding"
+programs = ["valid-subject-duplicate-names"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "duplicate-local" </reason>
+'''
+
+[[pattern]]
+id = "fallback-precedes-positional-pattern"
+programs = ["positional-else-fallback-first"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+'''

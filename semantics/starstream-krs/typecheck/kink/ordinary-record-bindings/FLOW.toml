@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "plain-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-record.star" }, entry_path = "plain-record.star" }
+
+[[program]]
+id = "annotated-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-record.star" }, entry_path = "annotated-record.star" }
+
+[[program]]
+id = "terminal-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/terminal-record.star" }, entry_path = "terminal-record.star" }
+
+[[program]]
+id = "reordered-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/reordered-record.star" }, entry_path = "reordered-record.star" }
+
+[[program]]
+id = "empty-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-record.star" }, entry_path = "empty-record.star" }
+
+[[program]]
+id = "subject-mismatch"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/subject-mismatch.star" }, entry_path = "subject-mismatch.star" }
+
+[[program]]
+id = "missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/missing-field.star" }, entry_path = "missing-field.star" }
+
+[[program]]
+id = "unknown-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-field.star" }, entry_path = "unknown-field.star" }
+
+[[program]]
+id = "duplicate-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-field.star" }, entry_path = "duplicate-field.star" }
+
+[[program]]
+id = "refutable-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/refutable-variant.star" }, entry_path = "refutable-variant.star" }
+
+[[program]]
+id = "irrefutable-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/irrefutable-variant.star" }, entry_path = "irrefutable-variant.star" }
+
+[[projection]]
+name = "ordinary-record-binding-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-ordinary-record-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-record-binding-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-ordinary-record-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-record-binding-diagnostics", required = false }]
+
+[[check]]
+name = "ordinary-record-binding-diagnostics-agree"
+projection = "ordinary-record-binding-diagnostics"
+subjects = ["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]

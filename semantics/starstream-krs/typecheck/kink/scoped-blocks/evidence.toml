@@ -1,0 +1,22 @@
+schema = 1
+definition = "starstream-typecheck:main"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+definition_sha256 = "e3a75ee41ddba2968f3c2c2e05b0ae4d9da6ab86a7399efcf7ffa365fd5cb2e6"
+lock_sha256 = "b796caa08d075eee704cc610500e589f9fd61df4b93f01190b9ff619515c9c52"
+
+[observed]
+comparable_programs = 7
+native_admissions = 2
+native_refusals = 5
+tier1_covered = 478
+tier1_open = 3471
+patterns_hit = 2
+mutations_killed = 4
+scoped_rules_fired = [
+  "crate::control::scoped_branch",
+  "crate::plan::followed_match",
+  "crate::plan::followed_scoped_block",
+  "crate::plan::plan_scoped_value",
+  "crate::plan::scoped_block_value",
+]

@@ -1,0 +1,33 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "../option-none-binding-conflict-guest.star",
+      "sha256": "f058b542818864f3be808ecd17d761b6aeb914379246d68ce6103677209a005c",
+      "diagnostics": []
+    },
+    {
+      "source": "fixed-bool.star",
+      "sha256": "d61b57e2479285ae6c0e331854631e2a909f085bc8c47fe984d38317b4988d76",
+      "diagnostics": [
+        {
+          "code": "E0009",
+          "kind": "error",
+          "module": "fixed-bool.star"
+        }
+      ]
+    },
+    {
+      "source": "fixed-i64.star",
+      "sha256": "50134ff71633f583911270575b9b85050a35aa7ad2320d73aee416399a1b802e",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "fixed-i64.star"
+        }
+      ]
+    }
+  ]
+}

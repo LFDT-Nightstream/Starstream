@@ -1,0 +1,9 @@
+[[mutation]]
+id = "skip-checking-unreachable-fallback"
+misunderstanding = "An irrefutable pattern's unreachable fallback need not be checked."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--irrefutable_fallback_types"
+find = "checkFallback ( Fallback:Plan , Solution:Solution )"
+replace = "Solution:Solution"

@@ -1,0 +1,99 @@
+[[mutation]]
+id = "integer-less-accepts-equal-values"
+misunderstanding = "Equal integer operands satisfy <."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--less_than"
+find = "Lhs:Int <Int Rhs:Int"
+replace = "Lhs:Int <=Int Rhs:Int"
+
+[[mutation]]
+id = "integer-greater-accepts-equal-values"
+misunderstanding = "Equal integer operands satisfy >."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--greater_than"
+find = "Lhs:Int >Int Rhs:Int"
+replace = "Lhs:Int >=Int Rhs:Int"
+
+[[mutation]]
+id = "integer-less-compares-in-reverse"
+misunderstanding = "The left operand must be larger for < to return true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--less_than"
+find = "Lhs:Int <Int Rhs:Int"
+replace = "Lhs:Int >Int Rhs:Int"
+
+[[mutation]]
+id = "integer-less-equal-rejects-equal-values"
+misunderstanding = "Integer <= requires a strictly smaller left operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--less_than_or_equal"
+find = "Lhs:Int <=Int Rhs:Int"
+replace = "Lhs:Int <Int Rhs:Int"
+
+[[mutation]]
+id = "integer-greater-compares-in-reverse"
+misunderstanding = "The left operand must be smaller for > to return true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--greater_than"
+find = "Lhs:Int >Int Rhs:Int"
+replace = "Lhs:Int <Int Rhs:Int"
+
+[[mutation]]
+id = "integer-greater-equal-rejects-equal-values"
+misunderstanding = "Integer >= requires a strictly larger left operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--greater_than_or_equal"
+find = "Lhs:Int >=Int Rhs:Int"
+replace = "Lhs:Int >Int Rhs:Int"
+
+[[mutation]]
+id = "boolean-less-is-reversed"
+misunderstanding = "Boolean < orders true before false."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--less_than"
+find = "(notBool Lhs:Bool) andThenBool Rhs:Bool"
+replace = "Lhs:Bool andThenBool (notBool Rhs:Bool)"
+
+[[mutation]]
+id = "boolean-less-equal-is-strict"
+misunderstanding = "Boolean <= is false when both operands have the same value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--less_than_or_equal"
+find = "(notBool Lhs:Bool) orElseBool Rhs:Bool"
+replace = "(notBool Lhs:Bool) andThenBool Rhs:Bool"
+
+[[mutation]]
+id = "boolean-greater-is-reversed"
+misunderstanding = "Boolean > orders false after true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--greater_than"
+find = "Lhs:Bool andThenBool (notBool Rhs:Bool)"
+replace = "(notBool Lhs:Bool) andThenBool Rhs:Bool"
+
+[[mutation]]
+id = "boolean-greater-equal-is-strict"
+misunderstanding = "Boolean >= is false when both operands have the same value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--greater_than_or_equal"
+find = "Lhs:Bool orElseBool (notBool Rhs:Bool)"
+replace = "Lhs:Bool andThenBool (notBool Rhs:Bool)"

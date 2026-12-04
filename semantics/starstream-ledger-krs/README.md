@@ -36,6 +36,15 @@ The [client corpus](kink/client/FLOW.toml) uses data from the [native handoff ca
 
 The [ledger runtime catalog](wit-bindings.ts) exposes the public-key record and `assert-transaction-signed-by` function from the native guest-facing ledger WIT. The checker uses the record shape for an imported `PublicKey` and the function signature for the typed runtime call. [Ledger runtime diagnostics](../starstream-krs/typecheck/diagnostics-kink/ledger-runtime/FLOW.toml)
 
+## Starting a ledger
+
+The [genesis facet](src/genesis.rs) selects the decoded contract digest for each script from the startup import map.
+The embedding executes the selected component with its script and arguments, then supplies the corresponding guest result.
+The ledger appends script outputs in order and publishes them when the schedule completes.
+An absent import or failed script leaves genesis unpublished.
+The existing `read` facet consumes the resulting output vector.
+[Native startup](../../starstream-ledger/src/server/genesis.rs) · [Native script execution](../../starstream-ledger/src/genesis.rs) · [Original SDK fixture](../starstream-krs/docs/sdk-genesis-fixture.toml)
+
 ## Binding a declared transaction statement
 
 The [statement definition](src/statement.rs) binds assembled transactions to backend-observed declarations. It checks ordered input references and statement outputs against the loaded inputs and stored outputs. It relates lineage, storage commitments, capabilities, and signer IDs while retaining the transaction's application event list. The original two-UTXO handoff cases use commitments observed from the native ledger before proving. [Scope and reproduction](kink/statement/README.md)

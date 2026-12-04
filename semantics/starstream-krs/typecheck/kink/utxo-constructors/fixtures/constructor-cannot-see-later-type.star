@@ -1,0 +1,1 @@
+utxo Counter { main fn start(value: Later) { yield(); } } struct Later {}

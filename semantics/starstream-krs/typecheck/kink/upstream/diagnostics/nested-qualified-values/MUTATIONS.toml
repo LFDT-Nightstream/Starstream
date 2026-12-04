@@ -1,0 +1,9 @@
+[[mutation]]
+id = "erase-missing-namespace-in-nested-value"
+misunderstanding = "A bare nested value always fails as an unbound final member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--plan_nested_qualified_value"
+find = "planQualifiedValue ( resolveQualifiedNamespace ( identifierText ( Prefix:SourceIdentifier ) , Rest:QualifiedName , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef , Site:Int )"
+replace = '# planError ( #token("\"unbound-name\"","String")::String )'

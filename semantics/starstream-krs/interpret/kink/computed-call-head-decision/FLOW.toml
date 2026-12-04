@@ -1,0 +1,68 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "grouped-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/grouped-name.star" }, entry_path = "grouped-name.star" }
+
+[[program]]
+id = "plain-block"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-block.star" }, entry_path = "plain-block.star" }
+
+[[program]]
+id = "trapping-block"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/trapping-block.star" }, entry_path = "trapping-block.star" }
+
+[[program]]
+id = "returning-block"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/returning-block.star" }, entry_path = "returning-block.star" }
+
+[[program]]
+id = "trapping-condition"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/trapping-condition.star" }, entry_path = "trapping-condition.star" }
+
+[[projection]]
+name = "named-control"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["grouped-name"]
+
+[[projection]]
+name = "computed-call-decision"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["plain-block","trapping-block","returning-block","trapping-condition"]
+
+[[implementation]]
+name = "krs-checked-call-head"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "named-control", required = false }, { projection = "computed-call-decision", required = false }]
+
+[[implementation]]
+name = "pinned-native-call-head"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"]
+views = [{ projection = "named-control", required = false }, { projection = "computed-call-decision", required = false }]
+
+[[check]]
+name = "named-control-peer"
+projection = "named-control"
+subjects = ["krs-checked-call-head","pinned-native-call-head"]
+required = true
+
+[[check]]
+name = "computed-call-decision-peer"
+projection = "computed-call-decision"
+subjects = ["krs-checked-call-head","pinned-native-call-head"]
+required = false
+reason = "The computed head policy remains a team language decision."

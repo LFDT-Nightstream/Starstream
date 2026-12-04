@@ -1,0 +1,964 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/add.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"add\",\"start\":0,\"identifier\":[10,13],\"parameters\":[{\"name\":\"x\",\"identifier\":[14,15]},{\"name\":\"y\",\"identifier\":[22,23]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7fa57efaa45c4c1c2d2c3bb29e9f086b34f6e55e9db392c5f764027dcf90a3f0"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/blockheight.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"reexport\",\"start\":53,\"identifier\":[63,71],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"second\",\"start\":139,\"identifier\":[149,155],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6df6c67a9cc4796d44e6e0a928be309e7d120129ef421dd1754ce907fc13fcf6"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/effect_early_return.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a56e784b5d23a8dee6c039b19abdc7c1f836ebad1c2c1ed9893da14774a6428"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/effect_outer_handler.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Effects\",\"start\":0,\"identifier\":[4,11],\"parameters\":[],\"methods\":[]},{\"kind\":\"Abi\",\"name\":\"Trigger\",\"start\":64,\"identifier\":[68,75],\"parameters\":[],\"methods\":[{\"name\":\"trigger\",\"identifier\":[85,92]}]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":257,\"identifier\":[267,271],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9e62e4a23f6ccac6541df45178aeb8130c64b042301b49f54ef85bfe8ef4db80"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/effect_raise.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":60,\"identifier\":[70,74],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f55eaa8dbc9706181b786fcbfdf5e0bef1ac5808b3c87e2d195fd0ec25e57a89"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/effect_raise_params.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]},{\"kind\":\"Helper\",\"name\":\"inner\",\"start\":96,\"identifier\":[99,104],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":163,\"identifier\":[173,177],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c3491580be1b50e87f91a87ec2ceca3d7942fd53fa5898d29e0176680f90d2c1"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/effect_recursion.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Effects\",\"start\":0,\"identifier\":[4,11],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2ec44c2dc6341b30b31fbcee479c19945e9e6370b0eb7e4a2e2061d3a099f1fd"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/empty.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":12,\"identifier\":[22,26],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3aabb754ecfbc7c5afc1aeadf695fbe4ba4bf7ea7014ea815ac3b12bbed6c95b"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/enum.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"accepts_foo\",\"start\":43,\"identifier\":[46,57],\"parameters\":[{\"name\":\"foo\",\"identifier\":[58,61]}]},{\"kind\":\"Coordinator\",\"name\":\"get_bar\",\"start\":73,\"identifier\":[83,90],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"get_baz\",\"start\":131,\"identifier\":[141,148],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a705b19548eb863250eb49d35cadded7e77eaf02f908ad95b1e67d7cf5683f08"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/error.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"assert_small\",\"start\":0,\"identifier\":[10,22],\"parameters\":[{\"name\":\"value\",\"identifier\":[23,28]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6f975a2b14afd2cc472b2fedf9df2ceb1eef79292a2d47b10d9a511b6949ade2"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/events.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":54,\"identifier\":[64,68],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cec647c05f201dc77c4347b4e98d6e94baa6d20da283d3f1498463393de8ce7d"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/if_abi.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyAbi\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"hello\",\"identifier\":[19,24]}]},{\"kind\":\"Coordinator\",\"name\":\"maybe_hello\",\"start\":38,\"identifier\":[48,59],\"parameters\":[{\"name\":\"u\",\"identifier\":[60,61]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3c002000613e227f09167c39e310e1bd3fa74873651f58d48292120bfa1cd2df"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/if_elseif_else.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b4a299b4a96464217b35e8d4b99ad9d3ba7cf707caf256a70b9fc0c28f4b0a1d"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/if_expression.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1802c34b9773bee7f8385ca4f737665ef4972e46ae6b4cec7f11445a2725a2a2"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/import_public_key.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"foo\",\"start\":50,\"identifier\":[60,63],\"parameters\":[{\"name\":\"p\",\"identifier\":[64,65]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca040e76b7a260f823b8212092984730df4bf58576811174f4bd30077f18b79e"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/integer_radix.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e1a28ff6aec078451ff78782cd32bddd2c0bdab76d54a324c5bc552627b696e4"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/let_else.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"unwrap_or_zero\",\"start\":0,\"identifier\":[10,24],\"parameters\":[{\"name\":\"value\",\"identifier\":[25,30]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2e8d028c636ce399b7fdcef95721ab84d1e71deec9bc280c516abe7995260f0c"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/match_expression.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"match_foo\",\"start\":128,\"identifier\":[131,140],\"parameters\":[{\"name\":\"foo\",\"identifier\":[141,144]}]},{\"kind\":\"Helper\",\"name\":\"match_with_wildcard\",\"start\":395,\"identifier\":[398,417],\"parameters\":[{\"name\":\"foo\",\"identifier\":[418,421]}]},{\"kind\":\"Helper\",\"name\":\"match_literal\",\"start\":552,\"identifier\":[555,568],\"parameters\":[{\"name\":\"x\",\"identifier\":[569,570]}]},{\"kind\":\"Helper\",\"name\":\"match_point\",\"start\":748,\"identifier\":[751,762],\"parameters\":[{\"name\":\"msg\",\"identifier\":[763,766]}]},{\"kind\":\"Coordinator\",\"name\":\"get_bar\",\"start\":917,\"identifier\":[927,934],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "efd3c91a09ffaf72c534ba402eaf3eac8496fc264f9693b499b4b1070d388bbc"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/multiple_functions.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"main\",\"start\":0,\"identifier\":[3,7],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"compute\",\"start\":103,\"identifier\":[106,113],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f50be1806e45468a25ab790477278a80821b909f1cc88c7567ae181d6eb570de"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/option_result.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"make_some\",\"start\":0,\"identifier\":[3,12],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"make_none\",\"start\":56,\"identifier\":[59,68],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"unwrap_option\",\"start\":108,\"identifier\":[111,124],\"parameters\":[{\"name\":\"opt\",\"identifier\":[125,128]}]},{\"kind\":\"Helper\",\"name\":\"make_ok\",\"start\":282,\"identifier\":[285,292],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"make_err\",\"start\":340,\"identifier\":[343,351],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"unwrap_result\",\"start\":403,\"identifier\":[406,419],\"parameters\":[{\"name\":\"res\",\"identifier\":[420,423]}]},{\"kind\":\"Coordinator\",\"name\":\"run\",\"start\":621,\"identifier\":[631,634],\"parameters\":[{\"name\":\"x\",\"identifier\":[635,636]},{\"name\":\"y\",\"identifier\":[645,646]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5296a1bea1e3693ce95117490ff59f9079e3ccb5de3e3a98bc8f55e7fe59ed55"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/require_hash_preimage.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"IRequireHashPreimage\",\"start\":98,\"identifier\":[102,122],\"parameters\":[],\"methods\":[{\"name\":\"consume\",\"identifier\":[227,234]}]},{\"kind\":\"Coordinator\",\"name\":\"create_hash\",\"start\":654,\"identifier\":[664,675],\"parameters\":[{\"name\":\"input\",\"identifier\":[676,681]}]},{\"kind\":\"Coordinator\",\"name\":\"consume_hash\",\"start\":767,\"identifier\":[777,789],\"parameters\":[{\"name\":\"utxo\",\"identifier\":[790,794]},{\"name\":\"input\",\"identifier\":[817,822]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ef46d28b2c260a9926328ffeaafafcbc61e452f6a82ccea88a8aed24337eb420"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/score.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Score\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"plus_chips\",\"identifier\":[19,29]},{\"name\":\"plus_mult\",\"identifier\":[50,59]},{\"name\":\"mult_mult\",\"identifier\":[79,88]},{\"name\":\"finish\",\"identifier\":[112,118]}]},{\"kind\":\"Coordinator\",\"name\":\"example\",\"start\":677,\"identifier\":[687,694],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "91f8ac1495a1db7b611cc6793152de92d390c6408536e84861033eeb24c47f75"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/struct_param.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"total_value\",\"start\":50,\"identifier\":[60,71],\"parameters\":[{\"name\":\"item\",\"identifier\":[72,76]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b948e047ffdc7f2014099209fc8e26ca6e01e39fa307275cb0160e9f62fe3c80"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/token_attach.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyTokenEvents\",\"start\":0,\"identifier\":[4,17],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"attach_any\",\"start\":526,\"identifier\":[536,546],\"parameters\":[{\"name\":\"t\",\"identifier\":[547,548]},{\"name\":\"to\",\"identifier\":[557,559]}]},{\"kind\":\"Coordinator\",\"name\":\"move_token\",\"start\":590,\"identifier\":[600,610],\"parameters\":[{\"name\":\"source\",\"identifier\":[611,617]},{\"name\":\"dest\",\"identifier\":[625,629]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "78d2b0906ece17f8c8cc9e5dea40b25d31ba382f5fb58b2f69b96278627f91cb"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/token_mint_burn.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyTokenEvents\",\"start\":0,\"identifier\":[4,17],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"call_token_mint\",\"start\":338,\"identifier\":[348,363],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7f8a0c4d1231cbc88eedabfa251e9b1248fb395792199e46afcfde031f12922d"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/tuple.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"swap\",\"start\":0,\"identifier\":[3,7],\"parameters\":[{\"name\":\"pair\",\"identifier\":[8,12]}]},{\"kind\":\"Helper\",\"name\":\"nested\",\"start\":120,\"identifier\":[123,129],\"parameters\":[{\"name\":\"value\",\"identifier\":[130,135]}]},{\"kind\":\"Helper\",\"name\":\"sum_pair\",\"start\":304,\"identifier\":[307,315],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"run_tuples\",\"start\":461,\"identifier\":[471,481],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05d0e5addd177b767b82038e5d79ca4f52999bf7a88d02e3c35d05670bd000ef"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_fn.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"FooAbi\",\"start\":0,\"identifier\":[4,10],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b5ba9a71148fcbfc207426904d9dba77a5334b5f755dd629357e70dde1aa402"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_impl_abi.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyAbi\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"hello\",\"identifier\":[19,24]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "752db7be361c2ca3339fb011849efcb09c5f1d73deff788f62234bff9bae0629"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_impl_abi_err.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyAbi\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"hello\",\"identifier\":[19,24]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "31d40b4c388f2a15096b505228272bb4d9e9f41ac743472b3ff7ebfb46dd414e"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_main_fn.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"FooAbi\",\"start\":0,\"identifier\":[4,10],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cf511f84dc0d0119d4f949291b5cc5d4108a071e97c3a6e0251d4c57189ec027"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_public.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Extra\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"extra\",\"identifier\":[19,24]}]},{\"kind\":\"Abi\",\"name\":\"Observations\",\"start\":31,\"identifier\":[35,47],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "92b082679fb118df0644117b12d28327ff69d9a68f984682c82df697cdd42b8c"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_storage_err.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"get\",\"start\":67,\"identifier\":[77,80],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5551525f94954315fada7c24593f138fcb8d17b7a98ebf66429986863e4d0f19"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/utxo_types.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"script_accepts_utxos\",\"start\":17,\"identifier\":[27,47],\"parameters\":[{\"name\":\"utxo\",\"identifier\":[48,52]},{\"name\":\"my_utxo\",\"identifier\":[60,67]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c36bffa38d7ec90d490691c1cd238a731692c52d4a3ee3edd51fd5555bf2da6d"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/while_simple.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6edac1d5a02d06ff4f9f171d8366daf6a5ff9f5859f013c477564bf9b4f0fafc"
+
+[[compare.verdict]]
+implementation = "pinned-native-ast-spans"
+program = "inputs/yield.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[{\"name\":\"foo\",\"identifier\":[17,20]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "84a63a2fd043c621f797f3ba264006ed456a5b8757f45d943ba99f33e151227c"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/add.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"add\",\"start\":0,\"identifier\":[10,13],\"parameters\":[{\"name\":\"x\",\"identifier\":[14,15]},{\"name\":\"y\",\"identifier\":[22,23]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7fa57efaa45c4c1c2d2c3bb29e9f086b34f6e55e9db392c5f764027dcf90a3f0"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/blockheight.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"reexport\",\"start\":53,\"identifier\":[63,71],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"second\",\"start\":139,\"identifier\":[149,155],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6df6c67a9cc4796d44e6e0a928be309e7d120129ef421dd1754ce907fc13fcf6"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/effect_early_return.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a56e784b5d23a8dee6c039b19abdc7c1f836ebad1c2c1ed9893da14774a6428"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/effect_outer_handler.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Effects\",\"start\":0,\"identifier\":[4,11],\"parameters\":[],\"methods\":[]},{\"kind\":\"Abi\",\"name\":\"Trigger\",\"start\":64,\"identifier\":[68,75],\"parameters\":[],\"methods\":[{\"name\":\"trigger\",\"identifier\":[85,92]}]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":257,\"identifier\":[267,271],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9e62e4a23f6ccac6541df45178aeb8130c64b042301b49f54ef85bfe8ef4db80"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/effect_raise.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":60,\"identifier\":[70,74],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f55eaa8dbc9706181b786fcbfdf5e0bef1ac5808b3c87e2d195fd0ec25e57a89"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/effect_raise_params.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]},{\"kind\":\"Helper\",\"name\":\"inner\",\"start\":96,\"identifier\":[99,104],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":163,\"identifier\":[173,177],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c3491580be1b50e87f91a87ec2ceca3d7942fd53fa5898d29e0176680f90d2c1"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/effect_recursion.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Effects\",\"start\":0,\"identifier\":[4,11],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2ec44c2dc6341b30b31fbcee479c19945e9e6370b0eb7e4a2e2061d3a099f1fd"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/empty.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":12,\"identifier\":[22,26],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3aabb754ecfbc7c5afc1aeadf695fbe4ba4bf7ea7014ea815ac3b12bbed6c95b"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/enum.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"accepts_foo\",\"start\":43,\"identifier\":[46,57],\"parameters\":[{\"name\":\"foo\",\"identifier\":[58,61]}]},{\"kind\":\"Coordinator\",\"name\":\"get_bar\",\"start\":73,\"identifier\":[83,90],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"get_baz\",\"start\":131,\"identifier\":[141,148],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a705b19548eb863250eb49d35cadded7e77eaf02f908ad95b1e67d7cf5683f08"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/error.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"assert_small\",\"start\":0,\"identifier\":[10,22],\"parameters\":[{\"name\":\"value\",\"identifier\":[23,28]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6f975a2b14afd2cc472b2fedf9df2ceb1eef79292a2d47b10d9a511b6949ade2"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/events.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":54,\"identifier\":[64,68],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cec647c05f201dc77c4347b4e98d6e94baa6d20da283d3f1498463393de8ce7d"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/if_abi.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyAbi\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"hello\",\"identifier\":[19,24]}]},{\"kind\":\"Coordinator\",\"name\":\"maybe_hello\",\"start\":38,\"identifier\":[48,59],\"parameters\":[{\"name\":\"u\",\"identifier\":[60,61]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3c002000613e227f09167c39e310e1bd3fa74873651f58d48292120bfa1cd2df"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/if_elseif_else.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b4a299b4a96464217b35e8d4b99ad9d3ba7cf707caf256a70b9fc0c28f4b0a1d"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/if_expression.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1802c34b9773bee7f8385ca4f737665ef4972e46ae6b4cec7f11445a2725a2a2"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/import_public_key.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"foo\",\"start\":50,\"identifier\":[60,63],\"parameters\":[{\"name\":\"p\",\"identifier\":[64,65]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca040e76b7a260f823b8212092984730df4bf58576811174f4bd30077f18b79e"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/integer_radix.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e1a28ff6aec078451ff78782cd32bddd2c0bdab76d54a324c5bc552627b696e4"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/let_else.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"unwrap_or_zero\",\"start\":0,\"identifier\":[10,24],\"parameters\":[{\"name\":\"value\",\"identifier\":[25,30]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2e8d028c636ce399b7fdcef95721ab84d1e71deec9bc280c516abe7995260f0c"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/match_expression.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"match_foo\",\"start\":128,\"identifier\":[131,140],\"parameters\":[{\"name\":\"foo\",\"identifier\":[141,144]}]},{\"kind\":\"Helper\",\"name\":\"match_with_wildcard\",\"start\":395,\"identifier\":[398,417],\"parameters\":[{\"name\":\"foo\",\"identifier\":[418,421]}]},{\"kind\":\"Helper\",\"name\":\"match_literal\",\"start\":552,\"identifier\":[555,568],\"parameters\":[{\"name\":\"x\",\"identifier\":[569,570]}]},{\"kind\":\"Helper\",\"name\":\"match_point\",\"start\":748,\"identifier\":[751,762],\"parameters\":[{\"name\":\"msg\",\"identifier\":[763,766]}]},{\"kind\":\"Coordinator\",\"name\":\"get_bar\",\"start\":917,\"identifier\":[927,934],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "efd3c91a09ffaf72c534ba402eaf3eac8496fc264f9693b499b4b1070d388bbc"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/multiple_functions.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"main\",\"start\":0,\"identifier\":[3,7],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"compute\",\"start\":103,\"identifier\":[106,113],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f50be1806e45468a25ab790477278a80821b909f1cc88c7567ae181d6eb570de"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/option_result.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"make_some\",\"start\":0,\"identifier\":[3,12],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"make_none\",\"start\":56,\"identifier\":[59,68],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"unwrap_option\",\"start\":108,\"identifier\":[111,124],\"parameters\":[{\"name\":\"opt\",\"identifier\":[125,128]}]},{\"kind\":\"Helper\",\"name\":\"make_ok\",\"start\":282,\"identifier\":[285,292],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"make_err\",\"start\":340,\"identifier\":[343,351],\"parameters\":[]},{\"kind\":\"Helper\",\"name\":\"unwrap_result\",\"start\":403,\"identifier\":[406,419],\"parameters\":[{\"name\":\"res\",\"identifier\":[420,423]}]},{\"kind\":\"Coordinator\",\"name\":\"run\",\"start\":621,\"identifier\":[631,634],\"parameters\":[{\"name\":\"x\",\"identifier\":[635,636]},{\"name\":\"y\",\"identifier\":[645,646]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5296a1bea1e3693ce95117490ff59f9079e3ccb5de3e3a98bc8f55e7fe59ed55"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/require_hash_preimage.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"IRequireHashPreimage\",\"start\":98,\"identifier\":[102,122],\"parameters\":[],\"methods\":[{\"name\":\"consume\",\"identifier\":[227,234]}]},{\"kind\":\"Coordinator\",\"name\":\"create_hash\",\"start\":654,\"identifier\":[664,675],\"parameters\":[{\"name\":\"input\",\"identifier\":[676,681]}]},{\"kind\":\"Coordinator\",\"name\":\"consume_hash\",\"start\":767,\"identifier\":[777,789],\"parameters\":[{\"name\":\"utxo\",\"identifier\":[790,794]},{\"name\":\"input\",\"identifier\":[817,822]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ef46d28b2c260a9926328ffeaafafcbc61e452f6a82ccea88a8aed24337eb420"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/score.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Score\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"plus_chips\",\"identifier\":[19,29]},{\"name\":\"plus_mult\",\"identifier\":[50,59]},{\"name\":\"mult_mult\",\"identifier\":[79,88]},{\"name\":\"finish\",\"identifier\":[112,118]}]},{\"kind\":\"Coordinator\",\"name\":\"example\",\"start\":677,\"identifier\":[687,694],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "91f8ac1495a1db7b611cc6793152de92d390c6408536e84861033eeb24c47f75"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/struct_param.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"total_value\",\"start\":50,\"identifier\":[60,71],\"parameters\":[{\"name\":\"item\",\"identifier\":[72,76]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b948e047ffdc7f2014099209fc8e26ca6e01e39fa307275cb0160e9f62fe3c80"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/token_attach.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyTokenEvents\",\"start\":0,\"identifier\":[4,17],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"attach_any\",\"start\":526,\"identifier\":[536,546],\"parameters\":[{\"name\":\"t\",\"identifier\":[547,548]},{\"name\":\"to\",\"identifier\":[557,559]}]},{\"kind\":\"Coordinator\",\"name\":\"move_token\",\"start\":590,\"identifier\":[600,610],\"parameters\":[{\"name\":\"source\",\"identifier\":[611,617]},{\"name\":\"dest\",\"identifier\":[625,629]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "78d2b0906ece17f8c8cc9e5dea40b25d31ba382f5fb58b2f69b96278627f91cb"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/token_mint_burn.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyTokenEvents\",\"start\":0,\"identifier\":[4,17],\"parameters\":[],\"methods\":[]},{\"kind\":\"Coordinator\",\"name\":\"call_token_mint\",\"start\":338,\"identifier\":[348,363],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7f8a0c4d1231cbc88eedabfa251e9b1248fb395792199e46afcfde031f12922d"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/tuple.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Helper\",\"name\":\"swap\",\"start\":0,\"identifier\":[3,7],\"parameters\":[{\"name\":\"pair\",\"identifier\":[8,12]}]},{\"kind\":\"Helper\",\"name\":\"nested\",\"start\":120,\"identifier\":[123,129],\"parameters\":[{\"name\":\"value\",\"identifier\":[130,135]}]},{\"kind\":\"Helper\",\"name\":\"sum_pair\",\"start\":304,\"identifier\":[307,315],\"parameters\":[]},{\"kind\":\"Coordinator\",\"name\":\"run_tuples\",\"start\":461,\"identifier\":[471,481],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05d0e5addd177b767b82038e5d79ca4f52999bf7a88d02e3c35d05670bd000ef"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_fn.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"FooAbi\",\"start\":0,\"identifier\":[4,10],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b5ba9a71148fcbfc207426904d9dba77a5334b5f755dd629357e70dde1aa402"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_impl_abi.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyAbi\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"hello\",\"identifier\":[19,24]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "752db7be361c2ca3339fb011849efcb09c5f1d73deff788f62234bff9bae0629"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_impl_abi_err.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"MyAbi\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"hello\",\"identifier\":[19,24]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "31d40b4c388f2a15096b505228272bb4d9e9f41ac743472b3ff7ebfb46dd414e"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_main_fn.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"FooAbi\",\"start\":0,\"identifier\":[4,10],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cf511f84dc0d0119d4f949291b5cc5d4108a071e97c3a6e0251d4c57189ec027"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_public.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Extra\",\"start\":0,\"identifier\":[4,9],\"parameters\":[],\"methods\":[{\"name\":\"extra\",\"identifier\":[19,24]}]},{\"kind\":\"Abi\",\"name\":\"Observations\",\"start\":31,\"identifier\":[35,47],\"parameters\":[],\"methods\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "92b082679fb118df0644117b12d28327ff69d9a68f984682c82df697cdd42b8c"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_storage_err.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"get\",\"start\":67,\"identifier\":[77,80],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5551525f94954315fada7c24593f138fcb8d17b7a98ebf66429986863e4d0f19"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/utxo_types.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"script_accepts_utxos\",\"start\":17,\"identifier\":[27,47],\"parameters\":[{\"name\":\"utxo\",\"identifier\":[48,52]},{\"name\":\"my_utxo\",\"identifier\":[60,67]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c36bffa38d7ec90d490691c1cd238a731692c52d4a3ee3edd51fd5555bf2da6d"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/while_simple.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Coordinator\",\"name\":\"main\",\"start\":0,\"identifier\":[10,14],\"parameters\":[]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6edac1d5a02d06ff4f9f171d8366daf6a5ff9f5859f013c477564bf9b4f0fafc"
+
+[[compare.verdict]]
+implementation = "krs-located-ast"
+program = "inputs/yield.star"
+view = "source-declaration-identifiers"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"Abi\",\"name\":\"Foo\",\"start\":0,\"identifier\":[4,7],\"parameters\":[],\"methods\":[{\"name\":\"foo\",\"identifier\":[17,20]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "84a63a2fd043c621f797f3ba264006ed456a5b8757f45d943ba99f33e151227c"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/add.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/blockheight.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/effect_early_return.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/effect_raise.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/effect_raise_params.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/effect_recursion.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/empty.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/enum.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/error.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/events.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/if_abi.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/if_elseif_else.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/if_expression.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/import_public_key.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/integer_radix.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/let_else.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/match_expression.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/multiple_functions.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/option_result.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/struct_param.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/token_mint_burn.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/tuple.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_fn.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_impl_abi.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_impl_abi_err.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_main_fn.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_storage_err.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/utxo_types.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/while_simple.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+[[compare.check]]
+check = "declaration-identifier-spans-agree"
+program = "inputs/yield.star"
+verdict = "holds"
+classes = [["pinned-native-ast-spans", "krs-located-ast"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-ast-spans"
+view = "source-declaration-identifiers"
+required = false
+compared = 35
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-located-ast"
+view = "source-declaration-identifiers"
+required = false
+compared = 35
+agreeing = 0

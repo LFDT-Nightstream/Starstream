@@ -1,0 +1,19 @@
+[[mutation]]
+id = "public-fallback-binder-accepts-a-private-initializer"
+misunderstanding = "The public tuple modifier may use a private initializer when an else block is present."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--public_mode"
+find = "let pub"
+replace = "let"
+
+[[mutation]]
+id = "public-mutable-fallback-binder-is-immutable"
+misunderstanding = "A public tuple let-else ignores the mut modifier on the success binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--public_mutable_mode"
+find = "let pub mut"
+replace = "let pub"

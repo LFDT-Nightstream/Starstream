@@ -1,0 +1,9 @@
+[[mutation]]
+id = "later-shape-drops-completed-siblings"
+misunderstanding = "A malformed later field makes earlier field type constraints irrelevant."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--failed_field"
+find = "appendPayloadSteps ( Checks:PatternSteps , fieldPatternChecks ( Completed:List , # noBindingSteps ) )"
+replace = "Checks:PatternSteps"

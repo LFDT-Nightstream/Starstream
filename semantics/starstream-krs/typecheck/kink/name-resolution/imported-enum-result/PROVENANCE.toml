@@ -1,0 +1,23 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[before_import_fix]
+report = "d5f3c5ff-0348-47b2-8962-8dc82c0cb95c"
+report_sha256 = "6fbf2edec9838f7213b22c172f68582b52a1b358e3d7400564f07cb26ae2851e"
+agreeing = 1
+disagreeing = 7
+inconclusive = 3
+inconclusive_reason = "The KRS graph evaluation stopped with a simplification error on three namespace-qualified nested record patterns."
+
+[first_joined_locked_comparison]
+report = "57a7ff26-81af-43dd-9c9c-5bc9ba1a3926"
+report_sha256 = "02a9ac638327a83f875b9698442897db0ce640c6e9504fc8a3e3b729c0973c7c"
+agreeing = 11
+scope = "After the import, lexical and prelude changes joined. Before the equivalent reconstruction of the qualified rule subject for emitted K parsing."
+
+[joined_locked_comparison]
+report = "0eaa6109-0549-4f55-8145-92cf013e0043"
+report_sha256 = "443c15b1b6caa852b41bebf011c7cb02a3fc006ced80d320eb17d7f563781e07"
+agreeing = 11
+scope = "After the qualified rule reconstruction. Checks both native diagnostics and the provider declaration and structural layout in the KRS checked import."

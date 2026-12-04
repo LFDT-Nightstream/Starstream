@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "annotated-fallback"
+file = "fixtures/annotated-option-some-let-else.star"
+
+[[program]]
+id = "deep-fallback"
+file = "fixtures/deep-fixed-tuple-option-let-else.star"
+
+[[program]]
+id = "plain-single-nominal-tag"
+file = "fixtures/nominal-single-tag-plain-let.star"
+
+[[program]]
+id = "plain-refutable-option-tag"
+file = "fixtures/annotated-option-some-plain-let.star"
+
+[[program]]
+id = "earlier-fallback-error"
+file = "fixtures/option-bad-fallback-before-arity.star"
+
+[[program]]
+id = "fallback-cannot-see-projection"
+file = "fixtures/fallback-cannot-see-nested-binder.star"
+
+[[projection]]
+name = "fixed-enum-tuple-binding-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["fixed-enum-tuple-binding-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

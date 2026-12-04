@@ -1,0 +1,6 @@
+[provenance]
+found_by = "starstream-interpreter/lib::eval_bitwise/6"
+
+[inputs]
+PGM = { "$data-file" = "program.json" }
+ACTIONS = [{ CallScript = { name = "shift-right-u8-logical", arguments = [] } }]

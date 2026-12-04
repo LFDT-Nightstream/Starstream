@@ -1,0 +1,79 @@
+{
+  "revision": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "wasmtimeSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": {
+    "option-outer-record-duplicate.star": {
+      "sha256": "5d11fc9e34d02011fdb9ea49859112263e4f03772c4d014bb86cf25dc04326b8",
+      "diagnostics": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "option-outer-record-duplicate.star"
+        }
+      ]
+    },
+    "option-outer-record-foreign.star": {
+      "sha256": "28630e8ae286b996ee96bf94fac41b8cb28d7319e35e9e01f751d2fc11e8aae1",
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "option-outer-record-foreign.star"
+        }
+      ]
+    },
+    "option-outer-record-guest.star": {
+      "sha256": "bf160b7515a6da913ff453679a2e0cb3575800ee6a2ba4e4cf33b78a965cbfa7",
+      "diagnostics": []
+    },
+    "option-outer-record-none-missing.star": {
+      "sha256": "25f3168c060d48c69af843498c7dc99d1f3b3c41e52671784df82637c21b1ee6",
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "option-outer-record-none-missing.star"
+        }
+      ]
+    },
+    "option-outer-record-wrong-payload.star": {
+      "sha256": "8ceec894d2b19bd254c52cb5fbc8ee4e61a381195ad58b07eb4847316ddb6530",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "option-outer-record-wrong-payload.star"
+        }
+      ]
+    },
+    "option-outer-record-wrong-subject.star": {
+      "sha256": "2a696903b9777b30e2ec7a1d9a0c2511f69e617666733ea015298be41fbd32a9",
+      "diagnostics": [
+        {
+          "code": "E0025",
+          "kind": "error",
+          "module": "option-outer-record-wrong-subject.star"
+        }
+      ]
+    },
+    "option-outer-record.star": {
+      "sha256": "b1a0c5565acc0e4f1891502de715422c8a9d73e8fe6ad062f2948ac6709ffc8a",
+      "diagnostics": []
+    },
+    "result-outer-record.star": {
+      "sha256": "212a85c34d6b1556b7af369522a81c88a3392dbe69ba5ea1cae4d9ed3a8a6def",
+      "diagnostics": []
+    },
+    "result-outer-record-err.star": {
+      "sha256": "2ed819f54a7318acf0d8cf123fab7ecfa3c0e306f814f471c72ea7af7ca9c3fb",
+      "diagnostics": []
+    }
+  },
+  "guest": {
+    "events": [
+      41,
+      -1
+    ]
+  }
+}

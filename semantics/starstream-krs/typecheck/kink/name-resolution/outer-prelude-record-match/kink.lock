@@ -1,0 +1,288 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record-duplicate"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-duplicate.star\",\"E0028\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e54c6dd5ec87ad0c60a814af3df304a3c165151981a2fe016dbd5e1b43befe28"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record-foreign"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-foreign.star\",\"E0027\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5012b1ebe435ac227287a81fd1361319e8f5082f3fc565ea0ca334fffe343d69"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record-guest"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[41,-1]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4186383cf238d99adda9e48aaaa8bd94f83731ca425710e626c99c22d70874b9"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record-none-missing"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-none-missing.star\",\"E0027\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9d2e78a048ddd06543fda7219e7aeff9398bc71ccf36a52037dd824658ba7b85"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record-wrong-payload"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-wrong-payload.star\",\"E0008\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ce292b2382cda01077b910790a83972bfad6e58441a35fc89839330ae455d701"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record-wrong-subject"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-wrong-subject.star\",\"E0025\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "270a291e3e716c6b0f84d3cd2aa097e1a17131350fe9e51f4f653aa66d5e28d7"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "option-outer-record"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "415fb367a736e032398fa3bfeb34a1871be9d68d89f190389047c493315db76a"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "result-outer-record"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b4e422e115e4bdc98dfc90e60b1f494d201da5116e4ab89f89abc649b0237fca"
+
+[[compare.verdict]]
+implementation = "krs-outer-prelude-record"
+program = "result-outer-record-err"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "63ca5221e5c88a7178fa4f54daffeb6a52388c35bbee4a86f3616c947e2feb48"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record-duplicate"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-duplicate.star\",\"E0028\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e54c6dd5ec87ad0c60a814af3df304a3c165151981a2fe016dbd5e1b43befe28"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record-foreign"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-foreign.star\",\"E0027\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5012b1ebe435ac227287a81fd1361319e8f5082f3fc565ea0ca334fffe343d69"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record-guest"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[41,-1]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4186383cf238d99adda9e48aaaa8bd94f83731ca425710e626c99c22d70874b9"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record-none-missing"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-none-missing.star\",\"E0027\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9d2e78a048ddd06543fda7219e7aeff9398bc71ccf36a52037dd824658ba7b85"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record-wrong-payload"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-wrong-payload.star\",\"E0008\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ce292b2382cda01077b910790a83972bfad6e58441a35fc89839330ae455d701"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record-wrong-subject"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[[\"option-outer-record-wrong-subject.star\",\"E0025\",\"error\"]],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "270a291e3e716c6b0f84d3cd2aa097e1a17131350fe9e51f4f653aa66d5e28d7"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "option-outer-record"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "415fb367a736e032398fa3bfeb34a1871be9d68d89f190389047c493315db76a"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "result-outer-record"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b4e422e115e4bdc98dfc90e60b1f494d201da5116e4ab89f89abc649b0237fca"
+
+[[compare.verdict]]
+implementation = "frozen-outer-prelude-record"
+program = "result-outer-record-err"
+view = "outer-prelude-record-observation"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"diagnostics\":[],\"events\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "63ca5221e5c88a7178fa4f54daffeb6a52388c35bbee4a86f3616c947e2feb48"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record-duplicate"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record-foreign"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record-guest"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record-none-missing"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record-wrong-payload"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record-wrong-subject"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "option-outer-record"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "result-outer-record"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+[[compare.check]]
+check = "outer-prelude-record-diagnostics-and-guest-agree"
+program = "result-outer-record-err"
+verdict = "holds"
+classes = [["krs-outer-prelude-record", "frozen-outer-prelude-record"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-outer-prelude-record"
+view = "outer-prelude-record-observation"
+required = false
+compared = 9
+agreeing = 0
+
+[[compare.view]]
+implementation = "frozen-outer-prelude-record"
+view = "outer-prelude-record-observation"
+required = false
+compared = 9
+agreeing = 0

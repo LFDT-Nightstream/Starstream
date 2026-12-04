@@ -14,6 +14,11 @@ export const fixtureIds = [
   "wrong-owner-member",
   "private-member-hidden",
   "direct-runtime",
+  "constructor-named",
+  "constructor-namespace",
+  "constructor-argument-type",
+  "constructor-hidden-parameter-type",
+  "constructor-hidden-through-bridge",
 ] as const;
 export type FixtureId = typeof fixtureIds[number];
 export const runtimeId = "direct-runtime" satisfies FixtureId;
@@ -31,13 +36,15 @@ export function fixtureFromEntry(path: string): FixtureId {
 
 async function fileBytes(id: FixtureId, name: string) {
   const variant = Bun.file(join(import.meta.dir, "fixtures", id, name));
-  const file = await variant.exists() ? variant : Bun.file(join(import.meta.dir, "fixtures", "named", name));
+  const base = id.startsWith("constructor-") ? "constructor-named" : "named";
+  const file = await variant.exists() ? variant : Bun.file(join(import.meta.dir, "fixtures", base, name));
   return { $hex: Buffer.from(await file.bytes()).toString("hex") };
 }
 
 export async function fixtureInputs(id: FixtureId): Promise<WorkspaceFixture> {
-  const names = ["bridge.star", "provider.star"];
+  const names = id.startsWith("constructor-") ? ["provider.star", "shape.star"] : ["bridge.star", "provider.star"];
   if (id === "transitive-chain") names.push("relay.star");
+  if (id === "constructor-hidden-through-bridge") names.push("bridge.star");
   return {
     workspace: false,
     entry_path: entry(id),

@@ -164,7 +164,7 @@ fn observe(path: &Path) -> Result<Value> {
     let mut file_system = FileSystem::new();
     let (graph, _) = ModuleGraph::from_entry(&mut file_system, path)
         .map_err(|error| format!("input graph unavailable: {error:?}"))?;
-    match typecheck_modules(&graph, TypecheckOptions::default()) {
+    match typecheck_modules(&graph, TypecheckOptions { capture_traces: true }) {
         Ok(checked) => {
             let entry = checked
                 .modules
@@ -174,11 +174,15 @@ fn observe(path: &Path) -> Result<Value> {
             let TypedModuleContents::Starstream(program) = &entry.contents else {
                 return Err("entry is not a checked Starstream module".into());
             };
-            Ok(json!({"outcome": "accepted", "facts": signatures(&program.definitions)?}))
+            Ok(json!({
+                "outcome": "accepted", "facts": signatures(&program.definitions)?,
+                "warningsPresent": !checked.warnings.is_empty(),
+            }))
         }
         Err(errors) => Ok(json!({
             "outcome": "rejected",
             "codes": errors.errors.iter().map(|(_, error)| error.error_code().to_string()).collect::<Vec<_>>(),
+            "warningsPresent": !errors.warnings.is_empty(),
         })),
     }
 }
@@ -204,7 +208,10 @@ fn observe_workspace(root: &Path) -> Result<Value> {
                     Ok(json!({"id": id, "facts": signatures(&program.definitions)?}))
                 })
                 .collect::<Result<Vec<_>>>()?;
-            Ok(json!({"outcome": "accepted", "entries": entries, "modules": modules}))
+            Ok(json!({
+                "outcome": "accepted", "entries": entries, "modules": modules,
+                "warningsPresent": !checked.warnings.is_empty(),
+            }))
         }
         Err(failed) => {
             let diagnostics = failed
@@ -215,7 +222,10 @@ fn observe_workspace(root: &Path) -> Result<Value> {
                     Ok(json!({"module": module, "code": error.error_code().to_string()}))
                 })
                 .collect::<Result<Vec<_>>>()?;
-            Ok(json!({"outcome": "rejected", "diagnostics": diagnostics}))
+            Ok(json!({
+                "outcome": "rejected", "diagnostics": diagnostics,
+                "warningsPresent": !failed.warnings.is_empty(),
+            }))
         }
     }
 }

@@ -1,0 +1,32 @@
+{
+  "revision": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "wasmtimeSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": {
+    "option-payload-foreign-record.star": {
+      "sha256": "5da0ae25c62c6b61602ad33a76cc5b12aa22be36afabc25a3337a8f4cef406fe",
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "option-payload-foreign-record.star"
+        }
+      ]
+    },
+    "option-payload-record-guest.star": {
+      "sha256": "e4c6b7495d9ef7c62c53f27e4acb78438d5d1ec645e4f133c87c48a7a8d8e689",
+      "diagnostics": []
+    },
+    "option-payload-record.star": {
+      "sha256": "eb9c3d3b3f9e0046318d5c2528bd95ae7c1f20e36d1a05f8cbc649d47a4a99c4",
+      "diagnostics": []
+    }
+  },
+  "guest": {
+    "events": [
+      41,
+      57,
+      -1
+    ]
+  }
+}

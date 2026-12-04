@@ -1,0 +1,27 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+observer_source_sha256 = "f7e4f92a3e575834c36216af80a73893701e0a971d8f6bf17e82cd6564a61cf3"
+observer_binary_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+arguments = ["test", "Observe"]
+suffix = '''
+
+abi Observations { event Value(value: i64); }
+test "Observe" {
+    emit Value(choose());
+}
+'''
+
+[[case]]
+source = "reachable-immutable-structured.star"
+source_sha256 = "6903ecee3256da7eba10dd1f00817e88498fd19d02244efe3c5355f6a2fa1233"
+guest_source_sha256 = "51d672639f9de89626ebe4e06bf1ff1e114d120ae4f4a0983704dd1f3f3561c6"
+exit = 101
+failure_location = "starstream-to-wasm/src/lib.rs:1224:29"
+failure = "internal error: entered unreachable code"
+
+[[case]]
+source = "reachable-mutable-structured.star"
+source_sha256 = "ed1d7ab930796b0a7c86ff19f2894479dd1c3ed190ff42456e45fd1944fbc9cb"
+guest_source_sha256 = "1a17868a1ad475b4d60fd22b4e10acb093013ffdd151e656a10aab814265c003"
+exit = 101
+failure_location = "starstream-to-wasm/src/lib.rs:1224:29"
+failure = "internal error: entered unreachable code"

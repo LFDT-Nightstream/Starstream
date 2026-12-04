@@ -1,0 +1,418 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "annotated-variant-record"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "162ed0401e79f100ffc144951549a4ea07fecc7cb083774aa46cb817cb41f96f"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "annotated-variant-tuple"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "529ba88cc50f16aad77e0b82b8b635b7bf756906fd902d486c0b2c2199db0053"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "empty-fields-terminal"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"empty-fields-terminal.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a2695b1f46724ce4d2092f7d8130d797a72c54cdecebe17a177138452dfd0557"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "empty-record"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e2fca119b62f5928b8a2fa1600155362956efc9051af94b5eb282e72da7cbb72"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "fallback-before-pattern"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"fallback-before-pattern.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "114e7687bdbb3d3a2db2067c1e6052578900a020f723ce2a7a87ee9ba3add822"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "immutable-field"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"immutable-field.star\",\"E0004\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "12a59cc0c3e63f314034bb1c22ca1c0fdba29bc8ee04d432f419c582b9ec12c8"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "initializer-before-public-and-fallback"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"initializer-before-public-and-fallback.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2792ee77bc2158814782f7d53f94f4d85a0eec35f0dd8c2fd211c9cd6595f8cf"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "modified-variant-record"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6af3f6d8f2dc7a6d490e609e845caa8296b0d4e6ea3752a95004ae84717f356a"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "modified-variant-tuple"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "da27f8e70489d992c74953ecc24df9f05f33e2c6ea4ff8477dbbf9424cb84a3d"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "private-annotated-terminal"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e39484877062e1bec0182b684418be2bc7a77b4a47d81a658bd6e7d32280716"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "public-before-fallback"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"public-before-fallback.star\",\"E0045\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "19fd28d9d3566cbc9608205ea78f0c2edce3069fd7864b33faba06ceb9e64142"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "public-private-initializer"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"public-private-initializer.star\",\"E0045\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "15ee9384ed8828ce3cd7af9c8eb24af992e1437543855f64016128eb77ad314d"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "anonymous-tuple-unknown-type"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"anonymous-tuple-unknown-type.star\",\"E0011\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c3ef92a83c05aa353a933dd0dee77bbdbbe16ca0c60f44b6e677f10327adc9c2"
+
+[[compare.verdict]]
+implementation = "krs-structured-let-else-checker"
+program = "anonymous-tuple-wrong-type"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"anonymous-tuple-wrong-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0265adcf9354ce8b566b6f25a7727c23f9b7a7b14835b13c16d804f48938819a"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "annotated-variant-record"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "162ed0401e79f100ffc144951549a4ea07fecc7cb083774aa46cb817cb41f96f"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "annotated-variant-tuple"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "529ba88cc50f16aad77e0b82b8b635b7bf756906fd902d486c0b2c2199db0053"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "empty-fields-terminal"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"empty-fields-terminal.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a2695b1f46724ce4d2092f7d8130d797a72c54cdecebe17a177138452dfd0557"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "empty-record"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e2fca119b62f5928b8a2fa1600155362956efc9051af94b5eb282e72da7cbb72"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "fallback-before-pattern"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"fallback-before-pattern.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "114e7687bdbb3d3a2db2067c1e6052578900a020f723ce2a7a87ee9ba3add822"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "immutable-field"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"immutable-field.star\",\"E0004\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "12a59cc0c3e63f314034bb1c22ca1c0fdba29bc8ee04d432f419c582b9ec12c8"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "initializer-before-public-and-fallback"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"initializer-before-public-and-fallback.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2792ee77bc2158814782f7d53f94f4d85a0eec35f0dd8c2fd211c9cd6595f8cf"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "modified-variant-record"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6af3f6d8f2dc7a6d490e609e845caa8296b0d4e6ea3752a95004ae84717f356a"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "modified-variant-tuple"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "da27f8e70489d992c74953ecc24df9f05f33e2c6ea4ff8477dbbf9424cb84a3d"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "private-annotated-terminal"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e39484877062e1bec0182b684418be2bc7a77b4a47d81a658bd6e7d32280716"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "public-before-fallback"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"public-before-fallback.star\",\"E0045\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "19fd28d9d3566cbc9608205ea78f0c2edce3069fd7864b33faba06ceb9e64142"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "public-private-initializer"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"public-private-initializer.star\",\"E0045\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "15ee9384ed8828ce3cd7af9c8eb24af992e1437543855f64016128eb77ad314d"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "anonymous-tuple-unknown-type"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"anonymous-tuple-unknown-type.star\",\"E0011\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c3ef92a83c05aa353a933dd0dee77bbdbbe16ca0c60f44b6e677f10327adc9c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-structured-let-else-checker"
+program = "anonymous-tuple-wrong-type"
+view = "structured-let-else-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"anonymous-tuple-wrong-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0265adcf9354ce8b566b6f25a7727c23f9b7a7b14835b13c16d804f48938819a"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "annotated-variant-record"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "annotated-variant-tuple"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "empty-fields-terminal"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "empty-record"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "fallback-before-pattern"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "immutable-field"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "initializer-before-public-and-fallback"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "modified-variant-record"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "modified-variant-tuple"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "private-annotated-terminal"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "public-before-fallback"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "public-private-initializer"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "anonymous-tuple-unknown-type"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+[[compare.check]]
+check = "structured-let-else-diagnostics-agree"
+program = "anonymous-tuple-wrong-type"
+verdict = "holds"
+classes = [["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-structured-let-else-checker"
+view = "structured-let-else-diagnostics"
+required = false
+compared = 14
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-structured-let-else-checker"
+view = "structured-let-else-diagnostics"
+required = false
+compared = 14
+agreeing = 0

@@ -1,0 +1,17 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "all-byte-values-require-fallback"
+file = "known-boundaries/integer-all-byte-values.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "standalone-checker-reason"
+kind = "end"
+compare = ["outcome", "reason"]

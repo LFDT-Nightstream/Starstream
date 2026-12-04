@@ -1,0 +1,192 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "all-added-source-whitespace"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a9822e3616fea7ab2c11004db7ce71ff7814d3a0a825cde7a8f969a17147384a"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "whitespace-between-formal-tokens-and-division"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9345cffcb3f1217c177b79f75651883da8ea363b00bfae23aee4b4b526e6ef1e"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "line-and-block-comment-priority"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "521e0d0cfa009fd4f3d20118ead1b3effd8afef2ebcbf627d9b1cbde0daa6a7e"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "ascii-quoted-comment-markers"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ac7f8352dad4493b7af3cf2747274ebd0c5f811b08153482fbff700a8f941b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "original-shebang-with-declaration"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a48fc0f021a8e21ffa7dcc64f00445376eb9082b1b118489cb1d349b9f5845db"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "invalid-zero-width-space"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c07fc8fec6c0a301d6fcd22fc83f83eebadc84ca0c044937141884a59acea619"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "invalid-split-return-arrow"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f576c3114bcf76355b6c8e79c44a9edc00d4e1aafa086f971b6d4727582d2c72"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-admission"
+program = "invalid-unterminated-block-comment"
+view = "admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ac2551db2e626236b7c043dea5b747d4719ba632576a97b1031c2f6ff9ce663e"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "all-added-source-whitespace"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a9822e3616fea7ab2c11004db7ce71ff7814d3a0a825cde7a8f969a17147384a"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "whitespace-between-formal-tokens-and-division"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9345cffcb3f1217c177b79f75651883da8ea363b00bfae23aee4b4b526e6ef1e"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "line-and-block-comment-priority"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "521e0d0cfa009fd4f3d20118ead1b3effd8afef2ebcbf627d9b1cbde0daa6a7e"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "ascii-quoted-comment-markers"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ac7f8352dad4493b7af3cf2747274ebd0c5f811b08153482fbff700a8f941b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "original-shebang-with-declaration"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a48fc0f021a8e21ffa7dcc64f00445376eb9082b1b118489cb1d349b9f5845db"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "invalid-zero-width-space"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "invalid-split-return-arrow"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-native-unicode-whitespace-ast"
+program = "invalid-unterminated-block-comment"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-unicode-whitespace-admission"
+view = "admission"
+required = true
+compared = 8
+agreeing = 8
+
+[[compare.view]]
+implementation = "frozen-native-unicode-whitespace-ast"
+view = "ast"
+required = true
+compared = 5
+agreeing = 5

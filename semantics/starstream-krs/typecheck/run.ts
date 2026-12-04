@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { parseExactJson, runDefinition } from "../krs-run";
 import { parseSource } from "../syntax/run";
 import { loadModuleGraph } from "../syntax/module-graph";
+import { stringifyGraphInput } from "./match-arms-input";
 import { wasmExports } from "./wasm-exports";
 
 function witCatalog(catalog: unknown) {
@@ -44,10 +45,10 @@ function stringTerm(value: StringTerm): { $string: string } {
   return typeof value === "string" ? { $string: value } : value;
 }
 
-export function checkGraph(graph: unknown, catalog?: unknown) {
+export function encodeGraphInput(graph: unknown) {
   const { Modules: { entries, modules } } = graph as SourceGraph;
   // The KRS term decoder requires explicit strings inside nested K collections.
-  const input = {
+  return {
     Modules: {
       entries: entries.map(stringTerm),
       modules: modules.map((module) => "Wasm" in module ? module : ({ Module: {
@@ -56,24 +57,44 @@ export function checkGraph(graph: unknown, catalog?: unknown) {
       } })),
     },
   };
+}
+
+export function checkGraph(graph: unknown, catalog?: unknown) {
+  const input = encodeGraphInput(graph);
+  const { Modules: { modules } } = input;
   const binaryExports = modules.flatMap((module) => {
     if (!("Wasm" in module)) return [];
     const { id, bytes } = module.Wasm;
     return [[stringTerm(id), { $list: wasmExports(Buffer.from(bytes.$hex, "hex")) }] as const];
   });
-  if (!binaryExports.length) {
-    return runDefinition("starstream-typecheck", "graph", "--input", `PGM=${JSON.stringify(input)}`, ...witInput(catalog));
-  }
-  // File transport keeps large dependency bytes out of the command line.
-  const directory = mkdtempSync(join(tmpdir(), "starstream-checked-graph-"));
+  let directory: string | undefined;
+  let fragments = 0;
+  const caseDirectory = () => directory ??= mkdtempSync(join(tmpdir(), "starstream-checked-graph-"));
+  const writeFragment = (document: string) => {
+    const file = `match-arms-${++fragments}.json`;
+    writeFileSync(join(caseDirectory(), file), document);
+    return file;
+  };
+
   try {
-    const path = join(directory, "graph.json");
-    writeFileSync(path, JSON.stringify({ inputs: {
+    if (!binaryExports.length) {
+      const program = stringifyGraphInput(input, writeFragment);
+      if (!directory) {
+        return runDefinition("starstream-typecheck", "graph", "--input", `PGM=${program}`, ...witInput(catalog));
+      }
+      const path = join(directory, "graph.json");
+      writeFileSync(path, JSON.stringify({ inputs: { PGM: parseExactJson(program), WIT_BINDINGS: witCatalog(catalog) } }));
+      return runDefinition("starstream-typecheck", "graph", "--case", path);
+    }
+
+    // File transport keeps large dependency bytes out of the command line.
+    const path = join(caseDirectory(), "graph.json");
+    writeFileSync(path, stringifyGraphInput({ inputs: {
       PGM: input, WIT_BINDINGS: witCatalog(catalog), WASM_EXPORTS: { $map: binaryExports },
-    } }));
+    } }, writeFragment));
     return runDefinition("starstream-typecheck", "graph", "--case", path);
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    if (directory) rmSync(directory, { recursive: true, force: true });
   }
 }
 

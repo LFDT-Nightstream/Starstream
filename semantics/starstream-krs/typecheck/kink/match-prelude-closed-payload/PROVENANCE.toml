@@ -1,0 +1,85 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[closed_subject_planner]
+model_patch_sha256 = "6ef9358bf1324f06a42bcc59bbf115df795c8b602ddd0e60763f50d6576f5f2a"
+checker_lock_sha256 = "b2d31a9a304c5bc74307d38ecf0cdcf26a88ddb7edc0efdf455422a66134118c"
+checker_report = "d465fff7-daff-4ff7-bc1c-676d23071ced"
+checker_report_sha256 = "24ff3b89d3c0bf83776586d1a31f59861a79fb36687fadcc1b9dc02cd5387e47"
+checker_observations = 16
+guest_report = "4c7dfc16-810f-46a0-8e39-9a882880d511"
+guest_report_sha256 = "b638753f67cb793669fcc3c9fa0ecbd599b3011930daf37832075bae34dd464a"
+guest_lock_sha256 = "3d71f1ba77c25b1bc590dc30f9a0f6e450bed394de7f9f0571a06eddfd5892a7"
+guest_program = "result-option-record-guest"
+guest_source_sha256 = "4305bd7c8162db616bd60fa33fc3c18f33e75a035ef7a174c32160a12dd6f1aa"
+guest_events = [1, 2, 37]
+
+[closed_subject_patterns]
+lock_sha256 = "ac877f6fa4f6ff4eadaf136d396bcbde8a534c040740fb99ac406c6ddc031982"
+query_report = "3c774782-782e-4b1b-9d38-96cce38ee4e1"
+query_report_sha256 = "9632ec1a7dd2a9e11fdb389328e6c658860161b4196f3c79d3dc1404d54b6579"
+positive_hits = 6
+negative_rows = 6
+critical_pair_findings = 0
+assumed_joins = 0
+locked_mutation_report = "a634dc1c-385e-496e-8175-b54614f7f04d"
+locked_mutation_report_sha256 = "ea24dca9509d4d2a6aead21c51a0a4254b547e89b619fff09155a11081eee63e"
+mutant = "discard-the-closed-prelude-tuple-layout"
+selected_witness = "complete"
+selected_mutation_report_sha256 = "b3ed2b5cf468b2dd5f187a21ec86d7c5570354e174895c5e005c2227a7bdab95"
+
+[joined_annotation_and_callable_guest]
+report = "6d527080-b29d-41d8-b2a5-bd8462895380"
+report_sha256 = "ac78e7c588ad6ffcaf4c1ae72787ab70f55395ef495476e65e15a26859d1fdbc"
+lock_sha256 = "421d04c93b8096913cd50f039bc5cbdc6f2271fb513357442cf25996ec847d6e"
+programs = ["result-option-record-guest", "prelude-helper-local-guest"]
+helper_source_sha256 = "eb3ed5913ca444c4d46527d2694efe7f2d5e0ef251c050c4cde088ec052281e4"
+events_in_each = [1, 2, 37]
+
+[joined_annotation_and_callable_checker]
+report = "887bc4dc-dcf4-4be3-afc8-ad1050d4974e"
+report_sha256 = "f3c830867b8bfaf07be120373e1ee012b52820f1daf1263e5c9c2433e7746a2e"
+lock_sha256 = "b2d31a9a304c5bc74307d38ecf0cdcf26a88ddb7edc0efdf455422a66134118c"
+observations = 16
+
+[declared_outer_prelude_join]
+checker_report = "9031dd16-f582-44ad-b6be-8363ed776430"
+checker_report_sha256 = "54caad2efacd937f726f63dbaf29527b6e65e25166a7d7ad14cc0baae74995e8"
+checker_lock_sha256 = "137bb9c81c3aca84cbb92c9c602eab612c28af53248614362518b2ea5ec07810"
+observations = 19
+admitted_source = "source-outer-option-shape"
+admitted_source_sha256 = "e5a2b06e509b1c5eb37c61820057333d9b08d5a3f86166302470afe5923aef2b"
+reversed_diagnostic = "E0025"
+reversed_source_sha256 = "e095bafc5a5aa7b42b711c6e8ba4167b8913b09f0fec24480206adf42be4fa94"
+wrong_payload_diagnostic = "E0008"
+wrong_payload_source_sha256 = "70499a44c324f9c6e3e22da76db5f68d6f7830932ffd70c0b4d4b532ea0a1410"
+
+[structural_column_guest_replay]
+report = "9e8f32d1-38fc-4c81-91ae-2979b2a12341"
+report_sha256 = "b8a977d188914a415543aa74e72849d200d021240651f4b51a25c76928b7b312"
+observations = 4
+
+[structural_column_checker_replay]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+report = "e8fb9850-80b0-4a21-8fc0-f9bf4be3bf1e"
+report_sha256 = "e4abbe9d8db8e4a6198493ad62fcd0f8d98e3959b31f30cb6a8f40d42dba7250"
+lock_sha256 = "5c978244bd3026296928af5b1c9bcea1e12f98dcf173cd27f03f60099c49c0c6"
+observations = 21
+declared_named_payload_source_sha256 = "3b3a14aa477e2cb190f28f05eb101aa07b0d3b00061d2d16fae3bd731b3bec71"
+
+[root_and_match_layout_checker_replay]
+definition_sha256 = "d0de3e40a8752360a2b398974665775437c2ad4126e8cb4140d5ccffff798cc3"
+report = "1099cbc7-4812-4838-a708-261487d1a48d"
+report_sha256 = "07d7b247231d03acc7e457a4ee9f3ca7426bb367a1e1cf92d123cf2ab18b821f"
+lock_sha256 = "442aa10966851a98bd4b523b00bf942ae0e511f3da7846183a8d95f50716e34d"
+observations = 24
+
+[root_and_match_layout_guest_replay]
+typechecker_definition_sha256 = "d0de3e40a8752360a2b398974665775437c2ad4126e8cb4140d5ccffff798cc3"
+report = "8f6d7bf4-c42f-45d8-a14f-f3d78a477506"
+report_sha256 = "371d3cee6e30d19795414af6fcd8207a6762abb6c3a94e203b939f5d03eaa2a8"
+lock_sha256 = "9a640f62956302919282a6aed724b3caf66814da7075cb26a9421a4f54e907f7"
+observations = 5
+source_sha256 = "b5e68911e49db9eff0d80414d8db29ef6b9c4534e12175ffa9bbca4dd5e2e682"
+joined_branch_guest_events = [41, 58, 17]

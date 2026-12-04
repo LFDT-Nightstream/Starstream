@@ -1,0 +1,548 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/blockheight.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"reexport\",\"kind\":\"runtime\",\"range\":[87,108]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b0de9d1bfc7469dd8a606d302dc80f252b2b86d229299740d75ef9b35691ce8"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/effect_early_return.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"description\":\"Test\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"raise\",\"range\":[81,94]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f7866b4f21496bf9416c418766d88c08e7dc03069f58f8ba5609a437acf732f1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/effect_outer_handler.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"abi\":\"Trigger\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":1,\"methodOrdinal\":0,\"name\":\"trigger\",\"utxo\":\"TriggerUtxo\",\"utxoOrdinal\":0},\"kind\":\"raise\",\"range\":[223,236]},{\"owner\":\"main\",\"kind\":\"call\",\"range\":[294,312]},{\"owner\":\"main\",\"kind\":\"method-call\",\"range\":[332,349]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[380,391]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/effect_raise.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[83,94]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[114,125]},{\"owner\":\"main\",\"kind\":\"raise\",\"range\":[135,148]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[158,169]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[200,211]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[223,234]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "17a317c58fd6a6a29fbc9629eab38d1fb8f6c9d8f638048087f1f98f691691e1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/effect_raise_params.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"inner\",\"kind\":\"raise\",\"range\":[113,126]},{\"owner\":\"inner\",\"kind\":\"emit\",\"range\":[132,158]},{\"owner\":\"inner\",\"kind\":\"raise\",\"range\":[141,157]},{\"owner\":\"main\",\"kind\":\"call\",\"range\":[200,207]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[238,249]},{\"owner\":{\"description\":\"Unhandled\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"raise\",\"range\":[352,365]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f961ed7fec65d0adb146b29ce1f7d03f1756bec116e5f754124f55efef46a3e2"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/effect_recursion.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[75,86]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[124,135]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"raise\",\"range\":[149,162]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[176,187]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[226,237]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"raise\",\"range\":[251,264]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[278,289]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[330,341]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[353,364]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6ff4d0a05ae08eeb1338e1718367dd2b3f29f682cae3e8aeb5561dd16f2f491"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/enum.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[99,126]},{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[111,125]},{\"owner\":\"get_baz\",\"kind\":\"call\",\"range\":[157,181]},{\"owner\":\"get_baz\",\"kind\":\"call\",\"range\":[169,180]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee97b0fc6f7fac33ac52cb4bd1443547c38e5ef6280d4459ef55708391a7ddff"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/events.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[77,93]},{\"owner\":{\"description\":\"Simple Emit\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[123,141]},{\"owner\":{\"description\":\"Call Main\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"call\",\"range\":[169,175]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e6815f674442b38828f7bbd1c99b6a74ff47cdeaa87bc64359411ea2f1259e5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/match_expression.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[943,968]},{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[953,967]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f00300dcee1afed9aa926434f07ee64e7f26c7967f1f95f59700afb1615b6c11"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/option_result.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"run\",\"kind\":\"call\",\"range\":[673,699]},{\"owner\":\"run\",\"kind\":\"call\",\"range\":[687,698]},{\"owner\":\"run\",\"kind\":\"call\",\"range\":[705,729]},{\"owner\":\"run\",\"kind\":\"call\",\"range\":[719,728]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "977bf8746454efcea2530e345914ffbdfc3374ce85641cc4932b5fe754cfd8e8"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/require_hash_preimage.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"abi\":\"IRequireHashPreimage\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"consume\",\"utxo\":\"RequireHashPreimage\",\"utxoOrdinal\":0},\"kind\":\"call\",\"range\":[523,543]},{\"owner\":\"create_hash\",\"kind\":\"call\",\"range\":[745,762]},{\"owner\":{\"description\":\"Succeeds when matching\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[905,919]},{\"owner\":{\"description\":\"Succeeds when matching\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[925,946]},{\"owner\":{\"description\":\"Fails when not matching\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"call\",\"range\":[999,1013]},{\"owner\":{\"description\":\"Fails when not matching\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"call\",\"range\":[1019,1040]},{\"owner\":{\"description\":\"Alive UTXO\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"call\",\"range\":[1069,1083]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/score.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"new\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0},\"kind\":\"emit\",\"range\":[302,327]},{\"owner\":\"example\",\"kind\":\"call\",\"range\":[714,734]},{\"owner\":\"example\",\"kind\":\"method-call\",\"range\":[740,759]},{\"owner\":{\"description\":\"A Simple Example\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[794,803]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/token_attach.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"abi\":\"Token\",\"kind\":\"token-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"attach\",\"token\":\"MyToken\",\"tokenOrdinal\":0},\"kind\":\"emit\",\"range\":[304,327]},{\"owner\":{\"abi\":\"Token\",\"kind\":\"token-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":1,\"name\":\"detach\",\"token\":\"MyToken\",\"tokenOrdinal\":0},\"kind\":\"emit\",\"range\":[422,445]},{\"owner\":\"attach_any\",\"kind\":\"method-call\",\"range\":[573,585]},{\"owner\":\"move_token\",\"kind\":\"call\",\"range\":[651,669]},{\"owner\":\"move_token\",\"kind\":\"method-call\",\"range\":[675,691]},{\"owner\":\"move_token\",\"kind\":\"method-call\",\"range\":[697,713]},{\"owner\":\"move_token\",\"kind\":\"call\",\"range\":[719,738]},{\"owner\":{\"description\":\"Attach a token to concrete utxos\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[789,829]},{\"owner\":{\"description\":\"Attach a token to concrete utxos\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[800,813]},{\"owner\":{\"description\":\"Attach a token to concrete utxos\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[815,828]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/token_mint_burn.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"token-burn\",\"memberOrdinal\":2,\"name\":\"my_burn\",\"token\":\"MyToken\",\"tokenOrdinal\":0},\"kind\":\"emit\",\"range\":[205,221]},{\"owner\":\"call_token_mint\",\"kind\":\"call\",\"range\":[389,407]},{\"owner\":\"call_token_mint\",\"kind\":\"emit\",\"range\":[413,426]},{\"owner\":\"call_token_mint\",\"kind\":\"method-call\",\"range\":[442,453]},{\"owner\":\"call_token_mint\",\"kind\":\"emit\",\"range\":[459,472]},{\"owner\":\"call_token_mint\",\"kind\":\"emit\",\"range\":[478,492]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a5aca424baddd3559abb597f8dfaef74eb5ddedf67ed699c715a8b5f3fb28bf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/tuple.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"sum_pair\",\"kind\":\"tuple\",\"range\":[342,351]},{\"owner\":\"run_tuples\",\"kind\":\"call\",\"range\":[490,500]},{\"owner\":\"run_tuples\",\"kind\":\"call\",\"range\":[506,528]},{\"owner\":\"run_tuples\",\"kind\":\"tuple\",\"range\":[513,527]},{\"owner\":\"run_tuples\",\"kind\":\"tuple\",\"range\":[514,520]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "01ef0b0d9a74b2943f9cef9bec933b6c7f110df3d82f2c4785a630061f1e9918"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/utxo_fn.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-private-method\",\"memberOrdinal\":0,\"name\":\"private_fn\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"emit\",\"range\":[84,101]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"hello_utxo\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"call\",\"range\":[145,157]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2700e20678c1bdada8a9f85453fde52a018058782024e2807346a1fee16a2941"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/utxo_main_fn.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"hello_utxo\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"emit\",\"range\":[89,106]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d0b7689108608bb0186261db943d50f0bc57a3cf3d6a4eefb53e7df2a4e99be0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "inputs/utxo_public.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"owner\\\":{\\\"kind\\\":\\\"utxo-public-method\\\",\\\"memberOrdinal\\\":4,\\\"name\\\":\\\"add\\\",\\\"utxo\\\":\\\"Counter\\\",\\\"utxoOrdinal\\\":0},\\\"kind\\\":\\\"disclose\\\",\\\"range\\\":[545,564]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods at an empty yield\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":0},\\\"kind\\\":\\\"call\\\",\\\"range\\\":[696,710]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods at an empty yield\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":0},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[716,742]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods at an empty yield\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":0},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[727,741]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"call\\\",\\\"range\\\":[815,829]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[835,852]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[858,884]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[869,883]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"call\\\",\\\"range\\\":[970,984]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[990,1016]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[1001,1015]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[1022,1039]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[1045,1071]},{\\\"owner\\\":","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-compound-envelopes"
+program = "control/adjacent-and-padded-envelopes"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"adjacent\",\"kind\":\"call\",\"range\":[26,43]},{\"owner\":\"adjacent\",\"kind\":\"tuple\",\"range\":[34,42]},{\"owner\":\"adjacent\",\"kind\":\"grouping\",\"range\":[35,38]},{\"owner\":\"method\",\"kind\":\"method-call\",\"range\":[119,129]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b359f7ea54bf67244e31a42646fbca97a0cb30166519316704aafee77c306519"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/blockheight.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"reexport\",\"kind\":\"runtime\",\"range\":[87,108]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4b0de9d1bfc7469dd8a606d302dc80f252b2b86d229299740d75ef9b35691ce8"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/effect_early_return.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"description\":\"Test\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"raise\",\"range\":[81,94]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f7866b4f21496bf9416c418766d88c08e7dc03069f58f8ba5609a437acf732f1"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/effect_outer_handler.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"abi\":\"Trigger\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":1,\"methodOrdinal\":0,\"name\":\"trigger\",\"utxo\":\"TriggerUtxo\",\"utxoOrdinal\":0},\"kind\":\"raise\",\"range\":[223,236]},{\"owner\":\"main\",\"kind\":\"call\",\"range\":[294,312]},{\"owner\":\"main\",\"kind\":\"method-call\",\"range\":[332,349]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[380,391]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/effect_raise.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[83,94]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[114,125]},{\"owner\":\"main\",\"kind\":\"raise\",\"range\":[135,148]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[158,169]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[200,211]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[223,234]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "17a317c58fd6a6a29fbc9629eab38d1fb8f6c9d8f638048087f1f98f691691e1"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/effect_raise_params.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"inner\",\"kind\":\"raise\",\"range\":[113,126]},{\"owner\":\"inner\",\"kind\":\"emit\",\"range\":[132,158]},{\"owner\":\"inner\",\"kind\":\"raise\",\"range\":[141,157]},{\"owner\":\"main\",\"kind\":\"call\",\"range\":[200,207]},{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[238,249]},{\"owner\":{\"description\":\"Unhandled\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"raise\",\"range\":[352,365]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f961ed7fec65d0adb146b29ce1f7d03f1756bec116e5f754124f55efef46a3e2"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/effect_recursion.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[75,86]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[124,135]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"raise\",\"range\":[149,162]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[176,187]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[226,237]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"raise\",\"range\":[251,264]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[278,289]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[330,341]},{\"owner\":{\"description\":null,\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[353,364]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6ff4d0a05ae08eeb1338e1718367dd2b3f29f682cae3e8aeb5561dd16f2f491"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/enum.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[99,126]},{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[111,125]},{\"owner\":\"get_baz\",\"kind\":\"call\",\"range\":[157,181]},{\"owner\":\"get_baz\",\"kind\":\"call\",\"range\":[169,180]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee97b0fc6f7fac33ac52cb4bd1443547c38e5ef6280d4459ef55708391a7ddff"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/events.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"kind\":\"emit\",\"range\":[77,93]},{\"owner\":{\"description\":\"Simple Emit\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"emit\",\"range\":[123,141]},{\"owner\":{\"description\":\"Call Main\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"call\",\"range\":[169,175]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e6815f674442b38828f7bbd1c99b6a74ff47cdeaa87bc64359411ea2f1259e5"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/match_expression.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[943,968]},{\"owner\":\"get_bar\",\"kind\":\"call\",\"range\":[953,967]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f00300dcee1afed9aa926434f07ee64e7f26c7967f1f95f59700afb1615b6c11"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/option_result.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"run\",\"kind\":\"call\",\"range\":[673,699]},{\"owner\":\"run\",\"kind\":\"call\",\"range\":[687,698]},{\"owner\":\"run\",\"kind\":\"call\",\"range\":[705,729]},{\"owner\":\"run\",\"kind\":\"call\",\"range\":[719,728]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "977bf8746454efcea2530e345914ffbdfc3374ce85641cc4932b5fe754cfd8e8"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/require_hash_preimage.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"abi\":\"IRequireHashPreimage\",\"kind\":\"utxo-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"consume\",\"utxo\":\"RequireHashPreimage\",\"utxoOrdinal\":0},\"kind\":\"call\",\"range\":[523,543]},{\"owner\":\"create_hash\",\"kind\":\"call\",\"range\":[745,762]},{\"owner\":{\"description\":\"Succeeds when matching\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[905,919]},{\"owner\":{\"description\":\"Succeeds when matching\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[925,946]},{\"owner\":{\"description\":\"Fails when not matching\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"call\",\"range\":[999,1013]},{\"owner\":{\"description\":\"Fails when not matching\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"call\",\"range\":[1019,1040]},{\"owner\":{\"description\":\"Alive UTXO\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"call\",\"range\":[1069,1083]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/score.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"new\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0},\"kind\":\"emit\",\"range\":[302,327]},{\"owner\":\"example\",\"kind\":\"call\",\"range\":[714,734]},{\"owner\":\"example\",\"kind\":\"method-call\",\"range\":[740,759]},{\"owner\":{\"description\":\"A Simple Example\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[794,803]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/token_attach.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"abi\":\"Token\",\"kind\":\"token-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":0,\"name\":\"attach\",\"token\":\"MyToken\",\"tokenOrdinal\":0},\"kind\":\"emit\",\"range\":[304,327]},{\"owner\":{\"abi\":\"Token\",\"kind\":\"token-abi-method\",\"memberOrdinal\":2,\"methodOrdinal\":1,\"name\":\"detach\",\"token\":\"MyToken\",\"tokenOrdinal\":0},\"kind\":\"emit\",\"range\":[422,445]},{\"owner\":\"attach_any\",\"kind\":\"method-call\",\"range\":[573,585]},{\"owner\":\"move_token\",\"kind\":\"call\",\"range\":[651,669]},{\"owner\":\"move_token\",\"kind\":\"method-call\",\"range\":[675,691]},{\"owner\":\"move_token\",\"kind\":\"method-call\",\"range\":[697,713]},{\"owner\":\"move_token\",\"kind\":\"call\",\"range\":[719,738]},{\"owner\":{\"description\":\"Attach a token to concrete utxos\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[789,829]},{\"owner\":{\"description\":\"Attach a token to concrete utxos\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[800,813]},{\"owner\":{\"description\":\"Attach a token to concrete utxos\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"call\",\"range\":[815,828]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/token_mint_burn.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"token-burn\",\"memberOrdinal\":2,\"name\":\"my_burn\",\"token\":\"MyToken\",\"tokenOrdinal\":0},\"kind\":\"emit\",\"range\":[205,221]},{\"owner\":\"call_token_mint\",\"kind\":\"call\",\"range\":[389,407]},{\"owner\":\"call_token_mint\",\"kind\":\"emit\",\"range\":[413,426]},{\"owner\":\"call_token_mint\",\"kind\":\"method-call\",\"range\":[442,453]},{\"owner\":\"call_token_mint\",\"kind\":\"emit\",\"range\":[459,472]},{\"owner\":\"call_token_mint\",\"kind\":\"emit\",\"range\":[478,492]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a5aca424baddd3559abb597f8dfaef74eb5ddedf67ed699c715a8b5f3fb28bf"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/tuple.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"sum_pair\",\"kind\":\"tuple\",\"range\":[342,351]},{\"owner\":\"run_tuples\",\"kind\":\"call\",\"range\":[490,500]},{\"owner\":\"run_tuples\",\"kind\":\"call\",\"range\":[506,528]},{\"owner\":\"run_tuples\",\"kind\":\"tuple\",\"range\":[513,527]},{\"owner\":\"run_tuples\",\"kind\":\"tuple\",\"range\":[514,520]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "01ef0b0d9a74b2943f9cef9bec933b6c7f110df3d82f2c4785a630061f1e9918"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/utxo_fn.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-private-method\",\"memberOrdinal\":0,\"name\":\"private_fn\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"emit\",\"range\":[84,101]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"hello_utxo\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"call\",\"range\":[145,157]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2700e20678c1bdada8a9f85453fde52a018058782024e2807346a1fee16a2941"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/utxo_main_fn.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"hello_utxo\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"emit\",\"range\":[89,106]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d0b7689108608bb0186261db943d50f0bc57a3cf3d6a4eefb53e7df2a4e99be0"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "inputs/utxo_public.star"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"owner\\\":{\\\"kind\\\":\\\"utxo-public-method\\\",\\\"memberOrdinal\\\":4,\\\"name\\\":\\\"add\\\",\\\"utxo\\\":\\\"Counter\\\",\\\"utxoOrdinal\\\":0},\\\"kind\\\":\\\"disclose\\\",\\\"range\\\":[545,564]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods at an empty yield\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":0},\\\"kind\\\":\\\"call\\\",\\\"range\\\":[696,710]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods at an empty yield\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":0},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[716,742]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods at an empty yield\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":0},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[727,741]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"call\\\",\\\"range\\\":[815,829]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[835,852]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[858,884]},{\\\"owner\\\":{\\\"description\\\":\\\"Public methods alongside an explicit ABI\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":1},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[869,883]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"call\\\",\\\"range\\\":[970,984]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[990,1016]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[1001,1015]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"method-call\\\",\\\"range\\\":[1022,1039]},{\\\"owner\\\":{\\\"description\\\":\\\"Storage updates and public resume across three yields\\\",\\\"kind\\\":\\\"test\\\",\\\"ordinal\\\":2},\\\"kind\\\":\\\"emit\\\",\\\"range\\\":[1045,1071]},{\\\"owner\\\":","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "krs-compound-envelopes"
+program = "control/adjacent-and-padded-envelopes"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"adjacent\",\"kind\":\"call\",\"range\":[26,43]},{\"owner\":\"adjacent\",\"kind\":\"tuple\",\"range\":[34,42]},{\"owner\":\"adjacent\",\"kind\":\"grouping\",\"range\":[35,38]},{\"owner\":\"method\",\"kind\":\"method-call\",\"range\":[119,129]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b359f7ea54bf67244e31a42646fbca97a0cb30166519316704aafee77c306519"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/blockheight.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/effect_early_return.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/effect_raise.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/effect_raise_params.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/effect_recursion.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/enum.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/events.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/match_expression.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/option_result.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/token_mint_burn.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/tuple.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/utxo_fn.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/utxo_main_fn.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+[[compare.check]]
+check = "target-compound-expression-envelope-agreement"
+program = "control/adjacent-and-padded-envelopes"
+verdict = "holds"
+classes = [["native-frozen-main-compound-envelopes", "krs-compound-envelopes"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-main-compound-envelopes"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+compared = 19
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-compound-envelopes"
+view = "adjacent-parenthesized-expression-envelopes"
+required = false
+compared = 19
+agreeing = 0

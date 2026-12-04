@@ -1,0 +1,19 @@
+[[pattern]]
+id = "two-aliases-share-one-narrowed-argument"
+programs = ["generated/aliased-transition.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("aliased-transition.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # typedLetValue("before", 0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A")), false,
+            # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A")),
+            # typedLetValue("after", 1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A")), false,
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A")),
+              # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget("advance"), .List, unitType, _:SourceOrigin),
+                # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget("peek"), .List, i64, _:SourceOrigin), _:TypedBody)))), _:TypedBody))) _:List), .Map)),
+    ListItem("aliased-transition.star"))
+</typedModuleGraph>
+'''

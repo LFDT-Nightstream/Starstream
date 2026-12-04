@@ -1,0 +1,184 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-complete-effect-body"
+program = "inputs/effect_early_return.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"effect\",\"parameters\":[],\"result\":\"unit\"},{\"kind\":\"abi\",\"methods\":[],\"name\":\"Foo\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"handlers\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"captures\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"parameters\":[],\"result\":\"unit\"}],\"kind\":\"try-with\",\"subject\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"return\",\"value\":{\"kind\":\"unit\",\"type\":\"unit\"}}],\"unreachable\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"raise\",\"type\":\"unit\"}}]}}}]},\"description\":\"Test\",\"kind\":\"test\",\"ordinal\":0}],\"imports\":[],\"module\":\"effect_early_return.star\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "155daa739fa353b182d1d9051a11a962798c6a86de1cac8f1be6c7962e5ac6c7"
+
+[[compare.verdict]]
+implementation = "native-complete-effect-body"
+program = "inputs/effect_outer_handler.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[],\\\"name\\\":\\\"Effects\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[{\\\"name\\\":\\\"trigger\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"name\\\":\\\"Trigger\\\"},{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[\\\"Trigger\\\"],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[],\\\"implementations\\\":[{\\\"abi\\\":\\\"Trigger\\\",\\\"methodOrder\\\":[\\\"trigger\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"name\\\":\\\"trigger\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}]}],\\\"kind\\\":\\\"utxo\\\",\\\"name\\\":\\\"TriggerUtxo\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"trigger\\\",\\\"type\\\":{\\\"utxo\\\":\\\"TriggerUtxo\\\"},\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"construct\\\",\\\"target\\\":{\\\"name\\\":\\\"new\\\",\\\"owner\\\":\\\"TriggerUtxo\\\"},\\\"type\\\":{\\\"utxo\\\":\\\"TriggerUtxo\\\"}}},{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"1\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"abi-method\\\",\\\"receiver\\\":{\\\"kind\\\":\\\"local\\\",\\\"name\\\":\\\"trigger\\\",\\\"type\\\":{\\\"utxo\\\":\\\"TriggerUtxo\\\"}},\\\"target\\\":{\\\"abi\\\":\\\"Trigger\\\",\\\"name\\\":\\\"trigger\\\",\\\"owner\\\":\\\"TriggerUtxo\\\"},\\\"type\\\":\\\"unit\\\"}}]}}]},\\\"kind\\\":\\\"script\\","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1a849f238ac0d36fbc51f85580f68570958a17e945a19a9bec397ca991585fd5"
+
+[[compare.verdict]]
+implementation = "native-complete-effect-body"
+program = "inputs/effect_raise.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"effect\",\"parameters\":[],\"result\":\"unit\"},{\"kind\":\"abi\",\"methods\":[],\"name\":\"Foo\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"1\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}},{\"handlers\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"3\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}}]},\"captures\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"parameters\":[],\"result\":\"unit\"}],\"kind\":\"try-with\",\"subject\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"2\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}},{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"raise\",\"type\":\"unit\"}},{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"4\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}}]}},{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"5\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}}]},\"kind\":\"script\",\"name\":\"main\",\"parameters\":[],\"result\":\"unit\"},{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"main\",\"type\":\"unit\"},\"statements\":[]},\"description\":\"Test\",\"kind\":\"test\",\"ordinal\":0}],\"imports\":[],\"module\":\"effect_raise.star\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "416898f5c9e89f0046176d1f869e671d45d7d15d5dd59202996ee48cd3905238"
+
+[[compare.verdict]]
+implementation = "native-complete-effect-body"
+program = "inputs/effect_raise_params.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"basic\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"complex\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"in\\\",\\\"type\\\":\\\"u32\\\"}],\\\"result\\\":\\\"u32\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[],\\\"name\\\":\\\"Foo\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"basic\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"5\\\"}],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"complex\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"u32\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Foo\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"name\\\":\\\"inner\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"1\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Foo\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"basic\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"in\\\",\\\"type\\\":\\\"u32\\\"},\\\"operandType\\\":\\\"u32\\\",\\\"operator\\\":\\\"*\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"13\\\"},\\\"type\\\":\\\"u32\\\"},\\\"statements\\\":[]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"complex\\\"},\\\"parameters\\\":[{\\\"name\\\":\\\"in\\\",\\\"type\\\":\\\"u32\\\"}],\\\"result\\\":\\\"u32\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"call\\\",\\\"name\\\":\\\"inner\\\",\\\"type\\\":\\\"unit\\\"}}]}}]},\\\"kind\\\":\\\"script\\\",\\\"name\\\":\\\"main\\\",\\\"parame","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7ce926e0db6e27c488dbb7fed2a732647146663012a8272612ead3c8a0b255f4"
+
+[[compare.verdict]]
+implementation = "native-complete-effect-body"
+program = "inputs/effect_recursion.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[],\\\"name\\\":\\\"Effects\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"1\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"4\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"3\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"5\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"2\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "67f2a39e4a560d221efccf19c51822eb2bd4960f0e18446d000734207184791e"
+
+[[compare.verdict]]
+implementation = "krs-complete-effect-body"
+program = "inputs/effect_early_return.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"effect\",\"parameters\":[],\"result\":\"unit\"},{\"kind\":\"abi\",\"methods\":[],\"name\":\"Foo\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"handlers\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"captures\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"parameters\":[],\"result\":\"unit\"}],\"kind\":\"try-with\",\"subject\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"return\",\"value\":{\"kind\":\"unit\",\"type\":\"unit\"}}],\"unreachable\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"raise\",\"type\":\"unit\"}}]}}}]},\"description\":\"Test\",\"kind\":\"test\",\"ordinal\":0}],\"imports\":[],\"module\":\"effect_early_return.star\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "155daa739fa353b182d1d9051a11a962798c6a86de1cac8f1be6c7962e5ac6c7"
+
+[[compare.verdict]]
+implementation = "krs-complete-effect-body"
+program = "inputs/effect_outer_handler.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[],\\\"name\\\":\\\"Effects\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[{\\\"name\\\":\\\"trigger\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"name\\\":\\\"Trigger\\\"},{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[\\\"Trigger\\\"],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[],\\\"implementations\\\":[{\\\"abi\\\":\\\"Trigger\\\",\\\"methodOrder\\\":[\\\"trigger\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"name\\\":\\\"trigger\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}]}],\\\"kind\\\":\\\"utxo\\\",\\\"name\\\":\\\"TriggerUtxo\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"trigger\\\",\\\"type\\\":{\\\"utxo\\\":\\\"TriggerUtxo\\\"},\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"construct\\\",\\\"target\\\":{\\\"name\\\":\\\"new\\\",\\\"owner\\\":\\\"TriggerUtxo\\\"},\\\"type\\\":{\\\"utxo\\\":\\\"TriggerUtxo\\\"}}},{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"1\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"abi-method\\\",\\\"receiver\\\":{\\\"kind\\\":\\\"local\\\",\\\"name\\\":\\\"trigger\\\",\\\"type\\\":{\\\"utxo\\\":\\\"TriggerUtxo\\\"}},\\\"target\\\":{\\\"abi\\\":\\\"Trigger\\\",\\\"name\\\":\\\"trigger\\\",\\\"owner\\\":\\\"TriggerUtxo\\\"},\\\"type\\\":\\\"unit\\\"}}]}}]},\\\"kind\\\":\\\"script\\","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1a849f238ac0d36fbc51f85580f68570958a17e945a19a9bec397ca991585fd5"
+
+[[compare.verdict]]
+implementation = "krs-complete-effect-body"
+program = "inputs/effect_raise.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"effect\",\"parameters\":[],\"result\":\"unit\"},{\"kind\":\"abi\",\"methods\":[],\"name\":\"Foo\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"1\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}},{\"handlers\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"3\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}}]},\"captures\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"parameters\":[],\"result\":\"unit\"}],\"kind\":\"try-with\",\"subject\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"2\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}},{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"effect\":{\"abi\":\"foo\",\"name\":\"hello\"},\"kind\":\"raise\",\"type\":\"unit\"}},{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"4\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}}]}},{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"5\"}],\"event\":{\"abi\":\"Foo\",\"name\":\"Log\"},\"kind\":\"emit\",\"type\":\"unit\"}}]},\"kind\":\"script\",\"name\":\"main\",\"parameters\":[],\"result\":\"unit\"},{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"main\",\"type\":\"unit\"},\"statements\":[]},\"description\":\"Test\",\"kind\":\"test\",\"ordinal\":0}],\"imports\":[],\"module\":\"effect_raise.star\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "416898f5c9e89f0046176d1f869e671d45d7d15d5dd59202996ee48cd3905238"
+
+[[compare.verdict]]
+implementation = "krs-complete-effect-body"
+program = "inputs/effect_raise_params.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"basic\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"complex\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"in\\\",\\\"type\\\":\\\"u32\\\"}],\\\"result\\\":\\\"u32\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[],\\\"name\\\":\\\"Foo\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"basic\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"5\\\"}],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"complex\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"u32\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Foo\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"name\\\":\\\"inner\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"1\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Foo\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"basic\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"in\\\",\\\"type\\\":\\\"u32\\\"},\\\"operandType\\\":\\\"u32\\\",\\\"operator\\\":\\\"*\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"13\\\"},\\\"type\\\":\\\"u32\\\"},\\\"statements\\\":[]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"foo\\\",\\\"name\\\":\\\"complex\\\"},\\\"parameters\\\":[{\\\"name\\\":\\\"in\\\",\\\"type\\\":\\\"u32\\\"}],\\\"result\\\":\\\"u32\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"call\\\",\\\"name\\\":\\\"inner\\\",\\\"type\\\":\\\"unit\\\"}}]}}]},\\\"kind\\\":\\\"script\\\",\\\"name\\\":\\\"main\\\",\\\"parame","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7ce926e0db6e27c488dbb7fed2a732647146663012a8272612ead3c8a0b255f4"
+
+[[compare.verdict]]
+implementation = "krs-complete-effect-body"
+program = "inputs/effect_recursion.star"
+view = "complete-effect-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"effect\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"kind\\\":\\\"abi\\\",\\\"methods\\\":[],\\\"name\\\":\\\"Effects\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"1\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"4\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"handlers\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"3\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"kind\\\":\\\"raise\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"5\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"captures\\\":[],\\\"effect\\\":{\\\"abi\\\":\\\"effects\\\",\\\"name\\\":\\\"hello\\\"},\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}],\\\"kind\\\":\\\"try-with\\\",\\\"subject\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u32\\\",\\\"value\\\":\\\"2\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Effects\\\",\\\"name\\\":\\\"Log\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "67f2a39e4a560d221efccf19c51822eb2bd4960f0e18446d000734207184791e"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-complete-effect-bodies-agree"
+program = "inputs/effect_early_return.star"
+verdict = "holds"
+classes = [["native-complete-effect-body", "krs-complete-effect-body"]]
+
+[[compare.check]]
+check = "original-complete-effect-bodies-agree"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["native-complete-effect-body", "krs-complete-effect-body"]]
+
+[[compare.check]]
+check = "original-complete-effect-bodies-agree"
+program = "inputs/effect_raise.star"
+verdict = "holds"
+classes = [["native-complete-effect-body", "krs-complete-effect-body"]]
+
+[[compare.check]]
+check = "original-complete-effect-bodies-agree"
+program = "inputs/effect_raise_params.star"
+verdict = "holds"
+classes = [["native-complete-effect-body", "krs-complete-effect-body"]]
+
+[[compare.check]]
+check = "original-complete-effect-bodies-agree"
+program = "inputs/effect_recursion.star"
+verdict = "holds"
+classes = [["native-complete-effect-body", "krs-complete-effect-body"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-complete-effect-body"
+view = "complete-effect-bodies"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-complete-effect-body"
+view = "complete-effect-bodies"
+required = false
+compared = 5
+agreeing = 0

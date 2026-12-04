@@ -1,0 +1,118 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "original-utxo-with-public-methods"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/original-utxo-with-public-methods.star" }, entry_path = "original-utxo-with-public-methods.star" }
+
+[[program]]
+id = "empty-constructor"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-constructor.star" }, entry_path = "empty-constructor.star" }
+
+[[program]]
+id = "empty-private-parameters"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-private-parameters.star" }, entry_path = "empty-private-parameters.star" }
+
+[[program]]
+id = "empty-public-parameters"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-public-parameters.star" }, entry_path = "empty-public-parameters.star" }
+
+[[program]]
+id = "explicit-unit-empty"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/explicit-unit-empty.star" }, entry_path = "explicit-unit-empty.star" }
+
+[[program]]
+id = "explicit-aggregate-public-parameters"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/explicit-aggregate-public-parameters.star" }, entry_path = "explicit-aggregate-public-parameters.star" }
+
+[[program]]
+id = "explicit-unknown-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/explicit-unknown-result.star" }, entry_path = "explicit-unknown-result.star" }
+
+[[program]]
+id = "explicit-result-unknown-parameter"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/explicit-result-unknown-parameter.star" }, entry_path = "explicit-result-unknown-parameter.star" }
+
+[[program]]
+id = "explicit-result-precedes-body"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/explicit-result-precedes-body.star" }, entry_path = "explicit-result-precedes-body.star" }
+
+[[program]]
+id = "header-precedes-earlier-body"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/header-precedes-earlier-body.star" }, entry_path = "header-precedes-earlier-body.star" }
+
+[[program]]
+id = "constructor-cannot-see-later-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-cannot-see-later-type.star" }, entry_path = "constructor-cannot-see-later-type.star" }
+
+[[program]]
+id = "constructor-sees-own-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/constructor-sees-own-type.star" }, entry_path = "constructor-sees-own-type.star" }
+
+[[program]]
+id = "duplicate-constructor-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-constructor-name.star" }, entry_path = "duplicate-constructor-name.star" }
+
+[[program]]
+id = "duplicate-name-with-invalid-header"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-name-with-invalid-header.star" }, entry_path = "duplicate-name-with-invalid-header.star" }
+
+[[program]]
+id = "public-name-collides-with-constructor"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/public-name-collides-with-constructor.star" }, entry_path = "public-name-collides-with-constructor.star" }
+
+[[program]]
+id = "registered-constructor-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/registered-constructor-result.star" }, entry_path = "registered-constructor-result.star" }
+
+[[program]]
+id = "duplicate-formal-written-unit"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-formal-written-unit.star" }, entry_path = "duplicate-formal-written-unit.star" }
+
+[[program]]
+id = "duplicate-formal-unknown-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-formal-unknown-result.star" }, entry_path = "duplicate-formal-unknown-result.star" }
+
+[[projection]]
+name = "constructor-check-outcome"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-utxo-constructor-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "constructor-check-outcome", required = false }]
+
+[[implementation]]
+name = "native-utxo-constructor-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "constructor-check-outcome", required = false }]
+
+[[check]]
+name = "constructor-check-peers"
+projection = "constructor-check-outcome"
+subjects = ["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]

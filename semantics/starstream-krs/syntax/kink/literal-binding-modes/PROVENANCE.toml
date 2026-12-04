@@ -1,0 +1,33 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+compiler_source_tree = "25384505035a75162b0e86473ae08ffd1af81eed"
+types_source_tree = "33d12517b608991771e6cd8ac94d996dd6e28252"
+native_cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+native_observer_sha256 = "c998314120bda88db569cdfa0400252341018f2cc855fce36d961a5e62d565b5"
+native_ast_projection_sha256 = "92578105cc042a8a02d042d72480280e2fd42ecb129143fb4dd8e259d901485e"
+syntax_terms_sha256 = "ce8ffca16de9a4513882b3e66b9505f729f1c6e083aea5f6b25adf4fdcf0800e"
+checker_input_flow_sha256 = "ec3c9e58ea1e7d6f936f060fd094db1b021bfa7f0a2b1ab5cb00b545e19c7bed"
+
+[comparison]
+authored_programs = 81
+reused_checker_sources = 61
+acceptance_agreements = 81
+normalized_ast_agreements = 76
+observer_failures = 0
+flow_sha256 = "13c02b95b92e8568f573f3f52c8d63ae20cec544cf44e0643396ea8811adb9bd"
+lock_status = "unchanged"
+lock_sha256 = "5d45625f859edbeb395595928ca7fd56933bc5dd0cf40b79d1e22c1e6ff50649"
+report_sha256 = "6abb680986821b68b9d5f612f839393fb38eb687ede76280b0e4a0e1277213c5"
+joined_locked_report_sha256 = "d86196fc86483a8edd98324b5a304748bf86154e62dda8b19db22c9facad8843"
+
+[ast_shapes]
+let_literal = 26
+let_literal_last = 5
+let_else_modified_literal = 27
+let_else_modified_literal_last = 2
+let_else = 3
+let_else_last = 1
+let_else_typed = 3
+let_else_typed_last = 1
+annotated_binding_literal = 28

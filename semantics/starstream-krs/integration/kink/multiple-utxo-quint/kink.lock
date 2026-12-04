@@ -1,0 +1,106 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-multiple-utxo-quint"
+program = "proving/multiple-utxo-execution-only"
+view = "multiple-utxo-replay"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"mode\":\"execution-only\",\"phases\":[\"Loading\",\"Running\",\"Running\"],\"process_count\":4,\"allocation\":[{\"slot\":0,\"initial\":10,\"lifecycle\":\"Live\",\"abi\":[\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\",\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\"]},{\"slot\":1,\"initial\":20,\"lifecycle\":\"Consumed\",\"abi\":[]},{\"slot\":2,\"initial\":30,\"lifecycle\":\"Live\",\"abi\":[\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\",\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\"]}],\"calls\":[{\"slot\":2,\"selector\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\"retires\":false},{\"slot\":0,\"selector\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\"retires\":false},{\"slot\":1,\"selector\":[3812863810,1253731937,1433745939,1821288512,4267509857,2665793126,4192909418,3670077658],\"retires\":true}],\"consumed\":[1],\"events\":[\"begin_execution\",\"enter_call\",\"new_utxo\",\"enter_constructor\",\"register_method\",\"register_method\",\"return\",\"receive_new_resource_handle\",\"new_utxo\",\"enter_constructor\",\"register_method\",\"register_method\",\"return\",\"receive_new_resource_handle\",\"new_utxo\",\"enter_constructor\",\"register_method\",\"register_method\",\"return\",\"receive_new_resource_handle\",\"call_method\",\"enter_call\",\"return\",\"receive_call_result\",\"call_method\",\"enter_call\",\"return\",\"receive_call_result\",\"call_method\",\"enter_call\",\"yield_begin\",\"return\",\"receive_call_result\",\"return\"],\"terminal_coordinator\":0,\"allocated\":3,\"finalized\":{\"cursor\":0,\"outputs\":0}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "20ab5bb8005d81147030c46edd0756fa928a640ddae83debeff5a932fc9c28a2"
+
+[[compare.verdict]]
+implementation = "native-multiple-utxo-quint"
+program = "proving/multiple-utxo-full-transaction"
+view = "multiple-utxo-replay"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"mode\\\":\\\"transaction\\\",\\\"phases\\\":[\\\"Loading\\\",\\\"Running\\\",\\\"Finished\\\"],\\\"process_count\\\":4,\\\"allocation\\\":[{\\\"slot\\\":0,\\\"initial\\\":10,\\\"lifecycle\\\":\\\"Live\\\",\\\"abi\\\":[\\\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\\\",\\\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\\\"]},{\\\"slot\\\":1,\\\"initial\\\":20,\\\"lifecycle\\\":\\\"Consumed\\\",\\\"abi\\\":[]},{\\\"slot\\\":2,\\\"initial\\\":30,\\\"lifecycle\\\":\\\"Live\\\",\\\"abi\\\":[\\\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\\\",\\\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\\\"]}],\\\"calls\\\":[{\\\"slot\\\":2,\\\"selector\\\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\\\"retires\\\":false},{\\\"slot\\\":0,\\\"selector\\\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\\\"retires\\\":false},{\\\"slot\\\":1,\\\"selector\\\":[3812863810,1253731937,1433745939,1821288512,4267509857,2665793126,4192909418,3670077658],\\\"retires\\\":true}],\\\"consumed\\\":[1],\\\"events\\\":[\\\"begin_execution\\\",\\\"enter_call\\\",\\\"new_utxo\\\",\\\"enter_constructor\\\",\\\"register_method\\\",\\\"register_method\\\",\\\"return\\\",\\\"receive_new_resource_handle\\\",\\\"new_utxo\\\",\\\"enter_constructor\\\",\\\"register_method\\\",\\\"register_method\\\",\\\"return\\\",\\\"receive_new_resource_handle\\\",\\\"new_utxo\\\",\\\"enter_constructor\\\",\\\"register_method\\\",\\\"register_method\\\",\\\"return\\\",\\\"receive_new_resource_handle\\\",\\\"call_method\\\",\\\"enter_call\\\",\\\"return\\\",\\\"receive_call_result\\\",\\\"call_method\\\",\\\"enter_call\\\",\\\"return\\\",\\\"receive_call_result\\\",\\\"call_method\\\",\\\"enter_call\\\",\\\"yield_begin\\\",\\\"return\\\",\\\"receive_call_result\\\",\\\"return\\\"],\\\"terminal_coordinator\\\":0,\\\"allocated\\\":3,\\\"finalized\\\":{\\\"cursor\\\":3,\\\"outputs\\\":2},\\\"finalization\\\":[{\\\"operation\\\":\\\"get_storage\\\",\\\"slot\\\":0,\\\"storage\\\":{\\\"count\\\":11}},{\\\"operation\\\":\\\"read_abi\\\",\\\"slot\\\":0,\\\"method\\\":\\\"35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779\\\"},{\\\"operation\\\":\\\"read_abi\\\",\\\"slot\\\":0,\\\"method\\\":\\\"38","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "923f364a2f90bc4acb631c7874fa76d7a1bfd74a8dd8851ea011a9f6400aa89a"
+
+[[compare.verdict]]
+implementation = "krs-multiple-utxo-quint"
+program = "proving/multiple-utxo-execution-only"
+view = "multiple-utxo-replay"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"mode\":\"execution-only\",\"phases\":[\"Loading\",\"Running\",\"Running\"],\"process_count\":4,\"allocation\":[{\"slot\":0,\"initial\":10,\"lifecycle\":\"Live\",\"abi\":[\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\",\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\"]},{\"slot\":1,\"initial\":20,\"lifecycle\":\"Consumed\",\"abi\":[]},{\"slot\":2,\"initial\":30,\"lifecycle\":\"Live\",\"abi\":[\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\",\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\"]}],\"calls\":[{\"slot\":2,\"selector\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\"retires\":false},{\"slot\":0,\"selector\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\"retires\":false},{\"slot\":1,\"selector\":[3812863810,1253731937,1433745939,1821288512,4267509857,2665793126,4192909418,3670077658],\"retires\":true}],\"consumed\":[1],\"events\":[\"begin_execution\",\"enter_call\",\"new_utxo\",\"enter_constructor\",\"register_method\",\"register_method\",\"return\",\"receive_new_resource_handle\",\"new_utxo\",\"enter_constructor\",\"register_method\",\"register_method\",\"return\",\"receive_new_resource_handle\",\"new_utxo\",\"enter_constructor\",\"register_method\",\"register_method\",\"return\",\"receive_new_resource_handle\",\"call_method\",\"enter_call\",\"return\",\"receive_call_result\",\"call_method\",\"enter_call\",\"return\",\"receive_call_result\",\"call_method\",\"enter_call\",\"yield_begin\",\"return\",\"receive_call_result\",\"return\"],\"terminal_coordinator\":0,\"allocated\":3,\"finalized\":{\"cursor\":0,\"outputs\":0}}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "20ab5bb8005d81147030c46edd0756fa928a640ddae83debeff5a932fc9c28a2"
+
+[[compare.verdict]]
+implementation = "krs-multiple-utxo-quint"
+program = "proving/multiple-utxo-full-transaction"
+view = "multiple-utxo-replay"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"mode\\\":\\\"transaction\\\",\\\"phases\\\":[\\\"Loading\\\",\\\"Running\\\",\\\"Finished\\\"],\\\"process_count\\\":4,\\\"allocation\\\":[{\\\"slot\\\":0,\\\"initial\\\":10,\\\"lifecycle\\\":\\\"Live\\\",\\\"abi\\\":[\\\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\\\",\\\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\\\"]},{\\\"slot\\\":1,\\\"initial\\\":20,\\\"lifecycle\\\":\\\"Consumed\\\",\\\"abi\\\":[]},{\\\"slot\\\":2,\\\"initial\\\":30,\\\"lifecycle\\\":\\\"Live\\\",\\\"abi\\\":[\\\"b096e553022379f6a53d0820cab1422481a948fe5dbfd7efc98be5ebe86ffb4a\\\",\\\"4aba6e61e343af426c8ea84055753a139ee4c666fe5d0861dac0f0daf9eab86a\\\"]}],\\\"calls\\\":[{\\\"slot\\\":2,\\\"selector\\\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\\\"retires\\\":false},{\\\"slot\\\":0,\\\"selector\\\":[35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779],\\\"retires\\\":false},{\\\"slot\\\":1,\\\"selector\\\":[3812863810,1253731937,1433745939,1821288512,4267509857,2665793126,4192909418,3670077658],\\\"retires\\\":true}],\\\"consumed\\\":[1],\\\"events\\\":[\\\"begin_execution\\\",\\\"enter_call\\\",\\\"new_utxo\\\",\\\"enter_constructor\\\",\\\"register_method\\\",\\\"register_method\\\",\\\"return\\\",\\\"receive_new_resource_handle\\\",\\\"new_utxo\\\",\\\"enter_constructor\\\",\\\"register_method\\\",\\\"register_method\\\",\\\"return\\\",\\\"receive_new_resource_handle\\\",\\\"new_utxo\\\",\\\"enter_constructor\\\",\\\"register_method\\\",\\\"register_method\\\",\\\"return\\\",\\\"receive_new_resource_handle\\\",\\\"call_method\\\",\\\"enter_call\\\",\\\"return\\\",\\\"receive_call_result\\\",\\\"call_method\\\",\\\"enter_call\\\",\\\"return\\\",\\\"receive_call_result\\\",\\\"call_method\\\",\\\"enter_call\\\",\\\"yield_begin\\\",\\\"return\\\",\\\"receive_call_result\\\",\\\"return\\\"],\\\"terminal_coordinator\\\":0,\\\"allocated\\\":3,\\\"finalized\\\":{\\\"cursor\\\":3,\\\"outputs\\\":2},\\\"finalization\\\":[{\\\"operation\\\":\\\"get_storage\\\",\\\"slot\\\":0,\\\"storage\\\":{\\\"count\\\":11}},{\\\"operation\\\":\\\"read_abi\\\",\\\"slot\\\":0,\\\"method\\\":\\\"35879414,2962679123,3400614436,2772240416,1572853743,2175355134,3899652938,3381388779\\\"},{\\\"operation\\\":\\\"read_abi\\\",\\\"slot\\\":0,\\\"method\\\":\\\"38","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "923f364a2f90bc4acb631c7874fa76d7a1bfd74a8dd8851ea011a9f6400aa89a"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "multiple-utxo-replays-at-both-boundaries"
+program = "proving/multiple-utxo-execution-only"
+verdict = "holds"
+classes = [["native-multiple-utxo-quint", "krs-multiple-utxo-quint"]]
+
+[[compare.check]]
+check = "multiple-utxo-replays-at-both-boundaries"
+program = "proving/multiple-utxo-full-transaction"
+verdict = "holds"
+classes = [["native-multiple-utxo-quint", "krs-multiple-utxo-quint"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-multiple-utxo-quint"
+view = "multiple-utxo-replay"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-multiple-utxo-quint"
+view = "multiple-utxo-replay"
+required = false
+compared = 2
+agreeing = 0

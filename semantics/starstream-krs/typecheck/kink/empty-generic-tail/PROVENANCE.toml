@@ -1,0 +1,20 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+fixture_origin = "authored nested generic parameter annotation controls"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[original_source_sha256]
+compact = "a135a7325bac4e2ad1f451c662796d77c96511c8b01d420327dd522afe135896"
+spaced = "16d48fe3bd3b52d3e5301607a47bd4968b6d65d71c736964b9d2f8702edf5c91"
+filled = "f25a30d1e7ad0ffbcd2b91a231c0c77d5dde6b5f5cd78bada59182abbc65f8a3"
+
+[native_diagnostic_receipt_sha256]
+compact = "77f11b88b9e305feb99bd59e79788e80f130837629017baae90f83eb9ece1ad9"
+spaced = "1f18c8d8859f6dea2fffe810d8047c9659bb1643e57fa09c53d19a99afd0566d"
+filled = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+
+[comparison]
+peer_checks = 3
+lock_sha256 = "0ea63dd015e0b900ced2198eee56828926210747ac1191175541198927962846"
+joined_locked_report_sha256 = "af1548f59db4bbc10b474d892a4d275754ee540356264ebf1d3f7f03ddb99141"

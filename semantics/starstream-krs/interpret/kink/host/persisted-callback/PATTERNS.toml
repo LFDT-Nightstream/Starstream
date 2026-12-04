@@ -1,0 +1,35 @@
+[[pattern]]
+id = "restored-counter-survives-handler-return"
+programs = ["cases/control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 17,
+  (5 |-> # liveResource(# declared("persisted-coordinator.star", # declUtxo, "Counter"),
+    1, ("value" |-> 17), method("set", method("get", noMethods)), .List, .Map))) </guestOutcome>
+<effectScopes> .List </effectScopes>
+<invocations> .List </invocations>
+'''
+
+[[pattern]]
+id = "rejection-abandons-scheduled-getter"
+programs = ["cases/run.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unhandled-effect") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<resourceCallResults> .List </resourceCallResults>
+<invocations>
+  ListItem(callResourceMethod(5, # declared("persisted-coordinator.star", # declMethod, "Counter::get"), .List))
+</invocations>
+'''
+
+[[pattern]]
+id = "fresh-restore-reads-original-checkpoint"
+programs = ["cases/fresh.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 7,
+  (5 |-> # liveResource(# declared("persisted-coordinator.star", # declUtxo, "Counter"),
+    1, ("value" |-> 7), method("set", method("get", noMethods)), .List, .Map))) </guestOutcome>
+<applicationEvents> .List </applicationEvents>
+'''

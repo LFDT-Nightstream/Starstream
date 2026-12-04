@@ -1,0 +1,223 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "report-invalid-payload-before-subject-type"
+status = "killed"
+killer = "compound"
+projections = [
+  { name = "positional-payload-reason", status = "killed", killer = "compound" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "positional-payload-reason"
+killed = 1
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "compound"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "d77055e352f63b477f59b3f1a1c9d5deeae28f69528c1560d0bc3675c5175101"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "valid-subject-duplicate-names"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-local"}'
+outcome = "rejected"
+request_sha256 = "f30fd1289a1afd1be2b7190656b8455e60d0243e913c4bb2884eecd607b8140d"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "invalid-subject-distinct-names"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "e9877967f8f0967cba16c14ffd229125d35fa4a3876fc1ff733bfffe4960d7ae"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "arity-before-subject-and-binders"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-payload-mismatch"}'
+outcome = "rejected"
+request_sha256 = "8c1c1f9423a63825d54b6e5cc4aaddbd567763f2911fedd7b1223d3a76c49871"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "lookup-before-subject-and-binders"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "a8467f886f3da058458b1f7af0b63f3b743dcdf227bc7e20379f22d8ede63eff"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "initializer-before-pattern"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "38d6412176588eb297f9dd228c713692461a358b74d67d6a85d93e10bc2d090c"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "valid-pattern-still-needs-else"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "10bef03eacced6d73af6ad0bd8861a438d48c9ef83d29224bf349e034cced52d"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "compound-before-same-body-continuation"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "3c3e4b575246c82d8e7a25ee2108ae99fec01a7a15d11e7358af350278f339cd"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "positional-else-wrong-subject"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "c351afe387f5c2d067a91db1087a106e0a7cabe5a68b15bd5c2ef838d1773947"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "positional-else-fallback-first"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "66ad2f95c53ee7eb65ba87bd0ac7f4e19e2dd20d083963e6ae19b8a2bda62fc3"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "option-payload-name-already-bound"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "360039bb92d3e2c57ccab518b410e7a420cccbe9e823edf9673a0ce3ed827b08"
+
+[[compare.verdict]]
+implementation = "native-frozen-positional-checker"
+program = "result-payload-name-already-bound"
+view = "positional-payload-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "9af9604cf49d2ec0d638f43c463ce9f4169207f950ac24e0b9b3e8658a5a57dd"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-positional-checker"
+view = "positional-payload-diagnostic"
+required = true
+compared = 12
+agreeing = 12
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "invalid-subject-precedes-payload-binding"
+status = "hit"
+witness = "compound"
+
+[[query.pattern]]
+id = "valid-subject-checks-payload-binding"
+status = "hit"
+witness = "valid-subject-duplicate-names"
+
+[[query.pattern]]
+id = "fallback-precedes-positional-pattern"
+status = "hit"
+witness = "positional-else-fallback-first"

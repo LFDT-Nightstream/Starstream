@@ -1,0 +1,39 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+historical_reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+
+[build]
+verified_archive_entries = 693
+artifact_log_sha256 = "34a7b506aa0b9725b595198a91a89d1bd894574386d4937a77ae8486705a781f"
+handoff_lock_sha256 = "8d691dd8914e85ce9b2310dd308ab120e3166ab79ed75e258d0f038c9bd9af01"
+observer_sha256 = "0ed2c0bd0b6f77801c561bb0d566f3e9eadf0b84005dbecfbc0d6d6065fafe6b"
+
+[comparison]
+program = "proving/transfer-attached-input-token-traced"
+native_snapshots = ["same-instance-native-decode", "distinct-coordinator-native-interleave"]
+guest_check = "loaded-token-prefix-preserves-identity-and-changes-owner"
+historical_lock_sha256 = "14e254f57b12484cfe9d23a40dd3f1faea8a2b7d2f96e7db3c5ffe10b3a84d18"
+locked_report_sha256 = "2864f6942bd0323823a520ecba49fc8f5161963ed58dc7f540c6b0c3d9d1cfa3"
+execution_cache = "fresh"
+observer_failures = 0
+
+[native_results]
+request_sha256 = "faab3c4261bb806cbfef75d40262b5adf4bd668e3ffeb43b5b3de1e307a17ef3"
+same_instance_sha256 = "12bfbc05dc66753b82df0a720bd1d4e094ceae1ebef0a17f4749573f6541a263"
+distinct_instance_sha256 = "7490ada39766ab0f47293a9a56a38afa00bc8731de3326cee14abb5fc8b13bde"
+same_instance = "Native decode refuses same-instance reentry under an atomic import."
+distinct_instance = "Native interleaving refuses process 3 with MissingStorageRead and three remaining steps."
+guest_prefix = "Token 0 detaches from holder 0 with count 0 and attaches to holder 1 with count 1. Initial and final stored counts are both 1."
+
+[unavailable]
+observation = "Full native ledger and proving replay of a loaded attached-token transfer"
+first_missing_transition = "Clear the previous token owner after the detach callback."
+scope = "The native public ledger refuses the token operation. An instrumented host can run both callbacks and expose the guest prefix. The pinned trace and Quint interfaces lack the detach transition needed for end-to-end replay."
+
+[unavailable.unchanged_sources]
+"starstream-proving-runtime/src/templates.rs" = "f815eecfac5822e31043721f52614b785c7659bc"
+"starstream-interleaving-spec/src/trace.rs" = "2cd9a7dfc6d2d1cfd339e649438177df74f65151"
+"starstream-interleaving-spec/src/interleaver.rs" = "eb9b8386d6eb3fff350eec787518f41325c12479"
+"starstream-interleaving-spec/spec" = "35e29bb0734da8ab28211eb5248f23a694f04b2c"
+"starstream-ledger/src/server/runtime.rs" = "5a7d63535de61cfef7fb888257ab491aa380df67"

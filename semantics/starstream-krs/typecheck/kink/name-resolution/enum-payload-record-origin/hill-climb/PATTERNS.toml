@@ -1,0 +1,59 @@
+[[pattern]]
+id = "all-correlated-sibling-combinations-cover-the-tag"
+programs = ["correlation-complete"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "diagonal-sibling-combinations-leave-a-gap"
+programs = ["correlation-partial", "nested-enum-diagonal", "tuple-sibling-diagonal"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "foreign-record-constructor-may-follow-a-default"
+programs = ["foreign-after-default"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "known-fields-and-units-still-detect-redundancy"
+programs = ["canonical-after-default", "positional-unit-redundant", "named-reordered-redundant"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "structural-tag-match-uses-the-actual-nested-record-origin"
+programs = ["nested-owner-actual"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "the-written-enum-owner-cannot-supply-the-nested-record-origin"
+programs = ["nested-owner-written"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "closed-prelude-tags-keep-their-sibling-record-columns"
+programs = ["option-diagonal", "result-diagonal"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "direct-and-projected-integer-columns-admit-with-default"
+programs = ["direct-integer", "projected-integer"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "projected-record-preserves-record-and-tuple-child-layouts"
+programs = ["enum-record-child-layouts"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "nested-option-retains-the-custom-enum-domain"
+programs = ["custom-tag-under-enum-prelude", "nested-option-tag-complete"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "nested-option-requires-the-other-custom-tag"
+programs = ["nested-option-tag-incomplete"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "nested-option-rejects-a-redundant-custom-tag"
+programs = ["nested-option-tag-redundant"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'

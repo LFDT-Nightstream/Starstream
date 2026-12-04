@@ -1,0 +1,32 @@
+{
+  "$map": [
+    [
+      { "$hex": "c0bbac26bf79b47071b05fd612cffb728095c0772d5cf89c776a2df08602e18c" },
+      {
+        "$list": [
+          {
+            "Output::Snapshot": {
+              "contract": { "$hex": "8f809f5e9124a1d0aa4c1f7fa12a8874358471595c4a13bfd3b46c9a3e5880b8" },
+              "instance": "method-call-utxo",
+              "methods": {
+                "$set": [
+                  {
+                    "Hash": {
+                      "first": { "$int": "6293323611664033217" },
+                      "second": { "$int": "9940277064545634748" },
+                      "third": { "$int": "5712767438110621306" },
+                      "fourth": { "$int": "16407664355646125989" }
+                    }
+                  }
+                ]
+              },
+              "storage": { "$hex": "01013702" },
+              "modules": [],
+              "input": "New"
+            }
+          }
+        ]
+      }
+    ]
+  ]
+}

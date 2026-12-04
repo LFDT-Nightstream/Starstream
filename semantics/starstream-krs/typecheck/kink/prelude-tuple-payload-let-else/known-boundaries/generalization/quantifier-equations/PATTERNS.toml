@@ -1,0 +1,45 @@
+[[pattern]]
+id = "repeated-representative-keeps-first-ordinal"
+programs = ["unit-helper-equation-carrier"]
+pattern = '''
+<observation> # lexicalConstraintsCollected(.List) </observation>
+requires generalizeType(
+  # product(# typeMember(# inferred(17), # typeMember(# inferred(17), # typeMember(# inferred(23), # endTypeMembers)))),
+  .Set, # substitution(.Map, .Set))
+  ==K # lexicalTypeScheme(
+    # product(# typeMember(# inferred(17), # typeMember(# inferred(17), # typeMember(# inferred(23), # endTypeMembers)))),
+    (17 |-> 0) (23 |-> 1))
+'''
+
+[[pattern]]
+id = "instantiate-preserves-sharing-and-distinctness"
+programs = ["unit-helper-equation-carrier"]
+pattern = '''
+<observation> # lexicalConstraintsCollected(.List) </observation>
+requires instantiateType(generalizeType(
+  # product(# typeMember(# inferred(17), # typeMember(# inferred(17), # typeMember(# inferred(23), # endTypeMembers)))),
+  .Set, # substitution(.Map, .Set)), 7)
+  ==K # product(# typeMember(# inferred(-57), # typeMember(# inferred(-57), # typeMember(# inferred(-72), # endTypeMembers))))
+'''
+
+[[pattern]]
+id = "second-site-keeps-sharing-with-fresh-representatives"
+programs = ["unit-helper-equation-carrier"]
+pattern = '''
+<observation> # lexicalConstraintsCollected(.List) </observation>
+requires instantiateType(generalizeType(
+  # product(# typeMember(# inferred(17), # typeMember(# inferred(17), # typeMember(# inferred(23), # endTypeMembers)))),
+  .Set, # substitution(.Map, .Set)), 8)
+  ==K # product(# typeMember(# inferred(-73), # typeMember(# inferred(-73), # typeMember(# inferred(-90), # endTypeMembers))))
+'''
+
+[[pattern]]
+id = "per-occurrence-instantiation-differs"
+programs = ["unit-helper-equation-carrier"]
+pattern = '''
+<observation> # lexicalConstraintsCollected(.List) </observation>
+requires instantiateType(generalizeType(
+  # product(# typeMember(# inferred(17), # typeMember(# inferred(17), # typeMember(# inferred(23), # endTypeMembers)))),
+  .Set, # substitution(.Map, .Set)), 7)
+  =/=K # product(# typeMember(# inferred(-57), # typeMember(# inferred(-72), # typeMember(# inferred(-89), # endTypeMembers))))
+'''

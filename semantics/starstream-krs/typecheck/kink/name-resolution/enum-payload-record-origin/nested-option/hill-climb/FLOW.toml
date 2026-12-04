@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "enum-record-second-arm-unsupported"
+file = "fixtures/enum-record-second-arm-unsupported.star"
+
+[[program]]
+id = "option-complete"
+file = "fixtures/option-complete.star"
+
+[[program]]
+id = "option-missing-none"
+file = "fixtures/option-missing-none.star"
+
+[[program]]
+id = "option-duplicate-some"
+file = "fixtures/option-duplicate-some.star"
+
+[[program]]
+id = "option-shadowed-by-wildcard"
+file = "fixtures/option-shadowed-by-wildcard.star"
+
+[[program]]
+id = "option-wrong-literal"
+file = "fixtures/option-wrong-literal.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "projected-nested-option-check"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["projected-nested-option-check"]

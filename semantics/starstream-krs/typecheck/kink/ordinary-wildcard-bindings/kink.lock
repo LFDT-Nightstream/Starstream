@@ -1,0 +1,363 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "ordinary-wildcard-introduces-local"
+status = "killed"
+killer = "plainInferredContinuing"
+projections = [
+  { name = "ordinary-wildcard-diagnostic", status = "killed", killer = "wildcardDoesNotBind" },
+]
+
+[[run.mutation]]
+id = "discarded-annotation-is-ignored"
+status = "killed"
+killer = "annotatedInitializerMismatch"
+projections = [
+  { name = "ordinary-wildcard-diagnostic", status = "killed", killer = "annotatedInitializerMismatch" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "ordinary-wildcard-diagnostic"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "plainInferredContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e5efc9e3b463a04f76a74843114510c8b7e865e168adfe32f1a9e6294d12357f"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "plainInferredTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2540e3c03727439cfc4ab9f025496fa64b5360da69dfcaa89f8669df83a06810"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "plainAnnotatedContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0dc40ad01bd30cbb37f88efdb784e02445bea209ad89a250c799afa09543f1c0"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "plainAnnotatedTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb75677f10736ab6a8091703c294e2b9db6f1af09db65aa5d0b67c4419d2c9fe"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "mutableInferredContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d71e7192fe4be4d2d8828713e8bdc0f6ed49a01442c58328e997082899aeecdf"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "mutableInferredTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1393ac5356ec942a55dfe175c71a4fc24159708ea2f3b16425a2447efd3b9574"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "mutableAnnotatedContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c2b8943591d2a225bea337713a06e2c5cd28c69ab47918d5be18807b381f94c6"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "mutableAnnotatedTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2affce8e1aa303feccac30135cbe7c41541c0fba50d18fbe162f76208104ae0"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicInferredContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c1dfb8f0453c8f7f7786abaef7b07575fbf512eb06edf0c119161d2304c7bb7"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicInferredTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bafb4f5ddf65bb942f87dfecc65cfe652e0e418809a3e2985c4e2ce276285e9f"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicAnnotatedContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c221289a3272b5a6668294645c6a3557d9c1d3f16c9a99d12f8fb0dff7bacf74"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicAnnotatedTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d8dade9cea3c4c2676716f5aa93bccab022bc532800b9b8f5917030ccba8ca9"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicMutableInferredContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1dde4595629f439d1347cb546e162746306ef39f90436fefedf200ce0a6da78"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicMutableInferredTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8263bf890dc8226a5743ce3a3b1aa57e23ddb80dad43e289bc350ad6c86e15ce"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicMutableAnnotatedContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97639a3c4224cab81867fe60b8beb3cdfe62fc9923e564d68934343eb91b877b"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "publicMutableAnnotatedTerminal"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1e0fb79d03a28da628d8be74bd91e8117dbbb955725b07a3e01ae52e4f6f2ef3"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "repeatWildcard"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "281ec89551702c5efae387ea2428e6987d632f2d4103c88f43002c2b78a2ce3c"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "wildcardDoesNotBind"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "70ef8c4f0299c5700090a3acdc6bf5485e90866a01284ac0fd0550e3c9455544"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "wildcardCannotAssign"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "39573436fa0875a6a7f9afb3b00c87c17e4c407d39712734d1de7a97eb709751"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "anUnderscorePrefixStillBinds"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af5638d50137f915aaf228b7196856d6face9fcb0ab8afb3e397bd6c5cdd9613"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "namedDuplicateStillRejects"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-local"}'
+outcome = "rejected"
+request_sha256 = "471b84292415b7a7fea30eefbb8a598352c7e437119ee98dceabb20367e73403"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "annotatedInitializerMismatch"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "a8999b87e338606ce3eae73e353a797e24616c55b107c6436641071a611d54b0"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "privateInitializer"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "5d49d9b0e78cdb1cec6d76041577384a4aad762d3f7b14f394f9a6057721cc8b"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "annotationBeforeDisclosure"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "b3750e97a54086a01e3ea20c922c22c1733fe6c3770afc8118f130006a587b6c"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "initializerBeforeAnnotation"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "64a5019b89ad8214c0f4cdc24b6a97918aae289e965f4d4e6a358cb851cc2bc7"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "initializerBeforeAnnotationContinuing"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "2798b3dfe55a3687a504d97f8319d3d6bf8cd0c1786cd9f2cc9dd5ccda31d187"
+
+[[compare.verdict]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+program = "unknownAnnotation"
+view = "ordinary-wildcard-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "ea0a01fb7f25c5c0da3bee7592847c63a86383f24b88d7d9443dc9853f97f753"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-ordinary-wildcard-checker"
+view = "ordinary-wildcard-diagnostic"
+required = true
+compared = 27
+agreeing = 27
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "repeated-wildcards-discard-both-initializers"
+status = "hit"
+witness = "repeatWildcard"
+
+[[query.pattern]]
+id = "wildcard-read-and-assignment-have-no-target"
+status = "hit"
+witness = "wildcardDoesNotBind"
+
+[[query.pattern]]
+id = "wildcard-annotation-and-disclosure-still-apply"
+status = "hit"
+witness = "annotatedInitializerMismatch"

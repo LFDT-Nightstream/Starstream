@@ -1,0 +1,280 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+fixture_origin = "authored ABI signature and handler terminal-boundary controls"
+native_observer_sha256 = "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466"
+native_observer_source_sha256 = "0ed0864d3a57c461b528da27ea1646c3f6bcfbae56e72a4317962511c5b60e3b"
+definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+definition_ir_sha256 = "452830e7d71737b99065b0c91f435630df8d394bb1fd358db1256146311fa47d"
+prior_audit_sha256 = "dd908d365eb851f85ebd0cf3b69d2e446696f4a56721e2ddf8063d67bb517bd7"
+single_token_interruptions_sha256 = "a31417c1888eb89c88cd197e87bd20df3cc6756c351ba88bd3ac3ce504cf592e"
+specification = "docs/language-spec.md#comments-and-whitespace"
+
+[[control]]
+id = "abi-signature-erased"
+source_sha256 = "1fc00301a92176ee2ab9557fcf69843b9a69d8c735a3b75883689a5c70280797"
+native_and_krs_ast_agree = true
+
+[[control]]
+id = "handler-patterns-erased"
+source_sha256 = "bb8365ef6445558751d7f8a88ca8a48a2c5e1e8f270f46c86980135794984e83"
+native_and_krs_ast_agree = true
+
+[[case]]
+id = "comment-between-abi-keyword-name"
+source_sha256 = "f17b521a158fa9619eae00cc73cf41c5416c3cf939722bcd9ee4a0287c5313e9"
+control = "abi-signature-erased"
+grammar = "abi_definition"
+terminal_boundary = ["abi","Effects"]
+comment_bytes = [4,14]
+native_message = "found '/' expected identifier"
+
+[[case]]
+id = "comment-effect-after-keyword"
+source_sha256 = "ecbb5890819de3377250d8fc3484508e4b4118736409f7dedd72c2507ddf2470"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = ["effect","Reply"]
+comment_bytes = [50,60]
+native_message = "found '/' expected identifier"
+
+[[case]]
+id = "comment-effect-after-name"
+source_sha256 = "b57c44cc2c854cf6bdf3addfdc6538d7bb25c0b57ad31626db370281c8c96d20"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = ["Reply","("]
+comment_bytes = [56,66]
+native_message = "found '/' expected '('"
+
+[[case]]
+id = "comment-effect-before-public-formal"
+source_sha256 = "0bc855f9349aafb95b7578b1c2fa8e0f3117c0ba9624d4feab5950704bf5d00e"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = ["(","pub"]
+comment_bytes = [56,71]
+native_message = "found '/' expected identifier, or ')'"
+
+[[case]]
+id = "comment-effect-after-public-marker"
+source_sha256 = "172af69b43dbe75d1da8049fe666c5c5a6a9fbd43177fe3c026eabb4e0ba1d27"
+control = "abi-signature-erased"
+grammar = "parameter"
+terminal_boundary = ["pub","payload"]
+comment_bytes = [60,70]
+native_message = "found '/' expected identifier"
+
+[[case]]
+id = "comment-effect-before-formal-comma"
+source_sha256 = "dcf6ea86e52e1d9483a5e1b35756062bd6b4f378b9f33e69e04ef801ff2066c4"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = [">",","]
+comment_bytes = [92,108]
+native_message = "found '/' expected ',', or ')'"
+
+[[case]]
+id = "comment-effect-after-formal-comma"
+source_sha256 = "e69fa5c6bdd7556be0236c0f4c00a6635936f9b7f6dfe9729bd3881b4a1c6c85"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = [",","count"]
+comment_bytes = [93,112]
+native_message = "found '/' expected identifier, or ')'"
+
+[[case]]
+id = "comment-effect-after-trailing-comma"
+source_sha256 = "c0a57def92221c4785eed40053cd322d62ef9d6588a2d5e454d602c744f85527"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = [",",")"]
+comment_bytes = [105,116]
+native_message = "found '/' expected identifier, or ')'"
+
+[[case]]
+id = "comment-effect-before-return-arrow"
+source_sha256 = "f79ec9a7fe19432d732234c8a6e3c52b29c54a1023343039b72e432b89718173"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = [")","->"]
+comment_bytes = [106,117]
+native_message = "found '/' expected '-', or ';'"
+
+[[case]]
+id = "comment-effect-after-return-arrow"
+source_sha256 = "6ed834c264a45338ac78f295c3e9debae09f84e9bb981543a7f2ba46bd48c301"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = ["->","pkg"]
+comment_bytes = [109,121]
+native_message = "found '/' expected '(', or identifier"
+
+[[case]]
+id = "comment-effect-before-semicolon"
+source_sha256 = "e3e91d45261fc74f450d6559040e6f6f4385c377c8548b3d3916560860459408"
+control = "abi-signature-erased"
+grammar = "effect_definition"
+terminal_boundary = [">",";"]
+comment_bytes = [126,141]
+native_message = "found '/' expected ';'"
+
+[[case]]
+id = "comment-abi-event-between-formal-type"
+source_sha256 = "558c9a34f55125feda8a0daafcb152fea98d3ded0e941c6d6fdfa24f9ee895ca"
+control = "abi-signature-erased"
+grammar = "parameter"
+terminal_boundary = [":","bool"]
+comment_bytes = [36,46]
+native_message = "found '/' expected '(', or identifier"
+
+[[case]]
+id = "comment-abi-method-between-formal-type"
+source_sha256 = "6edf93e9cd47f26e03ae5b544d89de3cbea1b047946bd45f515180d55aa08ae3"
+control = "abi-signature-erased"
+grammar = "abi_fn_declaration"
+terminal_boundary = [":","i64"]
+comment_bytes = [139,149]
+native_message = "found '/' expected '(', or identifier"
+
+[[case]]
+id = "comment-handler-between-subject-and-clause"
+source_sha256 = "296fd6ed85306ea0d7aaf5233aba322c57ad8ba967cd02e15fe4235155f7e6c1"
+control = "handler-patterns-erased"
+grammar = "try_with_statement"
+terminal_boundary = ["}","with"]
+comment_bytes = [25,35]
+native_message = "keyword `with` cannot be used as an identifier"
+
+[[case]]
+id = "comment-handler-after-with"
+source_sha256 = "54a63f323bd786dad2a168a886ff7ddc154fdaef07f02cde5ed2f3de693a54e8"
+control = "handler-patterns-erased"
+grammar = "try_with_statement"
+terminal_boundary = ["with","package"]
+comment_bytes = [30,40]
+native_message = "found '/' expected identifier"
+
+[[case]]
+id = "comment-handler-before-outer-open"
+source_sha256 = "0dc909ab181ae83f22b9977601d0c23909b269c2123bfb3bc0cb108da36d0c75"
+control = "handler-patterns-erased"
+grammar = "tuple_pattern"
+terminal_boundary = ["Reply","("]
+comment_bytes = [54,64]
+native_message = "found '/' expected ':', or '('"
+
+[[case]]
+id = "comment-handler-before-first-pattern"
+source_sha256 = "72dbf26680d3d68bfce0989148d38acb5c9c7be6bd4e1223e5d3811a0bd1d44f"
+control = "handler-patterns-erased"
+grammar = "tuple_pattern"
+terminal_boundary = ["(","pkg"]
+comment_bytes = [54,65]
+native_message = "found '/' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "comment-handler-inside-outer-trailing"
+source_sha256 = "6674dd6fd5b5084c9fe767d254fb66a4dee69951cf6073a3f3d59d7a190f123a"
+control = "handler-patterns-erased"
+grammar = "tuple_pattern"
+terminal_boundary = [",",")"]
+comment_bytes = [131,142]
+native_message = "found '/' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "comment-handler-inside-record-name"
+source_sha256 = "09e682c6ad7754697b7e130b23b8ac8591dbe80cf5b8b960d579d064195d6214"
+control = "handler-patterns-erased"
+grammar = "struct_pattern"
+terminal_boundary = ["Packet","{"]
+comment_bytes = [66,78]
+native_message = "found '/' expected ':', '{', '(', ',', or ')'"
+
+[[case]]
+id = "comment-handler-before-record-field-colon"
+source_sha256 = "d6099694a822ba5b8f2acd04b75d25bdb12ebc973a3634eaa45af22fa4cd0141"
+control = "handler-patterns-erased"
+grammar = "struct_field_pattern"
+terminal_boundary = ["payload",":"]
+comment_bytes = [76,87]
+native_message = "found '/' expected ':', ',', or '}'"
+
+[[case]]
+id = "comment-handler-after-record-field-colon"
+source_sha256 = "5b2f532b3d925d9726fad0a2383ed3fd958e8746e70cdf26a333a394cc4ff46d"
+control = "handler-patterns-erased"
+grammar = "struct_field_pattern"
+terminal_boundary = [":","pkg"]
+comment_bytes = [77,89]
+native_message = "found '/' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "comment-handler-after-nested-anon-comma"
+source_sha256 = "02691074d90299375f6b86fc8ebfdd604cdbc6c2c3847592f8568f4c3362daa5"
+control = "handler-patterns-erased"
+grammar = "anonymous_tuple_pattern"
+terminal_boundary = [",","pkg"]
+comment_bytes = [94,104]
+native_message = "found '/' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "comment-handler-before-nested-anon-close"
+source_sha256 = "98e1467431f303883c70c2f7ff04d20cd0b61b7aec15fc629521430ed9fc0651"
+control = "handler-patterns-erased"
+grammar = "anonymous_tuple_pattern"
+terminal_boundary = [",",")"]
+comment_bytes = [106,123]
+native_message = "found '/' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "comment-handler-before-body"
+source_sha256 = "82c72879211c036e2456a525340026e69bf93269a1ca73570d7a7b268580ab63"
+control = "handler-patterns-erased"
+grammar = "try_with_statement"
+terminal_boundary = [")","{"]
+comment_bytes = [132,142]
+native_message = "found '/' expected '{'"
+
+[[case]]
+id = "comment-handler-inside-body"
+source_sha256 = "0612050cc778d32687f4e49880b5e083b498e0eb5ce369e8f019345d7789901f"
+control = "handler-patterns-erased"
+grammar = "block"
+terminal_boundary = ["{","}"]
+comment_bytes = [134,150]
+native_message = "found '}' expected '/', identifier, '-', '!', '(', '0', digit, or '{'"
+
+[[token_interruption]]
+id = "split-effect-return-arrow"
+terminal = "->"
+source = "abi Effects { effect Reply() -/* arrow */> i64; }"
+intact = "abi Effects { effect Reply() -> i64; }"
+native_message = "found '/' expected '>'"
+krs_message = "Error: \"split-effect-return-arrow: could not parse program as SourceFile with module \\\"STARSTREAM-SYNTAX-TERMS-SYNTAX\\\": Parse error: unexpected token '-' following token ')'.\""
+intact_both_admit = true
+
+[[token_interruption]]
+id = "split-handler-qualification"
+terminal = "::"
+source = "script fn run() { try {} with Effects:/* scope */:Reply() {} }"
+intact = "script fn run() { try {} with Effects::Reply() {} }"
+native_message = "found '/' expected ':'"
+krs_message = "Error: \"split-handler-qualification: could not parse program as SourceFile with module \\\"STARSTREAM-SYNTAX-TERMS-SYNTAX\\\": Parse error: unexpected token ':' following token 'Effects'.\""
+intact_both_admit = true
+
+[[token_interruption]]
+id = "split-effect-identifier"
+terminal = "Reply"
+source = "abi Effects { effect Re/* identifier */ply(); }"
+intact = "abi Effects { effect Reply(); }"
+native_message = "found '/' expected identifier, or '('"
+krs_message = "Error: \"split-effect-identifier: could not parse program as SourceFile with module \\\"STARSTREAM-SYNTAX-TERMS-SYNTAX\\\": Parse error: unexpected token 'ply' following token 'Re'.\""
+intact_both_admit = true
+
+[joined]
+locked_comparison_sha256 = "b40a5511210a1078b24e025b66eca7f407b4a03f959961ce5bac38d885556074"
+lock_sha256 = "4881abf4e33a589c912f9e1df0ae147f76e78abde3184bd581837089217954a2"
+required_equal = 54
+native_refusals = 25
+independent_ast_comparisons = 25

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "noncanonical-utxo-input.json" }
+
+[provenance]
+found_by = "Pinned transaction_commitment::transaction_commitment field canonicality"
+reason = "Only the last UTXO input has a storage word equal to the field modulus."

@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "alternate-name-only"
+file = "hill-climb/fixtures/alternate-name-only.star"
+
+[[program]]
+id = "record-guest"
+file = "fixtures/record-guest.star"
+
+[[program]]
+id = "record-wrong-subject-before-field"
+file = "fixtures/record-wrong-subject-before-field.star"
+
+[[program]]
+id = "field-type-before-unknown"
+file = "fixtures/field-type-before-unknown.star"
+
+[[program]]
+id = "unknown-before-field-type"
+file = "fixtures/unknown-before-field-type.star"
+
+[[program]]
+id = "record-redundant"
+file = "fixtures/record-redundant.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "named-record-checked-end"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["named-record-checked-end"]

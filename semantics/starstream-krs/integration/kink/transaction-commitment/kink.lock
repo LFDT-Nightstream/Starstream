@@ -1,0 +1,834 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::empty_transaction_frames_coordinator_and_finish"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[9342861239494001209,4963171298590566779,12174003919734875970,2149668667079275239]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "666e31f13533ed0890b1ec75ce0e96e0dc3dcf9fa89c60dd71ade6af8a00aced"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/retained-utxo-0"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[2616147849000704129,15390078523358506605,2806740213168860374,9759774842946861842]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7e20271984742828ef64bb1f9ae5d2c4b24e3ef21c76c158b8f82f7bb6449d59"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/retained-coord-1"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[14425399016577163192,1366341784906338793,4073710403525544679,8085319533873402711]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "67de1b47a7683d417d89f124fde4d129c7f07f3d270b887a4807b434a1334f5c"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-utxo-0"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[10264293160651950300,18328994625035688888,16742409913237401829,4666632092235251602]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9e22637c02ac989a9a5af886b9f52462ff846f6054fbac8b7a55e6508150ee5d"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-coord-1"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[2618208377571268071,14392925095028626013,11571329212817317916,6361007753904720139]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1b759871d2798b91f40591f7f5bbed1f3a9442ab4ded1e6b627d03141e03abdf"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "token-and-duplicate-methods"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[4441218097762871037,10578597756876071877,138534065272337386,306408380093244683]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6879500f839299c18df5046ba9141f3c1cb67f2348e5d915551c84e2a00be402"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "missing-entry-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "446deca7398d1145ac2c89328915d7a560bac35b05b6842bc319fd477d3870a8"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "noncanonical-event-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "64c1524654bf3b4b41ffa9dcc10e087a02b27dcd59dd217c588bbbc16faf0bae"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "invalid-token-owner"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionStatement\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60b3b537eac9d6b298d5681198402248e244cb5f5efa4754125670ada2c1ae0a"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "missing-utxo-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7df383431c5e0c7be6aaf35cf51e45a70470e2d822231e40aaf85fcd317a253e"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/baseline"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[15102602782351167498,12815870927256217754,14254929313533676623,5106713823276824411]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "34b0254798404a84d3ca6c69d70ade4ab521db26f6cc0379a79046a2109a26b8"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-retained-utxo-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[7120933246798882738,10950251624241491154,3612510050370363262,13120883563533383403]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "755db9300470ef4137da49cafa545aa8583d31b3b760152f880babdbe0c74fe9"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-entry-coordinator-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[12567000465398987222,18369817550067391092,1726323111358931938,12474562641146504190]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "279a475f69863fa7a9d0d399ffa1218e40941dff1f56bf7a7d09c61914880f81"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-consumed-utxo-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[6967121685814782067,4693115110326583540,1445365045391335132,4813392575876983670]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bba2cffc4c7ab3122b663758ac8fd7d62931e3dde073ebfe52ade5d9de666839"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/move-input-method-across-inputs"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[9014247591149879224,5051655908558807587,15707250874181248308,17225819642998085580]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fa07e07b55f37fdd454c92dba7952d493874e63f58be9de2179114d2cd1f10d3"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/swap-output-method-order"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[5603810817265925732,9783861876627347041,12834574982820019267,14906560066992757552]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "001b547d803caa649cef0cef7fb7b28db48c134c72b120026b452f51cb8033de"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/remove-duplicate-output-method"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[9492487966227895881,9539656051082194046,17440678244979798222,1868683500887728780]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "89d9c54353316cc2a2b9785ba1af4c6546c79c295af12a6c08bddd516800af33"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-output-storage"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[5358405079315433409,12257672920357102204,12083492973710358558,6709631584489206388]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0a16e5d9fe326448144f55c7888fe2f15d45f71a9ef45fdfa4f2ef0a7421c077"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-input-storage"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[2280694897520830978,16558159388017287084,1237348193407773719,9093117146176892124]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1caba07c42072938d9ce6e3cb0b87ba929f75f596d3b46de039654c3e1429dee"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-script"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[6716020172965953423,762234471718467469,9636623873833364108,9187057167548967167]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "208ebf60b45c0e8f3a554314087e8085a3cf362c3425d42c35384deaaa93b0ad"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-arguments"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[1893838949896015,15687361317019219104,3788704133466929047,16461113058010195542]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "01f28da0da9f1640c446cce4919ebf51c9bb928b1ee4f1e1d1522371e774a64c"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/add-callee-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[13625091554788443685,8028726397255720550,15838236664600083459,3178741994503383139]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "90d987270018baa2b9cca4ff8b09248c82b2854dd405f9a824792614575f8489"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-callee-coordinator-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[8132174573845988922,1357995441855908151,16593763179669872875,6559633430702022560]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "35b89a20c2015dbf4a0abb93bc5675c6dbdf0c514400213f03bf5e578af59cce"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/transaction-context-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b22751db0fee9ac2fd1e51a5681012da4f8830cfe45c748fdc07518a877a3faf"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/gapped-coordinator-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "03612e57d0c85bbe6ee6f7513fe756e5ece05c335aada35ccb33d0044b42f469"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/unexpected-token-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96b803d49c93fd508cb816ef54c551565aa9d1ea35e50f3c46b160badd6176e0"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/reserved-owner-tag"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4cc5ddbcc07b527c825e339087830b59c18d14f79c389c3d55e47ef0e0eca04c"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/callee-without-entry-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bb45cb9ef99fcf5cf14f685be541868905cf6a6ace26f3e43c2cf75a1cbbe861"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/missing-entry-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3dcd7b90bc43a56d62a43fda8aae0aa0616081b3c2445b064340933e143d34cb"
+
+[[compare.verdict]]
+implementation = "pinned-native-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/noncanonical-root-word"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96e369db8f77979f7c05cf7383fa2658615c9c4a4cd115360a3a695ebf14e379"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::empty_transaction_frames_coordinator_and_finish"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[9342861239494001209,4963171298590566779,12174003919734875970,2149668667079275239]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "666e31f13533ed0890b1ec75ce0e96e0dc3dcf9fa89c60dd71ade6af8a00aced"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/retained-utxo-0"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[2616147849000704129,15390078523358506605,2806740213168860374,9759774842946861842]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7e20271984742828ef64bb1f9ae5d2c4b24e3ef21c76c158b8f82f7bb6449d59"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/retained-coord-1"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[14425399016577163192,1366341784906338793,4073710403525544679,8085319533873402711]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "67de1b47a7683d417d89f124fde4d129c7f07f3d270b887a4807b434a1334f5c"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-utxo-0"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[10264293160651950300,18328994625035688888,16742409913237401829,4666632092235251602]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9e22637c02ac989a9a5af886b9f52462ff846f6054fbac8b7a55e6508150ee5d"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-coord-1"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[2618208377571268071,14392925095028626013,11571329212817317916,6361007753904720139]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1b759871d2798b91f40591f7f5bbed1f3a9442ab4ded1e6b627d03141e03abdf"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "token-and-duplicate-methods"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[4441218097762871037,10578597756876071877,138534065272337386,306408380093244683]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6879500f839299c18df5046ba9141f3c1cb67f2348e5d915551c84e2a00be402"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "missing-entry-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "446deca7398d1145ac2c89328915d7a560bac35b05b6842bc319fd477d3870a8"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "noncanonical-event-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "64c1524654bf3b4b41ffa9dcc10e087a02b27dcd59dd217c588bbbc16faf0bae"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "invalid-token-owner"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionStatement\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60b3b537eac9d6b298d5681198402248e244cb5f5efa4754125670ada2c1ae0a"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "missing-utxo-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7df383431c5e0c7be6aaf35cf51e45a70470e2d822231e40aaf85fcd317a253e"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/baseline"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[15102602782351167498,12815870927256217754,14254929313533676623,5106713823276824411]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "34b0254798404a84d3ca6c69d70ade4ab521db26f6cc0379a79046a2109a26b8"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-retained-utxo-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[7120933246798882738,10950251624241491154,3612510050370363262,13120883563533383403]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "755db9300470ef4137da49cafa545aa8583d31b3b760152f880babdbe0c74fe9"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-entry-coordinator-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[12567000465398987222,18369817550067391092,1726323111358931938,12474562641146504190]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "279a475f69863fa7a9d0d399ffa1218e40941dff1f56bf7a7d09c61914880f81"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-consumed-utxo-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[6967121685814782067,4693115110326583540,1445365045391335132,4813392575876983670]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bba2cffc4c7ab3122b663758ac8fd7d62931e3dde073ebfe52ade5d9de666839"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/move-input-method-across-inputs"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[9014247591149879224,5051655908558807587,15707250874181248308,17225819642998085580]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fa07e07b55f37fdd454c92dba7952d493874e63f58be9de2179114d2cd1f10d3"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/swap-output-method-order"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[5603810817265925732,9783861876627347041,12834574982820019267,14906560066992757552]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "001b547d803caa649cef0cef7fb7b28db48c134c72b120026b452f51cb8033de"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/remove-duplicate-output-method"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[9492487966227895881,9539656051082194046,17440678244979798222,1868683500887728780]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "89d9c54353316cc2a2b9785ba1af4c6546c79c295af12a6c08bddd516800af33"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-output-storage"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[5358405079315433409,12257672920357102204,12083492973710358558,6709631584489206388]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0a16e5d9fe326448144f55c7888fe2f15d45f71a9ef45fdfa4f2ef0a7421c077"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-input-storage"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[2280694897520830978,16558159388017287084,1237348193407773719,9093117146176892124]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1caba07c42072938d9ce6e3cb0b87ba929f75f596d3b46de039654c3e1429dee"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-script"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[6716020172965953423,762234471718467469,9636623873833364108,9187057167548967167]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "208ebf60b45c0e8f3a554314087e8085a3cf362c3425d42c35384deaaa93b0ad"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-arguments"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[1893838949896015,15687361317019219104,3788704133466929047,16461113058010195542]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "01f28da0da9f1640c446cce4919ebf51c9bb928b1ee4f1e1d1522371e774a64c"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/add-callee-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[13625091554788443685,8028726397255720550,15838236664600083459,3178741994503383139]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "90d987270018baa2b9cca4ff8b09248c82b2854dd405f9a824792614575f8489"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-callee-coordinator-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"digest\":[8132174573845988922,1357995441855908151,16593763179669872875,6559633430702022560]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "35b89a20c2015dbf4a0abb93bc5675c6dbdf0c514400213f03bf5e578af59cce"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/transaction-context-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b22751db0fee9ac2fd1e51a5681012da4f8830cfe45c748fdc07518a877a3faf"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/gapped-coordinator-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "03612e57d0c85bbe6ee6f7513fe756e5ece05c335aada35ccb33d0044b42f469"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/unexpected-token-root"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96b803d49c93fd508cb816ef54c551565aa9d1ea35e50f3c46b160badd6176e0"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/reserved-owner-tag"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4cc5ddbcc07b527c825e339087830b59c18d14f79c389c3d55e47ef0e0eca04c"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/callee-without-entry-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bb45cb9ef99fcf5cf14f685be541868905cf6a6ace26f3e43c2cf75a1cbbe861"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/missing-entry-coordinator"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3dcd7b90bc43a56d62a43fda8aae0aa0616081b3c2445b064340933e143d34cb"
+
+[[compare.verdict]]
+implementation = "krs-transaction-commitment"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/noncanonical-root-word"
+view = "transaction-commitment"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"refused\":\"TransactionCommitment\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96e369db8f77979f7c05cf7383fa2658615c9c4a4cd115360a3a695ebf14e379"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::empty_transaction_frames_coordinator_and_finish"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/retained-utxo-0"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/retained-coord-1"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-utxo-0"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-coord-1"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "token-and-duplicate-methods"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "missing-entry-coordinator"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "noncanonical-event-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "invalid-token-owner"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "missing-utxo-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/baseline"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-retained-utxo-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-entry-coordinator-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-consumed-utxo-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/move-input-method-across-inputs"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/swap-output-method-order"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/remove-duplicate-output-method"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-output-storage"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-input-storage"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-script"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-arguments"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/add-callee-coordinator"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-callee-coordinator-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/transaction-context-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/gapped-coordinator-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/unexpected-token-root"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/reserved-owner-tag"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/callee-without-entry-coordinator"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/missing-entry-coordinator"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+[[compare.check]]
+check = "verifier-commitment-agrees"
+program = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/noncanonical-root-word"
+verdict = "holds"
+classes = [["pinned-native-commitment", "krs-transaction-commitment"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-commitment"
+view = "transaction-commitment"
+required = false
+compared = 30
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-transaction-commitment"
+view = "transaction-commitment"
+required = false
+compared = 30
+agreeing = 0

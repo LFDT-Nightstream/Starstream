@@ -1,0 +1,27 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "different-option-carriers"
+file = "fixtures/different-option-carriers.star"
+
+[[program]]
+id = "nested-option-source-enum"
+file = "fixtures/nested-option-source-enum.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-option-pattern-refusal"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "frozen-native-option-pattern-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "native-option-pattern-refusal", required = true }]

@@ -1,0 +1,103 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "nominal-foreign-constructors"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-foreign-constructors.star" }, entry_path = "nominal-foreign-constructors.star" }
+
+[[program]]
+id = "nominal-wrong-order"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-wrong-order.star" }, entry_path = "nominal-wrong-order.star" }
+
+[[program]]
+id = "option-annotated"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-annotated.star" }, entry_path = "option-annotated.star" }
+
+[[program]]
+id = "option-declared-tuple-member"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-declared-tuple-member.star" }, entry_path = "option-declared-tuple-member.star" }
+
+[[program]]
+id = "option-result-complete"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-result-complete.star" }, entry_path = "option-result-complete.star" }
+
+[[program]]
+id = "option-source-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-source-enum.star" }, entry_path = "option-source-enum.star" }
+
+[[program]]
+id = "result-error-option-complete"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-error-option-complete.star" }, entry_path = "result-error-option-complete.star" }
+
+[[program]]
+id = "result-option-complete"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-complete.star" }, entry_path = "result-option-complete.star" }
+
+[[program]]
+id = "result-option-helper-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-helper-subject.star" }, entry_path = "result-option-helper-subject.star" }
+
+[[program]]
+id = "result-source-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-source-enum.star" }, entry_path = "result-source-enum.star" }
+
+[[program]]
+id = "result-uses-opposite-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-uses-opposite-type.star" }, entry_path = "result-uses-opposite-type.star" }
+
+[[program]]
+id = "source-option-shaped-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-option-shaped-variant.star" }, entry_path = "source-option-shaped-variant.star" }
+
+[[program]]
+id = "source-result-shaped-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-result-shaped-variant.star" }, entry_path = "source-result-shaped-variant.star" }
+
+[[program]]
+id = "structural-nominal-complete"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/structural-nominal-complete.star" }, entry_path = "structural-nominal-complete.star" }
+
+[[program]]
+id = "structural-nominal-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/structural-nominal-missing.star" }, entry_path = "structural-nominal-missing.star" }
+
+[[projection]]
+name = "nominal-prelude-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nominal-prelude-payload"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nominal-prelude-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-nominal-prelude-payload"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nominal-prelude-payload-diagnostics", required = false }]
+
+[[check]]
+name = "nominal-prelude-payload-diagnostics-agree"
+projection = "nominal-prelude-payload-diagnostics"
+subjects = ["krs-nominal-prelude-payload", "frozen-nominal-prelude-payload"]

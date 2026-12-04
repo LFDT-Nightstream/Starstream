@@ -1,0 +1,60 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../.."
+
+[[program]]
+id = "record-matches"
+file = "nested-record-field-match/fixtures/record-matches.star"
+
+[[program]]
+id = "correlated-wildcard-before-foreign"
+file = "nested-record-field-match/fixtures/correlated-wildcard-before-foreign.star"
+
+[[program]]
+id = "record-alternate"
+file = "nested-record-field-match/fixtures/record-alternate.star"
+
+[[program]]
+id = "correlated-canonical-then-foreign-same-name-count"
+file = "nested-record-field-match/fixtures/correlated-canonical-then-foreign-same-name-count.star"
+
+[[program]]
+id = "correlated-wildcard-before-canonical"
+file = "nested-record-field-match/fixtures/correlated-wildcard-before-canonical.star"
+
+[[program]]
+id = "duplicate-nested-integer"
+file = "nested-record-field-match/fixtures/duplicate-nested-integer.star"
+
+[[program]]
+id = "only-tuple-foreign-default"
+file = "nested-record-tuple-field-match/fixtures/only-tuple-foreign-default.star"
+
+[[program]]
+id = "mixed-record-and-tuple"
+file = "nested-record-field-match/fixtures/mixed-record-and-tuple.star"
+
+[[program]]
+id = "tuple-without-explicit-head"
+file = "nested-record-field-match/hill-climb/fixtures/tuple-without-explicit-head.star"
+
+[[program]]
+id = "ordinary-unit-match"
+file = "ordinary-record-unit-fields/fixtures/ordinary-unit-match.star"
+
+[[program]]
+id = "unit-match-wrong-type"
+file = "ordinary-record-unit-fields/fixtures/unit-match-wrong-type.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "nested-record-matrix-verdict"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["nested-record-matrix-verdict"]

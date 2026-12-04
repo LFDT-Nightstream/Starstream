@@ -1,0 +1,758 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/effect_outer_handler.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"kind\":\"method-head\",\"range\":[332,347]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/if_abi.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"maybe_hello\",\"kind\":\"method-head\",\"range\":[106,113]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "df493438dc167e2587677f54cbd97e4cbe52469d3cfc5295b584a5dadb45ba12"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/require_hash_preimage.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"consume_hash\",\"kind\":\"method-head\",\"range\":[835,847]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/score.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"example\",\"kind\":\"method-head\",\"range\":[740,755]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/token_attach.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"attach_any\",\"kind\":\"method-head\",\"range\":[573,581]},{\"owner\":\"move_token\",\"kind\":\"method-head\",\"range\":[675,683]},{\"owner\":\"move_token\",\"kind\":\"method-head\",\"range\":[697,705]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/token_mint_burn.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"call_token_mint\",\"kind\":\"method-head\",\"range\":[442,451]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a5aca424baddd3559abb597f8dfaef74eb5ddedf67ed699c715a8b5f3fb28bf"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/utxo_public.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '''{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"description\":\"Public methods at an empty yield\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"method-head\",\"range\":[727,738]},{\"owner\":{\"description\":\"Public methods alongside an explicit ABI\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"method-head\",\"range\":[835,850]},{\"owner\":{\"description\":\"Public methods alongside an explicit ABI\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"method-head\",\"range\":[869,880]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1001,1012]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1022,1037]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1056,1067]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1077,1092]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1111,1122]},{\"owner\":{\"description\":\"Public methods in another constructor's nested yield\",\"kind\":\"test\",\"ordinal\":3},\"kind\":\"method-head\",\"range\":[1244,1255]},{\"owner\":{\"description\":\"Constructor call chaining\",\"kind\":\"test\",\"ordinal\":4},\"kind\":\"method-head\",\"range\":[1314,1332]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'''
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "inputs/yield.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "method-heads.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"compact\",\"kind\":\"method-head\",\"range\":[24,32]},{\"owner\":\"chained\",\"kind\":\"method-head\",\"range\":[125,145]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "764173526863dfdc5b609a68bb40f81044ae3cd9ffb96be868aef9c69f7aa198"
+
+[[compare.verdict]]
+implementation = "native-method-head-core-ranges"
+program = "yield-wrappers.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/effect_outer_handler.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"kind\":\"method-head\",\"range\":[332,347]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/if_abi.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"maybe_hello\",\"kind\":\"method-head\",\"range\":[106,113]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "df493438dc167e2587677f54cbd97e4cbe52469d3cfc5295b584a5dadb45ba12"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/require_hash_preimage.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"consume_hash\",\"kind\":\"method-head\",\"range\":[835,847]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/score.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"example\",\"kind\":\"method-head\",\"range\":[740,755]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/token_attach.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"attach_any\",\"kind\":\"method-head\",\"range\":[573,581]},{\"owner\":\"move_token\",\"kind\":\"method-head\",\"range\":[675,683]},{\"owner\":\"move_token\",\"kind\":\"method-head\",\"range\":[697,705]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/token_mint_burn.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"call_token_mint\",\"kind\":\"method-head\",\"range\":[442,451]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a5aca424baddd3559abb597f8dfaef74eb5ddedf67ed699c715a8b5f3fb28bf"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/utxo_public.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '''{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"description\":\"Public methods at an empty yield\",\"kind\":\"test\",\"ordinal\":0},\"kind\":\"method-head\",\"range\":[727,738]},{\"owner\":{\"description\":\"Public methods alongside an explicit ABI\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"method-head\",\"range\":[835,850]},{\"owner\":{\"description\":\"Public methods alongside an explicit ABI\",\"kind\":\"test\",\"ordinal\":1},\"kind\":\"method-head\",\"range\":[869,880]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1001,1012]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1022,1037]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1056,1067]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1077,1092]},{\"owner\":{\"description\":\"Storage updates and public resume across three yields\",\"kind\":\"test\",\"ordinal\":2},\"kind\":\"method-head\",\"range\":[1111,1122]},{\"owner\":{\"description\":\"Public methods in another constructor's nested yield\",\"kind\":\"test\",\"ordinal\":3},\"kind\":\"method-head\",\"range\":[1244,1255]},{\"owner\":{\"description\":\"Constructor call chaining\",\"kind\":\"test\",\"ordinal\":4},\"kind\":\"method-head\",\"range\":[1314,1332]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'''
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "inputs/yield.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "method-heads.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"compact\",\"kind\":\"method-head\",\"range\":[24,32]},{\"owner\":\"chained\",\"kind\":\"method-head\",\"range\":[125,145]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "764173526863dfdc5b609a68bb40f81044ae3cd9ffb96be868aef9c69f7aa198"
+
+[[compare.verdict]]
+implementation = "krs-method-head-core-ranges"
+program = "yield-wrappers.star"
+view = "method-head-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/effect_outer_handler.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"new\",\"utxo\":\"TriggerUtxo\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[146,160]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/if_abi.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/require_hash_preimage.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"create\",\"utxo\":\"RequireHashPreimage\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[396,423]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/score.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"new\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[280,292]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/token_attach.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"new\",\"utxo\":\"Holder\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[508,515]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/token_mint_burn.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/utxo_public.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[240,247]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[286,298]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[338,345]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":3,\"name\":\"other\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[428,435]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":3,\"name\":\"other\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[466,478]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "inputs/yield.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"hello_utxo\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[82,92]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ef5ce7f7783a111b322f8ffc707181dbd7a9c0ffe95e41b392cb31b7a1e097ec"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "method-heads.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-standalone-yield-core-ranges"
+program = "yield-wrappers.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"compact\",\"kind\":\"yield\",\"range\":[15,22]},{\"owner\":\"continued\",\"kind\":\"yield\",\"range\":[69,79]},{\"owner\":\"trailing\",\"kind\":\"yield\",\"range\":[147,165]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "931e3b7acea3a5aae3da549b2fa8a154d832231c653aeab8939f949f3817d127"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/effect_outer_handler.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"new\",\"utxo\":\"TriggerUtxo\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[146,160]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bbfc4ee279b5e9a8c77d45a0a20e78dcf3a388e4bba337f904bf1d58ab3656a"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/if_abi.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/require_hash_preimage.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"create\",\"utxo\":\"RequireHashPreimage\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[396,423]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/score.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":1,\"name\":\"new\",\"utxo\":\"ScoreProgress\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[280,292]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2c95c1b8260aa6972054ada6a949b6433b2958eb161b4c5d894fc550706b00e7"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/token_attach.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"new\",\"utxo\":\"Holder\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[508,515]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "27444cb3686b0454a87ff0054a3698dbe5ef73f5cfab3445f4e459052cfba663"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/token_mint_burn.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/utxo_public.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[240,247]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[286,298]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":2,\"name\":\"new\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[338,345]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":3,\"name\":\"other\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[428,435]},{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":3,\"name\":\"other\",\"utxo\":\"Counter\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[466,478]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "749a806e6fec93057593e81477f0d61211b6b004dd331d2a2e0c0b45939fbcc7"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "inputs/yield.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":{\"kind\":\"utxo-constructor\",\"memberOrdinal\":0,\"name\":\"hello_utxo\",\"utxo\":\"MyUtxo\",\"utxoOrdinal\":0},\"kind\":\"yield\",\"range\":[82,92]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ef5ce7f7783a111b322f8ffc707181dbd7a9c0ffe95e41b392cb31b7a1e097ec"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "method-heads.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-standalone-yield-core-ranges"
+program = "yield-wrappers.star"
+view = "standalone-yield-core-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"compact\",\"kind\":\"yield\",\"range\":[15,22]},{\"owner\":\"continued\",\"kind\":\"yield\",\"range\":[69,79]},{\"owner\":\"trailing\",\"kind\":\"yield\",\"range\":[147,165]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "931e3b7acea3a5aae3da549b2fa8a154d832231c653aeab8939f949f3817d127"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/effect_outer_handler.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/if_abi.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/require_hash_preimage.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/score.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/token_attach.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/token_mint_burn.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/utxo_public.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "inputs/yield.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "method-heads.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"padded\",\"kind\":\"method-head\",\"range\":[61,70]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "764173526863dfdc5b609a68bb40f81044ae3cd9ffb96be868aef9c69f7aa198"
+
+[[compare.verdict]]
+implementation = "native-padded-wrapper-ranges"
+program = "yield-wrappers.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"padded\",\"kind\":\"yield\",\"range\":[40,48]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "931e3b7acea3a5aae3da549b2fa8a154d832231c653aeab8939f949f3817d127"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/effect_outer_handler.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/if_abi.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/require_hash_preimage.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/score.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/token_attach.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/token_mint_burn.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/utxo_public.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "inputs/yield.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "method-heads.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"padded\",\"kind\":\"method-head\",\"range\":[61,69]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "764173526863dfdc5b609a68bb40f81044ae3cd9ffb96be868aef9c69f7aa198"
+
+[[compare.verdict]]
+implementation = "krs-padded-wrapper-ranges"
+program = "yield-wrappers.star"
+view = "padded-wrapper-ranges"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"padded\",\"kind\":\"yield\",\"range\":[40,47]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "931e3b7acea3a5aae3da549b2fa8a154d832231c653aeab8939f949f3817d127"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/if_abi.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/token_mint_burn.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "inputs/yield.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-method-head-core-ranges"
+program = "method-heads.star"
+verdict = "holds"
+classes = [["native-method-head-core-ranges", "krs-method-head-core-ranges"]]
+
+[[compare.check]]
+check = "target-padded-wrapper-ranges"
+program = "method-heads.star"
+verdict = "does-not-hold"
+classes = [["native-padded-wrapper-ranges"], ["krs-padded-wrapper-ranges"]]
+
+[[compare.check]]
+check = "target-standalone-yield-core-ranges"
+program = "yield-wrappers.star"
+verdict = "holds"
+classes = [["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]]
+
+[[compare.check]]
+check = "target-padded-wrapper-ranges"
+program = "yield-wrappers.star"
+verdict = "does-not-hold"
+classes = [["native-padded-wrapper-ranges"], ["krs-padded-wrapper-ranges"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-method-head-core-ranges"
+view = "method-head-core-ranges"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-method-head-core-ranges"
+view = "method-head-core-ranges"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-standalone-yield-core-ranges"
+view = "standalone-yield-core-ranges"
+required = false
+compared = 7
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-standalone-yield-core-ranges"
+view = "standalone-yield-core-ranges"
+required = false
+compared = 7
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-padded-wrapper-ranges"
+view = "padded-wrapper-ranges"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-padded-wrapper-ranges"
+view = "padded-wrapper-ranges"
+required = false
+compared = 2
+agreeing = 0

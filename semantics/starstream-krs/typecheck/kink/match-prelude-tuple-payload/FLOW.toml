@@ -1,0 +1,73 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "prelude-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-option-guest.star" }, entry_path = "prelude-option-guest.star" }
+
+[[program]]
+id = "prelude-result-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-result-guest.star" }, entry_path = "prelude-result-guest.star" }
+
+[[program]]
+id = "prelude-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-missing.star" }, entry_path = "prelude-missing.star" }
+
+[[program]]
+id = "prelude-redundant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-redundant.star" }, entry_path = "prelude-redundant.star" }
+
+[[program]]
+id = "prelude-type-before-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-type-before-missing.star" }, entry_path = "prelude-type-before-missing.star" }
+
+[[program]]
+id = "prelude-type-before-redundancy"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-type-before-redundancy.star" }, entry_path = "prelude-type-before-redundancy.star" }
+
+[[program]]
+id = "prelude-width"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-width.star" }, entry_path = "prelude-width.star" }
+
+[[program]]
+id = "prelude-arity-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-arity-first.star" }, entry_path = "prelude-arity-first.star" }
+
+[[program]]
+id = "prelude-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-subject.star" }, entry_path = "prelude-subject.star" }
+
+[[projection]]
+name = "match-prelude-tuple-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-prelude-tuple-payload-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-prelude-tuple-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-prelude-tuple-payload-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-prelude-tuple-payload-diagnostics", required = false }]
+
+[[check]]
+name = "match-prelude-tuple-payload-diagnostics-agree"
+projection = "match-prelude-tuple-payload-diagnostics"
+subjects = ["krs-match-prelude-tuple-payload-checker", "pinned-native-match-prelude-tuple-payload-checker"]

@@ -1,0 +1,1 @@
+utxo Counter { main fn start(value: i64) {} } script fn create() -> Counter { Counter::start(3) }

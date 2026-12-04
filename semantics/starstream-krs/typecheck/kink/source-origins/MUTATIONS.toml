@@ -1,0 +1,39 @@
+[[mutation]]
+id = "constraint-drops-operand-origin"
+misunderstanding = "An operand already constrained to an unsigned width needs no primary location."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--already_unsigned_operand"
+find = ", Origin:SourceOrigin ) , Progress:CheckProgress )"
+replace = ", # sourceUnlocated ) , Progress:CheckProgress )"
+
+[[mutation]]
+id = "validation-drops-operand-origin"
+misunderstanding = "An unsigned width discovered after inference can report a module-level error alone."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--unsigned_negation"
+find = ", Origin:SourceOrigin ) )"
+replace = ", # sourceUnlocated ) )"
+
+[[mutation]]
+id = "module-publication-drops-origin"
+misunderstanding = "Publishing a checked body problem only requires its module and reason."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--module_graph--located_body_diagnostic"
+find = "# moduleDiagnosticAt ( bodyDiagnostic ( Module:String , Problem:CheckProblem ) , Origin:SourceOrigin )"
+replace = "bodyDiagnostic ( Module:String , Problem:CheckProblem )"
+
+[[mutation]]
+id = "argument-mismatch-shifts-position"
+misunderstanding = "A one-based call diagnostic can advance the position before looking up the formal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--invoke--mismatched_argument"
+find = "# argumentTypeMismatch ( Callee:CallTarget , Position:Int )"
+replace = "# argumentTypeMismatch ( Callee:CallTarget , Position:Int +Int 1 )"

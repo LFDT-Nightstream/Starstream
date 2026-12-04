@@ -10,13 +10,9 @@ The two shadowing controls require a published checked graph and compare accepte
 
 The original immutable enclosing read and the scalar bound by tuple destructuring both check successfully and publish capture slots. The guest witnesses exercise both exact sources. [Source-derived capture](../../../../../interpret/kink/source-handler-capture/README.md)
 
-The publication check reports the observed split for five well-typed captures.
-Native source checking accepts them.
-KRS stops with `unsupported/handler-capture` and an empty checked graph.
-The KRS adapter verifies the refusal and the preserved W0001 warning in the public capture case.
-Native receives the same source through the existing source-checking oracle.
-The report-only rows record the different phases without awarding checker agreement.
-Mutable capture policy, source labels, and byte spans are separate observations.
+The four scalar mutable captures now publish a checked artifact. The required static peer agrees with pinned native source acceptance, including the W0001 warning on disclosure of the public capture.
+The narrowed resource receiver remains a report-only publication difference. Native source checking accepts it. KRS reports `unsupported/handler-capture` and publishes an empty graph.
+[Mutable guest execution](../../../../../interpret/kink/source-handler-capture/live-places/README.md) and native lowering are separate observations.
 
 Use the pinned native oracle's `--disclosure-warning-diagnostics` mode.
 Run from the Starstream KRS workspace.

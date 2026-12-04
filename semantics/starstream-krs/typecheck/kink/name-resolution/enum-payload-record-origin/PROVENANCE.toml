@@ -1,0 +1,80 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_discrepancy_baseline]
+run = "10ac9d2d-1646-4135-ab1f-f9e3e670c524"
+report_sha256 = "401be8ce9b9a7ad020b0df5b04c19ab8fe3dc92801718b0a5bd9aca4d08dd414"
+lock_sha256 = "b788bdbdd4099f63d3e96c42e28b80afbacbe560381cf06911892beef089c08f"
+disagreeing = 8
+agreeing = 0
+scope = "Report-only diagnostic peers. This receipt records eight unresolved differences."
+
+[isolated_correlated_rows]
+receipt_sha256 = "446e9832d45626972d327050cffa354d786f3b94b48659a7803aa3f5859cd2e1"
+source_cases = 27
+scope = "Exact admissions and primary diagnostics before the sibling extensions joined."
+
+[isolated_tuple_and_unit_siblings]
+receipt_sha256 = "5ed5b13aa0f0fb6015d87fb75065b3ed9685f24ef1dfc8c9951e300e169000e7"
+source_cases = 10
+
+[isolated_nested_enum_siblings]
+receipt_sha256 = "625ab7673d5c327ef4d1e3c06d1e1291de28c1051d20790dc04c1b45a3b68d67"
+source_cases = 6
+
+[isolated_named_and_closed_prelude_columns]
+receipt_sha256 = "efab7bf65d01b0a3c02902c19f5f2266c97f37f7bbfdd0db70c18f5f85a7d23c"
+source_cases = 7
+
+[joined_coverage_claims]
+run = "22452a09-ee02-4433-853c-f0207281bcd1"
+report_sha256 = "8880a41fa7a0c04828e95dd1055427b21483bddc636e298fe3f819db64c33d01"
+held_claim_rows = 12
+
+[locked_joined_checker]
+run = "6b8e0176-29d8-4618-9b85-d7010ec3d1fd"
+report_sha256 = "b55313c4c35f286029e2c8fc1892757bd58dc1046b77ba01d23c750cdbc1d517"
+agreeing = 52
+
+[locked_joined_guest]
+run = "e48cde49-ee6d-4142-a448-5f24d389f0c1"
+report_sha256 = "8eeda0fc48ced3f57677e00997f7dc1f75ddcb802bf49222d2ec16fdce84ddcd"
+agreeing = 3
+
+[locked_joined_patterns]
+run = "e32913a7-968d-4a41-8955-8e8544c5fbf5"
+report_sha256 = "54493f67da4e7636bf24d827799cc2faf49e6217f7d852f4e1980f92d14fcc6f"
+held_claim_rows = 12
+
+[locked_joined_mutations]
+run = "875e5159-7ce9-4a74-90a9-48170adc1f3e"
+report_sha256 = "2891e7eb356efa9984f07001207ed2e7082733a26921082fc774962dbe334998"
+killed = 2
+nested_tag_witnesses = ["nested-owner-written", "option-diagonal", "result-diagonal"]
+
+[joined_integer_columns]
+report = "d0fca432-9aaa-42fc-82b3-ccadc4f6f5c3"
+report_sha256 = "6926d85f001615f6568d1574c5966e4c3d4c68b3221290c64f70d95193935d55"
+agreeing = 54
+added = ["direct-integer", "projected-integer"]
+
+[joined_locked_integer_columns]
+report = "70a33ea4-0813-45dd-a432-a3797d594e41"
+report_sha256 = "57a937b5f3f39b07d17f4b117a042eb16acaa89a14d2d2816d9b01db4e28bf09"
+agreeing = 54
+scope = "The joined definition before the imported-result, named catchall and prelude formal changes."
+
+[joined_integer_column_coverage]
+report = "ecac7b7d-2986-4cbb-b918-e343e280d1ef"
+report_sha256 = "352b0ff71a9b234325bf28cb17435cb6aea78b28ffdd5bae5722407b6b51590f"
+programs = 14
+record_matrix_rules = 145
+record_matrix_rules_covered = 112
+prior_open_rows_covered = ["index_tuple_integer", "nested_projected_tuple_member", "projected_integer_column", "representable_record_integer"]
+scope = "This leaf covers enum matches. Ordinary record and typed WIT leaves cover additional matrix paths."
+
+[joined_locked_nested_prelude_matrix]
+report = "580fda65-c2df-434e-948e-e4d834432a7f"
+report_sha256 = "ed24623891f6e612f246a0b49375373253167cda7e82572f3987ca40be773c28"
+agreeing = 59
+scope = "After the prelude formals and nested Option matrix changes and before the extension of projected probes to binding contexts."

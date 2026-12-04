@@ -69,6 +69,8 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
   syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
+  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
+  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
   syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
@@ -146,6 +148,8 @@ module STARSTREAM-LEDGER
   syntax ReadResult ::= "resolveOutput" "(" OutputRef "," List "," OutputSource ")" [symbol(resolveOutput), function]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
   syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
+  // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
+  syntax ReadResult ::= "#" "resolvedGenesis" "(" List ")" [symbol(resultGenesisOutputs), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Output { output }
   syntax ReadResult ::= "#" "resolvedOutput" "(" OutputSnapshot ")" [symbol(resultOutput), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Pending

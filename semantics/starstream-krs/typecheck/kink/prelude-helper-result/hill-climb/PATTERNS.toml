@@ -1,0 +1,22 @@
+[[pattern]]
+id = "helper-result-preserves-declared-record"
+programs = ["typed-helper-result", "nullary-helper-result"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "wrong-argument-rejects-the-call"
+programs = ["wrong-helper-argument"]
+pattern = '<outcome> "rejected" </outcome> <reason> "call-argument-type" </reason>'
+
+[[pattern]]
+id = "foreign-record-leaves-a-residual-row"
+programs = ["foreign-record-constructor"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "refusal-does-not-publish"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

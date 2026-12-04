@@ -1,0 +1,9 @@
+[[mutation]]
+id = "forget-tuple-children-in-a-nested-coverage-row"
+misunderstanding = "The tuple's runtime projection can stand in for its child patterns during exhaustiveness checking."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--projected_variant_tuple"
+find = "true ) , Children:List , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Context:ProductPatternContext )"
+replace = "true ) , .List , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Context:ProductPatternContext )"

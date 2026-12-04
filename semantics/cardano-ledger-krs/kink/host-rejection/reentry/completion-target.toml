@@ -1,0 +1,20 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+historical_reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+source_sha256 = "996d3cacd0817a766ec388784e85e252f34b6778a0fac33e0abb2dd7b032360a"
+native_observer_sha256 = "c7c65e0e67de7371fba82bc3cdee1d20194004cf2097b4248d91dc174c0f9b66"
+native_response_sha256 = "48c4da3fc6edfc2a3321bbe47ee8018bd6276012682a06fd8492f7dc20184a95"
+verified_scoped_dependencies = 280
+
+[comparison]
+program = "host/cardano-admission-failure-and-recovery"
+native_snapshot = "cardano-native-same-store-retry"
+guest_check = "cardano-admission-failure-and-fresh-guest"
+lock_status = "unchanged"
+lock_sha256 = "c56d22f89728c08d43ac50d97e414512ffd9318aa97a403ffb20f5690ab2c13c"
+joined_report_sha256 = "2229884d5907426b0a6018355d7254af907fb7eb72943cb9cd36768701632adf"
+native_observer_failures = 0
+admission_retry = "The original instance retries after admission refusal and consumes the queued height 17."
+entered_retry = "The original instance refuses retry after the entered guest traps and leaves the new height queued."
+fresh_call = "A fresh invocation consumes height 29 and returns it."

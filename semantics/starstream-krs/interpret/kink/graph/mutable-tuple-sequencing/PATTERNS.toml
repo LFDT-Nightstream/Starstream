@@ -1,0 +1,32 @@
+[[pattern]]
+id = "terminal-mutable-tuple-evaluates-both-initializers"
+programs = ["cases/terminal.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(12)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(30)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "later-mutation-reads-the-bound-tuple-slots"
+programs = ["cases/continuation.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(12)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(30)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(43)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "explicit-return-provides-the-event-argument"
+programs = ["cases/return-value.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(42)))
+</applicationEvents>
+'''

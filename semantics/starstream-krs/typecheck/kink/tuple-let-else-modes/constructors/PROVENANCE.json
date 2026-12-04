@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "modelPatchSha256": "8eca4c59cf3f41a8fd0f35df26dfce21b8678f69b9db595238dfd1ff439d5c3a",
+  "sourceCases": 29,
+  "graphsPublished": 14,
+  "diagnosticRefusals": 15,
+  "guestCases": 4,
+  "baselineKinkChecker": {
+    "cases": 20,
+    "sha256": "72167eda3836a7b6e8a6ffb590dba6d5a08ee613a4e157ea63fccc3906a7b8d7"
+  },
+  "baselineKinkGuest": {
+    "cases": 3,
+    "sha256": "5203b6cfba32fa9f41d95c73c1c6b5304ad7be7e5106f9ea793cb3169435b9e0"
+  },
+  "aliasModelPatchSha256": "11a3540cfc3126501a8aac8424c711026a6f0dd9d99ed202d6c22006028c23ec",
+  "aliasVerificationSha256": "c12c437847a4b1874de7e84899cb97df3fd9ce8b8ebf019edb84caa28d6401c6",
+  "aliasKinkChecker": {
+    "cases": 12,
+    "sha256": "a60b214ea0e171caa6a42be137e7c47d357522a846cce5deb6697c06d6105436"
+  },
+  "aliasKinkGuest": {
+    "cases": 2,
+    "sha256": "1896800fbb18ca28a867eb1606e4f36fc9bbd8fea89e1db1cbf27f46580569d8"
+  },
+  "aliasKinkPatterns": {
+    "positiveClaims": 2,
+    "negativeClaims": 1,
+    "sha256": "3c1fa983392ee17202adb70906618dfa1425e89f5f6ad61e58a6cd7dc98e0f83"
+  },
+  "joinedLockedChecker": {
+    "cases": 29,
+    "report": "e8505059-08e0-4033-9099-6f6fb40c5f44",
+    "reportSha256": "f2885689a773251061b577e2c5cfb7b8cec0f5e282d541ddea7b1a74d7fce253",
+    "lockSha256": "c053764cf2c1b83fba9639e936f976527b252f84468cd2d3a3f5cbd926eb2367"
+  },
+  "joinedLockedGuest": {
+    "cases": 4,
+    "report": "d42b217a-eee8-459f-8f92-2e8febbb815f",
+    "reportSha256": "c36dec01d8aca2e4d427089dff5eea323f8cb2683f26b9fa7bb947500832a3a2",
+    "lockSha256": "d5f99966bef342736d1bb61dbeddc2a69a9982812a09212d814d0b2089aabffc"
+  },
+  "joinedLockedAliasHillClimb": {
+    "queryReport": "d46bca84-8b73-4c1d-b004-c21051b99348",
+    "queryReportSha256": "ddf4b4e798782481f94647609d676729be06c51e5f2ec6d1f46730d23dae8272",
+    "positiveHits": 2,
+    "negativeRows": 2,
+    "mutationReport": "a71c6c17-318f-47ee-8979-b5d44eddbea1",
+    "mutationReportSha256": "f64521cf9b3062780e6ec6e9d56609d585f596e0d278ad03dfdb5fe7e6cc0b0d",
+    "killed": 2,
+    "lockSha256": "64d5426185b2627afb9b10097cfc99e3abda5955ceae23b75a3f74141074dc55"
+  },
+  "aliasKinkMutations": {
+    "sha256": "2a15b06f67b4ce583d6fa68ea07131d40e90a21a40d435ec8ea2ee42da0a3752",
+    "killedBy": {
+      "forget-closed-tuple-return": "ordinary-tuple-helper-result-alias",
+      "assign-tuple-member-mismatch": "ordinary-tuple-wrong-alias-annotation"
+    }
+  }
+}

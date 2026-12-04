@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "noncanonical-utxo-output.json" }
+
+[provenance]
+found_by = "Pinned transaction_commitment::transaction_commitment field canonicality"
+reason = "The surviving UTXO keeps its root and every token owner link, but its output storage word equals the field modulus."

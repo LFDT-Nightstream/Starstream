@@ -1,0 +1,74 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-nonexhaustive-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-nonexhaustive-enum.star" }, entry_path = "option-nonexhaustive-enum.star" }
+
+[[program]]
+id = "option-scalar-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-scalar-control.star" }, entry_path = "option-scalar-control.star" }
+
+[[program]]
+id = "option-source-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-source-enum.star" }, entry_path = "option-source-enum.star" }
+
+[[program]]
+id = "option-wrong-record-owner"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-wrong-record-owner.star" }, entry_path = "option-wrong-record-owner.star" }
+
+[[program]]
+id = "result-source-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-source-enum.star" }, entry_path = "result-source-enum.star" }
+
+[[program]]
+id = "prelude-constructor-expressions-are-fresh"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-constructor-expressions-are-fresh.star" }, entry_path = "prelude-constructor-expressions-are-fresh.star" }
+
+[[program]]
+id = "result-err-source-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-err-source-enum.star" }, entry_path = "result-err-source-enum.star" }
+
+[[program]]
+id = "result-ok-wrong-carrier"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-ok-wrong-carrier.star" }, entry_path = "result-ok-wrong-carrier.star" }
+
+[[program]]
+id = "same-option-carriers"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/same-option-carriers.star" }, entry_path = "same-option-carriers.star" }
+
+[[projection]]
+name = "checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-prelude-reference-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-prelude-reference-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[check]]
+name = "prelude-references-checker-agrees"
+projection = "checker-diagnostics"
+subjects = ["krs-prelude-reference-checker", "native-prelude-reference-checker"]
+required = true

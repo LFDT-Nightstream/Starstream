@@ -1,0 +1,136 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "raw-test-lf"
+text = "test \"first\nsecond\" {}\n"
+
+[[program]]
+id = "escaped-test-lf"
+text = "test \"first\\nsecond\" {}\n"
+
+[[program]]
+id = "raw-path-lf"
+text = "import helper from \"./first\nsecond.star\";\n"
+
+[[program]]
+id = "escaped-path-lf"
+text = "import helper from \"./first\\nsecond.star\";\n"
+
+[[program]]
+id = "raw-test-crlf"
+text = "test \"first\r\nsecond\" {}\n"
+
+[[program]]
+id = "escaped-test-crlf"
+text = "test \"first\\r\\nsecond\" {}\n"
+
+[[program]]
+id = "raw-path-crlf"
+text = "import helper from \"./first\r\nsecond.star\";\n"
+
+[[program]]
+id = "escaped-path-crlf"
+text = "import helper from \"./first\\r\\nsecond.star\";\n"
+
+[[program]]
+id = "raw-test-cr"
+text = "test \"first\rsecond\" {}\n"
+
+[[program]]
+id = "escaped-test-cr"
+text = "test \"first\\rsecond\" {}\n"
+
+[[program]]
+id = "raw-path-cr"
+text = "import helper from \"./first\rsecond.star\";\n"
+
+[[program]]
+id = "escaped-path-cr"
+text = "import helper from \"./first\\rsecond.star\";\n"
+
+[[program]]
+id = "raw-test-body-lf"
+text = "test \"first\n// title text\" { let x = 1; }\n"
+
+[[program]]
+id = "escaped-test-body-lf"
+text = "test \"first\\n// title text\" { let x = 1; }\n"
+
+[[program]]
+id = "raw-path-selected-crlf"
+text = "import { value as selected, } from \"./first\r\nsecond.star\";\n"
+
+[[program]]
+id = "escaped-path-selected-crlf"
+text = "import { value as selected, } from \"./first\\r\\nsecond.star\";\n"
+
+[[program]]
+id = "outside-test-crlf"
+text = "test \"first\"\r\n{}\r\n"
+
+[[program]]
+id = "outside-path-crlf"
+text = "import helper from \"./first.star\";\r\ncontract;\r\n"
+
+[[program]]
+id = "invalid-test-unclosed-lf"
+text = "test \"first\nsecond {}\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-path-unclosed-crlf"
+text = "import helper from \"./first\r\nsecond.star;\r\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-test-unknown-escape"
+text = "test \"first\\qsecond\" {}\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-path-unknown-escape"
+text = "import helper from \"./first\\qsecond.star\";\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-test-backslash-lf"
+text = "test \"first\\\nsecond\" {}\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "extra-test-form-feed-escape"
+text = "test \"first\\fsecond\" {}\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "extra-path-unicode-escape"
+text = "import helper from \"./first\\u0041second.star\";\n"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = ["raw-*", "escaped-*", "outside-*"]
+
+[[projection]]
+name = "native-raw-ast"
+kind = "end"
+relation = "snapshot"
+domain = ["raw-*"]
+
+[[implementation]]
+name = "frozen-native-quoted-source-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [
+  { projection = "acceptance", required = true },
+  { projection = "ast", required = true },
+  { projection = "native-raw-ast", required = true },
+]

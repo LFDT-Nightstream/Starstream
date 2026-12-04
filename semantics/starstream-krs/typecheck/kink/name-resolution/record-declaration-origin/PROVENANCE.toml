@@ -1,0 +1,17 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_mode = "module-check"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[case]
+id = "local-alias-namespace"
+entry_sha256 = "20235d6e06381b0d6dd67e79be495f2dab638f8cdd006baf785036f3b7b0fb25"
+provider_sha256 = "0caca02ff05759509909033b38e0468aa58e50deebdcc6530771d955ac93ef4d"
+native_diagnostics = []
+native_adapter_receipt_sha256 = "6c906209c6c7e329d30946e60f14b439cef64af9ef10b3961d7cfd7f090e4021"
+joined_request_sha256 = "1f416328b11b46194a327d0b8d8ead5d05c57c9227f7baba2361651d8b27d342"
+joined_locked_report_sha256 = "29a53e9b6b20c304dd7698909c9360a703c8472e3761588f2c1e343b8814981b"
+joined_lock_sha256 = "dd5a8806037ae8eb3efa288803f7a7d3fe2fecb641ec50c6305411101978f2d6"
+named_typeref_locked_report_sha256 = "5a64d95b4a623b565472330ac20b5f50355a2d14d6336fbd2880844e6b03cb3a"

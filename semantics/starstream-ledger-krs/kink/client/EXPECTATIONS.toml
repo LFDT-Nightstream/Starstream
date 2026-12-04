@@ -115,3 +115,114 @@ pattern = '''
 <references> .List </references>
 <outputs> .List </outputs>
 '''
+
+[[pattern]]
+id = "missing-second-output-prevents-publishing-partial-hydration"
+programs = ["cases/prepare-missing-output.toml"]
+pattern = '''
+<result> clientRejected("output-not-found") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "duplicate-hydrated-handle-prevents-assembly"
+programs = ["cases/duplicate-input-handle.toml"]
+pattern = '''
+<result> clientRejected("input-handle-duplicate") </result>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "duplicate-continuing-handle-prevents-assembly"
+programs = ["cases/duplicate-continuing-handle.toml"]
+pattern = '<result> clientRejected("output-handle-duplicate") </result>'
+
+[[pattern]]
+id = "continuation-cannot-change-resource-export"
+programs = ["cases/continuation-export-mismatch.toml"]
+pattern = '''
+<result> clientRejected("output-resource-mismatch") </result>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "prepare-restores-captured-transaction-output"
+programs = ["cases/prepare-transaction.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceTransaction(D:Bytes, 0),
+    outputSnapshot(_:Bytes, "method-call-utxo",
+      SetItem(methodHash(6293323611664033217, 9940277064545634748, 5712767438110621306, 16407664355646125989)),
+      b"\x01\x01\x37\x02", .List, newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "unknown-transaction-refused-before-hydration"
+programs = ["cases/prepare-unknown-transaction.toml"]
+pattern = '<result> clientRejected("transaction-not-found") </result>'
+
+[[pattern]]
+id = "absent-transaction-output-refused-before-hydration"
+programs = ["cases/prepare-unknown-transaction-output.toml"]
+pattern = '''
+<result> clientRejected("output-not-found") </result>
+<transactions> _:Bytes |-> _:List </transactions>
+'''
+
+[[pattern]]
+id = "malformed-transaction-digest-refused-before-hydration"
+programs = ["cases/prepare-malformed-transaction-digest.toml"]
+pattern = '<result> clientRejected("invalid-transaction-digest") </result>'
+
+[[pattern]]
+id = "malformed-transaction-index-refused-before-hydration"
+programs = ["cases/prepare-malformed-transaction-index.toml"]
+pattern = '<result> clientRejected("invalid-output-index") </result>'
+
+[[pattern]]
+id = "out-of-range-genesis-positions-refused-before-lookup"
+programs = ["cases/prepare-genesis-negative-index.toml", "cases/prepare-genesis-overflow-index.toml"]
+pattern = '''
+<result> clientRejected("invalid-output-index") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "prepared-continuation-retains-previous-input"
+programs = ["cases/prepare-continued-snapshot.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceTransaction(D:Bytes, 0),
+    outputSnapshot(C:Bytes, "meter", .Set, b"\x01\x37", .List, continuedInput(0)))))
+</result>
+'''
+
+[[pattern]]
+id = "malformed-continuation-lineage-refused-before-hydration"
+programs = ["cases/prepare-malformed-lineage.toml"]
+pattern = '''
+<result> clientRejected("invalid-previous-input-index") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "prepared-outputs-retain-the-captured-module-state"
+programs = ["cases/prepare.toml"]
+pattern = '''
+<genesis>
+  ListItem(outputSnapshot(CA:Bytes, "counter", MA:Set, SA:Bytes, ModulesA:List, newCoroutine))
+  ListItem(outputSnapshot(CB:Bytes, "counter", MB:Set, SB:Bytes, ModulesB:List, newCoroutine))
+</genesis>
+<result>
+  clientPrepared(
+    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(CB, "counter", MB, SB, ModulesB, newCoroutine)))
+    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(CA, "counter", MA, SA, ModulesA, newCoroutine))))
+</result>
+'''

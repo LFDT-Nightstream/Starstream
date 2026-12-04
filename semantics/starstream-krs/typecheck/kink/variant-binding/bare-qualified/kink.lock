@@ -1,0 +1,338 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-plain-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "576631c404ab81774f2b62158207a31952efc595e8597c2cded645053f6355e1"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-plain-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "b27fb7ca910cc3cc5a4c61b172a75794d32cdad3ecfc3b1dbefabed0151ddf5e"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-plain-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2ba9670440bd8f0415a2d622941f2f798fa7ec6c5cdf6514fb718cd9439de40a"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-plain-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "2a1b770f374f32a46926080020042c60f17233eeca933fe5c5042942d50a32b2"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-mutable-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e89c935e5c8003af9316e61b50424e31581be4b7fea2527d9399fb4057034b3e"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-mutable-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "2738ba6daafc904902884a3bebb7db0b49e66f7620fe22ebab18fa5a2e617f1a"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-mutable-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c51ca0c7e323deaf1e6075db2704bb41971ba78db058952564aab81e457444c6"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-mutable-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "3bd37a26945d81a441e341bb2b61865600895cc6fa3b19e1975263f85165d6f0"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-public-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "73f6f2245371df81d4e22abb25ad694f455e92d78fe363656517f00acd58fa40"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-public-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "4eb9d271eff21de02db7d698ac94c60ddcedc8edddce4a2739b00630077b5bda"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-public-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26778e0d4e4c96b048e1dfd78d787591272fbdd9ad84c769377c03bf080a4230"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-public-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "fa00cdb74f6a18027168413646117ff268ae2b11246adf9965bf586304cdb768"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-public-mutable-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3d39581ee608a9e0ec0481c3f937c8c52b04251829448065d3022dca7cee1666"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-public-mutable-inferred"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "7dde58e6746c0457821645c1e41338f6b5936b8e99cc83400f008016a644a117"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-singleton-public-mutable-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e4231ec8e1163aad7bd7a91ff183ca0440f2332b24508c1236a6c623476da98d"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-refutable-public-mutable-annotated"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "d336a356eb27affae0993465fefe3db86e5a10dd03dd961e5e80960af57a78de"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "refutable-before-continuation"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "f567ecd49051623c6897c2c67bc3e954594d69e5f2aa5bf4e8d586e696b54466"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "option-none"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "d08c02e5289402b3064448223e44bf8657abf8b85f5573b4d2c161e3b56cb7ff"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-positional-payload"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "67f222644cdb10a4d89989e1692936c1188f4f6846a070e6f7028df690a0e6a8"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "bare-record-payload"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "b28023052a4180c7b69d90d55805c26f4a62a5206398249a3a5b3d9224cbf82a"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "unknown-member"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "5627c8863be991218b35169db04c61ec216d08f834f78421e868382f1031d647"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "unknown-member-before-coverage"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "ae565121457b22c0b7279be57afc79f6ec350f4b0148fad01b4ba32347b65f44"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "public-private-subject"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "a0437a5556102ad2c2e7abd8cf127687449a3b579fa7fbed2d44c540d1c7d87f"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "annotation-before-disclosure"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "f01319df4d584c8ccbe9ea2cb4e2e5d8b063598cdfd5f1db5b4fe085b331c099"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "subject-type-before-coverage"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "cc2b1ba55b33695c3e667e30531061affc066e4ae104baf9a2b6a6eb4cffcb9e"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "plain-name-neighbor"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0dc607e89b777af77b17431ddf8020877b48dc23b570fddeebcefce50552293d"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "anonymous-tuple-neighbor"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ec5a3fc4e176ef71ffb96e8ce5a1044d7ef63a9288e5af5367fbc70f2ade9011"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "neighbor-modified-irrefutable-tuple-variant"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "435370fac6a84b10de224edbc76c24decd4e55a186ae61dbbc6df18775659d7e"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "neighbor-modified-refutable-tuple-variant"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "0ba0617b7fdf7a6ff1cb3ddd714b87f7337faed188db56305e9a416e81d8f7c1"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "neighbor-record-public-mutable-continuing"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0b69e49aa14bae4225e32949c4adc98b6624f0999fb7d9bd1be91a1e4e35ca76"
+
+[[compare.verdict]]
+implementation = "frozen-native-bare-qualified-checker"
+program = "neighbor-bare-public-mutable-annotated-continuing"
+view = "diagnostic-family"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d431e05498eafe14cfb386f1d7847ed3670dd4419da4c56d22482d32825c706"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-bare-qualified-checker"
+view = "diagnostic-family"
+required = true
+compared = 31
+agreeing = 31

@@ -1,0 +1,325 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:graph"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "forget-constructor-continuation"
+status = "killed"
+killer = "generated/resume-before-same-binding.toml"
+projections = [
+  { name = "same-binding-lifetime", status = "killed", killer = "generated/resume-before-same-binding.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "same-binding-lifetime"
+killed = 1
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "generated/resume-before-same-binding.toml"
+expectation = "holds"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/borrow-before-same-binding.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "501a66416b1b6398c1d45c64dd14a857a44b640f64cc37290cf9d6e451989257"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/borrow-before-same-binding.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "501a66416b1b6398c1d45c64dd14a857a44b640f64cc37290cf9d6e451989257"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/borrow-on-one-path.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "51cf1b81669c559bac0dff6c13fc45998fdd81f297f15b5b5a24262be02acb4b"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/borrow-on-one-path.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "51cf1b81669c559bac0dff6c13fc45998fdd81f297f15b5b5a24262be02acb4b"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/mutually-exclusive-resumes.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5d00dff73b89064125f0fae436576c1fb8ffa723e403673585b49e9f57cac8c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/mutually-exclusive-resumes.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5d00dff73b89064125f0fae436576c1fb8ffa723e403673585b49e9f57cac8c6"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-before-alias.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "99d1f2ca73670ff9a06bbec87728a10f354957ff940a97907934a099f71f96f4"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-before-alias.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "99d1f2ca73670ff9a06bbec87728a10f354957ff940a97907934a099f71f96f4"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-before-same-binding.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5446a42e2331bf2d8e07a54726018924e16e049f4751a9d27db08aa3ac0b4614"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-before-same-binding.toml"
+view = "native-admission-controls"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5446a42e2331bf2d8e07a54726018924e16e049f4751a9d27db08aa3ac0b4614"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-distinct-instance.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9cc3a44bf563be135df560f34e02d8084dad1c5c241603361d6bd22814b6a707"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-distinct-instance.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9cc3a44bf563be135df560f34e02d8084dad1c5c241603361d6bd22814b6a707"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-on-one-path.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "79770fb6b1b0737f9d36cceeca313cab4c2b17cc223cbeac5e0a9fbb35d60aa5"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-on-one-path.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "79770fb6b1b0737f9d36cceeca313cab4c2b17cc223cbeac5e0a9fbb35d60aa5"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-path-returns.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "036f94ef4847e363e9c44568fd1f2c3c4448cef12582eb76fe6705d9f7d00fb1"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-path-returns.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "036f94ef4847e363e9c44568fd1f2c3c4448cef12582eb76fe6705d9f7d00fb1"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-to-new-yield.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "19aefaa4e68d0ba296e7746d21eea1f91344e455ba9f4d37168bbdf395fd350a"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/resume-to-new-yield.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "19aefaa4e68d0ba296e7746d21eea1f91344e455ba9f4d37168bbdf395fd350a"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/reyield-before-same-binding.toml"
+view = "pinned-observation-of-known-consume"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "86d334e9e23036331acffa0788c7d94592a1add972230bc8edeba7b7fd22b492"
+
+[[compare.verdict]]
+implementation = "pinned-native-resource-checker"
+program = "generated/reyield-before-same-binding.toml"
+view = "native-admission-controls"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86d334e9e23036331acffa0788c7d94592a1add972230bc8edeba7b7fd22b492"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-resource-checker"
+view = "pinned-observation-of-known-consume"
+required = true
+compared = 1
+agreeing = 1
+
+[[compare.view]]
+implementation = "pinned-native-resource-checker"
+view = "native-admission-controls"
+required = true
+compared = 9
+agreeing = 9
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "pinned-observation-of-known-consume"
+implementation = "pinned-native-resource-checker"
+equal = 1
+different = 0
+pending = 0
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "known-consumption-rejects-reuse-of-original-binding"
+status = "hit"
+witness = "generated/resume-before-same-binding.toml"
+
+[[query.pattern]]
+id = "storage-write-keeps-original-binding"
+status = "hit"
+witness = "generated/borrow-before-same-binding.toml"
+
+[[query.pattern]]
+id = "a-new-yield-does-not-prove-consumption"
+status = "hit"
+witness = "generated/reyield-before-same-binding.toml"
+
+[[query.pattern]]
+id = "other-allocation-may-have-the-same-declaration"
+status = "hit"
+witness = "generated/resume-distinct-instance.toml"

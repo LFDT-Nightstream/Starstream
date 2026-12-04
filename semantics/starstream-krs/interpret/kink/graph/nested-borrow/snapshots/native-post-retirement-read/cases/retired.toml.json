@@ -1,0 +1,10 @@
+{
+  "cells": {
+    "observations": [
+      "{\"sourceDigest\":\"fc0019a2f7d0c65c58532706064410ecfc61fa27f178447e2f72de288fb52593\",\"nativeOutcome\":\"returned\",\"events\":[81,10],\"dropped\":true,\"methods\":[]}"
+    ],
+    "outcome": "completed",
+    "reason": ""
+  },
+  "end": "final"
+}

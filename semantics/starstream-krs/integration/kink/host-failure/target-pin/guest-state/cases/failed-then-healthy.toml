@@ -1,0 +1,10 @@
+[provenance]
+found_by = "The existing target-pin host-failure comparison's initial guest action and queued healthy follow-up"
+
+[inputs]
+PGM = { "$data-file" = "../generated/checked.json" }
+ENTRY = "reentry.star"
+ACTIONS = [
+  { CallExport = { name = "fail_under_handler", arguments = [] } },
+  { CallExport = { name = "healthy", arguments = [] } },
+]

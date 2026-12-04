@@ -1,0 +1,28 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scratch_model_patch_sha256 = "6ef9358bf1324f06a42bcc59bbf115df795c8b602ddd0e60763f50d6576f5f2a"
+lock_sha256 = "061369513aa0e2c619268f2cb61b5d24a18b77a01694b1aef19e9439fca4b863"
+
+[scratch_locked_native_refusals]
+report_sha256 = "b9a21525203118361d76943f1766e2abfd934cc9e1551b49b7dbdf30c5ef74f4"
+programs = ["closed-result-complete", "option-option-complete"]
+equal_required_snapshots = 2
+
+[scratch_locked_krs_publication]
+report_sha256 = "e364dd99af520774659d52600931bb1a0ef441ba2a86d7e8e883e427fe59f34d"
+required_hits = 2
+critical_pair_findings = 0
+assumed_joins = 0
+
+[joined_locked_native_refusals]
+report = "6a1af77f-6f0f-4372-8b5c-03ec0891f89f"
+report_sha256 = "74695e0a7b618b476c570e5f8f719cce20aaeec2652ad59477a2ac399fd566e6"
+equal_required_snapshots = 2
+
+[joined_locked_krs_publication]
+report = "646454e5-7ba3-490e-8d0d-ef4825d9d610"
+report_sha256 = "388bf606aa96571c3b8a5d64c74f66e53438047baf415472349c59f0aa93eea0"
+required_hits = 2
+critical_pair_findings = 0
+assumed_joins = 0

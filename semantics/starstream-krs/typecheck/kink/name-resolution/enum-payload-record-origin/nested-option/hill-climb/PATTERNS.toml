@@ -1,0 +1,24 @@
+[[pattern]]
+id = "projected-option-tests-have-a-covered-row"
+programs = ["enum-record-second-arm-unsupported", "option-complete"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "missing-none-leaves-the-projected-record-uncovered"
+programs = ["option-missing-none"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "covered-some-row-is-redundant"
+programs = ["option-duplicate-some", "option-shadowed-by-wildcard"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "wrong-some-literal-fails-before-coverage"
+programs = ["option-wrong-literal"]
+pattern = '<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>'
+
+[[pattern]]
+id = "nested-option-rows-keep-source-provenance"
+pattern = '<reason> "enum-record-coverage-required" </reason>'
+expect = "no"

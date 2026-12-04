@@ -1,0 +1,56 @@
+[[pattern]]
+id = "named-scalar-subject"
+programs = ["named-scalar-subject"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "nested-positional-arity-and-subject"
+programs = ["nested-positional-arity-and-subject"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "named-unknown-field"
+programs = ["named-unknown-field"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-field" </reason>
+'''
+
+[[pattern]]
+id = "nested-unknown-named"
+programs = ["nested-unknown-named"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-constructor" </reason>
+'''
+
+[[pattern]]
+id = "top-level-known-named-used-positionally"
+programs = ["top-level-known-named-used-positionally"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+'''
+
+[[pattern]]
+id = "top-level-known-positional-used-bare"
+programs = ["top-level-known-positional-used-bare"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "correct-named-subject"
+programs = ["correct-named-subject"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+

@@ -11,18 +11,10 @@ Quoted comment markers remain in the path.
 The source cases retain the literal spellings.
 One unknown escape and an unclosed path are rejected by both parsers. [Native string literal parser](../../../../../starstream-compiler/src/parser/primitives.rs)
 
-| Source spelling | Pinned native | KRS built-in string token |
-| --- | --- | --- |
-| Form feed escape `\f` | Rejected | Accepted |
-| Unicode escape `\u0041` | Rejected | Accepted |
-| A literal newline inside the quotes | Accepted | Rejected |
-
-The KRS program grammar uses the built-in K `String` recognizer, which admits extra escapes and excludes literal newlines before the import production sees the path.
-The token alias API can add productions to user token sorts and the built-in `Id`.
-It has no source-only replacement for the built-in `String` recognizer.
-Validation on the decoded AST value cannot recover whether a character was literal or escaped.
-A source-level policy needs to select Starstream's recognizer during program scanning while keeping the decoded `String` sort and the standard K string syntax for rule text and typed data.
-The typed source observation can retain the original literal and its span. [Typed source observation request](../../../docs/krs-typed-source-origins.md)
+The parser uses a Starstream quoted-source token for paths and passes the decoded string to the canonical import declaration.
+The original form-feed and Unicode escape cases now reject.
+The original literal-LF case now accepts and its decoded AST agrees with native.
+The raw path token and its byte span remain available before elaboration. [Quoted-source cases](../quoted-line-endings/)
 
 ## Import mutation and coverage batch
 
@@ -30,13 +22,12 @@ Four existing path, interface, and explicit alias sources killed four of the fiv
 The package namespace separator edit survived its separate run against the original 21 sources.
 Seeded coverage search confirmed the exact upstream `import context from starstream:std;` source.
 It reaches the missing package namespace declaration constructor and kills the survivor.
-The original comparator still records all three path-string lexer differences and agrees on all six shared parse negatives. [Native upstream case](../../../../../starstream-compiler/src/parser/definition/import.rs#L92) · [Batch evidence](evidence.toml)
+That original comparison predates the Starstream quoted-source token. [Native upstream case](../../../../../starstream-compiler/src/parser/definition/import.rs#L92) · [Batch evidence](evidence.toml)
 
-The corpus now has 19 matching acceptance decisions and 13 matching ASTs.
-Tier-1 coverage increased from twelve to thirteen obligations.
-Execution-derived coverage still lists the nested alias constructor as unreached.
-The claimed AST pattern confirms the explicit identity alias followed by the same bare name.
-The parser exports the declaration as a term and the parser execution rules assemble declarations without visiting their nested import items. [AST patterns](PATTERNS.toml) · [Parser export rules](../../src/parse.rs#L24) · [Corpus lock](kink.lock)
+The quoted-source replay agrees on all 22 admission decisions and 14 canonical ASTs.
+The two AST patterns hold and all five grammar mutations are killed.
+The identity-alias pattern checks the canonical import term.
+The empty path-selection mutation selects the source production for that term. [AST patterns](PATTERNS.toml) · [Corpus lock](kink.lock)
 
 Run from `semantics/starstream-krs/` after building the native parser observer.
 

@@ -12,6 +12,7 @@ const entry = "context.star";
 const freshHeight = 29;
 const failure = { Failed: { id: 1, reason: "no fixture response for current-slot" } };
 const readHeight = { CallExport: { name: "height_value", arguments: [] } };
+const heightReply = { Result: { id: 0, value: 17 } };
 const { protocol, inputs } = await Bun.stdin.json() as {
   protocol: string; inputs: { entry_path: string; source: { $hex: string } };
 };
@@ -19,21 +20,38 @@ assert.equal(protocol, "kink-implementation/6");
 assert.equal(inputs.entry_path, entry);
 const bytes = Buffer.from(inputs.source.$hex, "hex");
 assert.deepEqual(bytes, Buffer.from(await Bun.file(source).bytes()));
-assert.equal(new Bun.CryptoHasher("sha256").update(bytes).digest("hex"),
+const sourceSha256 = new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
+assert.equal(sourceSha256,
   "996d3cacd0817a766ec388784e85e252f34b6778a0fac33e0abb2dd7b032360a");
 
+type NativeObservations = {
+  requests: string[]; effect_frames: number; instance_frames: number; queued_replies: number;
+};
 type NativeStage = {
   outcome: string;
   diagnostic?: string;
   value?: number;
-  observations: { requests: string[]; effect_frames: number; instance_frames: number };
+  observations: NativeObservations;
 };
 type Native = {
   admission: NativeStage; trapped: NativeStage; fresh: NativeStage;
-  same_store_after_admission_refusal: unknown; same_store_after_guest_trap: unknown;
+  same_store_after_admission_refusal: {
+    retry: { outcome: string; value?: number }; observations: NativeObservations;
+  };
+  same_store_after_guest_trap: unknown;
 };
+function recovery(admission: { outcome: string; requests: string[]; replies: number },
+  { requests, replies, coordinator_entries, value }: {
+    requests: string[]; replies: number; coordinator_entries: number; value: unknown;
+  }) {
+  return { source_sha256: sourceSha256, entry_path: entry, export: readHeight.CallExport.name,
+    admission: { outcome: admission.outcome, requests: admission.requests, remaining_replies: admission.replies },
+    retry: { requests, remaining_replies: replies, coordinator_entries, returned: { type: "I64", value } } };
+}
+
 function native(mode: string) {
-  const oracle = Bun.env.STARSTREAM_CARDANO_REENTRY_ORACLE ?? join(import.meta.dir, ".native-oracle");
+  const oracle = Bun.env.STARSTREAM_CARDANO_REENTRY_ORACLE ?? join(import.meta.dir,
+    mode === "native-retained-retry" ? ".native-completion-oracle" : ".native-oracle");
   const child = Bun.spawnSync([oracle], { stdin: bytes });
   assert.equal(child.exitCode, 0, child.stderr.toString());
   const result = JSON.parse(child.stdout.toString()) as Native;
@@ -42,6 +60,21 @@ function native(mode: string) {
       afterAdmission: result.same_store_after_admission_refusal,
       afterTrap: result.same_store_after_guest_trap,
     };
+  }
+  if (mode === "native-retained-retry") {
+    const { retry, observations } = result.same_store_after_admission_refusal;
+    assert.equal(retry.outcome, "returned");
+    assert.equal(typeof retry.value, "number");
+    for (const endpoint of [result.admission.observations, observations]) {
+      assert.equal(endpoint.effect_frames, 0);
+      assert.equal(endpoint.instance_frames, 0);
+    }
+    return recovery({ outcome: result.admission.outcome, requests: result.admission.observations.requests,
+      replies: result.admission.observations.queued_replies }, {
+      requests: observations.requests, replies: observations.queued_replies,
+      // The frozen adapter makes one direct coordinator call and checks its s64 result.
+      coordinator_entries: 1, value: retry.value,
+    });
   }
   const stage = ({ outcome, diagnostic, observations }: NativeStage) => ({
     outcome, diagnostic, requests: observations.requests, remaining_effect_scopes: observations.effect_frames,
@@ -78,17 +111,55 @@ function checkedStage(end: ReturnType<typeof invokeExport>) {
   return { trace, pending, replies, entries, scopes: guest.effect_scopes.length };
 }
 
-async function checked() {
-  const artifact = elaborateGraph(loadModuleGraph(source), await auditBindings());
+function checkedAdmission(artifact: unknown) {
   const bad = { CallExport: { name: "height_value", arguments: [0] } };
-  const heightReply = { Result: { id: 0, value: 17 } };
   const invalid = interpretProgram(artifact, [bad, readHeight], entry, [heightReply]);
   assert.equal(invalid.class, "refused");
   assert.deepEqual(guestOutcome(invalid), { Refused: { reason: "invalid-export-arguments" } });
-  assert.deepEqual(invalid.cells.invocations, [readHeight]);
-  assert.deepEqual(invalid.cells.host_replies, [heightReply]);
+  const { invocations: retainedInvocations, host_replies: retainedReplies } = invalid.cells;
+  assert.ok(Array.isArray(retainedReplies));
+  assert.deepEqual(retainedInvocations, [readHeight]);
+  assert.deepEqual(retainedReplies, [heightReply]);
   const admission = checkedStage(invalid);
   assert.deepEqual(admission.trace.instance_events, []);
+  return { admission, retainedInvocations, retainedReplies };
+}
+
+async function checkedRetry() {
+  const artifact = elaborateGraph(loadModuleGraph(source), await auditBindings());
+  const { admission, retainedInvocations, retainedReplies } = checkedAdmission(artifact);
+  const continued = interpretProgram(artifact, retainedInvocations, entry, retainedReplies);
+  assert.equal(continued.class, "finished");
+  assert.deepEqual(continued.cells.invocations, []);
+  const remaining = continued.cells.host_replies;
+  assert.ok(Array.isArray(remaining));
+  assert.deepEqual(remaining, []);
+  const retry = checkedStage(continued);
+  assert.deepEqual(retry.trace.instance_events.map(event => Object.keys(event)[0]),
+    ["Enter", "HostRequested", "HostReplied", "Return"]);
+  assert.equal(retry.entries.length, 1);
+  const [{ process, target: { Declared }, arguments: args }] = retry.entries;
+  assert.equal(Declared.module, entry);
+  assert.equal(Declared.name, readHeight.CallExport.name);
+  assert.deepEqual(args, []);
+  assert.deepEqual(retry.replies.map(({ reply }) => reply), retainedReplies);
+  const returned = retry.trace.instance_events.at(-1);
+  assert.ok(returned && "Return" in returned);
+  const { ty, value } = returned.Return;
+  assert.equal(ty, "I64");
+  assert.deepEqual(returned.Return.process, process);
+  const outcome = guestOutcome(continued);
+  assert.ok("Returned" in outcome);
+  const result = outcome.Returned as typeof outcome.Returned & { ty: unknown; value: unknown };
+  assert.deepEqual([result.ty, result.value], [ty, value]);
+  return recovery({ outcome: "refused-arguments", requests: admission.pending.map(({ name }) => name),
+    replies: retainedReplies.length }, { requests: retry.pending.map(({ name }) => name),
+    replies: remaining.length, coordinator_entries: retry.entries.length, value });
+}
+
+async function checked() {
+  const artifact = elaborateGraph(loadModuleGraph(source), await auditBindings());
+  const { admission } = checkedAdmission(artifact);
 
   const retryReply = { Result: { id: 2, value: freshHeight } };
   const trapped = interpretProgram(artifact, [
@@ -123,6 +194,7 @@ async function checked() {
 }
 
 const mode = Bun.argv[2];
-assert.ok(mode === "native" || mode === "store-reuse" || mode === "checked");
-const answer = mode === "checked" ? await checked() : native(mode);
+assert.ok(["native", "store-reuse", "checked", "native-retained-retry", "checked-retained-retry"].includes(mode));
+const answer = mode === "checked" ? await checked()
+  : mode === "checked-retained-retry" ? await checkedRetry() : native(mode);
 console.log(JSON.stringify({ end: "final", cells: { diagnostic: canonicalJSON(answer) }, readings: [] }));

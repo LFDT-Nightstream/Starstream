@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named-payload-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-payload-guest.star" }, entry_path = "named-payload-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "positional-payload-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-payload-guest.star" }, entry_path = "positional-payload-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "foreign-after-default-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/foreign-after-default-guest.star" }, entry_path = "foreign-after-default-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-enum-record-match-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-match-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-enum-record-match-events", required = false }]
+
+[[implementation]]
+name = "frozen-native-enum-record-match-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-enum-record-match-events", required = false }]
+
+[[check]]
+name = "enum-record-match-guest-events-agree"
+projection = "ordered-enum-record-match-events"
+subjects = ["krs-enum-record-match-guest", "frozen-native-enum-record-match-guest"]

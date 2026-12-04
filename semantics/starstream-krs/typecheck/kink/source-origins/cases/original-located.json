@@ -1,0 +1,102 @@
+{
+  "Modules": {
+    "modules": [
+      {
+        "Module": {
+          "id": "helpers/negate.star",
+          "source": {
+            "FunctionWithoutParameters": {
+              "body": {
+                "Negate": {
+                  "operand": {
+                    "At": {
+                      "end": 29,
+                      "expression": 1,
+                      "module": "helpers/negate.star",
+                      "start": 28
+                    }
+                  }
+                }
+              },
+              "name": {
+                "$token": {
+                  "sort": "Id",
+                  "text": "minus_one"
+                }
+              },
+              "ty": "U8"
+            }
+          },
+          "imports": {
+            "$map": []
+          }
+        }
+      },
+      {
+        "Module": {
+          "id": "main.star",
+          "source": {
+            "More": {
+              "head": "Contract",
+              "rest": {
+                "More": {
+                  "head": {
+                    "ImportNames": {
+                      "items": {
+                        "Named": {
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "minus_one"
+                            }
+                          }
+                        }
+                      },
+                      "path": "./helpers/negate.star"
+                    }
+                  },
+                  "rest": {
+                    "ScriptWithoutParameters": {
+                      "body": {
+                        "CallNoArguments": {
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "minus_one"
+                            }
+                          }
+                        }
+                      },
+                      "name": {
+                        "$token": {
+                          "sort": "Id",
+                          "text": "run"
+                        }
+                      },
+                      "ty": "U8"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "imports": {
+            "$map": [
+              [
+                {
+                  "$string": "./helpers/negate.star"
+                },
+                {
+                  "$string": "helpers/negate.star"
+                }
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "entries": [
+      "main.star"
+    ]
+  }
+}

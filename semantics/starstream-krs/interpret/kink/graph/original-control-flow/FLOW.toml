@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "pinned-control-flow-outcome"
+kind = "end"
+compare = ["outcome", "guest_outcome"]
+
+[[implementation]]
+name = "wasmtime-pinned-control-flow-snapshot"
+command = ["bun", "native.ts", "wasmtime"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "reason", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings", "observations"]
+views = [{ projection = "pinned-control-flow-outcome", required = false }]
+
+[[implementation]]
+name = "krs-checked-control-flow"
+command = ["bun", "native.ts", "guest"]
+given = "inputs"
+time_ms = 120000
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "reason", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings", "observations"]
+views = [{ projection = "pinned-control-flow-outcome", required = false }]
+
+[[check]]
+name = "same-control-flow-outcome"
+projection = "pinned-control-flow-outcome"
+subjects = ["krs-checked-control-flow", "wasmtime-pinned-control-flow-snapshot"]
+required = true

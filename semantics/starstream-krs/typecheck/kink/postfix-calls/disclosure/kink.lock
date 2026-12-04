@@ -1,0 +1,106 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "field"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "acad3278326a10de68bfba1f48a1e6e54f67caf42680eaba64f865d9a6f44812"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "groupedField"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "56ade66d8e39e1cae639feeb7788bdf8778864bf157d93c64ed20b35d2d505ec"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "nestedField"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1e91c714afc7209f08c66f16fb59486d436e7e2987c1042e829f405d922de95f"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "method"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a7b181efa01058fed632c55dee6f56d7eebd2e4ee798809c7f6b13b8233a57b3"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "binaryOperand"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bd157cce2d6f0120c88bbcab8c023ec865e185c3b1d4bf6782635326db19c0bd"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "unknownField"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"field-access-unknown-field"}'
+outcome = "rejected"
+request_sha256 = "1a7cc497569c04c7a8982fbdf37927ccb2c03a1abb936656552e0ff2aac503df"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosed-postfix-checker"
+program = "scalarHasNoField"
+view = "disclosed-postfix-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"field-access-requires-record"}'
+outcome = "rejected"
+request_sha256 = "a7cf360483b51d446903bc35f6f4f3f247041316c4641d0de11ea37ba3a37d4a"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-disclosed-postfix-checker"
+view = "disclosed-postfix-diagnostic"
+required = true
+compared = 7
+agreeing = 7

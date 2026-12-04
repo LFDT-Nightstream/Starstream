@@ -18,7 +18,9 @@ strictEqual(rootEntries.length, 1);
 const [load] = loaded;
 const [entry] = rootEntries;
 strictEqual(load.owner, "Detached");
-strictEqual(entry.target.Declared.name, "send_single_token");
+ok("Declared" in entry.target);
+const coordinator = entry.target.Declared;
+strictEqual(coordinator.name, "send_single_token");
 const [recipient, argument] = entry.arguments;
 strictEqual(entry.arguments.length, 2);
 deepStrictEqual(argument, { TokenHandle: { id: load.id } });
@@ -34,9 +36,9 @@ const definitions = (id: string) => {
   ok(module, "Missing the checked declaration's owner module");
   return module.program.Definitions.definitions;
 };
-const script = definitions(entry.target.Declared.module)
+const script = definitions(coordinator.module)
   .find((definition): definition is Extract<Definition, { Script: unknown }> =>
-    typeof definition === "object" && "Script" in definition && definition.Script.name === entry.target.Declared.name);
+    typeof definition === "object" && "Script" in definition && definition.Script.name === coordinator.name);
 ok(script);
 deepStrictEqual(script.Script.parameters.map(parameter => parameter.Value.ty),
   [{ Record: { fields: [{ Named: { name: "dummy", ty: "U64" } }] } }, "AnyToken"]);

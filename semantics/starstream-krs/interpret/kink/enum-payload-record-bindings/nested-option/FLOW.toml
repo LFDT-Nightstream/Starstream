@@ -1,0 +1,46 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../typecheck/kink/enum-payload-record-bindings/nested-option"
+
+[[program]]
+id = "positional-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-else-guest.star" }, entry_path = "positional-let-else-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "named-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-else-guest.star" }, entry_path = "named-let-else-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "plain-single-nested-variant-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-single-nested-variant-guest.star" }, entry_path = "plain-single-nested-variant-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-guest-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-binding-guest"
+command = ["bun", "../observe.ts", "--krs", "nested-option"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-guest-events", required = false }]
+
+[[implementation]]
+name = "native-enum-record-binding-guest"
+command = ["bun", "../observe.ts", "--native", "nested-option"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-guest-events", required = false }]
+
+[[check]]
+name = "enum-record-binding-guest-agrees"
+projection = "ordered-guest-events"
+subjects = ["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]

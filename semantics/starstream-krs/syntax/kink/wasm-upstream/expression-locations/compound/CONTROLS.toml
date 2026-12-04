@@ -1,0 +1,106 @@
+# Raw observations of the authored boundary fixture, before projecting adjacent delimiters.
+
+[[raw.native]]
+owner = "adjacent"
+kind = "call"
+range = [26,43]
+
+[[raw.native]]
+owner = "adjacent"
+kind = "tuple"
+range = [34,42]
+
+[[raw.native]]
+owner = "adjacent"
+kind = "grouping"
+range = [35,38]
+
+[[raw.native]]
+owner = "padded"
+kind = "call"
+range = [72,90]
+
+[[raw.native]]
+owner = "padded"
+kind = "tuple"
+range = [80,88]
+
+[[raw.native]]
+owner = "method"
+kind = "method-call"
+range = [119,129]
+
+[[raw.native]]
+owner = "method"
+kind = "method-head"
+range = [119,126]
+
+[[raw.native]]
+owner = "yielded"
+kind = "yield"
+range = [153,165]
+
+[[raw.native]]
+owner = "signed"
+kind = "binary"
+range = [213,219]
+
+[[raw.native]]
+owner = "signed"
+kind = "unary"
+range = [217,219]
+
+[[raw.krs]]
+owner = "adjacent"
+kind = "call"
+range = [26,43]
+
+[[raw.krs]]
+owner = "adjacent"
+kind = "tuple"
+range = [34,42]
+
+[[raw.krs]]
+owner = "adjacent"
+kind = "grouping"
+range = [35,38]
+
+[[raw.krs]]
+owner = "padded"
+kind = "call"
+range = [72,89]
+
+[[raw.krs]]
+owner = "padded"
+kind = "tuple"
+range = [80,86]
+
+[[raw.krs]]
+owner = "method"
+kind = "method-call"
+range = [119,129]
+
+[[raw.krs]]
+owner = "method"
+kind = "method-head"
+range = [119,126]
+
+[[raw.krs]]
+owner = "yielded"
+kind = "yield-statement"
+range = [153,178]
+
+[[raw.krs]]
+owner = "yielded"
+kind = "yield"
+range = [153,165]
+
+[[raw.krs]]
+owner = "signed"
+kind = "binary"
+range = [213,219]
+
+[[raw.krs]]
+owner = "signed"
+kind = "unary"
+range = [217,219]

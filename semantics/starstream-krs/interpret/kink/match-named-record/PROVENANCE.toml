@@ -1,0 +1,10 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_mode = "test"
+native_observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+native_receipt_sha256 = "e14e08606f17cc865c397bec8d0e939e64554bf7fe0b4cb875c67336550ddf71"
+cases = 2
+joined_locked_report_sha256 = "5cb5ef0d79e28510c24f57099153d736d248f92aa4b1a4bdf41e159eef8b87b2"
+joined_lock_sha256 = "60c68f4d742cc6aabc3ac05deb857e7191233b6a36eb45db73c737a673f48bc9"

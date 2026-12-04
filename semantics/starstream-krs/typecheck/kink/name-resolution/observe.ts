@@ -6,6 +6,7 @@ import { checkGraph } from "../../run";
 const diagnosticFamilies = new Map([
   ["unbound-name", "type:entry:E0001"],
   ["duplicate-import-binding", "type:entry:E0013"],
+  ["function-already-defined", "type:entry:E0013"],
   ["duplicate-module-namespace", "type:entry:E0063"],
   ["unknown-imported-declaration", "type:entry:E0037"],
   ["unknown-record-constructor", "type:entry:E0016"],

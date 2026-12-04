@@ -1,0 +1,89 @@
+[[mutation]]
+id = "entry-uses-finish-tag"
+misunderstanding = "The entry call can reuse the finish tag because record length distinguishes it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "entry_record"
+find = "recordBlocks ( 8 ,"
+replace = "recordBlocks ( 7 ,"
+
+[[mutation]]
+id = "record-padding-uses-one"
+misunderstanding = "Pad a final partial block with field ones."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "pad_block_2"
+find = "ListItem(0)"
+replace = "ListItem(1)"
+
+[[mutation]]
+id = "ignored-extra-packed-root"
+misunderstanding = "The three contiguous owner ranges suffice even if the root map contains another key."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "valid_owners"
+find = "(((Utxos:Int +Int Coordinators:Int) +Int Tokens:Int) ==Int size(Roots:Map))"
+replace = "true"
+
+[[mutation]]
+id = "token-refusal-is-commitment"
+misunderstanding = "All invalid commitment requests use the transaction commitment error."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse_token_records"
+find = "# invalidCommitmentStatement"
+replace = "# invalidTransactionCommitment"
+
+[[mutation]]
+id = "skip-utxo-input-validation"
+misunderstanding = "Commitment framing is sufficient for an input whose root has a noncanonical field word."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "check_input"
+find = "validInput ( Input:CommitmentUtxoInput )"
+replace = "true"
+
+[[mutation]]
+id = "skip-utxo-output-storage-validation"
+misunderstanding = "A surviving output may contain any storage word when its event root is canonical."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "valid_utxo_output"
+find = "fieldRoot ( Storage:List )"
+replace = "true"
+
+[[mutation]]
+id = "skip-event-root-validation"
+misunderstanding = "When root ownership is valid every supplied event-root word can be committed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "check_root_words"
+find = "fieldRoot ( Root:List )"
+replace = "true"
+
+[[mutation]]
+id = "skip-token-input-storage-validation"
+misunderstanding = "A token's valid input owner is enough to admit its storage words."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "check_token_input_storage"
+find = "validTokenInputStorage ( Input:CommitmentTokenInput )"
+replace = "true"
+
+[[mutation]]
+id = "skip-method-selector-validation"
+misunderstanding = "Method selectors represented as KRS integers need no u32 check."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "check_method"
+find = "methodSelector ( Method:List )"
+replace = "true"

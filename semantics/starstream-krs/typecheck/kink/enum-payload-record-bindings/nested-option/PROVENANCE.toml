@@ -1,0 +1,38 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_locked_checker]
+report = "9bb56915-b564-4986-b4be-236a40f5ce9f"
+report_sha256 = "ad4da098bebaf2902ff4c09ec35f090dec05cce74e4761df4963c08a2cdad8c4"
+agreeing = 12
+
+[joined_locked_guest]
+report = "e4b88a99-8efe-4d30-b4fc-350ecdc479b9"
+report_sha256 = "7b152e7ff11dabd9e8fbde77267e857c1c5cbfdf3c79e3d4379b2677497ac711"
+agreeing = 3
+
+[joined_locked_patterns]
+report = "867befdf-3867-45e6-8214-457f774738a7"
+report_sha256 = "9614fcec5f54f2391670cfeeec53538b582cb7f0d3db36cf7bba4a6cbc566f62"
+required_positive_rows = 9
+required_negative_rows = 9
+
+[first_mutation_witnesses]
+report = "4c7db8d6-8ec3-4c81-b8d3-56674454a0d7"
+report_sha256 = "73aa5489096e41d87636e5c192719548261d34e2a0526e4060924c1aeacce178"
+killed = 2
+survived = 0
+
+[joined_locked_mutations]
+report = "b5893748-9a2a-4ba6-a96a-c57a9f2a6bdc"
+report_sha256 = "702c4b11186d98022797eb2598cb384765b6a0fafb7c7d35fa1f49004f97bca6"
+killed = 2
+survived = 0
+
+[selected_mutations_after_outer_prelude_join]
+report = "fd17f910-61eb-4139-bc09-466050cc17c8"
+report_sha256 = "94d2492cd11da563ec63838637a4993c4657bc1696065b0d0d6cbb511e58a5da"
+programs = ["positional-let-else", "plain-single-nested-variant"]
+killed = 2
+survived = 0

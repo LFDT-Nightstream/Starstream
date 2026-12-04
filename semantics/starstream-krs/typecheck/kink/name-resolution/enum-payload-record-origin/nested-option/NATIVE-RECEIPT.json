@@ -1,0 +1,85 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "enum-record-second-arm-unsupported.star",
+      "sourceSha256": "7d774a86cf7384ea508c85263cf42a12d65c1e4b43dd3bf6fc4cb3897542ecfe",
+      "native": []
+    },
+    {
+      "source": "option-complete.star",
+      "sourceSha256": "931bfff090cb22b925537ce9b581579a5f2fd7efc21f299ca849c2136db74a87",
+      "native": []
+    },
+    {
+      "source": "option-missing-none.star",
+      "sourceSha256": "3c5c6572a0a6655569432659f8a3d9bcb4eb5021b3cff38f3449d90f2f406da5",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "option-missing-none.star"
+        }
+      ]
+    },
+    {
+      "source": "option-duplicate-some.star",
+      "sourceSha256": "058c6bb047eb1b53836acfb418644e1bfcc1247be707a787a23a3ea98f6cfb35",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "option-duplicate-some.star"
+        }
+      ]
+    },
+    {
+      "source": "option-shadowed-by-wildcard.star",
+      "sourceSha256": "6d09980431081d40df3b316c570c96845463fa480a6d0a95b45a29a14c3d09e8",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "option-shadowed-by-wildcard.star"
+        }
+      ]
+    },
+    {
+      "source": "option-wrong-literal.star",
+      "sourceSha256": "e6a528a68a08ca2478679950599513814d6fdd892aff609f07eab4a3ffd6a466",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "option-wrong-literal.star"
+        }
+      ]
+    },
+    {
+      "source": "option-final-probe-guest.star",
+      "sourceSha256": "cfe048e1ee02e3c957f123969197e559a5699d15d4c5db1161732c691a817600",
+      "native": []
+    },
+    {
+      "source": "option-ordered-no-binding-guest.star",
+      "sourceSha256": "641b1011c1b477e7978f2ddb92b7583d9ce6685c734948280ad555da5274bce2",
+      "native": []
+    },
+    {
+      "source": "option-final-no-binding-guest.star",
+      "sourceSha256": "37070afced270ba7d23a2c674f598aec68e693d19bc4f4333c062dde0952517f",
+      "native": []
+    },
+    {
+      "source": "option-final-reference-guest.star",
+      "sourceSha256": "25fab03c8f08e7c1985f742b6fe18b8297832b49aee8ba71d4953a4276a8ce10",
+      "native": []
+    },
+    {
+      "source": "option-ordered-reference-factored-guest.star",
+      "sourceSha256": "00405c57b395c9879a8947131163fa0f9175b4c597722335760b4cd3e695c34a",
+      "native": []
+    }
+  ]
+}

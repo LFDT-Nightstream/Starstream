@@ -1,0 +1,56 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+
+[unit_record_guest]
+id = "ordinary-unit-record-guest"
+source_sha256 = "b00cfe33b507634b0a3f6089a1cb9dbec5caafa3b804f92feae04bdd413a8495"
+test_name = "Ordinary record unit fields"
+native_ordered_events = [42, 57]
+
+[comparison]
+check = "nested-record-let-else-exits-agree"
+peer_checks = 3
+flow_sha256 = "e5a55d595d8872b0227c599c96facd59f4f16aefb4c4356f5e80e3fee7180496"
+joined_locked_report_sha256 = "5c22bedd54d5fc6f96e9aed5b3c9191305ffd8dae9b29aa4eb978a9a8392da1f"
+
+[projected_variant_fixture]
+id = "record-variant-field-guest"
+source_sha256 = "1129bfd64dcf542690756b081a1ccb995ede43fe2e151794b19923dd637b1b84"
+test_name = "Record enum field fallback"
+native_ordered_events = [42, -19]
+
+[projected_variant_comparison]
+check = "nested-record-let-else-exits-agree"
+peer_checks = 4
+flow_sha256 = "9bbdd26ddc9a7cd1e26c1a6cb7642ea024a7dcc892051b36553cddaa022637c3"
+lock_sha256 = "d3caf0a79b283d03fe522c06096096da48adc00b143136ed13bd53c392f8fffb"
+locked_report_sha256 = "ee076d5896b45a5a3fd6cee6630b7631ea9800a8ed5086abf01a3fbcc1b2dc4a"
+
+[joined_variant_comparison]
+check = "nested-record-let-else-exits-agree"
+peer_checks = 6
+flow_sha256 = "ec2ff4d6e32dae28f46257f08a4292b252dfcd492f988fac0c2778310dc99ca9"
+lock_sha256 = "2b1051523ba832e498bc7cd6fec3862d8635ee12f536485f28c82560561f557d"
+locked_report_sha256 = "d8941cbd56bf03dee3b44a81f60e7af890ff2e54d156e34f3b4cf129cd7fe942"
+
+[single_variant_binding_fixture]
+id = "record-single-variant-binding-guest"
+source_sha256 = "fc5decf9678d8010c861752d6abe7b953939b92c7b5b20736ebdf86bb37c71b9"
+test_name = "Record single variant binding"
+native_ordered_events = [42]
+
+[nested_variant_fallback_fixture]
+id = "record-nested-variant-fallback-guest"
+source_sha256 = "4f615f7a81bd34b90551fb9b43e8f6b898fc4d36cc839606e0174d7e7fa09be8"
+test_name = "Record nested variant fallback"
+native_ordered_events = [42, -23, -23]
+
+[unit_joined_comparison]
+check = "nested-record-let-else-exits-agree"
+peer_checks = 7
+flow_sha256 = "71c0a4b8ee7020102f39d7e995ad48aa23449b5771b5ef9c8dfb0fbb1c32b28a"
+lock_sha256 = "dd1ead4b372c0d073e8e302c624473f7d8faeef712bed66cedf06593d004f5d8"
+locked_report_sha256 = "eebb7e1168651de262172f2ac7fcf5b7666f6b80e420377c93eab79e8d10f673"

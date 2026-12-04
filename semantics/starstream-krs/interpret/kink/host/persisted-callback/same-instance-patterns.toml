@@ -1,0 +1,37 @@
+[[pattern]]
+id = "returned-callback-permits-second-coordinator-entry"
+programs = ["cases/control-then-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<invocations> .List </invocations>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # declared("persisted-coordinator.star", # declCoordinator, "control")),
+    # declaredAbiEvent("persisted-coordinator.star", "Hooks", "Log"), ListItem(17)))
+  ListItem(# guestEmit(# coordinator(0, # declared("persisted-coordinator.star", # declCoordinator, "control")),
+    # declaredAbiEvent("persisted-coordinator.star", "Hooks", "Log"), ListItem(81)))
+  ListItem(# guestEmit(# coordinator(0, # declared("persisted-coordinator.star", # declCoordinator, "control")),
+    # declaredAbiEvent("persisted-coordinator.star", "Hooks", "Log"), ListItem(99)))
+  ListItem(# guestEmit(# coordinator(1, # declared("persisted-coordinator.star", # declCoordinator, "control")),
+    # declaredAbiEvent("persisted-coordinator.star", "Hooks", "Log"), ListItem(17)))
+  ListItem(# guestEmit(# coordinator(1, # declared("persisted-coordinator.star", # declCoordinator, "control")),
+    # declaredAbiEvent("persisted-coordinator.star", "Hooks", "Log"), ListItem(81)))
+  ListItem(# guestEmit(# coordinator(1, # declared("persisted-coordinator.star", # declCoordinator, "control")),
+    # declaredAbiEvent("persisted-coordinator.star", "Hooks", "Log"), ListItem(99)))
+</applicationEvents>
+'''
+
+[[pattern]]
+id = "rejected-callback-leaves-second-coordinator-request-pending"
+programs = ["cases/run-then-control.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unhandled-effect") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<resourceCallResults> .List </resourceCallResults>
+<invocations>
+  ListItem(callExport("control",
+    ListItem(handle(5, # declared("persisted-coordinator.star", # declUtxo, "Counter")))))
+  ListItem(callResourceMethod(5, # declared("persisted-coordinator.star", # declMethod, "Counter::get"), .List))
+</invocations>
+'''

@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/score-execution-only"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", workspace = false, test_name = "execution-only" }
+
+[[program]]
+id = "proving/score-full-transaction"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", workspace = false, test_name = "transaction" }
+
+[[projection]]
+name = "score-replay"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-score-quint"
+command = ["bun", "observe.ts", "native-capture"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-replay", required = false }]
+
+[[implementation]]
+name = "krs-score-quint"
+command = ["bun", "observe.ts", "guest-projection"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-replay", required = false }]
+
+[[check]]
+name = "score-replays-at-both-boundaries"
+projection = "score-replay"
+subjects = ["native-score-quint", "krs-score-quint"]
+required = true

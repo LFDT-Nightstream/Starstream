@@ -1,0 +1,82 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../../.."
+
+[[program]]
+id = "original-require-hash-preimage"
+text = "compile"
+inputs = { source = { "$file" = "examples/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", test_name = "original-require-hash-preimage", needs_sha256lib = true }
+
+[[program]]
+id = "private-create"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/private-create.star" }, entry_path = "inputs/require_hash_preimage.star", test_name = "private-create", needs_sha256lib = true }
+
+[[program]]
+id = "disclosed-create"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/disclosed-create.star" }, entry_path = "inputs/require_hash_preimage.star", test_name = "disclosed-create", needs_sha256lib = true }
+
+[[program]]
+id = "original-score"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "inputs/score.star", test_name = "original-score" }
+
+[[program]]
+id = "private-plus-chips"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/private-plus-chips.star" }, entry_path = "inputs/score.star", test_name = "private-plus-chips" }
+
+[[program]]
+id = "disclosed-plus-chips"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/disclosed-plus-chips.star" }, entry_path = "inputs/score.star", test_name = "disclosed-plus-chips" }
+
+[[program]]
+id = "private-plus-mult"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/private-plus-mult.star" }, entry_path = "inputs/score.star", test_name = "private-plus-mult" }
+
+[[program]]
+id = "disclosed-plus-mult"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/disclosed-plus-mult.star" }, entry_path = "inputs/score.star", test_name = "disclosed-plus-mult" }
+
+[[program]]
+id = "private-mult-mult"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/private-mult-mult.star" }, entry_path = "inputs/score.star", test_name = "private-mult-mult" }
+
+[[program]]
+id = "disclosed-mult-mult"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/upstream/diagnostics/public-disclosure-order/original-formals-completion-target/fixtures/disclosed-mult-mult.star" }, entry_path = "inputs/score.star", test_name = "disclosed-mult-mult" }
+
+[[projection]]
+name = "public-formal-storage-policy"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-public-formal-storage-policy"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "public-formal-storage-policy", required = false }]
+
+[[implementation]]
+name = "krs-public-formal-storage-policy"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "public-formal-storage-policy", required = false }]
+
+[[check]]
+name = "original-public-formal-storage-policy-agrees"
+projection = "public-formal-storage-policy"
+subjects = ["pinned-native-public-formal-storage-policy", "krs-public-formal-storage-policy"]
+required = true

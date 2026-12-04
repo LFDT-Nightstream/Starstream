@@ -1,0 +1,238 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "readonly-named-pattern-fields"
+status = "killed"
+killer = "record-reordered-public-mutable"
+projections = [
+  { name = "checked-acceptance", status = "killed", killer = "record-reordered-public-mutable" },
+]
+
+[[run.mutation]]
+id = "read-first-record-field-for-every-binding"
+status = "killed"
+killer = "record-reordered-public-mutable"
+projections = [
+  { name = "checked-acceptance", status = "killed", killer = "record-reordered-public-mutable" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "checked-acceptance"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "original-refutable-unannotated"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "478909965ee156debcc95c80a7a93762364338f749f90a0850d31eb567fbbd16"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "control-annotated-anonymous"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fdb7b7cb9678b1d0a19bc686214113061c875ada282d27609a311943d6cb5699"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-reordered-public-mutable"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b51579f3da4929914ee75c203edd77f8728ad92d7959926aaaa9f3cea8e18ea3"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-private-initializer"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "081aa3119fd3dc309032e33a922f82d211bca45719ed9fcc433ccf840b32f605"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-missing-field"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"missing-record-field"}'
+outcome = "rejected"
+request_sha256 = "88eaddd0de5375c3df24d01e3266ee9da39e1a979b81daba7815f26ce98ef6ea"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-wrong-field"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-record-field"}'
+outcome = "rejected"
+request_sha256 = "21b767570d6b40db9f8537798c4c01405b24c39a6ce639fb3189e8118edd058e"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-duplicate-field"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-record-field"}'
+outcome = "rejected"
+request_sha256 = "89b05198ff0f723d31472220683dac4de761a92d2e13dc9cd5e3c3a3d5a821ed"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-pattern-shape-mismatch"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "3e756f170b71f032150278536579d04f5a753daaf539733f96f43d1a312ea7b0"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "record-annotation-precedes-private-check"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "87683efa07ab0bcf8d67a41f775bcf5bc260b4c889af084a42590771555f7ac7"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-reordered-record-public-mutable"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3602075f373f7fce721752a5e8a6e3355a6af00f4859d828b3cc652bb7364428"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-positional-public-mutable"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0ad13547d9ac10c676653811ba311a31d0827453ca70ee13972199a04673220"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-private-initializer"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "ba562fe711361f199e59124c8913bbf99ec9962351bf8c0aa7285b7ab1fae838"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-immutable"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"immutable-assignment"}'
+outcome = "rejected"
+request_sha256 = "66abcfb53578c8fbf3e03671a8303598563f22a1a8cfc312e4067b704cf8acff"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-refutable"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "18eaaa9a5db7a52993efd7a95a38b45ccb76f5e5a4a3d558e1e94a93694f8935"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-wrong-annotation-before-refutability"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "3f5d9614a305ecb85aedcf452d5359b13359257cf5ce2e3157be3c7007f4fe18"
+
+[[compare.verdict]]
+implementation = "native-starstream-annotated-bindings"
+program = "variant-compatible-shape"
+view = "checked-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eefa6634eac871984956c7b01cefbfc836f50d871b9989c6cf631c36c2f1a466"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-annotated-bindings"
+view = "checked-acceptance"
+required = true
+compared = 16
+agreeing = 16

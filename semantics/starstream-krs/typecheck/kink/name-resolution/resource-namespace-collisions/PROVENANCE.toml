@@ -1,0 +1,144 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+origin = "authored source workspaces observed by the frozen native module checker"
+
+[locked_checker_comparison]
+run = "feb318c8-e598-4d04-9477-a9ef6535d143"
+report_sha256 = "108f2f9e05648a0ea496061c2166133cc06d67fd9495469db98903144830e1b3"
+lock_sha256 = "dbcb99aa092301ffb84e57c568538cd3dd6f4efc843c7b7b73b76b1a4970b9e7"
+required_agreement = 10
+
+[locked_graph_patterns]
+run = "e4e11421-d552-4d86-9f93-16e963f882e0"
+report_sha256 = "8cbd2af1a390e772a59fa6275698144ecd0e20fdb0f20b9e69eb0d602e3c9305"
+claimed_observations = 7
+
+[selected_mutation_replay]
+run = "918c254f-4149-4ebe-9570-f60d6aad097e"
+report_sha256 = "614923e87290504751be0bfc8404548b0512bb1c606bd9f33d0b22ca1de87db5"
+killed = 5
+scope = "Each authored namespace mutant was paired with its expected source witness."
+
+[tier_one_coverage]
+run = "e39d2559-e4e0-4beb-94a3-d1e40b69cdf6"
+report_sha256 = "dd396269e22064b846ebbed6093b937d5e435ee71c93ff6755cc267a07133991"
+definition_sha256 = "b33b2a96b44b9a0d7f12b6680f1a014b7b05f11bf4d8cad60832091ba80becaa"
+programs_comparable = 7
+covered = 714
+obligations = 5524
+later_locked_replay = "definition-stale"
+scope = "Tier 1 evidence for the graph definition emitted before enum namespace recovery joined."
+
+
+[[fixture]]
+id = "resource-then-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-resource-then-namespace.star", sha256 = "f2da815e8615a942634bdf8095c40eec8c6c25a094e7fd728f9fccd2a86112a7" },
+  { path = "resource.star", fixture = "fixtures/resource-resource-then-namespace.star", sha256 = "a709dc4722d3521f4777651570ca4b4e65d872f5d9dabdfea7189ea9a12fff24" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "namespace-then-resource"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-namespace-then-resource.star", sha256 = "b87cf6836194d95d47efd70c1b930ab8a148d5af6cb504f7593f44f1f0fe275c" },
+  { path = "resource.star", fixture = "fixtures/resource-resource-then-namespace.star", sha256 = "a709dc4722d3521f4777651570ca4b4e65d872f5d9dabdfea7189ea9a12fff24" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "separate-resource-and-namespace"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-separate-resource-and-namespace.star", sha256 = "d9ebe82bba6f876c01f890c6ba4f9db6323f4b4c95114f1c18de0272a1948229" },
+  { path = "resource.star", fixture = "fixtures/resource-resource-then-namespace.star", sha256 = "a709dc4722d3521f4777651570ca4b4e65d872f5d9dabdfea7189ea9a12fff24" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "namespace-shares-record-type"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-namespace-shares-record-type.star", sha256 = "5035c5fd8e55d855ba2c5d82c4cafd62031e0c3a1c7a64d9868b100f68983ac4" },
+  { path = "resource.star", fixture = "fixtures/resource-namespace-shares-record-type.star", sha256 = "a176b59993ddae48032b6f8235ff4c284762aca0a90eff997496a55feaf76f9c" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "namespace-collides-with-empty-resource"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-namespace-collides-with-empty-resource.star", sha256 = "f2da815e8615a942634bdf8095c40eec8c6c25a094e7fd728f9fccd2a86112a7" },
+  { path = "resource.star", fixture = "fixtures/resource-namespace-collides-with-empty-resource.star", sha256 = "e57f87678b688a2153e3db91c6c58c73f39f9e76a981a7770f8549a9f8745053" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "local-resource-collides-with-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-local-resource-collides-with-namespace.star", sha256 = "b83feddd2e8191d637644f03d35e1c6242ab37e9b1dd6abdf45bd18d2b4384ab" },
+  { path = "resource.star", fixture = "fixtures/resource-resource-then-namespace.star", sha256 = "a709dc4722d3521f4777651570ca4b4e65d872f5d9dabdfea7189ea9a12fff24" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "local-collision-retains-nominal-type"
+ordered_native_diagnostics = [
+  { module = "resource.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-local-collision-retains-nominal-type.star", sha256 = "758a5f60bf711a146f8f222e4bfa4da1cbf77945f36b2d03d7c530bc49cd80d5" },
+  { path = "resource.star", fixture = "fixtures/resource-local-collision-retains-nominal-type.star", sha256 = "2bcd2bb1b358a7560117d2e5950f493b70f89f542f6ab0aaf4da19bc7e664d32" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "type-without-namespace-can-share-alias"
+ordered_native_diagnostics = [
+  { module = "resource.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-type-without-namespace-can-share-alias.star", sha256 = "f495b8e26f7b75c4c736359ad6a76b4dde6b47b1237275acd62dbd99dd86b724" },
+  { path = "resource.star", fixture = "fixtures/resource-local-collision-retains-nominal-type.star", sha256 = "2bcd2bb1b358a7560117d2e5950f493b70f89f542f6ab0aaf4da19bc7e664d32" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "local-collision-does-not-publish-constructor"
+ordered_native_diagnostics = [
+  { module = "resource.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0017", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-local-collision-does-not-publish-constructor.star", sha256 = "f537898e57af503054c55df76323e072d71118422d6d911f18c70e8348775da9" },
+  { path = "resource.star", fixture = "fixtures/resource-local-collision-retains-nominal-type.star", sha256 = "2bcd2bb1b358a7560117d2e5950f493b70f89f542f6ab0aaf4da19bc7e664d32" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "type-collision-precedes-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0012", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-type-collision-precedes-namespace.star", sha256 = "ce4e427782d51ab3ae3425a7f561d511e19008e6f1a273f7b739c6c149a0f0bf" },
+  { path = "resource.star", fixture = "fixtures/resource-resource-then-namespace.star", sha256 = "a709dc4722d3521f4777651570ca4b4e65d872f5d9dabdfea7189ea9a12fff24" },
+  { path = "functions.star", fixture = "fixtures/functions-resource-then-namespace.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+  { path = "point.star", fixture = "fixtures/point-type-collision-precedes-namespace.star", sha256 = "6b5db599e2e834d397a837bd09784aebe5d4b08ca635067160d1ded7ae9bfb8e" },
+]

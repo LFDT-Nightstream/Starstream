@@ -1,0 +1,128 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "provider": {
+    "file": "provider.star",
+    "sourceSha256": "27f585cf5908d4b3839dac476aa83946fd08bb1c8e4a040fd1efdb1454e52c86"
+  },
+  "cases": [
+    {
+      "name": "named-import-positional-plain",
+      "file": "named-import-positional-plain.star",
+      "sourceSha256": "a9a6f3472077fe8bbe67f2570f78fe4bea93eb662bbcd4dfb606331f4d8df97c",
+      "symbol": "positional",
+      "origin": "Positional",
+      "diagnostics": []
+    },
+    {
+      "name": "named-import-positional-foreign",
+      "file": "named-import-positional-foreign.star",
+      "sourceSha256": "8b8083c4fee5799a9c92f4872a0f6905f9e9b1a1c9ffda50120af3c8a3e30648",
+      "symbol": "positional",
+      "origin": "Positional",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "named-import-positional-foreign.star"
+        }
+      ]
+    },
+    {
+      "name": "namespace-import-positional-plain",
+      "file": "namespace-import-positional-plain.star",
+      "sourceSha256": "3fb1bf4bc66de186a4cfb59a9f3f0c06c3167b2f4f6c7af2bac8a0ae68f9c153",
+      "symbol": "positional",
+      "origin": "Positional",
+      "diagnostics": []
+    },
+    {
+      "name": "namespace-import-positional-foreign",
+      "file": "namespace-import-positional-foreign.star",
+      "sourceSha256": "6a2b3a98f7bb87110f4376b951b4522864bc50570fc83afd2d49ae2df64f933b",
+      "symbol": "positional",
+      "origin": "Positional",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "namespace-import-positional-foreign.star"
+        }
+      ]
+    },
+    {
+      "name": "named-import-named-plain",
+      "file": "named-import-named-plain.star",
+      "sourceSha256": "a9a8663d4633609630262bf8f9821dc0c27a490fe86a07cc23a84e4a01d87652",
+      "symbol": "named",
+      "origin": "Named",
+      "diagnostics": []
+    },
+    {
+      "name": "namespace-import-named-plain",
+      "file": "namespace-import-named-plain.star",
+      "sourceSha256": "803f141e532460afac4fbfea5dcb7860772332a1f4ad55ad9fa1342285ad7de7",
+      "symbol": "named",
+      "origin": "Named",
+      "diagnostics": []
+    },
+    {
+      "name": "namespace-import-named-foreign",
+      "file": "namespace-import-named-foreign.star",
+      "sourceSha256": "bddcaee18b935722a03f7c1d3ceeed30909a283685e20ab1426f2b2bc76199c1",
+      "symbol": "named",
+      "origin": "Named",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "namespace-import-named-foreign.star"
+        }
+      ]
+    },
+    {
+      "name": "namespace-import-named-let-else",
+      "file": "namespace-import-named-let-else.star",
+      "sourceSha256": "c54725c734fb65279c48cdae47935d03fd17b57a333cbc6712a5231ee5aea106",
+      "symbol": "named",
+      "origin": "Named",
+      "diagnostics": []
+    },
+    {
+      "name": "namespace-import-named-missing-field",
+      "file": "namespace-import-named-missing-field.star",
+      "sourceSha256": "7c08f3164b175cb7b100838ba6e93a6ab6f08f913a3994995401a0ece58242c1",
+      "symbol": "named",
+      "origin": "Named",
+      "diagnostics": [
+        {
+          "code": "E0020",
+          "kind": "error",
+          "module": "namespace-import-named-missing-field.star"
+        }
+      ]
+    },
+    {
+      "name": "named-import-positional-let-else",
+      "file": "named-import-positional-let-else.star",
+      "sourceSha256": "bfa73e238d261ec942e1bd0bc8f6663a81f0f1c73002ecfe48ecab79ffa5873e",
+      "symbol": "positional",
+      "origin": "Positional",
+      "diagnostics": []
+    },
+    {
+      "name": "named-import-positional-missing-field",
+      "file": "named-import-positional-missing-field.star",
+      "sourceSha256": "87a14cdedff1ed33938daadc313def4606712076a11781cd4f3bfc81aeb6e144",
+      "symbol": "positional",
+      "origin": "Positional",
+      "diagnostics": [
+        {
+          "code": "E0020",
+          "kind": "error",
+          "module": "named-import-positional-missing-field.star"
+        }
+      ]
+    }
+  ]
+}

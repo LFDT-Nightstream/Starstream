@@ -1,0 +1,29 @@
+[[mutation]]
+id = "other-record-name-counts-as-wildcard"
+misunderstanding = "A structurally compatible pattern with another written record name covers the whole declared record."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--alternate_written_record_constructor"
+find = "Seen:Set |Set SetItem(Written:String) , Regions:List , Wildcard:Bool"
+replace = "Seen:Set |Set SetItem(Written:String) , Regions:List , true"
+
+[[mutation]]
+id = "record-projection-uses-first-field"
+misunderstanding = "A record pattern binds values from the first declared field regardless of the selected index."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--record_projection"
+find = " , Index:Int , resolved ( Ty:TypeRef , Types:Substitution )"
+replace = ' , #token("0","Int")::Int , resolved ( Ty:TypeRef , Types:Substitution )'
+
+[[mutation]]
+id = "record-fields-check-before-subject"
+misunderstanding = "The record field checks should report their failure before a mismatched scrutinee."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_named_record_arm"
+find = '''collectArmResult ( Body:Plan , First:TypeRef , classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , #token("\"type-mismatch\"","String")::String ) )'''
+replace = '''classifyMismatch ( collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) , equate ( Subject:TypeRef , Expected:TypeRef , collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) ) , #token("\"type-mismatch\"","String")::String )'''

@@ -1,0 +1,17 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/cases/*/*.toml"
+
+[[projection]]
+name = "original-bitwise-guest"
+kind = "end"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[[implementation]]
+name = "native-frozen-main-bitwise-core"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings", "observations"]
+views = [{ projection = "original-bitwise-guest", required = true }]

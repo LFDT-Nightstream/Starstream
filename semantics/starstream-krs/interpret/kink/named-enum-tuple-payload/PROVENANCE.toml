@@ -1,0 +1,11 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+
+[comparison]
+check = "named-enum-tuple-payload-exits-agree"
+peer_checks = 3
+lock_sha256 = "01ff44f123f82226ba9345cf066fa08298021a5673c30a4b72bc4323b4f549ae"
+joined_locked_report_sha256 = "4718f84d30038aa8209a9fd9934b1b636f4b2f5912e24620ec6882bd687d71b1"

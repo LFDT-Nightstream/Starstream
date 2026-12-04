@@ -7,10 +7,14 @@ pub mod aggregate;
 pub mod effects;
 pub mod imports;
 pub mod module_graph;
+pub mod origin;
 pub mod pattern;
+pub mod quoted;
 pub mod test;
 pub mod token;
 pub mod utxo;
+
+pub use origin::LocatedSourceExpression;
 use abi::YieldAbis;
 
 k::sorts! {
@@ -19,7 +23,7 @@ k::sorts! {
     impl SourceIdentifier for Id, utxo::MainKeyword, test::TestKeyword, token::TokenKeyword,
         token::MintKeyword, token::BurnKeyword, token::IndexedKeyword;
     ScopedName;
-    QualifiedName: ScopedName + SourceExpr + BindingPattern + ScalarPattern;
+    QualifiedName: ScopedName + SourceExpr + pattern::DestructuringPattern;
     impl ScopedName for SourceIdentifier;
     PrimitiveType;
     IntegerType: PrimitiveType;
@@ -38,10 +42,14 @@ k::sorts! {
     MatchArms;
     MatchArm: MatchArms;
     ScalarPattern;
-    ScalarLiteral: ScalarPattern;
+    ScalarLiteral: ScalarPattern + LiteralBindingHead;
+    LiteralBindingHead;
     UnitExpr: SourceExpr + ScalarLiteral + BindingPattern + TypeAnnotation;
     TupleExpr: SourceExpr;
     TupleBindingMode;
+    ScalarBindingHead;
+    impl ScalarBindingHead for SourceIdentifier;
+    TupleBindingModifier;
     TupleElements;
     BindingPattern: BindingElements;
     TuplePattern: pattern::StructuredBindingPattern;
@@ -51,6 +59,7 @@ k::sorts! {
     impl BindingPattern for SourceIdentifier, Int, RadixInteger, Bool;
     SourceExpr: Body + TupleElements + Arguments;
     Arguments;
+    PostfixArguments;
     GroupedExpr: SourceExpr;
     impl SourceExpr for Int;
     impl SourceExpr for RadixInteger;
@@ -299,7 +308,7 @@ pub enum FormalParameters {
 }
 
 #[k::constructors(sort = Body, result = k::KResult)]
-#[k::precedence((While, DiscardLast, LetLast, LetMutableLast, LetTypedLast, LetMutableTypedLast, LetDestructureLast, LetPublicProductLast, LetPublicMutableProductLast, LetAnnotatedProductLast, LetPublicLast, LetPublicMutableLast, LetPublicTypedLast, LetPublicMutableTypedLast, LetElseDestructureLast, AssignLast, BareYield, AbiYield, Resume, Return, ReturnUnit) > right (BlockExpressionThen, TryThen, WhileThen, Discard, Let, LetMutable, LetTyped, LetMutableTyped, LetDestructure, LetMutableProduct, LetPublicProduct, LetPublicMutableProduct, LetAnnotatedProduct, LetPublic, LetPublicMutable, LetPublicTyped, LetPublicMutableTyped, LetElse, LetElseTyped, LetElseDestructure, Assignment, BareYieldThen, AbiYieldThen, ReturnThen, ReturnUnitThen))]
+#[k::precedence((BareYield, AbiYield, BareYieldThen, AbiYieldThen, Discard, DiscardLast) > (While, ParsedDiscardLast, LetLast, LetMutableLast, LetTypedLast, LetMutableTypedLast, LetDestructureLast, LetMutableProductLast, LetPublicProductLast, LetPublicMutableProductLast, LetAnnotatedProductLast, LetPublicLast, LetPublicMutableLast, LetPublicTypedLast, LetPublicMutableTypedLast, LetElseLast, LetElseTypedLast, LetElseDestructureLast, LetElseAnnotatedProductLast, LetElseModifiedProductLast, LetElseNameLast, LetLiteralLast, LetElseModifiedLiteralLast, AssignLast, Resume, Return, ReturnUnit) > right (BlockExpressionThen, TryThen, WhileThen, ParsedDiscard, Let, LetMutable, LetTyped, LetMutableTyped, LetDestructure, LetMutableProduct, LetPublicProduct, LetPublicMutableProduct, LetAnnotatedProduct, LetPublic, LetPublicMutable, LetPublicTyped, LetPublicMutableTyped, LetElse, LetElseTyped, LetElseDestructure, LetElseAnnotatedProduct, LetElseModifiedProduct, LetElseName, LetLiteral, LetElseModifiedLiteral, Assignment, ResumeThen, ReturnThen, ReturnUnitThen))]
 pub enum Block {
     #[k::syntax("let {name} = {value}; {next}")]
     Let {
@@ -399,47 +408,52 @@ pub enum Block {
     },
     #[k::syntax("let {pattern} = {value}; {next}")]
     LetDestructure {
-        pattern: pattern::StructuredBindingPattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
         next: Body,
     },
     #[k::syntax("let {pattern} = {value};")]
     LetDestructureLast {
-        pattern: pattern::StructuredBindingPattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
     },
     #[k::syntax("let mut {pattern} = {value}; {next}")]
     LetMutableProduct {
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
         next: Body,
     },
+    #[k::syntax("let mut {pattern} = {value};")]
+    LetMutableProductLast {
+        pattern: pattern::DestructuringPattern,
+        value: SourceExpr,
+    },
     #[k::syntax("let pub {pattern} = {value}; {next}")]
     LetPublicProduct {
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
         next: Body,
     },
     #[k::syntax("let pub {pattern} = {value};")]
     LetPublicProductLast {
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
     },
     #[k::syntax("let pub mut {pattern} = {value}; {next}")]
     LetPublicMutableProduct {
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
         next: Body,
     },
     #[k::syntax("let pub mut {pattern} = {value};")]
     LetPublicMutableProductLast {
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         value: SourceExpr,
     },
     #[k::syntax("{mode} {pattern}: {ty} = {value}; {next}")]
     LetAnnotatedProduct {
         mode: TupleBindingMode,
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         ty: TypeAnnotation,
         value: SourceExpr,
         next: Body,
@@ -447,37 +461,126 @@ pub enum Block {
     #[k::syntax("{mode} {pattern}: {ty} = {value};")]
     LetAnnotatedProductLast {
         mode: TupleBindingMode,
-        pattern: TuplePattern,
+        pattern: pattern::DestructuringPattern,
         ty: TypeAnnotation,
         value: SourceExpr,
     },
-    #[k::syntax("let {pattern} = {value} else {{ {fallback} }}; {next}")]
+    // An initializer conditional takes its else before a binding fallback.
+    #[k::syntax("let {pattern} = {value} else {fallback}; {next}", avoid)]
     LetElse {
         pattern: ScalarLiteral,
         value: SourceExpr,
-        fallback: Body,
+        fallback: BracedBlock,
         next: Body,
     },
-    #[k::syntax("let {pattern}: {ty} = {value} else {{ {fallback} }}; {next}")]
+    #[k::syntax("let {pattern} = {value} else {fallback};", avoid)]
+    LetElseLast {
+        pattern: ScalarLiteral,
+        value: SourceExpr,
+        fallback: BracedBlock,
+    },
+    #[k::syntax("let {pattern}: {ty} = {value} else {fallback}; {next}", avoid)]
     LetElseTyped {
         pattern: ScalarLiteral,
         ty: TypeAnnotation,
         value: SourceExpr,
-        fallback: Body,
+        fallback: BracedBlock,
         next: Body,
     },
-    #[k::syntax("let {pattern} = {value} else {{ {fallback} }};")]
+    #[k::syntax("let {pattern}: {ty} = {value} else {fallback};", avoid)]
+    LetElseTypedLast {
+        pattern: ScalarLiteral,
+        ty: TypeAnnotation,
+        value: SourceExpr,
+        fallback: BracedBlock,
+    },
+    #[k::syntax("let {pattern} = {value} else {fallback};", avoid)]
     LetElseDestructureLast {
         pattern: pattern::DestructuringPattern,
         value: SourceExpr,
-        fallback: Body,
+        fallback: BracedBlock,
     },
-    #[k::syntax("let {pattern} = {value} else {{ {fallback} }}; {next}")]
+    #[k::syntax("let {pattern} = {value} else {fallback}; {next}", avoid)]
     LetElseDestructure {
         pattern: pattern::DestructuringPattern,
         value: SourceExpr,
-        fallback: Body,
+        fallback: BracedBlock,
         next: Body,
+    },
+    #[k::syntax("{mode} {pattern}: {ty} = {value} else {fallback}; {next}", avoid)]
+    LetElseAnnotatedProduct {
+        mode: TupleBindingMode,
+        pattern: pattern::DestructuringPattern,
+        ty: TypeAnnotation,
+        value: SourceExpr,
+        fallback: BracedBlock,
+        next: Body,
+    },
+    #[k::syntax("{mode} {pattern}: {ty} = {value} else {fallback};", avoid)]
+    LetElseAnnotatedProductLast {
+        mode: TupleBindingMode,
+        pattern: pattern::DestructuringPattern,
+        ty: TypeAnnotation,
+        value: SourceExpr,
+        fallback: BracedBlock,
+    },
+    #[k::syntax("let {modifier} {pattern} = {value} else {fallback}; {next}", avoid)]
+    LetElseModifiedProduct {
+        modifier: TupleBindingModifier,
+        pattern: pattern::DestructuringPattern,
+        value: SourceExpr,
+        fallback: BracedBlock,
+        next: Body,
+    },
+    #[k::syntax("let {modifier} {pattern} = {value} else {fallback};", avoid)]
+    LetElseModifiedProductLast {
+        modifier: TupleBindingModifier,
+        pattern: pattern::DestructuringPattern,
+        value: SourceExpr,
+        fallback: BracedBlock,
+    },
+    #[k::syntax("{mode} {binding} = {value} else {fallback}; {next}", avoid)]
+    LetElseName {
+        mode: TupleBindingMode,
+        binding: ScalarBindingHead,
+        value: SourceExpr,
+        fallback: BracedBlock,
+        next: Body,
+    },
+    #[k::syntax("{mode} {binding} = {value} else {fallback};", avoid)]
+    LetElseNameLast {
+        mode: TupleBindingMode,
+        binding: ScalarBindingHead,
+        value: SourceExpr,
+        fallback: BracedBlock,
+    },
+    #[k::syntax("{mode} {binding} = {value}; {next}")]
+    LetLiteral {
+        mode: TupleBindingMode,
+        binding: LiteralBindingHead,
+        value: SourceExpr,
+        next: Body,
+    },
+    #[k::syntax("{mode} {binding} = {value};")]
+    LetLiteralLast {
+        mode: TupleBindingMode,
+        binding: LiteralBindingHead,
+        value: SourceExpr,
+    },
+    #[k::syntax("let {modifier} {binding} = {value} else {fallback}; {next}", avoid)]
+    LetElseModifiedLiteral {
+        modifier: TupleBindingModifier,
+        binding: LiteralBindingHead,
+        value: SourceExpr,
+        fallback: BracedBlock,
+        next: Body,
+    },
+    #[k::syntax("let {modifier} {binding} = {value} else {fallback};", avoid)]
+    LetElseModifiedLiteralLast {
+        modifier: TupleBindingModifier,
+        binding: LiteralBindingHead,
+        value: SourceExpr,
+        fallback: BracedBlock,
     },
     #[k::syntax("{name} = {value}; {next}")]
     Assignment {
@@ -490,19 +593,27 @@ pub enum Block {
         name: SourceIdentifier,
         value: SourceExpr,
     },
-    #[k::syntax("yield();", prefer)]
+    #[k::syntax("#bareYield", internal)]
     BareYield(),
-    #[k::syntax("yield(); {next}", prefer)]
+    #[k::syntax("#bareYieldThen({next})", internal)]
     BareYieldThen { next: Body },
-    #[k::syntax("yield({abis});", prefer)]
+    #[k::syntax("#abiYield({abis})", internal)]
     AbiYield { abis: YieldAbis },
-    #[k::syntax("yield({abis}); {next}", prefer)]
+    #[k::syntax("#abiYieldThen({abis}, {next})", internal)]
     AbiYieldThen { abis: YieldAbis, next: Body },
     #[k::syntax("resume;")]
     Resume(),
+    #[k::syntax("resume; {next}")]
+    ResumeThen { next: Body },
     #[k::syntax("{value}; {next}")]
+    #[k::desugar]
+    ParsedDiscard { value: SourceExpr, next: Body },
+    #[k::syntax("#discard({value}, {next})", internal)]
     Discard { value: SourceExpr, next: Body },
     #[k::syntax("{value};")]
+    #[k::desugar]
+    ParsedDiscardLast { value: SourceExpr },
+    #[k::syntax("#discardLast({value})", internal)]
     DiscardLast { value: SourceExpr },
     #[k::syntax("return {value};")]
     Return { value: SourceExpr },
@@ -614,7 +725,7 @@ pub enum ArmsSyntax {
 }
 
 #[k::constructors(sort = SourceExpr, result = k::KResult)]
-#[k::precedence((RuntimeCall, QualifiedRuntimeCall, RuntimeCallWithArguments, Raise, RaiseNoArguments, Call, CallNoArguments, ConstructorCall, ConstructorCallNoArguments, QualifiedCall, QualifiedCallNoArguments, Emit, EmitNoArguments, QualifiedEmit, QualifiedEmitNoArguments, Error) > left (MethodCall, MethodCallNoArguments, FieldAccess) > (Negate, Not, Disclose) > left (Multiply, Divide, Remainder) > left (Add, Subtract) > left (ShiftLeft, ShiftRight) > left (BitAnd) > left (BitXor) > left (BitOr) > left (LessThan, LessEqual, GreaterThan, GreaterEqual) > left (Equal, NotEqual) > left (And) > left (Or))]
+#[k::precedence((MethodCall, MethodCallNoArguments, PostfixCall) > (RuntimeCall, QualifiedRuntimeCall, RuntimeCallWithArguments, Raise, RaiseNoArguments, Call, CallNoArguments, ConstructorCall, ConstructorCallNoArguments, QualifiedCall, QualifiedCallNoArguments, Emit, EmitNoArguments, QualifiedEmit, QualifiedEmitNoArguments, Error, Disclose) > left (ParsedPostfixCall, FieldAccess) > (Negate, Not) > left (Multiply, Divide, Remainder) > left (Add, Subtract) > left (ShiftLeft, ShiftRight) > left (BitAnd) > left (BitXor) > left (BitOr) > left (LessThan, LessEqual, GreaterThan, GreaterEqual) > left (Equal, NotEqual) > left (And) > left (Or))]
 pub enum Expr {
     #[k::syntax("runtime {name}()")]
     RuntimeCall { name: SourceIdentifier },
@@ -632,41 +743,41 @@ pub enum Expr {
         name: ScopedName,
         arguments: Arguments,
     },
-    #[k::syntax("{name}()")]
+    #[k::syntax("{name}()", prefer)]
     CallNoArguments { name: SourceIdentifier },
-    #[k::syntax("{name}({arguments})")]
+    #[k::syntax("{name}({arguments})", prefer)]
     Call {
         name: SourceIdentifier,
         arguments: Arguments,
     },
-    #[k::syntax("{utxo}::{name}()")]
+    #[k::syntax("{utxo}::{name}()", prefer)]
     ConstructorCallNoArguments {
         utxo: SourceIdentifier,
         name: SourceIdentifier,
     },
-    #[k::syntax("{utxo}::{name}({arguments})")]
+    #[k::syntax("{utxo}::{name}({arguments})", prefer)]
     ConstructorCall {
         utxo: SourceIdentifier,
         name: SourceIdentifier,
         arguments: Arguments,
     },
-    #[k::syntax("{prefix}::{rest}()")]
+    #[k::syntax("{prefix}::{rest}()", prefer)]
     QualifiedCallNoArguments {
         prefix: SourceIdentifier,
         rest: QualifiedName,
     },
-    #[k::syntax("{prefix}::{rest}({arguments})")]
+    #[k::syntax("{prefix}::{rest}({arguments})", prefer)]
     QualifiedCall {
         prefix: SourceIdentifier,
         rest: QualifiedName,
         arguments: Arguments,
     },
-    #[k::syntax("{receiver}.{name}()")]
+    #[k::syntax("#methodCall0({receiver}, {name})", internal)]
     MethodCallNoArguments {
         receiver: SourceExpr,
         name: SourceIdentifier,
     },
-    #[k::syntax("{receiver}.{name}({arguments})")]
+    #[k::syntax("#methodCall({receiver}, {name}, {arguments})", internal)]
     MethodCall {
         receiver: SourceExpr,
         name: SourceIdentifier,
@@ -677,6 +788,11 @@ pub enum Expr {
         receiver: SourceExpr,
         name: SourceIdentifier,
     },
+    #[k::syntax("{callee}{arguments}")]
+    #[k::desugar]
+    ParsedPostfixCall { callee: SourceExpr, arguments: PostfixArguments },
+    #[k::syntax("#postfixCall({callee}, {arguments})", internal)]
+    PostfixCall { callee: SourceExpr, arguments: PostfixArguments },
     #[k::syntax("emit {event}()")]
     EmitNoArguments { event: SourceIdentifier },
     #[k::syntax("emit {event}({arguments})")]
@@ -737,6 +853,14 @@ pub enum Expr {
     Not { operand: SourceExpr },
 }
 
+#[k::constructors(sort = PostfixArguments, result = k::KResult)]
+pub enum CallSuffix {
+    #[k::syntax("()")]
+    Empty(),
+    #[k::syntax("({values})")]
+    Positional { values: Arguments },
+}
+
 #[k::constructors(sort = Arguments, result = k::KResult)]
 #[k::precedence((Trailing) > right (More))]
 pub enum ActualArguments {
@@ -779,6 +903,24 @@ pub enum TupleItems {
     Trailing { element: SourceExpr },
 }
 
+#[k::constructors(sort = ScalarBindingHead, result = k::KResult)]
+pub enum ScalarBinding {
+    #[k::syntax("{name}: {ty}")]
+    AnnotatedBindingName {
+        name: SourceIdentifier,
+        ty: TypeAnnotation,
+    },
+}
+
+#[k::constructors(sort = LiteralBindingHead, result = k::KResult)]
+pub enum LiteralBinding {
+    #[k::syntax("{pattern}: {ty}")]
+    AnnotatedBindingLiteral {
+        pattern: ScalarLiteral,
+        ty: TypeAnnotation,
+    },
+}
+
 #[k::constructors(sort = TupleBindingMode, result = k::KResult)]
 pub enum TupleBinding {
     #[k::syntax("let")]
@@ -789,6 +931,16 @@ pub enum TupleBinding {
     PublicTupleBinding(),
     #[k::syntax("let pub mut")]
     PublicMutableTupleBinding(),
+}
+
+#[k::constructors(sort = TupleBindingModifier, result = k::KResult)]
+pub enum TupleModifier {
+    #[k::syntax("mut")]
+    MutableTupleModifier(),
+    #[k::syntax("pub")]
+    PublicTupleModifier(),
+    #[k::syntax("pub mut")]
+    PublicMutableTupleModifier(),
 }
 
 #[k::constructors(sort = TuplePattern, result = k::KResult)]
@@ -850,8 +1002,10 @@ pub enum AnnotationItems {
 }
 
 #[k::constructors(sort = OpenGenericElements, result = k::KResult)]
-#[k::precedence((Tail) > right (More))]
+#[k::precedence((Tail, EmptyTail) > right (More))]
 pub enum OpenGenericItems {
+    #[k::syntax("{name}<")]
+    EmptyTail { name: ScopedName },
     #[k::syntax("{name}<{arguments}")]
     Tail {
         name: ScopedName,
@@ -895,3 +1049,54 @@ pub mod parse;
 
 #[cfg(syntax_mode = "snapshot_input")]
 mod snapshot_input;
+
+
+#[k::function(total, internal)]
+pub fn ElaboratePostfixCall(callee: k::Term<SourceExpr>, args: k::Term<PostfixArguments>) -> k::Term<SourceExpr>;
+
+#[k::function(total, internal)]
+pub fn ElaborateDiscard(value: k::Term<SourceExpr>, next: k::Term<Body>) -> k::Term<Body>;
+
+#[k::function(total, internal)]
+pub fn ElaborateDiscardLast(value: k::Term<SourceExpr>) -> k::Term<Body>;
+
+#[k::desugar]
+fn elaborate_postfix_call(k::term![Expr::ParsedPostfixCall(callee, args)]: k::Term<SourceExpr>) -> k::Term<SourceExpr> {
+    ElaboratePostfixCall(callee, args)
+}
+
+#[k::desugar]
+fn elaborate_discard(k::term![Block::ParsedDiscard(value, next)]: k::Term<Body>) -> k::Term<Body> {
+    ElaborateDiscard(value, next)
+}
+
+#[k::desugar]
+fn elaborate_discard_last(k::term![Block::ParsedDiscardLast(value)]: k::Term<Body>) -> k::Term<Body> {
+    ElaborateDiscardLast(value)
+}
+
+k::equations! {
+    for ElaboratePostfixCall;
+    empty: (Expr::FieldAccess(receiver, name), CallSuffix::Empty()) =>
+        Expr::MethodCallNoArguments(receiver, name);
+    positional: (Expr::FieldAccess(receiver, name), CallSuffix::Positional(args)) =>
+        Expr::MethodCall(receiver, name, args);
+    #[k::equation(owise)]
+    other_call: (callee, args) => Expr::PostfixCall(callee, args);
+}
+
+k::equations! {
+    for ElaborateDiscard;
+    bare_then: (abi::YieldExpression::YieldNoAbis(), next) => Block::BareYieldThen(next);
+    abis_then: (abi::YieldExpression::YieldWithAbis(abis), next) => Block::AbiYieldThen(abis, next);
+    #[k::equation(owise)]
+    other_then: (value, next) => Block::Discard(value, next);
+}
+
+k::equations! {
+    for ElaborateDiscardLast;
+    bare: (abi::YieldExpression::YieldNoAbis()) => Block::BareYield();
+    abis: (abi::YieldExpression::YieldWithAbis(abis)) => Block::AbiYield(abis);
+    #[k::equation(owise)]
+    other_last: (value) => Block::DiscardLast(value);
+}

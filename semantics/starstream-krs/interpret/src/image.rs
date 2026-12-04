@@ -145,6 +145,8 @@ pub enum Instruction {
         value: Operand,
         next: Code,
     },
+    #[k::syntax("#setCapturedPlace({slot}, {value}, {next})")]
+    SetCapture { slot: Int, value: Operand, next: Code },
     #[k::syntax("branch({condition}, {yes}, {no})")]
     Branch {
         condition: Operand,
@@ -227,6 +229,9 @@ pub enum ValueData {
     Handle { id: Int, resource: DeclarationId },
     #[k::syntax("tokenHandle({id})")]
     TokenHandle { id: Int },
+    // Internal indirection used only in activation locals and hidden handler arguments.
+    #[k::syntax("#livePlaceReference({id})")]
+    PlaceReference { id: Int },
 }
 
 #[k::constructors(sort = Operand, result = k::KResult)]

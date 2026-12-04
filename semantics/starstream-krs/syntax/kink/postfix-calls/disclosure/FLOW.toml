@@ -1,0 +1,119 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "disclosure-field"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(pair).value }\n"
+
+[[program]]
+id = "disclosure-call-empty"
+text = "fn f(p: i64) { disclose(p)(); }\n"
+
+[[program]]
+id = "disclosure-call-arguments"
+text = "fn f(p: i64) { disclose(p)(1, true,); }\n"
+
+[[program]]
+id = "disclosure-method"
+text = "utxo Holder { main fn new() { yield(); } pub fn value() -> i64 { 1 } } script fn read(h: Holder) -> i64 { disclose(h).value() }\n"
+
+[[program]]
+id = "disclosure-field-chain"
+text = "struct Inner { value: i64 } struct Outer { inner: Inner } fn f(p: Outer) -> i64 { disclose(p).inner.value }\n"
+
+[[program]]
+id = "grouped-disclosure-field"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { (disclose(pair)).value }\n"
+
+[[program]]
+id = "grouped-disclosure-call"
+text = "fn f(p: i64) { (disclose(p))(); }\n"
+
+[[program]]
+id = "grouped-field-disclosure"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose((pair).value) }\n"
+
+[[program]]
+id = "disclosure-operand-field"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(pair.value) }\n"
+
+[[program]]
+id = "disclosure-field-under-negation"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { -disclose(pair).value }\n"
+
+[[program]]
+id = "disclosure-field-before-add"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(pair).value + 1 }\n"
+
+[[program]]
+id = "binary-disclosure-operand"
+text = "fn f(p: i64) -> i64 { disclose(p + 1) }\n"
+
+[[program]]
+id = "disclosure-before-add"
+text = "fn f(p: i64) -> i64 { disclose(p) + 1 }\n"
+
+[[program]]
+id = "bool-disclosure-under-not"
+text = "fn f(p: bool) -> bool { !disclose(p) }\n"
+
+[[program]]
+id = "nested-disclosure"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { disclose(disclose(pair).value) }\n"
+
+[[program]]
+id = "disclosure-conditional-operand"
+text = "struct Pair { value: i64 } fn f(c: bool, left: Pair, right: Pair) -> i64 { disclose(if (c) { left } else { right }).value }\n"
+
+[[program]]
+id = "conditional-disclosure-arm"
+text = "struct Pair { value: i64 } fn f(c: bool, left: Pair, right: Pair) -> i64 { if (c) { disclose(left) } else { right }.value }\n"
+
+[[program]]
+id = "conditional-field-neighbor"
+text = "struct Pair { value: i64 } fn f(c: bool, left: Pair, right: Pair) -> i64 { if (c) { left } else { right }.value }\n"
+
+[[program]]
+id = "direct-field-neighbor"
+text = "struct Pair { value: i64 } fn f(pair: Pair) -> i64 { pair.value }\n"
+
+[[program]]
+id = "effect-postfix-neighbor"
+text = "fn f() { runtime host::read().field; }\n"
+
+[[program]]
+id = "invalid-missing-disclosure-close"
+text = "fn f(p: i64) { disclose(p; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-field"
+text = "fn f(p: i64) { disclose(p).; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-duplicate-call-separator"
+text = "fn f(p: i64) { disclose(p)(1,,2); }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-empty-disclosure"
+text = "fn f() { disclose(); }\n"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-disclosure-postfix-parser"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

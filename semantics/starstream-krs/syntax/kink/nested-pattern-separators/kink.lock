@@ -1,0 +1,391 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "mixed"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2a2ecf2cb0550b4218124ce2c6c0efe6685ff6b5abaae5f221e8046d01e97d4c"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "mixed"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2a2ecf2cb0550b4218124ce2c6c0efe6685ff6b5abaae5f221e8046d01e97d4c"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "all-trailing"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e914126698169bcd8fa06689bb55464142ef6b9fa9b7986092e8bb1a0801d6a9"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "all-trailing"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e914126698169bcd8fa06689bb55464142ef6b9fa9b7986092e8bb1a0801d6a9"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "nested-record-payload"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2599e0b070f2fac4cf6b7ba6632262c7d3a423fbf8ba01a8907175126c382f65"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "nested-record-payload"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2599e0b070f2fac4cf6b7ba6632262c7d3a423fbf8ba01a8907175126c382f65"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "named-empty-vs-unit"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6d8e1313f585ab6c1f25360c7cd6e202a3dbcb6932bfe0c9828bf6a64bebd78c"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "named-empty-vs-unit"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6d8e1313f585ab6c1f25360c7cd6e202a3dbcb6932bfe0c9828bf6a64bebd78c"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "named-empty-record"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "88045e5a4675ac0ba2d2206eb6d5a8e8b43bf3394b9336ea53d42ac0a68c6e8b"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "named-empty-record"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "88045e5a4675ac0ba2d2206eb6d5a8e8b43bf3394b9336ea53d42ac0a68c6e8b"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "nested-tuple-then-record"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96a34888233f95fe89c652c377d33afebd8e7cc65b39fd3ba547f638dfa3b9fd"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "nested-tuple-then-record"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96a34888233f95fe89c652c377d33afebd8e7cc65b39fd3ba547f638dfa3b9fd"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "outer-named-field"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "191e70a63a1b67b7ab760ee385ff1bb37de2c8c5d6ad57cd064e1b3762104915"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "outer-named-field"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "191e70a63a1b67b7ab760ee385ff1bb37de2c8c5d6ad57cd064e1b3762104915"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "qualifiers-correct"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bd71015bb8d2b9a1f03f1d1c1d1b213b783744f2da454d3899d58aa0a3fda03"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "qualifiers-correct"
+view = "nested-pattern-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bd71015bb8d2b9a1f03f1d1c1d1b213b783744f2da454d3899d58aa0a3fda03"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "anonymous-singleton"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d9a14dec9b6c5b43dc9626f47f57f8b65799cb45fe480df27d247f9d630d8975"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "anonymous-singleton"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d9a14dec9b6c5b43dc9626f47f57f8b65799cb45fe480df27d247f9d630d8975"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-named-comma"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3175000101836ebbbd10d8b91f8d5c0ed53f036f8c57ddb4f277e722af082037"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-named-comma"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3175000101836ebbbd10d8b91f8d5c0ed53f036f8c57ddb4f277e722af082037"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-tuple-comma"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "08a67dc8d188d3766630f3bd2eb2f94683c5c3668bfe2ddf2276ac352c896265"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-tuple-comma"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "08a67dc8d188d3766630f3bd2eb2f94683c5c3668bfe2ddf2276ac352c896265"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "missing-tuple-comma"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "27a246f22db2d834e1be6e6d6c274e59c21e72f60a76b4f763bdf7c28d8218d8"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "missing-tuple-comma"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "27a246f22db2d834e1be6e6d6c274e59c21e72f60a76b4f763bdf7c28d8218d8"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "missing-record-value"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "fce58a9cc355fc2d4164d525948d61c1506b66e3e3b3621f4593bd83e6293705"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "missing-record-value"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "fce58a9cc355fc2d4164d525948d61c1506b66e3e3b3621f4593bd83e6293705"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-record-comma"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "761f2c56362b4b8a53110d7f866b7c54147cef592b53ea607cc436ee55e58171"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-record-comma"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "761f2c56362b4b8a53110d7f866b7c54147cef592b53ea607cc436ee55e58171"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-scope"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "df5ece15fb33547ecb86e816bb8d873f73ee01d3a2b8f96fcdfe9da62820031a"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "doubled-scope"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "df5ece15fb33547ecb86e816bb8d873f73ee01d3a2b8f96fcdfe9da62820031a"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "empty-leading-named-comma"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "676cfbfd91d1de25cb4a92fa629d59f570f7b8ea008f223b9ee8c21ad569bb13"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "empty-leading-named-comma"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "676cfbfd91d1de25cb4a92fa629d59f570f7b8ea008f223b9ee8c21ad569bb13"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "empty-leading-record-comma"
+view = "nested-pattern-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "90b82fd02159ae003b94a986ea5c80146c30dd0885a4ca0224dbe3b24d85debb"
+
+[[compare.verdict]]
+implementation = "frozen-nested-pattern-parser"
+program = "empty-leading-record-comma"
+view = "nested-pattern-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "90b82fd02159ae003b94a986ea5c80146c30dd0885a4ca0224dbe3b24d85debb"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-nested-pattern-parser"
+view = "nested-pattern-acceptance"
+required = true
+compared = 17
+agreeing = 17
+
+[[compare.view]]
+implementation = "frozen-nested-pattern-parser"
+view = "nested-pattern-ast"
+required = true
+compared = 8
+agreeing = 8
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "commas-stay-with-their-nested-products"
+status = "hit"
+witness = "all-trailing"
+
+[[query.pattern]]
+id = "named-empty-tuple-and-unit-distinct"
+status = "hit"
+witness = "named-empty-vs-unit"
+
+[[query.pattern]]
+id = "outer-named-variant-retains-tuple-field"
+status = "hit"
+witness = "outer-named-field"

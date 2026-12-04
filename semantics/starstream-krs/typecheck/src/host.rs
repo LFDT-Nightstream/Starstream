@@ -1,6 +1,6 @@
 //! Resolve WIT names against the signatures supplied by the embedding host.
 
-use crate::annotations::TypeNameOccupied;
+use crate::annotations::{DeclaredRecordBinding, DeclaredTypeBinding, TypeNameOccupied};
 use crate::names::IdentifierText;
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Qualified};
 use crate::qualified::OwnsNamespace;
@@ -11,7 +11,7 @@ use starstream_syntax::{SourceDeclarations, SourceIdentifier, SourceProgram};
 use starstream_typed_ast::call::Callee;
 use starstream_typed_ast::effect::EffectName;
 use starstream_typed_ast::host::{HostSignature, Import, Signature, TypedHostImport};
-use starstream_typed_ast::value_type::AggregateType;
+use starstream_typed_ast::value_type::{AggregateType, ValueType};
 
 k::sorts! { WitPackageScope; }
 
@@ -216,7 +216,7 @@ pub fn BindWitMembers(
 
 #[k::function(total, internal)]
 pub fn BindWitMember(
-    name: k::Term<string::String>, signature: k::Term<HostSignature>,
+    name: k::Term<string::String>, declared_name: k::Term<string::String>, signature: k::Term<HostSignature>,
     bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
@@ -236,21 +236,30 @@ pub fn CollectTypedNamespaceImports(
 k::equations! {
     for BindWitMembers;
     bind_member: ([name, rest @ ..], signatures, bindings) =>
-        BindWitMembers(rest, signatures, BindWitMember(name, map::get(signatures, name), bindings));
+        BindWitMembers(rest, signatures, BindWitMember(name, name, map::get(signatures, name), bindings));
     bind_members_complete: ([], _, bindings) => bindings;
 }
 
 k::equations! {
     for BindWitMember;
-    namespace_type_member: (name, Signature::Type(_, _, ty), bindings) =>
-        map::update(bindings, Qualified::Type(name),
-            BoundName::Bound(BindingPlace::Type(), Expected::Fixed(ty), false));
-    namespace_runtime_member: (name, Signature::Runtime(function, parameters, result), bindings) =>
+    namespace_type_member: (name, declared_name, Signature::Type(_, _, ty), bindings) =>
+        map::update(bindings, Qualified::Type(name), WitTypeBinding(declared_name, ty));
+    namespace_runtime_member: (name, _, Signature::Runtime(function, parameters, result), bindings) =>
         map::update(bindings, name,
             BoundName::Bound(BindingPlace::Function(Callee::Host(function), parameters), Expected::Fixed(result), false));
-    namespace_effect_member: (name, Signature::Effect(effect, parameters, result), bindings) =>
+    namespace_effect_member: (name, _, Signature::Effect(effect, parameters, result), bindings) =>
         map::update(bindings, name,
             BoundName::Bound(BindingPlace::Effect(effect, parameters), Expected::Fixed(result), false));
+}
+
+#[k::function(total)]
+fn WitTypeBinding(name: k::Term<string::String>, ty: k::Term<ValueType>) -> k::Term<Binding>;
+
+k::equations! {
+    for WitTypeBinding;
+    declared_wit_record: (name, AggregateType::Record(fields)) => DeclaredRecordBinding(name, fields);
+    #[k::equation(owise)]
+    structural_wit_type: (_, ty) => DeclaredTypeBinding(ty);
 }
 
 k::equations! {
@@ -344,19 +353,20 @@ k::equations! {
         PackageScope::NamedFailure(IdentifierText(imported), "wit-import");
     #[k::requires(set::contains(WitItem(interface, imported), DeclaredWitMembers()) && map::in_keys(WitItem(interface, imported), catalog))]
     available_named_wit_item: (imported, local, interface, catalog, PackageScope::Ready(scope)) =>
-        BindAvailableWitName(IdentifierText(local), map::get(catalog, WitItem(interface, imported)), scope);
+        BindAvailableWitName(IdentifierText(local), IdentifierText(imported), map::get(catalog, WitItem(interface, imported)), scope);
     #[k::equation(owise)]
     earlier_named_wit_item_error: (_, _, _, _, current) => current;
 }
 
 #[k::function(total)]
 fn BindAvailableWitName(
-    name: k::Term<string::String>, signature: k::Term<HostSignature>, scope: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<string::String>, declared_name: k::Term<string::String>, signature: k::Term<HostSignature>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<WitPackageScope> {
     if WitNameOccupied(name, signature, scope) {
         PackageScope::NamedFailure(name, WitCollisionReason(signature))
     } else {
-        PackageScope::Ready(BindWitMember(name, signature, scope))
+        PackageScope::Ready(BindWitMember(name, declared_name, signature, scope))
     }
 }
 

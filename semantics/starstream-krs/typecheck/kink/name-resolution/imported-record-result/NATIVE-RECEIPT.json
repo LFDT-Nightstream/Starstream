@@ -1,0 +1,74 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "named-provider",
+      "files": [
+        {
+          "file": "named-provider.star",
+          "sha256": "bb5f3b56ff93290ca7e76fd77afb5887b2191d92f6ac957f75b6cfa3588e2848"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "20550b7096d6f77b184d8e6ea7d9bbf87a44ae53838f31ef8e88660614184258"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "named-other",
+      "files": [
+        {
+          "file": "named-other.star",
+          "sha256": "3f7140ca8177def30df53b77f4bcfb8122253ec8fbb76893d774fb120a96efb2"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "20550b7096d6f77b184d8e6ea7d9bbf87a44ae53838f31ef8e88660614184258"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "named-other.star"
+        }
+      ]
+    },
+    {
+      "id": "namespace-provider",
+      "files": [
+        {
+          "file": "namespace-provider.star",
+          "sha256": "86d44196246c31b142c1e7373e08d1d85f3f1ab3b10a8c1c5e92234a187d20d7"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "20550b7096d6f77b184d8e6ea7d9bbf87a44ae53838f31ef8e88660614184258"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "namespace-other",
+      "files": [
+        {
+          "file": "namespace-other.star",
+          "sha256": "32bd79f01334d213091a53925dcee061c6265fbfb203eb74f65827bea85cc63d"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "20550b7096d6f77b184d8e6ea7d9bbf87a44ae53838f31ef8e88660614184258"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "namespace-other.star"
+        }
+      ]
+    }
+  ]
+}

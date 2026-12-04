@@ -1,0 +1,253 @@
+{
+  "nativePin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466",
+  "kRustPin": "69d19e5b4ad58098c3338947be32229ab6a20e2c",
+  "unicodeIdent": "1.0.27",
+  "unicodeVersion": "18.0.0",
+  "unicodeIdentArchiveSha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+  "intervalSourceSha256": "c73d017f6fb27c7bb014ea6b0ccc2d54cac0fca492c2aed93bf7800c1534eef3",
+  "cases": [
+    {
+      "id": "unicode-start",
+      "sourceSha256": "f46bbde89bf64c27e0e2781add1ca0a064c295fd9c5e24d9e0e3be6e8a7df945",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "变量"
+        },
+        {
+          "sort": "Id",
+          "text": "Élan"
+        },
+        {
+          "sort": "Id",
+          "text": "变量"
+        }
+      ]
+    },
+    {
+      "id": "unicode-continuation",
+      "sourceSha256": "e3b409d6506596b8b4ef8340b52963eba084c7b0e245bf2f212962612e147dab",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "naḿ"
+        },
+        {
+          "sort": "Id",
+          "text": "a𐐀"
+        },
+        {
+          "sort": "Id",
+          "text": "naḿ"
+        }
+      ]
+    },
+    {
+      "id": "unicode-after-keyword-prefix",
+      "sourceSha256": "29bb25014615342cba21830a1feee40c96a3ecbe1ab2f9eb54054ac66cc08b03",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "letπ"
+        },
+        {
+          "sort": "Id",
+          "text": "function"
+        },
+        {
+          "sort": "Id",
+          "text": "letπ"
+        }
+      ]
+    },
+    {
+      "id": "initial-bmp",
+      "sourceSha256": "6dbb050d1d75350f58b45e74a2e370bf5aff02cb2aa1e4478b0d6e4721b42e15",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "Élan"
+        }
+      ]
+    },
+    {
+      "id": "continuation-supplementary",
+      "sourceSha256": "ec95fee2607b77369aa594d40c41e0aa3e3c267e3f74211b6c63a502aad43f34",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "a𐐀"
+        }
+      ]
+    },
+    {
+      "id": "combining-continue",
+      "sourceSha256": "a6d23a0d955de3b98667b944d9d4280122f1cfd325f4be6a0adbadb9dd5caffe",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "naḿ"
+        }
+      ]
+    },
+    {
+      "id": "strict-keyword-prefix",
+      "sourceSha256": "04475dfc73ffd1264b5319fe7fee4c24a09065adaab1cf03b5b90344907c1f63",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "letπ"
+        }
+      ]
+    },
+    {
+      "id": "weak-keyword-prefix",
+      "sourceSha256": "dffc3ce3554011eaf9c029bfcf7437f281eb16a3288ac5ed824a35181bf69c7d",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "testπ"
+        }
+      ]
+    },
+    {
+      "id": "reserved-exact",
+      "sourceSha256": "9f979f9152a4d38bc7a7fd31143e3b13fdb2e09bd622dddf240ed9725e0114a7",
+      "accepted": false,
+      "identifiers": []
+    },
+    {
+      "id": "weak-token-exact",
+      "sourceSha256": "838e7a2d1229cce5d211e2b05645d5f9694243bf791dca20b92a2858ab120ff7",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "TestKeyword",
+          "text": "test"
+        }
+      ]
+    },
+    {
+      "id": "native-test-declaration",
+      "sourceSha256": "1679656e0f66a5b187288cb5b8f473e44b8a5b9b30074d91806d92a9c39cebf8",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "TestKeyword",
+          "text": "test"
+        }
+      ]
+    },
+    {
+      "id": "emoji-invalid",
+      "sourceSha256": "08034ca4b24c9940eb69b42b071ff388f58f3e997b4f638741e866d92d061e8f",
+      "accepted": false,
+      "identifiers": []
+    },
+    {
+      "id": "combining-initial-invalid",
+      "sourceSha256": "12c9eb4cb9dc40a3b3586c1927c50171bcdf3c7b8e032c8211312cc8ac4f8663",
+      "accepted": false,
+      "identifiers": []
+    },
+    {
+      "id": "halfway-mark",
+      "sourceSha256": "aecc04c22117a801d1e3f48a45cdcf09b56a354f462ee0e68a342c6cb8a70836",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "a·"
+        }
+      ]
+    },
+    {
+      "id": "halfway-mark-initial",
+      "sourceSha256": "c1789f845cda32770c2ab954944ea7a7d1ef68411505f7d9f420d5d93fc54b12",
+      "accepted": false,
+      "identifiers": []
+    },
+    {
+      "id": "alphabetic-without-xid",
+      "sourceSha256": "1f7bac3281ae6372f175ece4bbfdc1fb223af8ca00e17d08ef34203e33f4b28a",
+      "accepted": false,
+      "identifiers": []
+    },
+    {
+      "id": "unicode18-start",
+      "sourceSha256": "4973becb7b27b0566cff4a7a5c6a8e63f9d069053ffbe7865eff034c73a8ea2f",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "՘z"
+        }
+      ]
+    },
+    {
+      "id": "unicode18-continue",
+      "sourceSha256": "451549fa9d7091edb5f6f16a340195532e26091597731ae798903e620223e961",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "z୓"
+        }
+      ]
+    },
+    {
+      "id": "unicode18-continue-invalid-start",
+      "sourceSha256": "a0bf7221002214b1ec1a81fcbe26e9db3c7a812e073a95bc247c241cfff9a856",
+      "accepted": false,
+      "identifiers": []
+    },
+    {
+      "id": "precomposed",
+      "sourceSha256": "18bc1d4dfb66b89e6d8590af71d599b7a3f9f5e3a55ce8d0765ed94e772e6570",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "é"
+        }
+      ]
+    },
+    {
+      "id": "decomposed",
+      "sourceSha256": "9aeb9e020fa3e2728e3c4079cdf2e75c751856d342fc6f82e632de21b63fd1c0",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "é"
+        }
+      ]
+    },
+    {
+      "id": "underscore-start",
+      "sourceSha256": "eeb94efcf00331d77479893f5f4a5ea2c075e72559e6daf955853af8f05c265a",
+      "accepted": true,
+      "identifiers": [
+        {
+          "sort": "Id",
+          "text": "_value9"
+        }
+      ]
+    },
+    {
+      "id": "leading-numeric-rejected",
+      "sourceSha256": "ccb0d799757d44fa1b40b1cd288cec7e5d2dba70da3a1a46b673f8a17998cb74",
+      "accepted": false,
+      "identifiers": []
+    }
+  ]
+}

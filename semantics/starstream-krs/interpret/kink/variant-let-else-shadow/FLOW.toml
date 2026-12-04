@@ -1,0 +1,25 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "record-fallback-shadow"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-fallback-shadow.star" }, entry_path = "record-fallback-shadow.star", test_name = "Record variant let-else exits" }
+
+[[program]]
+id = "record-fallback-shadow-distinct-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-fallback-shadow-distinct-type.star" }, entry_path = "record-fallback-shadow-distinct-type.star", test_name = "Record variant let-else exits" }
+
+[[projection]]
+name = "native-let-else-fallback-slots"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "pinned-native-fallback-checker-and-lowering"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "native-let-else-fallback-slots", required = true }]

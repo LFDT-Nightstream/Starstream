@@ -1,0 +1,75 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "oracle_sha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "programs": [
+    {
+      "id": "prelude-option-guest",
+      "source": "fixtures/prelude-option-guest.star",
+      "sha256": "0ac20265b212479c5c67c7229df8af6fafdfc5b7e4af4b92c744e7a84007059f",
+      "codes": []
+    },
+    {
+      "id": "prelude-result-guest",
+      "source": "fixtures/prelude-result-guest.star",
+      "sha256": "7f3299568d3478e156266f030ca361b1f73164552c0132969d6e8a9126c8c95f",
+      "codes": []
+    },
+    {
+      "id": "prelude-missing",
+      "source": "fixtures/prelude-missing.star",
+      "sha256": "fc002206f30ba50cb239eb78abac59a52d067c8e0c62e90133fe0ef7d14b86b4",
+      "codes": [
+        "E0027"
+      ]
+    },
+    {
+      "id": "prelude-redundant",
+      "source": "fixtures/prelude-redundant.star",
+      "sha256": "ae8181d83bd14ffd8cb9c0a4b86f09ba918bb290840e4e4387d58b6dd303e27d",
+      "codes": [
+        "E0028"
+      ]
+    },
+    {
+      "id": "prelude-type-before-missing",
+      "source": "fixtures/prelude-type-before-missing.star",
+      "sha256": "eb9d5c650e8507c88cfff0573e87b4328f5e662192c89ea6a60873409720c89c",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "prelude-type-before-redundancy",
+      "source": "fixtures/prelude-type-before-redundancy.star",
+      "sha256": "e7f25d95284ccc13b9d60ee79cefae1a38c42c3038a5bb761613aecb01174312",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "prelude-width",
+      "source": "fixtures/prelude-width.star",
+      "sha256": "12bd4f5b71b092e760cedbfbbae7bb3b66bf1cd93dc776497f4096fa01d48670",
+      "codes": [
+        "E0056"
+      ]
+    },
+    {
+      "id": "prelude-arity-first",
+      "source": "fixtures/prelude-arity-first.star",
+      "sha256": "8f15dc666cdb45961b1e7cc653de4ae36d4f7d0a1674a45e592d0f5413c63993",
+      "codes": [
+        "E0024"
+      ]
+    },
+    {
+      "id": "prelude-subject",
+      "source": "fixtures/prelude-subject.star",
+      "sha256": "b609d3392413131073679ba8b88e9811aacc7647e1a18a87d06211df2220e453",
+      "codes": [
+        "E0025"
+      ]
+    }
+  ]
+}

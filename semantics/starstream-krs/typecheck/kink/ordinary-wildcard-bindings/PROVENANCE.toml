@@ -1,0 +1,33 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+view = "ordinary-wildcard-diagnostic"
+agreements = 27
+flow_sha256 = "0c41a9069829f1ac5e76bcc8ca52a223926f1ac1508dd66c9dd1b87daea476d3"
+joined_locked_report_sha256 = "b60bbe746a7e8043c7929b59a3ca556ab15825459fe74b1a3127b9abf7a5da2b"
+
+[patterns]
+claimed_hits = 5
+obligations = 3
+joined_locked_report_sha256 = "8ba656095635048b49e7d76f66de9ccf671043765c4cd90840b0ab5848c20257"
+
+[targeted_mutations]
+killed = 2
+cases = ["wildcardDoesNotBind", "annotatedInitializerMismatch"]
+joined_report_sha256 = "8623404e5bfc8794c624430ba565d25fcd582f76efd82c21fa891ff81c8ab39f"
+
+[locked_mutations]
+killed = 2
+cases = ["wildcardDoesNotBind", "annotatedInitializerMismatch"]
+joined_locked_report_sha256 = "4b27d9e39e3b111d7ada4fbd97ce2af1da1ae19787b2a972e8092b27ad8a65df"
+
+[coverage]
+tier = 1
+programs = 27
+rules_fired = ["discard_ordinary_wildcard", "discard_final_ordinary_wildcard", "discarded_binding_initializer"]
+non_wildcard_guard_witnesses = ["anUnderscorePrefixStillBinds", "namedDuplicateStillRejects"]
+report_sha256 = "f606f7da26bd94ca5727dc929a8b35b10ef1f5236e7ff5da3efd3c3afa51fa1e"

@@ -1,0 +1,104 @@
+[[pattern]]
+id = "canonical-record-column-covers-domain"
+programs = ["record-matches"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "foreign-constructor-is-useful-after-local-wildcard"
+programs = ["correlated-wildcard-before-foreign"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "foreign-constructors-do-not-specialize-as-canonical"
+programs = ["record-alternate"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "mixed-written-heads-leave-partition-uncovered"
+programs = ["correlated-canonical-then-foreign-same-name-count"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "local-wildcard-makes-canonical-row-redundant"
+programs = ["correlated-wildcard-before-canonical"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+'''
+
+[[pattern]]
+id = "equal-integers-make-later-literal-redundant"
+programs = ["duplicate-nested-integer"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+'''
+
+[[pattern]]
+id = "rejection-with-published-record-artifact"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "missing-declaration-origin-in-resolved-records"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unsupported-nested-record-match-provenance" </reason>
+'''
+
+
+[[pattern]]
+id = "default-covers-foreign-tuple-member"
+programs = ["only-tuple-foreign-default"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "named-record-and-boolean-tuple-siblings-publish"
+programs = ["mixed-record-and-tuple"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "wildcard-tuple-sibling-publishes"
+programs = ["tuple-without-explicit-head"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "unit-sibling-preserves-exhaustiveness"
+programs = ["ordinary-unit-match"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "non-unit-field-rejects-unit-pattern"
+programs = ["unit-match-wrong-type"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''

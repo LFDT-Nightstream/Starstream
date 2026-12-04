@@ -1,0 +1,13 @@
+[[pattern]]
+id = "grouped-named-value-keeps-general-call"
+programs = ["postfix-grouped-empty"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ) { # postfixCall ( CALLEE:GroupedExpr , () ) } </ast>
+'''
+
+[[pattern]]
+id = "optional-trailing-comma-in-computed-call"
+programs = ["postfix-grouped-qualified"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ) { # postfixCall ( CALLEE:GroupedExpr , (1, true,) ) } </ast>
+'''

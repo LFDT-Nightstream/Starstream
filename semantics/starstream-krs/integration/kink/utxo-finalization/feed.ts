@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Checkpoint } from "../handoffs/guest-transaction";
-import type { Capabilities, Declaration, InstanceEvent, ReplayEncoding, Root, Step } from "../handoffs/interleave";
+import { utxoMethodTarget, type Capabilities, type Declaration, type InstanceEvent, type ReplayEncoding, type Root, type Step } from "../handoffs/interleave";
 
 type Resource = { Live: Checkpoint } | { Retired: { resource: Declaration } };
 type Trace = Step[];
@@ -23,6 +23,7 @@ export function feedFreshUtxos(
   resources: Record<string, Resource>,
   encoding: ReplayEncoding,
   encodeMethods: (resource: Declaration, capabilities: Capabilities, encoding: ReplayEncoding) => ReturnType<ReplayEncoding["capability"]>[],
+  executionOnly = false,
 ) {
   const root: Trace = [];
   const utxos = new Map<number, Utxo>();
@@ -57,7 +58,11 @@ export function feedFreshUtxos(
           assert.deepEqual(target, instance.constructor);
           instance.trace.push({ event: "enter_constructor", constructor: identity, arguments: argumentsRoot });
         } else {
-          assert.equal(target.Declared.kind, "Method");
+          const method = utxoMethodTarget(target);
+          assert.ok(method);
+          const resource = resources[process.Utxo.id];
+          assert.ok(resource);
+          assert.deepEqual(method.owner, ("Live" in resource ? resource.Live : resource.Retired).resource);
           instance.trace.push({ event: "enter_call", method: identity, arguments: argumentsRoot });
         }
       }
@@ -134,9 +139,11 @@ export function feedFreshUtxos(
     const checkpoint = resource.Live;
     assert.deepEqual(Object.fromEntries(instance.fields), checkpoint.storage);
     assert.deepEqual(instance.methods, checkpoint.methods);
-    const storage = encoding.storage(checkpoint.resource, instance.fields);
-    instance.trace.push({ event: "get_storage", storage });
-    snapshots.set(key(storage), checkpoint.storage);
+    if (!executionOnly) {
+      const storage = encoding.storage(checkpoint.resource, instance.fields);
+      instance.trace.push({ event: "get_storage", storage });
+      snapshots.set(key(storage), checkpoint.storage);
+    }
   }
 
   const instances = [root, ...[...utxos.values()].map(({ trace }) => trace)];

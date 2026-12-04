@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/multiple-utxo-execution-only"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/multiple-utxos.star" }, entry_path = "multi-utxo.star", workspace = false, test_name = "execution-only" }
+
+[[program]]
+id = "proving/multiple-utxo-full-transaction"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/multiple-utxos.star" }, entry_path = "multi-utxo.star", workspace = false, test_name = "transaction" }
+
+[[projection]]
+name = "multiple-utxo-replay"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-multiple-utxo-quint"
+command = ["bun", "observe.ts", "native-capture"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "multiple-utxo-replay", required = false }]
+
+[[implementation]]
+name = "krs-multiple-utxo-quint"
+command = ["bun", "observe.ts", "guest-projection"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "multiple-utxo-replay", required = false }]
+
+[[check]]
+name = "multiple-utxo-replays-at-both-boundaries"
+projection = "multiple-utxo-replay"
+subjects = ["native-multiple-utxo-quint", "krs-multiple-utxo-quint"]
+required = true

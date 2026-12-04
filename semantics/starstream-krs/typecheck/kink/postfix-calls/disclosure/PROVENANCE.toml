@@ -1,0 +1,10 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+view = "disclosed-postfix-diagnostic"
+agreements = 7
+joined_locked_report_sha256 = "029e97d803ab7b5c5094de2252c8ba34e80a0bf2c8a0477b62a2710994e7fd36"

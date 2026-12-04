@@ -1,0 +1,35 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "mode": "test",
+  "oracle_sha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "programs": [
+    {
+      "id": "tuple-named-records",
+      "files": [
+        {
+          "file": "tuple-named-records.star",
+          "sha256": "5febf771279c9c282b0f32f6fed95b47a2fcd3445b5bbfe08daf9456ccd1ed2b"
+        }
+      ],
+      "test": "Observe",
+      "events": [
+        57,
+        -9
+      ]
+    },
+    {
+      "id": "direct-nested-record",
+      "files": [
+        {
+          "file": "direct-nested-record.star",
+          "sha256": "499cc1548e2ee85538d36a79e8cdc0a175377e612b8cea010bc6b6f8b58e84e4"
+        }
+      ],
+      "test": "Observe",
+      "events": [
+        57,
+        54
+      ]
+    }
+  ]
+}

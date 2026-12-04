@@ -1,0 +1,42 @@
+[[pattern]]
+id = "project-record-fields-for-both-binding-modes"
+programs = ["named-record-payload-let-else", "positional-record-payload-plain-let"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "ascription-selects-the-declared-enum-payload"
+programs = ["annotated-selects-ascribed-origin", "alias-selects-ascribed-origin"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "plain-let-rejects-a-remaining-case"
+programs = ["annotated-refutes-initializer-origin", "constructor-refutes-written-owner", "plain-refutability-before-next-error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>'
+
+[[pattern]]
+id = "constructor-result-preserves-the-payload-declaration"
+programs = ["constructor-preserves-produced-owner"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "bad-field-literal-precedes-refutability"
+programs = ["plain-bad-literal-before-refutability"]
+pattern = '<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>'
+
+[[pattern]]
+id = "fallback-body-failure-precedes-missing-field"
+programs = ["critical-fallback-before-missing-field"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>'
+
+[[pattern]]
+id = "rejected-binding-never-publishes"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+expect = "no"
+
+[[pattern]]
+id = "earlier-fallback-failure-masks-missing-field"
+pattern = '<reason> "missing-record-field" </reason>'
+expect = "no"

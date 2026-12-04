@@ -29,7 +29,7 @@ id = "swap-literal-let-else-branches"
 status = "killed"
 killer = "original/literal-branches"
 projections = [
-  { name = "literal-let-else-diagnostic", status = "survived" },
+  { name = "checked-literal-let-else", status = "killed", killer = "original/literal-branches" },
 ]
 
 [[run.mutation]]
@@ -37,7 +37,7 @@ id = "allow-let-else-fallthrough"
 status = "killed"
 killer = "control/fallback-continues"
 projections = [
-  { name = "literal-let-else-diagnostic", status = "killed", killer = "control/fallback-continues" },
+  { name = "checked-literal-let-else", status = "killed", killer = "control/fallback-continues" },
 ]
 
 [[run.mutation]]
@@ -45,15 +45,23 @@ id = "skip-let-else-literal-range"
 status = "killed"
 killer = "control/pattern-exceeds-width"
 projections = [
-  { name = "literal-let-else-diagnostic", status = "killed", killer = "control/pattern-exceeds-width" },
+  { name = "checked-literal-let-else", status = "killed", killer = "control/pattern-exceeds-width" },
+]
+
+[[run.mutation]]
+id = "check-scalar-pattern-before-fallback"
+status = "killed"
+killer = "control/fallback-before-pattern-mismatch"
+projections = [
+  { name = "checked-literal-let-else", status = "killed", killer = "control/fallback-before-pattern-mismatch" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
-name = "literal-let-else-diagnostic"
-killed = 2
-survivors = 1
+name = "checked-literal-let-else"
+killed = 4
+survivors = 0
 
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
@@ -85,18 +93,18 @@ implementation = "native-literal-let-else"
 program = "original/literal-branches"
 view = "literal-let-else-diagnostic"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+outcome = "final"
+request_sha256 = "01d28f6914ae8b2a08b5d478b35bb8a75a66338d304694789909843fbc92d7a3"
 
 [[compare.verdict]]
 implementation = "native-literal-let-else"
 program = "original/narrow-patterns"
 view = "literal-let-else-diagnostic"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+outcome = "final"
+request_sha256 = "414d581e41e7f8c8e371416c06f63bde60a86b5dd5b33939745fc5eecce66333"
 
 [[compare.verdict]]
 implementation = "native-literal-let-else"
@@ -118,6 +126,74 @@ refused = '{"end":"crate::configuration::rejected","reason":"literal-out-of-rang
 outcome = "rejected"
 request_sha256 = "b025f04743c6ac6892bd3d6769974063e139782f056eb77b12106a3ad5c61e9d"
 
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/literal-terminal"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "de474d4ca2588c58501dfe87e1e6b6c97a0ad85d3b131a5566630685bf8eac50"
+
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/typed-literal-terminal"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4005d2e4c29cdb05b04a9f72e81ec54570f0e0e335b33eaa5fb8dd252b1784a7"
+
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/terminal-empty-fallback"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "429262a34b3da4efd2d38d15b93dd1cdd1be5d226cf2490f9eacb015db6d53eb"
+
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/typed-continuing-empty-fallback"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "22ad6f2316d8c2a985c285ccbe1d2461e114f3d2131c0b2337086aac35762749"
+
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/variant-continuing-empty-fallback"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "c1a34be75238c55a132ec331fe7782774eadb92fb694d92193aeff859bb5320b"
+
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/variant-terminal-empty-fallback"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "f1a1aa6cf6c1839397eaaa16a656d7c28625e7cdadf2ec293ff6c6e8f3dd2f8b"
+
+[[compare.verdict]]
+implementation = "native-literal-let-else"
+program = "control/fallback-before-pattern-mismatch"
+view = "literal-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "9a3ab27b3d1f9b8d62c13a3201239f22605f157ad68feff8af4fa0d14e3b83d9"
+
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
@@ -125,8 +201,8 @@ request_sha256 = "b025f04743c6ac6892bd3d6769974063e139782f056eb77b12106a3ad5c61e
 implementation = "native-literal-let-else"
 view = "literal-let-else-diagnostic"
 required = true
-compared = 2
-agreeing = 2
+compared = 11
+agreeing = 11
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next

@@ -1,0 +1,20 @@
+[[pattern]]
+id = "retain-discarded-match-before-continuation"
+programs = ["match-statement"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(Prefix:List ListItem(
+    # typedScript("return_from_arm", Args:List, Result:CheckedResult,
+      # checkedDiscard(# typedBlockValue(Arms:TypedBody, Ty:ValueType), Next:TypedBody))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "rejection-discards-the-checked-artifact"
+programs = ["match-arm-local-cannot-escape", "value-local-cannot-escape"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''

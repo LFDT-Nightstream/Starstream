@@ -1,0 +1,26 @@
+[[pattern]]
+id = "repeated-wildcards-discard-both-initializers"
+programs = ["repeatWildcard"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("f", _:List, _:CheckedResult,
+    # checkedDiscard(_:TypedExpression, # checkedDiscard(_:TypedExpression, _:TypedBody)))) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "wildcard-read-and-assignment-have-no-target"
+programs = ["wildcardDoesNotBind", "wildcardCannotAssign"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+'''
+
+[[pattern]]
+id = "wildcard-annotation-and-disclosure-still-apply"
+programs = ["annotatedInitializerMismatch", "annotationBeforeDisclosure"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "assignment-mismatch" </reason>
+'''

@@ -1,7 +1,7 @@
 //! UTXO declarations and storage layout syntax.
 
 use crate::abi::{AbiImplementation, AbiImplementations};
-use crate::{Body, BracedBlock, Parameters, SourceDeclaration, SourceIdentifier, TypeAnnotation};
+use crate::{BracedBlock, Parameters, SourceDeclaration, SourceIdentifier, TypeAnnotation};
 
 // `main` selects the constructor production and also remains an identifier.
 #[k::token(regex = r"main", prec = 4)]
@@ -91,25 +91,10 @@ pub enum Member {
     },
     #[k::syntax("impl {abi} {{}}")]
     AbiImplEmpty { abi: SourceIdentifier },
-    #[k::syntax("{main} fn {name}() {{ {body} }}")]
+    #[k::syntax("{main} {function}")]
     Constructor {
         main: MainKeyword,
-        name: SourceIdentifier,
-        body: Body,
-    },
-    #[k::syntax("{main} fn {name}({parameters}) {{ {body} }}")]
-    ConstructorWithParameters {
-        main: MainKeyword,
-        name: SourceIdentifier,
-        parameters: Parameters,
-        body: Body,
-    },
-    #[k::syntax("{main} fn {name}({parameters}) {{ {body} }}")]
-    ConstructorWithPublicParameters {
-        main: MainKeyword,
-        name: SourceIdentifier,
-        parameters: PublicParameters,
-        body: Body,
+        function: AbiImplementation,
     },
     #[k::syntax("pub fn {name}() {body}")]
     UnitMethod { name: SourceIdentifier, body: BracedBlock },

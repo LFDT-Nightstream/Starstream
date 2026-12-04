@@ -1,0 +1,109 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "concrete-write-private-actual"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0485317ab27a7345fab03c00487935be0608c3b5f4daf61335920d0f0e7e35b"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "different-abi-hides-method"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "b554ad3f9b8d93ada2494abf55a1eb20ab0d27618726531d4903b652f9e3da3d"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "erased-without-narrowing"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"field-access-requires-record"}'
+outcome = "rejected"
+request_sha256 = "66e9cd8136fc8fabcbe9c6983e7a39f60c8307b628c30f0729e07541f5d9c7b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "narrowed-handle-hides-concrete-method"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"abi-method-not-found"}'
+outcome = "rejected"
+request_sha256 = "ce9ca5bb7d89e95d34e3affaf1752ad7b99ebf6c833a273ca043859e8817c0df"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "narrowed-public-formal-private-actual"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "99290df0150576820751eefab3602cf8f58122fa95e5786c9a1377253b72e133"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "narrowed-public-formal-wrong-type"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"call-argument-type"}'
+outcome = "rejected"
+request_sha256 = "6b6bcdb4fbc97ec8fef18693c8c29b25dd681b008926b9df74ccd435a4701277"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-abi-checker"
+program = "private-implementation-formal-storage-refusal"
+view = "erased-abi-visibility-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"explicit-disclosure-required"}'
+outcome = "rejected"
+request_sha256 = "d23e2f058ccaa3e1a25b934493bf4cb51b7584f663fb379ed8ec1eb2dfbcc1d7"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-erased-abi-checker"
+view = "erased-abi-visibility-diagnostic"
+required = true
+compared = 7
+agreeing = 7

@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"source_sha256\":\"28c5b06cd3ca7550946ebcd833f901f3f7d0c76d179068cab8b8f97e21d666c9\",\"checker_sha256\":\"0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754\",\"runtime\":{\"native_revision\":\"583a8b2511f3ada84e9d10e2977b357e8bbc468a\",\"source_sha256\":\"f7e4f92a3e575834c36216af80a73893701e0a971d8f6bf17e82cd6564a61cf3\",\"binary_sha256\":\"ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867\"},\"diagnostics\":[],\"lowering\":{\"kind\":\"panic\",\"exit\":101,\"location\":\"starstream-to-wasm/src/lib.rs:1224:29\",\"message\":\"internal error: entered unreachable code\"}}"
+  },
+  "end": "final"
+}

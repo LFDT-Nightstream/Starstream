@@ -1,0 +1,19 @@
+[[mutation]]
+id = "erase-positional-payload-declaration-types"
+misunderstanding = "The structural tuple layout is sufficient to recover the declaration types of positional payload fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--checked_tuple_variant"
+find = "# sourceEnumTuple ( Members:TypeRefs , Layout:ValueTypes )"
+replace = "# sourceEnumTuple ( shape ( Layout:ValueTypes ) , Layout:ValueTypes )"
+
+[[mutation]]
+id = "erase-named-payload-declaration-types"
+misunderstanding = "The structural record layout is sufficient to recover the declaration types of named payload fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--define_variant"
+find = "# sourceEnumRecord ( Fields:List )"
+replace = "# sourceEnumRecord ( recordFieldLayout ( Fields:List ) )"

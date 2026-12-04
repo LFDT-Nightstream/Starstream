@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:snapshot-input"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/add.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"add\",\"leaves\":[{\"kind\":\"name\",\"spelling\":\"x\",\"range\":[43,44]},{\"kind\":\"name\",\"spelling\":\"y\",\"range\":[47,48]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "638bf00fe200841b40e32b18d5a92322ed01e66d3e5f25dfaa8e166fad9ad2d6"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/if_elseif_else.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"boolean\",\"spelling\":\"false\",\"range\":[27,32]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[44,45]},{\"kind\":\"boolean\",\"spelling\":\"true\",\"range\":[62,66]},{\"kind\":\"integer\",\"spelling\":\"2\",\"range\":[78,79]},{\"kind\":\"integer\",\"spelling\":\"3\",\"range\":[102,103]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e6cf00ccd8c221b61008877d9fbe4ce6f297ed4f5bc1c6bc2a348708d91a7f7"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/if_expression.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"boolean\",\"spelling\":\"false\",\"range\":[34,39]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[51,52]},{\"kind\":\"boolean\",\"spelling\":\"true\",\"range\":[68,72]},{\"kind\":\"integer\",\"spelling\":\"2\",\"range\":[84,85]},{\"kind\":\"integer\",\"spelling\":\"3\",\"range\":[107,108]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71f6a5d94f4dabbcb9283dbe38dded3303d17e4caf10d432b191c77c0077f177"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/integer_radix.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"integer\",\"spelling\":\"0xFF\",\"range\":[45,49]},{\"kind\":\"integer\",\"spelling\":\"0o17\",\"range\":[71,75]},{\"kind\":\"integer\",\"spelling\":\"0b1010\",\"range\":[99,105]},{\"kind\":\"integer\",\"spelling\":\"0x10\",\"range\":[124,128]},{\"kind\":\"integer\",\"spelling\":\"0b1\",\"range\":[131,134]},{\"kind\":\"integer\",\"spelling\":\"0o7\",\"range\":[137,140]},{\"kind\":\"integer\",\"spelling\":\"9\",\"range\":[143,144]},{\"kind\":\"name\",\"spelling\":\"hex\",\"range\":[150,153]},{\"kind\":\"name\",\"spelling\":\"masked\",\"range\":[156,162]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b574230913b3f70b7b767442685f88498deef4ee1e5ed903c3dfef450342c13f"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/multiple_functions.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"boolean\",\"spelling\":\"true\",\"range\":[27,31]},{\"kind\":\"name\",\"spelling\":\"flag\",\"range\":[41,45]}]},{\"owner\":\"compute\",\"leaves\":[{\"kind\":\"integer\",\"spelling\":\"41\",\"range\":[140,142]},{\"kind\":\"name\",\"spelling\":\"base\",\"range\":[148,152]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[155,156]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ae4ecd6766ed8c16de95c63086d2b1df1b8194961dde54028f40af5d9f13c87f"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/struct_param.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"total_value\",\"leaves\":[{\"kind\":\"name\",\"spelling\":\"item\",\"range\":[97,101]},{\"kind\":\"name\",\"spelling\":\"item\",\"range\":[111,115]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ebfa283bdc9f61cc147691109a99fe45396d77271459cf2c3f864c8955b640ae"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/utxo_storage_err.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"get\",\"leaves\":[{\"kind\":\"name\",\"spelling\":\"counter\",\"range\":[96,103]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "95536b063eb9a49981ca872d7eecc49be4fb3bc2a966755e3657391ba74ace88"
+
+[[compare.verdict]]
+implementation = "pinned-native-atomic-expressions"
+program = "inputs/while_simple.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"integer\",\"spelling\":\"0\",\"range\":[37,38]},{\"kind\":\"name\",\"spelling\":\"foo\",\"range\":[51,54]},{\"kind\":\"integer\",\"spelling\":\"10\",\"range\":[57,59]},{\"kind\":\"name\",\"spelling\":\"foo\",\"range\":[77,80]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[83,84]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e83064ff38d72c10f30fb5d70f38952c2d4c8c3af3babd4e63954e025c45ceb8"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/add.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"add\",\"leaves\":[{\"kind\":\"name\",\"spelling\":\"x\",\"range\":[43,44]},{\"kind\":\"name\",\"spelling\":\"y\",\"range\":[47,48]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "638bf00fe200841b40e32b18d5a92322ed01e66d3e5f25dfaa8e166fad9ad2d6"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/if_elseif_else.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"boolean\",\"spelling\":\"false\",\"range\":[27,32]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[44,45]},{\"kind\":\"boolean\",\"spelling\":\"true\",\"range\":[62,66]},{\"kind\":\"integer\",\"spelling\":\"2\",\"range\":[78,79]},{\"kind\":\"integer\",\"spelling\":\"3\",\"range\":[102,103]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e6cf00ccd8c221b61008877d9fbe4ce6f297ed4f5bc1c6bc2a348708d91a7f7"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/if_expression.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"boolean\",\"spelling\":\"false\",\"range\":[34,39]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[51,52]},{\"kind\":\"boolean\",\"spelling\":\"true\",\"range\":[68,72]},{\"kind\":\"integer\",\"spelling\":\"2\",\"range\":[84,85]},{\"kind\":\"integer\",\"spelling\":\"3\",\"range\":[107,108]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71f6a5d94f4dabbcb9283dbe38dded3303d17e4caf10d432b191c77c0077f177"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/integer_radix.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"integer\",\"spelling\":\"0xFF\",\"range\":[45,49]},{\"kind\":\"integer\",\"spelling\":\"0o17\",\"range\":[71,75]},{\"kind\":\"integer\",\"spelling\":\"0b1010\",\"range\":[99,105]},{\"kind\":\"integer\",\"spelling\":\"0x10\",\"range\":[124,128]},{\"kind\":\"integer\",\"spelling\":\"0b1\",\"range\":[131,134]},{\"kind\":\"integer\",\"spelling\":\"0o7\",\"range\":[137,140]},{\"kind\":\"integer\",\"spelling\":\"9\",\"range\":[143,144]},{\"kind\":\"name\",\"spelling\":\"hex\",\"range\":[150,153]},{\"kind\":\"name\",\"spelling\":\"masked\",\"range\":[156,162]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b574230913b3f70b7b767442685f88498deef4ee1e5ed903c3dfef450342c13f"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/multiple_functions.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"boolean\",\"spelling\":\"true\",\"range\":[27,31]},{\"kind\":\"name\",\"spelling\":\"flag\",\"range\":[41,45]}]},{\"owner\":\"compute\",\"leaves\":[{\"kind\":\"integer\",\"spelling\":\"41\",\"range\":[140,142]},{\"kind\":\"name\",\"spelling\":\"base\",\"range\":[148,152]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[155,156]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ae4ecd6766ed8c16de95c63086d2b1df1b8194961dde54028f40af5d9f13c87f"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/struct_param.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"total_value\",\"leaves\":[{\"kind\":\"name\",\"spelling\":\"item\",\"range\":[97,101]},{\"kind\":\"name\",\"spelling\":\"item\",\"range\":[111,115]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ebfa283bdc9f61cc147691109a99fe45396d77271459cf2c3f864c8955b640ae"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/utxo_storage_err.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"get\",\"leaves\":[{\"kind\":\"name\",\"spelling\":\"counter\",\"range\":[96,103]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "95536b063eb9a49981ca872d7eecc49be4fb3bc2a966755e3657391ba74ace88"
+
+[[compare.verdict]]
+implementation = "krs-atomic-expression-locations"
+program = "inputs/while_simple.star"
+view = "atomic-expression-locations"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"ast","compared":["ast"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","request","source"],"outside":"implementation","path":"ast","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"owner\":\"main\",\"leaves\":[{\"kind\":\"integer\",\"spelling\":\"0\",\"range\":[37,38]},{\"kind\":\"name\",\"spelling\":\"foo\",\"range\":[51,54]},{\"kind\":\"integer\",\"spelling\":\"10\",\"range\":[57,59]},{\"kind\":\"name\",\"spelling\":\"foo\",\"range\":[77,80]},{\"kind\":\"integer\",\"spelling\":\"1\",\"range\":[83,84]}]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e83064ff38d72c10f30fb5d70f38952c2d4c8c3af3babd4e63954e025c45ceb8"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/add.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/if_elseif_else.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/if_expression.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/integer_radix.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/multiple_functions.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/struct_param.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/utxo_storage_err.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+[[compare.check]]
+check = "atomic-expression-locations-agree"
+program = "inputs/while_simple.star"
+verdict = "holds"
+classes = [["pinned-native-atomic-expressions", "krs-atomic-expression-locations"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-atomic-expressions"
+view = "atomic-expression-locations"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-atomic-expression-locations"
+view = "atomic-expression-locations"
+required = false
+compared = 8
+agreeing = 0

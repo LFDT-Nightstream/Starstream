@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { packageDirectory } from "../../krs-run";
+import { withWorkspaceFixture } from "../../syntax/kink/workspace-fixture";
 
 type NativeCheck = { end: string; refused?: { reason: string } };
 
@@ -30,7 +31,20 @@ export async function compareNativeDiagnostic(entry: string, categories: Record<
   if (request.protocol !== "kink-implementation/6" || typeof source !== "string") {
     throw new Error("Expected exact Starstream source");
   }
-  const answer = observeNativeCheck(source, entry);
+  const oracle = Bun.env.STARSTREAM_MODULE_CHECK_ORACLE;
+  const answer = oracle
+    ? await withWorkspaceFixture({
+      entry_path: entry,
+      source: { $hex: Buffer.from(source).toString("hex") },
+      fixture_paths: [],
+      fixture_sources: [],
+      workspace: false,
+    }, (_root, path) => {
+      const response = Bun.spawnSync([oracle, path]);
+      if (response.exitCode !== 0) throw new Error(response.stderr.toString());
+      return JSON.parse(response.stdout.toString()) as NativeCheck;
+    })
+    : observeNativeCheck(source, entry);
   if (answer.end === "final") {
     console.log(JSON.stringify(answer));
     return;

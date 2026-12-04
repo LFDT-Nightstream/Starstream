@@ -3,6 +3,12 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { parse } from "smol-toml";
 import { verifyPairedNativeDefects, type PairedNativeDefect } from "./kink-evidence.ts";
 import { auditUpstreamPresence } from "./upstream-presence.ts";
+import {
+  auditDeclaredUtxoStorage, auditEmbeddedOutputContexts, auditSingleFileComponentObservations,
+  auditWorkspaceComponentObservations, auditWrittenTypeOrigins,
+} from "./upstream-artifact-presence.ts";
+import { auditMainReferenceEvidence, type CompletionTarget } from "./main-reference-evidence.ts";
+import { verifyBooleanTupleLetElseShadowDisposition, verifyRecordLetElseShadowDisposition } from "./let-else-shadow-evidence.ts";
 
 type PackageState = {
   id: string; directory?: string; state: string; focus: string; assignment?: string;
@@ -13,14 +19,21 @@ type Handoff = {
   detail: string; evidence?: string;
 };
 type SharedAssignment = { name: string; state: "working" | "waiting" | "verified"; focus: string };
+type Decision = { id: string; title: string; question: string; evidence: string; resolution?: string };
+type Batch = {
+  id: string; title: string; state: "working" | "waiting" | "on hold" | "verified";
+  owner?: string; needs?: string[]; decisions?: string[]; output: string;
+};
 type VerificationState = { id: string; state: "working" | "waiting" | "verified"; focus: string; evidence?: string };
 type RevisionStatus = { starstream: string; state: string; focus: string };
-type NativeBaseline = { branch_update?: RevisionStatus; wasm_upstream_preview?: RevisionStatus };
+type NativeBaseline = { main_merge?: RevisionStatus; branch_update?: RevisionStatus; wasm_upstream_preview?: RevisionStatus };
 type Progress = {
   package: PackageState[]; verification: VerificationState[]; handoff?: Handoff[]; shared_assignment?: SharedAssignment;
+  batch?: Batch[]; decision?: Decision[];
 };
 type PackageGate = { id: string; directory: string; checks: string[] };
 type Roadmap = {
+  completion_target: CompletionTarget;
   reference_target: { starstream: string; k_rust: string };
   verification_gate: { id: string; title: string; done_when: string }[];
   package_gate: PackageGate[];
@@ -30,6 +43,7 @@ type Inventory = {
   corpora: Record<string, string>;
   obligation: {
     id: string; phase: string; status: string; expected: string; note?: string;
+    reference_revision?: string;
     native_defect?: unknown; paired_native_defect?: PairedNativeDefect;
   }[];
 };
@@ -103,6 +117,25 @@ async function loadPackages() {
   for (const { from, to, artifact } of handoffs) {
     if (!gates.has(from) || !gates.has(to)) throw new Error(`Unknown in-scope package in handoff for ${artifact}`);
   }
+  const batches = progress.batch ?? [];
+  const decisions = new Map<string, Decision>();
+  for (const decision of progress.decision ?? []) {
+    if (decisions.has(decision.id)) throw new Error(`Duplicate decision ${decision.id}`);
+    decisions.set(decision.id, decision);
+  }
+  const batchTitles = new Map<string, string>();
+  for (const { id, title, needs, state, owner, decisions: requiredDecisions } of batches) {
+    if (batchTitles.has(id) || needs?.some((dependency) => !batchTitles.has(dependency))) {
+      throw new Error(`List each prerequisite before work batch ${id}`);
+    }
+    if (!["working", "waiting", "on hold", "verified"].includes(state) || (state === "working" && !owner)) {
+      throw new Error(`Set a work state and owner for batch ${id}`);
+    }
+    for (const decision of requiredDecisions ?? []) {
+      if (!decisions.has(decision)) throw new Error(`Unknown decision ${decision} for work batch ${id}`);
+    }
+    batchTitles.set(id, title);
+  }
   const verificationStates = new Map(progress.verification.map((state) => [state.id, state]));
   if (verificationStates.size !== progress.verification.length || verificationStates.size !== roadmap.verification_gate.length) {
     throw new Error("Expected one progress state per verification gate");
@@ -114,12 +147,17 @@ async function loadPackages() {
     }
     return { ...gate, ...state };
   });
-  return { roadmap, packages, handoffs, verification, sharedAssignment: progress.shared_assignment };
+  return { roadmap, packages, handoffs, batches, batchTitles, decisions, verification, sharedAssignment: progress.shared_assignment };
 }
 
-const escape = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[character]!);
+function escape(value: unknown) {
+  const label = value !== null && typeof value === "object"
+    ? JSON.stringify(value, (_key, item) => typeof item === "bigint" ? item.toString() : item)
+    : String(value ?? "");
+  return label.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]!);
+}
 
 function link(path: string, label: string) {
   const href = relative(docs, path).split(sep).map(encodeURIComponent).join("/");
@@ -178,8 +216,11 @@ async function updateArchitectureCorpusIndex(groups: { name: string; directory: 
   const first = html.indexOf(start);
   const last = html.indexOf(end);
   if (first === -1 || last < first) return;
-  const wasmDirectory = "../wasm-krs";
-  const entries = [...groups, { name: "wasm-krs", directory: wasmDirectory, corpora: await corpusList(wasmDirectory) }];
+  const wasmGroups = await Promise.all(["wasm-krs", "starstream-wasm-extensions-krs"].map(async (name) => {
+    const directory = `../${name}`;
+    return { name, directory, corpora: await corpusList(directory) };
+  }));
+  const entries = [...groups, ...wasmGroups];
   const total = entries.reduce((sum, { corpora }) => sum + corpora.length, 0);
   const index = `<p><strong>${total} KINK manifests</strong> across ${entries.length} packages. Open a package to find its flows. <a href="progress.html">Saved comparison and coverage reports</a></p>\n` +
     entries.map(({ name, directory, corpora }) => {
@@ -359,13 +400,18 @@ async function atomicWrite(path: string, value: string) {
 }
 
 async function render() {
-  const [{ roadmap, packages, handoffs, verification, sharedAssignment }, runs, inventory, presenceAudit, nativeBaseline] = await Promise.all([
+  const [{ roadmap, packages, handoffs, batches, batchTitles, decisions, verification, sharedAssignment }, runs, inventory, presenceAudit, nativeBaseline] = await Promise.all([
     loadPackages(), readRuns(), readToml<Inventory>(join(docs, "parity-inventory.toml")),
     auditUpstreamPresence().then((summary) => ({ summary, error: undefined }))
       .catch((error: unknown) => ({ summary: undefined, error: String(error) })),
     readToml<NativeBaseline>(join(docs, "native-baseline.toml")),
   ]);
   const presence = presenceAudit.summary;
+  const componentObservations = presence && auditSingleFileComponentObservations(presence.artifactFamilies);
+  const workspaceObservations = presence && auditWorkspaceComponentObservations(presence.artifactFamilies);
+  const outputContexts = presence && auditEmbeddedOutputContexts(presence.artifactFamilies);
+  const declaredStorage = presence && auditDeclaredUtxoStorage(presence.artifactFamilies);
+  const writtenTypeOrigins = presence && auditWrittenTypeOrigins(presence.artifactFamilies);
   const inScopeRust = presence && presence.rust.passed - presence.scope.outsideSemanticSlice;
   const rustCounts = presence?.families.reduce((total, family) => ({
     present: total.present + family.present,
@@ -381,12 +427,20 @@ async function render() {
   const pairedDefects = await verifyPairedNativeDefects(inventory.corpora, inventory.obligation)
     .then((ids) => ({ ids, error: undefined }))
     .catch((error: unknown) => ({ ids: new Set<string>(), error: String(error) }));
-  const openObligations = applicable.filter(({ id, status }) => status !== "verified" && !pairedDefects.ids.has(id));
-  const openProofSelectors = presence?.openSelectors.filter(({ suite }) => suite.startsWith("starstream-proving-runtime/")).length;
+  const shadowDefects = await Promise.allSettled([
+    verifyRecordLetElseShadowDisposition(inventory.obligation),
+    verifyBooleanTupleLetElseShadowDisposition(inventory.obligation),
+  ]);
+  const verifiedDefects = new Set(pairedDefects.ids);
+  for (const defect of shadowDefects) {
+    if (defect.status === "fulfilled") verifiedDefects.add(defect.value.id);
+  }
+  const openObligations = applicable.filter(({ id, status }) => status !== "verified" && !verifiedDefects.has(id));
   const openCompilerSelectors = presence?.openSelectors.filter(({ suite }) => suite.startsWith("starstream-to-wasm/")).length;
-  const pendingProofReceipts = presence?.referenceFamilies
-    .find(({ id }) => id === "target-delta")?.rows
-    .filter(({ nativeReceipt, krsVerified }) => nativeReceipt === "ci-registered" && !krsVerified).length;
+  const nativeRelease = presence?.nativeReleaseAssertions;
+  const pendingProofReceipts = nativeRelease?.filter(({ status }) => status !== "passed");
+  const pendingOriginalProofs = pendingProofReceipts?.filter(({ scope }) => scope === "original").length;
+  const pendingTargetProofs = pendingProofReceipts?.filter(({ scope }) => scope === "target-delta").length;
   const runStates = new Map(runs.map((run) => [run.id, runStatus(run)]));
   const activeRuns = runs.filter((run) => runStates.get(run.id) === "Running");
   const coverageRuns = new Map<string, Run>();
@@ -398,6 +452,57 @@ async function render() {
   }
   const assignedLanes = new Set(packages.filter(({ state }) => state === "working")
     .map(({ assignment, id }) => assignment ?? id));
+  const batchStates = new Map(batches.map(({ id, state }) => [id, state]));
+  const workOrder = ["working", "ready", "blocked by decision", "waiting", "on hold"];
+  const openDecisions = [...decisions.values()].filter(({ resolution }) => !resolution);
+  const openDecisionIds = new Set(openDecisions.map(({ id }) => id));
+  const batchBlockers = new Map<string, Set<string>>();
+  for (const batch of batches) {
+    const blockers = new Set((batch.decisions ?? []).filter((id) => openDecisionIds.has(id)));
+    for (const dependency of batch.needs ?? []) {
+      for (const blocker of batchBlockers.get(dependency) ?? []) blockers.add(blocker);
+    }
+    if (blockers.size && batch.state === "verified") {
+      throw new Error(`Verified batch ${batch.id} still depends on an open decision`);
+    }
+    batchBlockers.set(batch.id, blockers);
+  }
+  function batchWorkState({ id, state, needs = [] }: Batch) {
+    if (batchBlockers.get(id)?.size) return "blocked by decision";
+    return state === "waiting" && needs.every((dependency) => batchStates.get(dependency) === "verified")
+      ? "ready" : state;
+  }
+  const batchLink = (id: string) => `<a href="#batch-${escape(id)}">${escape(batchTitles.get(id))}</a>`;
+  const decisionLink = (id: string) => `<a href="#decision-${escape(id)}">${escape(decisions.get(id)?.title)}</a>`;
+  const openBatches = workOrder.flatMap((state) => batches.filter((batch) => batchWorkState(batch) === state));
+  const readyBatches = openBatches.filter((batch) => batchWorkState(batch) === "ready");
+  const decisionRows = openDecisions.map(({ id, title, question, evidence }) => {
+    const affected = batches.filter((batch) => batchBlockers.get(batch.id)?.has(id));
+    const direct = affected.filter((batch) => batch.decisions?.includes(id));
+    const downstream = affected.filter((batch) => !batch.decisions?.includes(id));
+    return `<tr id="decision-${escape(id)}"><th scope="row">${escape(title)}</th>
+      <td>${escape(question)} <a href="${escape(evidence)}">Evidence</a></td>
+      <td>${direct.map((batch) => batchLink(batch.id)).join("<br>") || "—"}</td>
+      <td>${downstream.map((batch) => batchLink(batch.id)).join("<br>") || "—"}</td></tr>`;
+  });
+  function workTable(items: Batch[]) {
+    const rows = items.map((batch) => {
+      const { id, title, owner, needs = [], output } = batch;
+      const openPrerequisites = needs.filter((dependency) => batchStates.get(dependency) !== "verified");
+      const verifiedPrerequisites = needs.filter((dependency) => batchStates.get(dependency) === "verified");
+      const blockers = [...(batchBlockers.get(id) ?? [])];
+      const prerequisiteLinks = openPrerequisites.length
+        ? `${openPrerequisites.map(batchLink).join("<br>")}${verifiedPrerequisites.length ?
+            `<details><summary>${verifiedPrerequisites.length} verified</summary>${verifiedPrerequisites.map(batchLink).join("<br>")}</details>` : ""}`
+        : verifiedPrerequisites.map(batchLink).join("<br>");
+      return `<tr id="batch-${escape(id)}"><th scope="row">${escape(title)}</th><td>${stateBadge(batchWorkState(batch))}</td>
+        <td>${escape(owner ?? "—")}</td><td>${prerequisiteLinks || "—"}</td>
+        <td>${blockers.length ? `<p class="batch-decisions">${blockers.map(decisionLink).join(" · ")}</p>` : ""}${escape(output)}</td></tr>`;
+    });
+    return `<div class="table-wrap"><table><thead><tr><th scope="col">Batch</th><th scope="col">State</th>
+      <th scope="col">Owner</th><th scope="col">Prerequisites</th><th scope="col">Deliverable</th></tr></thead>
+      <tbody>${rows.join("")}</tbody></table></div>`;
+  }
   const pages = await Promise.all(packages.map(async (item) => {
     const discovered = await corpusList(item.directory, item.shared_corpora);
     const parked = new Set((item.parked_corpora ?? []).map(path => resolve(workspace, path)));
@@ -451,6 +556,9 @@ async function render() {
     return { summary, detail, corpusIndex };
   }));
   const target = roadmap.reference_target;
+  const completionTarget = roadmap.completion_target;
+  const { bitwise, checkedFacts, originalParser, originalEventImports, formalCommentPlacement, earlierCohorts } =
+    await auditMainReferenceEvidence(target, completionTarget);
   await atomicWrite(output, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Starstream semantics progress</title>
@@ -470,11 +578,15 @@ async function render() {
     background: #edf1f3; color: #3d515b; font-size: .86rem; font-weight: 650; white-space: nowrap; }
   .state::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
   .state[data-state="working"] { background: #dceefb; color: #075278; }
+  .state[data-state="ready"] { background: #e2eff0; color: #315d64; }
+  .state[data-state="blocked by decision"] { background: #fbe4e4; color: #8a3136; }
   .state:is([data-state="on hold"], [data-state="waiting"]) { background: #fff0d7; color: #754700; }
   .state[data-state="older emission"] { background: #fbe4e4; color: #8a3136; }
   .state[data-state="parked"] { background: #eee8fa; color: #563781; }
   .state[data-state="verified"] { background: #dff3e2; color: #1b622e; }
   .assignment { display: block; color: #465c60; margin-top: .28rem; }
+  .work-table { margin-top: .75rem; }
+  .batch-decisions { margin: 0 0 .35rem; font-size: .9rem; }
   .evidence { width: 39%; min-width: 12.5rem; }
   .meters { display: flex; flex-wrap: wrap; gap: .55rem 1rem; }
   .meter { display: inline-flex; align-items: center; gap: .48rem; }
@@ -508,60 +620,102 @@ async function render() {
     .completion-arrow { rotate: 90deg; }
   }
 </style></head><body><main>
-<header><a href="#completion">Path to 100%</a> · <a href="architecture.html#review">Current architecture and gaps</a> · <a href="architecture.html#adapter-boundary">Rules, adapters and native references</a> · <a href="progress.toml">Work assignments</a>
+<header><a href="#work-order">Current work order</a> · <a href="#completion">Path to 100%</a> · <a href="architecture.html#review">Current architecture and gaps</a> · <a href="architecture.html#adapter-boundary">Rules, adapters and native references</a> · <a href="progress.toml">Work assignments</a>
 <h1>Starstream semantics progress</h1>
-<p>Target Starstream <code>${escape(target.starstream.slice(0, 12))}</code> · k-rust <code>${escape(target.k_rust.slice(0, 12))}</code><br>
+<p>Completion target Starstream <code>${escape(completionTarget.starstream.slice(0, 12))}</code> · k-rust <code>${escape(completionTarget.k_rust.slice(0, 12))}</code><br>
+Previous reference audit Starstream <code>${escape(target.starstream.slice(0, 12))}</code> · k-rust <code>${escape(target.k_rust.slice(0, 12))}</code><br>
 <a href="parity-inventory.toml">Inventory</a> evidence baseline <code>${escape(inventory.baseline.starstream.slice(0, 12))}</code> · Report generated ${new Date().toISOString()}</p>
-${nativeBaseline.branch_update ? `<p>Native revision on the branch <code>${escape(nativeBaseline.branch_update.starstream.slice(0, 12))}</code> ${stateBadge(nativeBaseline.branch_update.state)}<br>${escape(nativeBaseline.branch_update.focus)} <a href="native-baseline.toml">Revision audit</a></p>` : ""}
+${nativeBaseline.main_merge ? `<p>Merged main <code>${escape(nativeBaseline.main_merge.starstream.slice(0, 12))}</code> ${stateBadge(nativeBaseline.main_merge.state)}<br>${escape(nativeBaseline.main_merge.focus)} <a href="native-baseline.toml">Revision audit</a></p>` : ""}
+${nativeBaseline.branch_update ? `<p>Earlier native revision check <code>${escape(nativeBaseline.branch_update.starstream.slice(0, 12))}</code> ${stateBadge(nativeBaseline.branch_update.state)}<br>${escape(nativeBaseline.branch_update.focus)} <a href="native-baseline.toml">Revision audit</a></p>` : ""}
 ${nativeBaseline.wasm_upstream_preview ? `<p>Upstream Wasm preview <code>${escape(nativeBaseline.wasm_upstream_preview.starstream.slice(0, 12))}</code> ${stateBadge(nativeBaseline.wasm_upstream_preview.state)}<br>${escape(nativeBaseline.wasm_upstream_preview.focus)} <a href="native-baseline.toml">Preview evidence</a></p>` : ""}
 ${progressMeters([inventoryMetric], "No applicable baseline obligations")}
 <p><strong>${assignedLanes.size} assigned package ${assignedLanes.size === 1 ? "lane" : "lanes"}</strong> · ${activeRuns.length} active tracked KINK ${activeRuns.length === 1 ? "run" : "runs"} at generation</p>
 ${sharedAssignment ? `<p><strong>Shared assignment</strong> · ${escape(sharedAssignment.name)} ${stateBadge(sharedAssignment.state)}<br>${escape(sharedAssignment.focus)}</p>` : ""}
 <p>Each ring shows saved evidence within its stated denominator. The same source can have separate parser, checker, guest and native observations. The cohort tables below distinguish canonical stage comparisons, compatibility flows and native-only evidence. Coverage badges compare a receipt to the emitted K. The architecture page identifies the current owner and remaining work for each boundary.</p></header>
+${batches.length ? `<section id="work-order" aria-labelledby="work-order-heading">
+<h2 id="work-order-heading">Current work order</h2>
+<p>${workOrder.map((state) => `${openBatches.filter((batch) => batchWorkState(batch) === state).length} ${state}`).join(" · ")}. Ready batches have all their declared prerequisites. Assignments are recorded in <a href="progress.toml">progress.toml</a>. The run log shows KINK commands tracked in this workspace when the page was generated.</p>
+${readyBatches.length ? `<p><strong>Ready to start</strong><br>${readyBatches.map(({ id }) => batchLink(id)).join(" · ")}</p>` : ""}
+${decisionRows.length ? `<h3 id="decision-blockers">Decisions blocking work</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Decision</th><th scope="col">Open question</th>
+  <th scope="col">Directly blocked</th><th scope="col">Blocked downstream</th></tr></thead>
+<tbody>${decisionRows.join("")}</tbody></table></div>` : ""}
+<div class="work-table">${workTable(openBatches)}</div>
+<details><summary>Verified batches and handoffs</summary>
+${workTable(batches.filter(({ state }) => state === "verified"))}
+</details></section>` : ""}
 <section id="completion" aria-labelledby="completion-heading">
 <h2 id="completion-heading">Path to 100% at the parity target</h2>
+${bitwise.total ? `<p><strong>${bitwise.agreed}/${bitwise.total} original bitwise assertions with saved agreement</strong> at the completion target. <a href="main-reference-delta.toml">Assertion and KINK program inventory</a></p>` : ""}
+<p><strong>${checkedFacts.agreed}/${checkedFacts.total} completion-target checked source comparisons with saved agreement</strong> for the original bitwise bodies and historical integer controls. <a href="../typecheck/kink/upstream/checked-facts/completion-target/SOURCES.toml">Source inventory</a></p>
+<p><strong>${originalParser.admission.agreed}/${originalParser.admission.total} original parser admission comparisons</strong> and <strong>${originalParser.ast.agreed}/${originalParser.ast.total} normalized AST comparisons</strong> agree at the completion target. <a href="../syntax/kink/upstream/completion-target/SOURCES.toml">Parser source inventory</a></p>
+<p>The frozen compiler independently passed <strong>${originalParser.nativeAssertions} original parser selectors</strong>, including ${originalParser.debugSnapshots} exact debug snapshots. <a href="../syntax/kink/upstream/completion-target/README.md">Original parser assertion audit</a></p>
+<p><strong>${formalCommentPlacement.witnessedRefusals} formal-comment refusals</strong> have paired independent KRS AST witnesses, and <strong>${formalCommentPlacement.controls.agreed}/${formalCommentPlacement.controls.total} comment-erased AST controls</strong> agree at the completion target. <a href="../syntax/kink/formal-lists/comment-placement/completion-target.toml">Formal-comment completion receipt</a></p>
+${originalParser.pendingLayout.length ? `<p><strong>${originalParser.pendingLayout.length} original parser layout assertions await independent evidence.</strong> <a href="krs-typed-source-origins.md#scanner-layout-occurrences">Scanner layout evidence and dependency</a></p>` : ""}
+<p><strong>${originalEventImports.agreed}/${originalEventImports.total} original single-file event interface comparisons</strong> agree at the completion target. <a href="../typed-ast/kink/event-interface/original-inputs-completion-target/README.md">Event interface projection</a></p>
+${writtenTypeOrigins ? `<p><strong>${writtenTypeOrigins.agreed}/${writtenTypeOrigins.total} original single-file written type origin comparisons</strong> agree at the completion target. <a href="../syntax/kink/wasm-upstream/type-annotation-origins/README.md">Written annotation ranges and padded tuple difference</a></p>` : ""}
+${componentObservations?.filter(({ total }) => total > 0).map(({ label, agreed, total }) => `<p><strong>${agreed}/${total} original single-file ${escape(label)} comparisons</strong> agree at the completion target. <a href="wasm-snapshot-assertion-audit.md">Component interface scope</a></p>`).join("") ?? ""}
+${workspaceObservations?.filter(({ total }) => total > 0).map(({ label, agreed, total }) => `<p><strong>${agreed}/${total} original workspace ${escape(label)} comparisons</strong> agree at the completion target. <a href="wasm-snapshot-assertion-audit.md">Workspace interface scope</a></p>`).join("") ?? ""}
+${declaredStorage ? `<p><strong>${declaredStorage.agreed}/${declaredStorage.total} original local UTXO exports</strong> agree on declared storage at the completion target. <a href="../typed-ast/kink/resource-interface/original-utxo-storage-publication-completion-target/README.md">Storage comparison</a></p>` : ""}
+<p>Original selector totals use the recorded census. The completion target checks its native census and scoped evidence for changed assertions. ${link(resolve(docs, completionTarget.assertion_delta), "Completion revision delta")}</p>
+${earlierCohorts.pending.length ? `<details><summary>${earlierCohorts.pending.length} earlier completion-delta cohorts awaiting reconciliation</summary>
+${evidenceTable(["Cohort", "Audited partial receipts", "Remaining evidence"],
+  earlierCohorts.pending.map(({ id, receipts, reason }) => [id, receipts.length, reason]))}</details>` : ""}
 <p>${rustCounts && inScopeRust ? `<strong>${rustCounts.present}/${inScopeRust} original Rust selectors registered</strong> and <strong>${rustCounts.agreed}/${inScopeRust} with saved agreement</strong>. ` : ""}
-<strong>${inventoryMetric.count}/${applicable.length} applicable obligations marked verified</strong>, with ${pairedDefects.ids.size} additional paired native defect dispositions and ${openObligations.length} obligations still open.
+<strong>${inventoryMetric.count}/${applicable.length} applicable obligations marked verified</strong>, with ${verifiedDefects.size} independently witnessed native defect dispositions and ${openObligations.length} obligations still open.
 Completion requires all three gates below at the same target, including each applicable assertion within an aggregate wrapper. Coverage percentages track the rules exercised by a run. The hill-climb gate accounts for remaining rules and meaningful mutants.</p>
+<p>These gates establish regression evidence for the language semantics. The architecture page describes the state and observation relations a formal refinement proof would need. <a href="architecture.html#traces">Traces and refinement</a> · <a href="open-language-decisions.md">Open language decisions</a></p>
 <div class="completion-graph" role="group" aria-label="Dependency graph from pin reconciliation and parallel work through integration to the final parity gate">
   <div class="completion-step">
     <h3>Target pin and assertion list</h3>
-    <p>Use <code>${escape(target.starstream.slice(0, 12))}</code> for new receipts and start from the existing assertion map. Each lane can begin with its named fixtures.</p>
+    <p>Audit every change through <code>${escape(completionTarget.starstream.slice(0, 12))}</code>. Each lane can begin with its named fixtures and record the revision used for its receipts.</p>
     <p><a href="native-baseline.toml">Revision evidence</a></p>
   </div>
   <div class="completion-arrow" aria-hidden="true">→</div>
   <div class="completion-lanes">
     <h3>Parallel work at the frozen target</h3>
+    <div class="completion-step">
+      <h4>Semantics work that can proceed now</h4>
+      <ol>
+        <li>Verify how solved source payloads and closed conditional branches reach pattern coverage.</li>
+        <li>Join and replay the general structural enum columns alongside the prelude and missing-record-origin controls.</li>
+        <li>Refresh the shared record-matrix campaign across source and typed WIT inputs. Account for each remaining coverage row or meaningful mutant before closing the independent checkpoint.</li>
+      </ol>
+      <p><a href="#batch-inferred-matrix-column-substitution">Solved column types</a> · <a href="#batch-closed-conditional-match-layout">Conditional matches</a> · <a href="#batch-fixed-structural-enum-matrix-columns">Typed enum columns</a> · <a href="#batch-nested-record-matrix-hill-climb">Pattern evidence</a> · <a href="#batch-independent-semantics-checkpoint">Independent checkpoint</a></p>
+      <p>The Unicode identifier lane passed its locked three-parser admission and full AST checks. The original parser corpus has a separate replay against the joined scanner.</p>
+      <p><a href="#batch-unicode-identifier-lexical-properties">Unicode identifier evidence</a></p>
+    </div>
+    <div class="completion-step">
+      <h4>Original multifile wrapper scope</h4>
+      <p>The scope audit checks the source graph, checker, logical interfaces and guest receipts for the original workspaces. Raw Rust graph presentation, rendered diagnostic text and serialized WIT retain the frozen native wrapper receipt.</p>
+      <p><a href="#batch-original-multifile-wrapper-scope">Scope and prerequisites</a></p>
+    </div>
     <div class="completion-step" data-kind="external">
       <h4>Native release proof runner</h4>
-      <p>Release proof execution is on hold. The inactive workflow example records how to collect satisfiability and tamper outcomes${openProofSelectors === undefined ? "" : ` for ${openProofSelectors} baseline selectors`}${pendingProofReceipts === undefined ? "" : ` and the ${pendingProofReceipts} pending target receipts`}.</p>
+      <p>Release proof execution is on hold. The inactive workflow example records how to collect satisfiability and tamper outcomes${pendingOriginalProofs === undefined ? "" : ` for ${pendingOriginalProofs} original selectors`}${pendingTargetProofs === undefined ? "" : ` and ${pendingTargetProofs} target-delta selectors`}.</p>
       <p><a href="proof-assertion-audit.md">Exact selectors and commands</a></p>
     </div>
     <div class="completion-step" data-kind="external">
-      <h4>Typed source origins and compiler assertions</h4>
-      <p>Preserve occurrences through k-rust parsing and the checked graph, then compare exact label ranges and the scoped helper codegen refusal. Typed expression comparisons can proceed in parallel${openCompilerSelectors === undefined ? "" : ` across the ${openCompilerSelectors} open compiler selectors`}.</p>
-      <p><a href="krs-typed-source-origins.md">Source origin dependency</a> · <a href="wasm-snapshot-assertion-audit.md">Wrapper assertions</a></p>
+      <h4>KRS tooling and compiler assertions</h4>
+      <p>Typed scanner layout occurrences feed the two original comment assertions and padded single-file source ranges. The strict reporter retains outstanding source and component assertions${openCompilerSelectors === undefined ? "" : ` across ${openCompilerSelectors} original wrapper selectors`}.</p>
+      <p><a href="#batch-typed-scanner-layout-occurrences">Scanner dependency</a> · <a href="wasm-snapshot-assertion-audit.md">Wrapper assertions</a></p>
     </div>
-    <div class="completion-step">
-      <h4>Grammar, names and static resource rules</h4>
-      <p>Group grammar by production and name resolution with module visibility. Agree on disclosure, capability and resource-use behavior at shared checked terms, then add original cases, neighboring negatives and mutations.</p>
-      <p><a href="parity-inventory.toml">Open obligation IDs</a></p>
-    </div>
-    <div class="completion-step">
-      <h4>Handler capture and host transitions</h4>
-      <p>Settle mutable capture and its visibility across suspension. In the same shared runtime, verify callback, rejection and rollback behavior against the observable native guest and host state.</p>
-      <p><a href="semantics-review.md#enclosing-locals-in-effect-handlers">Handler evidence</a> · <a href="../../cardano-ledger-krs/kink/host-rejection/reentry/README.md">Host recovery evidence</a></p>
+    <div class="completion-step" data-kind="external">
+      <h4>Language decisions and native host boundaries</h4>
+      <p>Apply each language decision to its affected syntax, checker or guest cases. General host reentry and durable rollback need native execution points that expose the corresponding state.</p>
+      <p><a href="#decision-blockers">Decision dependencies</a> · <a href="#batch-host-reentry-and-rollback">Host prerequisites</a></p>
     </div>
     <div class="completion-step" data-kind="external">
       <h4>Attached-token transaction replay</h4>
-      <p>Resolve distinct native trace refusals and specify the missing detach transition. Verify full replay through finalization before binding the projected trace and outputs to the proof statement.</p>
+      <p>Establish typed callback ownership across distinct compiled token components. Full attached-token replay separately requires the missing native detach and owner-clearing transitions before the projected trace can bind to a proof statement.</p>
+      <p><a href="#batch-typed-token-cross-component-dispatch">Callback ownership</a></p>
       <p><a href="../integration/kink/loaded-token-transfer/traced/README.md">Attached-token evidence</a></p>
     </div>
   </div>
   <div class="completion-arrow" aria-hidden="true">→</div>
   <div class="completion-step">
     <h3>Integrate and refresh evidence</h3>
-    <p>Reconcile the earlier census against the target selector by selector using the existing core receipt and the boundary delta. Join native receipts and KRS witnesses at their named boundaries. Refresh affected locks and audit all disagreements.</p>
+    <p>Join the independent semantics checkpoint with target evidence from the other lanes. Reconcile the earlier census selector by selector and audit disagreements against the same frozen inputs. Refresh affected locks after their definitions join.</p>
   </div>
   <div class="completion-arrow" aria-hidden="true">→</div>
   <div class="completion-step" data-kind="gate">
@@ -573,7 +727,7 @@ Completion requires all three gates below at the same target, including each app
   <dt>Batch implementation after the boundary is known</dt>
   <dd>Agree on the source, typed artifact and observable outcome before fan-out. Write related rules, fixtures and mutations together, share one warm build per definition before starting timed observers, and try the mutation’s intended witness first. Batch document and inventory edits with no build.</dd>
   <dt>Prepare the external paths early</dt>
-  <dd>Start release proof runner setup and the k-rust source-origin work alongside the local batches. Keep the broader typed Wasm emitter on its own milestone. The original helper codegen label has a narrow assertion that still needs a disposition or executable evidence.</dd>
+  <dd>Use the pinned Rust parser API for scoped source-label comparisons while the typed Wasm provenance interface remains open. Release proof execution is on hold. The broader typed Wasm emitter has its own milestone.</dd>
   <dt>Refresh evidence where it can change a decision</dt>
   <dd>Run each changed boundary’s focused cases at integration. Evidence from its previous definition stays provisional until refreshed. Run the complete in-scope campaign once on the final integrated definitions. Classify unreachable or equivalent rules with a reason and keep unexplained results open.</dd>
 </dl>
@@ -583,12 +737,17 @@ Completion requires all three gates below at the same target, including each app
 <tbody>${verification.map((gate) => `<tr><th scope="row">${escape(gate.title)}</th>
   <td>${stateBadge(gate.state)}</td><td>${escape(gate.focus)}${gate.evidence ? ` ${link(resolve(workspace, gate.evidence), "Evidence")}` : ""}</td>
   <td>${escape(gate.done_when)}</td></tr>`).join("")}</tbody></table></div>
-${inventory.baseline.starstream !== target.starstream || inventory.baseline.k_rust !== target.k_rust
-  ? `<p>The inventory evidence baseline and verification target have different pins.</p>` : ""}
 ${pairedDefects.error ? `<p>Paired native defect evidence needs review. ${escape(pairedDefects.error)}</p>` : ""}
+${shadowDefects.map((defect) => defect.status === "rejected"
+  ? `<p>Let-else shadow evidence needs review. ${escape(String(defect.reason))}</p>` : "").join("")}
 ${openObligations.length ? `<details><summary>${openObligations.length} open inventory obligations</summary>
 ${evidenceTable(["Obligation", "Phase", "Disposition", "Observation"], openObligations.map(({ id, phase, status, expected, note }) =>
-  [id, phase, status, note ?? expected]))}</details>` : ""}</section>
+  [id, phase, status, note ?? expected]))}</details>` : ""}
+${nativeRelease?.length && pendingProofReceipts ? `
+${progressMeters([{ label: "Required native release passes", count: nativeRelease.length - pendingProofReceipts.length, total: nativeRelease.length }], "")}
+${pendingProofReceipts.length ? `<details><summary>${pendingProofReceipts.length} native release assertions without a pass receipt</summary>
+${evidenceTable(["Source", "Selector", "Scope", "Receipt"], pendingProofReceipts.map(({ source, selector, scope, status }) =>
+  [source, selector, scope, status === "ci-registered" ? "CI registered" : "Missing"]))}</details>` : ""}` : ""}</section>
 <section aria-labelledby="presence-heading"><h2 id="presence-heading">Upstream test presence</h2>
 ${presence ? `
 <p>${presence.scope.auditedRustSelectors} of ${presence.rust.passed} passing Rust selectors in census <code>${escape(presence.baseline.slice(0, 12))}</code>
@@ -597,9 +756,14 @@ Input readiness checks the manifest and files. Saved comparisons cover each coho
 ${progressMeters([
   { label: "Rust selectors audited", count: presence.scope.auditedRustSelectors, total: presence.rust.passed },
   ...(presence.targetNativeCore ? [{
-    label: "Native core tests passed at target",
+    label: "Native core tests passed at the previous reference pin",
     count: presence.targetNativeCore.passed,
     total: presence.targetNativeCore.total,
+  }] : []),
+  ...(presence.completionNativeCore ? [{
+    label: "Native core tests passed at the completion pin",
+    count: presence.completionNativeCore.passed,
+    total: presence.completionNativeCore.total,
   }] : []),
   ...(rustCounts && inScopeRust ? [
     { label: "In-scope Rust selectors registered", count: rustCounts.present, total: inScopeRust },
@@ -607,10 +771,12 @@ ${progressMeters([
     { label: "In-scope Rust selectors with saved agreement", count: rustCounts.agreed, total: inScopeRust },
   ] : []),
   ...presence.artifactFamilies.map((family) => ({
-    label: family.id === "wasm-fixtures" ? "Wasm fixtures with stage agreement" : "Embedded tests with runtime agreement",
+    label: family.id === "wasm-fixtures" ? "Wasm fixtures with an agreed stage" : "Embedded tests with an agreed runtime observation",
     count: family.agreed, total: family.denominator,
   })),
 ], "No upstream counts available")}
+<p>The fixture rings count one or more agreed observations per fixture. The wrapper assertion audit tracks the remaining observations. <a href="wasm-snapshot-assertion-audit.md">Wasm snapshot assertion audit</a></p>
+${outputContexts?.total ? `<p><strong>${outputContexts.agreed}/${outputContexts.total} original returning embedded tests</strong> have saved logical UTXO output context agreement. The completion-target output batch supplies ${outputContexts.completionTarget} of those comparisons.</p>` : ""}
 ${evidenceTable(["Cohort", "Total", "Outside scope", "Present", "Inputs ready", "Saved run", "Compared", "Agreed"], presence.families.map((family) =>
   [family.id, family.denominator, "excluded" in family ? family.excluded : 0, family.present, family.inputReady, family.savedRun, family.compared, family.agreed]))}
 ${presence.openSelectors.length ? `<details><summary>${presence.openSelectors.length} original in-scope selectors without saved agreement</summary>
@@ -647,13 +813,15 @@ ${evidenceTable(["Selector", "Required independent observations", "Native-only a
 </details>
 ${presence.referenceFamilies.length ? `
 <h3>Target changes and supplemental runs</h3>
-${evidenceTable(["Cohort", "Revision", "Selectors", "KINK registered", "Inputs ready", "Saved run", "Compared", "Agreed", "KRS scope verified", "Native pass", "Native CI only"],
+<p>Fixture readiness includes exact proof inputs. Observation readiness counts selectors with inputs for all linked checks, including KRS comparisons, patterns, and independent model peers.</p>
+${evidenceTable(["Cohort", "Revision", "Selectors", "KINK registered", "Fixtures ready", "Observation inputs ready", "Saved run", "Compared", "Agreed", "KRS scope verified", "Native pass", "Native CI only"],
   presence.referenceFamilies.map((family) => [family.id, family.revision.slice(0, 12), family.denominator, family.present,
-    family.inputReady, family.savedRun, family.compared, family.agreed, family.krsVerified, family.nativePassed, family.nativeCiRegistered]))}
+    family.fixtureReady, family.inputReady, family.savedRun, family.compared, family.agreed, family.krsVerified,
+    family.nativePassed, family.nativeCiRegistered]))}
 <details><summary>Open target selectors</summary>
-${evidenceTable(["Selector", "Package", "KINK input", "Native evidence", "Disposition", "Observation"], presence.referenceFamilies
+${evidenceTable(["Selector", "Package", "KINK fixture", "Observation input", "Native evidence", "Disposition", "Observation"], presence.referenceFamilies
   .filter(({ id }) => id === "target-delta").flatMap(({ rows }) => rows.filter(({ krsVerified }) => !krsVerified).map((row) =>
-    [row.selector, row.owner, row.inputReady ? "Ready" : row.present ? "Registered" : "Missing",
+    [row.selector, row.owner, row.fixtureReady ? "Ready" : row.present ? "Registered" : "Missing", row.inputReady ? "Ready" : "Pending",
       row.nativeReceipt === "ci-registered" ? "CI receipt pending" : row.nativeReceipt === "passed" ? "Passed" : "Pending",
       row.disposition, row.observation])))}
 </details>
@@ -666,6 +834,12 @@ ${evidenceTable(["Cohort", "Total", "Present", "Inputs ready", "Independent inpu
     family.id, family.denominator, family.present, family.inputReady, family.runnable, family.savedRun,
     family.compared, family.agreed, family.snapshotOrParkedOnly,
   ]))}
+<details><summary>Coverage by original snapshot observation</summary>
+<p>Each comparison count covers cases with at least one linked comparison for that observation. A workspace counts as one fixture even when it has multiple contract entries. The assertion audit records the remaining parts of each native snapshot.</p>
+${evidenceTable(["Cohort", "Native observation", "Original cases", "Scoped inputs ready", "Scoped comparisons", "Scoped agreement"],
+  presence.artifactFamilies.flatMap((family) => family.nativeObservations.map((observation) =>
+    [family.id, observation.name, observation.denominator, observation.inputReady, observation.compared, observation.agreed])))}
+</details>
 <details><summary>Independent comparisons by artifact</summary>
 ${evidenceTable(["Cohort", "Artifact", "Declared", "Inputs ready", "Saved run", "Compared", "Agreed"],
   presence.artifactFamilies.flatMap((family) => family.stages.filter(({ mode }) => mode === "independent").map((stage) =>
@@ -715,7 +889,9 @@ async function runTracked(owner: string, corpus: string, verb: string, options: 
   const processRun = Bun.spawn(command, { cwd, stdout: Bun.file(report), stderr: "inherit" });
   const run: Run = { id, owner, corpus, command, cwd, pid: processRun.pid, started: new Date().toISOString() };
   await atomicWrite(runRecord, JSON.stringify(run));
-  await render();
+  await render().catch((error: unknown) => {
+    console.error("Progress page could not be refreshed while the KINK run was starting.", error);
+  });
   const kinkExit = await processRun.exited;
   let incompleteChecks = 0;
   let observerFailures = 0;
@@ -728,7 +904,7 @@ async function runTracked(owner: string, corpus: string, verb: string, options: 
     incompleteChecks = result?.checks?.filter(({ required, verdict }) => required && verdict === "inconclusive").length ?? 0;
     observerFailures = result?.rows?.filter(({ required, failure }) => required && failure).length ?? 0;
   }
-  if ((verb === "run" || verb === "coverage") && kinkExit === 0) {
+  if ((verb === "query" || verb === "run" || verb === "coverage") && kinkExit === 0) {
     const result: { programs?: { expectation?: { verdict?: string } }[] } = await Bun.file(report).json();
     inconclusiveExpectations = result.programs?.filter(({ expectation }) => expectation?.verdict === "inconclusive").length ?? 0;
   }

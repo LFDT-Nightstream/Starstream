@@ -1,0 +1,11 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+check = "irrefutable-record-tuple-diagnostics-agree"
+peer_checks = 8
+lock_sha256 = "8e3eea058e785fb87048f3cb7f40480f7fc2eca00d53e14a96c23602a26dd46c"
+joined_locked_report_sha256 = "55e7a916df0b9c108513f8311e34a5ce9338aff4fcc5244a0faea3cf9393fcf5"

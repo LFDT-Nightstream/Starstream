@@ -1,0 +1,98 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "annotated-variant-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-variant-record.star" }, entry_path = "annotated-variant-record.star" }
+
+[[program]]
+id = "annotated-variant-tuple"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-variant-tuple.star" }, entry_path = "annotated-variant-tuple.star" }
+
+[[program]]
+id = "empty-fields-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-fields-terminal.star" }, entry_path = "empty-fields-terminal.star" }
+
+[[program]]
+id = "empty-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/empty-record.star" }, entry_path = "empty-record.star" }
+
+[[program]]
+id = "fallback-before-pattern"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-before-pattern.star" }, entry_path = "fallback-before-pattern.star" }
+
+[[program]]
+id = "immutable-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/immutable-field.star" }, entry_path = "immutable-field.star" }
+
+[[program]]
+id = "initializer-before-public-and-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/initializer-before-public-and-fallback.star" }, entry_path = "initializer-before-public-and-fallback.star" }
+
+[[program]]
+id = "modified-variant-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-variant-record.star" }, entry_path = "modified-variant-record.star" }
+
+[[program]]
+id = "modified-variant-tuple"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-variant-tuple.star" }, entry_path = "modified-variant-tuple.star" }
+
+[[program]]
+id = "private-annotated-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/private-annotated-terminal.star" }, entry_path = "private-annotated-terminal.star" }
+
+[[program]]
+id = "public-before-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/public-before-fallback.star" }, entry_path = "public-before-fallback.star" }
+
+[[program]]
+id = "public-private-initializer"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/public-private-initializer.star" }, entry_path = "public-private-initializer.star" }
+
+[[program]]
+id = "anonymous-tuple-unknown-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/anonymous-tuple-unknown-type.star" }, entry_path = "anonymous-tuple-unknown-type.star" }
+
+[[program]]
+id = "anonymous-tuple-wrong-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/anonymous-tuple-wrong-type.star" }, entry_path = "anonymous-tuple-wrong-type.star" }
+
+[[projection]]
+name = "structured-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-structured-let-else-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "structured-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-structured-let-else-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "structured-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "structured-let-else-diagnostics-agree"
+projection = "structured-let-else-diagnostics"
+subjects = ["krs-structured-let-else-checker", "pinned-native-structured-let-else-checker"]

@@ -1,0 +1,9 @@
+[[mutation]]
+id = "skip-boolean-match-finite-coverage"
+misunderstanding = "A Boolean match can reach call-head classification without ruling out a missing Boolean case."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--boolean_match_domain"
+find = 'checkFiniteArms ( Arms:ArmPlan , ListItem(# patternRegion ( .Map )) , #token("2","Int")::Int , Missing:String , Solution:Solution )'
+replace = "Solution:Solution"

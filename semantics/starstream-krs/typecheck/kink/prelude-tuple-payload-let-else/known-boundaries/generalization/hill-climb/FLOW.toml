@@ -1,0 +1,16 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "lexical-schemes" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "checked-lexical-scheme-uses"
+kind = "end"
+compare = ["observation"]
+
+[run]
+projections = ["checked-lexical-scheme-uses"]

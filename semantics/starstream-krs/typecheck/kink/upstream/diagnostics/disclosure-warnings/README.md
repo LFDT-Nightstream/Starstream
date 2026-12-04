@@ -10,9 +10,7 @@ Single-source cases exercise both entry points, and the multi-module cases exerc
 The projected report records each checker's phase, ordered warning and error codes, and source module identifiers.
 The existing fixture transport carries these reports as one canonical JSON string.
 Repeated equal warnings are distinguished by their count in this observation.
-Native labels and byte spans remain pending as a separate parity observation.
-The original single-file native snapshots retain them.
-The KRS report identifies warnings by a site within the checker body.
+The source-label comparison retains the exact W0001 primary ranges on the three originals and nested, repeated and cross-module controls. The original single-file native snapshots retain the rendered warning diagnostics. [Source labels](source-labels/README.md)
 
 Run from the Starstream KRS workspace.
 Point `STARSTREAM_NATIVE_ORACLE` at the native oracle built against the pinned upstream compiler with `--disclosure-warning-diagnostics` available.

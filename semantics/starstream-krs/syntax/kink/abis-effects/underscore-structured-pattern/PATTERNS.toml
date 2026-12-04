@@ -1,0 +1,41 @@
+[[pattern]]
+id = "underscore-qualifies-the-match-arm-pattern"
+programs = ["leading-underscore-match"]
+pattern = '''
+<ast> HEAD:SourceDeclaration fn NAME:SourceIdentifier ( PARAMS:Parameters ) {
+  match SUBJECT:SourceExpr {
+    #token("_","Id")::Id :: #token("Empty","Id")::Id => {}
+  }
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-names-the-record-pattern"
+programs = ["leading-underscore-record"]
+pattern = '''
+<ast> HEAD:SourceDeclaration fn NAME:SourceIdentifier ( PARAMS:Parameters ) {
+  match SUBJECT:SourceExpr {
+    #token("_","Id")::Id { #token("value","Id")::Id } => {}
+  }
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-qualifies-the-let-else-pattern"
+programs = ["leading-underscore-let-else"]
+pattern = '''
+<ast> HEAD:SourceDeclaration fn NAME:SourceIdentifier ( PARAMS:Parameters ) {
+  let #token("_","Id")::Id :: #token("Empty","Id")::Id = SUBJECT:SourceExpr else FALLBACK:BracedBlock;
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-qualifies-the-handler-payload-pattern"
+programs = ["leading-underscore-handler"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () {
+  try {} with #token("E","Id")::Id
+    ( #token("Wrapper","Id")::Id :: #token("V","Id")::Id
+      ( #token("_","Id")::Id :: #token("Empty","Id")::Id ) , ) {}
+} </ast>
+'''

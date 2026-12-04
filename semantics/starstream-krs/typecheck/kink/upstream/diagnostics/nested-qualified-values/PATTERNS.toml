@@ -1,0 +1,13 @@
+[[pattern]]
+id = "bare-qualified-value-missing-namespace"
+programs = [
+  "typecheck::tests::unknown_enum_error",
+  "control/nested-value-missing-outer-namespace",
+  "control/nested-value-missing-enum-child",
+]
+pattern = '<outcome> "rejected" </outcome> <reason> "unknown-namespace" </reason>'
+
+[[pattern]]
+id = "known-enum-missing-final-member"
+programs = ["typecheck::tests::unknown_enum_variant_error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>'

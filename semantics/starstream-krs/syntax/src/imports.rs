@@ -1,6 +1,7 @@
 //! Source-level declarations that describe the surrounding module.
 
 use crate::{SourceDeclaration, SourceIdentifier};
+use crate::quoted::{DecodeQuotedSource, QuotedSource};
 use k::builtin::string;
 
 k::sorts! {
@@ -50,17 +51,47 @@ pub enum ModuleDeclaration {
     #[k::syntax("contract;")]
     Contract(),
     #[k::syntax("import {{ {items} }} from {path};")]
+    #[k::desugar]
+    ParsedImportNames { items: PathImportItems, path: QuotedSource },
+    #[k::syntax("#importNames({items}, {path})", internal)]
     ImportNames {
         items: PathImportItems,
         path: string::String,
     },
     #[k::syntax("import {namespace} from {path};")]
+    #[k::desugar]
+    ParsedImportNamespace { namespace: SourceIdentifier, path: QuotedSource },
+    #[k::syntax("#importNamespace({namespace}, {path})", internal)]
     ImportNamespace {
         namespace: SourceIdentifier,
         path: string::String,
     },
     #[k::syntax("import {{ }} from {path};")]
+    #[k::desugar]
+    ParsedImportDependency { path: QuotedSource },
+    #[k::syntax("#importDependency({path})", internal)]
     ImportDependency { path: string::String },
+}
+
+#[k::desugar]
+fn import_names(
+    k::term![ModuleDeclaration::ParsedImportNames(items, path)]: k::Term<SourceDeclaration>,
+) -> k::Term<SourceDeclaration> {
+    ModuleDeclaration::ImportNames(items, DecodeQuotedSource(path))
+}
+
+#[k::desugar]
+fn import_namespace(
+    k::term![ModuleDeclaration::ParsedImportNamespace(namespace, path)]: k::Term<SourceDeclaration>,
+) -> k::Term<SourceDeclaration> {
+    ModuleDeclaration::ImportNamespace(namespace, DecodeQuotedSource(path))
+}
+
+#[k::desugar]
+fn import_dependency(
+    k::term![ModuleDeclaration::ParsedImportDependency(path)]: k::Term<SourceDeclaration>,
+) -> k::Term<SourceDeclaration> {
+    ModuleDeclaration::ImportDependency(DecodeQuotedSource(path))
 }
 
 #[k::constructors(sort = PathImportItem, result = k::KResult)]

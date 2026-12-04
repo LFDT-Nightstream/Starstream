@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "duplicate-nested-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-nested-binding.star" }, entry_path = "duplicate-nested-binding.star" }
+
+[[program]]
+id = "fallback-before-nested-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-before-nested-type.star" }, entry_path = "fallback-before-nested-type.star" }
+
+[[program]]
+id = "missing-nested-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/missing-nested-field.star" }, entry_path = "missing-nested-field.star" }
+
+[[program]]
+id = "radix-overflow"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/radix-overflow.star" }, entry_path = "radix-overflow.star" }
+
+[[program]]
+id = "same-shape-nested-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/same-shape-nested-type.star" }, entry_path = "same-shape-nested-type.star" }
+
+[[program]]
+id = "unknown-nested-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unknown-nested-type.star" }, entry_path = "unknown-nested-type.star" }
+
+[[program]]
+id = "wrong-integer-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-integer-type.star" }, entry_path = "wrong-integer-type.star" }
+
+[[program]]
+id = "wrong-nested-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-nested-field.star" }, entry_path = "wrong-nested-field.star" }
+
+[[program]]
+id = "wrong-nested-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-nested-type.star" }, entry_path = "wrong-nested-type.star" }
+
+[[program]]
+id = "simple-record-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/simple-record-control.star" }, entry_path = "simple-record-control.star" }
+
+[[program]]
+id = "missing-nested-namespace"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/missing-nested-namespace.star" }, entry_path = "missing-nested-namespace.star" }
+
+[[projection]]
+name = "nested-record-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-record-let-else-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-nested-record-let-else-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "nested-record-let-else-diagnostics-agree"
+projection = "nested-record-let-else-diagnostics"
+subjects = ["krs-nested-record-let-else-checker", "pinned-native-nested-record-let-else-checker"]

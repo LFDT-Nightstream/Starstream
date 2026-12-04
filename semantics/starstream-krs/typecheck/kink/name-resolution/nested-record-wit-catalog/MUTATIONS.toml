@@ -1,0 +1,29 @@
+[[mutation]]
+id = "treat-a-closed-prelude-column-as-open"
+misunderstanding = "Only source enum declarations can close a column, even when a typed structural descriptor proves both prelude tags."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--complete_structural_enum_signature"
+find = 'useEnumTagWildcards ( Rows:List , Tail:List , structuralEnumVariants ( Variants:List ) , #token("0","Int")::Int , Columns:List )'
+replace = "recordRowUseful ( defaultRecordRows ( Rows:List ) , Tail:List , Columns:List )"
+
+[[mutation]]
+id = "require-option-component-encoding"
+misunderstanding = "An Option-shaped column has to use the Option component encoding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--option_tag_columns"
+find = "_:EnumRepresentation"
+replace = "# optionRepresentation"
+
+[[mutation]]
+id = "require-result-component-encoding"
+misunderstanding = "A Result-shaped column has to use the Result component encoding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--result_tag_columns"
+find = "_:EnumRepresentation"
+replace = "# resultRepresentation"

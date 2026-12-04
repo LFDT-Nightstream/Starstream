@@ -1,0 +1,21 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+definition = "starstream-typecheck:main"
+authored_programs = 31
+native_admitted = 13
+native_rejected = 18
+required_agreements = 31
+observer_failures = 0
+flow_sha256 = "a03fe13662442eaa8ec6c5dd5fdfe591569cf4e76e991427e83542e0e54c9d7b"
+lock_status = "unchanged"
+lock_sha256 = "4f69c440a159d639e9496db7eaf81cef5d50b8b74ea78dc27d36d3405ab4948a"
+report_sha256 = "24dfd31a49cc5e7a03dddef70f78fda8e5000936ec7eb73a70c2436532cbe661"
+joined_locked_report_sha256 = "5eee3d78c780f320a7135b14f0aef236239acb5847db56ef409288d78836e123"
+
+[executed_rules]
+bare_variant_continuation_cases = 25
+ordinary_binding_covers_subject_cases = 23

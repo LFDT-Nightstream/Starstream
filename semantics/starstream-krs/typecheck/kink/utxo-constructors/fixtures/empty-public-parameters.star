@@ -1,0 +1,1 @@
+utxo Counter { main fn start(pub value: i64,) {} }

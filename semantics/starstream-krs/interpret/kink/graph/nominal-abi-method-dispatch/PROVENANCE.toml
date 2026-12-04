@@ -1,0 +1,16 @@
+schema = 1
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+reference_starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+observation = "KRS checked target and guest event for authored body witnesses"
+reference_order_evidence = "typecheck/kink/name-resolution/transitive-abi-method-visibility/PROVENANCE.toml"
+
+[locked_comparison]
+run = "eee3ffb6-cbe4-40a4-bc4a-638d98a83238"
+report_sha256 = "43e9528cbddc7dd3fe04bfca1e9325a3747d450578a1100d79108d929633b5f9"
+lock_sha256 = "cc1fd1d02c79b916b5303a512c1023494fabc3c99ee3e39fb3e3461d3d0a40b4"
+required_observations = 2
+
+[sort_specific_yield_replay]
+run = "681e656f-1456-4737-ba15-457d8b5cfd9e"
+report_sha256 = "0dbf0c56fdc1ab7a64acbe3103443d5665988f9e2411f58f1c390649da3208b5"
+required_observations = 2

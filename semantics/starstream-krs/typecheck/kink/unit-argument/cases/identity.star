@@ -1,0 +1,1 @@
+fn keep(value: ()) -> () { value }

@@ -3,10 +3,12 @@
 use k::builtin::{Id, string};
 use starstream_syntax::{
     ContextualIdentifier, SourceIdentifier,
+    origin::LocatedSourceIdentifier,
     test::TestKeyword,
     token::{BurnKeyword, IndexedKeyword, MintKeyword, TokenKeyword},
     utxo::MainKeyword,
 };
+use starstream_typed_ast::call::{Origin, SourceOrigin};
 
 #[k::function(total, internal, hook = "STRING.token2string")]
 pub fn IdentifierTokenText(name: k::Term<Id>) -> k::Term<string::String>;
@@ -40,6 +42,7 @@ fn contextual_test_identifier(
 
 k::equations! {
     for IdentifierText;
+    located_identifier_text: (LocatedSourceIdentifier::At(name, _, _, _)) => IdentifierText(name);
     contextual_utxo: (ContextualIdentifier::UtxoIdentifier()) => "utxo";
     contextual_script: (ContextualIdentifier::ScriptIdentifier()) => "script";
     contextual_contract: (ContextualIdentifier::ContractIdentifier()) => "contract";
@@ -56,6 +59,17 @@ k::equations! {
     contextual_u16: (ContextualIdentifier::U16Identifier()) => "u16";
     contextual_u32: (ContextualIdentifier::U32Identifier()) => "u32";
     contextual_u64: (ContextualIdentifier::U64Identifier()) => "u64";
+}
+
+#[k::function(total, internal)]
+pub fn IdentifierOrigin(name: k::Term<SourceIdentifier>) -> k::Term<SourceOrigin>;
+
+k::equations! {
+    for IdentifierOrigin;
+    located_identifier_origin: (LocatedSourceIdentifier::At(_, module, start, end)) =>
+        Origin::Span(module, start, end);
+    #[k::equation(owise)]
+    unlocated_identifier_origin: (_) => Origin::Unlocated();
 }
 
 #[k::equation]

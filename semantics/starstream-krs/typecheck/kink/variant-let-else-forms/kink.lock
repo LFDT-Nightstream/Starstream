@@ -1,0 +1,280 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "unit-pattern-resets-the-success-scope"
+status = "killed"
+killer = "control/duplicate-local-in-success-continuation"
+projections = [
+  { name = "variant-let-else-checked-outcome", status = "killed", killer = "control/duplicate-local-in-success-continuation" },
+]
+
+[[run.mutation]]
+id = "skip-record-variant-planning"
+status = "killed"
+killer = "control/record-fields"
+projections = [
+  { name = "variant-let-else-checked-outcome", status = "killed", killer = "control/record-fields" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "variant-let-else-checked-outcome"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/bare-unit"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "176f162dcf61c549c29fa74ff9b81996c9f7dd983164cbfae1de10766557dffb"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/bare-option-none"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "11fdd4f8fafaa1d1e453ef94ef29da7f0c47b747f7b46dd159a9f0efd42d4934"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/record-fields"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "28a3ff98fc82a7bd84c5cdf13d7ce7a9c8b3dc0ae23d006aaf47625c572d2721"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/empty-record"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a54487ceae5b823518aada0b9406edd2daa8ea175a96ca5904ba6b51142f7c69"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/record-fallback-sees-outer-binding"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "154e5ee4779db2d94364f862389ae592ce6ab291f4577f6f83dbc2b6e6f69ae0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/nested-positional"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "236465668dd642e97d0c6926e5fd25dee29d193c6b27dad0b2af146558cfd9c7"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/unit-spelled-as-empty-call"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "d7a9b8ac61a8ad846444db260fe8b8eac728214eb69c7b585ed595a7f03a4fda"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/duplicate-local-in-success-continuation"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-local"}'
+outcome = "rejected"
+request_sha256 = "786d52cb681bceb5775e29e0252461f2a1fb8ef5e70c601d8c642bf0db00dd42"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/unbound-name-in-fallback"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "d16a880ba3f52540178a4b4ba90465702ee2a0a1a3b6b85c127bb718ac1ee155"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/unknown-record-pattern-field"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-record-field"}'
+outcome = "rejected"
+request_sha256 = "482cc77e1d4f27990455409d15ec84323225b629bb740f7f22afbc46e007cf79"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/record-fallback-fallthrough"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "6fae8606750a15c6d006dc8ca98f0819c9b187ba08daac26bd9fdc65e6544056"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/bare-tuple-constructor"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "c755a9fa522f897ed5ebc7e017692e477f42480710c8478797bff94727f83a76"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/bare-option-some"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "b83adc0ab959e243a99eb1e36a6303013281b47030686d2cafa11bf47555e914"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/bare-result-ok"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "9cfecf0a5afe3a0f85cd6d63e038922e0ec1c941fb807bfc9d37f6eff7b75189"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/bare-record-constructor"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "cc7713f4cea75206e0473479fd7bea99d4ffc30ede0634ffb4b2007546b4b4d9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-variant-let-else"
+program = "control/unit-against-wrong-subject"
+view = "variant-let-else-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"enum-scrutinee-mismatch"}'
+outcome = "rejected"
+request_sha256 = "44d8406648cd3f5389516b8ac2a47eaa72e2a0098a6299820664b426f5b982ad"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-main-variant-let-else"
+view = "variant-let-else-diagnostic"
+required = true
+compared = 16
+agreeing = 16
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "variant-let-else-publishes-checked-body"
+status = "hit"
+witness = "control/bare-unit"
+
+[[query.pattern]]
+id = "unbound-name"
+status = "hit"
+witness = "control/unit-spelled-as-empty-call"
+
+[[query.pattern]]
+id = "duplicate-local"
+status = "hit"
+witness = "control/duplicate-local-in-success-continuation"
+
+[[query.pattern]]
+id = "unknown-record-field"
+status = "hit"
+witness = "control/unknown-record-pattern-field"
+
+[[query.pattern]]
+id = "let-else-fallthrough"
+status = "hit"
+witness = "control/record-fallback-fallthrough"
+
+[[query.pattern]]
+id = "enum-scrutinee-mismatch"
+status = "hit"
+witness = "control/bare-tuple-constructor"

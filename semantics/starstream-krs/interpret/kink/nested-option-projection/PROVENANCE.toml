@@ -1,0 +1,17 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_locked_paired_defect]
+query = "e3a60aa3-99eb-4546-a274-31f0a8cb0e74"
+query_sha256 = "99f8a6a5fdd58042c35de6831e9b43c1d410aa12fff580da605c9bd84e7db5e8"
+comparison = "0f02cbfd-327c-4f13-8620-2b0cf368748f"
+comparison_sha256 = "85bf03fd19ffe10231d0736d450b541e7b8f7ff795e527204bd5329675fa70cc"
+source_sha256 = "26164afe165b217bf6b63524e33ee027173ee6b0ee40c9fbea500cf8885db047"
+factored_reference_sha256 = "00405c57b395c9879a8947131163fa0f9175b4c597722335760b4cd3e695c34a"
+ordered_event_values = [41, 170, 57, -19]
+
+[joined_locked_guest_agreement]
+report = "1775ad33-37a0-46f4-913a-af815189a545"
+report_sha256 = "53ab778f4356dc5901bece65162c30c7469fc9c7cac81256aa4a91317a2cb3cb"
+required_comparisons = 5

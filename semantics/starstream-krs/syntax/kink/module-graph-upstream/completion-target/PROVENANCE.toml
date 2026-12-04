@@ -1,0 +1,42 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+historical_reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+
+[source]
+native_loader_and_tests_blob = "18c5f021191812a8a54693776d6d0f32494f597b"
+fixture_tree = "33a3f187b5c42b8fe1a70e140f09bcd22c9cdc38"
+original_input_files = 17
+original_workspaces = 7
+loader_blob_unchanged_between_pins = true
+
+[observer]
+compiler_source_tree = "25384505035a75162b0e86473ae08ffd1af81eed"
+types_source_tree = "33d12517b608991771e6cd8ac94d996dd6e28252"
+native_cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+native_fixture_loader_blob = "17400cac50778f961d5251a32d18b68b501cb2ab"
+native_projection_blob = "a5d6980517d9ce47ef00edc83b3b690aee086722"
+comparison_adapter_blob = "0986d80c85c71a04eaa563d78c1663aa68944d81"
+joined_source_loader_blob = "ce2a2edbd666d5c0e6d23c2d27ef222417a5671a"
+joined_workspace_adapter_blob = "429633d83d0c01869a9bfd565427cb78a936d4f2"
+thin_link_module_sha256 = "fe4b3d39b37dfbded17a48a578b0058ad8bc846a3950204478cd3fd078b8373d"
+native_executable_sha256 = "b1192f9e9c6e5b4d105ea48ec951e32f9fee609febb203137613bb0154e93bb1"
+native_observations_sha256 = "d55f12212097a870fffd1fc2ecbadda19102f5f1a00cd4793b483be59354fce2"
+
+[comparison]
+check = "module-loader-parity"
+peer_checks = 7
+observer_failures = 0
+flow_sha256 = "18ab75b11d6ec470b3ce51ce36829619e04f87ea0c16c72b932bdcb877ce11f9"
+historical_lock_sha256 = "c53e85ea495fd6231ea6b27bcc0fcf5a20da245812c7ab301cf2fe162577d242"
+lock_sha256 = "c53e85ea495fd6231ea6b27bcc0fcf5a20da245812c7ab301cf2fe162577d242"
+lock_status = "unchanged"
+report_sha256 = "3ca7bff5e8859df8ba7cbf0233b35402ceef1776c5d327f412efa7df43abf037"
+joined_report_sha256 = "73c637355c9c9acf6dfce55959d8c886e1d5b5be12853f13912145f78396ecce"
+
+[rejections]
+cycle = ["a.star", "b.star", "a.star"]
+import_errors = [
+  { kind = "read", path = "missing.star", importer = 0 },
+  { kind = "non-relative", path = "lib.star", importer = 0 },
+]

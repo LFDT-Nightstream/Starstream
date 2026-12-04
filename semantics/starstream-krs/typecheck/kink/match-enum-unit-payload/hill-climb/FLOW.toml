@@ -1,0 +1,37 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "unit-prefix-before-unknown-field"
+file = "fixtures/unit-prefix-before-unknown-field.star"
+
+[[program]]
+id = "named-wrong-field-type"
+file = "fixtures/named-wrong-field-type.star"
+
+[[program]]
+id = "named-sole-unit-tag"
+file = "fixtures/named-sole-unit-tag.star"
+
+[[program]]
+id = "positional-missing-other-tag"
+file = "fixtures/positional-missing-other-tag.star"
+
+[[program]]
+id = "positional-unit-first"
+file = "fixtures/positional-unit-first.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "unit-match-check"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["unit-match-check"]
+

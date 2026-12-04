@@ -1,0 +1,22 @@
+[[pattern]]
+id = "complete-canonical-record-coverage"
+programs = ["complete-option", "complete-result", "annotated-let-else"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "missing-canonical-record-coverage"
+programs = ["incomplete-option", "foreign-record"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "plain-annotation-retains-the-refutable-payload"
+programs = ["plain-annotated-binding"]
+pattern = '<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>'
+
+[[pattern]]
+id = "no-checked-program-after-pattern-refusal"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

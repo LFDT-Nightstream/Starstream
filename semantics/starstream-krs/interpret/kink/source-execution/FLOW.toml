@@ -23,7 +23,7 @@ files = "SCALAR-MATCH.toml"
 name = "execution"
 kind = "end"
 compare = ["outcome", "observations"]
-domain = { exclude = ["generated/ordering-*.toml", "generated/resume-storage-trap.toml", "generated/record-*.toml", "generated/product-*.toml", "generated/recursive-local-call.toml", "generated/forward-function-call.toml", "generated/return-unreachable-tail.toml", "generated/scalar-*.toml", "generated/ordered-utxo-*.toml"] }
+domain = { exclude = ["generated/ordering-*.toml", "generated/scoped-block-*.toml", "generated/resume-storage-trap.toml", "generated/record-*.toml", "generated/product-*.toml", "generated/recursive-local-call.toml", "generated/forward-function-call.toml", "generated/return-unreachable-tail.toml", "generated/scalar-*.toml", "generated/ordered-utxo-*.toml"] }
 
 [[projection]]
 name = "ordering-execution"
@@ -35,7 +35,7 @@ domain = ["generated/ordering-*.toml"]
 name = "checked-graph-execution"
 kind = "end"
 compare = ["outcome", "observations"]
-domain = ["generated/resume-storage-trap.toml", "generated/record-*.toml", "generated/product-*.toml", "generated/scalar-match-*.toml", "generated/ordered-utxo-storage.toml"]
+domain = ["generated/resume-storage-trap.toml", "generated/scoped-block-*.toml", "generated/record-*.toml", "generated/product-*.toml", "generated/scalar-match-*.toml", "generated/ordered-utxo-storage.toml"]
 
 [[projection]]
 name = "ordered-utxo-script-cleanup"

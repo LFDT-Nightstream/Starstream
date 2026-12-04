@@ -1,0 +1,1 @@
+fn keep(pub value: ()) -> () { value }

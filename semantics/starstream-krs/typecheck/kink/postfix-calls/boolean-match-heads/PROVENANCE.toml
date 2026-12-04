@@ -1,0 +1,25 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_fresh_checker]
+report = "f6e8ccf5-77e8-4d55-a8c5-325e8c43021b"
+report_sha256 = "4d6cf1783a56ce5860f2d25f9358ba94340c48969f716272c8e4368da53ee5b4"
+held_required_peers = 19
+
+[joined_locked_checker]
+report = "b1801c70-af28-4ea3-9559-1fb9059c66e0"
+report_sha256 = "fea7b7685565e0a846a914e2d71eeeb634f5fae24c70e8dce4dbc63b7624d74f"
+lock_sha256 = "e95d956a31b1718f43f7bc2033c16715db72a156f2ad814293f98bb0b36a1c60"
+held_required_peers = 19
+
+[locked_rule_pattern]
+report = "2df27583-b6cd-417d-941e-8940abc71518"
+report_sha256 = "da7875abdf715f2e9a05ef21b210fa2ed4b6f69d18490cb8343dde97292f3f43"
+held_claims = 1
+
+[locked_mutation]
+report = "dfa4dd62-e21f-4627-a63c-d5df8a8590f6"
+report_sha256 = "654f0769173c38f0de4578e42c5157650b8e58371554e1157f41d2940e3e8222"
+killed = 1
+survived = 0

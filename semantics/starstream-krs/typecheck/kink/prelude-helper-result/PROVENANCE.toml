@@ -1,0 +1,33 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+model_patch_sha256 = "a04601b52bbc36da880bfd5774783e8a0092a1cfcfd4dc98f50c6b8c3a714524"
+scratch_receipt_sha256 = "91c75b1efa7416f24990bc8f1c4cb1dd0ee77c2299e384b08bdd40455fcf6876"
+
+[joined_locked_checker]
+report = "0782a0e5-5e27-4ccd-98a1-b0bd0c18b189"
+report_sha256 = "768893d40bea4ed77e7d590f42d9eefb263747aae54db17000f58741f058b08f"
+lock_sha256 = "3af374effb7d448c4df7063c6942f627b258f5c78be5930e4d8fee1fb0262296"
+observations = 8
+checked_source_publication_assertions = 5
+
+[joined_locked_guest]
+report = "157e80ee-0c48-4355-a383-15750bf22202"
+report_sha256 = "ee10cb04a4bd4a58569dbb8be68439bf8fc60bb3360371b649c94f36f057cc38"
+lock_sha256 = "ba21bd98c3036579185d49aa0c85b6784f5d4e3c0739e22188ec38020ecf0ebc"
+programs = ["prelude-helper-local-guest", "prelude-helper-bare-import-guest", "prelude-helper-namespace-import-guest"]
+workspace_observer_source_sha256 = "63c893418ec9eea4e1954d28cae963098dfb9d12f24587d757ff0648b25e96f8"
+workspace_observer_binary_sha256 = "73b6711c0d183a5ebb464f6ae88e714a97ddfe736d85a5931c2751cb975e5991"
+provider_source_sha256 = "54222ed965f4b4a41749f0caf11e666b3177bb5d99c61cdb5fae2560b4cbac12"
+events_in_each = [1, 2, 37]
+
+[joined_locked_hill_climb]
+query_report = "567cfdaf-d181-4762-b403-d68b049f7a89"
+query_report_sha256 = "36d4880965a5d60caa2a9566287c092d8c7de313eb47921e74c3a77ec919e6f7"
+mutation_report = "41e6df2f-e5f4-465d-a29b-8120e2279bcb"
+mutation_report_sha256 = "55bfb2f61a2eb72e684d2a323b92cbb34e9bb0fd6219eb1f3600ba58a5b8e131"
+lock_sha256 = "61e75c7175c1457e2fbd3ddc77de6de185fa09f129cdf01a8438d8810756d5c0"
+positive_hits = 4
+negative_rows = 4
+killed_mutant = "publish-layout-only-helper-result"
+killed_by = ["typed-helper-result", "nullary-helper-result", "foreign-record-constructor"]

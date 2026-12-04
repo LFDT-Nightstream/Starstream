@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../.."
+
+[[program]]
+id = "original-imported-name"
+file = "wit-record-origins/fixtures/wit-record-direct-name.star"
+inputs = { catalog = { "$data-file" = "wit-packages/combined.json" } }
+
+[[program]]
+id = "written-alias"
+file = "wit-record-origins/fixtures/wit-record-canonical.star"
+inputs = { catalog = { "$data-file" = "wit-packages/combined.json" } }
+
+[[program]]
+id = "written-nested-alias"
+file = "wit-record-origins/fixtures/wit-record-field-tuple.star"
+inputs = { catalog = { "$data-file" = "wit-packages/combined.json" } }
+
+[[program]]
+id = "explicit-fallback"
+file = "wit-record-origins/fixtures/wit-record-else-corrected.star"
+inputs = { catalog = { "$data-file" = "wit-packages/combined.json" } }
+
+[[projection]]
+name = "wit-record-coverage-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["wit-record-coverage-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

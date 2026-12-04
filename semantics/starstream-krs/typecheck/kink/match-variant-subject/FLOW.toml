@@ -1,0 +1,208 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "correct-named-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/correct-named-subject.star" }, entry_path = "correct-named-subject.star" }
+
+[[program]]
+id = "correct-positional-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/correct-positional-subject.star" }, entry_path = "correct-positional-subject.star" }
+
+[[program]]
+id = "named-scalar-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-scalar-subject.star" }, entry_path = "named-scalar-subject.star" }
+
+[[program]]
+id = "positional-scalar-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-scalar-subject.star" }, entry_path = "positional-scalar-subject.star" }
+
+[[program]]
+id = "unit-tag-scalar-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unit-tag-scalar-subject.star" }, entry_path = "unit-tag-scalar-subject.star" }
+
+[[program]]
+id = "named-other-enum-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-other-enum-subject.star" }, entry_path = "named-other-enum-subject.star" }
+
+[[program]]
+id = "positional-other-enum-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-other-enum-subject.star" }, entry_path = "positional-other-enum-subject.star" }
+
+[[program]]
+id = "named-wrong-subject-and-unknown-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wrong-subject-and-unknown-field.star" }, entry_path = "named-wrong-subject-and-unknown-field.star" }
+
+[[program]]
+id = "named-unknown-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-unknown-field.star" }, entry_path = "named-unknown-field.star" }
+
+[[program]]
+id = "named-wrong-subject-and-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wrong-subject-and-missing-field.star" }, entry_path = "named-wrong-subject-and-missing-field.star" }
+
+[[program]]
+id = "named-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-missing-field.star" }, entry_path = "named-missing-field.star" }
+
+[[program]]
+id = "named-wrong-subject-and-duplicate-binder"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wrong-subject-and-duplicate-binder.star" }, entry_path = "named-wrong-subject-and-duplicate-binder.star" }
+
+[[program]]
+id = "named-duplicate-binder"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-duplicate-binder.star" }, entry_path = "named-duplicate-binder.star" }
+
+[[program]]
+id = "positional-wrong-subject-and-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-wrong-subject-and-arity.star" }, entry_path = "positional-wrong-subject-and-arity.star" }
+
+[[program]]
+id = "positional-wrong-subject-and-duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-wrong-subject-and-duplicate.star" }, entry_path = "positional-wrong-subject-and-duplicate.star" }
+
+[[program]]
+id = "positional-duplicate-binder"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-duplicate-binder.star" }, entry_path = "positional-duplicate-binder.star" }
+
+[[program]]
+id = "named-unknown-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-unknown-variant.star" }, entry_path = "named-unknown-variant.star" }
+
+[[program]]
+id = "nested-named-wrong-field-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-named-wrong-field-subject.star" }, entry_path = "nested-named-wrong-field-subject.star" }
+
+[[program]]
+id = "nested-positional-wrong-field-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-positional-wrong-field-subject.star" }, entry_path = "nested-positional-wrong-field-subject.star" }
+
+[[program]]
+id = "nested-named-outer-before-field-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-named-outer-before-field-subject.star" }, entry_path = "nested-named-outer-before-field-subject.star" }
+
+[[program]]
+id = "nested-positional-arity-and-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-positional-arity-and-subject.star" }, entry_path = "nested-positional-arity-and-subject.star" }
+
+[[program]]
+id = "nested-unknown-named"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-unknown-named.star" }, entry_path = "nested-unknown-named.star" }
+
+[[program]]
+id = "nested-unknown-positional"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-unknown-positional.star" }, entry_path = "nested-unknown-positional.star" }
+
+[[program]]
+id = "nested-unknown-unit"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-unknown-unit.star" }, entry_path = "nested-unknown-unit.star" }
+
+[[program]]
+id = "nested-unknown-namespace-named"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-unknown-namespace-named.star" }, entry_path = "nested-unknown-namespace-named.star" }
+
+[[program]]
+id = "nested-outer-subject-before-unknown-named"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-outer-subject-before-unknown-named.star" }, entry_path = "nested-outer-subject-before-unknown-named.star" }
+
+[[program]]
+id = "nested-outer-arity-before-unknown-positional"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-outer-arity-before-unknown-positional.star" }, entry_path = "nested-outer-arity-before-unknown-positional.star" }
+
+[[program]]
+id = "nested-known-named-used-positionally"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-named-used-positionally.star" }, entry_path = "nested-known-named-used-positionally.star" }
+
+[[program]]
+id = "nested-known-positional-used-by-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-positional-used-by-name.star" }, entry_path = "nested-known-positional-used-by-name.star" }
+
+[[program]]
+id = "nested-known-unit-used-positionally"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-unit-used-positionally.star" }, entry_path = "nested-known-unit-used-positionally.star" }
+
+[[program]]
+id = "nested-known-positional-used-bare"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-positional-used-bare.star" }, entry_path = "nested-known-positional-used-bare.star" }
+
+[[program]]
+id = "nested-known-named-used-bare"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-named-used-bare.star" }, entry_path = "nested-known-named-used-bare.star" }
+
+[[program]]
+id = "nested-known-correct-positional"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-correct-positional.star" }, entry_path = "nested-known-correct-positional.star" }
+
+[[program]]
+id = "nested-known-correct-named"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-known-correct-named.star" }, entry_path = "nested-known-correct-named.star" }
+
+[[program]]
+id = "top-level-known-named-used-positionally"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/top-level-known-named-used-positionally.star" }, entry_path = "top-level-known-named-used-positionally.star" }
+
+[[program]]
+id = "top-level-known-positional-used-bare"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/top-level-known-positional-used-bare.star" }, entry_path = "top-level-known-positional-used-bare.star" }
+
+[[projection]]
+name = "match-variant-subject-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-variant-subject-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-variant-subject-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-variant-subject-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-variant-subject-diagnostics", required = false }]
+
+[[check]]
+name = "match-variant-subject-diagnostics-agree"
+projection = "match-variant-subject-diagnostics"
+subjects = ["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]

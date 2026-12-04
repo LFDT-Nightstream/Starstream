@@ -1,0 +1,29 @@
+[[pattern]]
+id = "strict-ordering-rejects-equal-integers"
+programs = ["generated/ordering-integer-equality.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:example:bool:true") </observations>
+<applicationEvents> .List </applicationEvents>
+'''
+
+[[pattern]]
+id = "integer-ordering-returns-without-guest-effects"
+programs = ["generated/ordering-integer-comparisons.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:example:bool:true") </observations>
+<applicationEvents> .List </applicationEvents>
+'''
+
+[[pattern]]
+id = "effectful-ordering-reaches-final-right-operand"
+programs = ["generated/ordering-operand-order.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:example:bool:true") </observations>
+<applicationEvents>
+  Prefix:List
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(8)))
+</applicationEvents>
+'''

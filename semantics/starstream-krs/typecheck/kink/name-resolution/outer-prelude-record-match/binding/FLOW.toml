@@ -1,0 +1,63 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-record-binding-annotated"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-record-binding-annotated.star" }, entry_path = "option-record-binding-annotated.star" }
+
+[[program]]
+id = "option-record-binding-else-annotated"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-record-binding-else-annotated.star" }, entry_path = "option-record-binding-else-annotated.star" }
+
+[[program]]
+id = "option-record-binding-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-record-binding-else-guest.star" }, entry_path = "option-record-binding-else-guest.star" }
+
+[[program]]
+id = "option-record-binding-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-record-binding-else.star" }, entry_path = "option-record-binding-else.star" }
+
+[[program]]
+id = "option-record-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-record-binding.star" }, entry_path = "option-record-binding.star" }
+
+[[program]]
+id = "result-record-binding-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-record-binding-else.star" }, entry_path = "result-record-binding-else.star" }
+
+[[program]]
+id = "result-record-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-record-binding.star" }, entry_path = "result-record-binding.star" }
+
+[[projection]]
+name = "outer-prelude-binding-observation"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-outer-prelude-binding"
+command = ["bun", "../observe.ts", "--krs", "binding"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-binding-observation", required = false }]
+
+[[implementation]]
+name = "frozen-outer-prelude-binding"
+command = ["bun", "../observe.ts", "--native", "binding"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-binding-observation", required = false }]
+
+[[check]]
+name = "outer-prelude-binding-diagnostics-and-guest-agree"
+projection = "outer-prelude-binding-observation"
+subjects = ["krs-outer-prelude-binding", "frozen-outer-prelude-binding"]

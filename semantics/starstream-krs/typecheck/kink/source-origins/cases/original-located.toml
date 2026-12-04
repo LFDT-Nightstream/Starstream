@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "original-located.json" }
+
+[provenance]
+found_by = "Pinned Starstream helper_type_error_names_helper, helpers/negate.star"
+reason = "The normalized parser prototype annotates the original unsigned literal operand at UTF-8 bytes [28,29)."

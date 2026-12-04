@@ -1,0 +1,109 @@
+[[mutation]]
+id = "bit-and-uses-or"
+misunderstanding = "Bitwise and sets each bit that is present in either operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--bit_and"
+find = "Lhs:Int &Int Rhs:Int"
+replace = "Lhs:Int |Int Rhs:Int"
+
+[[mutation]]
+id = "bit-xor-uses-or"
+misunderstanding = "Exclusive or retains bits that both operands have set."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--bit_xor"
+find = "Lhs:Int xorInt Rhs:Int"
+replace = "Lhs:Int |Int Rhs:Int"
+
+[[mutation]]
+id = "bit-or-uses-and"
+misunderstanding = "Bitwise or requires a bit to be set in both operands."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--bit_or"
+find = "Lhs:Int |Int Rhs:Int"
+replace = "Lhs:Int &Int Rhs:Int"
+
+[[mutation]]
+id = "checked-left-shift-admits-count-equal-to-width"
+misunderstanding = "A checked left shift traps only when the shift count exceeds the width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_left"
+find = "Rhs:Int <Int bitWidth"
+replace = "Rhs:Int <=Int bitWidth"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_left_oob"
+find = "Rhs:Int >=Int bitWidth"
+replace = "Rhs:Int >Int bitWidth"
+
+[[mutation]]
+id = "checked-right-shift-admits-count-equal-to-width"
+misunderstanding = "A checked right shift traps only when the shift count exceeds the width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_right"
+find = "Rhs:Int <Int bitWidth"
+replace = "Rhs:Int <=Int bitWidth"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_right_oob"
+find = "Rhs:Int >=Int bitWidth"
+replace = "Rhs:Int >Int bitWidth"
+
+[[mutation]]
+id = "checked-left-shift-traps-on-result-overflow"
+misunderstanding = "Checked shifts apply integer overflow checks to the shifted value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_left"
+find = "integerResult ( Lhs:Int <<Int Rhs:Int , Width:IntegerType , false )"
+replace = "integerResult ( Lhs:Int <<Int Rhs:Int , Width:IntegerType , true )"
+
+[[mutation]]
+id = "checked-signed-right-shift-zero-fills"
+misunderstanding = "Signed and unsigned right shifts both fill the vacated bits with zero."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_right"
+find = "Lhs:Int >>Int Rhs:Int"
+replace = "(Lhs:Int modInt modulus ( Width:IntegerType )) >>Int Rhs:Int"
+
+[[mutation]]
+id = "wrapping-left-shift-masks-with-carrier-width"
+misunderstanding = "Subword shift counts wrap at the Core i32 carrier width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--wrapping_shift_left"
+find = "Rhs:Int modInt bitWidth ( Width:IntegerType )"
+replace = 'Rhs:Int modInt maxInt(bitWidth ( Width:IntegerType ), #token("32","Int")::Int)'
+
+[[mutation]]
+id = "wrapping-right-shift-masks-with-carrier-width"
+misunderstanding = "Subword right shift counts wrap at the Core i32 carrier width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--wrapping_shift_right"
+find = "Rhs:Int modInt bitWidth ( Width:IntegerType )"
+replace = 'Rhs:Int modInt maxInt(bitWidth ( Width:IntegerType ), #token("32","Int")::Int)'
+
+[[mutation]]
+id = "discard-elides-evaluation"
+misunderstanding = "A discarded expression need not run and cannot trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "evaluate-discarded-value"
+find = "# resolveOperand ( Receiver:Receiver , Operand:Operand , # discardThen ( Next:Code ) , Activation:Activation )"
+replace = "# execute ( Receiver:Receiver , Next:Code , Activation:Activation )"

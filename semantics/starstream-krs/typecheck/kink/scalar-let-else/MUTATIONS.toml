@@ -1,0 +1,19 @@
+[[mutation]]
+id = "irrefutable-scalar-fallback-may-fall-through"
+misunderstanding = "The checker may skip checking the fallback of an irrefutable binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--irrefutable_fallback_types"
+find = "checkFallback ( Fallback:Plan , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "scalar-wildcard-ignores-type-annotation"
+misunderstanding = "Discarding the initializer of a wildcard also discards its type annotation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--discarded_binding_initializer"
+find = "planCoercibleValue ( Value:SourceExpr , Ty:TypeRef ,"
+replace = 'planCoercibleValue ( Value:SourceExpr , # inferred ( Id:Int ) ,'

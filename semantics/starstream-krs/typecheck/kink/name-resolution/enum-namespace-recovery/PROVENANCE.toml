@@ -1,0 +1,117 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+origin = "authored source workspaces observed by the frozen native module checker"
+
+[locked_checker_comparison]
+run = "fecb9a17-b4c5-401d-91f3-c5a1e4076642"
+report_sha256 = "914cc3550bf637a8b2129979c6418bcc99936226cecb0be3344bdae016d6116c"
+lock_sha256 = "535b0c9a2d08b4b24e18e8aeda2182e9466f164eb24981bdc9cfc50dd37e7ab3"
+required_agreement = 6
+
+[locked_checker_after_lexical_scheme_join]
+run = "ccf98d30-10b3-4281-a064-03df7e3c62f5"
+report_sha256 = "f499aa1adceef32efe2a5a1175429d8e03679bd9ade5e541d7bcbf38c982ef88"
+required_agreement = 6
+
+[locked_pattern_name_scope_regression]
+run = "46a1b44f-15b5-458b-8320-294ebadaace4"
+report_sha256 = "96c37e91dfa81ced0099adea9100bb86a6dd76c42e643a2ebc86a5a19cafef8b"
+required_agreement = 11
+
+[locked_named_import_regression]
+run = "3020118e-039b-4208-99d7-2374331d28da"
+report_sha256 = "f86be2ff08ec7031a3beb4d3c095b68b06b334be0cd995c979de261be1818fc0"
+required_agreement = 9
+
+[locked_module_diagnostics_regression]
+run = "d4048ff1-cec8-4714-9870-141b65c6a15e"
+report_sha256 = "58899938a2712c174731506baa8fd9c638575a81c342f8fb18c93cc13f7edf69"
+held_checks = 11
+
+[locked_graph_patterns]
+run = "8c2d9ce0-c6d9-425f-ae8f-0134df5ee957"
+report_sha256 = "6d2b4f50479493f4ba2221647f0afe0cd205035169aa5992004bcfb0f7ce072f"
+required_claims_held = 10
+discovery_hits = 1
+scope = "The resource and enum namespace checkpoint before lexical schemes joined."
+
+[selected_namespace_mutations]
+run = "9270e054-b955-4008-83d5-9c1b43588dd0"
+report_sha256 = "4f861e745dafc4e86e98eb3c3bab44caa78dd82bf9840e9fce807f943746fc98"
+killed = 2
+lock_disposition = "Selected witness run retained the existing lock."
+witnesses = [
+  { mutation = "drop-enum-type-on-namespace-collision", program = "generated/named-import-retains-enum-type.toml", difference = "module_diagnostics[1]" },
+  { mutation = "omit-successful-enum-variant-namespace", program = "generated/successful-publication-has-variant-namespace.toml", difference = "typed_module_graph.Modules.modules[0]" },
+]
+
+[[fixture]]
+id = "named-import-retains-enum-type"
+ordered_native_diagnostics = [
+  { module = "shade.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-named-import-retains-enum-type.star", sha256 = "8f61abad036950f3478990d8a13cbb446f53c4796aa9e3ecc96410aec6ebb7d2" },
+  { path = "shade.star", fixture = "fixtures/shade-named-import-retains-enum-type.star", sha256 = "7920d707f8f5f70be6d381fa3933364b255f526ff9df3b80e3164dded0bedc7c" },
+  { path = "values.star", fixture = "fixtures/values-named-import-retains-enum-type.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "namespace-import-retains-enum-type"
+ordered_native_diagnostics = [
+  { module = "shade.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-namespace-import-retains-enum-type.star", sha256 = "e3d8ded890c76579c79f2db980b02110c2019411020796ee80d9e1d772f4d3ed" },
+  { path = "shade.star", fixture = "fixtures/shade-named-import-retains-enum-type.star", sha256 = "7920d707f8f5f70be6d381fa3933364b255f526ff9df3b80e3164dded0bedc7c" },
+  { path = "values.star", fixture = "fixtures/values-named-import-retains-enum-type.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "retained-enum-type-before-new-namespace"
+ordered_native_diagnostics = [
+  { module = "shade.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-retained-enum-type-before-new-namespace.star", sha256 = "ce968b7353c923d4b85c0b6f722673f2b134e6516627513418fb3ba42f34fc1e" },
+  { path = "shade.star", fixture = "fixtures/shade-named-import-retains-enum-type.star", sha256 = "7920d707f8f5f70be6d381fa3933364b255f526ff9df3b80e3164dded0bedc7c" },
+  { path = "values.star", fixture = "fixtures/values-named-import-retains-enum-type.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "retained-enum-type-after-new-namespace"
+ordered_native_diagnostics = [
+  { module = "shade.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-retained-enum-type-after-new-namespace.star", sha256 = "476b7228fc5092690216b0df46b359509abc96eab2682746f761bfcc0eb5176e" },
+  { path = "shade.star", fixture = "fixtures/shade-named-import-retains-enum-type.star", sha256 = "7920d707f8f5f70be6d381fa3933364b255f526ff9df3b80e3164dded0bedc7c" },
+  { path = "values.star", fixture = "fixtures/values-named-import-retains-enum-type.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "retained-type-has-no-variant-namespace"
+ordered_native_diagnostics = [
+  { module = "shade.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0017", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-retained-type-has-no-variant-namespace.star", sha256 = "36273b05bbaabb2ff01da54d82973c6963fab3a8c7bd705db9f6616a693d7d0c" },
+  { path = "shade.star", fixture = "fixtures/shade-named-import-retains-enum-type.star", sha256 = "7920d707f8f5f70be6d381fa3933364b255f526ff9df3b80e3164dded0bedc7c" },
+  { path = "values.star", fixture = "fixtures/values-named-import-retains-enum-type.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "successful-publication-has-variant-namespace"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-successful-publication-has-variant-namespace.star", sha256 = "36273b05bbaabb2ff01da54d82973c6963fab3a8c7bd705db9f6616a693d7d0c" },
+  { path = "shade.star", fixture = "fixtures/shade-successful-publication-has-variant-namespace.star", sha256 = "ac0af698fd1833321f16b4a5631022c914feecd51c836b9d931ce90539c96b0d" },
+  { path = "values.star", fixture = "fixtures/values-named-import-retains-enum-type.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]

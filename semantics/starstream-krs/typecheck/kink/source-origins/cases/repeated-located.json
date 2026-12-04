@@ -1,0 +1,63 @@
+{
+  "Modules": {
+    "modules": [
+      {
+        "Module": {
+          "id": "repeated.star",
+          "source": {
+            "FunctionWithoutParameters": {
+              "body": {
+                "LetTyped": {
+                  "name": {
+                    "$token": {
+                      "sort": "Id",
+                      "text": "signed"
+                    }
+                  },
+                  "next": {
+                    "Negate": {
+                      "operand": {
+                        "At": {
+                          "end": 64,
+                          "expression": 1,
+                          "module": "repeated.star",
+                          "start": 63
+                        }
+                      }
+                    }
+                  },
+                  "ty": "I64",
+                  "value": {
+                    "Negate": {
+                      "operand": {
+                        "At": {
+                          "end": 56,
+                          "expression": 1,
+                          "module": "repeated.star",
+                          "start": 55
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "name": {
+                "$token": {
+                  "sort": "Id",
+                  "text": "fail"
+                }
+              },
+              "ty": "U8"
+            }
+          },
+          "imports": {
+            "$map": []
+          }
+        }
+      }
+    ],
+    "entries": [
+      "repeated.star"
+    ]
+  }
+}

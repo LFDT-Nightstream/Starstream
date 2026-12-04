@@ -1,0 +1,75 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "annotation-empty-generic-arguments"
+file = "fixtures/annotation-empty-generic-arguments.star"
+
+[[program]]
+id = "annotation-spaced-empty-generics"
+file = "fixtures/annotation-spaced-empty-generics.star"
+
+[[program]]
+id = "generic-empty-tail"
+text = "fn f(x: A<B<>>) {}"
+
+[[program]]
+id = "generic-empty-qualified-tail"
+text = "fn f(x: A<pkg::B<>>) {}"
+
+[[program]]
+id = "empty-tail-open-two-pairs"
+text = "fn f(x: A<B<C<D<>>>>) {}"
+
+[[program]]
+id = "empty-tail-spaced-closers"
+text = "fn f(x: A<B<> >) {}"
+
+[[program]]
+id = "generic-trailing-middle-comma"
+text = "fn f(x: A<B<C<i64>,>>) {}"
+
+[[program]]
+id = "shift-unchanged"
+text = "fn f(n: i64) -> i64 { n >> 2 }"
+
+[[program]]
+id = "empty-tail-missing-close"
+text = "fn f(x: A<B<>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "empty-tail-extra-close"
+text = "fn f(x: A<B<>>>) {}"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "empty-tail-comma-only"
+text = "fn f(x: A<B<,>>) {}"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["empty-tail-missing-close", "empty-tail-extra-close", "empty-tail-comma-only"] }
+
+[[implementation]]
+name = "native-frozen-empty-generic-tail"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["acceptance", "ast"]

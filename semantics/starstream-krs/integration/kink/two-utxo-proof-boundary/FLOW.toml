@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "proving/two-utxo-proof-input"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/transactions/two-utxo-proof.star" }, entry_path = "main.star", workspace = false, test_name = "transaction" }
+
+[[projection]]
+name = "two-utxo-owner-replay"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-two-utxo-proof-input"
+command = ["bun", "../multiple-utxo-quint/observe.ts", "native-capture", "--two-utxo-proof"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "two-utxo-owner-replay", required = false }]
+
+[[implementation]]
+name = "krs-two-utxo-proof-input"
+command = ["bun", "../multiple-utxo-quint/observe.ts", "guest-projection", "--two-utxo-proof"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "two-utxo-owner-replay", required = false }]
+
+[[check]]
+name = "two-utxo-owner-replay-agrees"
+projection = "two-utxo-owner-replay"
+subjects = ["native-two-utxo-proof-input", "krs-two-utxo-proof-input"]
+required = true

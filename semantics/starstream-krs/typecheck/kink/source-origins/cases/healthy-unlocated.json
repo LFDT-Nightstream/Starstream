@@ -1,0 +1,33 @@
+{
+  "Modules": {
+    "modules": [
+      {
+        "Module": {
+          "id": "healthy.star",
+          "source": {
+            "ScriptWithoutParameters": {
+              "body": {
+                "Negate": {
+                  "operand": 1
+                }
+              },
+              "name": {
+                "$token": {
+                  "sort": "Id",
+                  "text": "good"
+                }
+              },
+              "ty": "I64"
+            }
+          },
+          "imports": {
+            "$map": []
+          }
+        }
+      }
+    ],
+    "entries": [
+      "healthy.star"
+    ]
+  }
+}

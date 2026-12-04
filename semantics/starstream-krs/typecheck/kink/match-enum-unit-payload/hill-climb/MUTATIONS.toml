@@ -1,0 +1,19 @@
+[[mutation]]
+id = "skip-unit-field-prefix-type-constraint"
+misunderstanding = "An earlier unit field need not constrain the type when a later field fails."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--check_field_unit_type"
+find = "# patternConstraint ( Ty:TypeRef , # fixed ( unitType ) , Previous:PatternSteps )"
+replace = "Previous:PatternSteps"
+
+[[mutation]]
+id = "skip-unit-payload-type-constraint"
+misunderstanding = "A unit pattern also covers payload fields of other types."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--check_payload_unit"
+find = "# patternConstraint ( Ty:TypeRef , # fixed ( unitType ) , Steps:PatternSteps )"
+replace = "Steps:PatternSteps"

@@ -1,0 +1,32 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "typed-helper-result"
+file = "fixtures/result-option-helper-record.star"
+
+[[program]]
+id = "nullary-helper-result"
+file = "fixtures/nullary-prelude-helper.star"
+
+[[program]]
+id = "wrong-helper-argument"
+file = "fixtures/wrong-prelude-helper-argument.star"
+
+[[program]]
+id = "foreign-record-constructor"
+file = "fixtures/foreign-structural-record-result-arm.star"
+
+[[projection]]
+name = "helper-result-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["helper-result-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

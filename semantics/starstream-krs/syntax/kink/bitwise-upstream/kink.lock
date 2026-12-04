@@ -1,0 +1,140 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_bitwise_precedence_and_comparison"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4027dc3707a51302505f6efe2b6154dca5159900e1efbb1126946a9ce9e7061f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_i64_shifts_checked_and_wrapping"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b03407af5d860831f3b9a3ec5f96fa066892b5bfa81850a48c291be0c5697643"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_u64_logical_right_shift_and_bounds"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "59589c8927fefce9beb01e409b4ec194f06cf73bf16bdd84e58d25c74bbf6d34"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_sub32_and_32bit_widths_checked_and_wrapping"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ba5917695fa1625cf3c42ca5712df7de2f9e53110c5d0a380865466e29ea8ace"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_bitwise_rejects_bool_and_mixed_widths-1"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "98fe210271f42991824e22915df0886e763edcff3ce73ba93fe1e52491f29dd1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_bitwise_rejects_bool_and_mixed_widths-2"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c7798b9c4735768c0b3a52b8ea6ab25f62ed08adc6a0b8cf6c7a0b063acdcee"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_bitwise_rejects_bool_and_mixed_widths-3"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8a987e19f304abf41552d50e526bd8db211ebfe02d4d327181feef1e6859103"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_bitwise_rejects_bool_and_mixed_widths-4"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8629d67b13853b1e7038ed5bed345ecd6627642bc9463928436aef4de407a187"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_bitwise_rejects_bool_and_mixed_widths-5"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1401c86a4c1a7254353fd2f2527c4082f6a450fc644d8a0655d3e72da3aec378"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_nested_generic_still_parses_alongside_shr"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9a82fff29c36a0fff4790ecbe9adcc43c7fab4077a82b3a6bb4c6049cf1b6ad5"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "test_discarded_checked_shift_still_traps"
+view = "original-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7ab15bb08f8399640369bc1240f198cd2e783cd8cd57cd90d90067e7d7a73080"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-main-bitwise-ast"
+view = "original-bitwise-ast"
+required = true
+compared = 11
+agreeing = 11

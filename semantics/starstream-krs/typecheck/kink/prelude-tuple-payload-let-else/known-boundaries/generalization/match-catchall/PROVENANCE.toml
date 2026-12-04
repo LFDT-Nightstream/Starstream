@@ -1,0 +1,35 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[joined_locked_native_comparison]
+report = "2bd51fe6-983b-45f1-9cc3-85d0de5aa3e0"
+report_sha256 = "9d594140cc9f425d1370cd5ebabe3d523639dbb8d0c3548a61d098abfec26457"
+checker_cases = 5
+guest_cases = 1
+scope = "Before the equivalent reconstruction of the qualified rule subject for emitted K parsing."
+
+[joined_locked_pattern_query]
+report = "2af6f748-716e-48b2-a869-05dd803138e9"
+report_sha256 = "e6def3d50d3b8d319fa6402b690fa1907c1f08658d52f0b68bed1f83541f5cac"
+source_cases = 5
+negative_misses = 5
+
+[selected_mutation_witness]
+report = "399e427a-2e7d-484c-a622-cfb975d267dc"
+report_sha256 = "2db964399161c646ceb23258bc29de2226f72a47d49011dc3dc18b5f5970de3d"
+mutants_killed = 1
+witness = "catchall-mixed-widths"
+
+[joined_locked_mutation]
+report = "402ac46a-a164-4ffc-b539-bed8a8120f3a"
+report_sha256 = "371e46b7bc23625c81a47212e479b78ba35d728cab500869258be686cb2666f1"
+mutants_killed = 1
+survivors = 0
+
+[joined_locked_executable_boundaries]
+report = "5ffbd3fa-3a31-427a-bcf0-7b9d05ba5e15"
+report_sha256 = "a50cf2004373fa52f8ed1cab9942588f93e071fe5323cd123554d883490ae09e"
+sources = 3
+required_snapshot_matches = 6
+scope = "Separately verifies native lowering and KRS checked publication for each source."

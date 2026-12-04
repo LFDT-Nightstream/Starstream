@@ -4,7 +4,15 @@ import { parse } from "smol-toml";
 export type ComparisonWitness = { corpus: string; view: string; program: string; implementation: string };
 export type PeerWitness = { corpus: string; check: string; program: string; subjects: string[] };
 export type QueryWitness = { corpus: string; pattern: string; program: string };
-export type PairedNativeDefect = ComparisonWitness & QueryWitness & { message_contains: string };
+type OutcomeDifference = { view: string; krs: string; native: string };
+type ComparedAst = Pick<ComparisonWitness, "view" | "implementation">;
+export type PairedNativeDefect = ComparisonWitness & (
+  { pattern: string; comparison_witness?: never } |
+  { comparison_witness: ComparedAst; pattern?: never }
+) & (
+  { message_contains: string; outcome_difference?: never } |
+  { outcome_difference: OutcomeDifference; message_contains?: never }
+);
 type DefectDisposition = {
   id: string;
   status: string;
@@ -12,7 +20,10 @@ type DefectDisposition = {
   paired_native_defect?: PairedNativeDefect;
 };
 
-type ComparisonResult = { program: string; view: string; implementation: string; required: boolean; verdict: string; outcome: string };
+type ComparisonResult = {
+  program: string; view: string; implementation: string; required: boolean; verdict: string; outcome: string;
+  request_sha256?: string; difference?: string;
+};
 type PeerResult = { check: string; program: string; verdict: string; classes: string[][]; incomplete?: string[] };
 type QueryPattern = { id: string; status: string; witness?: string };
 type Lock = {
@@ -22,7 +33,7 @@ type Lock = {
 };
 type Flow = {
   spec: { krs?: { package: string; definition: string } };
-  projection: { name: string; kind: string; relation?: string }[];
+  projection: { name: string; kind: string; relation?: string; compare?: string[] }[];
   implementation: { name: string; views: { projection: string; required: boolean }[] }[];
 };
 
@@ -96,37 +107,84 @@ export async function verifyPairedNativeDefects(
   })));
 
   for (const { id, defect } of dispositions) {
-    const { corpus, program, pattern, view, implementation, message_contains } = defect;
+    const { corpus, program, pattern, comparison_witness, view, implementation, message_contains, outcome_difference } = defect;
     const canonical = witnesses.get(corpus);
     const { directory, flow } = flows.get(corpus)!;
     const spec = flow.spec.krs;
     if (!spec || canonical?.definition !== `${spec.package}:${spec.definition}`) {
       throw new Error(`${id} needs a saved lock for the corpus's KRS definition`);
     }
-    const queries = canonical.queries.filter(({ id }) => id === pattern);
-    if (queries.length !== 1 || queries[0].status !== "hit" || queries[0].witness !== program) {
-      throw new Error(`${id} lacks an admitted KRS query hit for ${corpus}:${pattern} on ${program}`);
-    }
     const matches = canonical.comparisons.filter((record) => comparisonMatches(record, defect));
     const comparison = matches[0];
-    if (matches.length !== 1 || !comparison.required || comparison.verdict !== "equal" || comparison.outcome !== "rejected") {
-      throw new Error(`${id} lacks a required saved native rejection for ${corpus}:${view} / ${implementation} on ${program}`);
+    const expectedEnd = outcome_difference ? "final" : "rejected";
+    if (matches.length !== 1 || !comparison.required || comparison.verdict !== "equal" || comparison.outcome !== expectedEnd) {
+      throw new Error(`${id} lacks a required saved native snapshot result for ${corpus}:${view} / ${implementation} on ${program}`);
     }
     const projection = flow.projection.find(({ name }) => name === view);
     const oracle = flow.implementation.find(({ name }) => name === implementation);
-    if (projection?.kind !== "accepts" || projection.relation !== "snapshot" ||
+    if (projection?.kind !== (outcome_difference ? "end" : "accepts") || projection.relation !== "snapshot" ||
         !oracle?.views.some((entry) => entry.projection === view && entry.required)) {
-      throw new Error(`${id} needs a required diagnostic snapshot view for ${corpus}:${view} / ${implementation}`);
+      throw new Error(`${id} needs a required snapshot view for ${corpus}:${view} / ${implementation}`);
     }
     const snapshot = Bun.file(join(directory, "snapshots", view, `${program}.json`));
-    if (!(await snapshot.exists())) throw new Error(`${id} lacks the native diagnostic snapshot on ${program}`);
-    const diagnostic: { answer?: string; message?: unknown } = await snapshot.json();
-    if (
-      diagnostic?.answer !== "rejected" || typeof diagnostic.message !== "string" ||
-      typeof message_contains !== "string" || !message_contains.trim() || !diagnostic.message.includes(message_contains)
+    if (!(await snapshot.exists())) throw new Error(`${id} lacks the native snapshot on ${program}`);
+    const native: { answer?: string; message?: unknown; end?: string; cells?: { outcome?: string } } = await snapshot.json();
+    if (outcome_difference) {
+      if (native?.end !== "final" || native.cells?.outcome !== outcome_difference.native ||
+          !oracle.views.some((entry) => entry.projection === outcome_difference.view && !entry.required) ||
+          !hasOutcomeDifference(canonical.comparisons, flow, defect, comparison, outcome_difference)) {
+        throw new Error(`${id} lacks the saved runtime outcome difference on ${program}`);
+      }
+    } else if (
+      native?.answer !== "rejected" || typeof native.message !== "string" ||
+      typeof message_contains !== "string" || !message_contains.trim() || !native.message.includes(message_contains)
     ) {
       throw new Error(`${id} has a changed native diagnostic on ${program}`);
     }
+    if (comparison_witness) {
+      const witness = { corpus, program, ...comparison_witness };
+      const ast = flow.projection.find(({ name }) => name === witness.view);
+      const observer = flow.implementation.find(({ name }) => name === witness.implementation);
+      const astMatches = canonical.comparisons.filter((record) => comparisonMatches(record, witness));
+      const [result] = astMatches;
+      if (pattern !== undefined || outcome_difference || witness.implementation === implementation ||
+          ast?.kind !== "end" || ast.relation !== undefined || ast.compare?.length !== 1 || ast.compare[0] !== "ast" ||
+          !observer?.views.some((entry) => entry.projection === witness.view && entry.required) ||
+          astMatches.length !== 1 || !result.required || result.verdict !== "equal" || result.outcome !== "final" ||
+          !/^[0-9a-f]{64}$/.test(comparison.request_sha256 ?? "") || result.request_sha256 !== comparison.request_sha256) {
+        throw new Error(`${id} lacks a required same-input KRS AST comparison for ${corpus}:${witness.view} on ${program}`);
+      }
+    } else {
+      const queries = canonical.queries.filter(({ id }) => id === pattern);
+      if (queries.length !== 1 || queries[0].status !== "hit" || queries[0].witness !== program) {
+        throw new Error(`${id} lacks an admitted KRS query hit for ${corpus}:${pattern} on ${program}`);
+      }
+    }
   }
   return ids;
+}
+
+function hasOutcomeDifference(
+  comparisons: ComparisonResult[], flow: Flow, witness: ComparisonWitness,
+  snapshot: ComparisonResult, expected: OutcomeDifference,
+): boolean {
+  const projection = flow.projection.find(({ name }) => name === expected.view);
+  if (typeof expected.krs !== "string" || typeof expected.native !== "string" ||
+      expected.krs === expected.native || !expected.krs.trim() || !expected.native.trim() ||
+      projection?.kind !== "end" || projection.relation !== undefined ||
+      projection.compare?.length !== 1 || projection.compare[0] !== "outcome") return false;
+
+  const matches = comparisons.filter((record) => comparisonMatches(record, { ...witness, view: expected.view }));
+  const [record] = matches;
+  if (matches.length !== 1 || record.required || record.verdict !== "different" || record.outcome !== "final" ||
+      !/^[0-9a-f]{64}$/.test(snapshot.request_sha256 ?? "") || record.request_sha256 !== snapshot.request_sha256 ||
+      !record.difference) return false;
+
+  type Side = { name?: string; complete?: boolean; ends?: number; value?: { document?: string; truncated?: boolean } };
+  const difference: { format?: string; at?: string; cell?: string; left?: Side; right?: Side } = JSON.parse(record.difference);
+  const matchesEnd = (side: Side | undefined, name: string, outcome: string) =>
+    side?.name === name && side.complete === true && side.ends === 1 && side.value?.truncated === false &&
+    side.value.document === outcome;
+  return difference.format === "krs-difference/3" && difference.at === "cell" && difference.cell === "outcome" &&
+    matchesEnd(difference.left, "definition", expected.krs) && matchesEnd(difference.right, "implementation", expected.native);
 }

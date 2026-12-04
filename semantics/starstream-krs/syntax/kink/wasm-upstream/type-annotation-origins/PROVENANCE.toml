@@ -1,0 +1,28 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::inputs"
+original_inputs = 40
+inputs_with_written_type_identifiers = 33
+empty_controls = 7
+matched_written_identifiers = 135
+matched_tuple_envelopes = 3
+parser_ir_sha256 = "452830e7d71737b99065b0c91f435630df8d394bb1fd358db1256146311fa47d"
+parser_k_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+provenance_wasm_sha256 = "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b"
+provenance_bindings_sha256 = "07f4b440036e7caac6c96315265440247e2ebdec3ed9d34f3e91bd3fed6b4117"
+native_wrapper_log_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"
+isolated_census_receipt_sha256 = "eda3e73efd3c91c10354fd7dc1b97dab2798d59a0090ccef3e057b205b1d1dce"
+
+[comparison]
+check = "original-written-type-origins-agree"
+peer_checks = 40
+lock_sha256 = "e19f384911ebc09a353ba0cf12127ed3dd2ee1e4ba7b63f6e75cf6db00c38087"
+joined_locked_report_sha256 = "d89943fb4db3fed9a6cfb68b82722db6b610cc0cfa3c5f334183121eb56c0651"
+
+[report_only_tuple_envelope]
+check = "original-padded-tuple-wrapper-ranges"
+program = "inputs/tuple.star"
+native_range = [30, 42]
+krs_range = [30, 41]
+reason = "Native includes the trailing space in the result annotation envelope."

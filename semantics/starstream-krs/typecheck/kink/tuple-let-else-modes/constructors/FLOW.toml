@@ -1,0 +1,173 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "ordinary-tuple-option-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-let-else.star" }, entry_path = "ordinary-tuple-option-let-else.star" }
+
+[[program]]
+id = "ordinary-tuple-annotated-option"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-annotated-option.star" }, entry_path = "ordinary-tuple-annotated-option.star" }
+
+[[program]]
+id = "ordinary-tuple-option-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-arity.star" }, entry_path = "ordinary-tuple-option-arity.star" }
+
+[[program]]
+id = "ordinary-tuple-option-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-fallback.star" }, entry_path = "ordinary-tuple-option-fallback.star" }
+
+[[program]]
+id = "ordinary-tuple-option-fallback-scope"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-fallback-scope.star" }, entry_path = "ordinary-tuple-option-fallback-scope.star" }
+
+[[program]]
+id = "ordinary-tuple-option-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-alias.star" }, entry_path = "ordinary-tuple-option-alias.star" }
+
+[[program]]
+id = "ordinary-tuple-nominal-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-nominal-tag.star" }, entry_path = "ordinary-tuple-nominal-tag.star" }
+
+[[program]]
+id = "ordinary-tuple-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-guest.star" }, entry_path = "ordinary-tuple-option-guest.star" }
+
+[[program]]
+id = "ordinary-tuple-helper-initializer"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-helper-initializer.star" }, entry_path = "ordinary-tuple-helper-initializer.star" }
+
+[[program]]
+id = "ordinary-tuple-grouped-initializer"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-grouped-initializer.star" }, entry_path = "ordinary-tuple-grouped-initializer.star" }
+
+[[program]]
+id = "ordinary-tuple-conditional-initializer"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-conditional-initializer.star" }, entry_path = "ordinary-tuple-conditional-initializer.star" }
+
+[[program]]
+id = "ordinary-tuple-conditional-incompatible-branches"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-conditional-incompatible-branches.star" }, entry_path = "ordinary-tuple-conditional-incompatible-branches.star" }
+
+[[program]]
+id = "ordinary-tuple-conditional-helper-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-conditional-helper-guest.star" }, entry_path = "ordinary-tuple-conditional-helper-guest.star" }
+
+[[program]]
+id = "ordinary-tuple-annotated-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-annotated-alias.star" }, entry_path = "ordinary-tuple-annotated-alias.star" }
+
+[[program]]
+id = "ordinary-tuple-repeated-grouped-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-repeated-grouped-alias.star" }, entry_path = "ordinary-tuple-repeated-grouped-alias.star" }
+
+[[program]]
+id = "ordinary-tuple-repeated-grouped-alias-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-repeated-grouped-alias-guest.star" }, entry_path = "ordinary-tuple-repeated-grouped-alias-guest.star" }
+
+[[program]]
+id = "ordinary-tuple-non-tuple-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-non-tuple-subject.star" }, entry_path = "ordinary-tuple-non-tuple-subject.star" }
+
+[[program]]
+id = "ordinary-tuple-wrong-tuple-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-wrong-tuple-arity.star" }, entry_path = "ordinary-tuple-wrong-tuple-arity.star" }
+
+[[program]]
+id = "ordinary-tuple-bad-fallback-before-non-tuple"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-bad-fallback-before-non-tuple.star" }, entry_path = "ordinary-tuple-bad-fallback-before-non-tuple.star" }
+
+[[program]]
+id = "ordinary-tuple-bad-fallback-before-wrong-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-bad-fallback-before-wrong-arity.star" }, entry_path = "ordinary-tuple-bad-fallback-before-wrong-arity.star" }
+
+[[program]]
+id = "ordinary-tuple-helper-result-alias"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-helper-result-alias.star" }, entry_path = "ordinary-tuple-helper-result-alias.star" }
+
+[[program]]
+id = "ordinary-tuple-wrong-alias-annotation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-wrong-alias-annotation.star" }, entry_path = "ordinary-tuple-wrong-alias-annotation.star" }
+
+[[program]]
+id = "ordinary-tuple-wrong-alias-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-wrong-alias-arity.star" }, entry_path = "ordinary-tuple-wrong-alias-arity.star" }
+
+[[program]]
+id = "ordinary-tuple-wrong-alias-outer-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-wrong-alias-outer-type.star" }, entry_path = "ordinary-tuple-wrong-alias-outer-type.star" }
+
+[[program]]
+id = "ordinary-tuple-wrong-grouped-alias-member"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-wrong-grouped-alias-member.star" }, entry_path = "ordinary-tuple-wrong-grouped-alias-member.star" }
+
+[[program]]
+id = "ordinary-tuple-wrong-helper-result-member"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-wrong-helper-result-member.star" }, entry_path = "ordinary-tuple-wrong-helper-result-member.star" }
+
+[[program]]
+id = "ordinary-tuple-helper-result-alias-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-helper-result-alias-guest.star" }, entry_path = "ordinary-tuple-helper-result-alias-guest.star" }
+
+[[program]]
+id = "ordinary-scalar-assignment-wrong-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-scalar-assignment-wrong-type.star" }, entry_path = "ordinary-scalar-assignment-wrong-type.star" }
+
+[[program]]
+id = "ordinary-tuple-assignment-wrong-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-assignment-wrong-arity.star" }, entry_path = "ordinary-tuple-assignment-wrong-arity.star" }
+
+[[projection]]
+name = "checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-ordinary-tuple-constructor-checker"
+command = ["bun", "../../enum-payload-record-bindings/observe.ts", "--krs", "ordinary-tuple-constructors"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-ordinary-tuple-constructor-checker"
+command = ["bun", "../../enum-payload-record-bindings/observe.ts", "--native", "ordinary-tuple-constructors"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[check]]
+name = "ordinary-tuple-constructor-checker-agrees"
+projection = "checker-diagnostics"
+subjects = ["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]

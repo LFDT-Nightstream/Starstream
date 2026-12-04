@@ -17,7 +17,7 @@ name = "native-public-utxo"
 command = ["bun", "native.ts"]
 given = "inputs"
 omits = [
-    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.host",
+    "guest.k", "guest.image", "guest.checked", "guest.effect_scopes", "guest.live_places", "guest.next_place", "guest.host",
     "guest.resources", "guest.trace.next_call_instance", "guest.trace.instance_events",
     "guest_outcome", "hydrated_inputs", "invocations", "host_replies", "observations",
     "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",

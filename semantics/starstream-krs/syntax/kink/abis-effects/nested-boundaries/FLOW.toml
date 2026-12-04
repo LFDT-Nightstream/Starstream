@@ -1,0 +1,110 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "abi-effects-signature-control"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "abi-effect-empty-comment-block"
+text = "abi Effects { /* empty */ }"
+
+[[program]]
+id = "before-first-abi-member"
+text = "abi Effects { /* first */ event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "between-abi-members"
+text = "abi Effects { event Open(pub ready: bool); // next\n    effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }"
+
+[[program]]
+id = "after-last-abi-member"
+text = "abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)>, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); /* last */ }"
+
+[[program]]
+id = "handler-nested-record-tuple"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+
+[[program]]
+id = "handler-nested-record-explicit-and-punned-field"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer { left: pkg::Inner { x, y: pkg::Tag::Ready, }, right: (x, y,), },) {} }"
+
+[[program]]
+id = "invalid-handler-nested-record-missing-field-separator"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)) key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-record-repeated-field-comma"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)),, key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-record-missing-field-value"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload:, key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-anon-singleton"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true,)), key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-anon-repeated-separator"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true,, pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-anon-missing-separator"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true pkg::Ready,)), key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-named-tuple-missing-separator"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer(pkg::Some(value true), other),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-named-tuple-leading-comma"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer(pkg::Some(,value), other),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-qualified-trailing-separator"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::,)), key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-mixed-closing-delimiter"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,}), key, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-public-binding"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key: pub inner, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-handler-nested-typed-binding"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key: inner: bool, }, pkg::Empty(),) {} }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+domain = { exclude = ["invalid-*"] }
+compare = ["ast"]
+
+[[implementation]]
+name = "native-frozen-nested-boundaries"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [
+  { projection = "acceptance", required = true },
+  { projection = "ast", required = true },
+]
