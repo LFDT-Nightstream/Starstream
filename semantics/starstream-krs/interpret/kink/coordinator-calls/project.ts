@@ -145,7 +145,7 @@ export function project(checked: CheckedGraph, action: Invocation, end: GuestEnd
     } else if ("ReturnEffect" in event) {
       const { process, ty, value } = event.ReturnEffect;
       if (ty !== "Unit") throw new Error("Expected a unit handler return");
-      record(process, { ExitHandler: { handled: true, value: valueRoot(ty, value) } });
+      record(process, { ExitHandler: { value: valueRoot(ty, value) } });
     } else if ("ResumeEffect" in event) {
       const { process, ty, value } = event.ResumeEffect;
       if (ty !== "Unit") throw new Error("Expected a unit effect resume");

@@ -107,7 +107,7 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
                 json!({ "Enter": { "effect": effect_bytes(&effect.0), "root": root(arguments) } }),
             ),
             Step::ExitEffectHandler { result, .. } => {
-                Some(json!({ "Return": { "handled": true, "root": root(&result.0) } }))
+                Some(json!({ "Return": { "root": root(&result.0) } }))
             }
             Step::ResumeEffect { result } => Some(json!({ "Resume": { "root": root(&result.0) } })),
             _ => None,

@@ -158,7 +158,7 @@ fn events(steps: &[Step], identities: &HashMap<ScriptIdentity, Value>) -> Result
                 "effect": effect_bytes(effect), "value": value_bytes(arguments),
             } }),
             Step::ExitEffectHandler { result, .. } => json!({ "ExitHandler": {
-                "handled": true, "value": value_bytes(&result.0),
+                "value": value_bytes(&result.0),
             } }),
             Step::ResumeEffect { result } => {
                 json!({ "ResumeEffect": { "value": value_bytes(&result.0) } })
