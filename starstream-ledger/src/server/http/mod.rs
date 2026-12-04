@@ -1,4 +1,5 @@
 use core::error::Error;
+use core::iter::zip;
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use std::collections::{HashMap, HashSet, hash_map};
@@ -24,18 +25,18 @@ use wrpc::{Codec, Decode, Header, RawCodec};
 
 use crate::cose::read_envelope;
 use crate::runtime::apply_state;
-use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, Utxo, UtxoCtx, wit};
+use crate::server::{Contract, Ctx, Ledger, OutputRef, TokenRef, Transaction, Utxo, UtxoCtx, wit};
 use crate::wrpc::bindings;
 use crate::wrpc::bindings::starstream::ledger::types::GetError;
 use crate::wrpc::unpack_val;
 use crate::wrpc::{
     LEDGER_ACCOUNT_INSTANCE, LEDGER_ADMIN_INSTANCE, LEDGER_BLOCK_INSTANCE,
-    LEDGER_CONTRACT_INSTANCE, LEDGER_COROUTINE_INSTANCE, LEDGER_GENESIS_INSTANCE,
-    LEDGER_NETWORK_INSTANCE, LEDGER_TRANSACTION_INSTANCE, LEDGER_UTXO_INSTANCE,
+    LEDGER_CONTRACT_INSTANCE, LEDGER_COROUTINE_INSTANCE, LEDGER_NETWORK_INSTANCE,
+    LEDGER_TOKEN_INSTANCE, LEDGER_TRANSACTION_INSTANCE, LEDGER_UTXO_INSTANCE,
 };
 use crate::{
     APPLICATION_COSE, APPLICATION_WASM, APPLICATION_WRPC, Action, Block, Fund, Message, Publish,
-    TransactionInput, TransactionOutput, encode_digest, parse_digest,
+    TokenOrigin, TransactionInput, TransactionOutput, encode_digest, parse_digest,
 };
 
 mod accept;
@@ -90,10 +91,9 @@ fn build_options_or_method_not_allowed(
     }
 }
 
-/// Parse the UTXO reference of an `index=INDEX[&transaction=DIGEST]` query.
-fn parse_utxo_query(
-    query: Option<&str>,
-) -> Result<(Option<[u8; 32]>, Option<usize>), UtxoQueryError> {
+/// Parse the UTXO reference of a `transaction=DIGEST&index=INDEX` query,
+/// `None` for an empty one.
+fn parse_utxo_query(query: Option<&str>) -> Result<Option<([u8; 32], usize)>, UtxoQueryError> {
     let mut transaction = None;
     let mut index = None;
     for (name, value) in form_urlencoded::parse(query.unwrap_or_default().as_bytes()) {
@@ -117,7 +117,12 @@ fn parse_utxo_query(
             name => return Err(UtxoQueryError::UnknownParameter(name.into())),
         }
     }
-    Ok((transaction, index))
+    match (transaction, index) {
+        (Some(transaction), Some(index)) => Ok(Some((transaction, index))),
+        (None, None) => Ok(None),
+        (None, Some(..)) => Err(UtxoQueryError::TransactionMissing),
+        (Some(..), None) => Err(UtxoQueryError::IndexMissing),
+    }
 }
 
 fn allow_cross_origin<T>(mut res: http::Response<T>) -> http::Response<T> {
@@ -363,6 +368,30 @@ impl Ledger {
                 return Err(TransactionPostError::OutputInputDuplicate(input));
             }
         }
+        let mut minted: HashSet<_> = HashSet::default();
+        let mut output_token_ids = Vec::with_capacity(outputs.len());
+        for output in outputs {
+            let mut token_ids = Vec::with_capacity(output.tokens.len());
+            for token in &output.tokens {
+                let id = match &token.origin {
+                    TokenOrigin::Minted(index) => {
+                        if !minted.insert(*index) {
+                            return Err(TransactionPostError::TokenMintDuplicate(*index));
+                        }
+                        TokenRef {
+                            transaction: digest,
+                            index: *index,
+                        }
+                    }
+                    TokenOrigin::Carried(id) => TokenRef {
+                        transaction: id.transaction,
+                        index: id.index,
+                    },
+                };
+                token_ids.push(id);
+            }
+            output_token_ids.push(token_ids);
+        }
         let transaction = bindings::starstream::ledger::types::Transaction::from(transaction);
         let mut encoded = BytesMut::new();
         wrpc::pack((Ok::<_, GetError>(&transaction),), &mut encoded)
@@ -372,9 +401,9 @@ impl Ledger {
         if txs.contains_key(&digest) {
             return Err(TransactionPostError::AlreadyExists(digest));
         }
-        let mut genesis = self.genesis.outputs.write().await;
         let mut accounts = self.accounts.write().await;
         let mut coroutines = self.coroutines.write().await;
+        let mut tokens = self.tokens.write().await;
         let mut blocks = self.blocks.write().await;
         for &(key, nonce) in &signer_nonces {
             let last_nonce = accounts
@@ -391,21 +420,10 @@ impl Ledger {
         let mut spent_outputs = Vec::with_capacity(resolved_inputs.len());
         for (tx, i) in &resolved_inputs {
             // TODO: Verify transaction signatures
-            let utxo = if let Some(tx) = tx {
-                let Transaction { outputs, .. } =
-                    txs.get(tx).ok_or(TransactionPostError::InputNotFound)?;
-                let utxo = outputs.get(*i).ok_or(TransactionPostError::InputNotFound)?;
-                utxo.as_ref().ok_or(TransactionPostError::InputNotFound)?
-            } else {
-                let utxo = genesis
-                    .get(*i)
-                    .and_then(Option::as_ref)
-                    .ok_or(TransactionPostError::InputNotFound)?;
-                if !signers.contains(&self.admin.key) {
-                    return Err(TransactionPostError::InputUnauthorized);
-                }
-                utxo
-            };
+            let Transaction { outputs, .. } =
+                txs.get(tx).ok_or(TransactionPostError::InputNotFound)?;
+            let utxo = outputs.get(*i).ok_or(TransactionPostError::InputNotFound)?;
+            let utxo = utxo.as_ref().ok_or(TransactionPostError::InputNotFound)?;
             spent_outputs.push(utxo.clone());
         }
         let mut continued_coroutines = Vec::with_capacity(transaction.outputs.len());
@@ -427,37 +445,65 @@ impl Ledger {
             }
             continued_coroutines.push(Some(spent.coroutine));
         }
+        let mut spent_tokens: HashMap<_, _> = HashMap::default();
+        for (input, spent) in zip(0.., &spent_outputs) {
+            for (id, token) in zip(&spent.tokens, &spent.output.tokens) {
+                spent_tokens.insert(*id, (input, token));
+            }
+        }
+        for (output, ids) in zip(&transaction.outputs, &output_token_ids) {
+            for (token, id) in zip(&output.tokens, ids) {
+                let bindings::starstream::ledger::types::TokenOrigin::Carried(token_id) =
+                    &token.origin
+                else {
+                    continue;
+                };
+                let Some((.., spent)) = spent_tokens.remove(id) else {
+                    return Err(TransactionPostError::TokenUnavailable((*token_id).into()));
+                };
+                if token.contract != spent.contract || *token.instance != *spent.instance {
+                    return Err(TransactionPostError::TokenMismatch((*token_id).into()));
+                }
+            }
+        }
+        if let Some((input, ..)) = spent_tokens.into_values().min_by_key(|(input, ..)| *input) {
+            return Err(TransactionPostError::InputTokensDropped(input));
+        }
         // TODO: Verify sum(inputs) >= sum(outputs) + fee
         for (key, nonce) in signer_nonces {
             let account = accounts.entry(key).or_default();
             account.last_nonce.store(nonce, Ordering::Relaxed);
         }
         for (tx, i) in resolved_inputs {
-            if let Some(tx) = tx {
-                let Some(Transaction { outputs, .. }) = txs.get_mut(&tx) else {
-                    unreachable!();
-                };
-                outputs[i] = None;
-            } else {
-                genesis[i] = None;
-            }
+            let Some(Transaction { outputs, .. }) = txs.get_mut(&tx) else {
+                unreachable!();
+            };
+            outputs[i] = None;
         }
         for spent in &spent_outputs {
             coroutines.remove(&spent.coroutine);
+            for id in &spent.tokens {
+                tokens.remove(id);
+            }
         }
         let outputs = (0..)
             .zip(transaction.outputs)
             .zip(continued_coroutines)
-            .map(|((index, output), coroutine)| {
+            .zip(output_token_ids)
+            .map(|(((index, output), coroutine), ids)| {
                 let tip = OutputRef {
-                    transaction: Some(digest),
+                    transaction: digest,
                     index,
                 };
                 let coroutine = coroutine.unwrap_or(tip);
                 coroutines.insert(coroutine, tip);
+                for id in &ids {
+                    tokens.insert(*id, coroutine);
+                }
                 Some(Utxo {
                     coroutine,
                     output: Arc::new(output.into()),
+                    tokens: ids.into(),
                 })
             })
             .collect();
@@ -506,7 +552,17 @@ impl Ledger {
                     EnvelopePostError::Body(err)
                 }
             })?;
-        let body = body.to_bytes();
+        self.admit_envelope(body.to_bytes()).await
+    }
+
+    /// Admit the envelope `body`, appending it to the ledger as a new block.
+    pub(super) async fn admit_envelope(
+        &self,
+        body: Bytes,
+    ) -> Result<http::Response<http_body_util::Full<Bytes>>, EnvelopePostError> {
+        if body.len() > MAX_ENVELOPE_SIZE {
+            return Err(EnvelopePostError::BodyTooLarge(MAX_ENVELOPE_SIZE));
+        }
         let (signers, envelope) = read_envelope(&body).map_err(EnvelopePostError::Envelope)?;
         if *envelope.network != *self.network {
             return Err(EnvelopePostError::Network {
@@ -532,19 +588,13 @@ impl Ledger {
 
     async fn get_utxo(
         &self,
-        transaction: Option<[u8; 32]>,
+        transaction: [u8; 32],
         index: usize,
     ) -> Option<Arc<TransactionOutput>> {
-        if let Some(transaction) = transaction {
-            let txs = self.transactions.read().await;
-            let Transaction { outputs, .. } = txs.get(&transaction)?;
-            let utxo = outputs.get(index)?;
-            utxo.as_ref().map(|utxo| Arc::clone(&utxo.output))
-        } else {
-            let outputs = self.genesis.outputs.read().await;
-            let utxo = outputs.get(index)?;
-            utxo.as_ref().map(|utxo| Arc::clone(&utxo.output))
-        }
+        let txs = self.transactions.read().await;
+        let Transaction { outputs, .. } = txs.get(&transaction)?;
+        let utxo = outputs.get(index)?;
+        utxo.as_ref().map(|utxo| Arc::clone(&utxo.output))
     }
 
     async fn handle_rpc_get<const HEAD: bool>(
@@ -557,12 +607,9 @@ impl Ledger {
         let accept =
             accept::negotiate(&headers, AVAILABLE_TYPES).map_err(RpcGetError::AcceptHeader)?;
 
-        let (transaction, index) = parse_utxo_query(query).map_err(RpcGetError::UtxoQuery)?;
-        let (content_type, body) = match (transaction, index) {
-            (Some(..), None) => {
-                return Err(RpcGetError::UtxoQuery(UtxoQueryError::IndexMissing));
-            }
-            (None, None) => {
+        let utxo = parse_utxo_query(query).map_err(RpcGetError::UtxoQuery)?;
+        let (content_type, body) = match utxo {
+            None => {
                 if accept == &APPLICATION_WASM {
                     (APPLICATION_WASM, Bytes::from_static(wit::LEDGER_WASM))
                 } else {
@@ -572,7 +619,7 @@ impl Ledger {
                     )
                 }
             }
-            (transaction, Some(index)) => {
+            Some((transaction, index)) => {
                 let utxo = self
                     .get_utxo(transaction, index)
                     .await
@@ -691,7 +738,7 @@ impl Ledger {
                 reject_query(query)?;
                 wrpc::serve(req, async |()| {
                     let blocks = self.blocks.read().await;
-                    let height = blocks.len();
+                    let height = blocks.len().saturating_sub(1);
                     let height = u64::try_from(height).map_err(std::io::Error::other)?;
                     Ok((height,))
                 })
@@ -703,8 +750,7 @@ impl Ledger {
                     let blocks = self.blocks.read().await;
                     let envelopes = usize::try_from(height)
                         .ok()
-                        .and_then(|height| height.checked_sub(1))
-                        .and_then(|i| blocks.get(i))
+                        .and_then(|height| blocks.get(height))
                         .map(|block| {
                             block
                                 .actions
@@ -801,28 +847,38 @@ impl Ledger {
                 )
                 .await?
             }
-            (LEDGER_GENESIS_INSTANCE, "get-outputs") => {
+            (LEDGER_TOKEN_INSTANCE, "get-coroutine") => {
                 reject_query(query)?;
-                let res = req
-                    .serve_local_with(
-                        Codec {
-                            enc: RawCodec,
-                            dec: <() as Decode>::Decoder::default(),
-                        },
-                        async |()| Ok(self.genesis.encoded.clone()),
-                    )
-                    .await?;
-                res.map(BodyExt::boxed_unsync)
+                wrpc::serve(
+                    req,
+                    async move |(id,): (bindings::starstream::ledger::types::TokenId,)| {
+                        let tokens = self.tokens.read().await;
+                        let coroutine = tokens
+                            .get(&TokenRef {
+                                transaction: id.transaction,
+                                index: id.index,
+                            })
+                            .map(|coroutine| {
+                                bindings::starstream::ledger::types::TransactionInput {
+                                    transaction: coroutine.transaction,
+                                    index: coroutine.index,
+                                }
+                            })
+                            .ok_or(GetError::NotFound);
+                        Ok((coroutine,))
+                    },
+                )
+                .await?
             }
             (LEDGER_NETWORK_INSTANCE, "get-name") => {
                 reject_query(query)?;
                 wrpc::serve(req, async |()| Ok((&*self.network,))).await?
             }
             (LEDGER_UTXO_INSTANCE, _) => {
-                let (transaction, Some(index)) =
+                let Some((transaction, index)) =
                     parse_utxo_query(query).map_err(RpcPostError::UtxoQuery)?
                 else {
-                    return Err(RpcPostError::UtxoQuery(UtxoQueryError::IndexMissing));
+                    return Err(RpcPostError::UtxoQuery(UtxoQueryError::Missing));
                 };
 
                 let utxo = self

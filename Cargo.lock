@@ -3904,7 +3904,6 @@ dependencies = [
  "toml",
  "tracing",
  "wasm-encoder 0.263.0",
- "wasm-wave",
  "wasmparser 0.263.0",
  "wasmprinter",
  "wasmtime",
@@ -3956,14 +3955,12 @@ name = "starstream-ledger-node"
 version = "0.0.0"
 dependencies = [
  "anyhow",
- "bytes",
  "clap",
  "ed25519-dalek",
  "hex",
  "sha2",
  "starstream-ledger",
  "tokio",
- "toml",
  "tracing",
  "tracing-subscriber",
  "wasmtime",

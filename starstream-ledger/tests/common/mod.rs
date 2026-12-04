@@ -5,9 +5,12 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use anyhow::{Context as _, anyhow, ensure};
-use ed25519_dalek::SigningKey;
+use bytes::Bytes;
+use ed25519_dalek::{SigningKey, VerifyingKey};
 use sha2::{Digest as _, Sha256};
 use starstream_compiler::{ModuleGraph, TypecheckOptions, typecheck_modules};
+use starstream_ledger::Fund;
+use starstream_ledger::client::build_fund_envelope;
 use starstream_types::FileSystem;
 use tokio::net::TcpListener;
 
@@ -18,6 +21,21 @@ pub use runtime::*;
 pub static ADMIN: LazyLock<SigningKey> = LazyLock::new(|| SigningKey::from_bytes(&[0x42; 32]));
 
 pub const NETWORK: &str = "starstream:test";
+
+/// Envelope of the admin funding `account` with `amount`, with admin nonce `1`.
+pub fn fund_envelope(account: &VerifyingKey, amount: u64) -> Bytes {
+    let envelope = build_fund_envelope(
+        ADMIN.clone(),
+        NETWORK,
+        Fund {
+            nonce: 1,
+            account: account.to_bytes(),
+            amount,
+        },
+    )
+    .unwrap();
+    envelope.into()
+}
 
 fn hash_methods<const N: usize>(names: [&str; N]) -> BTreeSet<(u64, u64, u64, u64)> {
     names.map(method_hash).into_iter().collect()

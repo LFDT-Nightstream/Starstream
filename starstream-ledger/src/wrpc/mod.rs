@@ -12,7 +12,7 @@ pub const LEDGER_BLOCK_INSTANCE: &str = "starstream:ledger/block";
 pub const LEDGER_CONTRACT_INSTANCE: &str = "starstream:ledger/contract";
 pub const LEDGER_TRANSACTION_INSTANCE: &str = "starstream:ledger/transaction";
 pub const LEDGER_COROUTINE_INSTANCE: &str = "starstream:ledger/coroutine";
-pub const LEDGER_GENESIS_INSTANCE: &str = "starstream:ledger/genesis";
+pub const LEDGER_TOKEN_INSTANCE: &str = "starstream:ledger/token";
 pub const LEDGER_NETWORK_INSTANCE: &str = "starstream:ledger/network";
 pub const LEDGER_UTXO_INSTANCE: &str = "starstream:ledger/utxo";
 

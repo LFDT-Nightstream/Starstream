@@ -24,6 +24,8 @@ use wasmtime_wizer::Wizer;
 
 use super::fixture::load_fixture;
 
+const SETUP: [u8; 32] = [0xcc; 32];
+
 #[derive(Default)]
 struct FixtureClient {
     artifacts: HashMap<[u8; 32], Bytes>,
@@ -155,7 +157,7 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
     let storage = counter.storage().context("Counter has no storage export")?;
     let storage_ty = Type::Record(storage.ty().clone());
     let mut host = NativeHost { engine, wizer, root_bytes, root, imports };
-    let references = [TransactionInput::genesis(0), TransactionInput::genesis(1)];
+    let references = [TransactionInput::new(SETUP, 0), TransactionInput::new(SETUP, 1)];
     for (reference, count) in references.iter().zip(initial) {
         let (created, _) = host.invoke(&client, "setup", vec![Val::S64(count).into()]).await?;
         let [mut output] = created.outputs.try_into().map_err(|outputs: Vec<_>| {

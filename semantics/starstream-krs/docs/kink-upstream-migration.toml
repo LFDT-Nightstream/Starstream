@@ -923,13 +923,7 @@ reason = "These assertions concern JavaScript request handling, streaming, URL r
 
 [[disposition]]
 native_source = "starstream-js/test/ledger.test.ts"
-tests = ["genesis", "genesis failure"]
-status = "partially-outside-semantic-slice"
-reason = "The locked decoded comparisons cover exact startup, logical guest output, ledger readback, and imported-contract refusal. sdk-genesis-fixture.toml records each assertion's coverage and the SDK transport, global WIT delivery and schema decoding that remain native SDK concerns."
-
-[[disposition]]
-native_source = "starstream-js/test/ledger.test.ts"
-tests = ["compile failure", "missing", "contract and UTXO method calls"]
+tests = ["initial block", "start failure", "compile failure", "missing", "contract and UTXO method calls"]
 status = "observer-needed"
 reason = "The SDK integration harness also asserts behavior across the real compiler, ledger and RPC boundary. The decoded UTXO lookup rules have independent ledger cases. The JavaScript harness remains the source for browser-host integration and its exact call, rollback, diagnostic and transaction observations."
 
@@ -937,8 +931,6 @@ reason = "The SDK integration harness also asserts behavior across the real comp
 native_source = "starstream-js/test/ledger.test.ts"
 run_status = "unrun"
 cases = [
-  { test = "genesis", line = 115, case = "starstream-js/test/ledger.test.ts::genesis#decoded-startup", corpus = "integration/kink/sdk-genesis", expected = "started", observations = ["decoded-startup", "logical-guest-output", "ledger-readback"] },
-  { test = "genesis failure", line = 216, case = "starstream-js/test/ledger.test.ts::genesis failure#missing-import", corpus = "integration/kink/sdk-genesis", expected = "contract-not-imported", observations = ["decoded-import-refusal", "contract-digest"] },
   { test = "compile failure", line = 232, case = "sdk/compile-failure", corpus = "syntax/kink", expected = "parse-rejected", observations = ["parser-rejection"], pending = "The JavaScript compiler wrapper also asserts that the exception names broken.star." },
   { test = "missing", line = 279, case = "cases/sdk-missing-contract.toml", corpus = "../starstream-ledger-krs/kink", expected = "contract-not-found", observations = ["decoded-lookup"] },
   { test = "missing", line = 279, case = "cases/sdk-missing-transaction.toml", corpus = "../starstream-ledger-krs/kink", expected = "transaction-not-found", observations = ["decoded-lookup"] },
@@ -1083,7 +1075,7 @@ cases = [
 native_source = "starstream-ledger/tests/ledger.rs"
 corpus = "../starstream-ledger-krs/kink/submit"
 run_status = "unrun"
-fixture_adaptation = "These inputs begin at the decoded ledger boundary. They preserve the two genesis indices, input lists, continuation indices, contract equality, instance names, and six Score method hashes. Contract and transaction digests are distinct fixture identifiers. Storage and module state stand in for the native Wizer payload."
+fixture_adaptation = "These inputs begin at the decoded ledger boundary. They preserve the two setup output indices, input lists, continuation indices, contract equality, instance names, and six Score method hashes. Contract and transaction digests are distinct fixture identifiers. Storage and module state stand in for the native Wizer payload."
 cases = [
   { test = "http", line = 599, case = "cases/http-missing-signer-nonce.toml", expected = "nonce-missing", observations = ["submission-rejection", "genesis-state"] },
   { test = "http", line = 622, case = "cases/http-duplicate-input.toml", expected = "input-duplicate", native_error = "duplicate input", observations = ["submission-rejection", "genesis-state"] },
@@ -1100,7 +1092,6 @@ native_source = "starstream-ledger/tests/ledger.rs"
 corpus = "../starstream-ledger-krs/kink"
 run_status = "unrun"
 cases = [
-  { test = "http", line = 329, case = "cases/http-second-genesis.toml", observations = ["genesis-output", "instance", "method-hashes"], pending = "Compare the complete native genesis payload and the subsequent get-chips RPC result at line 749." },
   { test = "http", line = 639, case = "cases/http-published-output.toml", observations = ["published-output", "instance", "method-hashes"], pending = "Compare the full native transaction and the subsequent get-chips RPC result at line 755." },
 ]
 

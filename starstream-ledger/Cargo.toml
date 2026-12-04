@@ -16,7 +16,7 @@ name = "ledger"
 required-features = ["client", "http", "server", "tcp"]
 
 [features]
-default = ["client", "genesis", "http", "proving", "server", "tcp"]
+default = ["client", "http", "proving", "server", "tcp"]
 client = ["dep:wasmtime-wizer"]
 http = [
     "dep:form_urlencoded",
@@ -24,9 +24,9 @@ http = [
     "dep:http-body-util",
     "wrpc/http",
 ]
-genesis = ["client", "dep:wasm-wave", "wasmtime/wave"]
 proving = ["client", "dep:starstream-proving-runtime"]
 server = [
+    "http",
     "dep:anyhow",
     "dep:wit-component",
     "dep:wit-parser",
@@ -72,7 +72,6 @@ tokio = { workspace = true, features = ["sync"] }
 tokio-io-timeout = { workspace = true, optional = true }
 tokio-util = { workspace = true, features = ["codec"] }
 tracing = { workspace = true, features = ["attributes"] }
-wasm-wave = { workspace = true, optional = true }
 wasm-encoder = { workspace = true, features = ["wasmparser"] }
 wasmparser = { workspace = true }
 wasmprinter = { workspace = true }

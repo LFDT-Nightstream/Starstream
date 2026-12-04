@@ -17,9 +17,9 @@ outputs.
 :::warning
 
 This is a development ledger, not a secure one. Anyone can spend any
-unspent output except genesis outputs, which require the admin's
-signature, and proofs are not checked. State is held in memory and is lost
-when the node stops.
+unspent output, and proofs are not checked. State is held in memory and is
+lost when the node stops, unless exported with
+[`state export`](#restarting-a-node).
 
 :::
 
@@ -35,59 +35,67 @@ starstream wasm -c examples/require_hash_preimage.star --output-component hash.w
 DIGEST=$(starstream ledger digest hash.wasm)
 ```
 
-Start a node whose genesis output is created by `create-hash` called with
-`42`, which stores `sha256_u64(42)`:
+Write the default admin key, whose public key is `ADMIN`, and sign the
+envelopes of the initial ledger state without a node, giving `--network`
+and `--nonce` explicitly: the admin funding its own account, and a call
+of `create-hash` with `42`, which creates an output storing
+`sha256_u64(42)` and prints its index. The contract is not published, so
+`--import` supplies it. Compute the digest of the transaction from its
+encoding:
 
 ```sh
-cat > genesis.toml <<EOF
-[[scripts]]
-contract = "$DIGEST"
-script = "create-hash"
-args = ["42"]
-EOF
-starstream node --genesis genesis.toml --import hash.wasm
-```
-
-In another terminal, with `DIGEST` set as above, inspect the genesis
-output and write the default admin key:
-
-```sh
-starstream ledger genesis
 printf admin | sha256sum | cut -d' ' -f1 > admin.key
+ADMIN=de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7
+starstream ledger account fund --key admin.key --network dev --nonce 1 --output fund.cose $ADMIN 1000000
+starstream ledger contract script call --key admin.key --network dev --nonce 1 --import hash.wasm --output create.cose --output-transaction create.cbor $DIGEST create-hash 42
+TX=$(starstream ledger digest create.cbor)
 ```
 
-Spend the output with `consume-hash`, signed by the admin as genesis inputs
-require. The contract is not published, so `--import` supplies it. A wrong
-preimage traps, and nothing is submitted:
+Pack the envelopes into `state.cbor`, an initial ledger state with them as
+its first block, and start a node from it:
 
 ```sh
-starstream ledger contract script call --key admin.key --import hash.wasm $DIGEST consume-hash :0 41
+starstream ledger state pack --output state.cbor fund.cose create.cose
+starstream node --state state.cbor
+```
+
+In another terminal, with `DIGEST` and `TX` set as above, spend the
+output with `consume-hash`. A wrong preimage traps, and nothing is
+submitted:
+
+```sh
+starstream ledger contract script call --key admin.key --import hash.wasm $DIGEST consume-hash $TX:0 41
 ```
 
 The right one is submitted, and also written to `tx.cbor`:
 
 ```sh
-starstream ledger contract script call --key admin.key --import hash.wasm --output-transaction tx.cbor $DIGEST consume-hash :0 42
+starstream ledger contract script call --key admin.key --import hash.wasm --output-transaction tx.cbor $DIGEST consume-hash $TX:0 42
 starstream ledger transaction show tx.cbor
 ```
 
 ## Running a node
 
 ```
-starstream node [--network NETWORK] [--admin PUBKEY] [--addr ADDR]
+starstream node --state PATH [--network NETWORK] [--admin PUBKEY] [--addr ADDR]
                 [--max-requests N] [--io-timeout SECONDS] [--fuel FUEL]
                 [--shutdown-timeout SECONDS]
                 [--cardano-block-height N] [--cardano-current-slot N]
-                [--genesis PATH [--import PATH]...]
 ```
 
 The WASI build of `starstream` has no `node` subcommand.
 
+- **`--state`**: CBOR file holding the initial ledger state, an array of
+  blocks, each a non-empty array of signed [envelopes](#envelopes) as byte
+  strings. The node admits the envelopes in order, as if they were posted,
+  and fails to start if there are no blocks or an envelope is rejected.
+  The blocks are served unchanged by `get-block`. `starstream ledger state
+  pack` and `state export` write one.
 - **`--network`** (default `dev`): network identifier every envelope must
   be bound to.
 - **`--admin`**: hex-encoded Ed25519 public key of the admin, who funds
-  accounts and owns the genesis outputs. Defaults to the key whose private
-  key is the SHA-256 digest of `admin`.
+  accounts. Defaults to the key whose private key is the SHA-256 digest of
+  `admin`.
 - **`--addr`** (default `[::]:9000`): address to serve the HTTP API on.
 - **`--max-requests`** (default `65535`): maximum number of open
   connections and of concurrent requests. Further connections wait to be
@@ -102,20 +110,21 @@ The WASI build of `starstream` has no `node` subcommand.
   requests on `SIGINT` or `SIGTERM`.
 - **`--cardano-block-height`**, **`--cardano-current-slot`** (default `0`):
   values contracts observe through `starstream:std/cardano`.
-- **`--genesis`**: TOML file listing coordination scripts whose outputs
-  form the genesis UTXO set, in order. The scripts run once at startup and
-  cannot take UTXO inputs. They are resolved from the `--import`ed
-  contracts, which are not published:
-
-  ```toml
-  [[scripts]]
-  contract = "bciq..." # digest of an `--import`ed contract
-  script = "example"
-  args = ["42"]        # WAVE-encoded, optional
-  ```
 
 `STARSTREAM_LOG` (`STARSTREAM_LEDGER_LOG` for the standalone binaries)
 sets the log filter, `info` by default.
+
+### Restarting a node
+
+To restart a node from where it stopped, export its blocks before
+stopping it, and start the new node from them with the same `--network`
+and `--admin`. It serves the same blocks:
+
+```sh
+starstream ledger state export --output state.cbor
+# stop the node, then:
+starstream node --state state.cbor
+```
 
 ## Client
 
@@ -125,7 +134,11 @@ sets the log filter, `info` by default.
 reuse, shorter than the node's `--io-timeout`) options. `--key PATH` is a
 file containing a hex-encoded Ed25519 private key. `--network` binds a
 signed envelope to a network and defaults to the one reported by the
-ledger. Digests are given as a base32-lower [multibase] sha2-256
+ledger. `--output PATH` writes the signed envelope to a file instead of
+submitting it, for example to build an initial ledger state. It requires
+`--network` and `--nonce`, so that only `contract script call` contacts
+the ledger, to resolve UTXO inputs and contracts that are not
+`--import`ed. Digests are given as a base32-lower [multibase] sha2-256
 [multihash].
 `--pool-idle-timeout` and the `--prove` flag of `contract script call` need
 the `tcp` and `proving` features, which the WASI build of `starstream` leaves
@@ -135,41 +148,50 @@ fuel.
 
 - **`key generate`**: print a new private key; the public key is logged.
 - **`digest <path>`**: print the digest of a file.
-- **`account fund --key PATH [--network NETWORK] [--nonce N] <account>
-  <amount>`**: credit an account (a hex-encoded public key), signed by the
-  admin. `--nonce` defaults to the admin's last fund nonce plus one.
+- **`account fund --key PATH [--network NETWORK] [--nonce N] [--output PATH]
+  <account> <amount>`**: credit an account (a hex-encoded public key),
+  signed by the admin. `--nonce` defaults to the admin's last fund nonce
+  plus one.
 - **`account balance <account>`**, **`account nonce <account>`**: print the
   balance or the last publish or transaction nonce of an account.
 - **`admin nonce`**: print the admin's last fund nonce.
-- **`contract publish --key PATH [--network NETWORK] [--nonce N] <wasm>`**:
-  publish a contract and print its digest. `--nonce` defaults to the
-  account's last nonce plus one.
-- **`contract script call [--key PATH [--network NETWORK] [--nonce N] |
-  --simulate] [--import PATH]... [--output-transaction PATH]
+- **`contract publish --key PATH [--network NETWORK] [--nonce N]
+  [--output PATH] <wasm>`**: publish a contract and print its digest.
+  `--nonce` defaults to the account's last nonce plus one.
+- **`contract script call [--key PATH [--network NETWORK] [--nonce N]
+  [--output PATH] | --simulate] [--import PATH]... [--output-transaction PATH]
   [--cardano-block-height N] [--cardano-current-slot N] <digest> <script>
   [<arg>]...`**: run a coordination script locally and submit the
-  resulting transaction, logging its digest. UTXO arguments are
-  `[TRANSACTION]:INDEX` references, with an empty transaction for genesis;
-  other arguments are WAVE. Prints the results as a WAVE tuple, with
-  returned UTXOs replaced by their output index. `--import` resolves
+  resulting transaction, or write its envelope with `--output`, logging
+  its digest. UTXO arguments are
+  `TRANSACTION:INDEX` references; other arguments are WAVE. Prints the
+  results as a WAVE tuple, with returned UTXOs replaced by their output
+  index. `--import` resolves
   contracts from local files instead of the ledger, `--simulate` skips
   submission. `--nonce` defaults to the key's last nonce plus one.
-- **`utxo call [--transaction DIGEST] <index> <method> [<arg>]...`**: call
-  a method of an unspent output, discarding the resulting state, and print
-  its results as WAVE.
-- **`utxo wit [--transaction DIGEST] <index>`**: print the WIT of an
-  unspent output's methods.
-- **`coroutine tip [--transaction DIGEST] <index>`**: print the unspent
-  output at the tip of the coroutine the output created, as
-  `[TRANSACTION]:INDEX`.
+- **`utxo call <transaction> <index> <method> [<arg>]...`**: call a method
+  of an unspent output, discarding the resulting state, and print its
+  results as WAVE.
+- **`utxo wit <transaction> <index>`**: print the WIT of an unspent
+  output's methods.
+- **`coroutine tip <transaction> <index>`**: print the unspent output at
+  the tip of the coroutine the output created, as `TRANSACTION:INDEX`.
+- **`token coroutine <transaction> <index>`**: print the coroutine holding
+  a token, as `TRANSACTION:INDEX` of the output that created it. The token
+  is given by the transaction that minted it and its mint index.
 - **`block height`**: print the block height.
 - **`block get <height>`**: print the envelopes of a block, hex-encoded,
   one per line.
 - **`network name`**: print the network the ledger accepts envelopes for.
-- **`genesis`**, **`transaction get <digest>`**, **`transaction show
-  <path>`**: print the genesis outputs, a transaction on the ledger, or one
-  written by `--output-transaction`, as TOML. Genesis inputs have no
-  `transaction` key.
+- **`state pack --output PATH <envelope>...`**: write a ledger state for
+  `starstream node --state` holding a single block of the signed
+  envelopes written by `--output`, in order. The envelopes are only
+  parsed; the node admits them when it starts.
+- **`state export --output PATH`**: write a ledger state holding every
+  block of the ledger.
+- **`transaction get <digest>`**, **`transaction show <path>`**: print a
+  transaction on the ledger, or one written by `--output-transaction`, as
+  TOML.
 
 ## Model
 
@@ -190,18 +212,23 @@ fuel.
   separately from its account's publish and transaction nonces. A publish
   rejected for an insufficient balance still uses up its nonce; a rejected
   transaction does not.
-- **UTXOs.** Transaction outputs, referenced as `(transaction, index)`; a
-  missing transaction refers to the genesis outputs. Spent outputs are
-  removed.
+- **UTXOs.** Transaction outputs, referenced as `(transaction, index)`.
+  Spent outputs are removed.
 - **Coroutines.** An output either creates a coroutine, identified by that
   output's reference, or continues the coroutine of the transaction input
   its `input` field indexes. An input whose `main fn` returns during the
   transaction is consumed and has no such output, which ends its
   coroutine. The ledger tracks the unspent output at the tip of each
   coroutine.
-- **Blocks.** Every accepted envelope is a new block, so the block height
-  is the number of accepted envelopes. Block `1` holds the first one;
-  height `0` is genesis, whose outputs are queried separately.
+- **Tokens.** An output lists the tokens attached to it, each with its
+  contract, token instance, storage and origin. A token is identified by
+  the transaction that minted it and its mint index, the order in which
+  that transaction minted its tokens. Its origin is `minted` with the
+  mint index in that transaction and `carried` with the token ID after.
+  The ledger tracks the coroutine holding each token.
+- **Blocks.** Block `0` is the first block of the initial state, and every
+  envelope accepted afterwards is a new block. The block height is that of
+  the latest block.
 
 ## HTTP API
 
@@ -234,13 +261,13 @@ parameters is `400 Bad Request`, and one stalling after them
 | `starstream:ledger/account`     | `get-nonce`       | the last publish or transaction nonce           |
 | `starstream:ledger/admin`       | `get-nonce`       | the admin's last fund nonce                     |
 | `starstream:ledger/block`       | `get-height`      | the block height                                |
-| `starstream:ledger/block`       | `get-block`       | the envelopes of a block, `none` for height `0` |
+| `starstream:ledger/block`       | `get-block`       | the envelopes of a block                        |
 | `starstream:ledger/contract`    | `get-envelope`    | the publish envelope of a contract              |
 | `starstream:ledger/contract`    | `get-wasm`        | the Wasm of a contract                          |
 | `starstream:ledger/transaction` | `get-envelope`    | the envelope of a transaction                   |
 | `starstream:ledger/transaction` | `get-transaction` | the decoded transaction                         |
 | `starstream:ledger/coroutine`   | `get-tip`         | the unspent output at the tip of a coroutine    |
-| `starstream:ledger/genesis`     | `get-outputs`     | the genesis outputs, including spent ones       |
+| `starstream:ledger/token`       | `get-coroutine`   | the coroutine holding a token                   |
 | `starstream:ledger/network`     | `get-name`        | the network envelopes must be bound to          |
 
 Accounts are identified by their raw 32-byte public key, contracts and
@@ -248,9 +275,9 @@ transactions by their raw 32-byte digest. Lookups return a `get-error` of
 `not-found`, or `malformed` for an invalid key.
 
 Instance `starstream:ledger/utxo`, function `<method>`, sent to
-`/rpc?index=INDEX[&transaction=DIGEST]`, calls `<method>` with its own
-parameters on the unspent output `INDEX` of transaction `DIGEST` (genesis
-without `transaction`), discarding the resulting state. A missing output,
+`/rpc?transaction=DIGEST&index=INDEX`, calls `<method>` with its own
+parameters on the unspent output `INDEX` of transaction `DIGEST`,
+discarding the resulting state. A missing output,
 contract or method is `404 Not Found`; a trap, including running out of
 fuel, is `422 Unprocessable Entity`. Envelopes and the functions above
 take no query: sent with one, they are `400 Bad Request`.
@@ -261,7 +288,7 @@ Serves the WIT of `POST /rpc` invocations, for generating wRPC bindings,
 e.g. with `wit-bindgen-wrpc`:
 
 - without a query, the ledger queries;
-- with `?index=INDEX[&transaction=DIGEST]`, the `utxo` interface of that
+- with `?transaction=DIGEST&index=INDEX`, the `utxo` interface of that
   unspent output, invoked at the same URL. For the
   [score example](https://github.com/LFDT-Nightstream/Starstream/blob/main/examples/score.star):
 
@@ -303,14 +330,16 @@ payload is a CBOR array `[network, context, message]`:
   whose UTXO methods are synchronous and take and return only booleans,
   integers, and options, results and tuples of them.
 - **Transaction** has any number of unspent inputs
-  `[transaction: multihash / null, index]`, `null` referring to genesis,
-  none of them duplicated, outputs whose `contract` is a `multihash`, and
-  `nonces`, a map from `key: bytes(32)` to nonce, with keys in strictly
+  `[transaction: multihash, index]`, none of them duplicated, outputs
+  whose `contract`, like that of each of their tokens, is a `multihash`,
+  and `nonces`, a map from `key: bytes(32)` to nonce, with keys in strictly
   ascending order and exactly one nonce per signer. A `multihash` is the
   bytes of a binary sha2-256 multihash: `0x12 0x20` and the 32-byte digest.
-  Spending a genesis output requires the admin's signature. Each input is
-  continued by at most one output, which keeps the input's contract and
-  instance.
+  Each input is continued by at most one output, which keeps the input's
+  contract and instance. Mint indices are unique within the transaction.
+  A carried token's ID is `[transaction: multihash, index]`. Each token
+  attached to an input is attached to exactly one output, with the same
+  contract and instance, and every carried token comes from an input.
   Script calls collect required signer IDs during execution. The ledger rejects
   nonempty requirements until the contract ABI can represent envelope public keys.
 

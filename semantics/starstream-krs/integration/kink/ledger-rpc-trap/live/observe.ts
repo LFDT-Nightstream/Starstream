@@ -67,7 +67,7 @@ async function replay(source: Buffer, wasm: Uint8Array, capture: Capture) {
   const submitted = ledgerRun("submit", {
     PGM: { Submit: { digest: reference.Transaction.digest, inputs: [], outputs: [output],
       events: [], nonces: { $map: [[payer, 3]] }, required_signers: [] } },
-    ...submissionAccounts(ready), ADMIN: payer, SIGNERS: [payer], BLOCKS: installed.blocks,
+    ...submissionAccounts(ready), SIGNERS: [payer], BLOCKS: installed.blocks,
   });
   assert.equal(submitted.outcome, "accepted");
   const [live] = submitted.live as [[unknown, { Unspent: { coroutine: unknown; output: Output } }]];

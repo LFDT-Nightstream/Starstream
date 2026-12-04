@@ -1,12 +1,11 @@
 [inputs]
 SIGNERS = [{ "$data-file" = "admin-key.json" }]
-ADMIN = { "$data-file" = "admin-key.json" }
-LIVE = { "$data-file" = "ordered-genesis-live.json" }
-TIPS = { "$map" = [ [{ Genesis = { index = 0 } }, { Genesis = { index = 0 } }], [{ Genesis = { index = 1 } }, { Genesis = { index = 1 } }] ] }
+LIVE = { "$data-file" = "ordered-setup-live.json" }
+TIPS = { "$map" = [ [{ Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }, { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }], [{ Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 1 } }, { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 1 } }] ] }
 
 [inputs.PGM.Submit]
 digest = { "$hex" = "b06254a6509c9bbe7f44f1c627aab3579c32d522ce9297814b496bdd6a44ceee" }
-inputs = [{ Genesis = { index = 1 } }, { Genesis = { index = 0 } }]
+inputs = [{ Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 1 } }, { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }]
 outputs = [
   { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "first", methods = { "$set" = [] }, storage = { "$hex" = "11" }, modules = [], input = { Continued = { index = 1 } } } },
   { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "fresh", methods = { "$set" = [] }, storage = { "$hex" = "30" }, modules = [], input = "New" } },

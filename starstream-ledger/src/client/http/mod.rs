@@ -28,7 +28,7 @@ use crate::client::{
 use crate::cose::read_envelope;
 use crate::wrpc::{LEDGER_UTXO_INSTANCE, bindings};
 use crate::{
-    APPLICATION_COSE, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, Transaction,
+    APPLICATION_COSE, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, TokenId, Transaction,
     TransactionInput, TransactionOutput, encode_digest, parse_digest,
 };
 
@@ -141,9 +141,7 @@ pub fn build_transaction_get_request(
 
 fn utxo_endpoint(TransactionInput { transaction, index }: &TransactionInput) -> String {
     let mut query = form_urlencoded::Serializer::new(String::default());
-    if let Some(transaction) = transaction {
-        query.append_pair("transaction", &encode_digest(transaction));
-    }
+    query.append_pair("transaction", &encode_digest(transaction));
     query.append_pair("index", &index.to_string());
     let query = query.finish();
     format!("rpc?{query}")
@@ -311,11 +309,7 @@ where
         TransactionInput { transaction, index }: &TransactionInput,
     ) -> anyhow::Result<TransactionOutput> {
         let index = usize::try_from(*index).context("index does not fit in usize")?;
-        if let Some(transaction) = transaction {
-            self.get_transaction_utxo(*transaction, index).await
-        } else {
-            self.get_genesis_utxo(index).await
-        }
+        self.get_transaction_utxo(*transaction, index).await
     }
 }
 
@@ -444,6 +438,22 @@ where
         }
     }
 
+    /// Get the coroutine holding the unspent token `id`, if any.
+    #[instrument(skip_all)]
+    pub async fn get_token_coroutine(
+        &self,
+        id: &TokenId,
+    ) -> anyhow::Result<Option<TransactionInput>> {
+        let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
+        let id = bindings::starstream::ledger::types::TokenId::from(id.clone());
+        let coroutine = bindings::starstream::ledger::token::get_coroutine(clt, &id).await?;
+        match coroutine {
+            Ok(coroutine) => Ok(Some(coroutine.into())),
+            Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
+            Err(err) => Err(err).context("failed to get token coroutine"),
+        }
+    }
+
     /// Get the transaction UTXO referenced by `digest` and `idx`.
     #[instrument(skip_all)]
     pub async fn get_transaction_utxo(
@@ -453,13 +463,6 @@ where
     ) -> anyhow::Result<TransactionOutput> {
         let tx = self.get_transaction(digest).await?;
         let Transaction { outputs, .. } = tx.context("transaction not found")?;
-        outputs.into_iter().nth(idx).context("output not found")
-    }
-
-    /// Get the genesis UTXO referenced by `idx`.
-    #[instrument(skip_all)]
-    pub async fn get_genesis_utxo(&self, idx: usize) -> anyhow::Result<TransactionOutput> {
-        let outputs = self.get_genesis().await?;
         outputs.into_iter().nth(idx).context("output not found")
     }
 
@@ -645,14 +648,6 @@ where
         let body = bindings::starstream::ledger::transaction::get_envelope(clt, digest).await?;
         verify_envelope(body, digest, TRANSACTION_CONTEXT)
             .context("failed to get transaction envelope")
-    }
-
-    /// Get the genesis outputs.
-    #[instrument(skip_all)]
-    pub async fn get_genesis(&self) -> anyhow::Result<Vec<TransactionOutput>> {
-        let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
-        let outputs = bindings::starstream::ledger::genesis::get_outputs(clt).await?;
-        Ok(outputs.into_iter().map(Into::into).collect())
     }
 
     /// Get the Wasm bytes of the contract identified by `digest`.
