@@ -147,6 +147,7 @@ async fn send_single_token_from_storage() -> wasmtime::Result<()> {
         register_tracing_component,
     };
     use starstream_runtime::{Contract, Host};
+    use starstream_types::encode_digest;
     use wasmtime::component::{Component, Val};
     use wasmtime::error::Context as _;
 
@@ -156,13 +157,14 @@ async fn send_single_token_from_storage() -> wasmtime::Result<()> {
     let mut store = wasmtime::Store::new(&engine, common::Ctx::default());
     let mut contract = |source| -> wasmtime::Result<Contract<common::Ctx>> {
         let wasm = common::compile_component(source)?;
+        let digest = <sha2::Sha256 as sha2::Digest>::digest(&wasm).into();
+        let component = Component::from_binary(&engine, &wasm)?;
         let contract = Contract::new(
-            &Component::from_binary(&engine, &wasm)?,
-            None,
+            &component,
+            &encode_digest(&digest),
             common::NoopContractLookup,
         )?;
         let names = contract.coordination_script_names().collect::<Vec<_>>();
-        let digest = <sha2::Sha256 as sha2::Digest>::digest(&wasm).into();
         let templates = build_component_templates(&wasm, &names, &digest)?;
         register_tracing_component(store.data_mut(), &wasm, &templates.bindings)?;
         Ok(contract)

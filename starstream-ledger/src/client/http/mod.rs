@@ -468,7 +468,9 @@ where
     /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO parameter,
     /// the same input cannot be passed twice, and token parameters cannot be filled.
     /// Contracts in `imports` are used to resolve imports instead of the ledger.
-    /// `wasm` must be the original component bytes `contract` was compiled from.
+    /// `wasm` must be the original component bytes `contract` was compiled from,
+    /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s
+    /// digest as `external_id`.
     #[instrument(skip_all)]
     #[allow(clippy::too_many_arguments)]
     pub async fn call_coordination_script(

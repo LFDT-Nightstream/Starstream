@@ -2,7 +2,9 @@ pub mod common;
 
 use std::sync::{Arc, LazyLock, Mutex};
 
+use sha2::{Digest as _, Sha256};
 use starstream_runtime::{Contract, Utxo};
+use starstream_types::encode_digest;
 use tracing::{Instrument as _, info_span};
 use wasmtime::component::{Component, Val};
 use wasmtime::error::Context as _;
@@ -16,7 +18,8 @@ static CONTRACT: LazyLock<Contract<Ctx>> = LazyLock::new(|| {
     ))
     .unwrap();
     let component = Component::from_binary(&ENGINE, &wasm).unwrap();
-    Contract::new(&component, None, NoopContractLookup).expect("failed to create contract")
+    let external_id = encode_digest(&Sha256::digest(&wasm).into());
+    Contract::new(&component, &external_id, NoopContractLookup).expect("failed to create contract")
 });
 
 fn event(name: &str, count: u64) -> Event {

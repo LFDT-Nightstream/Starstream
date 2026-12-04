@@ -842,7 +842,7 @@ impl Ledger {
 
                 let mut imports = HashMap::default();
                 let contract = self
-                    .compile(&mut imports, None, &wasm)
+                    .compile(&mut imports, &utxo.contract, &wasm)
                     .await
                     .map_err(RpcPostError::Runtime)?;
 
