@@ -148,7 +148,8 @@ pub async fn compile_contract(
             None => client
                 .get_contract(digest)
                 .await
-                .map_err(wasmtime::Error::from_anyhow)?,
+                .map_err(wasmtime::Error::from_anyhow)
+                .with_context(|| format!("failed to get contract `{external_id}`"))?,
         };
         let contract = Box::pin(compile_contract(
             client,
@@ -424,6 +425,38 @@ pub async fn call_coordination_script(
         return Ok((transaction, Ok(call)));
     }
     Ok((transaction, execution))
+}
+
+/// Replace each result of a [`call_coordination_script`] call, paired with
+/// its type, that is a UTXO by the index of its output in `utxos`, as a `u32`.
+pub fn resolve_utxo_results<'a>(
+    store: &mut Store<Ctx>,
+    utxos: &[Utxo<Arc<std::sync::Mutex<UtxoCtx>>>],
+    results: impl IntoIterator<Item = (&'a mut Val, &'a ScriptValueType)>,
+) -> wasmtime::Result<()> {
+    for (result, ty) in results {
+        if *ty != ScriptValueType::Utxo {
+            continue;
+        }
+        let Val::Resource(utxo) = *result else {
+            bail!("UTXO result is not a resource")
+        };
+        let utxo = utxo
+            .try_into_resource(&mut *store)
+            .context("result resource is not a UTXO")?;
+        let utxo: &Utxo<Arc<std::sync::Mutex<UtxoCtx>>> = store
+            .data()
+            .table
+            .get(&utxo)
+            .context("result UTXO not found")?;
+        let i = utxos
+            .iter()
+            .position(|out| utxo.resource() == out.resource())
+            .context("failed to identify result resource")?;
+        let i = u32::try_from(i).context("too many UTXOs")?;
+        *result = Val::U32(i);
+    }
+    Ok(())
 }
 
 #[derive(Debug, Default)]

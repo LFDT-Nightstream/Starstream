@@ -11,9 +11,8 @@ use hyper_util::client::legacy::connect::Connect;
 use tracing::instrument;
 use wrpc::http::{OutgoingParams, Service};
 
-use crate::client::http::{ClientBuilder, Transport};
-
-const MAX_ERROR_BODY_SIZE: usize = 1 << 16;
+use crate::client::http::{ClientBuilder, MAX_ERROR_BODY_SIZE, Transport};
+use crate::configure_wasmtime;
 
 /// Request body of the `hyper-util` legacy client backing [Client].
 pub type Body = UnsyncBoxBody<Bytes, std::io::Error>;
@@ -69,7 +68,10 @@ where
         api_base: impl Into<Uri>,
     ) -> Self {
         let http = http.build(connect);
-        Self::new(WrpcService(http.clone()), http, api_base)
+        let mut engine_config = wasmtime::Config::default();
+        configure_wasmtime(&mut engine_config);
+        let engine = wasmtime::Engine::new(&engine_config).unwrap();
+        Self::new(WrpcService(http.clone()), http, api_base, engine)
     }
 }
 

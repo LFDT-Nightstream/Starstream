@@ -116,7 +116,8 @@ instance management
 - `starstream-ledger/` - Ledger-backed execution: resolves transaction inputs,
     loads UTXO state, runs coordination scripts, and collects transaction
     outputs.
-- `starstream-ledger-web/` - Compiles the ledger to Wasm (freestanding):
+- `starstream-ledger-web/` - Compiles the ledger and its client to Wasm
+    (freestanding) for `WasmLedger` and `WasmClient` in `starstream-js/`:
     `cargo build -p starstream-ledger-web --release --target
     wasm32-unknown-unknown`.
 

@@ -15,18 +15,26 @@ crate-type = ["cdylib"]
 anyhow = { workspace = true, features = ["std"] }
 bytes = { workspace = true }
 ed25519-dalek = { workspace = true }
-futures = { workspace = true, features = ["alloc"] }
+futures = { workspace = true, features = ["alloc", "async-await"] }
 hex = { workspace = true, features = ["serde"] }
 http = { workspace = true, features = ["std"] }
 http-body = { workspace = true }
 http-body-util = { workspace = true }
+minicbor = { workspace = true, features = ["std"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
-starstream-ledger = { workspace = true, features = ["genesis", "http", "server"] }
+starstream-ledger = { workspace = true, features = [
+    "client",
+    "genesis",
+    "http",
+    "server",
+] }
 starstream-runtime = { workspace = true, features = [
     "wasmtime-custom-fiber",
     "wasmtime-custom-virtual-memory",
 ] }
 starstream-runtime-web = { workspace = true }
+tokio-util = { workspace = true, features = ["codec"] }
 wasmtime = { workspace = true }
+wrpc = { workspace = true, features = ["wasmtime"] }

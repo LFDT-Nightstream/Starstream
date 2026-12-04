@@ -5,8 +5,6 @@ const root = resolve(import.meta.dirname, "../..");
 
 interface Artifact {
   reason: string;
-  target?: { name: string };
-  executable?: string | null;
   filenames?: string[];
 }
 
@@ -29,12 +27,6 @@ function build(...args: string[]): Artifact[] {
 }
 
 export default function setup(): void {
-  if (!process.env.STARSTREAM) {
-    const artifact = build("-p", "starstream-cli").find(
-      ({ target, executable }) => target?.name === "starstream" && executable,
-    );
-    process.env.STARSTREAM = artifact!.executable!;
-  }
   if (!process.env.STARSTREAM_COMPILER_WASM) {
     const wasm = build(
       "-p",

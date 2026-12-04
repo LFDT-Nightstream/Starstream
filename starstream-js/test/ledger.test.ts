@@ -1,18 +1,10 @@
-import { execFile } from "node:child_process";
 import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
-import { once } from "node:events";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
-import { type AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
-import { Readable } from "node:stream";
+import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { promisify } from "node:util";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import * as starstream from "../src/index.ts";
 
 const root = resolve(import.meta.dirname, "../..");
-const STARSTREAM = process.env.STARSTREAM!;
 const STARSTREAM_COMPILER_WASM = process.env.STARSTREAM_COMPILER_WASM!;
 const STARSTREAM_LEDGER_WASM = process.env.STARSTREAM_LEDGER_WASM!;
 
@@ -36,36 +28,26 @@ const ADMIN_SEED = createHash("sha256").update("admin").digest();
 const ADMIN_PUBLIC_KEY = ed25519PublicKey(ADMIN_SEED);
 const WASM_MAGIC = Uint8Array.of(0x00, 0x61, 0x73, 0x6d);
 
-const run = promisify(execFile);
-
 let compiler: starstream.WasmCompiler;
-let dir: string;
 let module: WebAssembly.Module;
 let node: starstream.WasmLedger;
-let server: Server;
-let url: string;
 let ledger: starstream.Ledger;
 let wasm: Uint8Array;
 let contract: Uint8Array;
-
-async function cli(...args: string[]): Promise<string> {
-  const { stdout } = await run(STARSTREAM, ["ledger", "--url", url, ...args]);
-  return stdout.trim();
-}
 
 beforeAll(async () => {
   compiler = await starstream.WasmCompiler.instantiate(
     await WebAssembly.compile(await readFile(STARSTREAM_COMPILER_WASM)),
   );
   const source = await readFile(join(root, "examples/score.star"), "utf8");
+  const extras = await readFile(
+    join(import.meta.dirname, "score-extras.star"),
+    "utf8",
+  );
   ({ component: wasm } = compiler.compile("score.star", {
-    "score.star": `${source}\nscript fn update(prog: ScoreProgress) { prog.plus_chips(5); }\n`,
+    "score.star": `${source}\n${extras}`,
   }));
-  dir = await mkdtemp(join(tmpdir(), "starstream-js-"));
   contract = await starstream.digest(wasm);
-
-  await writeFile(join(dir, "admin.key"), ADMIN_SEED.toString("hex"));
-  await writeFile(join(dir, "score.wasm"), wasm);
 
   module = await WebAssembly.compile(await readFile(STARSTREAM_LEDGER_WASM));
   node = await starstream.WasmLedger.start(module, {
@@ -77,39 +59,10 @@ beforeAll(async () => {
     imports: [wasm],
   });
   ledger = new starstream.Ledger("http://ledger", { fetch: node.fetch });
-
-  server = createServer(async (req, res) => {
-    const hasBody = req.method !== "GET" && req.method !== "HEAD";
-    try {
-      const response = await node.fetch(`http://ledger${req.url}`, {
-        method: req.method,
-        headers: req.headers as HeadersInit,
-        body: hasBody ? (Readable.toWeb(req) as ReadableStream) : undefined,
-        duplex: "half",
-      } as RequestInit);
-      const body = Buffer.from(await response.arrayBuffer());
-      res.writeHead(response.status, Object.fromEntries(response.headers));
-      res.end(body);
-    } catch (err) {
-      res.writeHead(500);
-      res.end(String(err));
-    }
-  });
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const { port } = server.address() as AddressInfo;
-  url = `http://127.0.0.1:${port}`;
 }, 600_000);
 
-afterAll(async () => {
-  try {
-    server?.close();
-    node?.dispose();
-  } finally {
-    if (dir) {
-      await rm(dir, { recursive: true, force: true });
-    }
-  }
+afterAll(() => {
+  node?.dispose();
 });
 
 test("genesis", async () => {
@@ -321,32 +274,30 @@ test("contract and UTXO method calls", async () => {
   const adminNonce = await ledger.getAdminNonce();
   const balance = (await ledger.getAccountBalance(ADMIN_PUBLIC_KEY)) ?? 0n;
   const nonce = (await ledger.getAccountNonce(ADMIN_PUBLIC_KEY)) ?? 0n;
-  await cli(
-    "account",
-    "fund",
-    "--key",
-    join(dir, "admin.key"),
-    "--nonce",
-    String(adminNonce + 1n),
-    ADMIN_PUBLIC_KEY.toString("hex"),
-    "1000000000",
+  let disposeOnFetch = false;
+  const client = await starstream.WasmClient.instantiate(
+    module,
+    "http://ledger",
+    {
+      fetch: (input, init) => {
+        if (disposeOnFetch) {
+          client.dispose();
+        }
+        return node.fetch(input, init);
+      },
+      fuel: 10_000_000n,
+    },
   );
+  await client.fund(ADMIN_SEED, ADMIN_PUBLIC_KEY, 1000000000n);
   expect(await ledger.getAdminNonce()).toBe(adminNonce + 1n);
   expect(await ledger.getAccountBalance(ADMIN_PUBLIC_KEY)).toBe(
     balance + 1000000000n,
   );
   expect(await ledger.getAccountNonce(ADMIN_PUBLIC_KEY)).toBe(nonce);
-  expect(
-    await cli(
-      "contract",
-      "publish",
-      "--key",
-      join(dir, "admin.key"),
-      "--nonce",
-      String(nonce + 1n),
-      join(dir, "score.wasm"),
-    ),
-  ).toBe(starstream.encodeDigest(contract));
+  expect(await client.publishContract(ADMIN_SEED, wasm)).toEqual(contract);
+  await expect(client.publishContract(ADMIN_SEED, wasm)).rejects.toThrow(
+    "failed to publish contract",
+  );
   expect(await ledger.getAccountNonce(ADMIN_PUBLIC_KEY)).toBe(nonce + 1n);
   expect(await ledger.getBlockHeight()).toBe(height + 2n);
   expect(await ledger.getBlock(height + 1n)).toHaveLength(1);
@@ -431,24 +382,84 @@ test("contract and UTXO method calls", async () => {
     ledger.callUtxoMethod(genesis, "missing", {}, []),
   ).rejects.toThrow("status 404");
 
-  const txPath = join(dir, "update.tx");
+  expect(await client.getCoordinationScriptType(contract, "update")).toEqual({
+    params: [starstream.TransactionInput],
+    result: undefined,
+  });
   expect(
-    await cli(
-      "contract",
-      "script",
-      "call",
-      "--key",
-      join(dir, "admin.key"),
-      "--output-transaction",
-      txPath,
-      starstream.encodeDigest(contract),
-      "update",
-      ":0",
-    ),
-  ).toBe("()");
-  const transaction = await starstream.digest(await readFile(txPath));
+    await client.getCoordinationScriptType(contract, "total-value"),
+  ).toEqual({
+    params: [
+      starstream.t.record([
+        { name: "amount", ty: starstream.t.s64 },
+        { name: "price", ty: starstream.t.s64 },
+      ]),
+    ],
+    result: starstream.t.s64,
+  });
+  expect(await client.getCoordinationScripts(contract)).toContainEqual({
+    name: "update",
+    params: [{ name: expect.any(String), ty: starstream.TransactionInput }],
+    result: undefined,
+  });
+  expect(await client.getCoordinationScripts(contract)).toContainEqual({
+    name: "attach",
+    params: [],
+    unsupported: "parameter `t`: tokens are not supported",
+  });
+  expect(await client.getCoordinationScripts(contract)).toContainEqual({
+    name: "attach-chip",
+    params: [],
+    unsupported: "parameter `c`: tokens are not supported",
+  });
+  expect(
+    (await client.getCoordinationScripts(contract)).map(({ name }) => name),
+  ).not.toContainEqual(expect.stringMatching(/^test/));
+  expect(await client.getContractCoordinationScripts(wasm)).toEqual(
+    await client.getCoordinationScripts(contract),
+  );
+  expect(await client.getContractCoordinationScripts(wasm, [wasm])).toEqual(
+    await client.getCoordinationScripts(contract),
+  );
+  const utxoMethods = await client.getUtxoMethods(contract, "score-progress");
+  expect(utxoMethods).toContainEqual({
+    name: "get-chips",
+    params: [],
+    result: starstream.t.u64,
+  });
+  expect(utxoMethods).toContainEqual({
+    name: "plus-chips",
+    params: [{ name: expect.any(String), ty: starstream.t.u64 }],
+    result: undefined,
+  });
+  expect(
+    await client.callCoordinationScript(contract, "total-value", [
+      { amount: 2n, price: 3n },
+    ]),
+  ).toMatchObject({ result: 6n });
+  expect(
+    (await client.getCoordinationScriptType(contract, "new-progress")).result,
+  ).toBe(starstream.UtxoOutput);
+  expect(
+    await client.callCoordinationScript(contract, "new-progress", []),
+  ).toMatchObject({ result: 0 });
+  await expect(
+    client.callCoordinationScript(contract, "spin", []),
+  ).rejects.toThrow("all fuel consumed");
+  const call = await client.callCoordinationScript(contract, "update", [
+    genesis,
+  ]);
+  expect(call.result).toBeUndefined();
+  const transaction = await client.submitTransaction(
+    ADMIN_SEED,
+    call.transaction,
+  );
+  await expect(
+    client.submitTransaction(ADMIN_SEED, call.transaction),
+  ).rejects.toThrow("failed to submit transaction");
   const tx = await ledger.getTransaction(transaction);
   expect(tx?.inputs).toEqual([genesis]);
+  expect(tx?.nonces).toEqual([[new Uint8Array(ADMIN_PUBLIC_KEY), nonce + 2n]]);
   expect(tx?.outputs).toHaveLength(1);
   expect(tx?.outputs[0].contract).toEqual(contract);
   expect(tx?.outputs[0].instance).toBe("score-progress");
@@ -474,4 +485,21 @@ test("contract and UTXO method calls", async () => {
       [],
     ),
   ).toBe(47n);
+  const spend = await client.callCoordinationScript(contract, "update", [
+    { transaction, index: 0 },
+  ]);
+  const spent = await client.submitTransaction(ADMIN_SEED, spend.transaction);
+  expect(
+    await ledger.callUtxoMethod(
+      { transaction: spent, index: 0 },
+      "get-chips",
+      { result: starstream.t.u64 },
+      [],
+    ),
+  ).toBe(52n);
+  disposeOnFetch = true;
+  await client.fund(ADMIN_SEED, ADMIN_PUBLIC_KEY, 1n);
+  await expect(client.publishContract(ADMIN_SEED, wasm)).rejects.toThrow(
+    "client disposed",
+  );
 }, 600_000);
