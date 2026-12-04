@@ -577,7 +577,16 @@ k::equations! {
     excluded_enum: (AggregateType::Enum(_, _), CompoundValue::Exclude()) => false;
     open_enum: (AggregateType::Enum(_, _), CompoundValue::Open()) => true;
     immutable_local_enum: (AggregateType::Enum(_, _), CompoundValue::ImmutableLocal()) => true;
-    nominal_abi_in_local_aggregate: (AggregateType::Abi(_), CompoundValue::ImmutableLocal()) => true;
+    #[k::requires(!kequal::eq(mode, CompoundValue::Exclude()))]
+    nominal_abi_in_aggregate: (AggregateType::Abi(_), mode) => true;
+    #[k::requires(!kequal::eq(mode, CompoundValue::Exclude()))]
+    concrete_resource_in_aggregate: (AggregateType::Resource(_), mode) => true;
+    #[k::requires(!kequal::eq(mode, CompoundValue::Exclude()))]
+    erased_utxo_in_aggregate: (AggregateType::AnyUtxo(), mode) => true;
+    #[k::requires(!kequal::eq(mode, CompoundValue::Exclude()))]
+    token_abi_in_aggregate: (AggregateType::AnyToken(), mode) => true;
+    #[k::requires(!kequal::eq(mode, CompoundValue::Exclude()))]
+    concrete_token_in_aggregate: (AggregateType::ConcreteToken(_), mode) => true;
     closed_enum: (AggregateType::Enum(_, variants), CompoundValue::Closed()) => ClosedEnumVariants(variants);
     #[k::equation(owise)]
     component_scalar: (ty, _) => SupportsScalar(ty);

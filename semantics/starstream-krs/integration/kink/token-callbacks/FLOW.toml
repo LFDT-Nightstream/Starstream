@@ -13,6 +13,11 @@ text = "run-test"
 inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "token_attach.star", test_name = "Attach a token to concrete utxos" }
 
 [[program]]
+id = "inputs/token_attach_holder.star/test-1"
+text = "run-test"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach_holder.star" }, entry_path = "token_attach_holder.star", test_name = "Reuse a holder across attach and detach" }
+
+[[program]]
 id = "starstream-runtime/token_mint_burn/call_token_mint"
 text = "call-script"
 inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "token_mint_burn.star", script_name = "call_token_mint" }

@@ -61,14 +61,7 @@ pub(super) async fn evaluate(inputs: &Value) -> Result<Value, Box<dyn Error>> {
             let result = instance.call_coordination_script(&mut store, &script, &[], &mut []).await;
             let cells = match result {
                 Ok(_) if inputs["scalar_events"] == true => {
-                    let events = store.data().events.iter().map(|event| {
-                        let values = event.params.iter().map(scalar_event_value).collect::<Result<Vec<_>, _>>()?;
-                        Ok::<_, Box<dyn Error>>(json!({
-                            "abi": event.abi_name.as_ref(),
-                            "name": event.name.as_ref(),
-                            "values": values,
-                        }))
-                    }).collect::<Result<Vec<_>, _>>()?;
+                    let events = scalar_events(&store)?;
                     let mut observed = json!({"outcome": "returned", "scalar_events": events});
                     if inputs["utxo_outputs"] == true {
                         let outputs = store.data().outputs.iter().map(|utxo| {
@@ -100,7 +93,12 @@ pub(super) async fn evaluate(inputs: &Value) -> Result<Value, Box<dyn Error>> {
                     } else {
                         "other-runtime-error"
                     };
-                    json!({ "outcome": outcome, "error": reason.trim_start_matches("wasm trap: ") })
+                    let mut observed = json!({ "outcome": outcome, "error": reason.trim_start_matches("wasm trap: ") });
+                    if inputs["scalar_events"] == true {
+                        let events = scalar_events(&store)?;
+                        observed["scalar_events"] = json!(events);
+                    }
+                    observed
                 }
             };
             return Ok(json!({"end": "final", "cells": cells, "readings": []}));
@@ -108,6 +106,17 @@ pub(super) async fn evaluate(inputs: &Value) -> Result<Value, Box<dyn Error>> {
         imports.0.insert(external_id, contract);
     }
     Err(format!("the selected entry {description:?} was not exported").into())
+}
+
+fn scalar_events(store: &Store<Ctx>) -> Result<Vec<Value>, Box<dyn Error>> {
+    store.data().events.iter().map(|event| {
+        let values = event.params.iter().map(scalar_event_value).collect::<Result<Vec<_>, _>>()?;
+        Ok(json!({
+            "abi": event.abi_name.as_ref(),
+            "name": event.name.as_ref(),
+            "values": values,
+        }))
+    }).collect()
 }
 
 fn scalar_event_value(value: &Val) -> Result<Value, Box<dyn Error>> {

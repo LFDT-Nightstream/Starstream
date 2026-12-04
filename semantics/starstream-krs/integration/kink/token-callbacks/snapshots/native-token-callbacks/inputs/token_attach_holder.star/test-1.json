@@ -1,0 +1,48 @@
+{
+  "cells": {
+    "events": [
+      {
+        "Event": {
+          "name": "attached",
+          "values": [
+            1
+          ]
+        }
+      },
+      {
+        "Event": {
+          "name": "detached",
+          "values": [
+            0
+          ]
+        }
+      },
+      {
+        "Event": {
+          "name": "attached",
+          "values": [
+            1
+          ]
+        }
+      },
+      {
+        "Event": {
+          "name": "attached",
+          "values": [
+            1
+          ]
+        }
+      },
+      {
+        "Event": {
+          "name": "attached",
+          "values": [
+            1
+          ]
+        }
+      }
+    ],
+    "outcome": "returned"
+  },
+  "end": "final"
+}

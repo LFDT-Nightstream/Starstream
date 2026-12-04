@@ -229,6 +229,12 @@ pub enum ValueData {
     Handle { id: Int, resource: DeclarationId },
     #[k::syntax("tokenHandle({id})")]
     TokenHandle { id: Int },
+    /// Left in a local or argument whose handle was moved out.
+    #[k::syntax("#movedHandle")]
+    Moved(),
+    /// The holder argument of a token hook, which may only be borrowed.
+    #[k::syntax("#borrowedHandle({value})")]
+    Borrowed { value: RuntimeValue },
     // Internal indirection used only in activation locals and hidden handler arguments.
     #[k::syntax("#livePlaceReference({id})")]
     PlaceReference { id: Int },
@@ -244,6 +250,14 @@ pub enum Expression {
     Argument { index: Int },
     #[k::syntax("local({slot})")]
     Local { slot: Int },
+    #[k::syntax("#moveArgument({index})")]
+    MoveArgument { index: Int },
+    #[k::syntax("#moveLocal({slot})")]
+    MoveLocal { slot: Int },
+    #[k::syntax("#moveArgumentPath({index}, {path})")]
+    MoveArgumentPath { index: Int, path: List<Int> },
+    #[k::syntax("#moveLocalPath({slot}, {path})")]
+    MoveLocalPath { slot: Int, path: List<Int> },
     #[k::syntax("tupleOperand({members})")]
     Tuple { members: Operands },
     #[k::syntax("tupleElement({tuple}, {index})")]
