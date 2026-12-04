@@ -693,10 +693,7 @@ async fn effect_handler_reentry_satisfies_the_circuit() -> wasmtime::Result<()> 
             effect,
             arguments: UNIT,
         },
-        Step::ExitEffectHandler {
-            handled: true,
-            result: Out(UNIT),
-        },
+        Step::ExitEffectHandler { result: Out(UNIT) },
         Step::ResumeEffect { result: Out(UNIT) },
         Step::PopEffectHandlerFrame,
         ret(),

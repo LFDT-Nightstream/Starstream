@@ -174,7 +174,6 @@ pub(crate) fn normalize_with_inputs(
         let mut call_frame_saved_phase = CurrPhase::Executing;
         let mut membership_version = 0;
         let mut method_present = false;
-        let mut effect_handled = false;
         let mut effect_frame_id = 0;
         let mut effect_registered = false;
         let mut saved_effect_head = 0;
@@ -673,7 +672,7 @@ pub(crate) fn normalize_with_inputs(
                 call_target = selected.map_or(CoroutineId::Coord(0), |scope| scope.owner);
                 curr_after = call_target;
             }
-            Step::ExitEffectHandler { handled, result } => {
+            Step::ExitEffectHandler { result } => {
                 if let Some(frame) = callers.last_mut() {
                     expected_arguments = Some(
                         frame
@@ -685,18 +684,10 @@ pub(crate) fn normalize_with_inputs(
                     saved_effect_head = frame.saved_effect_head;
                     saved_effect_depth = frame.saved_effect_depth;
                 }
-                if *handled {
-                    effect_head = saved_effect_head;
-                }
+                effect_head = saved_effect_head;
                 effect_depth = saved_effect_depth;
                 expected_result = Some(result.0.words32().map(|x| F::new(u64::from(x))).to_vec());
                 call_frame_is_effect = true;
-                effect_handled = *handled;
-                dynamic_phase_after = Some(if *handled {
-                    CurrPhase::EffectResumePending
-                } else {
-                    CurrPhase::EffectHandlerPending
-                });
             }
             Step::ResumeEffect { result } => {
                 expected_result = Some(result.0.words32().map(|x| F::new(u64::from(x))).to_vec());
@@ -819,7 +810,6 @@ pub(crate) fn normalize_with_inputs(
             call_frame_saved_phase,
             membership_version,
             method_present,
-            effect_handled,
             effect_frame_id,
             effect_registered,
             saved_effect_head: if opcode.pushes_to_call_stack() {
@@ -960,7 +950,6 @@ pub(crate) struct Wit {
     pub(crate) call_frame_saved_phase: CurrPhase,
     pub(crate) membership_version: u64,
     pub(crate) method_present: bool,
-    pub(crate) effect_handled: bool,
     pub(crate) effect_frame_id: u32,
     pub(crate) effect_registered: bool,
     pub(crate) saved_effect_head: u32,
@@ -1044,7 +1033,6 @@ impl Wit {
             call_frame_saved_phase: CurrPhase::Executing,
             membership_version: 0,
             method_present: false,
-            effect_handled: false,
             effect_frame_id: 0,
             effect_registered: false,
             saved_effect_head: 0,

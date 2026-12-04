@@ -33,7 +33,7 @@ module effect_scopes_test {
     .then(raise_effect("E", List(1, 2, 3, 4)))
     .then(enter_effect_handler(1, "E", List(1, 2, 3, 4)))
     .then(check(effect_stack == List()))
-    .then(exit_effect_handler(true, { value: List(5, 6, 7, 8) }))
+    .then(exit_effect_handler({ value: List(5, 6, 7, 8) }))
     .then(resume_effect({ value: List(5, 6, 7, 8) }))
     .then(check(effect_stack.length() == 1))
     .then(pop_effect_handler_frame)
@@ -51,7 +51,7 @@ module effect_scopes_test {
   run test_wrong_result_rejected = root_e
     .then(raise_effect("E", UNIT_VALUE))
     .then(enter_effect_handler(1, "E", UNIT_VALUE))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: List(1, 0, 0, 0) }).fail())
 
   run test_matching_scope_cannot_be_skipped = root_e
@@ -74,21 +74,12 @@ module effect_scopes_test {
     .then(skip_effect_handler)
     .then(skip_effect_handler.fail())
 
-  run test_declined_handler_falls_back_to_outer_scope = two_e
+  run test_handler_exit_never_reaches_outer_scope = two_e
     .then(raise_effect("E", UNIT_VALUE))
     .then(enter_effect_handler(2, "E", UNIT_VALUE))
-    .then(exit_effect_handler(false, { value: UNIT_VALUE }))
-    .then(check(effect_stack.length() == 1 and state.effect_head == Some(0)))
-    .then(enter_effect_handler(1, "E", UNIT_VALUE))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
-    .then(resume_effect({ value: UNIT_VALUE }))
-    .then(check(effect_stack.length() == 2))
-
-  run test_last_handler_declining_does_not_allow_resume = root_e
-    .then(raise_effect("E", UNIT_VALUE))
-    .then(enter_effect_handler(1, "E", UNIT_VALUE))
-    .then(exit_effect_handler(false, { value: UNIT_VALUE }))
-    .then(resume_effect({ value: UNIT_VALUE }).fail())
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
+    .then(check(state.curr_cid_phase == EffectResumePending and state.effect_head == Some(1)))
+    .then(enter_effect_handler(1, "E", UNIT_VALUE).fail())
 
   // Recursive Hello example: the handler can re-raise the same effect, which
   // reaches the outer try in the same instance, not itself. Frame ids name
@@ -103,11 +94,11 @@ module effect_scopes_test {
     .then(raise_effect("E", UNIT_VALUE))
     .then(enter_effect_handler(1, "E", UNIT_VALUE))
     .then(check(effect_stack.length() == 0))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr_cid_phase == EffectHandlerExecuting))
     .then(check(effect_stack.length() == 1))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr_cid_phase == Executing and effect_stack.length() == 2))
 
@@ -134,10 +125,10 @@ module effect_scopes_test {
     .then(raise_effect("F", UNIT_VALUE))
     .then(enter_effect_handler(3, "F", UNIT_VALUE))
     .then(check(state.curr == Coord(1)))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(pop_effect_handler_frame)
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr == Utxo(0) and effect_stack.length() == 2))
     .then(raise_effect("F", UNIT_VALUE))
@@ -152,14 +143,14 @@ module effect_scopes_test {
     .then(raise_effect("F", UNIT_VALUE))
     .then(enter_effect_handler(3, "F", UNIT_VALUE))
     .then(check(state.curr == Coord(1)))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr == Utxo(1)))
     .then(return({ value: UNIT_VALUE }))
     .then(receive_new_resource_handle({ value: 1 }))
     .then(check(state.curr == Coord(1) and state.curr_cid_phase == EffectHandlerExecuting))
     .then(pop_effect_handler_frame)
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr == Utxo(0)))
 
@@ -182,7 +173,7 @@ module effect_scopes_test {
     .then(enter_effect_handler(1, "E", UNIT_VALUE))
     .then(push_effect_handler_frame(2))
     .then(add_effect_handler("F"))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }).fail())
+    .then(exit_effect_handler({ value: UNIT_VALUE }).fail())
 
   run test_nested_tries_count_toward_invocation_depth = root_e
     .then(add_effect_handler("E"))
@@ -217,21 +208,11 @@ module effect_scopes_test {
     .then(check(state.effect_head == Some(2) and state.effect_arena[2].parent == Some(0)))
     .then(check(state.effect_arena[1].effects == Set("E")))
     .then(pop_effect_handler_frame)
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.effect_head == Some(1) and state.effect_local_depth == 2))
     .then(add_effect_handler("G"))
     .then(check(state.effect_arena[1].effects == Set("E", "G")))
-
-  run test_declined_handler_next_invocation_gets_fresh_depth = same_owner_handler
-    .then(push_effect_handler_frame(3))
-    .then(pop_effect_handler_frame)
-    .then(exit_effect_handler(false, { value: UNIT_VALUE }))
-    .then(enter_effect_handler(1, "E", UNIT_VALUE))
-    .then(check(state.effect_local_depth == 0 and state.effect_head == None))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
-    .then(resume_effect({ value: UNIT_VALUE }))
-    .then(check(state.effect_local_depth == 2 and state.effect_head == Some(1)))
 
   run test_constructor_restores_callers_depth = root_e
     .then(new_utxo(CTOR, UNIT_VALUE))
@@ -284,30 +265,26 @@ module effect_scopes_test {
     .then(enter_effect_handler(1, "E", UNIT_VALUE))
     .then(check(state.curr == Coord(1)))
     .then(check(state.effect_head == None and state.effect_local_depth == 0))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(check(state.effect_head == Some(1) and state.effect_local_depth == 1))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr == Utxo(0) and state.curr_cid_phase == ConstructorExecuting))
     .then(pop_effect_handler_frame)
     .then(check(state.effect_head == Some(0)))
 
-  run test_nested_handler_then_decline_continues_from_parent = two_e
+  run test_nested_handler_then_exit_restores_raiser_scopes = two_e
     .then(raise_effect("E", UNIT_VALUE))
     .then(enter_effect_handler(2, "E", UNIT_VALUE))
     .then(push_effect_handler_frame(3))
     .then(add_effect_handler("F"))
     .then(raise_effect("F", UNIT_VALUE))
     .then(enter_effect_handler(3, "F", UNIT_VALUE))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.effect_head == Some(2) and state.effect_local_depth == 1))
     .then(pop_effect_handler_frame)
-    .then(exit_effect_handler(false, { value: UNIT_VALUE }))
-    .then(check(state.effect_head == Some(0) and state.effect_local_depth == 2))
-    .then(check(state.call_stack.last().saved_effect_head == Some(1)))
-    .then(enter_effect_handler(1, "E", UNIT_VALUE))
-    .then(check(state.effect_head == None and state.effect_local_depth == 0))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
+    .then(check(state.effect_head == Some(1) and state.effect_local_depth == 2))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.effect_head == Some(1) and state.effect_local_depth == 2))
 

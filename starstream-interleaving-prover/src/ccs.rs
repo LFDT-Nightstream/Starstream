@@ -13,13 +13,13 @@ use crate::{
             COL_CALL_SP_AFTER, COL_CALL_SP_BEFORE, COL_CALL_SP_BEFORE_INVERSE,
             COL_CALL_STACK_MUL_STRIDE_8, COL_CALL_STACK_POP, COL_CALL_STACK_PUSH,
             COL_CALL_STACK_TOP, COL_CALL_TARGET, COL_CURR_AFTER, COL_CURR_BEFORE,
-            COL_CURR_PHASE_AFTER, COL_CURR_PHASE_BEFORE, COL_EFFECT_HANDLED,
-            COL_EVENT_OWNER_STRIDE_8, COL_METHOD_INDEX, COL_METHOD_LOOKUP, COL_METHOD_TABLE_ADDR,
-            COL_NEXT_TOKEN_ID_BEFORE, COL_NEXT_UTXO_ID_AFTER, COL_NEXT_UTXO_ID_BEFORE,
-            COL_RESOURCE_RESOLVER_ADDR_CID, COL_RESOURCE_RESOLVER_READ,
-            COL_RESOURCE_RESOLVER_VALUE, COL_RESOURCE_RESOLVER_WRITE, COL_RESULT_ROOT,
-            COL_SEL_CALL_METHOD, COL_SEL_NEW_UTXO, COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE,
-            COL_UNIT_RETURN_WEIGHT, SELECTORS, range_check_layout,
+            COL_CURR_PHASE_AFTER, COL_CURR_PHASE_BEFORE, COL_EVENT_OWNER_STRIDE_8,
+            COL_METHOD_INDEX, COL_METHOD_LOOKUP, COL_METHOD_TABLE_ADDR, COL_NEXT_TOKEN_ID_BEFORE,
+            COL_NEXT_UTXO_ID_AFTER, COL_NEXT_UTXO_ID_BEFORE, COL_RESOURCE_RESOLVER_ADDR_CID,
+            COL_RESOURCE_RESOLVER_READ, COL_RESOURCE_RESOLVER_VALUE, COL_RESOURCE_RESOLVER_WRITE,
+            COL_RESULT_ROOT, COL_SEL_CALL_METHOD, COL_SEL_NEW_UTXO,
+            COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE, COL_UNIT_RETURN_WEIGHT, SELECTORS,
+            range_check_layout,
         },
         tags::{ConstraintScope, always, opcode_tag, opcode_tags},
     },
@@ -1101,16 +1101,10 @@ fn visit_exit_effect_handler(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         Opcode::ExitEffectHandler,
         crate::ivc_state::CurrPhase::EffectHandlerExecuting,
     );
-    b.push_gated_linear_zero(
-        Opcode::ExitEffectHandler.selector(),
-        [
-            (COL_CURR_PHASE_AFTER, F::ONE),
-            (
-                COL_ONE,
-                -F::new(crate::ivc_state::CurrPhase::EffectHandlerPending.value() as u64),
-            ),
-            (COL_EFFECT_HANDLED, -F::ONE),
-        ],
+    require_phase_after(
+        b,
+        Opcode::ExitEffectHandler,
+        crate::ivc_state::CurrPhase::EffectResumePending,
     );
 }
 
@@ -1451,23 +1445,12 @@ fn effect_scope_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
             ],
             [],
         );
-        // A decline keeps the head as the next search candidate; acceptance
-        // restores the raiser's head.
-        b.push_row(
-            [(COL_EFFECT_HANDLED, F::ONE)],
-            [
-                (COL_CALL_FRAME_SAVED_EFFECT_HEAD, F::ONE),
-                (COL_EFFECT_HEAD_BEFORE, -F::ONE),
-            ],
-            [(COL_EFFECT_RESTORE_DELTA, F::ONE)],
-        );
-        b.push_gated_linear_zero(
-            exit.selector(),
-            [
-                (COL_EFFECT_HEAD_AFTER, F::ONE),
-                (COL_EFFECT_HEAD_BEFORE, -F::ONE),
-                (COL_EFFECT_RESTORE_DELTA, -F::ONE),
-            ],
+        // Handler exit restores the raiser's head.
+        require_equal(
+            b,
+            exit,
+            COL_EFFECT_HEAD_AFTER,
+            COL_CALL_FRAME_SAVED_EFFECT_HEAD,
         );
     });
 

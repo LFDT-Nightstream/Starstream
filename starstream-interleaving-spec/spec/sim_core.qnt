@@ -200,9 +200,8 @@ module starstream_sim_core {
   }
 
   action simulate_exit_effect_handler: bool = {
-    nondet handled = Set(false, true).oneOf()
     nondet result = SIM_VALUES.oneOf()
-    exit_effect_handler(handled, { value: result })
+    exit_effect_handler({ value: result })
   }
 
   action simulate_resume_effect: bool = all {

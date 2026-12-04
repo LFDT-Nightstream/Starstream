@@ -53,7 +53,6 @@ pub enum Word {
     Method(usize),
     Argument(usize),
     Result(usize),
-    Handled,
     FrameId,
     IsToken,
     TokenInterface,
@@ -191,9 +190,11 @@ impl EventKind {
                 root(&mut words, &mut last_root_block, false);
                 words.push(TokenInterface);
             }
-            Self::GetStorage | Self::Return | Self::ResumeEffect | Self::ReceiveCallResult => {
-                root(&mut words, &mut last_root_block, false)
-            }
+            Self::GetStorage
+            | Self::Return
+            | Self::ExitEffectHandler
+            | Self::ResumeEffect
+            | Self::ReceiveCallResult => root(&mut words, &mut last_root_block, false),
             Self::AssertSignedBy => words.extend([Method(0), Method(1)]),
             Self::ReceiveNewResourceHandle => words.push(Resource),
             Self::YieldBegin | Self::PopEffectHandlerFrame => {}
@@ -228,10 +229,6 @@ impl EventKind {
                 words.push(FrameId);
                 words.extend((0..METHOD_WORDS).map(Method));
                 root(&mut words, &mut last_root_block, true);
-            }
-            Self::ExitEffectHandler => {
-                words.push(Handled);
-                root(&mut words, &mut last_root_block, false);
             }
         }
         if matches!(self, Self::EnterCall | Self::CallCoordinator) {
@@ -273,7 +270,6 @@ impl EventKind {
         let mut argument = [0_u64; 4];
         let mut result = [0_u64; 4];
         let mut present = false;
-        let mut handled = false;
         for (block_index, (layout_block, block)) in layout.iter().zip(blocks).enumerate() {
             for (word_index, (word, &value)) in layout_block.iter().zip(block).enumerate() {
                 if value >= FIELD_MODULUS {
@@ -366,20 +362,6 @@ impl EventKind {
                     Word::Method(index) => method[index] = named("method")?,
                     Word::Argument(index) => argument[index] = value,
                     Word::Result(index) => result[index] = value,
-                    Word::Handled => {
-                        handled = match value {
-                            0 => false,
-                            1 => true,
-                            _ => {
-                                return Err(EventCodecError::NamedArgumentOutOfRange {
-                                    block: block_index,
-                                    word: word_index,
-                                    name: "handled",
-                                    value,
-                                });
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -504,7 +486,6 @@ impl EventKind {
                 arguments: argument,
             },
             EventKind::ExitEffectHandler => Step::ExitEffectHandler {
-                handled,
                 result: Out(result),
             },
             EventKind::ResumeEffect => Step::ResumeEffect {
@@ -638,10 +619,6 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
                 Word::Method(i) => u64::from(method.unwrap().0[i]),
                 Word::Argument(i) => argument.unwrap().0[i],
                 Word::Result(i) => result.unwrap().0[i],
-                Word::Handled => match step {
-                    Step::ExitEffectHandler { handled, .. } => u64::from(*handled),
-                    _ => unreachable!(),
-                },
             })
         })
         .collect()
@@ -773,10 +750,7 @@ mod test {
                 effect: METHOD,
                 arguments: ROOT,
             },
-            Step::ExitEffectHandler {
-                handled: true,
-                result: Out(OTHER),
-            },
+            Step::ExitEffectHandler { result: Out(OTHER) },
             Step::ResumeEffect { result: Out(OTHER) },
             Step::PushEffectHandlerFrame { frame_id: 3 },
             Step::AddEffectHandler { effect: METHOD },

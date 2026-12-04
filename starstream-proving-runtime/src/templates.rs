@@ -971,8 +971,7 @@ fn build_export_events(
             entry = entry.root(entry_arguments_root(export, &mut inputs, 1)?)?;
             let entry = entry.finish()?;
             let result = export_result_root(export)?;
-            let exit = Sequence::op(EventKind::ExitEffectHandler).constant_i32(1)?;
-            let exit = exit.root(result)?;
+            let exit = Sequence::op(EventKind::ExitEffectHandler).root(result)?;
             let exit = exit.finish()?;
             Ok(ExportEvents { entry, exit })
         }
@@ -2013,7 +2012,6 @@ mod tests {
         assert_eq!(
             exit(&templates, "starstream:effect-handler/foo#hello", None, &[]),
             Trace::new([Step::ExitEffectHandler {
-                handled: true,
                 result: StarstreamValue::UNIT_VALUE.into(),
             }])
         );

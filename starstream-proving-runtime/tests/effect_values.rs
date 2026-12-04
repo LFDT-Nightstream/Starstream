@@ -109,6 +109,8 @@ async fn handler_results_preserve_scalar_widths_and_signed_bits() -> wasmtime::R
         ("bool", "true", ValType::I32, 1),
         ("u8", "255", ValType::I32, 255),
         ("u16", "65535", ValType::I32, 65535),
+        ("i8", "-7", ValType::I32, u32::MAX as u64 - 6),
+        ("i16", "-7", ValType::I32, u32::MAX as u64 - 6),
         ("i32", "-7", ValType::I32, u32::MAX as u64 - 6),
         ("i64", "-7", ValType::I64, u64::MAX - 6),
     ] {

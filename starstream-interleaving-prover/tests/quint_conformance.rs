@@ -95,7 +95,6 @@ fn effect_handler_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::ExitEffectHandler {
-            handled: true,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ResumeEffect {
@@ -868,8 +867,7 @@ fn effect_scope_cases() -> Vec<Case> {
         effect,
         arguments: args.clone(),
     };
-    let exit = |handled| Step::ExitEffectHandler {
-        handled,
+    let exit = || Step::ExitEffectHandler {
         result: unit().into(),
     };
     let resume = || Step::ResumeEffect {
@@ -901,7 +899,7 @@ fn effect_scope_cases() -> Vec<Case> {
     };
     vec![
         accept(
-            "skip, decline, then accept an outer scope",
+            "skip, then the innermost registering scope handles",
             vec![
                 push(1),
                 add(effect),
@@ -912,15 +910,27 @@ fn effect_scope_cases() -> Vec<Case> {
                 raise(effect),
                 Step::SkipEffectHandler,
                 enter(2, effect),
-                exit(false),
-                enter(1, effect),
-                exit(true),
+                exit(),
                 resume(),
                 Step::PopEffectHandlerFrame,
                 Step::PopEffectHandlerFrame,
                 Step::PopEffectHandlerFrame,
                 ret(),
             ],
+        ),
+        reject(
+            "outer scope cannot be entered after the handler exits",
+            vec![
+                push(1),
+                add(effect),
+                push(2),
+                add(effect),
+                raise(effect),
+                enter(2, effect),
+                exit(),
+                enter(1, effect),
+            ],
+            Some(9),
         ),
         reject(
             "matching scope cannot be skipped",
@@ -983,7 +993,7 @@ fn effect_scope_cases() -> Vec<Case> {
                 raise(effect),
                 enter(1, effect),
                 push(2),
-                exit(false),
+                exit(),
             ],
             Some(7),
         ),
@@ -1106,7 +1116,6 @@ fn script_call_cases() -> Vec<Case> {
                 ret(result()),
                 receive(result()),
                 Step::ExitEffectHandler {
-                    handled: true,
                     result: result().into(),
                 },
                 Step::ResumeEffect {

@@ -81,7 +81,6 @@ define_column_region! {
         COL_EFFECT_REGISTERED: Boolean => "head scope registers the method-index effect: add writes 1, entry reads 1, skip reads 0",
         COL_EFFECT_HEAD_INVERSE: Field => "inverse proving a nonempty head on skip and handler entry",
         COL_EFFECT_DEPTH_INVERSE: Field => "inverse proving a local scope exists on add and pop",
-        COL_EFFECT_RESTORE_DELTA: Field => "handled flag times (saved head - head) on handler exit",
         COL_PHASE_BEFORE_BITS_1_AND_2: Boolean => "product of phase-before bits 1 and 2: set only for entry-pending and effect-pending phases",
         COL_CALL_STACK_PUSH: Boolean => "true when a call (including the transaction's entry call) happens and we need to keep track of the caller's context",
         COL_CALL_STACK_POP: Boolean => "true when consuming a completed call or resuming an effect",
@@ -90,9 +89,8 @@ define_column_region! {
         COL_CALL_FRAME_CONSTRUCTOR: Boolean => "program call is a constructor call",
         COL_CALL_FRAME_SAVED_PHASE: (Bits(4)) => "phase saved in an effect frame and restored on resume",
         COL_UNIT_RETURN_WEIGHT: Field => "sum of token, constructor and root indicators on Return",
-        COL_CALL_FRAME_SAVED_EFFECT_HEAD: U32 => "caller's effect head saved on push, restored by an accepted handler exit",
+        COL_CALL_FRAME_SAVED_EFFECT_HEAD: U32 => "caller's effect head saved on push, restored by handler exit",
         COL_CALL_FRAME_SAVED_EFFECT_DEPTH: U32 => "caller's local scope depth saved on push, restored on return and handler exit",
-        COL_EFFECT_HANDLED: Boolean => "handler exit status: continue search = 0, resume = 1",
         COL_CALL_SP_BEFORE_INVERSE: Field => "inverse proving that an execution row starts with a nonempty call stack",
         // TODO: limit sp so that this doesn't overflow
         COL_CALL_STACK_FRAME: U32 => "call-stack frame accessed: SP on a push, SP - 1 on a pop or peek",

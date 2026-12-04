@@ -87,7 +87,6 @@ fn source(word: Word) -> (usize, F) {
         Word::TokenInterface => (COL_TOKEN_INTERFACE, F::ONE),
         Word::IsToken => (COL_TOKEN_LOAD, F::ONE),
         Word::MethodPresent => (COL_METHOD_PRESENT, F::ONE),
-        Word::Handled => (COL_EFFECT_HANDLED, F::ONE),
         Word::FrameId => (COL_EFFECT_FRAME_ID, F::ONE),
     }
 }

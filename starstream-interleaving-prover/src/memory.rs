@@ -624,8 +624,8 @@ fn call_stack_layout() -> [MemorySpec<MemoryId>; 8] {
         },
         // Program calls hand their argument, method and result to the next
         // step through the carried hand-off registers. A raised effect is
-        // different: a handler that declines returns to the search, so its
-        // argument and identity must outlive the handler bodies in between.
+        // different: its argument and identity must outlive the search steps
+        // and the handler body in between.
         MemorySpec {
             id: MemoryId::CallStackEffectArgument,
             kind: MemoryKind::Ram,

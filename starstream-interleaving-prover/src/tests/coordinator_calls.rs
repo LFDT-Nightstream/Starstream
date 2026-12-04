@@ -108,7 +108,6 @@ fn effect_across_calls() -> Trace {
         ret(RESULT_B),
         receive(RESULT_B),
         Step::ExitEffectHandler {
-            handled: true,
             result: Out(RESULT_B),
         },
         Step::ResumeEffect {
