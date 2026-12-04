@@ -19,11 +19,10 @@ pub enum OutputView {
 #[k::function(partial, internal)]
 pub fn ResolveOutput(
     reference: k::Term<OutputRef>,
-    genesis: k::Term<List<OutputSnapshot>>,
     source: k::Term<OutputSource>,
 ) -> k::Term<ReadResult> {
     if string::eq(ReferenceError(reference), "") {
-        FindOutput(reference, genesis, source)
+        FindOutput(reference, source)
     } else {
         Result::Rejected(ReferenceError(reference))
     }
@@ -32,7 +31,6 @@ pub fn ResolveOutput(
 #[k::function(partial)]
 fn FindOutput(
     reference: k::Term<OutputRef>,
-    genesis: k::Term<List<OutputSnapshot>>,
     source: k::Term<OutputSource>,
 ) -> k::Term<ReadResult>;
 
@@ -49,18 +47,17 @@ fn OutputAt(outputs: k::Term<List<OutputSnapshot>>, index: k::Term<Int>) -> k::T
 
 k::equations! {
     for FindOutput;
-    genesis_output: (Reference::Genesis(index), genesis, _) => OutputAt(genesis, index);
     #[k::requires(map::in_keys(digest, transactions))]
-    projected_output: (Reference::Transaction(digest, index), _, OutputView::Snapshots(transactions)) =>
+    projected_output: (Reference::Transaction(digest, index), OutputView::Snapshots(transactions)) =>
         OutputAt(map::get(transactions, digest), index);
     #[k::requires(!map::in_keys(digest, transactions))]
-    missing_projection: (Reference::Transaction(digest, _), _, OutputView::Snapshots(transactions)) =>
+    missing_projection: (Reference::Transaction(digest, _), OutputView::Snapshots(transactions)) =>
         Result::Rejected("transaction-not-found");
     #[k::requires(map::in_keys(digest, transactions))]
-    published_output: (Reference::Transaction(digest, index), _, OutputView::Transactions(transactions)) =>
+    published_output: (Reference::Transaction(digest, index), OutputView::Transactions(transactions)) =>
         OutputAt(TransactionOutputs(map::get(transactions, digest)), index);
     #[k::requires(!map::in_keys(digest, transactions))]
-    missing_transaction: (Reference::Transaction(digest, _), _, OutputView::Transactions(transactions)) =>
+    missing_transaction: (Reference::Transaction(digest, _), OutputView::Transactions(transactions)) =>
         Result::Rejected("transaction-not-found");
 }
 

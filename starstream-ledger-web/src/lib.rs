@@ -8,19 +8,16 @@
 //! and the `ledger_wake` import asks the embedder to call `ledger_poll`, which
 //! makes progress on the queued requests, until they are answered or
 //! `ledger_abort` drops them.
-//! A call to `ledger_import`, `ledger_start` or `ledger_poll` made while
-//! another of them is in progress, or after one trapped, fails. Those that may
-//! run guest code, `ledger_start` and `ledger_poll`, must be entered through
+//! A call to `ledger_start` or `ledger_poll` made while the other is in
+//! progress, or after one trapped, fails. Both must be entered through
 //! `WebAssembly.promising`, see [`starstream_runtime_web`]. The other exports
 //! do not suspend, so the embedder may call them while those are suspended.
 
 #![cfg(target_family = "wasm")]
 
-use core::cell::RefCell;
 use core::ptr;
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use std::collections::HashMap;
 use std::panic;
 use std::sync::{Once, OnceLock};
 
@@ -31,10 +28,10 @@ use http::header::CONTENT_LENGTH;
 use http::{HeaderMap, StatusCode};
 use http_body_util::BodyExt as _;
 use serde::Deserialize;
-use sha2::{Digest as _, Sha256};
 use starstream_ledger::CardanoCtx;
-use starstream_ledger::genesis::Genesis;
-use starstream_ledger::server::{DEFAULT_FUEL, DEFAULT_MAX_REQUESTS, Ledger, build_text_response};
+use starstream_ledger::server::{
+    self, DEFAULT_FUEL, DEFAULT_MAX_REQUESTS, Ledger, build_text_response,
+};
 use starstream_runtime_web::{block_on, configure_wasmtime, disable_cranelift_profiler};
 
 mod body;
@@ -58,9 +55,6 @@ unsafe extern "C" {
     );
 }
 
-thread_local! {
-    static IMPORTS: RefCell<HashMap<[u8; 32], Bytes>> = RefCell::default();
-}
 static NODE: OnceLock<Ledger> = OnceLock::new();
 static ENTERED: AtomicBool = AtomicBool::new(false);
 
@@ -70,8 +64,7 @@ struct Config {
     network: Box<str>,
     #[serde(deserialize_with = "hex::serde::deserialize")]
     admin: [u8; 32],
-    #[serde(default)]
-    genesis: Genesis,
+    blocks: Vec<Vec<Envelope>>,
     max_requests: Option<u32>,
     fuel: Option<u64>,
     #[serde(default)]
@@ -79,6 +72,10 @@ struct Config {
     #[serde(default)]
     cardano_current_slot: i64,
 }
+
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Envelope(#[serde(deserialize_with = "hex::serde::deserialize")] Vec<u8>);
 
 fn report_error(err: &str) {
     unsafe { ledger_error(err.as_ptr(), err.len()) }
@@ -121,7 +118,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
     let Config {
         network,
         admin,
-        genesis,
+        blocks,
         max_requests,
         fuel,
         cardano_block_height,
@@ -134,22 +131,25 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
     };
     let mut engine_config = wasmtime::Config::default();
     configure_wasmtime(&mut engine_config)?;
-    let ledger = IMPORTS.with_borrow(|imports| {
-        block_on(Ledger::with_genesis(
-            engine_config,
-            max_requests.unwrap_or(u32::from(DEFAULT_MAX_REQUESTS)),
-            fuel.unwrap_or(DEFAULT_FUEL),
-            network,
-            admin,
-            genesis,
-            imports,
-            cardano,
-        ))
-    })?;
+    server::configure_wasmtime(&mut engine_config);
+    let engine = wasmtime::Engine::new(&engine_config)?;
+    let blocks = blocks.into_iter().map(|block| {
+        block
+            .into_iter()
+            .map(|Envelope(envelope)| Bytes::from(envelope))
+    });
+    let ledger = block_on(Ledger::new(
+        engine,
+        max_requests.unwrap_or(u32::from(DEFAULT_MAX_REQUESTS)),
+        fuel.unwrap_or(DEFAULT_FUEL),
+        network,
+        admin,
+        blocks,
+        cardano,
+    ))?;
     if NODE.set(ledger).is_err() {
         unreachable!("ledger started concurrently");
     }
-    IMPORTS.take();
     Ok(())
 }
 
@@ -238,28 +238,10 @@ pub extern "C" fn ledger_alloc(len: usize) -> *mut u8 {
     Box::into_raw(Box::<[u8]>::new_uninit_slice(len)).cast()
 }
 
-/// Make the contract `wasm` available to the genesis of the ledger, which
-/// must not be started yet.
-///
-/// # Safety
-///
-/// `wasm` must be the result of `ledger_alloc(len)`, written in full.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn ledger_import(wasm: *mut u8, len: usize) -> i32 {
-    let wasm = unsafe { take(wasm, len) };
-    report(|| {
-        if NODE.get().is_some() {
-            bail!("ledger already started");
-        }
-        let digest = Sha256::digest(&wasm).into();
-        IMPORTS.with_borrow_mut(|imports| imports.insert(digest, Bytes::from(wasm)));
-        Ok(())
-    })
-}
-
 /// Start the ledger with a JSON-encoded config: the `network`, the
-/// hex-encoded `admin` key and optionally the `genesis`, `max_requests`,
-/// `fuel`, `cardano_block_height` and `cardano_current_slot`, defaulting to
+/// hex-encoded `admin` key, the initial `blocks`, arrays of hex-encoded
+/// signed envelopes, and optionally the `max_requests`, `fuel`,
+/// `cardano_block_height` and `cardano_current_slot`, defaulting to
 /// those of `starstream-ledger-node`.
 ///
 /// # Safety

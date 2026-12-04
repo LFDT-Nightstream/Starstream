@@ -1,6 +1,6 @@
 [inputs]
-PGM = { GetInput = { reference = { Genesis = { index = 1 } } } }
-GENESIS = { "$data-file" = "outputs.json" }
+PGM = { GetInput = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 1 } } } }
+TRANSACTIONS = { "$data-file" = "transactions.json" }
 
 [expect]
 halt = "stuck"

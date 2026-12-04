@@ -4,8 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
 use mediatype::MediaType;
-use minicbor::bytes::ByteArray;
-use minicbor::data::Type;
+use minicbor::bytes::{ByteArray, ByteSlice};
 use minicbor::{Decode, Decoder, Encode, Encoder};
 use serde::Serialize;
 use sha2::{Digest as _, Sha256};
@@ -18,8 +17,6 @@ pub use starstream_types::{DigestParseError, encode_digest, parse_digest};
 
 #[cfg(feature = "client")]
 pub mod client;
-#[cfg(feature = "genesis")]
-pub mod genesis;
 #[cfg(feature = "server")]
 pub mod server;
 
@@ -80,28 +77,18 @@ pub struct TransactionEvent {
 pub struct TransactionInput {
     #[cbor(
         n(0),
-        encode_with = "encode_optional_cbor_digest",
-        decode_with = "decode_optional_cbor_digest"
+        encode_with = "encode_cbor_digest",
+        decode_with = "decode_cbor_digest"
     )]
-    #[serde(serialize_with = "serialize_optional_digest")]
-    pub transaction: Option<[u8; 32]>,
+    #[serde(serialize_with = "serialize_digest")]
+    pub transaction: [u8; 32],
     #[n(1)]
     pub index: u32,
 }
 
 impl TransactionInput {
-    pub fn genesis(index: u32) -> Self {
-        Self {
-            transaction: None,
-            index,
-        }
-    }
-
     pub fn new(transaction: [u8; 32], index: u32) -> Self {
-        Self {
-            transaction: Some(transaction),
-            index,
-        }
+        Self { transaction, index }
     }
 }
 
@@ -199,32 +186,6 @@ fn decode_cbor_digest<C>(
     parse_multihash(multihash).map_err(|err| minicbor::decode::Error::custom(err).at(pos))
 }
 
-fn encode_optional_cbor_digest<C, W: minicbor::encode::Write>(
-    digest: &Option<[u8; 32]>,
-    e: &mut Encoder<W>,
-    ctx: &mut C,
-) -> Result<(), minicbor::encode::Error<W::Error>> {
-    match digest {
-        Some(digest) => encode_cbor_digest(digest, e, ctx),
-        None => {
-            e.null()?;
-            Ok(())
-        }
-    }
-}
-
-fn decode_optional_cbor_digest<C>(
-    d: &mut Decoder<'_>,
-    ctx: &mut C,
-) -> Result<Option<[u8; 32]>, minicbor::decode::Error> {
-    let ty = d.datatype()?;
-    if ty == Type::Null {
-        () = d.null()?;
-        return Ok(None);
-    }
-    decode_cbor_digest(d, ctx).map(Some)
-}
-
 fn serialize_bytes<S: serde::Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
     if serializer.is_human_readable() {
         serializer.serialize_str(&hex::encode(bytes))
@@ -238,16 +199,6 @@ fn serialize_digest<S: serde::Serializer>(
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
     serializer.serialize_str(&encode_digest(digest))
-}
-
-fn serialize_optional_digest<S: serde::Serializer>(
-    digest: &Option<[u8; 32]>,
-    serializer: S,
-) -> Result<S::Ok, S::Error> {
-    match digest {
-        Some(digest) => serialize_digest(digest, serializer),
-        None => serializer.serialize_none(),
-    }
 }
 
 /// Human-readable output shows the size and SHA-256 of a proof, not its bytes.
@@ -404,6 +355,45 @@ pub struct Block {
     pub actions: Box<[Action]>,
 }
 
+/// Encode a ledger state: a CBOR array of `blocks`, each an array of signed
+/// envelopes as byte strings.
+pub fn encode_state(
+    blocks: impl IntoIterator<Item = impl IntoIterator<Item = impl AsRef<[u8]>>>,
+) -> Result<Vec<u8>, minicbor::encode::Error<core::convert::Infallible>> {
+    let blocks: Vec<Vec<_>> = blocks
+        .into_iter()
+        .map(|block| block.into_iter().collect())
+        .collect();
+    let blocks: Vec<Vec<&ByteSlice>> = blocks
+        .iter()
+        .map(|block| {
+            block
+                .iter()
+                .map(|envelope| envelope.as_ref().into())
+                .collect()
+        })
+        .collect();
+    minicbor::to_vec(blocks)
+}
+
+/// Decode a ledger state encoded by [`encode_state`].
+pub fn decode_state(buf: &[u8]) -> Result<Vec<Vec<Bytes>>, minicbor::decode::Error> {
+    let mut d = Decoder::new(buf);
+    let blocks: Vec<Vec<&ByteSlice>> = d.decode()?;
+    if d.position() != buf.len() {
+        return Err(minicbor::decode::Error::message("trailing data").at(d.position()));
+    }
+    Ok(blocks
+        .into_iter()
+        .map(|block| {
+            block
+                .into_iter()
+                .map(|envelope| Bytes::copy_from_slice(envelope))
+                .collect()
+        })
+        .collect())
+}
+
 /// The Cardano context a contract can observe via the `starstream:std/cardano`
 /// host functions.
 #[derive(Clone, Copy, Debug, Default)]
@@ -420,10 +410,7 @@ mod tests {
 
     fn transaction(proof: &[u8]) -> Transaction {
         Transaction {
-            inputs: vec![
-                TransactionInput::genesis(0),
-                TransactionInput::new([3; 32], 1),
-            ],
+            inputs: vec![TransactionInput::new([3; 32], 1)],
             outputs: Vec::new(),
             events: Vec::new(),
             proof: proof.into(),
@@ -489,5 +476,18 @@ mod tests {
             let mut d = Decoder::new(e.writer());
             decode_nonces(&mut d, &mut ()).expect_err("unordered keys must be rejected");
         }
+    }
+
+    #[test]
+    fn state_round_trips_and_rejects_trailing_data() {
+        let blocks = vec![
+            vec![Bytes::from_static(b"a"), Bytes::from_static(b"bc")],
+            vec![Bytes::from_static(b"d")],
+        ];
+        let mut buf = encode_state(&blocks).unwrap();
+        assert_eq!(decode_state(&buf).unwrap(), blocks);
+
+        buf.push(0);
+        decode_state(&buf).expect_err("trailing data must be rejected");
     }
 }

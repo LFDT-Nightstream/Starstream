@@ -224,11 +224,7 @@ pub async fn call_coordination_script(
                 ensure!(
                     utxo_inputs.insert(input),
                     "input `{}:{}` is passed to more than one parameter",
-                    input
-                        .transaction
-                        .as_ref()
-                        .map(encode_digest)
-                        .unwrap_or_default(),
+                    encode_digest(&input.transaction),
                     input.index,
                 );
             }

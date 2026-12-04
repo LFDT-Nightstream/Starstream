@@ -82,14 +82,10 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
   syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
-  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
   syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
   syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
-  syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
   syntax OutputRef ::= "transactionOutput" "(" Bytes "," Int ")" [symbol(referenceTransaction), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Resource::Imported { package, interface, name }
@@ -135,8 +131,6 @@ module STARSTREAM-LEDGER
   syntax Bytes ::= "componentBytes" "(" PublishedComponent ")" [symbol(componentBytes), private, function, total]
   // KRS starstream-ledger-krs/src/read.rs: EndFoundContract
   syntax Bool ::= "endFoundContract" "(" GeneratedTopCell ")" [symbol(endFoundContract), function, total]
-  // KRS starstream-ledger-krs/src/read.rs: EndFoundGenesis
-  syntax Bool ::= "endFoundGenesis" "(" GeneratedTopCell ")" [symbol(endFoundGenesis), function, total]
   // KRS starstream-ledger-krs/src/read.rs: EndFoundOutput
   syntax Bool ::= "endFoundOutput" "(" GeneratedTopCell ")" [symbol(endFoundOutput), function, total]
   // KRS starstream-ledger-krs/src/read.rs: EndFoundRpcInterface
@@ -160,7 +154,7 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Failure::None
   syntax ParameterError ::= "#" "noRpcParameterError" [symbol(failureNone), private, format(%1%2)]
   // KRS starstream-ledger-krs/src/lookup.rs: FindOutput
-  syntax ReadResult ::= "findOutput" "(" OutputRef "," List "," OutputSource ")" [symbol(findOutput), private, function]
+  syntax ReadResult ::= "findOutput" "(" OutputRef "," OutputSource ")" [symbol(findOutput), private, function]
   // KRS starstream-ledger-krs/src/read.rs: FindRpcInterface
   syntax ReadResult ::= "findRpcInterface" "(" List "," String ")" [symbol(findRpcInterface), private, function]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: FirstUnsupported
@@ -200,13 +194,11 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/lookup.rs: ResolveLiveOutput
   syntax ReadResult ::= "resolveLiveOutput" "(" OutputRef "," Map ")" [symbol(resolveLiveOutput), function]
   // KRS starstream-ledger-krs/src/lookup.rs: ResolveOutput
-  syntax ReadResult ::= "resolveOutput" "(" OutputRef "," List "," OutputSource ")" [symbol(resolveOutput), function]
+  syntax ReadResult ::= "resolveOutput" "(" OutputRef "," OutputSource ")" [symbol(resolveOutput), function]
   // KRS starstream-ledger-krs/src/read.rs: ResolveRpcInterface
   syntax ReadResult ::= "resolveRpcInterface" "(" ReadResult "," Map ")" [symbol(resolveRpcInterface), private, function]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
   syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
-  syntax ReadResult ::= "#" "resolvedGenesis" "(" List ")" [symbol(resultGenesisOutputs), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Output { output }
   syntax ReadResult ::= "#" "resolvedOutput" "(" OutputSnapshot ")" [symbol(resultOutput), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Pending
@@ -259,7 +251,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/read.rs: LedgerRead
   configuration
     <k> $PGM:ReadRequest </k>
-    <genesis> $GENESIS:List </genesis>
     <transactions> $TRANSACTIONS:Map </transactions>
     <live> $LIVE:Map </live>
     <contracts> $CONTRACTS:Map </contracts>
@@ -284,17 +275,11 @@ module STARSTREAM-LEDGER
     <contracts> Contracts:Map </contracts>
     <result> _:ReadResult => # resolvedComponent ( componentBytes ( {Contracts:Map [ Digest:Bytes ]}:>PublishedComponent ) ) </result>
     requires validDigest ( Digest:Bytes ) andThenBool Digest:Bytes in_keys(Contracts:Map)
-  // KRS starstream-ledger-krs/src/read.rs: lookup_genesis
-  rule [lookup-genesis]:
-    <k> getGenesis => .K </k>
-    <genesis> Genesis:List </genesis>
-    <result> _:ReadResult => # resolvedGenesis ( Genesis:List ) </result>
   // KRS starstream-ledger-krs/src/read.rs: lookup_output
   rule [lookup-output]:
     <k> getInputUtxo ( Reference:OutputRef ) => .K </k>
-    <genesis> Genesis:List </genesis>
     <transactions> Transactions:Map </transactions>
-    <result> _:ReadResult => resolveOutput ( Reference:OutputRef , Genesis:List , # publishedTransactions ( Transactions:Map ) ) </result>
+    <result> _:ReadResult => resolveOutput ( Reference:OutputRef , # publishedTransactions ( Transactions:Map ) ) </result>
   // KRS starstream-ledger-krs/src/read.rs: lookup_rpc_interface
   rule [lookup-rpc-interface]:
     <k> getRpcInterface ( Reference:OutputRef ) => .K </k>
@@ -323,15 +308,13 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/lookup.rs: CheckedOutput, branch 2
   rule checkedOutput ( Snapshot:OutputSnapshot ) => # ledgerReadRejected ( snapshotError ( Snapshot:OutputSnapshot ) )
     requires notBool (snapshotError ( Snapshot:OutputSnapshot ) ==String "") [label(starstream_ledger--lookup--checked_output_2)]
-  // KRS starstream-ledger-krs/src/lookup.rs: genesis_output
-  rule findOutput ( genesisOutput ( Index:Int ) , Genesis:List , _:OutputSource ) => outputAt ( Genesis:List , Index:Int ) [label(starstream_ledger--lookup--genesis_output)]
   // KRS starstream-ledger-krs/src/lookup.rs: live_snapshot
   rule liveSnapshot ( liveOutput ( _:OutputRef , Output:OutputSnapshot ) ) => checkedOutput ( Output:OutputSnapshot ) [label(starstream_ledger--lookup--live_snapshot)]
   // KRS starstream-ledger-krs/src/lookup.rs: missing_projection
-  rule findOutput ( transactionOutput ( Digest:Bytes , _:Int ) , _:List , # outputsByTransaction ( Transactions:Map ) ) => # ledgerReadRejected ( "transaction-not-found" )
+  rule findOutput ( transactionOutput ( Digest:Bytes , _:Int ) , # outputsByTransaction ( Transactions:Map ) ) => # ledgerReadRejected ( "transaction-not-found" )
     requires notBool Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--missing_projection)]
   // KRS starstream-ledger-krs/src/lookup.rs: missing_transaction
-  rule findOutput ( transactionOutput ( Digest:Bytes , _:Int ) , _:List , # publishedTransactions ( Transactions:Map ) ) => # ledgerReadRejected ( "transaction-not-found" )
+  rule findOutput ( transactionOutput ( Digest:Bytes , _:Int ) , # publishedTransactions ( Transactions:Map ) ) => # ledgerReadRejected ( "transaction-not-found" )
     requires notBool Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--missing_transaction)]
   // KRS starstream-ledger-krs/src/lookup.rs: output_found
   rule outputAt ( Outputs:List , Index:Int ) => checkedOutput ( {Outputs:List [ Index:Int ]}:>OutputSnapshot )
@@ -340,10 +323,10 @@ module STARSTREAM-LEDGER
   rule outputAt ( Outputs:List , Index:Int ) => # ledgerReadRejected ( "output-not-found" )
     requires (Index:Int <Int 0) orElseBool (Index:Int >=Int size(Outputs:List)) [label(starstream_ledger--lookup--output_not_found)]
   // KRS starstream-ledger-krs/src/lookup.rs: projected_output
-  rule findOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , _:List , # outputsByTransaction ( Transactions:Map ) ) => outputAt ( {Transactions:Map [ Digest:Bytes ]}:>List , Index:Int )
+  rule findOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , # outputsByTransaction ( Transactions:Map ) ) => outputAt ( {Transactions:Map [ Digest:Bytes ]}:>List , Index:Int )
     requires Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--projected_output)]
   // KRS starstream-ledger-krs/src/lookup.rs: published_output
-  rule findOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , _:List , # publishedTransactions ( Transactions:Map ) ) => outputAt ( transactionOutputs ( {Transactions:Map [ Digest:Bytes ]}:>PublishedTransaction ) , Index:Int )
+  rule findOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , # publishedTransactions ( Transactions:Map ) ) => outputAt ( transactionOutputs ( {Transactions:Map [ Digest:Bytes ]}:>PublishedTransaction ) , Index:Int )
     requires Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--published_output)]
   // KRS starstream-ledger-krs/src/lookup.rs: ResolveLiveOutput, branch 1
   rule resolveLiveOutput ( Reference:OutputRef , _:Map ) => # ledgerReadRejected ( referenceError ( Reference:OutputRef ) )
@@ -355,10 +338,10 @@ module STARSTREAM-LEDGER
   rule resolveLiveOutput ( Reference:OutputRef , Live:Map ) => # ledgerReadRejected ( "utxo-not-found" )
     requires (notBool (notBool (referenceError ( Reference:OutputRef ) ==String ""))) andThenBool (notBool Reference:OutputRef in_keys(Live:Map)) [label(starstream_ledger--lookup--resolve_live_output_3)]
   // KRS starstream-ledger-krs/src/lookup.rs: ResolveOutput, branch 1
-  rule resolveOutput ( Reference:OutputRef , Genesis:List , Source:OutputSource ) => findOutput ( Reference:OutputRef , Genesis:List , Source:OutputSource )
+  rule resolveOutput ( Reference:OutputRef , Source:OutputSource ) => findOutput ( Reference:OutputRef , Source:OutputSource )
     requires referenceError ( Reference:OutputRef ) ==String "" [label(starstream_ledger--lookup--resolve_output_1)]
   // KRS starstream-ledger-krs/src/lookup.rs: ResolveOutput, branch 2
-  rule resolveOutput ( Reference:OutputRef , _:List , _:OutputSource ) => # ledgerReadRejected ( referenceError ( Reference:OutputRef ) )
+  rule resolveOutput ( Reference:OutputRef , _:OutputSource ) => # ledgerReadRejected ( referenceError ( Reference:OutputRef ) )
     requires notBool (referenceError ( Reference:OutputRef ) ==String "") [label(starstream_ledger--lookup--resolve_output_2)]
   // KRS starstream-ledger-krs/src/lookup.rs: transaction_outputs
   rule transactionOutputs ( transactionContents ( _:List , Outputs:List , _:List , _:Map , _:Set ) ) => Outputs:List [label(starstream_ledger--lookup--transaction_outputs)]
@@ -372,13 +355,6 @@ module STARSTREAM-LEDGER
     ... </generatedTop> ) => true [label(starstream_ledger--read--found_contract)]
   // KRS starstream-ledger-krs/src/read.rs: found_contract_otherwise
   rule endFoundContract ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--read--found_contract_otherwise)]
-  // KRS starstream-ledger-krs/src/read.rs: found_genesis
-  rule endFoundGenesis ( <generatedTop>
-    <k> .K </k>
-    <result> # resolvedGenesis ( _:List ) </result>
-    ... </generatedTop> ) => true [label(starstream_ledger--read--found_genesis)]
-  // KRS starstream-ledger-krs/src/read.rs: found_genesis_otherwise
-  rule endFoundGenesis ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--read--found_genesis_otherwise)]
   // KRS starstream-ledger-krs/src/read.rs: found_output
   rule endFoundOutput ( <generatedTop>
     <k> .K </k>
@@ -450,9 +426,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/reference.rs: invalid_contract
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) => "invalid-contract-digest"
     requires notBool validDigest ( Contract:Bytes ) [label(starstream_ledger--reference--invalid_contract)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_genesis_index
-  rule referenceError ( genesisOutput ( Index:Int ) ) => "invalid-output-index"
-    requires notBool validIndex ( Index:Int ) [label(starstream_ledger--reference--invalid_genesis_index)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_lineage
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => "invalid-previous-input-index"
     requires validDigest ( Contract:Bytes ) andThenBool (notBool validOrigin ( Input:PreviousInput )) [label(starstream_ledger--reference--invalid_lineage)]
@@ -466,9 +439,6 @@ module STARSTREAM-LEDGER
   rule validOrigin ( newCoroutine ) => true [label(starstream_ledger--reference--new_output)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   rule validDigest ( Digest:Bytes ) => (lengthBytes(Digest:Bytes)) ==Int 32 [label(starstream_ledger--reference--valid_digest)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_genesis
-  rule referenceError ( genesisOutput ( Index:Int ) ) => ""
-    requires validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_genesis)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
   rule validIndex ( Index:Int ) => (Index:Int >=Int 0) andThenBool (Index:Int <=Int 4294967295) [label(starstream_ledger--reference--valid_index)]
   // KRS starstream-ledger-krs/src/reference.rs: valid_snapshot

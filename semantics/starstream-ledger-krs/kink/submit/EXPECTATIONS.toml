@@ -3,7 +3,7 @@ id = "admission-publishes-ordered-application-events-with-the-transaction"
 programs = ["cases/publish-ordered-application-events.toml"]
 pattern = '''
 <outcome> "accepted" </outcome>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 1 </accountNonces>
 <published> _:Bytes |-> transactionContents(.List, .List,
   ListItem(transactionEvent("journal", "first", b"\x09"))
@@ -18,7 +18,7 @@ programs = ["cases/rejected-application-events.toml"]
 pattern = '''
 <outcome> "rejected" </outcome>
 <reason> "nonce-too-low" </reason>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 1 </accountNonces>
 <published> _:Bytes |-> transactionContents(.List, .List,
   ListItem(transactionEvent("journal", "first", b"\x09"))
@@ -33,10 +33,10 @@ programs = ["cases/continue.toml"]
 pattern = '''
 <outcome> "accepted" </outcome>
 <live>
-  transactionOutput(D:Bytes, 0) |-> liveOutput(genesisOutput(0),
+  transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0),
     snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, continuedInput(0)))
 </live>
-<tips> genesisOutput(0) |-> transactionOutput(D:Bytes, 0) </tips>
+<tips> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> transactionOutput(D:Bytes, 0) </tips>
 '''
 
 [[pattern]]
@@ -44,24 +44,24 @@ id = "continued-outputs-resolve-the-reversed-input-positions"
 programs = ["cases/ordered-input-continuations.toml"]
 pattern = '''
 <outcome> "accepted" </outcome>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 1 </accountNonces>
 <published> D:Bytes |-> transactionContents(
-  ListItem(genesisOutput(1)) ListItem(genesisOutput(0)),
+  ListItem(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)) ListItem(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)),
   ListItem(snapshot(C:Bytes, "first", .Set, b"\x11", .List, continuedInput(1)))
   ListItem(snapshot(C:Bytes, "fresh", .Set, b"\x30", .List, newCoroutine))
   ListItem(snapshot(C:Bytes, "second", .Set, b"\x21", .List, continuedInput(0))),
   .List, K |-> 1, .Set)
 </published>
 <live>
-  transactionOutput(D:Bytes, 0) |-> liveOutput(genesisOutput(0), snapshot(C:Bytes, "first", .Set, b"\x11", .List, continuedInput(1)))
+  transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), snapshot(C:Bytes, "first", .Set, b"\x11", .List, continuedInput(1)))
   transactionOutput(D:Bytes, 1) |-> liveOutput(transactionOutput(D:Bytes, 1), snapshot(C:Bytes, "fresh", .Set, b"\x30", .List, newCoroutine))
-  transactionOutput(D:Bytes, 2) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "second", .Set, b"\x21", .List, continuedInput(0)))
+  transactionOutput(D:Bytes, 2) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "second", .Set, b"\x21", .List, continuedInput(0)))
 </live>
 <tips>
-  genesisOutput(0) |-> transactionOutput(D:Bytes, 0)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> transactionOutput(D:Bytes, 0)
   transactionOutput(D:Bytes, 1) |-> transactionOutput(D:Bytes, 1)
-  genesisOutput(1) |-> transactionOutput(D:Bytes, 2)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(D:Bytes, 2)
 </tips>
 '''
 
@@ -74,12 +74,12 @@ pattern = '''
 <accountNonces> .Map </accountNonces>
 <published> .Map </published>
 <live>
-  genesisOutput(0) |-> liveOutput(genesisOutput(0), snapshot(C:Bytes, "first", .Set, b"\x10", .List, newCoroutine))
-  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "second", .Set, b"\x20", .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), snapshot(C:Bytes, "first", .Set, b"\x10", .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "second", .Set, b"\x20", .List, newCoroutine))
 </live>
 <tips>
-  genesisOutput(0) |-> genesisOutput(0)
-  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)
 </tips>
 '''
 
@@ -91,10 +91,10 @@ pattern = '''
 <reason> "output-coroutine-mismatch" </reason>
 <published> .Map </published>
 <live>
-  genesisOutput(0) |-> liveOutput(genesisOutput(0),
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0),
     snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, newCoroutine))
 </live>
-<tips> genesisOutput(0) |-> genesisOutput(0) </tips>
+<tips> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) </tips>
 '''
 
 [[pattern]]
@@ -102,21 +102,21 @@ id = "http-new-output-establishes-its-own-coroutine"
 programs = ["cases/http-new-output.toml"]
 pattern = '''
 <outcome> "accepted" </outcome>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 3 </accountNonces>
 <published> D:Bytes |-> transactionContents(_:List, ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine)), .List, _:Map, .Set) </published>
 <live>
-  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
   transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
 </live>
 <tips>
-  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)
   transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
 </tips>
 '''
 
 [[pattern]]
-id = "http-continued-output-updates-the-existing-genesis-tip"
+id = "http-continued-output-updates-the-existing-setup-tip"
 programs = ["cases/http-continued-output.toml"]
 pattern = '''
 <outcome> "accepted" </outcome>
@@ -126,29 +126,29 @@ pattern = '''
 </published>
 <live>
   transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
-  transactionOutput(E:Bytes, 0) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, continuedInput(0)))
+  transactionOutput(E:Bytes, 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, continuedInput(0)))
 </live>
 <tips>
   transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
-  genesisOutput(1) |-> transactionOutput(E:Bytes, 0)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(E:Bytes, 0)
 </tips>
 '''
 
 [[pattern]]
-id = "http-rejected-initial-submission-preserves-both-genesis-outputs"
+id = "http-rejected-initial-submission-preserves-both-setup-outputs"
 programs = ["cases/http-duplicate-input.toml", "cases/http-missing-signer-nonce.toml"]
 pattern = '''
 <outcome> "rejected" </outcome>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 2 </accountNonces>
 <published> .Map </published>
 <live>
-  genesisOutput(0) |-> liveOutput(genesisOutput(0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
-  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
 </live>
 <tips>
-  genesisOutput(0) |-> genesisOutput(0)
-  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)
 </tips>
 '''
 
@@ -162,15 +162,15 @@ programs = [
 ]
 pattern = '''
 <outcome> "rejected" </outcome>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 3 </accountNonces>
 <published> D:Bytes |-> transactionContents(_:List, ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine)), .List, _:Map, .Set) </published>
 <live>
-  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
   transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
 </live>
 <tips>
-  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)
   transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
 </tips>
 '''
@@ -180,7 +180,7 @@ id = "accepted-submission-commits-the-fresh-nonce"
 programs = ["cases/http-new-output.toml", "cases/http-empty-inputs.toml"]
 pattern = '''
 <outcome> "accepted" </outcome>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 3 </accountNonces>
 '''
 
@@ -191,13 +191,13 @@ pattern = '''
 <outcome> "accepted" </outcome>
 <published> D:Bytes |-> transactionContents(_:List, ListItem(snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine)), .List, _:Map, .Set) </published>
 <live>
-  genesisOutput(0) |-> liveOutput(genesisOutput(0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
-  genesisOutput(1) |-> liveOutput(genesisOutput(1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> liveOutput(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
   transactionOutput(D:Bytes, 0) |-> liveOutput(transactionOutput(D:Bytes, 0), snapshot(C:Bytes, "score-progress", M:Set, S:Bytes, .List, newCoroutine))
 </live>
 <tips>
-  genesisOutput(0) |-> genesisOutput(0)
-  genesisOutput(1) |-> genesisOutput(1)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)
+  transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1) |-> transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)
   transactionOutput(D:Bytes, 0) |-> transactionOutput(D:Bytes, 0)
 </tips>
 '''
@@ -218,7 +218,7 @@ programs = ["cases/http-missing-signer-nonce.toml"]
 pattern = '''
 <outcome> "rejected" </outcome>
 <reason> "nonce-missing" </reason>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 2 </accountNonces>
 '''
 
@@ -228,7 +228,7 @@ programs = ["cases/http-reused-signer-nonce.toml"]
 pattern = '''
 <outcome> "rejected" </outcome>
 <reason> "nonce-too-low" </reason>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 3 </accountNonces>
 '''
 
@@ -238,7 +238,7 @@ programs = ["cases/http-spent-input.toml"]
 pattern = '''
 <outcome> "rejected" </outcome>
 <reason> "input-not-found" </reason>
-<admin> K:Bytes </admin>
+<signers> ListItem(K:Bytes) </signers>
 <accountNonces> K |-> 3 </accountNonces>
 '''
 

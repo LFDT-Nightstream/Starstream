@@ -1,6 +1,6 @@
 import { deepStrictEqual, strictEqual } from "node:assert/strict";
-import { bytes, encodeSnapshot, genesis, normalizeSnapshot, transaction, type Snapshot } from "../../handoffs/ledger-snapshot";
-export { bytes, decimal, encodeSnapshot, genesis, methodSet, normalizeSnapshot, outputInput, transaction, type Bytes, type Output, type OutputReference, type WireInt } from "../../handoffs/ledger-snapshot";
+import { bytes, encodeSnapshot, normalizeSnapshot, setup, transaction, type Snapshot } from "../../handoffs/ledger-snapshot";
+export { bytes, decimal, encodeSnapshot, methodSet, normalizeSnapshot, outputInput, SETUP, setup, transaction, type Bytes, type Output, type OutputReference, type WireInt } from "../../handoffs/ledger-snapshot";
 
 export const rejections = {
   missing_nonce: "nonce-missing", duplicate_input: "input-duplicate", reused_nonce: "nonce-too-low",
@@ -36,25 +36,25 @@ export function nativeProjection(capture: Capture) {
   strictEqual(g1.input, null);
   strictEqual(created.input, null);
   return {
-    genesis: capture.genesis.map(snapshot => normalizeSnapshot(encodeSnapshot(snapshot))),
+    setup: capture.genesis.map(snapshot => normalizeSnapshot(encodeSnapshot(snapshot))),
     heights: { created: capture.new_height, continued: capture.final_height },
     submissions: {
       created: {
-        digest: published, inputs: [genesis(0)], outputs: [normalizeSnapshot(encodeSnapshot(created))],
+        digest: published, inputs: [setup(0)], outputs: [normalizeSnapshot(encodeSnapshot(created))],
         events: [], nonces: [[bytes(account), 3]], required_signers,
       },
       continued: {
-        digest: continued, inputs: [genesis(1)], outputs: [normalizeSnapshot(encodeSnapshot({ ...created, input: 0 }))],
+        digest: continued, inputs: [setup(1)], outputs: [normalizeSnapshot(encodeSnapshot({ ...created, input: 0 }))],
         events: [], nonces: [[bytes(account), 4]], required_signers,
       },
     },
     latest: {
-      genesis0: capture.first_genesis_tip_absent ? null : genesis(0),
+      setup0: capture.first_genesis_tip_absent ? null : setup(0),
       created: capture.new_output_is_tip ? transaction(published) : null,
-      genesis1: capture.continued_genesis_tip_moved ? transaction(continued) : null,
+      setup1: capture.continued_genesis_tip_moved ? transaction(continued) : null,
     },
     getters: [
-      { reference: genesis(1), snapshot: normalizeSnapshot(encodeSnapshot(g1)), result: capture.getters[0] },
+      { reference: setup(1), snapshot: normalizeSnapshot(encodeSnapshot(g1)), result: capture.getters[0] },
       { reference: transaction(published), snapshot: normalizeSnapshot(encodeSnapshot(created)), result: capture.getters[1] },
     ],
     duplicate_submission: normalizeDuplicateSubmission(capture),

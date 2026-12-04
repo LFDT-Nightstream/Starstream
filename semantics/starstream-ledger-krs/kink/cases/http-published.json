@@ -5,7 +5,7 @@
         "$hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       },
       {"Contents": {
-        "inputs": [{"Genesis":{"index":0}}],
+        "inputs": [{"Transaction":{"digest":{"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index":0}}],
         "outputs": {"$list": [
           {
             "Output::Snapshot": {

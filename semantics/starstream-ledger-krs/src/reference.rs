@@ -19,10 +19,6 @@ pub fn ReferenceError(reference: k::Term<OutputRef>) -> k::Term<string::String>;
 
 k::equations! {
     for ReferenceError;
-    #[k::requires(ValidIndex(index))]
-    valid_genesis: (Reference::Genesis(index)) => "";
-    #[k::requires(!ValidIndex(index))]
-    invalid_genesis_index: (Reference::Genesis(index)) => "invalid-output-index";
     #[k::requires(ValidDigest(digest) && ValidIndex(index))]
     valid_transaction: (Reference::Transaction(digest, index)) => "";
     #[k::requires(ValidDigest(digest) && !ValidIndex(index))]

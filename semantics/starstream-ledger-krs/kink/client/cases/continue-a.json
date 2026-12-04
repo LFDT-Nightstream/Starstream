@@ -4,7 +4,8 @@
       {
         "Hydrated": {
           "reference": {
-            "Genesis": {
+            "Transaction": {
+              "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
               "index": 0
             }
           },
@@ -17,7 +18,8 @@
       {
         "Hydrated": {
           "reference": {
-            "Genesis": {
+            "Transaction": {
+              "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
               "index": 1
             }
           },

@@ -84,7 +84,7 @@ focus = "Host failure cleanup, Score, token callbacks, and Quint state extractio
 id = "starstream-ledger-krs"
 state = "working"
 assignment = "syntax_handoff and Orchestrator"
-focus = "The genesis facet selects exact imported components, stages outputs and exposes absent imports. The decoded native comparison is in progress. Existing client and read evidence retains its original scope."
+focus = "Existing client and read evidence retains its original scope."
 
 [[package]]
 id = "starstream-interleaving-krs"
@@ -347,14 +347,6 @@ state = "verified"
 owner = "main_delta"
 needs = ["main-original-parser"]
 output = "All 40 original single-file AST peers pass fresh and locked. They compare the spelling, exact byte ranges, order and owners of 29 declaration names, 11 variant names and 19 field names across 22 positive fixtures and 18 absence controls. The partial receipt is joined."
-
-[[batch]]
-id = "sdk-genesis-exact-startup"
-title = "Compare the original SDK genesis input at the decoded ledger boundary"
-state = "verified"
-owner = "syntax_handoff and Orchestrator"
-needs = ["main-score-runtime"]
-output = "Two fresh locked comparisons on the exact SDK component and digest cover ten decoded assertions, including publication, indexed readback and missing-import refusal. The assertion ledger records SDK transport, global WIT delivery and schema decoding at the native SDK boundary."
 
 [[batch]]
 id = "main-runtime-refresh"
@@ -2286,7 +2278,7 @@ id = "target-evidence-rebase"
 title = "Reconcile the aggregate inventory pin"
 state = "waiting"
 owner = "Census evidence agent"
-needs = ["typed-token-cross-component-dispatch", "completion-snapshot-assertion-reconciliation", "sdk-genesis-exact-startup", "completion-pin-continuity", "original-parser-assertion-audit", "original-parser-comment-assertions", "main-runtime-refresh", "main-checked-facts", "main-original-expression-origins", "original-written-type-origins", "additional-compound-expression-origins", "expression-identifier-occurrences", "remaining-exact-binary-ranges", "bare-read-expression-wrappers", "direct-yield-abi-list", "fused-method-and-yield-origins", "method-and-yield-trailing-padding", "formal-comment-completion-replay", "nested-conditional-binding-ambiguity", "original-single-file-event-imports", "original-single-file-coordinator-exports", "original-single-file-structured-exports", "original-multifile-test-exports", "original-module-visibility-completion", "original-source-loader-completion", "release-proof"]
+needs = ["typed-token-cross-component-dispatch", "completion-snapshot-assertion-reconciliation", "completion-pin-continuity", "original-parser-assertion-audit", "original-parser-comment-assertions", "main-runtime-refresh", "main-checked-facts", "main-original-expression-origins", "original-written-type-origins", "additional-compound-expression-origins", "expression-identifier-occurrences", "remaining-exact-binary-ranges", "bare-read-expression-wrappers", "direct-yield-abi-list", "fused-method-and-yield-origins", "method-and-yield-trailing-padding", "formal-comment-completion-replay", "nested-conditional-binding-ambiguity", "original-single-file-event-imports", "original-single-file-coordinator-exports", "original-single-file-structured-exports", "original-multifile-test-exports", "original-module-visibility-completion", "original-source-loader-completion", "release-proof"]
 output = "Reconcile the remaining completion-delta cohorts at their actual evidence pins. The separate historical census remains the denominator for original selectors. The final gate also requires the applicable release receipts."
 
 [[batch]]

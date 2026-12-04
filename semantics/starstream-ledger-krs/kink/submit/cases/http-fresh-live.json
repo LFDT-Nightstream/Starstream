@@ -2,14 +2,16 @@
   "$map": [
     [
       {
-        "Genesis": {
+        "Transaction": {
+          "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
           "index": 0
         }
       },
       {
         "Unspent": {
           "coroutine": {
-            "Genesis": {
+            "Transaction": {
+              "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
               "index": 0
             }
           },
@@ -131,14 +133,16 @@
     ],
     [
       {
-        "Genesis": {
+        "Transaction": {
+          "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
           "index": 1
         }
       },
       {
         "Unspent": {
           "coroutine": {
-            "Genesis": {
+            "Transaction": {
+              "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
               "index": 1
             }
           },
