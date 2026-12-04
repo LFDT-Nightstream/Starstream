@@ -3,7 +3,10 @@
 use bytes::Bytes;
 
 use crate::runtime::{DataState, GlobalValue, ModuleState};
-use crate::{Transaction, TransactionEvent, TransactionInput, TransactionOutput, TransactionToken};
+use crate::{
+    TokenId, TokenOrigin, Transaction, TransactionEvent, TransactionInput, TransactionOutput,
+    TransactionToken,
+};
 
 wrpc::generate!();
 
@@ -123,12 +126,49 @@ impl From<TransactionInput> for types::TransactionInput {
     }
 }
 
+impl From<types::TokenId> for TokenId {
+    fn from(v: types::TokenId) -> Self {
+        Self {
+            transaction: v.transaction,
+            index: v.index,
+        }
+    }
+}
+
+impl From<TokenId> for types::TokenId {
+    fn from(v: TokenId) -> Self {
+        Self {
+            transaction: v.transaction,
+            index: v.index,
+        }
+    }
+}
+
+impl From<types::TokenOrigin> for TokenOrigin {
+    fn from(v: types::TokenOrigin) -> Self {
+        match v {
+            types::TokenOrigin::Minted(index) => Self::Minted(index),
+            types::TokenOrigin::Carried(id) => Self::Carried(id.into()),
+        }
+    }
+}
+
+impl From<TokenOrigin> for types::TokenOrigin {
+    fn from(v: TokenOrigin) -> Self {
+        match v {
+            TokenOrigin::Minted(index) => Self::Minted(index),
+            TokenOrigin::Carried(id) => Self::Carried(id.into()),
+        }
+    }
+}
+
 impl From<types::TransactionToken> for TransactionToken {
     fn from(v: types::TransactionToken) -> Self {
         Self {
             contract: v.contract,
             instance: v.instance.into(),
             storage: Box::from(&*v.storage),
+            origin: v.origin.into(),
         }
     }
 }
@@ -139,6 +179,7 @@ impl From<TransactionToken> for types::TransactionToken {
             contract: v.contract,
             instance: v.instance.into(),
             storage: Bytes::from(v.storage),
+            origin: v.origin.into(),
         }
     }
 }

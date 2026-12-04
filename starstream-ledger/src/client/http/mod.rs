@@ -28,7 +28,7 @@ use crate::client::{
 use crate::cose::read_envelope;
 use crate::wrpc::{LEDGER_UTXO_INSTANCE, bindings};
 use crate::{
-    APPLICATION_COSE, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, Transaction,
+    APPLICATION_COSE, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, TokenId, Transaction,
     TransactionInput, TransactionOutput, encode_digest, parse_digest,
 };
 
@@ -435,6 +435,22 @@ where
             Ok(tip) => Ok(Some(tip.into())),
             Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
             Err(err) => Err(err).context("failed to get coroutine tip"),
+        }
+    }
+
+    /// Get the coroutine holding the unspent token `id`, if any.
+    #[instrument(skip_all)]
+    pub async fn get_token_coroutine(
+        &self,
+        id: &TokenId,
+    ) -> anyhow::Result<Option<TransactionInput>> {
+        let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
+        let id = bindings::starstream::ledger::types::TokenId::from(id.clone());
+        let coroutine = bindings::starstream::ledger::token::get_coroutine(clt, &id).await?;
+        match coroutine {
+            Ok(coroutine) => Ok(Some(coroutine.into())),
+            Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
+            Err(err) => Err(err).context("failed to get token coroutine"),
         }
     }
 

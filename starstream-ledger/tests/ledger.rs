@@ -30,8 +30,8 @@ use starstream_ledger::client::{
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
-    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, Envelope, Fund, Message, Transaction,
-    TransactionInput, TransactionOutput, TransactionToken, encode_digest,
+    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, Envelope, Fund, Message, TokenId, TokenOrigin,
+    Transaction, TransactionInput, TransactionOutput, TransactionToken, encode_digest,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::codec::Encoder as _;
@@ -865,6 +865,22 @@ script fn create() {{
 
 script fn keep(holder: Holder) {{ }}
 
+script fn create_two() {{
+    let first = Holder::new();
+    let second = Holder::new();
+    let t = MyToken::my_mint();
+    t.attach(second);
+    let u = MyToken::my_mint();
+    u.attach(first);
+}}
+
+script fn burn_first() {{
+    let t = MyToken::my_mint();
+    let u = MyToken::my_mint();
+    t.my_burn();
+    u.attach(Holder::new());
+}}
+
 script fn attach_twice() {{
     let t = MyToken::my_mint();
     t.attach(Holder::new());
@@ -932,12 +948,60 @@ script fn mint(minter: Minter) {{
     let [ref output] = *tx.outputs else {
         panic!("invalid outputs: {:?}", tx.outputs);
     };
-    let tokens = [TransactionToken {
+    let mut tokens = [TransactionToken {
         contract: digest,
         instance: "my-token".into(),
         storage: Box::from([1]),
+        origin: TokenOrigin::Minted(0),
     }];
     assert_eq!(output.tokens, tokens);
+
+    let create_two = contract.get_coordination_script("create-two").unwrap();
+    let (two, ..) = call_coordination_script(
+        &mut Store::new(&engine, starstream_ledger::client::runtime::Ctx::default()),
+        &NoopClient,
+        &wizer,
+        &contract,
+        &wasm,
+        &create_two,
+        &mut imports,
+        Vec::default(),
+        &mut [],
+        &mut Vec::default(),
+        None,
+    )
+    .await
+    .unwrap();
+    let origins: Vec<_> = two
+        .outputs
+        .iter()
+        .flat_map(|output| output.tokens.iter().map(|token| token.origin.clone()))
+        .collect();
+    assert_eq!(origins, [TokenOrigin::Minted(1), TokenOrigin::Minted(0)]);
+
+    let burn_first = contract.get_coordination_script("burn-first").unwrap();
+    let (burned, ..) = call_coordination_script(
+        &mut Store::new(&engine, starstream_ledger::client::runtime::Ctx::default()),
+        &NoopClient,
+        &wizer,
+        &contract,
+        &wasm,
+        &burn_first,
+        &mut imports,
+        Vec::default(),
+        &mut [],
+        &mut Vec::default(),
+        None,
+    )
+    .await
+    .unwrap();
+    let [ref output] = *burned.outputs else {
+        panic!("invalid outputs: {:?}", burned.outputs);
+    };
+    let [ref token] = *output.tokens else {
+        panic!("invalid tokens: {:?}", output.tokens);
+    };
+    assert_eq!(token.origin, TokenOrigin::Minted(1));
 
     let attach_twice = contract.get_coordination_script("attach-twice").unwrap();
     let Err(err) = call_coordination_script(
@@ -990,6 +1054,16 @@ script fn mint(minter: Minter) {{
         .publish_contract(ADMIN.clone(), NETWORK, 2, wasm.clone())
         .await
         .unwrap();
+    let mut two = Transaction {
+        nonces: admin_nonce(3),
+        ..two
+    };
+    two.outputs[0].tokens[0].origin = TokenOrigin::Minted(0);
+    let err = client
+        .transact(ADMIN.clone(), NETWORK, two)
+        .await
+        .unwrap_err();
+    assert_eq!(err.to_string(), "token mint index 0 is used more than once");
     let digest = client
         .transact(
             ADMIN.clone(),
@@ -1024,7 +1098,7 @@ script fn mint(minter: Minter) {{
             &wasm,
             &keep,
             &mut imports,
-            vec![CoordinationScriptArg::Utxo(input)],
+            vec![CoordinationScriptArg::Utxo(input.clone())],
             &mut [],
             &mut Vec::default(),
             None,
@@ -1035,6 +1109,11 @@ script fn mint(minter: Minter) {{
         panic!("invalid outputs: {:?}", tx.outputs);
     };
     assert_eq!(output.input, Some(0));
+    let id = TokenId {
+        transaction: input.transaction,
+        index: 0,
+    };
+    tokens[0].origin = TokenOrigin::Carried(id.clone());
     assert_eq!(output.tokens, tokens);
     let tx = Transaction {
         nonces: admin_nonce(4),
@@ -1052,12 +1131,25 @@ script fn mint(minter: Minter) {{
         "tokens attached to input 0 are not carried over"
     );
 
+    let mut duplicated = tx.clone();
+    duplicated.outputs[0].tokens.push(tokens[0].clone());
+    let err = client
+        .transact(ADMIN.clone(), NETWORK, duplicated)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        format!("token `{id}` is not attached to an input or is carried over more than once")
+    );
+
     let digest = client
         .transact(ADMIN.clone(), NETWORK, tx.clone())
         .await
         .unwrap();
     let got = client.get_transaction(digest).await.unwrap();
     assert_eq!(got, Some(tx));
+    let coroutine = client.get_token_coroutine(&id).await.unwrap();
+    assert_eq!(coroutine, Some(input));
 
     let create_minter = contract.get_coordination_script("create-minter").unwrap();
     let tx = client
@@ -1108,8 +1200,9 @@ script fn mint(minter: Minter) {{
         )
         .await
         .unwrap();
+    tokens[0].origin = TokenOrigin::Minted(0);
     assert_eq!(tx.outputs[1].tokens, tokens);
-    client
+    let digest = client
         .transact(
             ADMIN.clone(),
             NETWORK,
@@ -1120,6 +1213,12 @@ script fn mint(minter: Minter) {{
         )
         .await
         .unwrap();
+    let id = TokenId {
+        transaction: digest,
+        index: 0,
+    };
+    let coroutine = client.get_token_coroutine(&id).await.unwrap();
+    assert_eq!(coroutine, Some(TransactionInput::new(digest, 1)));
 
     shutdown.notify_one();
     ledger.await.expect("ledger task panicked")

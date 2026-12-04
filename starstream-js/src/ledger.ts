@@ -5,9 +5,11 @@ import * as blockRpc from "./bindings/starstream/ledger/block.js";
 import * as contractRpc from "./bindings/starstream/ledger/contract.js";
 import * as coroutineRpc from "./bindings/starstream/ledger/coroutine.js";
 import * as networkRpc from "./bindings/starstream/ledger/network.js";
+import * as tokenRpc from "./bindings/starstream/ledger/token.js";
 import * as transactionRpc from "./bindings/starstream/ledger/transaction.js";
 import type {
   GetError,
+  TokenId,
   Transaction,
   TransactionInput,
   TransactionOutput,
@@ -224,6 +226,12 @@ export class Ledger {
     id: TransactionInput,
   ): Promise<TransactionInput | undefined> {
     const res = await coroutineRpc.getTip(this.transport(), id);
+    return unwrapGet(res);
+  }
+
+  /** Get the coroutine holding the unspent token `id`, if any. */
+  async getTokenCoroutine(id: TokenId): Promise<TransactionInput | undefined> {
+    const res = await tokenRpc.getCoroutine(this.transport(), id);
     return unwrapGet(res);
   }
 

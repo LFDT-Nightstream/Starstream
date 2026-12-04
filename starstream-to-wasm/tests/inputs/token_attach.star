@@ -12,6 +12,8 @@ token MyToken {
         attached = 0;
     }
 
+    burn fn my_burn() { }
+
     impl Token {
         fn attach(to: Utxo) {
             attached = attached + 1;
