@@ -25,6 +25,8 @@ export type {
   DataState,
   GlobalValue,
   ModuleState,
+  TokenId,
+  TokenOrigin,
   Transaction,
   TransactionEvent,
   TransactionOutput,

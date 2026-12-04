@@ -186,6 +186,9 @@ fuel.
   output's methods.
 - **`coroutine tip <seed> <index>`**: print the unspent output at the tip
   of the coroutine with that ID, as `TRANSACTION:INDEX`.
+- **`token coroutine <transaction> <index>`**: print the ID of the
+  coroutine holding a token, as `SEED INDEX`. The token is given by the
+  transaction that minted it and its mint index.
 - **`block height`**: print the number of blocks.
 - **`block get <height>`**: print the envelopes of a block, hex-encoded,
   one per line.
@@ -235,9 +238,11 @@ fuel.
   words, word 0 holding bytes 0..8, and `coroutine-id-self-index` the
   index.
 - **Tokens.** An output lists the tokens attached to it, each with its
-  contract, token instance and storage. Tokens attached to an input carry
-  over to the output that continues it, ahead of those attached in the
-  transaction.
+  contract, token instance, storage and origin. A token is identified by
+  the transaction that minted it and its mint index, the order in which
+  that transaction minted its tokens. Its origin is `minted` with the
+  mint index in that transaction and `carried` with the token ID after.
+  The ledger tracks the coroutine holding each token.
 - **Blocks.** Every accepted posted envelope is a new block, and every
   block of the initial state is one block holding its envelopes. Block `0`
   is the first one.
@@ -279,6 +284,7 @@ parameters is `400 Bad Request`, and one stalling after them
 | `starstream:ledger/transaction` | `get-envelope`    | the envelope of a transaction                   |
 | `starstream:ledger/transaction` | `get-transaction` | the decoded transaction                         |
 | `starstream:ledger/coroutine`   | `get-tip`         | the unspent output at the tip of a coroutine    |
+| `starstream:ledger/token`       | `get-coroutine`   | the coroutine holding a token                   |
 | `starstream:ledger/network`     | `get-name`        | the network envelopes must be bound to          |
 
 Accounts are identified by their raw 32-byte public key, contracts and
@@ -348,9 +354,12 @@ payload is a CBOR array `[network, context, message]`:
   exactly one nonce per signer. A `multihash` is the bytes of a binary
   sha2-256 multihash: `0x12 0x20` and the 32-byte digest. Each input is
   continued by at most one output, which keeps the input's contract,
-  instance, coroutine and tokens; an input holding tokens must be
-  continued. The other outputs create coroutines with the transaction's
-  seed, with distinct indices.
+  instance and coroutine. The other outputs create coroutines with the
+  transaction's seed, with distinct indices. Mint indices are unique
+  within the transaction. A carried token's ID is
+  `[transaction: multihash, index]`. Each token attached to an input is
+  attached to exactly one output, with the same contract and instance, and
+  every carried token comes from an input.
   Script calls collect required signer IDs during execution. The ledger rejects
   nonempty requirements until the contract ABI can represent envelope public keys.
 

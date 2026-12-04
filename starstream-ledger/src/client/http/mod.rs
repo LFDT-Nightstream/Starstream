@@ -28,7 +28,7 @@ use crate::client::{
 use crate::cose::read_envelope;
 use crate::wrpc::{LEDGER_UTXO_INSTANCE, bindings};
 use crate::{
-    APPLICATION_COSE, CoroutineId, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT,
+    APPLICATION_COSE, CoroutineId, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, TokenId,
     Transaction, TransactionInput, TransactionOutput, encode_digest, parse_digest,
 };
 
@@ -438,6 +438,20 @@ where
         }
     }
 
+    /// Get the ID of the coroutine holding the token `id`, if any; see
+    /// [`Self::get_coroutine_tip`] for its current output.
+    #[instrument(skip_all)]
+    pub async fn get_token_coroutine(&self, id: &TokenId) -> anyhow::Result<Option<CoroutineId>> {
+        let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
+        let id = bindings::starstream::ledger::types::TokenId::from(id.clone());
+        let coroutine = bindings::starstream::ledger::token::get_coroutine(clt, &id).await?;
+        match coroutine {
+            Ok(coroutine) => Ok(Some(coroutine.into())),
+            Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
+            Err(err) => Err(err).context("failed to get token coroutine"),
+        }
+    }
+
     /// Get the transaction UTXO referenced by `digest` and `idx`.
     #[instrument(skip_all)]
     pub async fn get_transaction_utxo(
@@ -454,8 +468,8 @@ where
     /// loading UTXO arguments from the ledger, to build a transaction carrying `nonces`.
     /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO parameter,
     /// the same input cannot be passed twice, and token parameters cannot be filled.
-    /// The call fails if a minted token is neither attached nor burned or a UTXO's coroutine
-    /// ends while it holds tokens.
+    /// The call fails if a minted token is neither attached nor burned, a UTXO's coroutine
+    /// ends while it holds tokens, or an attached token was not minted in this transaction.
     /// Contracts in `imports` are used to resolve imports instead of the ledger.
     /// `wasm` must be the original component bytes `contract` was compiled from,
     /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s

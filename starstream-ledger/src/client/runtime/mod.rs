@@ -26,8 +26,8 @@ use crate::client::CoordinationScriptArg;
 use crate::runtime::{apply_state, parse_state};
 use crate::wrpc::unpack_val;
 use crate::{
-    CardanoCtx, CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput,
-    TransactionToken, coroutine_seed, encode_digest, parse_digest,
+    CardanoCtx, CoroutineId, TokenId, TokenOrigin, Transaction, TransactionEvent, TransactionInput,
+    TransactionOutput, TransactionToken, coroutine_seed, encode_digest, parse_digest,
 };
 
 #[cfg(feature = "proving")]
@@ -181,8 +181,8 @@ pub async fn compile_contract(
 /// loading UTXO arguments through `client`.
 /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO
 /// parameter, the same input cannot be passed twice, and token parameters cannot be filled.
-/// The call fails if a minted token is neither attached nor burned or a UTXO's coroutine ends
-/// while it holds tokens.
+/// The call fails if a minted token is neither attached nor burned, a UTXO's coroutine ends
+/// while it holds tokens, or an attached token was not minted in this transaction.
 ///
 /// `nonces` are the transaction's, one per signer. The coroutines the call creates are
 /// identified by their [coroutine_seed] and indices continuing from [Ctx::next_coroutine].
@@ -310,12 +310,21 @@ pub async fn call_coordination_script(
                 let storage = unpack_val(Type::Record(storage_export.ty().clone()), &utxo.storage)
                     .context("failed to decode UTXO storage")?;
                 let index = u32::try_from(inputs.len())?;
+                let mut carried_tokens = utxo.tokens;
+                for token in &mut carried_tokens {
+                    if let TokenOrigin::Minted(index) = token.origin {
+                        token.origin = TokenOrigin::Carried(TokenId {
+                            transaction: input.transaction,
+                            index,
+                        });
+                    }
+                }
                 let cx = Arc::new(std::sync::Mutex::new(UtxoCtx {
                     export: utxo_export.clone(),
                     methods: utxo.methods.into_iter().collect(),
                     input: Some(index),
                     coroutine: utxo.coroutine,
-                    carried_tokens: utxo.tokens,
+                    carried_tokens,
                     attached_tokens: Vec::default(),
                     dropped: false,
                 }));
@@ -354,7 +363,8 @@ pub async fn call_coordination_script(
         minted_tokens,
         ..
     } = store.data_mut();
-    for token in mem::take(minted_tokens) {
+    let minted_tokens = mem::take(minted_tokens);
+    for token in minted_tokens.iter().flatten() {
         let attached = is_attached(&*outputs, token.resource())?;
         ensure!(
             attached,
@@ -401,10 +411,25 @@ pub async fn call_coordination_script(
             ValEncoder::new(Type::Record(export.storage().ty().clone()))
                 .encode(&Val::Record(storage), &mut buf)
                 .context("failed to encode token storage")?;
+            let index = minted_tokens
+                .iter()
+                .position(|minted| {
+                    minted
+                        .as_ref()
+                        .is_some_and(|minted| minted.resource() == token.resource())
+                })
+                .with_context(|| {
+                    format!(
+                        "attached `{}` token was not minted in this transaction",
+                        token.instance_name()
+                    )
+                })?;
+            let index = u32::try_from(index)?;
             tokens.push(TransactionToken {
                 contract: token_digest,
                 instance: token.instance_name().as_ref().into(),
                 storage: buf.to_vec().into(),
+                origin: TokenOrigin::Minted(index),
             });
         }
         pending_outputs.push((utxo, cx, storage, tokens));
@@ -525,8 +550,9 @@ pub struct Ctx {
     pub outputs: Vec<starstream_runtime::Utxo<<Self as starstream_runtime::Host>::UtxoContext>>,
     /// The ID of the next coroutine created.
     pub next_coroutine: CoroutineId,
-    /// Tokens minted in this transaction and not burned.
-    pub minted_tokens: Vec<Token>,
+    /// Tokens minted in this transaction, in mint call order, `None` while
+    /// minting and once burned.
+    pub minted_tokens: Vec<Option<Token>>,
     #[cfg(feature = "proving")]
     pub traces: starstream_proving_runtime::WasmtimeTraceRegistry,
     pub cardano: CardanoCtx,
@@ -699,8 +725,11 @@ impl starstream_runtime::Host for Ctx {
             -> Pin<Box<dyn Future<Output = wasmtime::Result<Token>> + Send + 'b>>
         + Send,
     ) -> wasmtime::Result<Token> {
+        let minted_tokens = &mut store.data_mut().minted_tokens;
+        let index = minted_tokens.len();
+        minted_tokens.push(None);
         let token = f(&mut store).await?;
-        store.data_mut().minted_tokens.push(token.clone());
+        store.data_mut().minted_tokens[index] = Some(token.clone());
         Ok(token)
     }
 
@@ -720,10 +749,13 @@ impl starstream_runtime::Host for Ctx {
         let attached = is_attached(&data.outputs, resource)?;
         ensure!(!attached, "token must be detached before it is burned");
         f(&mut store, token).await?;
-        store
-            .data_mut()
-            .minted_tokens
-            .retain(|minted| minted.resource() != resource);
+        if let Some(minted) = store.data_mut().minted_tokens.iter_mut().find(|minted| {
+            minted
+                .as_ref()
+                .is_some_and(|minted| minted.resource() == resource)
+        }) {
+            *minted = None;
+        }
         Ok(())
     }
 

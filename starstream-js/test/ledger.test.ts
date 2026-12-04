@@ -627,3 +627,63 @@ test("contract and UTXO method calls", async () => {
     "client disposed",
   );
 }, 600_000);
+
+test("token coroutines", async () => {
+  const source = await readFile(
+    join(root, "starstream-to-wasm/tests/inputs/token_attach.star"),
+    "utf8",
+  );
+  const { component } = compiler.compile("token.star", {
+    "token.star": `${source}\nscript fn create() {\n    let t = MyToken::my_mint();\n    t.attach(Holder::new());\n}\n`,
+  });
+  const tokenNode = await starstream.WasmLedger.start(module, {
+    network: "dev",
+    admin: ADMIN_PUBLIC_KEY,
+    state: stateFile([[fundEnvelope("dev")]]),
+  });
+  try {
+    const tokenLedger = new starstream.Ledger("http://ledger", {
+      fetch: tokenNode.fetch,
+    });
+    const client = await starstream.WasmClient.instantiate(
+      module,
+      "http://ledger",
+      { fetch: tokenNode.fetch, fuel: 10_000_000n },
+    );
+    try {
+      await client.fund(ADMIN_SEED, ADMIN_PUBLIC_KEY, 1000000000n);
+      const tokenContract = await client.publishContract(ADMIN_SEED, component);
+      const transactions = [];
+      for (let i = 0; i < 2; i++) {
+        const call = await client.callCoordinationScript(
+          tokenContract,
+          "create",
+          [],
+          { signer: ADMIN_PUBLIC_KEY },
+        );
+        transactions.push(
+          await client.submitTransaction(ADMIN_SEED, call.transaction),
+        );
+      }
+      const [first, second] = transactions;
+      const firstTx = await tokenLedger.getTransaction(first);
+      const tx = await tokenLedger.getTransaction(second);
+      expect(
+        tx?.outputs.map(({ tokens }) => tokens.map(({ origin }) => origin)),
+      ).toEqual([[{ kind: "minted", value: 0 }]]);
+      expect(
+        await tokenLedger.getTokenCoroutine({ transaction: first, index: 0 }),
+      ).toEqual(firstTx!.outputs[0].coroutine);
+      expect(
+        await tokenLedger.getTokenCoroutine({ transaction: second, index: 0 }),
+      ).toEqual(tx!.outputs[0].coroutine);
+      expect(
+        await tokenLedger.getTokenCoroutine({ transaction: first, index: 1 }),
+      ).toBeUndefined();
+    } finally {
+      client.dispose();
+    }
+  } finally {
+    tokenNode.dispose();
+  }
+}, 600_000);
