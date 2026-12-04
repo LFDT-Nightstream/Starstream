@@ -69,6 +69,8 @@ All three share the same shared-workspace-graph model:
 
 ## Language server: `starstream lsp`
 
+The WASI build of `starstream` has no `lsp` subcommand.
+
 The language server uses the same shared-workspace-graph model:
 
 1. **Pick a workspace root** from the `workspaceFolders` the editor
@@ -99,6 +101,13 @@ fire.
 starstream node [OPTIONS]
 starstream ledger [--url URL] [--pool-idle-timeout SECONDS] <COMMAND>
 ```
+
+`--url` can also be set with `STARSTREAM_LEDGER_URL`. The WASI build of
+`starstream` has no `node` subcommand. `--pool-idle-timeout` and the `--prove`
+flag of `ledger contract script call` need the `tcp` and `proving` features of
+`starstream-ledger-cli`, which the WASI build leaves out.
+Under WASI, `run`, `test` and `ledger contract script call` run each script
+with 1,000,000,000 units of fuel.
 
 - **`starstream node`** runs a development ledger node serving the ledger
   HTTP API, optionally with a genesis UTXO set built from coordination

@@ -29,9 +29,7 @@ impl Test {
             match crate::run::load(
                 wasm,
                 &mut before.iter().chain(after.iter()).map(|p| p.as_path()),
-            )
-            .await
-            {
+            ) {
                 Ok((engine, contract)) => {
                     for (name, export) in contract.component().component_type().exports(&engine) {
                         if let Some(id) = export.external_id

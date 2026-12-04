@@ -51,6 +51,7 @@ jobs:
       #     -p starstream-compiler-web
       #     -p starstream-ledger-web
       #     -p starstream-runtime-web
+      # - run: cargo clippy -p starstream-cli --target wasm32-wasip1
       # - run: cargo fmt --check
   website:
     name: Website

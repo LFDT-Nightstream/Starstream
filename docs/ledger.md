@@ -81,6 +81,8 @@ starstream node [--network NETWORK] [--admin PUBKEY] [--addr ADDR]
                 [--genesis PATH [--import PATH]...]
 ```
 
+The WASI build of `starstream` has no `node` subcommand.
+
 - **`--network`** (default `dev`): network identifier every envelope must
   be bound to.
 - **`--admin`**: hex-encoded Ed25519 public key of the admin, who funds
@@ -118,12 +120,18 @@ sets the log filter, `info` by default.
 ## Client
 
 `starstream ledger` takes the global `--url` (default
-`http://[::1]:9000/`) and `--pool-idle-timeout` (default `15`, seconds an
-idle connection is kept for reuse, shorter than the node's `--io-timeout`)
-options. `--key PATH` is a file containing a hex-encoded Ed25519 private
-key. `--network` binds a signed envelope to a network and defaults to the
-one reported by the ledger. Digests are given as a base32-lower [multibase]
-sha2-256 [multihash].
+`http://[::1]:9000/`, also set by `STARSTREAM_LEDGER_URL`) and
+`--pool-idle-timeout` (default `15`, seconds an idle connection is kept for
+reuse, shorter than the node's `--io-timeout`) options. `--key PATH` is a
+file containing a hex-encoded Ed25519 private key. `--network` binds a
+signed envelope to a network and defaults to the one reported by the
+ledger. Digests are given as a base32-lower [multibase] sha2-256
+[multihash].
+`--pool-idle-timeout` and the `--prove` flag of `contract script call` need
+the `tcp` and `proving` features, which the WASI build of `starstream` leaves
+out.
+Under WASI, `contract script call` runs the script with 1,000,000,000 units of
+fuel.
 
 - **`key generate`**: print a new private key; the public key is logged.
 - **`digest <path>`**: print the digest of a file.
