@@ -122,7 +122,7 @@ view = "effect-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "2708ef82392b6520bf15f2db0ccb3c0873fea49367a6a96c81478747b87f15ce"
+request_sha256 = "e36ad034e0968a9f14738c1e28a8090677fa46f211d91ed122e24878c106ccff"
 
 [[compare.verdict]]
 implementation = "native-effect-execution"
@@ -140,7 +140,7 @@ view = "effect-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "5ad6a675d83b2e6943952037533b0e37cfa417d2d54dff6d5d03794143329331"
+request_sha256 = "cadcec9398be6b9d17faf51d4b4077da88ab3bd4e605b907a7560c1521a3cccc"
 
 [[compare.verdict]]
 implementation = "native-effect-execution"
@@ -149,7 +149,16 @@ view = "effect-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "1672cc540c9c2b7c0f56ddec65ecff462547efab841a14d97d9b2703acfe3748"
+request_sha256 = "a6c7ff224f53c8bcfedd9e4441264b41665f0485c639fa835d007086c8b25200"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/handler-owns-moved-handle.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97578265c142ef95f12c17dba3589db1414fe626e9961bbc073d2c5b53c3639f"
 
 [[compare.verdict]]
 implementation = "native-effect-execution"
@@ -158,7 +167,7 @@ view = "effect-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "8ef2c88b8f1712597d4d9b7b2a49d1793b8ff9dd6ef276313835da9f9a8f7598"
+request_sha256 = "78faadf9071d6c4b06d445a76a22fed8ffced1f5d857a5a367ac413d8e3774dd"
 
 [[compare.verdict]]
 implementation = "native-effect-execution"
@@ -167,7 +176,7 @@ view = "effect-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "c3eb7c685277852e6db83ae194a0ea1c09ba9c09555c356aa4ba078d1988a7a9"
+request_sha256 = "a0dd50306c354852a8865d8ea9e8b139c599cc2947c27edf6b62c4406aafc166"
 
 [[compare.verdict]]
 implementation = "native-effect-execution"
@@ -194,7 +203,7 @@ view = "effect-execution"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "510b3cb23d2882f387a2ae31fecb15049e9dca151ff19f98931ac535fe3a9088"
+request_sha256 = "4c337f961db4bb035e412fe6564d1b886bbb6b7742b8ca1656a243e2e4421b93"
 
 [[compare.verdict]]
 implementation = "native-effect-execution"
@@ -222,6 +231,33 @@ required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "d1508213df438fbd994b4d239173ca687c516d8918fa77513e6389b83edee431"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/use-after-pass.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3efcc74babb1597f6f9163f5f94189753b8f6e025c46165875a0b1f71ea91f9e"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/use-after-raise.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b035b069877bcd1385d27a19cfd38c2a6cda957273cf97402fe0590683c8a48b"
+
+[[compare.verdict]]
+implementation = "native-effect-execution"
+program = "generated/use-after-upcast.toml"
+view = "effect-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "366725889eaa8e49b14cbf08ca09ac7c33b36c50e03e13a2f677e9880db2415c"
 
 [[compare.verdict]]
 implementation = "native-effect-trap-kind"
@@ -279,6 +315,15 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-effect-trap-kind"
+program = "generated/handler-owns-moved-handle.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
 program = "generated/handler-return.toml"
 view = "effect-trap-kind"
 required = true
@@ -349,6 +394,33 @@ verdict = "equal"
 outcome = "final"
 request_sha256 = "d1508213df438fbd994b4d239173ca687c516d8918fa77513e6389b83edee431"
 
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/use-after-pass.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/use-after-raise.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-effect-trap-kind"
+program = "generated/use-after-upcast.toml"
+view = "effect-trap-kind"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
@@ -356,8 +428,8 @@ request_sha256 = "d1508213df438fbd994b4d239173ca687c516d8918fa77513e6389b83edee4
 implementation = "native-effect-execution"
 view = "effect-execution"
 required = true
-compared = 14
-agreeing = 14
+compared = 18
+agreeing = 18
 
 [[compare.view]]
 implementation = "native-effect-trap-kind"

@@ -1,5 +1,6 @@
 //! Check ABI effect declarations, calls, and handler scopes.
 
+use crate::aggregate::ImportTypeScope;
 use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
 use crate::calls::PreludeTypeBindings;
 use crate::artifact::TypedBlockOf;
@@ -79,7 +80,7 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn EffectParameters(parameters: k::Term<UtxoParameters>) -> k::Term<CheckedParameters> {
-    CheckResourceParameters(parameters, PreludeTypeBindings(), ParameterCheck::Ready([], map::empty()))
+    CheckResourceParameters(parameters, ImportTypeScope(), ParameterCheck::Ready([], map::empty()))
 }
 
 #[k::function(partial, internal)]

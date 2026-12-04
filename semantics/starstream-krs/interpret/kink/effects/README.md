@@ -28,6 +28,16 @@ The native observer also runs six original embedded tests from `starstream-to-wa
 | `events.star#Simple Emit` | Unit return and `Hello` values `[13, 17]` |
 | `events.star#Call Main` | Unit return and `Hello` values `[1, 2]` across a function call |
 
+Five more embedded tests check that passing a handle moves it. The native observer runs them on the current Starstream checkout, since the pinned revision predates moved handles.
+
+| Embedded test | Native and KRS observation |
+| --- | --- |
+| `effect_handle_param.star#Handler takes the UTXO handle moved into an effect` | Unit return and `Log` value `[1]` from the handler's method call on the moved handle |
+| `effect_handle_param.star#Using a UTXO handle after raising it traps` | Trap after `Log` value `[2]`, when the raiser probes the handle it moved into the effect |
+| `utxo_upcast_move.star#Upcasting a UTXO twice traps` | Trap when the script passes the same handle a second time |
+| `utxo_upcast_move.star#Passing a UTXO to a function twice traps` | Trap when the script passes the same `Utxo` local to a function a second time |
+| `utxo_upcast_move.star#Reading a handle field of a moved struct traps` | Trap when the script reads the handle field of a struct local it passed to a function |
+
 The pinned native `run_tests` snapshots for all four files also passed in one scoped test invocation. The KINK `effect-trap-kind` view checks the exact trap cause separately from guest termination. The scope-exit fixture and the original `Unhandled` test both exercise that view.
 
 The four selected mutations cover outward search, the value returned to the raiser, removal of a completed handler scope, and classification of unhandled effects. The existing `handler-search` and `effect-after-scope-pop` inputs kill all four. The focused mutation run used five likely witnesses, and the saved mutation verdicts passed a locked replay. Tier 1 records 449 covered and 1,345 open obligations across the full interpreter definition from these 14 cases. These coverage and mutation receipts use definition SHA-256 `187e5a680da6693308e8d4c84d3bb427e3514b7d1c24f8bf86d04d48c50b8af0` and need refreshing after interpreter changes.

@@ -9,6 +9,10 @@ The KRS adapter selects the same named test in the checked graph, evaluates it, 
 The peer compares termination and the ordered event names and counts.
 The native capture records `attached(1)`, `detached(0)`, and `attached(1)`. [KINK flow](FLOW.toml)
 
+The holder case runs `Reuse a holder across attach and detach`, which attaches, detaches and reattaches a token on the same holder, attaches a second token to it, and returns it.
+The holder is borrowed by each `attach` and `detach`, so it stays usable throughout.
+The native capture records `attached(1)`, `detached(0)`, and three `attached(1)`. [Holder source](../../../../../starstream-to-wasm/tests/inputs/token_attach_holder.star)
+
 The mint-and-burn case calls the original exported script `call_token_mint` with no arguments.
 The Wasmtime and KRS observers agree on return and the ordered events `test(10)`, `test(1)`, `test(20)`, and `test(1)`.
 The final event comes from the script's use of the burn return value. [Upstream source](../../../../../starstream-to-wasm/tests/inputs/token_mint_burn.star) · [Native capture](snapshots/native-token-callbacks/starstream-runtime/token_mint_burn/call_token_mint.json)

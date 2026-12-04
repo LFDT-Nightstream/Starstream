@@ -3,8 +3,11 @@
 use crate::image::{Application, Arguments, Code, Expression, Instruction, Operand, OperandApplication, Operands, ValueData, ValueType, VariantBranch};
 use crate::integer::Operator;
 use crate::lower::{LowerAt, LowerContext, LowerTypedOperation, Exit, AfterPrelude, BodyYields};
-use k::builtin::{Int, List};
+use k::builtin::{Bool, Int, List, list};
 use starstream_syntax::{IntegerType, PrimitiveType, Type};
+use starstream_typed_ast::call::Callee;
+use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant};
+use starstream_typed_ast::value_type::{AggregateType, Members, ValueTypes};
 use starstream_typed_ast::{Expr, Operation, TypedBody, TypedExpression, TypedOperator};
 use starstream_typed_ast::host::HostFunction;
 
@@ -98,6 +101,111 @@ k::equations! {
         Prepend(PlanValue(value, Child(site, 1)), PlanValues(rest, Child(site, 2)), Child(site, 1));
 }
 
+/// Plans an operand that a method receiver, token holder or ABI probe borrows, leaving its local in place.
+#[k::function(partial)]
+fn PlanBorrowed(value: k::Term<TypedExpression>, site: k::Term<Int>) -> k::Term<ValuePlan>;
+
+k::equations! {
+    for PlanBorrowed;
+    borrow_value_local: (Expr::ValueLocal(slot, _), _) => Value::Plan(Expression::Local(slot), Prepare::Ready());
+    borrow_resource_local: (Expr::ResourceLocal(slot, _), _) => Value::Plan(Expression::Local(slot), Prepare::Ready());
+    borrow_value_argument: (Expr::ValueArgument(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
+    borrow_resource_argument: (Expr::ResourceArgument(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
+    borrow_narrowed_abi: (Expr::NarrowedAbi(value, _), site) => PlanBorrowed(value, Child(site, 1));
+    borrow_disclosed: (Expr::Disclose(value), site) => PlanBorrowed(value, Child(site, 1));
+    borrow_upcast: (Expr::ResourceUpcast(value, _), site) => PlanBorrowed(value, Child(site, 1));
+    borrow_tuple_element: (Expr::TupleElement(tuple, index, _), site) => TupleElement(PlanBorrowed(tuple, Child(site, 1)), index);
+    borrow_record_field: (Expr::RecordField(receiver, field, _), site) =>
+        ApplicationValue(Application::RecordField(field), PlanBorrowedHead([receiver], Child(site, 1)));
+    #[k::equation(owise)]
+    borrow_other: (value, site) => PlanValue(value, site);
+}
+
+#[k::function(partial)]
+fn PlanBorrowedHead(values: k::Term<List<TypedExpression>>, site: k::Term<Int>) -> k::Term<OperandPlan>;
+
+k::equations! {
+    for PlanBorrowedHead;
+    borrowed_head: ([value, rest @ ..], site) =>
+        Prepend(PlanBorrowed(value, Child(site, 1)), PlanValues(rest, Child(site, 2)), Child(site, 1));
+}
+
+/// Whether a value of this type holds a UTXO or token handle, also nested in a tuple, record or enum.
+#[k::function(total, internal)]
+pub fn HoldsHandles(ty: k::Term<ValueType>) -> k::Term<Bool>;
+
+k::equations! {
+    for HoldsHandles;
+    resource_handle: (AggregateType::Resource(_)) => true;
+    abi_handle: (AggregateType::Abi(_)) => true;
+    utxo_handle: (AggregateType::AnyUtxo()) => true;
+    token_handle: (AggregateType::AnyToken()) => true;
+    concrete_token_handle: (AggregateType::ConcreteToken(_)) => true;
+    tuple_handles: (AggregateType::Tuple(members)) => MembersHoldHandles(members);
+    record_handles: (AggregateType::Record(fields)) => FieldsHoldHandles(fields);
+    enum_handles: (AggregateType::Enum(_, variants)) => VariantsHoldHandles(variants);
+    #[k::equation(owise)]
+    not_a_handle: (_) => false;
+}
+
+#[k::function(total)]
+fn MembersHoldHandles(members: k::Term<ValueTypes>) -> k::Term<Bool>;
+
+k::equations! {
+    for MembersHoldHandles;
+    member_handles: (Members::More(head, rest)) => HoldsHandles(head) || MembersHoldHandles(rest);
+    no_member_handles: (Members::End()) => false;
+}
+
+#[k::function(total)]
+fn FieldsHoldHandles(fields: k::Term<List<RecordField>>) -> k::Term<Bool>;
+
+k::equations! {
+    for FieldsHoldHandles;
+    field_handles: ([Field::Named(_, ty), rest @ ..]) => HoldsHandles(ty) || FieldsHoldHandles(rest);
+    no_field_handles: ([]) => false;
+}
+
+#[k::function(total)]
+fn VariantsHoldHandles(variants: k::Term<List<EnumVariant>>) -> k::Term<Bool>;
+
+k::equations! {
+    for VariantsHoldHandles;
+    unit_variant_handles: ([Variant::Case(_, Payload::Unit()), rest @ ..]) => VariantsHoldHandles(rest);
+    tuple_variant_handles: ([Variant::Case(_, Payload::Tuple(members)), rest @ ..]) =>
+        MembersHoldHandles(members) || VariantsHoldHandles(rest);
+    record_variant_handles: ([Variant::Case(_, Payload::Record(fields)), rest @ ..]) =>
+        FieldsHoldHandles(fields) || VariantsHoldHandles(rest);
+    no_variant_handles: ([]) => false;
+}
+
+/// Whether `value` reads a local or argument, or a tuple element or record field of one.
+#[k::function(total)]
+fn IsPlace(value: k::Term<TypedExpression>) -> k::Term<Bool>;
+
+k::equations! {
+    for IsPlace;
+    value_local_place: (Expr::ValueLocal(_, _)) => true;
+    value_argument_place: (Expr::ValueArgument(_, _)) => true;
+    tuple_element_place: (Expr::TupleElement(tuple, _, _)) => IsPlace(tuple);
+    record_field_place: (Expr::RecordField(receiver, _, _)) => IsPlace(receiver);
+    #[k::equation(owise)]
+    not_a_place: (_) => false;
+}
+
+/// Moves the value at `path` out of the place `value` reads.
+#[k::function(partial)]
+fn MovePath(value: k::Term<TypedExpression>, path: k::Term<List<Int>>) -> k::Term<Operand>;
+
+k::equations! {
+    for MovePath;
+    move_local_path: (Expr::ValueLocal(slot, _), path) => Expression::MoveLocalPath(slot, path);
+    move_argument_path: (Expr::ValueArgument(slot, _), path) => Expression::MoveArgumentPath(slot, path);
+    move_tuple_element_path: (Expr::TupleElement(tuple, index, _), path) => MovePath(tuple, list::concat(list::item(index), path));
+    move_record_field_path: (Expr::RecordField(receiver, field, _), path) =>
+        MovePath(receiver, list::concat(list::item(field), path));
+}
+
 k::equations! {
     for Prepend;
     no_later_preparation: (Value::Plan(value, before), Values::Plan(rest, Prepare::Ready()), _) =>
@@ -178,28 +286,49 @@ k::equations! {
     storage: (Expr::StorageRead(field, _), _) => Value::Plan(Expression::Load(field), Prepare::Ready());
     captured_argument: (Expr::CaptureRead(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
     local: (Expr::Local(slot, _), _) => Value::Plan(Expression::Local(slot), Prepare::Ready());
-    value_local: (Expr::ValueLocal(slot, _), _) => Value::Plan(Expression::Local(slot), Prepare::Ready());
-    resource_local: (Expr::ResourceLocal(slot, _), _) => Value::Plan(Expression::Local(slot), Prepare::Ready());
+    #[k::requires(!HoldsHandles(ty))]
+    value_local: (Expr::ValueLocal(slot, ty), _) => Value::Plan(Expression::Local(slot), Prepare::Ready());
+    #[k::requires(HoldsHandles(ty))]
+    move_value_local: (Expr::ValueLocal(slot, ty), _) => Value::Plan(Expression::MoveLocal(slot), Prepare::Ready());
+    resource_local: (Expr::ResourceLocal(slot, _), _) => Value::Plan(Expression::MoveLocal(slot), Prepare::Ready());
     argument: (Expr::Argument(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
-    value_argument: (Expr::ValueArgument(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
-    resource_argument: (Expr::ResourceArgument(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
+    #[k::requires(!HoldsHandles(ty))]
+    value_argument: (Expr::ValueArgument(slot, ty), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
+    #[k::requires(HoldsHandles(ty))]
+    move_value_argument: (Expr::ValueArgument(slot, ty), _) => Value::Plan(Expression::MoveArgument(slot), Prepare::Ready());
+    resource_argument: (Expr::ResourceArgument(slot, _), _) => Value::Plan(Expression::MoveArgument(slot), Prepare::Ready());
     disclosed: (Expr::Disclose(value), site) => PlanValue(value, Child(site, 1));
     upcast: (Expr::ResourceUpcast(value, _), site) => PlanValue(value, Child(site, 1));
     // A successful source ABI probe presents the original UTXO through a typed view.
     narrowed_abi: (Expr::NarrowedAbi(value, _), site) => PlanValue(value, Child(site, 1));
     record: (Expr::Record(fields, _), site) => ApplicationValue(Application::Record(), PlanValues(fields, Child(site, 1)));
-    record_field: (Expr::RecordField(receiver, field, _), site) =>
-        ApplicationValue(Application::RecordField(field), PlanValues([receiver], Child(site, 1)));
+    #[k::requires(!HoldsHandles(ty) || !IsPlace(receiver))]
+    record_field: (Expr::RecordField(receiver, field, ty), site) =>
+        ApplicationValue(Application::RecordField(field), PlanBorrowedHead([receiver], Child(site, 1)));
+    #[k::requires(HoldsHandles(ty) && IsPlace(receiver))]
+    move_record_field: (Expr::RecordField(receiver, field, ty), _) =>
+        Value::Plan(MovePath(receiver, list::item(field)), Prepare::Ready());
     tuple: (Expr::Tuple(members, _), site) => ApplicationValue(Application::Tuple(), PlanValues(members, Child(site, 1)));
-    tuple_element: (Expr::TupleElement(tuple, index, _), site) => TupleElement(PlanValue(tuple, Child(site, 1)), index);
+    #[k::requires(!HoldsHandles(ty) || !IsPlace(tuple))]
+    tuple_element: (Expr::TupleElement(tuple, index, ty), site) => TupleElement(PlanBorrowed(tuple, Child(site, 1)), index);
+    #[k::requires(HoldsHandles(ty) && IsPlace(tuple))]
+    move_tuple_element: (Expr::TupleElement(tuple, index, ty), _) =>
+        Value::Plan(MovePath(tuple, list::item(index)), Prepare::Ready());
     variant: (Expr::Variant(index, fields, _), site) => ApplicationValue(Application::Variant(index), PlanValues(fields, Child(site, 1)));
     call: (Expr::Call(callee, arguments, result, _), site) =>
         ApplicationValue(Application::Call(callee, result), PlanValues(arguments, Child(site, 1)));
-    method: (Expr::MethodCall(receiver, callee, arguments, result, _), site) =>
+    burn: (Expr::MethodCall(receiver, callee @ Callee::TokenBurn(_), arguments, result, _), site) =>
         ApplicationValue(Application::Call(callee, result),
             Prepend(PlanValue(receiver, Child(site, 1)), PlanValues(arguments, Child(site, 2)), Child(site, 1)));
+    token_transfer: (Expr::MethodCall(receiver, callee @ Callee::TokenOperation(_), arguments, result, _), site) =>
+        ApplicationValue(Application::Call(callee, result),
+            Prepend(PlanBorrowed(receiver, Child(site, 1)), PlanBorrowedHead(arguments, Child(site, 2)), Child(site, 1)));
+    #[k::equation(owise)]
+    method: (Expr::MethodCall(receiver, callee, arguments, result, _), site) =>
+        ApplicationValue(Application::Call(callee, result),
+            Prepend(PlanBorrowed(receiver, Child(site, 1)), PlanValues(arguments, Child(site, 2)), Child(site, 1)));
     abi_probe: (Expr::HasAbi(receiver, methods), site) =>
-        ApplicationValue(Application::HasAbi(methods), PlanValues([receiver], Child(site, 1)));
+        ApplicationValue(Application::HasAbi(methods), PlanBorrowedHead([receiver], Child(site, 1)));
     conditional: (Expr::If(condition, yes, no, _), site) =>
         Choose(PlanValue(condition, Child(site, 1)), PlanValue(yes, Child(site, 2)), PlanValue(no, Child(site, 3)), site);
     emit: (Expr::Emit(event, arguments), site) =>
