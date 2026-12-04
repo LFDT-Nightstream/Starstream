@@ -9,7 +9,8 @@ script fn run() -> i64 {
     let u = Counter::new();
     u.tick();
     let t = Coin::create();
-    t.attach(u);
+    let holder: Utxo = u;
+    t.attach(holder);
     emit Ping(disclose(1));
     let _ = defs::answer();
     match c1 {

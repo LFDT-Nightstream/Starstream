@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0066 (https://starstream.nightstream.dev/errors/E0066)\n\n  x a `mint fn` of token `MyToken` cannot take a `MyToken`, but parameter `a` does\n   ,-[test.star:2:22]\n 1 | token MyToken {\n 2 |     mint fn merge(a: MyToken) {}\n   :                      ^^^^^^^\n 3 | \n   `----"
+  },
+  "end": "final"
+}
