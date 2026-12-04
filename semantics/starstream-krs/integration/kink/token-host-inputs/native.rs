@@ -3,7 +3,9 @@
 use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
 use starstream_runtime::{Contract, ContractInstance, Utxo};
+use starstream_types::encode_digest;
 use wasmtime::component::{Component, Val};
 use wasmtime::error::Context as _;
 use wasmtime::{AsContextMut as _, Store, ensure};
@@ -40,8 +42,13 @@ pub(super) async fn observe(inputs: &Value) -> wasmtime::Result<Value> {
         .as_str()
         .context("expected source bytes")?;
     let source = String::from_utf8(hex::decode(encoded)?)?;
-    let component = Component::from_binary(&ENGINE, &compile_contract(&source)?)?;
-    let contract = Contract::new(&component, None, NoopContractLookup)?;
+    let wasm = compile_contract(&source)?;
+    let component = Component::from_binary(&ENGINE, &wasm)?;
+    let contract = Contract::new(
+        &component,
+        &encode_digest(&Sha256::digest(&wasm).into()),
+        NoopContractLookup,
+    )?;
     let mut store = Store::new(&ENGINE, Ctx::default());
     let instance = contract.instantiate(&mut store).await?;
     let (script, arguments) = match inputs["script_name"].as_str() {

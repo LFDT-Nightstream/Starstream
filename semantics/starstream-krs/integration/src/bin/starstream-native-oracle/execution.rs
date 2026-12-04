@@ -184,7 +184,7 @@ impl Dependencies {
     fn insert(&mut self, wasm: &[u8]) -> wasmtime::Result<()> {
         let digest = encode_digest(&Sha256::digest(wasm).into());
         let component = Component::from_binary(&ENGINE, wasm)?;
-        let contract = Contract::new(&component, Some(&digest), &*self)?;
+        let contract = Contract::new(&component, &digest, &*self)?;
         self.0.insert(digest, contract);
         Ok(())
     }
@@ -236,7 +236,8 @@ async fn execute_component(wasm: &[u8], inputs: &Value, dependencies: &Dependenc
     let test_exports = ty.exports(&ENGINE).filter_map(|(name, export)| export.external_id
         .and_then(|id| id.strip_prefix("starstream:test:"))
         .map(|description| (name.to_owned(), description.to_owned()))).collect();
-    let contract = match Contract::new(&component, None, dependencies) {
+    let external_id = encode_digest(&Sha256::digest(wasm).into());
+    let contract = match Contract::new(&component, &external_id, dependencies) {
         Ok(contract) => contract,
         Err(error) if observe && error.downcast_ref::<MissingDependency>().is_some() => return Ok(json!({
             "end": "final", "cells": { "outcome": "unlinked", "observations": observations }, "readings": [],

@@ -13,6 +13,7 @@ use starstream_proving_runtime::{
     decode_captured_execution, enable_tracing, register_tracing_component,
 };
 use starstream_runtime::{Contract, ContractLookup};
+use starstream_types::encode_digest;
 use wasmtime::{
     Engine, Store,
     component::{Component, Val},
@@ -80,7 +81,7 @@ async fn execute(
             .clone();
         let digest = Sha256::digest(&wasm).into();
         let component = Component::from_binary(&engine, &wasm)?;
-        let contract = Contract::new(&component, None, &contracts)?;
+        let contract = Contract::new(&component, &encode_digest(&digest), &contracts)?;
         let names: Vec<_> = contract.coordination_script_names().collect();
         let templates = build_component_templates(&wasm, &names, &digest)?;
         for name in names {

@@ -3,7 +3,9 @@
 use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
 use starstream_runtime::{Contract, ContractInstance, Token, Utxo, UtxoExport};
+use starstream_types::encode_digest;
 use wasmtime::component::{Component, Val};
 use wasmtime::error::Context as _;
 use wasmtime::{Store, ensure};
@@ -25,8 +27,13 @@ fn source(input: &Value) -> wasmtime::Result<String> {
 }
 
 fn contract(source: &str) -> wasmtime::Result<Contract<Ctx>> {
-    let component = Component::from_binary(&ENGINE, &compile_contract(source)?)?;
-    Contract::new(&component, None, NoopContractLookup)
+    let wasm = compile_contract(source)?;
+    let component = Component::from_binary(&ENGINE, &wasm)?;
+    Contract::new(
+        &component,
+        &encode_digest(&Sha256::digest(&wasm).into()),
+        NoopContractLookup,
+    )
 }
 
 async fn restore_holder(

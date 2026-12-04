@@ -90,8 +90,9 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
     let engine = Engine::new(&config)?;
     let wizer = Wizer::new();
     let mut imports = HashMap::new();
+    let digest = Sha256::digest(&component).into();
     let contract =
-        compile_contract(&setup, &engine, &wizer, &component, None, &mut imports).await?;
+        compile_contract(&setup, &engine, &wizer, &component, &digest, &mut imports).await?;
     let (created, call) = call_coordination_script(
         &mut Store::new(&engine, Ctx::default()),
         &setup,

@@ -3,13 +3,20 @@
 use std::sync::{Arc, Mutex};
 
 use super::common::{Ctx, ENGINE, NoopContractLookup, UtxoCtx, compile_contract};
+use sha2::{Digest as _, Sha256};
 use starstream_runtime::Contract;
+use starstream_types::encode_digest;
 use wasmtime::component::{Component, Val, types::Type};
 use wasmtime::{Store, bail, ensure};
 
 pub(super) async fn value(consumer_source: &str, provider_source: &str) -> wasmtime::Result<i32> {
-    let consumer = Component::from_binary(&ENGINE, &compile_contract(consumer_source)?)?;
-    let consumer = Contract::<Ctx>::new(&consumer, None, NoopContractLookup)?;
+    let wasm = compile_contract(consumer_source)?;
+    let consumer = Component::from_binary(&ENGINE, &wasm)?;
+    let consumer = Contract::<Ctx>::new(
+        &consumer,
+        &encode_digest(&Sha256::digest(&wasm).into()),
+        NoopContractLookup,
+    )?;
     let script = consumer.get_coordination_script("maybe-hello")?;
     let argument_types: Vec<_> = script.ty().params().collect();
     ensure!(
@@ -17,8 +24,13 @@ pub(super) async fn value(consumer_source: &str, provider_source: &str) -> wasmt
         "the consumer must borrow one resource",
     );
 
-    let provider = Component::from_binary(&ENGINE, &compile_contract(provider_source)?)?;
-    let provider = Contract::<Ctx>::new(&provider, None, NoopContractLookup)?;
+    let wasm = compile_contract(provider_source)?;
+    let provider = Component::from_binary(&ENGINE, &wasm)?;
+    let provider = Contract::<Ctx>::new(
+        &provider,
+        &encode_digest(&Sha256::digest(&wasm).into()),
+        NoopContractLookup,
+    )?;
     let export = provider.get_utxo("provider")?;
     let constructor = provider.get_utxo_main(&export, "[static]utxo.new")?;
     let mut store = Store::new(&ENGINE, Ctx::default());

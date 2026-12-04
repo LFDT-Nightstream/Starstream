@@ -42,8 +42,9 @@ pub(super) async fn evaluate(inputs: &Value) -> Result<Value, Box<dyn Error>> {
     for entry in typed.contract_entries() {
         let compiled = starstream_to_wasm::compile_contract(&typed, entry);
         let bytes = compiled.to_component()?;
+        let external_id = encode_digest(&sha2::Sha256::digest(&bytes).into());
         let component = Component::new(&ENGINE, &bytes)?;
-        let contract = Contract::<Ctx>::new(&component, None, &imports)?;
+        let contract = Contract::<Ctx>::new(&component, &external_id, &imports)?;
         let ty = component.component_type();
         let export = ty.exports(&ENGINE).find_map(|(name, export)| {
             if !embedded {
@@ -104,7 +105,7 @@ pub(super) async fn evaluate(inputs: &Value) -> Result<Value, Box<dyn Error>> {
             };
             return Ok(json!({"end": "final", "cells": cells, "readings": []}));
         }
-        imports.0.insert(encode_digest(&sha2::Sha256::digest(&bytes).into()), contract);
+        imports.0.insert(external_id, contract);
     }
     Err(format!("the selected entry {description:?} was not exported").into())
 }
