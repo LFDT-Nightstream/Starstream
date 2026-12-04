@@ -22,6 +22,61 @@ centered signed field representatives to stay within its evaluator's integer ran
 The goal however is for every quint action to be mapped to a semantic "opcode"
 in the circuit, roughly to a single step of execution.
 
+## Checking the exported circuit in Lean
+
+From the repository root, run:
+
+```sh
+starstream-interleaving-prover/lean/check.sh
+```
+
+The script needs Cargo, Elan and Python 3.11 or newer. `starstream-interleaving-prover/lean/` is a
+Lake project that requires Nightstream's formal package at the revision pinned
+in Cargo.lock. The script checks the resolved revisions in both lockfiles and
+the requested revision in the Lake configuration. Bump
+`lakefile.toml` and run `lake update nightstream_fprime` along with Cargo.toml.
+It exports the prover's one-step relation, memory ports and continuity links
+into `lean/StarstreamCircuit/` (ignored by git) and builds the proofs.
+
+Lake's dependencies are kept in `lake-packages` inside the shared git directory,
+so all worktrees reuse one copy of Mathlib. Set `STARSTREAM_LAKE_PACKAGES` to
+keep them elsewhere. Relative paths resolve from the invoking directory. An
+existing worktree-local `.lake/packages` directory is reused by default.
+
+### Reviewing the proof
+
+`StarstreamCircuit.rangeObligations` proves the exported description's range
+obligations for every satisfying assignment. This is the single top-level claim.
+Start with its [statement and proof](../starstream-interleaving-prover/lean/RangeObligations.lean).
+Read the definitions of `Sat`, `Repairable` and `RangeObligations` in the pinned
+Nightstream package (`NightstreamFPrime/Application.lean`) to see exactly what
+it promises. On the Rust side, review `batch::export_lean` and Nightstream's
+`neo_application::export_lean` to check that the generated `StarstreamCircuit.circuit`
+faithfully describes the prover. Lean takes that generated description as input.
+
+The top-level proof uses two family-specific theorems. `RangeRows.lean` supplies
+shared proof lemmas.
+
+- `SignerAddress.implied` proves the two signer-key addresses fit in 32 bits using the selector,
+  the signer's 29-bit index decomposition and both exported address equations.
+- `SavedPhase.repairable` proves the saved call-frame phase is repairable to four bits. An active save or
+  restore copies a bounded phase. When the advice is out of range, the proof
+  clears just that column and checks satisfaction, memory events, public inputs
+  and both continuity endpoints.
+
+To inspect the transitive axioms after building, run this in the Lean project:
+
+```sh
+printf '%s\n' 'import RangeObligations' '#print axioms StarstreamCircuit.rangeObligations' | lake env lean --stdin
+```
+
+The proof checks the inventory of column families. New obligations need proof
+coverage. Each family proof also checks its exported name, column count and
+width annotation so removing its obligation flags the stale proof. If constraints
+move between exporter chunks, update the lookup hints in `SignerAddress.lean`
+or `SavedPhase.lean`. Refinement against the Quint transition relation is a
+separate theorem.
+
 ## Layout
 
 The core specification is in the `spec/starstream.qnt` file.

@@ -43,6 +43,19 @@ struct Batch {
     continuity: ContinuityCatalog,
 }
 
+/// Export the single-step circuit used by the batched prover as Lean modules.
+pub fn export_lean() -> Result<std::collections::BTreeMap<std::path::PathBuf, String>, Error> {
+    let batch = Batch::new(1)?;
+    Ok(neo_application::export_lean(
+        "StarstreamCircuit",
+        &batch.relation,
+        &batch.memory,
+        &batch.continuity,
+        |owner| format!("{owner:?}"),
+        MemoryId::to_string,
+    )?)
+}
+
 impl Batch {
     fn new(batch_size: usize) -> Result<Self, Error> {
         if batch_size == 0 {

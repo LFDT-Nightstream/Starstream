@@ -2,7 +2,7 @@ mod batch;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
-pub use batch::proving;
+pub use batch::{export_lean, proving};
 mod ccs;
 mod commitment;
 mod transaction_commitment;
@@ -34,6 +34,8 @@ pub type TraceCommitments = BTreeMap<u32, [u64; 4]>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error(transparent)]
+    LeanExport(#[from] neo_application::LeanExportError),
     #[error("batch size must be positive and its dimensions must fit usize")]
     InvalidBatchSize,
     #[error(transparent)]

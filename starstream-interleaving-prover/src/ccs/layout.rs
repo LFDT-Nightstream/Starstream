@@ -87,7 +87,9 @@ define_column_region! {
         COL_CALL_STACK_TOP: Boolean => "true when peeking at the top of the call stack without popping",
         COL_CALL_FRAME_IS_EFFECT: Boolean => "whether the call frame is an effect frame",
         COL_CALL_FRAME_CONSTRUCTOR: Boolean => "program call is a constructor call",
-        COL_CALL_FRAME_SAVED_PHASE: (Bits(4)) => "phase saved in an effect frame and restored on resume",
+        // Each active port copies a bounded phase. Idle advice can be cleared
+        // without changing the step (lean/SavedPhase.lean).
+        COL_CALL_FRAME_SAVED_PHASE: (Repairable(4)) => "phase saved in an effect frame and restored on resume",
         COL_UNIT_RETURN_WEIGHT: Field => "sum of token, constructor and root indicators on Return",
         COL_CALL_FRAME_SAVED_EFFECT_HEAD: U32 => "caller's effect head saved on push, restored by handler exit",
         COL_CALL_FRAME_SAVED_EFFECT_DEPTH: U32 => "caller's local scope depth saved on push, restored on return and handler exit",
