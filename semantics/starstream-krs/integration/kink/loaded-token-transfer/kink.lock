@@ -37,7 +37,7 @@ view = "native-loaded-token-transfer"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "95cfc253e557ca906de142aa9371eea1be72a6bceb006c4e471599e8e8709738"
+request_sha256 = "0e2598231fffd96960742e77c29b933d47c81a3a4d5c14793d9374ccfbc17cca"
 
 [[compare.verdict]]
 implementation = "native-loaded-token-transfer"
@@ -47,7 +47,7 @@ required = false
 verdict = "different"
 difference = '{"also_differ":["token_final","final_owner","callbacks"],"at":"cell","cell":"token_initial","compared":["token_initial","token_final","initial_owner","final_owner","callbacks"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":0,"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","payment_source","token_source","prepare","transfer"],"outside":"implementation","path":"token_initial","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":1,"offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
-request_sha256 = "95cfc253e557ca906de142aa9371eea1be72a6bceb006c4e471599e8e8709738"
+request_sha256 = "0e2598231fffd96960742e77c29b933d47c81a3a4d5c14793d9374ccfbc17cca"
 
 [[compare.verdict]]
 implementation = "krs-loaded-token-transfer"
@@ -57,7 +57,7 @@ required = false
 verdict = "different"
 difference = '{"also_differ":["token_final","final_owner","callbacks"],"at":"cell","cell":"token_initial","compared":["token_initial","token_final","initial_owner","final_owner","callbacks"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":0,"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","payment_source","token_source","prepare","transfer"],"outside":"implementation","path":"token_initial","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":1,"offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
-request_sha256 = "95cfc253e557ca906de142aa9371eea1be72a6bceb006c4e471599e8e8709738"
+request_sha256 = "0e2598231fffd96960742e77c29b933d47c81a3a4d5c14793d9374ccfbc17cca"
 
 # Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
 # specification and implementations) give one value of its projection, before any waiver:
