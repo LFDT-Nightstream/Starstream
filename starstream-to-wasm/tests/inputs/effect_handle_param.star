@@ -57,6 +57,22 @@ test "Handler takes the UTXO handle moved into an effect" {
     main()
 }
 
+script fn use_after_raise() {
+    let trigger: Utxo = TriggerUtxo::new();
+    try {
+        raise Handoff(trigger);
+    } with Handoff(moved) {
+        emit Log(2);
+    }
+    if trigger is Trigger {
+        emit Log(3);
+    }
+}
+
+test "Using a UTXO handle after raising it traps" {
+    use_after_raise()
+}
+
 script fn handoff_nested() {
     let trigger: Utxo = TriggerUtxo::new();
     try {

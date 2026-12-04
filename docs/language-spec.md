@@ -501,23 +501,31 @@ No user-defined generics at this time.
 There is at most one handle to each Utxo and token: `Utxo`, `Token`, `utxo`
 and `token` handles are moved, never duplicated.
 
-- Passing a handle as a function argument moves it to the callee, whatever
-  the callee (script, UTXO or token method, `main fn`, `mint fn`, plain
-  function, or effect). Casting a handle moves it, including the
-  implicit upcast of a `Foo` passed where a `Utxo` is expected, and so does
-  burning a token with a `burn fn`.
-- The receiver of a method call (`u.foo()`, or `t` in `t.attach(u)`) and
-  the holder `u` (always a `Utxo`) of `t.attach(u)` and `t.detach(u)` are
-  borrowed and remain usable.
+- Every use of a handle by value moves it: passing it as a function
+  argument, whatever the callee (script, UTXO or token method, `main fn`,
+  `mint fn`, plain function, or effect), binding it to another variable,
+  returning it, or casting it, including the implicit upcast of
+  a `Foo` passed where a `Utxo` is expected. Burning a token with a
+  `burn fn` moves it too.
+- The receiver of a method call (`u.foo()`, or `t` in `t.attach(u)`), the
+  holder `u` (always a `Utxo`) of `t.attach(u)` and `t.detach(u)`, and the
+  operand of an `is` test are borrowed and remain usable.
 - Functions, including scripts, `main fn`s, `mint fn`s, methods and
   effects, may also take handles nested in a struct, tuple or enum
   parameter. The proof system
   does not support a handle nested in another type, other than in an
   effect parameter, nor a UTXO `main fn` or method (other than its
   receiver) taking any handle.
-- The type checker does not track moves. Using a handle after moving it
-  usually traps at run time, though it may reach another handle that
-  reuses its slot.
+- The type checker does not track moves. Moving a handle out of a local
+  variable leaves an invalid handle in the variable, and using the variable
+  afterwards traps at run time. Moving a struct, tuple or enum value out of
+  a local variable, also to match on it or destructure it with `let`,
+  likewise invalidates every handle it holds there, and moving a struct
+  field out of a local variable invalidates the handles held in that
+  field. Moving such a value again does not trap by itself; using one of
+  its handles does.
+- UTXO and token storage fields cannot hold handles, also nested in a
+  struct, tuple or enum.
 
 ### Structural typing rules
 

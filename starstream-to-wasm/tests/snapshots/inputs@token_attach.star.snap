@@ -3060,8 +3060,22 @@ TypedProgram {
       (local.get 0))
     (call 36
       (call 13
-        (local.get 2))
-      (local.get 1))
+        (local.get 2)
+        (if ;; label = @1
+          (i32.eqz
+            (local.get 2))
+          (then
+            (unreachable)))
+        (local.set 2
+          (i32.const 0)))
+      (local.get 1)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 1))
+        (then
+          (unreachable)))
+      (local.set 1
+        (i32.const 0)))
   )
   (func (;38;) (type 4)
     (call 37

@@ -250,11 +250,526 @@ Program {
                             },
                         ],
                         tail_expression: None,
-                        span: 210..235,
+                        span: 210..236,
                     },
                 },
             ),
-            span: 175..235,
+            span: 175..236,
+        },
+        Spanned {
+            node: Function(
+                FunctionDef {
+                    export: None,
+                    name: Identifier {
+                        name: "keep",
+                        span: 239..243,
+                    },
+                    params: [
+                        FunctionParam {
+                            public: false,
+                            name: Identifier {
+                                name: "u",
+                                span: 244..245,
+                            },
+                            ty: Named {
+                                name: [
+                                    Identifier {
+                                        name: "Utxo",
+                                        span: 247..251,
+                                    },
+                                ],
+                                generics: [],
+                            },
+                        },
+                    ],
+                    return_type: None,
+                    body: Block {
+                        statements: [],
+                        tail_expression: None,
+                        span: 253..258,
+                    },
+                },
+            ),
+            span: 236..258,
+        },
+        Spanned {
+            node: Function(
+                FunctionDef {
+                    export: Some(
+                        Script,
+                    ),
+                    name: Identifier {
+                        name: "pass_twice",
+                        span: 268..278,
+                    },
+                    params: [],
+                    return_type: None,
+                    body: Block {
+                        statements: [
+                            Spanned {
+                                node: VariableDeclaration {
+                                    public: false,
+                                    mutable: false,
+                                    pattern: Name(
+                                        [
+                                            Identifier {
+                                                name: "h",
+                                                span: 291..292,
+                                            },
+                                        ],
+                                    ),
+                                    ty: Some(
+                                        Named {
+                                            name: [
+                                                Identifier {
+                                                    name: "Utxo",
+                                                    span: 294..298,
+                                                },
+                                            ],
+                                            generics: [],
+                                        },
+                                    ),
+                                    value: Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "Holder",
+                                                            span: 301..307,
+                                                        },
+                                                        Identifier {
+                                                            name: "new",
+                                                            span: 309..312,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 301..312,
+                                            },
+                                            args: [],
+                                        },
+                                        span: 301..314,
+                                    },
+                                    else_branch: None,
+                                },
+                                span: 287..320,
+                            },
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "keep",
+                                                            span: 320..324,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 320..324,
+                                            },
+                                            args: [
+                                                Spanned {
+                                                    node: ScopedName(
+                                                        [
+                                                            Identifier {
+                                                                name: "h",
+                                                                span: 325..326,
+                                                            },
+                                                        ],
+                                                    ),
+                                                    span: 325..326,
+                                                },
+                                            ],
+                                        },
+                                        span: 320..327,
+                                    },
+                                ),
+                                span: 320..333,
+                            },
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "keep",
+                                                            span: 333..337,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 333..337,
+                                            },
+                                            args: [
+                                                Spanned {
+                                                    node: ScopedName(
+                                                        [
+                                                            Identifier {
+                                                                name: "h",
+                                                                span: 338..339,
+                                                            },
+                                                        ],
+                                                    ),
+                                                    span: 338..339,
+                                                },
+                                            ],
+                                        },
+                                        span: 333..340,
+                                    },
+                                ),
+                                span: 333..342,
+                            },
+                        ],
+                        tail_expression: None,
+                        span: 281..345,
+                    },
+                },
+            ),
+            span: 258..345,
+        },
+        Spanned {
+            node: Test(
+                TestDef {
+                    description: Some(
+                        StringLiteral {
+                            value: "Passing a UTXO to a function twice traps",
+                            span: 350..392,
+                        },
+                    ),
+                    body: Block {
+                        statements: [
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "pass_twice",
+                                                            span: 399..409,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 399..409,
+                                            },
+                                            args: [],
+                                        },
+                                        span: 399..411,
+                                    },
+                                ),
+                                span: 399..413,
+                            },
+                        ],
+                        tail_expression: None,
+                        span: 392..416,
+                    },
+                },
+            ),
+            span: 345..416,
+        },
+        Spanned {
+            node: Struct(
+                StructDef {
+                    name: Identifier {
+                        name: "Held",
+                        span: 423..427,
+                    },
+                    fields: [
+                        StructField {
+                            name: Identifier {
+                                name: "u",
+                                span: 434..435,
+                            },
+                            ty: Named {
+                                name: [
+                                    Identifier {
+                                        name: "Utxo",
+                                        span: 437..441,
+                                    },
+                                ],
+                                generics: [],
+                            },
+                            span: 434..441,
+                        },
+                    ],
+                },
+            ),
+            span: 416..446,
+        },
+        Spanned {
+            node: Function(
+                FunctionDef {
+                    export: None,
+                    name: Identifier {
+                        name: "keep_held",
+                        span: 449..458,
+                    },
+                    params: [
+                        FunctionParam {
+                            public: false,
+                            name: Identifier {
+                                name: "held",
+                                span: 459..463,
+                            },
+                            ty: Named {
+                                name: [
+                                    Identifier {
+                                        name: "Held",
+                                        span: 465..469,
+                                    },
+                                ],
+                                generics: [],
+                            },
+                        },
+                    ],
+                    return_type: None,
+                    body: Block {
+                        statements: [],
+                        tail_expression: None,
+                        span: 471..476,
+                    },
+                },
+            ),
+            span: 446..476,
+        },
+        Spanned {
+            node: Function(
+                FunctionDef {
+                    export: Some(
+                        Script,
+                    ),
+                    name: Identifier {
+                        name: "pass_held_twice",
+                        span: 486..501,
+                    },
+                    params: [],
+                    return_type: None,
+                    body: Block {
+                        statements: [
+                            Spanned {
+                                node: VariableDeclaration {
+                                    public: false,
+                                    mutable: false,
+                                    pattern: Name(
+                                        [
+                                            Identifier {
+                                                name: "h",
+                                                span: 514..515,
+                                            },
+                                        ],
+                                    ),
+                                    ty: Some(
+                                        Named {
+                                            name: [
+                                                Identifier {
+                                                    name: "Utxo",
+                                                    span: 517..521,
+                                                },
+                                            ],
+                                            generics: [],
+                                        },
+                                    ),
+                                    value: Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "Holder",
+                                                            span: 524..530,
+                                                        },
+                                                        Identifier {
+                                                            name: "new",
+                                                            span: 532..535,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 524..535,
+                                            },
+                                            args: [],
+                                        },
+                                        span: 524..537,
+                                    },
+                                    else_branch: None,
+                                },
+                                span: 510..543,
+                            },
+                            Spanned {
+                                node: VariableDeclaration {
+                                    public: false,
+                                    mutable: false,
+                                    pattern: Name(
+                                        [
+                                            Identifier {
+                                                name: "held",
+                                                span: 547..551,
+                                            },
+                                        ],
+                                    ),
+                                    ty: None,
+                                    value: Spanned {
+                                        node: StructConstructor {
+                                            name: [
+                                                Identifier {
+                                                    name: "Held",
+                                                    span: 554..558,
+                                                },
+                                            ],
+                                            fields: [
+                                                StructFieldInitializer {
+                                                    name: Identifier {
+                                                        name: "u",
+                                                        span: 569..570,
+                                                    },
+                                                    value: Spanned {
+                                                        node: ScopedName(
+                                                            [
+                                                                Identifier {
+                                                                    name: "h",
+                                                                    span: 572..573,
+                                                                },
+                                                            ],
+                                                        ),
+                                                        span: 572..573,
+                                                    },
+                                                },
+                                            ],
+                                        },
+                                        span: 554..580,
+                                    },
+                                    else_branch: None,
+                                },
+                                span: 543..586,
+                            },
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "keep_held",
+                                                            span: 586..595,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 586..595,
+                                            },
+                                            args: [
+                                                Spanned {
+                                                    node: ScopedName(
+                                                        [
+                                                            Identifier {
+                                                                name: "held",
+                                                                span: 596..600,
+                                                            },
+                                                        ],
+                                                    ),
+                                                    span: 596..600,
+                                                },
+                                            ],
+                                        },
+                                        span: 586..601,
+                                    },
+                                ),
+                                span: 586..607,
+                            },
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "keep",
+                                                            span: 607..611,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 607..611,
+                                            },
+                                            args: [
+                                                Spanned {
+                                                    node: FieldAccess {
+                                                        target: Spanned {
+                                                            node: ScopedName(
+                                                                [
+                                                                    Identifier {
+                                                                        name: "held",
+                                                                        span: 612..616,
+                                                                    },
+                                                                ],
+                                                            ),
+                                                            span: 612..616,
+                                                        },
+                                                        field: Identifier {
+                                                            name: "u",
+                                                            span: 617..618,
+                                                        },
+                                                    },
+                                                    span: 612..618,
+                                                },
+                                            ],
+                                        },
+                                        span: 607..619,
+                                    },
+                                ),
+                                span: 607..621,
+                            },
+                        ],
+                        tail_expression: None,
+                        span: 504..624,
+                    },
+                },
+            ),
+            span: 476..624,
+        },
+        Spanned {
+            node: Test(
+                TestDef {
+                    description: Some(
+                        StringLiteral {
+                            value: "Reading a handle field of a moved struct traps",
+                            span: 629..677,
+                        },
+                    ),
+                    body: Block {
+                        statements: [
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "pass_held_twice",
+                                                            span: 684..699,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 684..699,
+                                            },
+                                            args: [],
+                                        },
+                                        span: 684..701,
+                                    },
+                                ),
+                                span: 684..703,
+                            },
+                        ],
+                        tail_expression: None,
+                        span: 677..705,
+                    },
+                },
+            ),
+            span: 624..705,
         },
     ],
 }
@@ -285,6 +800,61 @@ T-Test: "Upcasting a UTXO twice traps" => ()
   T-Expr: {takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ upcast_twice(); ⇒ ()
     T-Call: {takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ upcast_twice() ⇒ ()
       T-Var: {takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ upcast_twice ⇒ fn() -> ()
+
+T-Fn: keep => ()
+
+T-Fn: pass_twice => ()
+  T-Let: {keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ let h: Utxo = Holder::new(); ⇒ Utxo
+    T-Call: {keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ Holder::new() ⇒ Holder
+      T-Var: {keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ Holder::new ⇒ fn() -> Holder
+    Unify-Const: Utxo ~ Utxo => {}
+  T-Expr: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep(h); ⇒ ()
+    T-Call: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep(h) ⇒ ()
+      T-Var: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep ⇒ fn(u: Utxo) -> ()
+      T-Var: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ h ⇒ Utxo
+      Unify-Const: Utxo ~ Utxo => {}
+  T-Expr: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep(h); ⇒ ()
+    T-Call: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep(h) ⇒ ()
+      T-Var: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep ⇒ fn(u: Utxo) -> ()
+      T-Var: {h: Utxo, keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ h ⇒ Utxo
+      Unify-Const: Utxo ~ Utxo => {}
+
+T-Test: "Passing a UTXO to a function twice traps" => ()
+  T-Expr: {keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ pass_twice(); ⇒ ()
+    T-Call: {keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ pass_twice() ⇒ ()
+      T-Var: {keep: fn(u: Utxo) -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ pass_twice ⇒ fn() -> ()
+
+T-Fn: keep_held => ()
+
+T-Fn: pass_held_twice => ()
+  T-Let: {keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ let h: Utxo = Holder::new(); ⇒ Utxo
+    T-Call: {keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ Holder::new() ⇒ Holder
+      T-Var: {keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ Holder::new ⇒ fn() -> Holder
+    Unify-Const: Utxo ~ Utxo => {}
+  T-Let: {h: Utxo, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ let held = Held {
+    u: h,
+}; ⇒ Held
+    T-StructLit: {h: Utxo, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ Held {
+    u: h,
+} ⇒ Held
+      T-Var: {h: Utxo, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ h ⇒ Utxo
+      Unify-Const: Utxo ~ Utxo => {}
+  T-Expr: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep_held(held); ⇒ ()
+    T-Call: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep_held(held) ⇒ ()
+      T-Var: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep_held ⇒ fn(held: Held) -> ()
+      T-Var: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ held ⇒ Held
+      Unify-Const: Held ~ Held => {}
+  T-Expr: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep(held.u); ⇒ ()
+    T-Call: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep(held.u) ⇒ ()
+      T-Var: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ keep ⇒ fn(u: Utxo) -> ()
+      T-FieldAccess: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ held.u ⇒ Utxo
+        T-Var: {h: Utxo, held: Held, keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ held ⇒ Held
+      Unify-Const: Utxo ~ Utxo => {}
+
+T-Test: "Reading a handle field of a moved struct traps" => ()
+  T-Expr: {keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ pass_held_twice(); ⇒ ()
+    T-Call: {keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ pass_held_twice() ⇒ ()
+      T-Var: {keep: fn(u: Utxo) -> (), keep_held: fn(held: Held) -> (), pass_held_twice: fn() -> (), pass_twice: fn() -> (), takes: fn(u: Utxo) -> (), upcast_twice: fn() -> ()} ⊢ pass_held_twice ⇒ fn() -> ()
 
 ==== Typed AST ====
 TypedProgram {
@@ -692,6 +1262,808 @@ TypedProgram {
                 },
             },
         ),
+        Function(
+            TypedFunctionDef {
+                export: None,
+                name: Identifier {
+                    name: "keep",
+                    span: 239..243,
+                },
+                id: NameId(8),
+                ty: FunctionType {
+                    kind: Normal,
+                    name_span: 239..243,
+                    params: [
+                        TypedFunctionParam {
+                            public: false,
+                            name: Identifier {
+                                name: "u",
+                                span: 244..245,
+                            },
+                            ty: UtxoAny,
+                            ty_span: 247..251,
+                        },
+                    ],
+                    result: Unit,
+                    callee: Some(
+                        Named(
+                            NameId(8),
+                        ),
+                    ),
+                },
+                body: TypedBlock {
+                    statements: [],
+                    tail_expression: None,
+                },
+            },
+        ),
+        Function(
+            TypedFunctionDef {
+                export: Some(
+                    Script,
+                ),
+                name: Identifier {
+                    name: "pass_twice",
+                    span: 268..278,
+                },
+                id: NameId(9),
+                ty: FunctionType {
+                    kind: Normal,
+                    name_span: 268..278,
+                    params: [],
+                    result: Unit,
+                    callee: Some(
+                        Named(
+                            NameId(9),
+                        ),
+                    ),
+                },
+                body: TypedBlock {
+                    statements: [
+                        VariableDeclaration {
+                            public: false,
+                            mutable: false,
+                            pattern: Binding(
+                                Identifier {
+                                    name: "h",
+                                    span: 291..292,
+                                },
+                            ),
+                            value: Spanned {
+                                node: TypedExpr {
+                                    ty: UtxoAny,
+                                    kind: Upcast {
+                                        expr: Spanned {
+                                            node: TypedExpr {
+                                                ty: Utxo(
+                                                    UtxoType {
+                                                        name: "Holder",
+                                                        id: NameId(4),
+                                                        public_methods: [],
+                                                        possible_abis: [],
+                                                        always_abis: [],
+                                                    },
+                                                ),
+                                                kind: Call {
+                                                    callee: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Function(
+                                                                FunctionType {
+                                                                    kind: Normal,
+                                                                    name_span: 26..29,
+                                                                    params: [],
+                                                                    result: Utxo(
+                                                                        UtxoType {
+                                                                            name: "Holder",
+                                                                            id: NameId(4),
+                                                                            public_methods: [],
+                                                                            possible_abis: [],
+                                                                            always_abis: [],
+                                                                        },
+                                                                    ),
+                                                                    callee: Some(
+                                                                        Named(
+                                                                            NameId(5),
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            kind: ScopedName {
+                                                                name: [
+                                                                    Identifier {
+                                                                        name: "Holder",
+                                                                        span: 301..307,
+                                                                    },
+                                                                    Identifier {
+                                                                        name: "new",
+                                                                        span: 309..312,
+                                                                    },
+                                                                ],
+                                                                constant: Some(
+                                                                    0,
+                                                                ),
+                                                            },
+                                                        },
+                                                        span: 301..312,
+                                                    },
+                                                    args: [],
+                                                },
+                                            },
+                                            span: 301..312,
+                                        },
+                                    },
+                                },
+                                span: 301..312,
+                            },
+                            else_branch: None,
+                        },
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 239..243,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "u",
+                                                                    span: 244..245,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 247..251,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(8),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "keep",
+                                                            span: 320..324,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 320..324,
+                                        },
+                                        args: [
+                                            Spanned {
+                                                node: TypedExpr {
+                                                    ty: UtxoAny,
+                                                    kind: ScopedName {
+                                                        name: [
+                                                            Identifier {
+                                                                name: "h",
+                                                                span: 325..326,
+                                                            },
+                                                        ],
+                                                        constant: None,
+                                                    },
+                                                },
+                                                span: 325..326,
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 320..324,
+                            },
+                        ),
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 239..243,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "u",
+                                                                    span: 244..245,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 247..251,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(8),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "keep",
+                                                            span: 333..337,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 333..337,
+                                        },
+                                        args: [
+                                            Spanned {
+                                                node: TypedExpr {
+                                                    ty: UtxoAny,
+                                                    kind: ScopedName {
+                                                        name: [
+                                                            Identifier {
+                                                                name: "h",
+                                                                span: 338..339,
+                                                            },
+                                                        ],
+                                                        constant: None,
+                                                    },
+                                                },
+                                                span: 338..339,
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 333..337,
+                            },
+                        ),
+                    ],
+                    tail_expression: None,
+                },
+            },
+        ),
+        Test(
+            TypedTestDef {
+                description: Some(
+                    StringLiteral {
+                        value: "Passing a UTXO to a function twice traps",
+                        span: 350..392,
+                    },
+                ),
+                body: TypedBlock {
+                    statements: [
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 268..278,
+                                                        params: [],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(9),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "pass_twice",
+                                                            span: 399..409,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 399..409,
+                                        },
+                                        args: [],
+                                    },
+                                },
+                                span: 399..409,
+                            },
+                        ),
+                    ],
+                    tail_expression: None,
+                },
+            },
+        ),
+        Struct(
+            TypedStructDef {
+                ty: RecordType {
+                    name: Identifier {
+                        name: "Held",
+                        span: 423..427,
+                    },
+                    fields: [
+                        RecordFieldType {
+                            name: Identifier {
+                                name: "u",
+                                span: 434..435,
+                            },
+                            ty: UtxoAny,
+                        },
+                    ],
+                },
+            },
+        ),
+        Function(
+            TypedFunctionDef {
+                export: None,
+                name: Identifier {
+                    name: "keep_held",
+                    span: 449..458,
+                },
+                id: NameId(10),
+                ty: FunctionType {
+                    kind: Normal,
+                    name_span: 449..458,
+                    params: [
+                        TypedFunctionParam {
+                            public: false,
+                            name: Identifier {
+                                name: "held",
+                                span: 459..463,
+                            },
+                            ty: Record(
+                                RecordType {
+                                    name: Identifier {
+                                        name: "Held",
+                                        span: 423..427,
+                                    },
+                                    fields: [
+                                        RecordFieldType {
+                                            name: Identifier {
+                                                name: "u",
+                                                span: 434..435,
+                                            },
+                                            ty: UtxoAny,
+                                        },
+                                    ],
+                                },
+                            ),
+                            ty_span: 465..469,
+                        },
+                    ],
+                    result: Unit,
+                    callee: Some(
+                        Named(
+                            NameId(10),
+                        ),
+                    ),
+                },
+                body: TypedBlock {
+                    statements: [],
+                    tail_expression: None,
+                },
+            },
+        ),
+        Function(
+            TypedFunctionDef {
+                export: Some(
+                    Script,
+                ),
+                name: Identifier {
+                    name: "pass_held_twice",
+                    span: 486..501,
+                },
+                id: NameId(11),
+                ty: FunctionType {
+                    kind: Normal,
+                    name_span: 486..501,
+                    params: [],
+                    result: Unit,
+                    callee: Some(
+                        Named(
+                            NameId(11),
+                        ),
+                    ),
+                },
+                body: TypedBlock {
+                    statements: [
+                        VariableDeclaration {
+                            public: false,
+                            mutable: false,
+                            pattern: Binding(
+                                Identifier {
+                                    name: "h",
+                                    span: 514..515,
+                                },
+                            ),
+                            value: Spanned {
+                                node: TypedExpr {
+                                    ty: UtxoAny,
+                                    kind: Upcast {
+                                        expr: Spanned {
+                                            node: TypedExpr {
+                                                ty: Utxo(
+                                                    UtxoType {
+                                                        name: "Holder",
+                                                        id: NameId(4),
+                                                        public_methods: [],
+                                                        possible_abis: [],
+                                                        always_abis: [],
+                                                    },
+                                                ),
+                                                kind: Call {
+                                                    callee: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Function(
+                                                                FunctionType {
+                                                                    kind: Normal,
+                                                                    name_span: 26..29,
+                                                                    params: [],
+                                                                    result: Utxo(
+                                                                        UtxoType {
+                                                                            name: "Holder",
+                                                                            id: NameId(4),
+                                                                            public_methods: [],
+                                                                            possible_abis: [],
+                                                                            always_abis: [],
+                                                                        },
+                                                                    ),
+                                                                    callee: Some(
+                                                                        Named(
+                                                                            NameId(5),
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            kind: ScopedName {
+                                                                name: [
+                                                                    Identifier {
+                                                                        name: "Holder",
+                                                                        span: 524..530,
+                                                                    },
+                                                                    Identifier {
+                                                                        name: "new",
+                                                                        span: 532..535,
+                                                                    },
+                                                                ],
+                                                                constant: Some(
+                                                                    0,
+                                                                ),
+                                                            },
+                                                        },
+                                                        span: 524..535,
+                                                    },
+                                                    args: [],
+                                                },
+                                            },
+                                            span: 524..535,
+                                        },
+                                    },
+                                },
+                                span: 524..535,
+                            },
+                            else_branch: None,
+                        },
+                        VariableDeclaration {
+                            public: false,
+                            mutable: false,
+                            pattern: Binding(
+                                Identifier {
+                                    name: "held",
+                                    span: 547..551,
+                                },
+                            ),
+                            value: Spanned {
+                                node: TypedExpr {
+                                    ty: Record(
+                                        RecordType {
+                                            name: Identifier {
+                                                name: "Held",
+                                                span: 423..427,
+                                            },
+                                            fields: [
+                                                RecordFieldType {
+                                                    name: Identifier {
+                                                        name: "u",
+                                                        span: 434..435,
+                                                    },
+                                                    ty: UtxoAny,
+                                                },
+                                            ],
+                                        },
+                                    ),
+                                    kind: StructConstructor {
+                                        name: [
+                                            Identifier {
+                                                name: "Held",
+                                                span: 554..558,
+                                            },
+                                        ],
+                                        fields: [
+                                            TypedStructFieldInitializer {
+                                                name: Identifier {
+                                                    name: "u",
+                                                    span: 569..570,
+                                                },
+                                                value: Spanned {
+                                                    node: TypedExpr {
+                                                        ty: UtxoAny,
+                                                        kind: ScopedName {
+                                                            name: [
+                                                                Identifier {
+                                                                    name: "h",
+                                                                    span: 572..573,
+                                                                },
+                                                            ],
+                                                            constant: None,
+                                                        },
+                                                    },
+                                                    span: 572..573,
+                                                },
+                                            },
+                                        ],
+                                        enum_variant: 0,
+                                    },
+                                },
+                                span: 554..580,
+                            },
+                            else_branch: None,
+                        },
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 449..458,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "held",
+                                                                    span: 459..463,
+                                                                },
+                                                                ty: Record(
+                                                                    RecordType {
+                                                                        name: Identifier {
+                                                                            name: "Held",
+                                                                            span: 423..427,
+                                                                        },
+                                                                        fields: [
+                                                                            RecordFieldType {
+                                                                                name: Identifier {
+                                                                                    name: "u",
+                                                                                    span: 434..435,
+                                                                                },
+                                                                                ty: UtxoAny,
+                                                                            },
+                                                                        ],
+                                                                    },
+                                                                ),
+                                                                ty_span: 465..469,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(10),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "keep_held",
+                                                            span: 586..595,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 586..595,
+                                        },
+                                        args: [
+                                            Spanned {
+                                                node: TypedExpr {
+                                                    ty: Record(
+                                                        RecordType {
+                                                            name: Identifier {
+                                                                name: "Held",
+                                                                span: 423..427,
+                                                            },
+                                                            fields: [
+                                                                RecordFieldType {
+                                                                    name: Identifier {
+                                                                        name: "u",
+                                                                        span: 434..435,
+                                                                    },
+                                                                    ty: UtxoAny,
+                                                                },
+                                                            ],
+                                                        },
+                                                    ),
+                                                    kind: ScopedName {
+                                                        name: [
+                                                            Identifier {
+                                                                name: "held",
+                                                                span: 596..600,
+                                                            },
+                                                        ],
+                                                        constant: None,
+                                                    },
+                                                },
+                                                span: 596..600,
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 586..595,
+                            },
+                        ),
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 239..243,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "u",
+                                                                    span: 244..245,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 247..251,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(8),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "keep",
+                                                            span: 607..611,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 607..611,
+                                        },
+                                        args: [
+                                            Spanned {
+                                                node: TypedExpr {
+                                                    ty: UtxoAny,
+                                                    kind: FieldAccess {
+                                                        target: Spanned {
+                                                            node: TypedExpr {
+                                                                ty: Record(
+                                                                    RecordType {
+                                                                        name: Identifier {
+                                                                            name: "Held",
+                                                                            span: 423..427,
+                                                                        },
+                                                                        fields: [
+                                                                            RecordFieldType {
+                                                                                name: Identifier {
+                                                                                    name: "u",
+                                                                                    span: 434..435,
+                                                                                },
+                                                                                ty: UtxoAny,
+                                                                            },
+                                                                        ],
+                                                                    },
+                                                                ),
+                                                                kind: ScopedName {
+                                                                    name: [
+                                                                        Identifier {
+                                                                            name: "held",
+                                                                            span: 612..616,
+                                                                        },
+                                                                    ],
+                                                                    constant: None,
+                                                                },
+                                                            },
+                                                            span: 612..616,
+                                                        },
+                                                        field: Identifier {
+                                                            name: "u",
+                                                            span: 617..618,
+                                                        },
+                                                    },
+                                                },
+                                                span: 612..618,
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 607..611,
+                            },
+                        ),
+                    ],
+                    tail_expression: None,
+                },
+            },
+        ),
+        Test(
+            TypedTestDef {
+                description: Some(
+                    StringLiteral {
+                        value: "Reading a handle field of a moved struct traps",
+                        span: 629..677,
+                    },
+                ),
+                body: TypedBlock {
+                    statements: [
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 486..501,
+                                                        params: [],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(11),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "pass_held_twice",
+                                                            span: 684..699,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 684..699,
+                                        },
+                                        args: [],
+                                    },
+                                },
+                                span: 684..699,
+                            },
+                        ),
+                    ],
+                    tail_expression: None,
+                },
+            },
+        ),
     ],
 }
 
@@ -731,6 +2103,10 @@ TypedProgram {
   (export "takes" (func 19))
   (export "upcast-twice" (func 20))
   (export "test8" (func 21))
+  (export "pass-twice" (func 23))
+  (export "test11" (func 24))
+  (export "pass-held-twice" (func 26))
+  (export "test14" (func 27))
   (export "memory" (memory 0))
   (func (;13;) (type 4)
     (call 7
@@ -812,13 +2188,84 @@ TypedProgram {
     (call 19
       (call 11
         (local.tee 0
-          (call 12))))
+          (call 12))
+        (if ;; label = @1
+          (i32.eqz
+            (local.get 0))
+          (then
+            (unreachable)))
+        (local.set 0
+          (i32.const 0))))
     (call 19
       (call 11
-        (local.get 0)))
+        (local.get 0)
+        (if ;; label = @1
+          (i32.eqz
+            (local.get 0))
+          (then
+            (unreachable)))
+        (local.set 0
+          (i32.const 0))))
   )
   (func (;21;) (type 4)
     (call 20)
+  )
+  (func (;22;) (type 0) (param i32))
+  (func (;23;) (type 4)
+    (local i32)
+    (call 22
+      (local.tee 0
+        (call 11
+          (call 12)))
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0)))
+    (call 22
+      (local.get 0)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0)))
+  )
+  (func (;24;) (type 4)
+    (call 23)
+  )
+  (func (;25;) (type 0) (param i32))
+  (func (;26;) (type 4)
+    (local i32 i32)
+    (call 25
+      (local.tee 1
+        (local.tee 0
+          (call 11
+            (call 12)))
+        (if ;; label = @1
+          (i32.eqz
+            (local.get 0))
+          (then
+            (unreachable)))
+        (local.set 0
+          (i32.const 0)))
+      (local.set 1
+        (i32.const 0)))
+    (call 22
+      (local.get 1)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 1))
+        (then
+          (unreachable)))
+      (local.set 1
+        (i32.const 0)))
+  )
+  (func (;27;) (type 4)
+    (call 26)
   )
   (@custom "component-type"
     (component
@@ -920,6 +2367,16 @@ TypedProgram {
               (export (;1;) "upcast-twice" (func (type 21)))
               (type (;22;) (func))
               (export (;2;) "test8" (external-id "starstream:test:Upcasting a UTXO twice traps") (func (type 22)))
+              (type (;23;) (func))
+              (export (;3;) "pass-twice" (func (type 23)))
+              (type (;24;) (func))
+              (export (;4;) "test11" (external-id "starstream:test:Passing a UTXO to a function twice traps") (func (type 24)))
+              (type (;25;) (record (field "u" 4)))
+              (import "held" (type (;26;) (eq 25)))
+              (type (;27;) (func))
+              (export (;5;) "pass-held-twice" (func (type 27)))
+              (type (;28;) (func))
+              (export (;6;) "test14" (external-id "starstream:test:Reading a handle field of a moved struct traps") (func (type 28)))
             )
           )
           (export (;0;) "my-namespace:my-package/my-world" (component (type 0)))
@@ -941,10 +2398,20 @@ world root {
   use starstream:std/utxo-context.{utxo-context as s-utxo-context};
   use starstream:self/holder.{utxo as u-holder};
 
+  record held {
+    u: s-utxo,
+  }
+
   export takes: func(u: s-utxo);
   export upcast-twice: func();
   @external-id("starstream:test:Upcasting a UTXO twice traps")
   export test8: func();
+  export pass-twice: func();
+  @external-id("starstream:test:Passing a UTXO to a function twice traps")
+  export test11: func();
+  export pass-held-twice: func();
+  @external-id("starstream:test:Reading a handle field of a moved struct traps")
+  export test14: func();
   export holder: interface {
     use starstream:std/utxo-context.{utxo-context as s-utxo-context};
 
@@ -1005,6 +2472,24 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0x682 - <unknown>!<wasm function 20>
-    1:    0x689 - <unknown>!<wasm function 21>
-    1: handle index 1 used with the wrong type, expected guest-defined resource but found a different guest-defined resource
+    0:    0x6e0 - <unknown>!<wasm function 20>
+    1:    0x6ed - <unknown>!<wasm function 21>
+    1: wasm trap: wasm `unreachable` instruction executed
+
+==== Test: Passing a UTXO to a function twice traps ====
+panic: call_coordination_script: failed to call function
+
+Caused by:
+    0: error while executing at wasm backtrace:
+    0:    0x711 - <unknown>!<wasm function 23>
+    1:    0x71c - <unknown>!<wasm function 24>
+    1: wasm trap: wasm `unreachable` instruction executed
+
+==== Test: Reading a handle field of a moved struct traps ====
+panic: call_coordination_script: failed to call function
+
+Caused by:
+    0: error while executing at wasm backtrace:
+    0:    0x746 - <unknown>!<wasm function 26>
+    1:    0x751 - <unknown>!<wasm function 27>
+    1: wasm trap: wasm `unreachable` instruction executed
