@@ -3,7 +3,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::coordinator_abi::{
     CoordinatorAbis, SCRIPT_INTERFACE, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
 };
-use crate::effect_abi::{EffectAbi, EffectAbis};
 use neo_wasm::host_event_bindings::{
     EventBlock, EventSequenceBuilder, EventSources, HostEventBindings, HostEventBindingsBuilder,
     Limb, MemoryBase, SlotBinding, opaque_value_root,
@@ -21,8 +20,8 @@ const RESUME_METHOD: &str = "[method]utxo-context.resume";
 const IMPLEMENTS_METHOD: &str = "[method]utxo-context.implements-method";
 const DYNAMIC_UTXO_INTERFACE: &str = "starstream:contract/dynamic-utxo";
 const SELF_INTERFACE_PREFIX: &str = "starstream:self/";
-const EFFECT_INTERFACE_PREFIX: &str = "starstream:effects/";
-const EFFECT_HANDLER_INTERFACE_PREFIX: &str = "starstream:effect-handler/";
+pub(crate) const EFFECT_INTERFACE_PREFIX: &str = "starstream:effects/";
+pub(crate) const EFFECT_HANDLER_INTERFACE_PREFIX: &str = "starstream:effect-handler/";
 const CONSTRUCTOR_PREFIX: &str = "[static]utxo.";
 const METHOD_PREFIX: &str = "[method]utxo.";
 const GET_STORAGE_EXPORT: &str = "get-storage";
@@ -175,7 +174,6 @@ fn build_templates(
     coordination_exports: &[&str],
     coordinator_abis: &CoordinatorAbis,
 ) -> Result<ComponentTemplates, TemplateBuildError> {
-    let effect_abis = EffectAbis::decode(wasm)?;
     let module = first_core_module(wasm)?;
     let artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
     let types = parse_function_types(module)?;
@@ -196,6 +194,18 @@ fn build_templates(
         let fref = export.index.saturating_add(1);
         export_frefs.insert(export.name.clone(), fref);
         let classified = classify_export(export, &coordination_exports, coordinator_abis)?;
+        if matches!(classified, ExportKind::EffectHandler(..))
+            && coordinator_abis
+                .unsupported_effect_results
+                .contains(&export.name)
+        {
+            return Err(TemplateBuildError::EffectAbi {
+                message: format!(
+                    "handler {} returns a handle or its result through memory, which proving templates do not support",
+                    export.name
+                ),
+            });
+        }
         if matches!(
             classified,
             ExportKind::CoordinationScript
@@ -215,7 +225,6 @@ fn build_templates(
             export,
             classified,
             &exports,
-            effect_abis.exports.get(&export.name),
             coordinator_abis.exports.get(&export.name).copied(),
         )?;
         bindings
@@ -774,7 +783,6 @@ fn build_export_events(
     export: &FunctionExport,
     kind: ExportKind,
     exports: &[FunctionExport],
-    effect_abi: Option<&EffectAbi>,
     script: Option<ScriptIdentity>,
 ) -> Result<ExportEvents, TemplateBuildError> {
     let mut inputs = EntryInputs { next: 0 };
@@ -917,34 +925,10 @@ fn build_export_events(
             }
             entry = entry.root(entry_arguments_root(export, &mut inputs, 1)?)?;
             let entry = entry.finish()?;
-            if export.results.as_ref() != [ValType::I32] {
-                return Err(TemplateBuildError::InvalidEffectHandlerResult {
-                    name: export.name.clone(),
-                    results: export.results.clone(),
-                });
-            }
-            let (status, result) = if let Some(abi) =
-                effect_abi.filter(|abi| !abi.result.types.is_empty())
-            {
-                let sources = abi
-                    .result
-                    .lanes
-                    .iter()
-                    .map(|&(offset, width)| {
-                        memory_read(MemoryBase::Output, abi.handler_value_offset + offset, width)
-                    })
-                    .collect();
-                (
-                    memory_read(MemoryBase::Output, 0, 1),
-                    Root::value(&abi.result.types, sources),
-                )
-            } else {
-                (SlotBinding::OutputElem { limb: Limb::Lo }, Root::unit())
-            };
-            let exit = Sequence::op(EventKind::ExitEffectHandler)
-                .map(1, |builder| builder.push(status))?
-                .root(result)?
-                .finish()?;
+            let result = export_result_root(export)?;
+            let exit = Sequence::op(EventKind::ExitEffectHandler).constant_i32(1)?;
+            let exit = exit.root(result)?;
+            let exit = exit.finish()?;
             Ok(ExportEvents { entry, exit })
         }
     }
@@ -1107,7 +1091,17 @@ fn build_import_template(
         }
         ImportKind::CallMethod(method) => return build_call_method_template(import, method),
         ImportKind::Advice => result_advice_events(import),
-        ImportKind::Effect(effect) => return build_effect_template(import, effect),
+        ImportKind::Effect(effect) => {
+            let name = format!("{}#{}", import.module, import.field);
+            if abis.unsupported_effect_results.contains(&name) {
+                return Err(TemplateBuildError::EffectAbi {
+                    message: format!(
+                        "effect {name} returns a handle or its result through memory, which proving templates do not support"
+                    ),
+                });
+            }
+            return build_effect_template(import, effect);
+        }
         ImportKind::PushEffectHandlerFrame => {
             build_effect_scope_template(import, EventKind::PushEffectHandlerFrame, &[ValType::I32])
         }
@@ -1123,15 +1117,6 @@ fn build_import_template(
         call,
         return_: None,
     })
-}
-
-fn memory_read(base: MemoryBase, byte_offset: u32, width: u8) -> SlotBinding {
-    match width {
-        1 => SlotBinding::MemoryRead8 { base, byte_offset },
-        2 => SlotBinding::MemoryRead16 { base, byte_offset },
-        4 => SlotBinding::MemoryRead32 { base, byte_offset },
-        _ => unreachable!("supported canonical ABI lane width"),
-    }
 }
 
 fn build_coordinator_template(
@@ -1625,12 +1610,6 @@ pub enum TemplateBuildError {
         results: Box<[ValType]>,
     },
 
-    #[error("effect handler export `{name}` must return one i32 status, found {results:?}")]
-    InvalidEffectHandlerResult {
-        name: String,
-        results: Box<[ValType]>,
-    },
-
     #[error("UTXO {kind} export `{name}` does not start with an i32 {receiver}")]
     InvalidUtxoExportReceiver {
         name: String,
@@ -1908,12 +1887,11 @@ mod tests {
         (module
           (import "starstream:effects/foo" "hello" (func $effect))
           (func (export "main") call $effect)
-          (func (export "starstream:effect-handler/foo#hello") (param i32) (result i32)
-            i32.const 1))
+          (func (export "starstream:effect-handler/foo#hello") (param i32)))
     "#;
 
     #[test]
-    fn effect_templates_split_raise_from_resume_and_bind_handler_status() {
+    fn effect_templates_split_raise_from_resume_and_bind_handler() {
         let templates = build(EFFECT_WASM_FIXTURE, &["main"]);
         let (_, import) = import(&templates, "starstream:effects/foo", "hello");
         let return_events = import.return_events.as_ref().unwrap();
@@ -1945,12 +1923,7 @@ mod tests {
             }])
         );
         assert_eq!(
-            exit(
-                &templates,
-                "starstream:effect-handler/foo#hello",
-                Some((1, 0)),
-                &[],
-            ),
+            exit(&templates, "starstream:effect-handler/foo#hello", None, &[]),
             Trace::new([Step::ExitEffectHandler {
                 handled: true,
                 result: StarstreamValue::UNIT_VALUE.into(),
@@ -1966,8 +1939,7 @@ mod tests {
               (import "starstream:std/builtin" "add-effect-handler"
                 (func (param i64 i64 i64 i64)))
               (func (export "starstream:effect-handler/my-abi#my-effect")
-                (param i32) (result i32)
-                i32.const 1))"#,
+                (param i32)))"#,
             &[],
         );
         // Match the runtime's four u64 arguments, flattened to low/high limbs.
@@ -2079,8 +2051,7 @@ mod tests {
         let templates = build(
             r#"(module
               (func (export "starstream:effect-handler/foo#hello")
-                (param i32 i64 i32) (result i32)
-                i32.const 1))"#,
+                (param i32 i64 i32)))"#,
             &[],
         );
         let wide = 4294967298_u64;

@@ -1710,15 +1710,13 @@ impl Compiler {
             );
             _ = self.star_to_core_types(p.name.span_or(span), &mut params, &p.ty);
         }
-        let mut results = Vec::with_capacity(2);
-        results.push(ValType::I32); // u8 status code.
+        let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(span, &mut results, &handler.ty.result);
 
         let mut func = StFunction::new(&params, &results);
         let bb_orig = func.cfg.add_block();
         func.cfg.seal(bb_orig, BlockType::Empty);
         let mut bb = bb_orig;
-        func.instructions(&bb).i32_const(EFFECT_STATUS_RESUME);
 
         // TODO: allow access to parent scope's globals (ex. utxo storage).
         // TODO: allow access to parent scope's locals (spilled to globals?).
@@ -1770,19 +1768,12 @@ impl Compiler {
             );
             _ = self.star_to_core_types(p.name.span_or(effect.ty.name_span), &mut params, &p.ty);
         }
-        let mut results = Vec::with_capacity(2);
-        results.push(ValType::I32); // u8 status code.
+        let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(effect.ty.name_span, &mut results, &effect.ty.result);
 
         let mut sig = self.star_to_component_signature(None, &effect.ty.params, &effect.ty.result);
         sig.params
             .insert(0, ("frame-id".to_owned(), Rc::new(ComponentAbiType::U32)));
-        sig.result = Some(match sig.result {
-            Some(rest) => Rc::new(ComponentAbiType::Tuple {
-                fields: vec![Rc::new(ComponentAbiType::U8), rest],
-            }),
-            None => Rc::new(ComponentAbiType::U8),
-        });
 
         let func_ty = FuncType::new(params.iter().copied(), results.iter().copied());
         let mut func = Function::new([]);
@@ -1801,19 +1792,16 @@ impl Compiler {
             func.instructions().return_call(handler.func);
             func.instructions().end();
         }
-        func.instructions().i32_const(EFFECT_STATUS_KEEP_SEARCHING);
-        for &ty in &results[1..] {
-            zero(func.instructions(), ty);
-        }
-        func.instructions().end();
+        func.instructions().unreachable().end();
 
         let func = self.add_function(&func_ty, func.into_raw_body());
+        let borrow_drops = self.param_borrow_drops(&effect.ty.params, 1);
         if let Some(func_idx) = self.make_component_export_wrapper_fn(
             effect.ty.name_span,
             &sig,
             func,
             &func_ty,
-            Vec::new(),
+            borrow_drops,
         ) {
             let iface_name = format!("starstream:effect-handler/{}", effect.abi_name);
             self.export_core_fn(&format!("{}#{}", iface_name, effect.effect_name), func_idx);
@@ -5235,9 +5223,6 @@ pub fn to_kebab_case(name: &str) -> String {
     out.truncate(out.trim_end_matches('-').len());
     out
 }
-
-const EFFECT_STATUS_KEEP_SEARCHING: i32 = 0;
-const EFFECT_STATUS_RESUME: i32 = 1;
 
 fn zero(mut sink: InstructionSink, ty: ValType) {
     match ty {

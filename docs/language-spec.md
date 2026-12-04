@@ -682,6 +682,10 @@ visibility modifier:
     variant explicitly.
   - Variables may be integers (`i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, `u64`), booleans, structs, or enums.
   - `let pub name = expr;` and `let pub mut name = expr;` require `expr` to already be public, or explicitly disclosed via `disclose(expr)`.
+- `try` statements run their block with a handler installed for the effect of each `with` clause.
+  - `raise` calls the handler of the innermost enclosing `try` that declares the raised effect, searching dynamically through callers, including other contracts. The `raise` evaluates to the handler body's value, and execution continues after it.
+  - A handler declared for an effect must handle it: the effect is never passed on to an outer handler. Raising an effect that no enclosing `try` declares is a runtime error.
+  - While a handler runs, its own `try` and every `try` nested inside it are not searched, so a `raise` in the handler body reaches outer handlers only.
 - Assignment statements look up a variable in the stack of scopes and change its current value to the result of evaluating the right-hand side.
   - Assigning to any public target (including `storage`) requires a public RHS; use `disclose(...)` when assigning private values into a public binding.
   - Reads from `storage` bindings are already on the public side.

@@ -487,6 +487,32 @@ fn link_event_instance<T: Host>(
     Ok(())
 }
 
+/// Prepare a parameter lifted by a dynamic host function for a call into
+/// another guest. A borrowed UTXO or token handle becomes a borrow without
+/// host table state, which would otherwise trap at the end of the host call.
+fn forward_param<T: Host>(
+    mut store: impl AsContextMut<Data = T>,
+    param: &Val,
+) -> wasmtime::Result<Val> {
+    let Val::Resource(resource) = param else {
+        return Ok(param.clone());
+    };
+    if resource.owned() {
+        return Ok(param.clone());
+    }
+    let ty = resource.ty();
+    let resource = if ty == ResourceType::host::<Token>() {
+        let token = resource.try_into_resource::<Token>(&mut store)?;
+        token.try_into_resource_any(&mut store)?
+    } else if ty == ResourceType::host::<Utxo<T::UtxoContext>>() {
+        let utxo = resource.try_into_resource::<Utxo<T::UtxoContext>>(&mut store)?;
+        utxo.try_into_resource_any(&mut store)?
+    } else {
+        return Ok(param.clone());
+    };
+    Ok(Val::Resource(resource))
+}
+
 /// Link ABI effect [`types::ComponentFunc`] in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
 fn link_effect_function<T: Host>(
@@ -514,51 +540,30 @@ fn link_effect_function<T: Host>(
             Box::new(async move {
                 let stack = store.as_context_mut().data_mut().starstream().effect_stack.clone();
                 debug!(abi = ?abi_name, effect = ?name, ?params, stack_len = ?stack.len(), hash = ?hash, "raise_effect");
-                for (i, frame) in stack.iter().enumerate().rev() {
-                    let instance = frame.instance;
-                    if frame.effects_handled.contains(&hash) {
-                        let Some(interface) = instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
-                            bail!("instance has no export for declared effect handler (missing interface)");
-                        };
-                        let Some(idx) = instance.get_export_index(store.as_context_mut(), Some(&interface), &name) else {
-                            bail!("instance has no export for declared effect handler (missing handler)");
-                        };
+                let Some((i, frame)) = stack.iter().enumerate().rfind(|(.., frame)| frame.effects_handled.contains(&hash)) else {
+                    bail!("effect not handled: {abi_name}::{name}{params:?}")
+                };
+                let instance = frame.instance;
+                let Some(interface) = instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
+                    bail!("instance has no export for declared effect handler (missing interface)");
+                };
+                let Some(idx) = instance.get_export_index(store.as_context_mut(), Some(&interface), &name) else {
+                    bail!("instance has no export for declared effect handler (missing handler)");
+                };
 
-                        debug!(frame = ?i, id = ?frame.id, handler = ?idx);
-                        let mut handler_result = Val::U8(0);
+                debug!(frame = ?i, id = ?frame.id, handler = ?idx);
 
-                        // Truncate stack, call handler, then restore stack.
-                        store.as_context_mut().data_mut().starstream().effect_stack = stack[..i].to_vec();
-                        let mut params_with_id = vec![Val::U32(frame.id)];
-                        params_with_id.extend_from_slice(params);
-                        // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
-                        let call_result = call_func(store.as_context_mut(), &instance, idx, &params_with_id, std::slice::from_mut(&mut handler_result)).await;
-                        store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();
-                        () = call_result?;
-
-                        debug!(result = ?handler_result);
-                        match handler_result {
-                            Val::U8(0) => continue,
-                            Val::U8(1) => return Ok(()),
-                            Val::Tuple(mut tuple) => match tuple[0] {
-                                Val::U8(0) => continue,
-                                Val::U8(1) => {
-                                    for (out, val) in results.iter_mut().zip(tuple.drain(1..)) {
-                                        *out = val;
-                                    }
-                                    return Ok(());
-                                }
-                                _ => {
-                                    return Err(wasmtime::Error::msg("invalid effect handler status code"));
-                                }
-                            }
-                            _ => {
-                                return Err(wasmtime::Error::msg("invalid effect handler status code"));
-                            }
-                        };
-                    }
+                let mut params_with_id = vec![Val::U32(frame.id)];
+                for param in params {
+                    let param = forward_param(store.as_context_mut(), param)?;
+                    params_with_id.push(param);
                 }
-                bail!("effect not handled: {abi_name}::{name}{params:?}")
+                // Truncate stack, call handler, then restore stack.
+                store.as_context_mut().data_mut().starstream().effect_stack = stack[..i].to_vec();
+                // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
+                let call_result = call_func(store.as_context_mut(), &instance, idx, &params_with_id, results).await;
+                store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();
+                call_result
             })
         }
     )
