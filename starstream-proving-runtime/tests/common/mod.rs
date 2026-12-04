@@ -281,6 +281,26 @@ impl Host for Ctx {
         Ok(token)
     }
 
+    async fn burn_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        burn: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        let burned = store.data().table.get(&token)?;
+        let resource = burned.resource();
+        burn(&mut store, token).await?;
+        store
+            .data_mut()
+            .minted
+            .retain(|token| token.resource() != resource);
+        Ok(())
+    }
+
     fn drop_token(
         mut store: StoreContextMut<Self>,
         token: Resource<Token>,

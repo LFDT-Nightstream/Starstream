@@ -140,6 +140,25 @@ async fn mint_and_attach_to_pay_to_public_key() -> wasmtime::Result<()> {
     Ok(())
 }
 
+#[tokio::test]
+async fn traced_burn_reaches_the_missing_burn_template() {
+    let source = format!(
+        "{MINT_PAYMENT}
+        script fn redeem_payment() {{
+            let payment = PaymentToken::issue(42);
+            payment.redeem();
+        }}"
+    );
+    let Err(err) = trace_coordination_script(&source, "redeem-payment").await else {
+        panic!("tracing a burn unexpectedly succeeded")
+    };
+    // TODO: expect a trace once the interleaving proof models token burns
+    assert!(
+        format!("{err:#}").contains("require an export template"),
+        "{err:#}"
+    );
+}
+
 /// Start at script entry with a detached token restored in its own component.
 #[tokio::test]
 async fn send_single_token_from_storage() -> wasmtime::Result<()> {
