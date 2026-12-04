@@ -2,7 +2,7 @@
 #![allow(clippy::too_many_arguments)]
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ops::Range;
 use std::sync::Arc;
 use std::{borrow::Cow, collections::HashMap, rc::Rc};
@@ -12,9 +12,9 @@ use sha2::Digest;
 use starstream_compiler::typecheck::TypedModuleContents;
 use starstream_compiler::{TypedModuleExport, TypedWasmModule, WasmLinkage};
 use starstream_types::{
-    AbiType, BinaryOp, DUMMY_SPAN, EnumType, EnumVariantKind, FunctionExport, FunctionKind,
-    FunctionType, ImportSource, IntWidth, IntegerLiteral, Literal, NameId, Span, Spanned,
-    StaticFunction, Type, TypedAbiDef, TypedAbiMethodDecl, TypedBlock, TypedDefinition,
+    AbiType, BinaryOp, DUMMY_SPAN, EnumType, EnumVariantKind, EnumVariantType, FunctionExport,
+    FunctionKind, FunctionType, ImportSource, IntWidth, IntegerLiteral, Literal, NameId, Span,
+    Spanned, StaticFunction, Type, TypedAbiDef, TypedAbiMethodDecl, TypedBlock, TypedDefinition,
     TypedEffectHandler, TypedEnumDef, TypedExpr, TypedExprKind, TypedFunctionDef,
     TypedFunctionParam, TypedIfCondition, TypedImportDef, TypedMatchArm, TypedPattern,
     TypedProgram, TypedStatement, TypedStructDef, TypedTestDef, TypedTokenDef, TypedTokenPart,
@@ -270,6 +270,8 @@ struct Compiler {
     callables: HashMap<NameId, u32>,
     /// Map from (this type, name) to function index, for calling ABI methods on concrete UTXOs.
     method_callables: HashMap<(Type, NameId), u32>,
+    /// `burn fn`s, whose receiver is moved rather than borrowed.
+    burn_fns: HashSet<NameId>,
     /// Imported `upcast` function of each concrete `utxo` type, converting a
     /// handle of that type into a handle to the root `Utxo`.
     upcast_fns: HashMap<Type, u32>,
@@ -2316,6 +2318,7 @@ impl Compiler {
                         );
                         self.method_callables
                             .insert((this_ty.clone(), function.id), idx);
+                        self.burn_fns.insert(function.id);
 
                         // Component import.
                         let mut sig = self.star_to_component_signature(
@@ -3120,6 +3123,7 @@ impl Compiler {
                     && let Some(var) = locals.get(solo.as_str())
                 {
                     var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
+                    self.move_out(func, bb, span, var, &expr.ty);
                     Ok(())
                 } else if let Type::Enum(enum_) = &expr.ty
                     && let Some(variant) = *constant
@@ -3728,6 +3732,14 @@ impl Compiler {
                 Ok(())
             }
             // Field access
+            TypedExprKind::FieldAccess { target, .. }
+                if Self::holds_handles(&target.node.ty)
+                    && let Some(var) = Self::place(locals, expr) =>
+            {
+                var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
+                self.move_out(func, bb, span, var, &expr.ty);
+                Ok(())
+            }
             TypedExprKind::FieldAccess { target, field } => {
                 // Right now intermediates point to the stack only, which is
                 // awkward when we want to access only one field of a local.
@@ -3969,8 +3981,34 @@ impl Compiler {
                             if let Some(&core_fn_idx) =
                                 self.method_callables.get(&(target.node.ty.clone(), *name))
                             {
-                                self.visit_expr_stack(func, bb, locals, target.span, &target.node)?;
-                                self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                if self.burn_fns.contains(name) {
+                                    self.visit_expr_stack(
+                                        func,
+                                        bb,
+                                        locals,
+                                        target.span,
+                                        &target.node,
+                                    )?;
+                                } else {
+                                    self.visit_receiver_stack(
+                                        func,
+                                        bb,
+                                        locals,
+                                        target.span,
+                                        &target.node,
+                                    )?;
+                                }
+                                if let NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH = *name {
+                                    for arg in args {
+                                        self.visit_receiver_stack(
+                                            func, bb, locals, arg.span, &arg.node,
+                                        )?;
+                                    }
+                                    func.instructions(bb).call(core_fn_idx);
+                                    Ok(())
+                                } else {
+                                    self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                }
                             } else if let Some(&core_fn_idx) = self.callables.get(name) {
                                 self.visit_call(func, bb, locals, span, core_fn_idx, args)
                             } else {
@@ -4099,6 +4137,179 @@ impl Compiler {
         }
         func.instructions(bb).call(core_fn_idx);
         Ok(())
+    }
+
+    /// Compile a borrowed operand, a method receiver or the holder of a
+    /// token's `attach` or `detach`: unlike other reads, a handle local stays
+    /// valid.
+    fn visit_receiver_stack(
+        &mut self,
+        func: &mut StFunction,
+        bb: &mut usize,
+        locals: &dyn Locals,
+        span: Span,
+        expr: &TypedExpr,
+    ) -> Result<()> {
+        match &expr.kind {
+            TypedExprKind::Grouping(inner) | TypedExprKind::Disclose { expr: inner } => {
+                self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)
+            }
+            _ if let Some(var) = Self::place(locals, expr) => {
+                var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
+                Ok(())
+            }
+            _ => self.visit_expr_stack(func, bb, locals, span, expr),
+        }
+    }
+
+    /// The variable holding `expr`, a variable or a field of one, possibly
+    /// nested, parenthesized or disclosed.
+    fn place(locals: &dyn Locals, expr: &TypedExpr) -> Option<Var> {
+        match &expr.kind {
+            TypedExprKind::Grouping(inner) | TypedExprKind::Disclose { expr: inner } => {
+                Self::place(locals, &inner.node)
+            }
+            TypedExprKind::ScopedName { name, .. } => {
+                let [solo] = &name[..] else {
+                    return None;
+                };
+                locals.get(solo.as_str())
+            }
+            TypedExprKind::FieldAccess { target, field } => {
+                let Type::Record(record) = &target.node.ty else {
+                    return None;
+                };
+                let var = Self::place(locals, &target.node)?;
+                let mut offset = 0;
+                for f in &record.fields {
+                    if f.name.as_str() == field.as_str() {
+                        return Some(var.offset(offset));
+                    }
+                    offset = offset.saturating_add(Self::star_count_core_types(&f.ty));
+                }
+                None
+            }
+            _ => None,
+        }
+    }
+
+    /// Invalidate the handles of a value of type `ty` just moved out of `var`,
+    /// unless it is a global.
+    fn move_out(&mut self, func: &mut StFunction, bb: &mut usize, span: Span, var: Var, ty: &Type) {
+        let Var::Local(local) = var else {
+            return;
+        };
+        if let Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..) =
+            ty
+        {
+            func.instructions(bb)
+                .local_get(local)
+                .i32_eqz()
+                .if_(BlockType::Empty)
+                .unreachable()
+                .end()
+                .i32_const(0)
+                .local_set(local);
+            return;
+        }
+        if !Self::holds_handles(ty) {
+            return;
+        }
+        let mut types = Vec::default();
+        _ = self.star_to_core_types(span, &mut types, ty);
+        Self::clear_handles(func, bb, local, &types, 0, &mut [ty].into_iter());
+    }
+
+    /// Whether a value of type `ty` may hold a handle.
+    fn holds_handles(ty: &Type) -> bool {
+        match ty {
+            Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..) => {
+                true
+            }
+            Type::Tuple(items) => items.iter().any(Self::holds_handles),
+            Type::Record(record) => record.fields.iter().any(|f| Self::holds_handles(&f.ty)),
+            Type::Enum(enum_) => enum_
+                .variants
+                .iter()
+                .any(|variant| Self::payload(variant).into_iter().any(Self::holds_handles)),
+            _ => false,
+        }
+    }
+
+    /// The types of the payload of `variant`, in order.
+    fn payload(variant: &EnumVariantType) -> Vec<&Type> {
+        match &variant.kind {
+            EnumVariantKind::Unit => Vec::default(),
+            EnumVariantKind::Tuple(types) => types.iter().collect(),
+            EnumVariantKind::Struct(fields) => fields.iter().map(|f| &f.ty).collect(),
+        }
+    }
+
+    /// Set to 0 the core slots of `local` holding a handle of values of types
+    /// `tys` laid out from `offset`, `types` being the core types of the whole
+    /// local. Only the active variant of an enum is cleared.
+    fn clear_handles(
+        func: &mut StFunction,
+        bb: &usize,
+        local: u32,
+        types: &[ValType],
+        mut offset: u32,
+        tys: &mut dyn Iterator<Item = &Type>,
+    ) {
+        for ty in tys {
+            match ty {
+                Type::UtxoAny
+                | Type::Utxo(..)
+                | Type::TokenAny
+                | Type::Token(..)
+                | Type::Abi(..) => {
+                    let slot = usize::try_from(offset).unwrap_or(usize::MAX);
+                    zero(func.instructions(bb), types[slot]);
+                    func.instructions(bb)
+                        .local_set(local.saturating_add(offset));
+                }
+                Type::Tuple(items) => {
+                    Self::clear_handles(func, bb, local, types, offset, &mut items.iter())
+                }
+                Type::Record(record) => Self::clear_handles(
+                    func,
+                    bb,
+                    local,
+                    types,
+                    offset,
+                    &mut record.fields.iter().map(|f| &f.ty),
+                ),
+                Type::Enum(enum_) => {
+                    for (index, variant) in enum_.variants.iter().enumerate() {
+                        let payload = Self::payload(variant);
+                        if !payload.iter().any(|ty| Self::holds_handles(ty)) {
+                            continue;
+                        }
+                        func.instructions(bb)
+                            .local_get(local.saturating_add(offset));
+                        let slot = usize::try_from(offset).unwrap_or(usize::MAX);
+                        if types[slot] == ValType::I64 {
+                            func.instructions(bb).i32_wrap_i64();
+                        }
+                        func.instructions(bb)
+                            .i32_const(i32::try_from(index).unwrap())
+                            .i32_eq()
+                            .if_(BlockType::Empty);
+                        Self::clear_handles(
+                            func,
+                            bb,
+                            local,
+                            types,
+                            offset.saturating_add(1),
+                            &mut payload.into_iter(),
+                        );
+                        func.instructions(bb).end();
+                    }
+                }
+                _ => {}
+            }
+            offset = offset.saturating_add(Self::star_count_core_types(ty));
+        }
     }
 
     fn check_implements_abi(
@@ -5009,6 +5220,14 @@ enum Var {
 }
 
 impl Var {
+    /// The variable `offset` core slots further.
+    fn offset(self, offset: u32) -> Var {
+        match self {
+            Var::Local(local) => Var::Local(local.saturating_add(offset)),
+            Var::Global(global) => Var::Global(global.saturating_add(offset)),
+        }
+    }
+
     fn load(&self, mut sink: InstructionSink, count: u32) {
         match self {
             Var::Local(local) => {

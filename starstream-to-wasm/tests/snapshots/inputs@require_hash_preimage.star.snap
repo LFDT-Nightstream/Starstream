@@ -3684,15 +3684,33 @@ TypedProgram {
       (local.get 1))
   )
   (func (;25;) (type 5)
+    (local i32)
     (call 24
-      (call 23
-        (i64.const 1))
+      (local.tee 0
+        (call 23
+          (i64.const 1)))
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0))
       (i64.const 1))
   )
   (func (;26;) (type 5)
+    (local i32)
     (call 24
-      (call 23
-        (i64.const 1))
+      (local.tee 0
+        (call 23
+          (i64.const 1)))
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0))
       (i64.const 2))
   )
   (func (;27;) (type 5)
@@ -3943,7 +3961,7 @@ Caused by:
     1: error while executing at wasm backtrace:
     0:    0x88f - <unknown>!<wasm function 19>
     1:    0x912 - <unknown>!<wasm function 24>
-    2:    0x928 - <unknown>!<wasm function 26>
+    2:    0x946 - <unknown>!<wasm function 26>
     2: wasm trap: wasm `unreachable` instruction executed
 
 ==== Test: Alive UTXO ====
