@@ -100,6 +100,9 @@ enum ExportKind {
     /// under the constructor identity its caller commits to.
     Constructor(ConstructorIdentity),
     Mint(ConstructorIdentity, u32),
+    /// `<token>#[static]token.<name>` without a mint signature: a `burn fn`
+    /// taking the owned token. Unmodeled by the proof, so it gets no template.
+    Burn,
     /// `<utxo>#[method]utxo.<name>`: the exported method takes the
     /// callee-local resource receiver before the user arguments.
     Method(MethodSelector),
@@ -195,8 +198,12 @@ fn build_templates(
 
     for export in &exports {
         let fref = export.index.saturating_add(1);
-        export_frefs.insert(export.name.clone(), fref);
         let classified = classify_export(export, &coordination_exports, coordinator_abis)?;
+        if classified == ExportKind::Burn {
+            // TODO: model token burns in the interleaving proof
+            continue;
+        }
+        export_frefs.insert(export.name.clone(), fref);
         if matches!(
             classified,
             ExportKind::CoordinationScript
@@ -340,6 +347,7 @@ impl ExportKind {
     const fn name(self) -> &'static str {
         match self {
             Self::Mint(..) => "mint",
+            Self::Burn => "burn",
             Self::Constructor(_) => "constructor",
             Self::EnterAttach(_) => "token attach",
             Self::Method(_) => "method",
@@ -424,6 +432,14 @@ fn classify_export(
                     )?,
                     interface,
                 ));
+            }
+            if item.starts_with("[static]token.") {
+                if export.params.first() != Some(&ValType::I32) {
+                    return Err(TemplateBuildError::UnclassifiedFunctionExport {
+                        name: export.name.clone(),
+                    });
+                }
+                return Ok(ExportKind::Burn);
             }
             if item == "[method]token.attach" {
                 return Ok(ExportKind::EnterAttach(interface));
@@ -944,6 +960,7 @@ fn build_export_events(
                 exit: Vec::new(),
             })
         }
+        ExportKind::Burn => unreachable!("burn exports get no template"),
         ExportKind::Internal => Ok(ExportEvents {
             entry: Vec::new(),
             exit: Vec::new(),

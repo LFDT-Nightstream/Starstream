@@ -66,6 +66,7 @@ const MINT_PAYMENT: &str = concat!(
     token PaymentToken {
         storage { let mut amount: u64; }
         mint fn issue(pub value: u64) { amount = value; }
+        burn fn redeem() {}
         impl Token {
             fn attach(to: Utxo) {}
             fn detach(source: Utxo) {}
