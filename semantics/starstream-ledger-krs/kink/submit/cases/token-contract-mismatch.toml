@@ -1,0 +1,28 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2]] }
+LIVE = { "$data-file" = "live.json" }
+TIPS = { "$data-file" = "tips.json" }
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6" }
+inputs = [{ Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }]
+outputs = [
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "meter", methods = { "$set" = [] }, storage = { "$hex" = "2b" }, modules = [], input = { Continued = { index = 0 } }, tokens = [{ Attached = { contract = { "$hex" = "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0" }, instance = "coin", storage = { "$hex" = "05" }, origin = { Carried = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } } } }] } },
+]
+events = []
+nonces = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 3]] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "token-mismatch"
+
+[provenance]
+found_by = "starstream-ledger/src/server/http/mod.rs::handle_transaction_post"
+reason = "A carried token keeps the contract it was minted with."

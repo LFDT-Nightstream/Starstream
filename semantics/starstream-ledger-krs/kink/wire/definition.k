@@ -23,12 +23,14 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax ModuleSnapshot
   syntax OutputRef
   syntax OutputSnapshot
+  syntax OutputToken
   syntax PreviousInput
   syntax PublishedTransaction
   syntax ReadRequest
   syntax ReadResult
   syntax ReferenceRequest
   syntax ReferenceResult
+  syntax TokenOrigin
   syntax TransactionEvent
   syntax WireDigest
 
@@ -66,6 +68,12 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax ReferenceRequest ::= "decodeReference" "(" WireDigest "," Int ")" [symbol(requestDecode), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/wire.rs: Request::Encode { reference }
   syntax ReferenceRequest ::= "encodeReference" "(" OutputRef ")" [symbol(requestEncode), format(%1%2%3%4)]
+  // KRS starstream-ledger-krs/src/snapshot.rs: Token::Attached { contract, instance, storage, origin }
+  syntax OutputToken ::= "outputToken" "(" Bytes "," String "," Bytes "," TokenOrigin ")" [symbol(tokenAttached), format(%1%2%3%4 %5%6 %7%8 %9%10)]
+  // KRS starstream-ledger-krs/src/snapshot.rs: TokenSource::Carried { transaction, index }
+  syntax TokenOrigin ::= "carriedToken" "(" Bytes "," Int ")" [symbol(tokenSourceCarried), format(%1%2%3%4 %5%6)]
+  // KRS starstream-ledger-krs/src/snapshot.rs: TokenSource::Minted { index }
+  syntax TokenOrigin ::= "mintedToken" "(" Int ")" [symbol(tokenSourceMinted), format(%1%2%3%4)]
 endmodule
 
 module STARSTREAM-LEDGER
@@ -94,8 +102,8 @@ module STARSTREAM-LEDGER
   syntax String ::= "endRefusedReason" "(" GeneratedTopCell ")" [symbol(endRefusedReason), function]
   // KRS starstream-ledger-krs/src/snapshot.rs: Module::Snapshot { memories, globals, data }
   syntax ModuleSnapshot ::= "moduleSnapshot" "(" List "," List "," List ")" [symbol(moduleSnapshot), format(%1%2%3%4 %5%6 %7%8)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Output::Snapshot { contract, instance, methods, storage, modules, input }
-  syntax OutputSnapshot ::= "snapshot" "(" Bytes "," String "," Set "," Bytes "," List "," PreviousInput ")" [symbol(outputSnapshot), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12 %13%14)]
+  // KRS starstream-ledger-krs/src/snapshot.rs: Output::Snapshot { contract, instance, methods, storage, modules, input, tokens }
+  syntax OutputSnapshot ::= "snapshot" "(" Bytes "," String "," Set "," Bytes "," List "," PreviousInput "," List ")" [symbol(outputSnapshot), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12 %13%14 %15%16)]
   // KRS starstream-ledger-krs/src/transaction.rs: Published::Contents { inputs, outputs, events, nonces, required_signers }
   syntax PublishedTransaction ::= "transactionContents" "(" List "," List "," List "," Map "," Set ")" [symbol(publishedContents), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
   // KRS starstream-ledger-krs/src/reference.rs: ReferenceError
@@ -120,6 +128,8 @@ module STARSTREAM-LEDGER
   syntax Bool ::= "validIndex" "(" Int ")" [symbol(validIndex), function, total]
   // KRS starstream-ledger-krs/src/reference.rs: ValidOrigin
   syntax Bool ::= "validOrigin" "(" PreviousInput ")" [symbol(validOrigin), private, function, total]
+  // KRS starstream-ledger-krs/src/reference.rs: ValidTokens
+  syntax Bool ::= "validTokens" "(" List ")" [symbol(validTokens), private, function, total]
   // KRS starstream-ledger-krs/src/wire.rs: Wire::Decoded { reference }
   syntax ReferenceResult ::= "#" "decodedReference" "(" OutputRef ")" [symbol(wireDecoded), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/wire.rs: Wire::Encoded { transaction, index }
@@ -163,20 +173,29 @@ module STARSTREAM-LEDGER
     <k> decodeReference ( multihash ( Payload:Bytes ) , Index:Int ) => .K </k>
     <result> _:ReferenceResult => # referenceConversionRejected ( "invalid-output-index" ) </result>
     requires canonicalMultihash ( Payload:Bytes ) andThenBool (notBool validIndex ( Index:Int ))
+  // KRS starstream-ledger-krs/src/reference.rs: all_tokens_valid
+  rule validTokens ( .List ) => true [label(starstream_ledger--reference--all_tokens_valid)]
+  // KRS starstream-ledger-krs/src/reference.rs: carried_token
+  rule validTokens ( ListItem(outputToken ( Contract:Bytes , _:String , _:Bytes , carriedToken ( Transaction:Bytes , Index:Int ) )) Rest:List ) => ((validDigest ( Contract:Bytes ) andThenBool validDigest ( Transaction:Bytes )) andThenBool validIndex ( Index:Int )) andThenBool validTokens ( Rest:List ) [label(starstream_ledger--reference--carried_token)]
   // KRS starstream-ledger-krs/src/reference.rs: continued_output
   rule validOrigin ( continuedInput ( Index:Int ) ) => validIndex ( Index:Int ) [label(starstream_ledger--reference--continued_output)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_contract
-  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) => "invalid-contract-digest"
+  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput , _:List ) ) => "invalid-contract-digest"
     requires notBool validDigest ( Contract:Bytes ) [label(starstream_ledger--reference--invalid_contract)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_lineage
-  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => "invalid-previous-input-index"
+  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput , _:List ) ) => "invalid-previous-input-index"
     requires validDigest ( Contract:Bytes ) andThenBool (notBool validOrigin ( Input:PreviousInput )) [label(starstream_ledger--reference--invalid_lineage)]
+  // KRS starstream-ledger-krs/src/reference.rs: invalid_token
+  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput , Tokens:List ) ) => "invalid-token"
+    requires (validDigest ( Contract:Bytes ) andThenBool validOrigin ( Input:PreviousInput )) andThenBool (notBool validTokens ( Tokens:List )) [label(starstream_ledger--reference--invalid_token)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_transaction_digest
   rule referenceError ( transactionOutput ( Digest:Bytes , _:Int ) ) => "invalid-transaction-digest"
     requires notBool validDigest ( Digest:Bytes ) [label(starstream_ledger--reference--invalid_transaction_digest)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_transaction_index
   rule referenceError ( transactionOutput ( Digest:Bytes , Index:Int ) ) => "invalid-output-index"
     requires validDigest ( Digest:Bytes ) andThenBool (notBool validIndex ( Index:Int )) [label(starstream_ledger--reference--invalid_transaction_index)]
+  // KRS starstream-ledger-krs/src/reference.rs: minted_token
+  rule validTokens ( ListItem(outputToken ( Contract:Bytes , _:String , _:Bytes , mintedToken ( Index:Int ) )) Rest:List ) => (validDigest ( Contract:Bytes ) andThenBool validIndex ( Index:Int )) andThenBool validTokens ( Rest:List ) [label(starstream_ledger--reference--minted_token)]
   // KRS starstream-ledger-krs/src/reference.rs: new_output
   rule validOrigin ( newCoroutine ) => true [label(starstream_ledger--reference--new_output)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
@@ -184,8 +203,8 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
   rule validIndex ( Index:Int ) => (Index:Int >=Int 0) andThenBool (Index:Int <=Int 4294967295) [label(starstream_ledger--reference--valid_index)]
   // KRS starstream-ledger-krs/src/reference.rs: valid_snapshot
-  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => ""
-    requires validDigest ( Contract:Bytes ) andThenBool validOrigin ( Input:PreviousInput ) [label(starstream_ledger--reference--valid_snapshot)]
+  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput , Tokens:List ) ) => ""
+    requires (validDigest ( Contract:Bytes ) andThenBool validOrigin ( Input:PreviousInput )) andThenBool validTokens ( Tokens:List ) [label(starstream_ledger--reference--valid_snapshot)]
   // KRS starstream-ledger-krs/src/reference.rs: valid_transaction
   rule referenceError ( transactionOutput ( Digest:Bytes , Index:Int ) ) => ""
     requires validDigest ( Digest:Bytes ) andThenBool validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_transaction)]

@@ -182,7 +182,7 @@ fn InputMatches(
 
 k::equations! {
     for InputMatches;
-    loaded_input: (reference, Loaded::Input(loaded, Output::Snapshot(_, _, active, _, _, _), observed),
+    loaded_input: (reference, Loaded::Input(loaded, Output::Snapshot(_, _, active, _, _, _, _), observed),
         Input::Input(root, methods)) =>
         kequal::eq(reference, loaded) && ValidDigest(root) && kequal::eq(observed, root)
             && kequal::eq(active, set::from_list(methods)) && list::size(methods) == set::size(active)
@@ -240,7 +240,7 @@ k::equations! {
 
 k::equations! {
     for OriginalIdentity;
-    original_export: (Loaded::Input(_, Output::Snapshot(artifact, export, _, _, _, _), _), contract, instance) =>
+    original_export: (Loaded::Input(_, Output::Snapshot(artifact, export, _, _, _, _, _), _), contract, instance) =>
         kequal::eq(artifact, contract) && string::eq(export, instance);
 }
 
@@ -255,7 +255,7 @@ fn OutputError(
 
 k::equations! {
     for OutputError;
-    validate_survivor: (Output::Snapshot(contract, instance, active, storage, _, origin),
+    validate_survivor: (Output::Snapshot(contract, instance, active, storage, _, origin, _),
         Stored::Value(artifact, export, encoded, observed), Survivor::Output(id, root, registrations), loaded, previous) =>
         CheckOutput(ValidIndex(id) && id > previous, MatchesLineage(id, origin, contract, instance, loaded),
             kequal::eq(active, set::from_list(registrations)), ValidDigest(root) && kequal::eq(root, observed)

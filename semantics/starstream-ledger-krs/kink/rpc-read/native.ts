@@ -7,7 +7,7 @@ type Binding = Extract<PolicyResult, { Derived: unknown }>["Derived"]["instances
 export type Component = { Contract: { component: Bytes; interfaces: Binding[] } };
 export type Reference = { Transaction: { digest: Bytes; index: number } };
 export type Snapshot = {
-  Snapshot: { contract: Bytes; instance: string; methods: []; storage: Bytes; modules: []; input: "New" };
+  Snapshot: { contract: Bytes; instance: string; methods: []; storage: Bytes; modules: []; input: "New"; tokens: [] };
 };
 export type Transaction = {
   Contents: { inputs: Reference[]; outputs: Snapshot[]; events: []; nonces: { $map: [Bytes, number][] }; required_signers: [] };
@@ -53,7 +53,7 @@ export function transaction(native: Lookup): Transaction {
       inputs: [],
       outputs: [{ Snapshot: {
         contract: bytes(observed.contract), instance: observed.instance, methods: [],
-        storage: bytes(""), modules: [], input: "New",
+        storage: bytes(""), modules: [], input: "New", tokens: [],
       } }],
       events: [], nonces: { $map: observed.nonces.map(([key, value]) => [bytes(key), value]) }, required_signers: [],
     },

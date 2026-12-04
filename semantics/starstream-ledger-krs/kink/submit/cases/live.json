@@ -12,7 +12,8 @@
               "methods": {"$set": []},
               "storage": {"$hex": "2a"},
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": [{"Attached": {"contract": {"$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}, "instance": "coin", "storage": {"$hex": "05"}, "origin": {"Minted": {"index": 0}}}}]
             }
           }
         }

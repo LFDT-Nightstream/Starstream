@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetCoroutine = { token = { Id = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 1 } } } }
+TOKENS = { "$map" = [[{ Id = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }, { Transaction = { digest = { "$hex" = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }, index = 0 } }], [{ Id = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 1 } }, { Transaction = { digest = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, index = 2 } }]] }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::token.get-coroutine"
+reason = "The token-to-coroutine index selects the coroutine holding the token by its minting transaction and mint index."

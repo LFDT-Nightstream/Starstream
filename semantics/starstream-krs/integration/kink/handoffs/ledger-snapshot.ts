@@ -27,7 +27,7 @@ type WasmModule = {
 export type Output = {
   Snapshot: {
     contract: Bytes; instance: string; methods: Method[] | { $set: Method[] }; storage: Bytes;
-    modules: WasmModule[]; input: "New" | { Continued: { index: number } };
+    modules: WasmModule[]; input: "New" | { Continued: { index: number } }; tokens: unknown[];
   };
 };
 
@@ -82,6 +82,7 @@ export function encodeSnapshot(snapshot: Snapshot): Output {
       data: m.data.map((d) => ({ Segment: { memory: quantity(d.memory_index), offset: quantity(d.offset), bytes: bytes(d.data) } })),
     } })),
     input: snapshot.input === null ? "New" : { Continued: { index: snapshot.input } },
+    tokens: [],
   } };
 }
 

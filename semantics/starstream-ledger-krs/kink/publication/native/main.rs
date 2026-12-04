@@ -222,6 +222,7 @@ async fn read_rpc_for_new_output(
             storage: Box::default(),
             state: Vec::default(),
             input: None,
+            tokens: Vec::default(),
         }],
         events: Vec::new(),
         proof: Box::default(),

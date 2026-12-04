@@ -9,11 +9,13 @@ k::sorts! {
     ModuleSnapshot;
     GlobalValue;
     MemoryData;
+    OutputToken;
+    TokenOrigin;
 }
 
 #[k::constructors(sort = OutputSnapshot, result = k::KResult)]
 pub enum Output {
-    #[k::syntax("snapshot({contract}, {instance}, {methods}, {storage}, {modules}, {input})")]
+    #[k::syntax("snapshot({contract}, {instance}, {methods}, {storage}, {modules}, {input}, {tokens})")]
     Snapshot {
         contract: Bytes,
         instance: k::builtin::string::String,
@@ -21,7 +23,22 @@ pub enum Output {
         storage: Bytes,
         modules: List<ModuleSnapshot>,
         input: PreviousInput,
+        tokens: List<OutputToken>,
     },
+}
+
+#[k::constructors(sort = OutputToken, result = k::KResult)]
+pub enum Token {
+    #[k::syntax("outputToken({contract}, {instance}, {storage}, {origin})")]
+    Attached { contract: Bytes, instance: k::builtin::string::String, storage: Bytes, origin: TokenOrigin },
+}
+
+#[k::constructors(sort = TokenOrigin, result = k::KResult)]
+pub enum TokenSource {
+    #[k::syntax("mintedToken({index})")]
+    Minted { index: Int },
+    #[k::syntax("carriedToken({transaction}, {index})")]
+    Carried { transaction: Bytes, index: Int },
 }
 
 #[k::constructors(sort = MethodHash, result = k::KResult)]

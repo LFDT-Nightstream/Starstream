@@ -1,0 +1,11 @@
+[inputs]
+PGM = { Assemble = { inputs = [{ Hydrated = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } }, handle = 3, snapshot = { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "wallet", methods = [], storage = { "$hex" = "01" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "07" }, origin = { Carried = { transaction = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 1 } } } }] } } } }], outcome = { Returned = { outputs = [], events = [] } } } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+
+[provenance]
+found_by = "starstream-ledger/src/client/runtime/mod.rs::call_coordination_script"
+reason = "An input that ends in this transaction cannot drop the tokens attached to it."

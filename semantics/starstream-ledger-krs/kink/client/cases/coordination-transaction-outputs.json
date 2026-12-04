@@ -22,7 +22,8 @@
               },
               "storage": { "$hex": "01013702" },
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           }
         ]

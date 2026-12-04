@@ -28,6 +28,7 @@ fn output(instance: &str, storage: u8, input: Option<u32>) -> TransactionOutput 
         storage: [storage].into(),
         state: Vec::new(),
         input,
+        tokens: Vec::default(),
     }
 }
 

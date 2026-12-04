@@ -8,7 +8,7 @@ root = ".."
 id = "rpc_trap/spinner-live-ledger-rpc"
 text = "run-test"
 # Bind the physical component and decoded native transaction observation to this fixture.
-inputs = { source = { "$file" = "spinner.star" }, entry_path = "spinner.star", fixture_arguments = [240,41,204,146,209,21,240,49,206,211,223,132,39,41,163,140,52,49,60,167,222,178,85,154,52,48,253,178,141,216,50,109] }
+inputs = { source = { "$file" = "spinner.star" }, entry_path = "spinner.star", fixture_arguments = [47,63,1,38,91,251,89,243,112,186,217,156,176,54,23,20,242,166,199,9,0,205,57,75,138,50,38,197,147,3,209,140] }
 
 [[projection]]
 name = "spinner-live-ledger-rpc"

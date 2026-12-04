@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } }, contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "wallet" } }] } }
+TRANSACTIONS = { "$map" = [[{ "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, { "$list" = [{ "Output::Snapshot" = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "wallet", methods = [], storage = { "$hex" = "01" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "05" }, origin = { Minted = { index = 1 } } } }, { Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "07" }, origin = { Carried = { transaction = { "$hex" = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }, index = 0 } } } }] } }] }]] }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/src/client/runtime/mod.rs::call_coordination_script"
+reason = "A loaded input's token minted by the input's transaction becomes carried from that transaction, and an already carried token keeps its origin."

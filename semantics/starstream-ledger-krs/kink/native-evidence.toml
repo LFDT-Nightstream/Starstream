@@ -63,9 +63,9 @@ archive_test_path = "starstream-ledger/src/server/http/semantics_admission.rs"
 archive_preparation = "Copy the native test to archive_test_path and declare #[cfg(test)] mod semantics_admission; in its parent module in the checkout."
 command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "server::http::semantics_admission::ordered_input_lineage_and_duplicate_continuation", "--nocapture"]
 passed = ["ordered-input-continuations", "duplicate-output-continuation"]
-setup_digest = "27b1e92090e7c70cd1a6a2261e06ec6d73d34e189945175601c5ef11e463e78b"
-accepted_digest = "1708c4f21fcf5d2c72c27e845dc53f85b1818e4b480f483761c353afb55e5139"
-rejected_digest = "e89382c7efc92579af2c9d8786e616423ce3bca7753f073ee54113816bd04433"
+setup_digest = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5"
+accepted_digest = "9b2585d2e6838e226a586b811ce12ff7781b9f025b9d17ca0863a15ea7c6df7b"
+rejected_digest = "958763332a6f9005ff0ab8fd54b85297f9cea46c7383769a5e1d178f3f73dee5"
 observation = "An in-memory ledger started from the signed envelope of a setup transaction with two outputs, admitted as block 0 at signer nonce 1, refuses duplicate continuations before spending either input or changing its nonce, tips, or block history. It then accepts the distinct continuations with the same nonce, preserving input lineage and starting a fresh coroutine at the middle output position."
 
 [application_events]

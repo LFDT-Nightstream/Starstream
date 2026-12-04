@@ -13,7 +13,7 @@ compare = ["result", "k"]
 name = "pinned-ledger-output-rpc"
 command = ["bun", "observe-native.ts"]
 given = "inputs"
-omits = ["transactions", "live", "contracts"]
+omits = ["transactions", "live", "tokens", "contracts"]
 views = [{ projection = "output-rpc-interface", required = true }]
 
 [[patterns]]

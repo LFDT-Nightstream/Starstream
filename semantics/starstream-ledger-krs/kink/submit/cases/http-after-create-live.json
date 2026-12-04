@@ -125,7 +125,8 @@
                 "$hex": "2a04"
               },
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           }
         }
@@ -260,7 +261,8 @@
                 "$hex": "2a04"
               },
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           }
         }

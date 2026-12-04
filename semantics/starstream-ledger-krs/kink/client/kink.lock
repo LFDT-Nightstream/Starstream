@@ -104,11 +104,43 @@ projections = [
   { name = "client-result", status = "killed", killer = "cases/prepare-malformed-lineage.toml" },
 ]
 
+[[run.mutation]]
+id = "keep-minted-origin-of-loaded-tokens"
+status = "killed"
+killer = "cases/prepare-input-tokens.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/prepare-input-tokens.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-token-width"
+status = "killed"
+killer = "cases/prepare-malformed-token.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/prepare-malformed-token.toml" },
+]
+
+[[run.mutation]]
+id = "drop-carried-tokens-of-continuation"
+status = "killed"
+killer = "cases/assemble-output-tokens.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/assemble-output-tokens.toml" },
+]
+
+[[run.mutation]]
+id = "let-ended-input-drop-tokens"
+status = "killed"
+killer = "cases/ended-input-tokens.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/ended-input-tokens.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "client-result"
-killed = 10
+killed = 14
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -116,6 +148,10 @@ survivors = 0
 # the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
 # waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
 # where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/assemble-output-tokens.toml"
+expectation = "holds"
+
 [[run.program]]
 id = "cases/continuation-export-mismatch.toml"
 expectation = "holds"
@@ -137,6 +173,10 @@ id = "cases/duplicate-input-handle.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/ended-input-tokens.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/mixed-output-lineage.toml"
 expectation = "holds"
 
@@ -149,6 +189,10 @@ id = "cases/prepare-continued-snapshot.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/prepare-input-tokens.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/prepare-malformed-contract.toml"
 expectation = "holds"
 
@@ -158,6 +202,10 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/prepare-malformed-snapshot.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-malformed-token.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -349,3 +397,23 @@ witness = "cases/prepare-malformed-lineage.toml"
 id = "prepared-outputs-retain-the-captured-module-state"
 status = "hit"
 witness = "cases/prepare.toml"
+
+[[query.pattern]]
+id = "prepared-input-carries-its-minted-tokens"
+status = "hit"
+witness = "cases/prepare-input-tokens.toml"
+
+[[query.pattern]]
+id = "continuation-carries-input-tokens-before-attached-tokens"
+status = "hit"
+witness = "cases/assemble-output-tokens.toml"
+
+[[query.pattern]]
+id = "ended-input-cannot-drop-its-tokens"
+status = "hit"
+witness = "cases/ended-input-tokens.toml"
+
+[[query.pattern]]
+id = "malformed-token-refused-before-hydration"
+status = "hit"
+witness = "cases/prepare-malformed-token.toml"

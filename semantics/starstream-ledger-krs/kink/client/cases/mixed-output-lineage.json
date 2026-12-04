@@ -15,7 +15,8 @@
               "methods": [],
               "storage": { "$hex": "63" },
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           } } }
         ],

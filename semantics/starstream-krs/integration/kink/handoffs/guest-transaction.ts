@@ -27,6 +27,7 @@ export type Snapshot = { Snapshot: {
   storage: ByteString;
   modules: [];
   input: "New" | { Continued: { index: number } };
+  tokens: [];
 } };
 
 function methodWords(name: string): bigint[] {
@@ -87,6 +88,7 @@ export function observeSnapshot(checkpoint: Checkpoint, contract: ByteString, in
     storage: asBytes(JSON.stringify(checkpoint)),
     modules: [],
     input: "New",
+    tokens: [],
   } };
 }
 

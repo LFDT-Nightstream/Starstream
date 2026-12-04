@@ -82,7 +82,8 @@
                     "$hex": "0128011402"
                   },
                   "modules": [],
-                  "input": "New"
+                  "input": "New",
+                  "tokens": []
                 }
               }
             }

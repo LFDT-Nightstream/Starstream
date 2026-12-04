@@ -1,8 +1,8 @@
 //! Width constraints for the decoded Starstream ledger interface.
 
-use crate::snapshot::{Origin, Output, OutputSnapshot, PreviousInput};
+use crate::snapshot::{Origin, Output, OutputSnapshot, OutputToken, PreviousInput, Token, TokenSource};
 use crate::{OutputRef, Reference};
-use k::builtin::{Bool, Bytes, Int, bytes, string};
+use k::builtin::{Bool, Bytes, Int, List, bytes, string};
 
 #[k::function(total, internal)]
 pub fn ValidDigest(digest: k::Term<Bytes>) -> k::Term<Bool> {
@@ -35,12 +35,26 @@ fn ValidOrigin(origin: k::Term<PreviousInput>) -> k::Term<Bool>;
 
 k::equations! {
     for SnapshotError;
-    #[k::requires(ValidDigest(contract) && ValidOrigin(input))]
-    valid_snapshot: (Output::Snapshot(contract, _, _, _, _, input)) => "";
+    #[k::requires(ValidDigest(contract) && ValidOrigin(input) && ValidTokens(tokens))]
+    valid_snapshot: (Output::Snapshot(contract, _, _, _, _, input, tokens)) => "";
     #[k::requires(!ValidDigest(contract))]
-    invalid_contract: (Output::Snapshot(contract, _, _, _, _, _)) => "invalid-contract-digest";
+    invalid_contract: (Output::Snapshot(contract, _, _, _, _, _, _)) => "invalid-contract-digest";
     #[k::requires(ValidDigest(contract) && !ValidOrigin(input))]
-    invalid_lineage: (Output::Snapshot(contract, _, _, _, _, input)) => "invalid-previous-input-index";
+    invalid_lineage: (Output::Snapshot(contract, _, _, _, _, input, _)) => "invalid-previous-input-index";
+    #[k::requires(ValidDigest(contract) && ValidOrigin(input) && !ValidTokens(tokens))]
+    invalid_token: (Output::Snapshot(contract, _, _, _, _, input, tokens)) => "invalid-token";
+}
+
+#[k::function(total)]
+fn ValidTokens(tokens: k::Term<List<OutputToken>>) -> k::Term<Bool>;
+
+k::equations! {
+    for ValidTokens;
+    all_tokens_valid: ([]) => true;
+    minted_token: ([Token::Attached(contract, _, _, TokenSource::Minted(index)), rest @ ..]) =>
+        ValidDigest(contract) && ValidIndex(index) && ValidTokens(rest);
+    carried_token: ([Token::Attached(contract, _, _, TokenSource::Carried(transaction, index)), rest @ ..]) =>
+        ValidDigest(contract) && ValidDigest(transaction) && ValidIndex(index) && ValidTokens(rest);
 }
 
 k::equations! {

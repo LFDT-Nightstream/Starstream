@@ -5,6 +5,96 @@
 schema = "kink-flow-verdicts"
 definition = "starstream-ledger-krs:read"
 
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+[[run.mutation]]
+id = "look-up-token-by-transaction-only"
+status = "killed"
+killer = "cases/token-coroutine.toml"
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/contract-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-published-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/malformed-contract-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/malformed-token-id.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/malformed-transaction-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/missing-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/missing-token.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/missing-transaction.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/output-index-max.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/output-index-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/read-ordered-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/read-rejected-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/sdk-missing-contract.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/sdk-missing-transaction.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-coroutine.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/transaction.toml"
+expectation = "holds"
+
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
@@ -72,3 +162,18 @@ witness = "cases/transaction.toml"
 id = "http-published-output-resolves-to-score-progress"
 status = "hit"
 witness = "cases/http-published-output.toml"
+
+[[query.pattern]]
+id = "token-coroutine-selected-by-transaction-and-mint-index"
+status = "hit"
+witness = "cases/token-coroutine.toml"
+
+[[query.pattern]]
+id = "missing-token"
+status = "hit"
+witness = "cases/missing-token.toml"
+
+[[query.pattern]]
+id = "malformed-token-id-refused-before-lookup"
+status = "hit"
+witness = "cases/malformed-token-id.toml"

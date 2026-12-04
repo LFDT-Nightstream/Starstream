@@ -2,9 +2,9 @@
 
 use crate::lookup::{OutputView, ResolveOutput};
 use crate::reference::ValidDigest;
-use crate::snapshot::{Origin, Output, OutputSnapshot};
+use crate::snapshot::{Origin, Output, OutputSnapshot, OutputToken, Token, TokenSource};
 pub use crate::transaction::{Event, TransactionEvent};
-use crate::{OutputRef, ReadResult, Result as Lookup};
+use crate::{OutputRef, ReadResult, Reference, Result as Lookup};
 use k::builtin::{Bool, Bytes, Int, KSequence, List, Map, Set, kequal, list, map, set, string};
 
 k::sorts! {
@@ -172,7 +172,7 @@ k::rules! {
     accept_snapshot: {
         k: [Step::Verify(Expected::Input(reference, contract, instance), Lookup::Output(snapshot)),
             Step::Plan(rest, loaded)],
-    } => { k: [Step::Plan(rest, list::concat(loaded, list::item(Loaded::Loaded(reference, snapshot))))] };
+    } => { k: [Step::Plan(rest, list::concat(loaded, list::item(Loaded::Loaded(reference, CarryTokens(reference, snapshot)))))] };
 
     #[k::requires(!IdentityMatches(snapshot, contract, instance))]
     reject_snapshot_identity: {
@@ -236,12 +236,12 @@ k::rules! {
 
     #[k::requires(!set::contains(handle, survivors) && !map::in_keys(handle, bindings))]
     record_new_output: {
-        k: [Step::Collect([Observed::Observed(handle, Output::Snapshot(artifact, instance, methods, storage, modules, _)), rest @ ..], events)],
+        k: [Step::Collect([Observed::Observed(handle, Output::Snapshot(artifact, instance, methods, storage, modules, _, tokens)), rest @ ..], events)],
         bindings, survivors, outputs,
     } => {
         k: [Step::Collect(rest, events)],
         survivors: set::union(survivors, set::item(handle)),
-        outputs: list::concat(outputs, list::item(Output::Snapshot(artifact, instance, methods, storage, modules, Origin::New()))),
+        outputs: list::concat(outputs, list::item(Output::Snapshot(artifact, instance, methods, storage, modules, Origin::New(), tokens))),
     };
 
     #[k::requires(!set::contains(handle, survivors) && map::in_keys(handle, bindings))]
@@ -254,28 +254,46 @@ k::rules! {
 
     #[k::requires(IdentityMatches(original, artifact, instance))]
     record_continuing_output: {
-        k: [Step::Continue(handle, Binding::Bound(index, original), Output::Snapshot(artifact, instance, methods, storage, modules, _)), ..],
+        k: [Step::Continue(handle, Binding::Bound(index, original @ Output::Snapshot(_, _, _, _, _, _, carried)),
+            Output::Snapshot(artifact, instance, methods, storage, modules, _, tokens)), ..],
         survivors, outputs,
     } => {
         k: [..],
         survivors: set::union(survivors, set::item(handle)),
-        outputs: list::concat(outputs, list::item(Output::Snapshot(artifact, instance, methods, storage, modules, Origin::Continued(index)))),
+        outputs: list::concat(outputs, list::item(Output::Snapshot(artifact, instance, methods, storage, modules,
+            Origin::Continued(index), list::concat(carried, tokens)))),
     };
 
     #[k::requires(!IdentityMatches(original, artifact, instance))]
     reject_continuation_identity: {
-        k: [Step::Continue(_, Binding::Bound(_, original), Output::Snapshot(artifact, instance, _, _, _, _)), Step::Collect(_, _)],
+        k: [Step::Continue(_, Binding::Bound(_, original), Output::Snapshot(artifact, instance, _, _, _, _, _)), Step::Collect(_, _)],
         result: _,
     } => { k: [], result: Client::Rejected("output-resource-mismatch") };
 
+    #[k::requires(!HoldTokens(map::values(map::remove_all(bindings, survivors))))]
     finish_transaction: {
-        k: [Step::Collect([], events)], references, outputs, required_signers, result: _,
+        k: [Step::Collect([], events)], references, bindings, survivors, outputs, required_signers, result: _,
     } => { k: [], result: Client::Assembled(references, outputs, events, set::from_list(required_signers)) };
+
+    #[k::requires(HoldTokens(map::values(map::remove_all(bindings, survivors))))]
+    reject_ended_input_tokens: {
+        k: [Step::Collect([], _)], bindings, survivors, result: _,
+    } => { k: [], result: Client::Rejected("ended-input-holds-tokens") };
 }
 
 #[k::function(total)]
 fn ValidSignerId(signer: k::Term<Int>) -> k::Term<Bool> {
     signer >= 0 && signer <= 18_446_744_073_709_551_615
+}
+
+#[k::function(total)]
+fn HoldTokens(bindings: k::Term<List<InputBinding>>) -> k::Term<Bool>;
+
+k::equations! {
+    for HoldTokens;
+    no_tokens_held: ([]) => false;
+    ended_input_tokens: ([Binding::Bound(_, Output::Snapshot(_, _, _, _, _, _, tokens)), rest @ ..]) =>
+        list::size(tokens) > 0 || HoldTokens(rest);
 }
 
 #[k::function(total)]
@@ -287,8 +305,31 @@ fn IdentityMatches(
 
 k::equations! {
     for IdentityMatches;
-    match_snapshot_identity: (Output::Snapshot(actual_contract, actual_instance, _, _, _, _), contract, instance) =>
+    match_snapshot_identity: (Output::Snapshot(actual_contract, actual_instance, _, _, _, _, _), contract, instance) =>
         kequal::eq(actual_contract, contract) && string::eq(actual_instance, instance);
+}
+
+#[k::function(total)]
+fn CarryTokens(reference: k::Term<OutputRef>, snapshot: k::Term<OutputSnapshot>) -> k::Term<OutputSnapshot>;
+
+k::equations! {
+    for CarryTokens;
+    carry_input_tokens: (Reference::Transaction(digest, _), Output::Snapshot(contract, instance, methods, storage, modules, input, tokens)) =>
+        Output::Snapshot(contract, instance, methods, storage, modules, input, CarriedTokens(digest, tokens));
+}
+
+#[k::function(total)]
+fn CarriedTokens(digest: k::Term<Bytes>, tokens: k::Term<List<OutputToken>>) -> k::Term<List<OutputToken>>;
+
+k::equations! {
+    for CarriedTokens;
+    all_tokens_carried: (_, []) => [];
+    carry_minted_token: (digest, [Token::Attached(contract, instance, storage, TokenSource::Minted(index)), rest @ ..]) =>
+        list::concat(list::item(Token::Attached(contract, instance, storage, TokenSource::Carried(digest, index))),
+            CarriedTokens(digest, rest));
+    keep_carried_token: (digest, [Token::Attached(contract, instance, storage, TokenSource::Carried(transaction, index)), rest @ ..]) =>
+        list::concat(list::item(Token::Attached(contract, instance, storage, TokenSource::Carried(transaction, index))),
+            CarriedTokens(digest, rest));
 }
 
 #[k::end(finished)]

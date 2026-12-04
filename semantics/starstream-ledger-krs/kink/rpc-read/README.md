@@ -16,7 +16,7 @@ The KRS state for the spent case comes from admitting the follow-up spend with t
 
 | Case | Observation |
 | --- | --- |
-| `rpc_get_utxo_wit` | Index 0 of transaction `638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75` resolves to the ordered `counter` methods `get` and `set`, with their exact parameter and result types. |
+| `rpc_get_utxo_wit` | Index 0 of transaction `b1a1559b183d554734daaf72cb8b12a7c29b2de230e4c1db82b1d60fd6f36fdf` resolves to the ordered `counter` methods `get` and `set`, with their exact parameter and result types. |
 | `missing-output` | Index 1 is absent in the same transaction and yields UTXO-not-found. |
 | `missing-contract` | An authored live output names an unpublished digest and yields contract-not-found. |
 | `missing-instance` | An authored live output names `absent` in the published contract and yields a missing-instance refusal. The KRS query checks the instance name in the result. |

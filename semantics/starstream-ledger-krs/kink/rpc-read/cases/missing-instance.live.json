@@ -4,7 +4,7 @@
       {
         "Transaction": {
           "digest": {
-            "$hex": "a2efbcfaf2099329f2793b9beafc8bad5076243c27fa9d59515a558640c614d0"
+            "$hex": "d32ede13ce7a1468c2539df76972155cdf232a76ae5573b8bc1085a50a4b19ad"
           },
           "index": 0
         }
@@ -14,7 +14,7 @@
           "coroutine": {
             "Transaction": {
               "digest": {
-                "$hex": "a2efbcfaf2099329f2793b9beafc8bad5076243c27fa9d59515a558640c614d0"
+                "$hex": "d32ede13ce7a1468c2539df76972155cdf232a76ae5573b8bc1085a50a4b19ad"
               },
               "index": 0
             }
@@ -30,7 +30,8 @@
               "modules": [],
               "storage": {
                 "$hex": ""
-              }
+              },
+              "tokens": []
             }
           }
         }

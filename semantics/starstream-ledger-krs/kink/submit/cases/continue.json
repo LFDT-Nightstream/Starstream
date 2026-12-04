@@ -10,7 +10,8 @@
           "methods": {"$set": []},
           "storage": {"$hex": "2b"},
           "modules": [],
-          "input": {"Continued": {"index": 0}}
+          "input": {"Continued": {"index": 0}},
+          "tokens": [{"Attached": {"contract": {"$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}, "instance": "coin", "storage": {"$hex": "05"}, "origin": {"Carried": {"transaction": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}}}}]
         }
       }
     ],

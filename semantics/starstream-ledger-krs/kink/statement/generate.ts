@@ -5,7 +5,7 @@ import { runDefinition } from "../../../starstream-krs/krs-run";
 type Hex = { $hex: string };
 type Reference = { Transaction: { digest: Hex; index: number } };
 type Origin = "New" | { Continued: { index: number } };
-type Snapshot = { Snapshot: { contract: Hex; instance: string; methods: unknown; storage: Hex; modules: unknown[]; input: Origin } };
+type Snapshot = { Snapshot: { contract: Hex; instance: string; methods: unknown; storage: Hex; modules: unknown[]; input: Origin; tokens: unknown[] } };
 type Stored = { index: number; storage: string; root: string[]; methods: number[][] };
 type NativeCase = {
   id: string;
